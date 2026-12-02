@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "JobsGhar",
+  "description": "Nepal's simple job portal — find verified jobs, public tenders with Bikram Sambat dates, and career opportunities across all 77 districts of Nepal.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -1,0 +1,114 @@
+import { useState } from 'react';
+import { Menu, X } from 'lucide-react';
+import { Link, useRouter } from '../lib/router';
+import { JobsGharLogoIcon } from './Icons';
+
+const NAV_LINKS = [
+  { label: 'Home', to: '/' },
+  { label: 'Jobs', to: '/jobs' },
+  { label: 'Tenders', to: '/tenders' },
+  { label: 'Resume Builder', to: '/resume-builder' },
+];
+
+export function Navbar() {
+  const { pathname } = useRouter();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const isActive = (to: string) => {
+    if (to === '/') return pathname === '/';
+    return pathname === to || pathname.startsWith(`${to}/`);
+  };
+
+  return (
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#E2ECF7]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+        {/* Zone 1: Brand wordmark + house-briefcase icon */}
+        <Link
+          to="/"
+          onClick={() => setMobileOpen(false)}
+          className="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#4A90D9] rounded-lg"
+        >
+          <JobsGharLogoIcon className="w-8 h-8 shrink-0" />
+          <span className="font-heading text-xl font-bold tracking-tight text-[#1E4E8C]">
+            Jobs<span className="text-[#4A90D9]">Ghar</span>
+          </span>
+        </Link>
+
+        {/* Zone 2: Clean single-line text nav links */}
+        <nav className="hidden md:flex items-center gap-7" aria-label="Primary navigation">
+          {NAV_LINKS.map((item) => {
+            const active = isActive(item.to);
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                ariaCurrent={active ? 'page' : undefined}
+                className={`text-sm font-medium whitespace-nowrap shrink-0 transition-colors py-1 border-b-2 ${
+                  active
+                    ? 'text-[#1E4E8C] border-[#4A90D9]'
+                    : 'text-[#6B7A8C] border-transparent hover:text-[#1E4E8C] hover:border-[#4A90D9]/40'
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Zone 3: Primary Amber CTA + Mobile menu toggle */}
+        <div className="flex items-center gap-3 shrink-0">
+          <Link
+            to="/post-job"
+            className="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-[#1F2A37] text-sm font-semibold whitespace-nowrap shrink-0 shadow-xs transition-colors"
+          >
+            Post a Job
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileOpen}
+            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl text-[#1E4E8C] hover:bg-[#EAF3FC] transition-colors"
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Menu Drawer */}
+      {mobileOpen && (
+        <div className="md:hidden border-t border-[#E2ECF7] bg-white px-4 py-4 space-y-2">
+          <nav className="flex flex-col space-y-1" aria-label="Mobile navigation">
+            {NAV_LINKS.map((item) => {
+              const active = isActive(item.to);
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setMobileOpen(false)}
+                  className={`px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                    active
+                      ? 'bg-[#EAF3FC] text-[#1E4E8C] font-semibold'
+                      : 'text-[#1F2A37] hover:bg-[#EAF3FC]/60'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="pt-2">
+            <Link
+              to="/post-job"
+              onClick={() => setMobileOpen(false)}
+              className="flex items-center justify-center w-full px-4 py-2.5 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-[#1F2A37] text-sm font-semibold transition-colors"
+            >
+              Post a Job
+            </Link>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

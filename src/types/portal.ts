@@ -1,0 +1,191 @@
+export type JobCategory =
+  | 'IT'
+  | 'Banking & Finance'
+  | 'Education'
+  | 'Health'
+  | 'NGO/INGO'
+  | 'Engineering'
+  | 'Sales & Marketing'
+  | 'Hospitality'
+  | 'Government';
+
+export type JobType = 'Full-time' | 'Part-time' | 'Contract' | 'Internship' | 'Remote';
+
+export type ExperienceLevel = 'Entry Level' | 'Mid Level' | 'Senior Level' | 'Executive';
+
+export type TenderSector =
+  | 'Construction & Infrastructure'
+  | 'IT & Telecom'
+  | 'Health & Medical'
+  | 'Consulting & Services'
+  | 'Supply & Procurement'
+  | 'Energy & Hydropower'
+  | 'Education';
+
+export type RecordStatus = 'pending' | 'published' | 'closed';
+
+export interface Job {
+  id: string;
+  slug: string;
+  title: string;
+  company: string;
+  category: JobCategory;
+  location: string;
+  jobType: JobType;
+  experienceLevel: ExperienceLevel;
+  salary?: string;
+  description: string;
+  requirements: string[];
+  howToApply: string;
+  applyEmail?: string;
+  applyUrl?: string;
+  deadline: string; // YYYY-MM-DD (AD)
+  publishedAt: string; // YYYY-MM-DD (AD)
+  status: RecordStatus;
+  featured: boolean;
+  authorId?: string;
+}
+
+export interface Tender {
+  id: string;
+  slug: string;
+  title: string;
+  organization: string;
+  sector: TenderSector;
+  location: string;
+  publishedDate: string; // YYYY-MM-DD (AD)
+  closingDate: string; // YYYY-MM-DD (AD)
+  noticeNumber?: string;
+  estimatedBudget?: string;
+  description: string;
+  eligibility: string[];
+  noticeUrl: string;
+  status: RecordStatus;
+  featured: boolean;
+  authorId?: string;
+}
+
+export interface InitialAppData {
+  jobs: Job[];
+  tenders: Tender[];
+  todayAd: string;
+  origin: string;
+  source: 'firestore' | 'sample';
+}
+
+export const JOB_CATEGORIES: JobCategory[] = [
+  'IT',
+  'Banking & Finance',
+  'Education',
+  'Health',
+  'NGO/INGO',
+  'Engineering',
+  'Sales & Marketing',
+  'Hospitality',
+  'Government',
+];
+
+export const JOB_TYPES: JobType[] = [
+  'Full-time',
+  'Part-time',
+  'Contract',
+  'Internship',
+  'Remote',
+];
+
+export const EXPERIENCE_LEVELS: ExperienceLevel[] = [
+  'Entry Level',
+  'Mid Level',
+  'Senior Level',
+  'Executive',
+];
+
+export const TENDER_SECTORS: TenderSector[] = [
+  'Construction & Infrastructure',
+  'IT & Telecom',
+  'Health & Medical',
+  'Consulting & Services',
+  'Supply & Procurement',
+  'Energy & Hydropower',
+  'Education',
+];
+
+export const NEPAL_DISTRICTS: string[] = [
+  'Achham',
+  'Arghakhanchi',
+  'Baglung',
+  'Baitadi',
+  'Bajhang',
+  'Bajura',
+  'Banke',
+  'Bara',
+  'Bardiya',
+  'Bhaktapur',
+  'Bhojpur',
+  'Chitwan',
+  'Dadeldhura',
+  'Dailekh',
+  'Dang',
+  'Darchula',
+  'Dhading',
+  'Dhankuta',
+  'Dhanusha',
+  'Dolakha',
+  'Dolpa',
+  'Doti',
+  'Eastern Rukum',
+  'Gorkha',
+  'Gulmi',
+  'Humla',
+  'Ilam',
+  'Jajarkot',
+  'Jhapa',
+  'Jumla',
+  'Kailali',
+  'Kalikot',
+  'Kanchanpur',
+  'Kapilvastu',
+  'Kaski',
+  'Kathmandu',
+  'Kavrepalanchok',
+  'Khotang',
+  'Lalitpur',
+  'Lamjung',
+  'Mahottari',
+  'Makwanpur',
+  'Manang',
+  'Morang',
+  'Mugu',
+  'Mustang',
+  'Myagdi',
+  'Nawalparasi East',
+  'Nawalparasi West',
+  'Nuwakot',
+  'Okhaldhunga',
+  'Palpa',
+  'Panchthar',
+  'Parbat',
+  'Parsa',
+  'Pyuthan',
+  'Ramechhap',
+  'Rasuwa',
+  'Rautahat',
+  'Rolpa',
+  'Rupandehi',
+  'Salyan',
+  'Sankhuwasabha',
+  'Saptari',
+  'Sarlahi',
+  'Sindhuli',
+  'Sindhupalchok',
+  'Siraha',
+  'Solukhumbu',
+  'Sunsari',
+  'Surkhet',
+  'Syangja',
+  'Tanahun',
+  'Taplejung',
+  'Terhathum',
+  'Udayapur',
+  'Western Rukum',
+];

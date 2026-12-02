@@ -1,0 +1,169 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 160 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'b.chataut@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isValidDateStr(val) {
+      return val is string && val.size() == 10 && val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidStatus(val) {
+      return val is string && val in ['pending', 'published', 'closed'];
+    }
+
+    function isValidJob(data) {
+      return data.keys().hasAll([
+          'slug', 'title', 'company', 'category', 'location',
+          'jobType', 'experienceLevel', 'description', 'requirements',
+          'howToApply', 'deadline', 'publishedAt', 'status',
+          'featured', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'slug', 'title', 'company', 'category', 'location',
+          'jobType', 'experienceLevel', 'salary', 'description', 'requirements',
+          'howToApply', 'applyEmail', 'applyUrl', 'deadline', 'publishedAt',
+          'status', 'featured', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.slug is string && data.slug.size() >= 3 && data.slug.size() <= 160 && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 140
+        && data.company is string && data.company.size() >= 2 && data.company.size() <= 120
+        && data.category is string && data.category.size() >= 2 && data.category.size() <= 50
+        && data.category in ['IT', 'Banking & Finance', 'Education', 'Health', 'NGO/INGO', 'Engineering', 'Sales & Marketing', 'Hospitality', 'Government']
+        && data.location is string && data.location.size() >= 2 && data.location.size() <= 80
+        && data.jobType is string && data.jobType.size() >= 4 && data.jobType.size() <= 30
+        && data.jobType in ['Full-time', 'Part-time', 'Contract', 'Internship', 'Remote']
+        && data.experienceLevel is string && data.experienceLevel.size() >= 4 && data.experienceLevel.size() <= 30
+        && data.experienceLevel in ['Entry Level', 'Mid Level', 'Senior Level', 'Executive']
+        && (!('salary' in data) || (data.salary is string && data.salary.size() <= 80))
+        && data.description is string && data.description.size() >= 20 && data.description.size() <= 5000
+        && data.requirements is list && data.requirements.size() >= 1 && data.requirements.size() <= 25 && data.requirements[0] is string
+        && data.howToApply is string && data.howToApply.size() >= 10 && data.howToApply.size() <= 1500
+        && (!('applyEmail' in data) || (data.applyEmail is string && data.applyEmail.size() <= 120))
+        && (!('applyUrl' in data) || (data.applyUrl is string && data.applyUrl.size() <= 300))
+        && isValidDateStr(data.deadline)
+        && isValidDateStr(data.publishedAt)
+        && isValidStatus(data.status)
+        && data.featured is bool
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128;
+    }
+
+    function isValidTender(data) {
+      return data.keys().hasAll([
+          'slug', 'title', 'organization', 'sector', 'location',
+          'publishedDate', 'closingDate', 'description', 'eligibility',
+          'noticeUrl', 'status', 'featured', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'slug', 'title', 'organization', 'sector', 'location',
+          'publishedDate', 'closingDate', 'noticeNumber', 'estimatedBudget',
+          'description', 'eligibility', 'noticeUrl', 'status',
+          'featured', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.slug is string && data.slug.size() >= 3 && data.slug.size() <= 160 && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.title is string && data.title.size() >= 5 && data.title.size() <= 180
+        && data.organization is string && data.organization.size() >= 2 && data.organization.size() <= 140
+        && data.sector is string && data.sector.size() >= 4 && data.sector.size() <= 60
+        && data.sector in ['Construction & Infrastructure', 'IT & Telecom', 'Health & Medical', 'Consulting & Services', 'Supply & Procurement', 'Energy & Hydropower', 'Education']
+        && data.location is string && data.location.size() >= 2 && data.location.size() <= 80
+        && isValidDateStr(data.publishedDate)
+        && isValidDateStr(data.closingDate)
+        && (!('noticeNumber' in data) || (data.noticeNumber is string && data.noticeNumber.size() <= 80))
+        && (!('estimatedBudget' in data) || (data.estimatedBudget is string && data.estimatedBudget.size() <= 80))
+        && data.description is string && data.description.size() >= 20 && data.description.size() <= 5000
+        && data.eligibility is list && data.eligibility.size() >= 1 && data.eligibility.size() <= 20 && data.eligibility[0] is string
+        && data.noticeUrl is string && data.noticeUrl.size() >= 8 && data.noticeUrl.size() <= 300
+        && isValidStatus(data.status)
+        && data.featured is bool
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128;
+    }
+
+    match /jobs/{jobId} {
+      allow get: if isValidId(jobId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(jobId)
+        && isValidJob(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(jobId)
+        && isValidJob(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (existing().status != 'closed' || isAdmin())
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'company', 'category', 'location', 'jobType',
+            'experienceLevel', 'salary', 'description', 'requirements',
+            'howToApply', 'applyEmail', 'applyUrl', 'deadline',
+            'status', 'featured', 'updatedAt'
+          ])
+        );
+      allow delete: if isAdmin() && isValidId(jobId);
+    }
+
+    match /tenders/{tenderId} {
+      allow get: if isValidId(tenderId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(tenderId)
+        && isValidTender(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(tenderId)
+        && isValidTender(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (existing().status != 'closed' || isAdmin())
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'organization', 'sector', 'location',
+            'publishedDate', 'closingDate', 'noticeNumber', 'estimatedBudget',
+            'description', 'eligibility', 'noticeUrl', 'status',
+            'featured', 'updatedAt'
+          ])
+        );
+      allow delete: if isAdmin() && isValidId(tenderId);
+    }
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+  }
+}
