@@ -103,6 +103,14 @@ export async function testConnection(): Promise<void> {
 }
 
 function mapJobDoc(id: string, d: Record<string, unknown>): Job {
+  const legacyReqs = Array.isArray(d.requirements)
+    ? d.requirements.map(String).filter(Boolean)
+    : [];
+  const reqText =
+    typeof d.requirementsText === 'string' && d.requirementsText.trim()
+      ? d.requirementsText
+      : undefined;
+
   return {
     id,
     slug: String(d.slug || id),
@@ -115,10 +123,16 @@ function mapJobDoc(id: string, d: Record<string, unknown>): Job {
     experienceLevel: d.experienceLevel as Job['experienceLevel'],
     salary: d.salary ? String(d.salary) : undefined,
     description: String(d.description || ''),
-    requirements: Array.isArray(d.requirements) ? d.requirements.map(String) : [],
-    howToApply: String(d.howToApply || ''),
-    applyEmail: d.applyEmail ? String(d.applyEmail) : undefined,
+    requirementsText: reqText,
+    requirements: legacyReqs.length > 0 ? legacyReqs : undefined,
+    howToApply:
+      typeof d.howToApply === 'string' && d.howToApply.trim() ? d.howToApply : undefined,
     applyUrl: d.applyUrl ? String(d.applyUrl) : undefined,
+    aboutCompany:
+      typeof d.aboutCompany === 'string' && d.aboutCompany.trim()
+        ? d.aboutCompany
+        : undefined,
+    companyWebsite: d.companyWebsite ? String(d.companyWebsite) : undefined,
     deadline: String(d.deadline || ''),
     publishedAt: String(d.publishedAt || ''),
     status: d.status as RecordStatus,
@@ -280,8 +294,7 @@ export async function seedSampleCatalogToFirestore(
       jobType: job.jobType,
       experienceLevel: job.experienceLevel,
       description: job.description.slice(0, 5000),
-      requirements: job.requirements.slice(0, 25),
-      howToApply: job.howToApply.slice(0, 1500),
+      requirementsText: (job.requirementsText || '').slice(0, 5000),
       deadline: job.deadline,
       publishedAt: job.publishedAt,
       status: job.status,
@@ -292,8 +305,10 @@ export async function seedSampleCatalogToFirestore(
     };
     if (job.logoUrl) payload.logoUrl = job.logoUrl.slice(0, 500);
     if (job.salary) payload.salary = job.salary.slice(0, 80);
-    if (job.applyEmail) payload.applyEmail = job.applyEmail.slice(0, 120);
-    if (job.applyUrl) payload.applyUrl = job.applyUrl.slice(0, 300);
+    if (job.howToApply?.trim()) payload.howToApply = job.howToApply.trim().slice(0, 1500);
+    if (job.applyUrl?.trim()) payload.applyUrl = job.applyUrl.trim().slice(0, 300);
+    if (job.aboutCompany?.trim()) payload.aboutCompany = job.aboutCompany.trim().slice(0, 3000);
+    if (job.companyWebsite?.trim()) payload.companyWebsite = job.companyWebsite.trim().slice(0, 300);
     batch.set(ref, payload);
   }
 
@@ -385,8 +400,7 @@ export async function createJobAdmin(job: Job, user: User): Promise<void> {
       jobType: job.jobType,
       experienceLevel: job.experienceLevel,
       description: job.description.trim().slice(0, 5000),
-      requirements: job.requirements.map((r) => r.trim()).filter(Boolean).slice(0, 25),
-      howToApply: job.howToApply.trim().slice(0, 1500),
+      requirementsText: (job.requirementsText || '').trim().slice(0, 5000),
       deadline: job.deadline,
       publishedAt: job.publishedAt,
       status: job.status,
@@ -397,8 +411,10 @@ export async function createJobAdmin(job: Job, user: User): Promise<void> {
     };
     if (job.logoUrl?.trim()) payload.logoUrl = job.logoUrl.trim().slice(0, 500);
     if (job.salary?.trim()) payload.salary = job.salary.trim().slice(0, 80);
-    if (job.applyEmail?.trim()) payload.applyEmail = job.applyEmail.trim().slice(0, 120);
+    if (job.howToApply?.trim()) payload.howToApply = job.howToApply.trim().slice(0, 1500);
     if (job.applyUrl?.trim()) payload.applyUrl = job.applyUrl.trim().slice(0, 300);
+    if (job.aboutCompany?.trim()) payload.aboutCompany = job.aboutCompany.trim().slice(0, 3000);
+    if (job.companyWebsite?.trim()) payload.companyWebsite = job.companyWebsite.trim().slice(0, 300);
     await setDoc(doc(db, 'jobs', job.slug), payload);
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
@@ -419,10 +435,17 @@ export async function updateJobAdmin(job: Job): Promise<void> {
       experienceLevel: job.experienceLevel,
       salary: job.salary?.trim() ? job.salary.trim().slice(0, 80) : deleteField(),
       description: job.description.trim().slice(0, 5000),
-      requirements: job.requirements.map((r) => r.trim()).filter(Boolean).slice(0, 25),
-      howToApply: job.howToApply.trim().slice(0, 1500),
-      applyEmail: job.applyEmail?.trim() ? job.applyEmail.trim().slice(0, 120) : deleteField(),
+      requirementsText: (job.requirementsText || '').trim().slice(0, 5000),
+      requirements: deleteField(),
+      howToApply: job.howToApply?.trim() ? job.howToApply.trim().slice(0, 1500) : deleteField(),
+      applyEmail: deleteField(),
       applyUrl: job.applyUrl?.trim() ? job.applyUrl.trim().slice(0, 300) : deleteField(),
+      aboutCompany: job.aboutCompany?.trim()
+        ? job.aboutCompany.trim().slice(0, 3000)
+        : deleteField(),
+      companyWebsite: job.companyWebsite?.trim()
+        ? job.companyWebsite.trim().slice(0, 300)
+        : deleteField(),
       deadline: job.deadline,
       publishedAt: job.publishedAt,
       status: job.status,
@@ -432,6 +455,36 @@ export async function updateJobAdmin(job: Job): Promise<void> {
     await updateDoc(doc(db, 'jobs', docId), payload);
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function removeLegacyApplyEmailsAdmin(): Promise<{
+  scanned: number;
+  cleared: number;
+}> {
+  try {
+    const snap = await getDocs(collection(db, 'jobs'));
+    const targets = snap.docs.filter((docSnap) => 'applyEmail' in docSnap.data());
+    const CHUNK_SIZE = 400;
+
+    for (let i = 0; i < targets.length; i += CHUNK_SIZE) {
+      const chunk = targets.slice(i, i + CHUNK_SIZE);
+      const batch = writeBatch(db);
+      for (const docSnap of chunk) {
+        batch.update(docSnap.ref, {
+          applyEmail: deleteField(),
+          updatedAt: serverTimestamp(),
+        });
+      }
+      await batch.commit();
+    }
+
+    return {
+      scanned: snap.size,
+      cleared: targets.length,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, 'jobs');
   }
 }
 
@@ -460,10 +513,11 @@ export async function submitPublicJobToFirestore(params: {
   experienceLevel: Job['experienceLevel'];
   salary?: string;
   description: string;
-  requirements: string[];
-  howToApply: string;
-  applyEmail: string;
+  requirementsText: string;
+  howToApply?: string;
   applyUrl?: string;
+  aboutCompany?: string;
+  companyWebsite?: string;
   deadline: string;
   todayAd: string;
   contactEmail: string;
@@ -515,9 +569,7 @@ export async function submitPublicJobToFirestore(params: {
     jobType: params.jobType,
     experienceLevel: params.experienceLevel,
     description: params.description.trim().slice(0, 5000),
-    requirements: params.requirements.map((r) => r.trim().slice(0, 300)).filter(Boolean).slice(0, 25),
-    howToApply: params.howToApply.trim().slice(0, 1500),
-    applyEmail: params.applyEmail.trim().slice(0, 120),
+    requirementsText: params.requirementsText.trim().slice(0, 5000),
     deadline: params.deadline,
     publishedAt: params.todayAd,
     status: 'pending',
@@ -529,7 +581,10 @@ export async function submitPublicJobToFirestore(params: {
   };
   if (logoUrl) jobPayload.logoUrl = logoUrl;
   if (params.salary?.trim()) jobPayload.salary = params.salary.trim().slice(0, 80);
+  if (params.howToApply?.trim()) jobPayload.howToApply = params.howToApply.trim().slice(0, 1500);
   if (params.applyUrl?.trim()) jobPayload.applyUrl = params.applyUrl.trim().slice(0, 300);
+  if (params.aboutCompany?.trim()) jobPayload.aboutCompany = params.aboutCompany.trim().slice(0, 3000);
+  if (params.companyWebsite?.trim()) jobPayload.companyWebsite = params.companyWebsite.trim().slice(0, 300);
 
   batch.set(doc(db, 'jobs', jobId), jobPayload);
 

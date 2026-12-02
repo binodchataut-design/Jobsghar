@@ -9,8 +9,8 @@ import {
   Share2,
   Check,
   Copy,
-  Mail,
   ExternalLink,
+  Globe,
 } from 'lucide-react';
 import type { Job } from '../types/portal';
 import { Link } from '../lib/router';
@@ -60,6 +60,14 @@ export function JobDetailPage({
 
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(`${shareText} — ${shareUrl}`)}`;
   const facebookHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
+
+  const safeApplyUrl =
+    job.applyUrl && /^https?:\/\//i.test(job.applyUrl.trim()) ? job.applyUrl.trim() : undefined;
+  const safeCompanyWebsite =
+    job.companyWebsite && /^https:\/\//i.test(job.companyWebsite.trim())
+      ? job.companyWebsite.trim()
+      : undefined;
+  const hasAboutCompany = Boolean(job.aboutCompany?.trim() || safeCompanyWebsite);
 
   const handleCopy = async () => {
     try {
@@ -162,40 +170,73 @@ export function JobDetailPage({
         {/* Requirements */}
         <section className="space-y-3">
           <h2 className="font-heading text-xl font-semibold text-[#1F2A37]">Requirements</h2>
-          <ul className="space-y-2.5 list-disc pl-5 text-base text-[#1F2A37]/90 leading-relaxed">
-            {job.requirements.map((req, idx) => (
-              <li key={idx}>{req}</li>
-            ))}
-          </ul>
+          {job.requirementsText && job.requirementsText.trim() ? (
+            <FormattedText text={job.requirementsText} />
+          ) : job.requirements && job.requirements.length > 0 ? (
+            <ul className="space-y-2.5 list-disc pl-5 text-base text-[#1F2A37]/90 leading-relaxed">
+              {job.requirements.map((req, idx) => (
+                <li key={idx}>{req}</li>
+              ))}
+            </ul>
+          ) : null}
         </section>
+
+        {/* About the Company (shown only when filled) */}
+        {hasAboutCompany && (
+          <section className="space-y-4 pt-6 border-t border-[#E2ECF7]">
+            <h2 className="font-heading text-xl font-semibold text-[#1F2A37]">
+              About the Company
+            </h2>
+            <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-5 sm:p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <CompanyLogo company={job.company} logoUrl={job.logoUrl} />
+                  <p className="font-heading text-base font-bold text-[#1E4E8C] truncate">
+                    {job.company}
+                  </p>
+                </div>
+                {safeCompanyWebsite && (
+                  <a
+                    href={safeCompanyWebsite}
+                    target="_blank"
+                    rel="nofollow noopener"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-xs font-semibold text-[#1E4E8C] transition-colors shrink-0"
+                  >
+                    <Globe className="w-3.5 h-3.5 text-[#4A90D9]" />
+                    <span>Visit website</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+              </div>
+              {job.aboutCompany?.trim() && <FormattedText text={job.aboutCompany} />}
+            </div>
+          </section>
+        )}
 
         {/* How to Apply */}
         <section className="bg-[#EAF3FC] rounded-2xl p-6 space-y-4">
           <h2 className="font-heading text-xl font-semibold text-[#1E4E8C]">How to Apply</h2>
-          <p className="text-sm sm:text-base text-[#1F2A37] leading-relaxed">{job.howToApply}</p>
+          {job.howToApply?.trim() ? (
+            <p className="text-sm sm:text-base text-[#1F2A37] leading-relaxed whitespace-pre-line">
+              {job.howToApply}
+            </p>
+          ) : safeApplyUrl ? (
+            <p className="text-sm sm:text-base text-[#1F2A37] leading-relaxed">
+              Submit your application directly on the employer&apos;s online application page below.
+            </p>
+          ) : null}
 
-          {!expired && (
+          {!expired && safeApplyUrl && (
             <div className="flex flex-wrap gap-3 pt-1">
-              {job.applyEmail && (
-                <a
-                  href={`mailto:${job.applyEmail}?subject=${encodeURIComponent(`Application for ${job.title}`)}`}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-[#1F2A37] text-sm font-semibold transition-colors"
-                >
-                  <Mail className="w-4 h-4" />
-                  Apply via Email
-                </a>
-              )}
-              {job.applyUrl && (
-                <a
-                  href={job.applyUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-sm font-semibold transition-colors"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                  Apply Online
-                </a>
-              )}
+              <a
+                href={safeApplyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-sm font-semibold transition-colors"
+              >
+                <ExternalLink className="w-4 h-4" />
+                Apply Online
+              </a>
             </div>
           )}
         </section>

@@ -35,6 +35,7 @@ import {
   approvePendingJobAdmin,
   rejectPendingJobAdmin,
   fetchSubmissionContactAdmin,
+  removeLegacyApplyEmailsAdmin,
 } from '../lib/firebase';
 import { daysBetweenAd, formatDualDate, getTodayNepalAd } from '../lib/bsDate';
 import type {
@@ -95,6 +96,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
 
   // Collapsible developer tools at bottom
   const [devOpen, setDevOpen] = useState(false);
+  const [cleanupConfirmOpen, setCleanupConfirmOpen] = useState(false);
 
   const todayAd = getTodayNepalAd();
 
@@ -311,6 +313,27 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
       onDataChanged();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not delete record.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleCleanupLegacyEmails = async () => {
+    setBusy(true);
+    setError('');
+    setFeedback('');
+    try {
+      const res = await removeLegacyApplyEmailsAdmin();
+      setFeedback(
+        res.cleared > 0
+          ? `Removed legacy public applyEmail field from ${res.cleared} of ${res.scanned} jobs.`
+          : `Checked ${res.scanned} jobs — no legacy applyEmail fields remain.`
+      );
+      setCleanupConfirmOpen(false);
+      await loadAdminRecords();
+      onDataChanged();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not remove legacy apply emails.');
     } finally {
       setBusy(false);
     }
@@ -1271,6 +1294,14 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
               >
                 Refresh Firestore Records
               </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setCleanupConfirmOpen(true)}
+                className="px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-xs font-semibold disabled:opacity-50 cursor-pointer"
+              >
+                Remove legacy public apply emails
+              </button>
             </div>
           )}
         </section>
@@ -1341,23 +1372,58 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
 
             <div className="space-y-2">
               <h4 className="font-heading text-base font-semibold text-[#1F2A37]">Requirements</h4>
-              <ul className="list-disc pl-5 text-sm text-[#1F2A37]/90 space-y-1.5">
-                {previewJob.requirements.map((req, idx) => (
-                  <li key={idx}>{req}</li>
-                ))}
-              </ul>
+              {previewJob.requirementsText && previewJob.requirementsText.trim() ? (
+                <FormattedText text={previewJob.requirementsText} />
+              ) : previewJob.requirements && previewJob.requirements.length > 0 ? (
+                <ul className="list-disc pl-5 text-sm text-[#1F2A37]/90 space-y-1.5">
+                  {previewJob.requirements.map((req, idx) => (
+                    <li key={idx}>{req}</li>
+                  ))}
+                </ul>
+              ) : null}
             </div>
+
+            {(previewJob.aboutCompany?.trim() ||
+              (previewJob.companyWebsite &&
+                /^https:\/\//i.test(previewJob.companyWebsite.trim()))) && (
+              <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h4 className="font-heading text-base font-semibold text-[#1F2A37]">
+                    About the Company
+                  </h4>
+                  {previewJob.companyWebsite &&
+                    /^https:\/\//i.test(previewJob.companyWebsite.trim()) && (
+                      <a
+                        href={previewJob.companyWebsite.trim()}
+                        target="_blank"
+                        rel="nofollow noopener"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E4E8C] underline"
+                      >
+                        <Globe className="w-3.5 h-3.5" />
+                        <span>Visit website</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                </div>
+                {previewJob.aboutCompany?.trim() && (
+                  <FormattedText text={previewJob.aboutCompany} />
+                )}
+              </div>
+            )}
 
             <div className="rounded-2xl bg-[#EAF3FC] p-4 space-y-2">
               <h4 className="font-heading text-sm font-bold text-[#1E4E8C]">How to Apply</h4>
-              <p className="text-sm text-[#1F2A37]">{previewJob.howToApply}</p>
-              <div className="flex flex-wrap gap-3 text-xs font-medium text-[#1E4E8C] pt-1">
-                {previewJob.applyEmail && (
-                  <span className="inline-flex items-center gap-1">
-                    <Mail className="w-3.5 h-3.5" /> {previewJob.applyEmail}
-                  </span>
-                )}
-                {previewJob.applyUrl && /^https?:\/\//i.test(previewJob.applyUrl) && (
+              {previewJob.howToApply?.trim() ? (
+                <p className="text-sm text-[#1F2A37] whitespace-pre-line">
+                  {previewJob.howToApply}
+                </p>
+              ) : previewJob.applyUrl ? (
+                <p className="text-sm text-[#1F2A37]">
+                  Apply online via the employer&apos;s application link below.
+                </p>
+              ) : null}
+              {previewJob.applyUrl && /^https?:\/\//i.test(previewJob.applyUrl) && (
+                <div className="flex flex-wrap gap-3 text-xs font-medium text-[#1E4E8C] pt-1">
                   <a
                     href={previewJob.applyUrl}
                     target="_blank"
@@ -1366,8 +1432,8 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   >
                     <ExternalLink className="w-3.5 h-3.5" /> {previewJob.applyUrl}
                   </a>
-                )}
-              </div>
+                </div>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-[#E2ECF7]">
@@ -1499,6 +1565,17 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
         busy={busy}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleConfirmDelete}
+      />
+
+      {/* Confirmation Dialog for Legacy applyEmail Cleanup */}
+      <ConfirmDialog
+        open={cleanupConfirmOpen}
+        title="Remove legacy public apply emails?"
+        message="This one-time cleanup permanently removes the old public applyEmail field from any existing job documents in Firestore. Private submissionContacts remain untouched."
+        confirmLabel="Yes, remove legacy emails"
+        busy={busy}
+        onCancel={() => setCleanupConfirmOpen(false)}
+        onConfirm={handleCleanupLegacyEmails}
       />
     </div>
   );

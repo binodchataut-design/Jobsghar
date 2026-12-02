@@ -36,16 +36,33 @@ export interface Job {
   experienceLevel: ExperienceLevel;
   salary?: string;
   description: string;
-  requirements: string[];
-  howToApply: string;
-  applyEmail?: string;
+  requirementsText?: string;
+  /** Legacy array field retained only for reading pre-migration records */
+  requirements?: string[];
+  howToApply?: string;
   applyUrl?: string;
+  aboutCompany?: string;
+  companyWebsite?: string;
   deadline: string; // YYYY-MM-DD (AD)
   publishedAt: string; // YYYY-MM-DD (AD)
   status: RecordStatus;
   featured: boolean;
   submittedVia?: 'public-form' | 'admin';
   authorId?: string;
+}
+
+export function getJobRequirementsText(job: Pick<Job, 'requirementsText' | 'requirements'>): string {
+  if (job.requirementsText && job.requirementsText.trim()) {
+    return job.requirementsText.trim();
+  }
+  if (Array.isArray(job.requirements) && job.requirements.length > 0) {
+    return job.requirements
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => (line.startsWith('-') || line.startsWith('•') ? line : `- ${line}`))
+      .join('\n');
+  }
+  return '';
 }
 
 export interface SubmissionContact {

@@ -63,22 +63,40 @@
           "minLength": 20,
           "maxLength": 5000
         },
+        "requirementsText": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 5000,
+          "description": "Free-text requirements supporting paragraphs, bullets, numbered lines, and bold formatting"
+        },
         "requirements": {
           "type": "array",
-          "description": "List of job requirements (1 to 25 items)"
+          "description": "Legacy requirements list on older records; converted to requirementsText on edit"
         },
         "howToApply": {
           "type": "string",
-          "minLength": 10,
           "maxLength": 1500
         },
         "applyEmail": {
           "type": "string",
-          "maxLength": 120
+          "maxLength": 120,
+          "description": "Deprecated legacy field tolerated only on older records and never exposed publicly"
         },
         "applyUrl": {
           "type": "string",
-          "maxLength": 300
+          "maxLength": 300,
+          "pattern": "^https://.+"
+        },
+        "aboutCompany": {
+          "type": "string",
+          "maxLength": 3000,
+          "description": "Optional free-text description about the hiring company"
+        },
+        "companyWebsite": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^https://.+",
+          "description": "Optional company website URL starting with https://"
         },
         "deadline": {
           "type": "string",
@@ -126,8 +144,6 @@
         "jobType",
         "experienceLevel",
         "description",
-        "requirements",
-        "howToApply",
         "deadline",
         "publishedAt",
         "status",

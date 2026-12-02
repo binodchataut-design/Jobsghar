@@ -22,7 +22,6 @@ import { submitPublicJobToFirestore } from '../lib/firebase';
 import { Link } from '../lib/router';
 import { CompanyLogo } from '../components/CompanyLogo';
 import { FormattingTextarea } from '../components/admin/FormattingTextarea';
-import { LinesEditor } from '../components/admin/LinesEditor';
 
 const SUBMISSION_HISTORY_KEY = 'jobsghar_public_job_submissions_v1';
 const ONE_HOUR_MS = 60 * 60 * 1000;
@@ -85,10 +84,11 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
   const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel>('Mid Level');
   const [salary, setSalary] = useState('');
   const [description, setDescription] = useState('');
-  const [requirements, setRequirements] = useState<string[]>(['']);
-  const [howToApply, setHowToApply] = useState('');
-  const [applyEmail, setApplyEmail] = useState('');
+  const [requirementsText, setRequirementsText] = useState('');
   const [applyUrl, setApplyUrl] = useState('');
+  const [howToApply, setHowToApply] = useState('');
+  const [companyWebsite, setCompanyWebsite] = useState('');
+  const [aboutCompany, setAboutCompany] = useState('');
   const [deadline, setDeadline] = useState(defaultDeadline);
 
   // Private employer verification fields (stored only in submissionContacts)
@@ -150,10 +150,11 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
     setExperienceLevel('Mid Level');
     setSalary('');
     setDescription('');
-    setRequirements(['']);
-    setHowToApply('');
-    setApplyEmail('');
+    setRequirementsText('');
     setApplyUrl('');
+    setHowToApply('');
+    setCompanyWebsite('');
+    setAboutCompany('');
     setDeadline(defaultDeadline);
     setContactEmail('');
     setContactPhone('');
@@ -212,28 +213,35 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
       errs.push('Job description must be 5,000 characters or shorter.');
     }
 
-    const cleanReqs = requirements.map((r) => r.trim()).filter(Boolean);
-    if (cleanReqs.length === 0) {
-      errs.push('Please add at least one requirement line.');
-    } else if (cleanReqs.length > 25) {
-      errs.push('Please keep requirements to at most 25 lines.');
-    } else if (cleanReqs.some((r) => r.length > 300)) {
-      errs.push('Each requirement line must be 300 characters or shorter.');
-    }
-
-    const cleanHowToApply = howToApply.trim();
-    if (cleanHowToApply.length < 10 || cleanHowToApply.length > 1500) {
-      errs.push('Please explain how candidates should apply (10 to 1,500 characters).');
-    }
-
-    const cleanApplyEmail = applyEmail.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanApplyEmail) || cleanApplyEmail.length > 120) {
-      errs.push('Please enter a valid Apply Email address where candidates can send applications.');
+    const cleanReqs = requirementsText.trim();
+    if (cleanReqs.length < 10) {
+      errs.push('Please enter job requirements (at least 10 characters).');
+    } else if (cleanReqs.length > 5000) {
+      errs.push('Requirements must be 5,000 characters or shorter.');
     }
 
     const cleanApplyUrl = applyUrl.trim();
-    if (cleanApplyUrl && (!/^https?:\/\/.+/.test(cleanApplyUrl) || cleanApplyUrl.length > 300)) {
-      errs.push('Apply Link must start with https:// or http:// (or leave it blank).');
+    if (cleanApplyUrl && (!/^https:\/\/.+/.test(cleanApplyUrl) || cleanApplyUrl.length > 300)) {
+      errs.push('Apply Link must start with https:// (up to 300 characters), or leave it blank.');
+    }
+
+    const cleanHowToApply = howToApply.trim();
+    if (cleanHowToApply && (cleanHowToApply.length < 5 || cleanHowToApply.length > 1500)) {
+      errs.push('How to Apply instructions must be between 5 and 1,500 characters.');
+    }
+
+    if (!cleanApplyUrl && !cleanHowToApply) {
+      errs.push('Please provide either an Apply Link (https://...) or How to Apply instructions.');
+    }
+
+    const cleanWebsite = companyWebsite.trim();
+    if (cleanWebsite && (!/^https:\/\/.+/.test(cleanWebsite) || cleanWebsite.length > 300)) {
+      errs.push('Company Website must start with https:// (up to 300 characters), or leave it blank.');
+    }
+
+    const cleanAboutCompany = aboutCompany.trim();
+    if (cleanAboutCompany.length > 3000) {
+      errs.push('About the Company must be 3,000 characters or shorter.');
     }
 
     if (!/^\d{4}-\d{2}-\d{2}$/.test(deadline)) {
@@ -254,10 +262,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
 
     const cleanContactPhone = contactPhone.trim();
     const digitsOnly = cleanContactPhone.replace(/\D/g, '');
-    if (
-      !/^[0-9+()\-\s]{7,30}$/.test(cleanContactPhone) ||
-      digitsOnly.length < 7
-    ) {
+    if (!/^[0-9+()\-\s]{7,30}$/.test(cleanContactPhone) || digitsOnly.length < 7) {
       errs.push('Please enter a valid contact phone number (at least 7 digits).');
     }
 
@@ -291,10 +296,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
     const validationErrors = validate();
     if (validationErrors.length > 0) {
       setErrors(validationErrors);
-      if (
-        mathChallenge &&
-        Number(mathAnswer.trim()) !== mathChallenge.a + mathChallenge.b
-      ) {
+      if (mathChallenge && Number(mathAnswer.trim()) !== mathChallenge.a + mathChallenge.b) {
         setMathChallenge(makeMathChallenge());
         setMathAnswer('');
       }
@@ -315,10 +317,11 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
         experienceLevel,
         salary,
         description,
-        requirements,
+        requirementsText,
         howToApply,
-        applyEmail,
         applyUrl,
+        aboutCompany,
+        companyWebsite,
         deadline,
         todayAd,
         contactEmail,
@@ -653,32 +656,30 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
         </div>
 
         {/* Section 2: Role Description & Requirements */}
-        <div className="space-y-4 pt-2">
+        <div className="space-y-5 pt-2">
           <h2 className="font-heading text-lg font-bold text-[#1E4E8C] border-b border-[#E2ECF7] pb-2">
             2. Role Description &amp; Requirements
           </h2>
 
-          <div className="space-y-1">
-            <FormattingTextarea
-              id="post-job-desc"
-              label="Job Description"
-              required
-              value={description}
-              onChange={setDescription}
-              placeholder="Describe key responsibilities, work location details, and team expectations..."
-            />
-            <p className="text-xs text-[#6B7A8C] text-right tabular-nums">
-              {description.trim().length} / 5000 characters
-            </p>
-          </div>
+          <FormattingTextarea
+            id="post-job-desc"
+            label="Job Description"
+            required
+            maxLength={5000}
+            value={description}
+            onChange={setDescription}
+            placeholder="Describe key responsibilities, work location details, and team expectations..."
+          />
 
-          <LinesEditor
+          <FormattingTextarea
+            id="post-job-requirements"
             label="Requirements"
-            addLabel="Add requirement line"
-            lines={requirements}
-            onChange={setRequirements}
-            placeholder="e.g., Bachelor's degree in Commerce or Management"
-            maxLines={25}
+            required
+            maxLength={5000}
+            rows={7}
+            value={requirementsText}
+            onChange={setRequirementsText}
+            placeholder="Paste or type required education, experience, skills, or bullet points..."
           />
         </div>
 
@@ -689,8 +690,29 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
           </h2>
 
           <div className="space-y-1.5">
+            <label htmlFor="post-job-url" className="block text-sm font-medium text-[#1F2A37]">
+              Apply Link <span className="text-xs font-normal text-[#4A90D9]">(Recommended, optional)</span>
+            </label>
+            <input
+              id="post-job-url"
+              type="url"
+              maxLength={300}
+              value={applyUrl}
+              onChange={(e) => setApplyUrl(e.target.value)}
+              placeholder="https://company.com.np/careers/apply"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+            />
+            <p className="text-xs text-[#6B7A8C]">
+              Paste the link to your online application page. You can also add instructions below.
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
             <label htmlFor="post-job-apply" className="block text-sm font-medium text-[#1F2A37]">
-              How to Apply <span className="text-rose-600">*</span>
+              How to Apply{' '}
+              <span className="text-xs font-normal text-[#6B7A8C]">
+                (Optional if Apply Link is given)
+              </span>
             </label>
             <textarea
               id="post-job-apply"
@@ -698,51 +720,51 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
               maxLength={1500}
               value={howToApply}
               onChange={(e) => setHowToApply(e.target.value)}
-              placeholder="Explain what documents candidates should send and where to apply..."
+              placeholder="Explain what documents candidates should prepare or how to apply..."
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+            />
+          </div>
+        </div>
+
+        {/* Section 4: About the Company */}
+        <div className="space-y-4 pt-2">
+          <h2 className="font-heading text-lg font-bold text-[#1E4E8C] border-b border-[#E2ECF7] pb-2">
+            4. About the Company (Optional)
+          </h2>
+
+          <div className="space-y-1.5">
+            <label htmlFor="post-company-website" className="block text-sm font-medium text-[#1F2A37]">
+              Company Website (Optional)
+            </label>
+            <input
+              id="post-company-website"
+              type="url"
+              maxLength={300}
+              value={companyWebsite}
+              onChange={(e) => setCompanyWebsite(e.target.value)}
+              placeholder="https://company.com.np"
               className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label htmlFor="post-job-email" className="block text-sm font-medium text-[#1F2A37]">
-                Public Apply Email <span className="text-rose-600">*</span>
-              </label>
-              <input
-                id="post-job-email"
-                type="email"
-                maxLength={120}
-                value={applyEmail}
-                onChange={(e) => setApplyEmail(e.target.value)}
-                placeholder="careers@company.com.np"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label htmlFor="post-job-url" className="block text-sm font-medium text-[#1F2A37]">
-                Apply Link (Optional)
-              </label>
-              <input
-                id="post-job-url"
-                type="url"
-                maxLength={300}
-                value={applyUrl}
-                onChange={(e) => setApplyUrl(e.target.value)}
-                placeholder="https://company.com.np/careers"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
-              />
-            </div>
-          </div>
+          <FormattingTextarea
+            id="post-about-company"
+            label="About the Company (Optional)"
+            maxLength={3000}
+            rows={4}
+            value={aboutCompany}
+            onChange={setAboutCompany}
+            placeholder="Share a brief overview of your organization, culture, or mission..."
+          />
         </div>
 
-        {/* Section 4: Private Verification Contact */}
+        {/* Section 5: Private Verification Contact */}
         <div className="rounded-2xl border border-[#D4E6FA] bg-[#EAF3FC]/55 p-4 sm:p-5 space-y-4">
           <div className="flex items-start gap-2.5">
             <Lock className="w-4 h-4 text-[#1E4E8C] shrink-0 mt-0.5" />
             <div>
               <h2 className="font-heading text-base font-bold text-[#1E4E8C]">
-                4. Employer Verification Contact (Private)
+                5. Employer Verification Contact (Private)
               </h2>
               <p className="text-xs text-[#6B7A8C]">
                 These details are never shown publicly on the website or search engines. Our team
@@ -790,7 +812,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
           </div>
         </div>
 
-        {/* Section 5: Simple Robot Verification */}
+        {/* Section 6: Simple Robot Verification */}
         <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-2.5">
             <ShieldCheck className="w-5 h-5 text-[#4A90D9] shrink-0 mt-0.5" />

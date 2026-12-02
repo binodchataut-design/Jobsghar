@@ -13,15 +13,18 @@ export const SAMPLE_JOBS: Job[] = [
     salary: 'NPR 55,000 – 75,000 / month',
     description:
       'Himalayan Sunrise Bank Ltd. is seeking an experienced Branch Operations & Credit Officer for our New Baneshwor main branch in Kathmandu. You will oversee daily retail banking workflows, evaluate SME loan proposals, ensure Nepal Rastra Bank compliance, and deliver courteous service to walk-in and corporate customers.',
-    requirements: [
-      'Bachelor’s degree in Business Administration, Finance, or Economics (Master’s preferred).',
-      'Minimum 2 years of experience in commercial banking operations or SME credit appraisal in Nepal.',
-      'Working knowledge of Nepal Rastra Bank directives, KYC/AML standards, and core banking software.',
-      'Fluent in written and spoken Nepali and English.',
-    ],
+    requirementsText: [
+      '- Bachelor’s degree in Business Administration, Finance, or Economics (Master’s preferred).',
+      '- Minimum 2 years of experience in commercial banking operations or SME credit appraisal in Nepal.',
+      '- Working knowledge of Nepal Rastra Bank directives, KYC/AML standards, and core banking software.',
+      '- Fluent in written and spoken Nepali and English.',
+    ].join('\n'),
     howToApply:
-      'Send your updated CV and a brief cover letter mentioning the job title in the subject line to careers@himalayansunrisebank.example.np before the deadline.',
-    applyEmail: 'careers@himalayansunrisebank.example.np',
+      'Submit your updated CV and a brief cover letter mentioning the job title through our official careers portal before the application deadline.',
+    applyUrl: 'https://careers.himalayansunrisebank.example.np/branch-operations-officer',
+    aboutCompany:
+      'Himalayan Sunrise Bank Ltd. is an A-class commercial bank serving households and small businesses across all seven provinces of Nepal.\n\nWe prioritize transparent lending, digital banking access, and supportive long-term career growth for banking professionals.',
+    companyWebsite: 'https://himalayansunrisebank.example.np',
     deadline: '2026-12-28',
     publishedAt: '2026-11-28',
     status: 'published',
@@ -39,15 +42,18 @@ export const SAMPLE_JOBS: Job[] = [
     salary: 'NPR 85,000 – 1,25,000 / month',
     description:
       'Join our product engineering team at Jhamsikhel, Lalitpur to build modern fintech and civic platforms used across Nepal. You will design clean TypeScript APIs, build responsive React interfaces, and collaborate with product designers in a supportive hybrid work environment.',
-    requirements: [
-      '2+ years of hands-on experience with React, TypeScript, and Node.js.',
-      'Familiarity with PostgreSQL or Firestore, REST APIs, and Tailwind CSS.',
-      'Strong attention to performance, accessibility, and clean code structure.',
-      'Ability to work collaboratively from our Lalitpur office 3 days a week.',
-    ],
+    requirementsText: [
+      '- 2+ years of hands-on experience with React, TypeScript, and Node.js.',
+      '- Familiarity with PostgreSQL or Firestore, REST APIs, and Tailwind CSS.',
+      '- Strong attention to performance, accessibility, and clean code structure.',
+      '- Ability to work collaboratively from our Lalitpur office 3 days a week.',
+    ].join('\n'),
     howToApply:
-      'Email your resume along with links to your GitHub or portfolio projects to talent@sagarmathalabs.example.np.',
-    applyEmail: 'talent@sagarmathalabs.example.np',
+      'Apply online with your updated resume along with links to your GitHub or portfolio projects.',
+    applyUrl: 'https://sagarmathalabs.example.np/careers/full-stack-developer',
+    aboutCompany:
+      'Sagarmatha Digital Labs builds civic technology, payments integrations, and workflow tools tailored for Nepali institutions and startups from our studio in Jhamsikhel.',
+    companyWebsite: 'https://sagarmathalabs.example.np',
     deadline: '2026-12-25',
     publishedAt: '2026-11-29',
     status: 'published',
@@ -65,15 +71,18 @@ export const SAMPLE_JOBS: Job[] = [
     salary: 'NPR 65,000 – 90,000 / month',
     description:
       'Annapurna Hydropower & Infra Co. requires a dedicated Civil Site Engineer to supervise headworks, concrete lining, and access road quality control for our 18 MW run-of-river project in Kaski district near Pokhara. Accommodation and site allowances are provided.',
-    requirements: [
-      'Bachelor’s degree in Civil Engineering (NEC registered engineer).',
-      'At least 3 years of site supervision experience in hydropower or road infrastructure projects.',
-      'Proficiency in AutoCAD, quantity estimation, and daily progress reporting.',
-      'Willingness to stay at the project site in Kaski with scheduled home leave.',
-    ],
+    requirementsText: [
+      '- Bachelor’s degree in Civil Engineering (NEC registered engineer).',
+      '- At least 3 years of site supervision experience in hydropower or road infrastructure projects.',
+      '- Proficiency in AutoCAD, quantity estimation, and daily progress reporting.',
+      '- Willingness to stay at the project site in Kaski with scheduled home leave.',
+    ].join('\n'),
     howToApply:
-      'Submit your CV, NEC certificate copy, and academic transcripts to hr@annapurnahydro.example.np.',
-    applyEmail: 'hr@annapurnahydro.example.np',
+      'Submit your CV, NEC registration certificate copy, and academic transcripts through our online application page or at our Pokhara Lakeside project office.',
+    applyUrl: 'https://annapurnahydro.example.np/jobs/civil-site-engineer',
+    aboutCompany:
+      'Annapurna Hydropower & Infra Co. develops clean run-of-river hydroelectric and mountain road infrastructure in Gandaki Province with a strong focus on engineering safety.',
+    companyWebsite: 'https://annapurnahydro.example.np',
     deadline: '2026-12-22',
     publishedAt: '2026-11-27',
     status: 'published',
@@ -91,15 +100,15 @@ export const SAMPLE_JOBS: Job[] = [
     salary: 'NPR 95,000 – 1,15,000 / month',
     description:
       'Lumbini Rural Health Initiative is implementing a maternal and neonatal health strengthening program across local palikas in Rupandehi and Kapilvastu. The Program Coordinator will liaise with municipal health sections, conduct training workshops, and track monthly health indicators.',
-    requirements: [
-      'Master’s degree in Public Health (MPH) or related health discipline.',
-      'Minimum 4 years of NGO/INGO project coordination experience in Lumbini Province.',
-      'Proven experience working with local government health offices and FCHVs.',
-      'Valid two-wheeler driving license is an added advantage.',
-    ],
+    requirementsText: [
+      '- Master’s degree in Public Health (MPH) or related health discipline.',
+      '- Minimum 4 years of NGO/INGO project coordination experience in Lumbini Province.',
+      '- Proven experience working with local government health offices and FCHVs.',
+      '- Valid two-wheeler driving license is an added advantage.',
+    ].join('\n'),
     howToApply:
-      'Interested candidates should send a 2-page CV and motivation letter to jobs@lumbinihealth.example.np.',
-    applyEmail: 'jobs@lumbinihealth.example.np',
+      'Interested candidates should submit a 2-page CV and motivation letter via the recruitment form linked below.',
+    applyUrl: 'https://lumbinihealth.example.np/vacancies/public-health-coordinator',
     deadline: '2026-12-19',
     publishedAt: '2026-11-25',
     status: 'published',
@@ -117,15 +126,14 @@ export const SAMPLE_JOBS: Job[] = [
     salary: 'NPR 42,000 – 52,000 / month',
     description:
       'Araniko Model Secondary School in Suryabinayak, Bhaktapur invites applications from passionate educators to teach Grades 9 and 10 Compulsory and Optional Mathematics. We offer small class sizes, modern classroom resources, and professional development.',
-    requirements: [
-      'Bachelor’s or Master’s degree in Mathematics or Mathematics Education.',
-      'Teaching license from the Teacher Service Commission or equivalent experience.',
-      'Strong classroom communication skills in both English and Nepali.',
-      'Fresh graduates with strong academic records are encouraged to apply.',
-    ],
+    requirementsText: [
+      '- Bachelor’s or Master’s degree in Mathematics or Mathematics Education.',
+      '- Teaching license from the Teacher Service Commission or equivalent experience.',
+      '- Strong classroom communication skills in both English and Nepali.',
+      '- Fresh graduates with strong academic records are encouraged to apply.',
+    ].join('\n'),
     howToApply:
-      'Drop your CV at the school administration office in Suryabinayak or email principals.office@aranikoschool.example.np.',
-    applyEmail: 'principals.office@aranikoschool.example.np',
+      'Drop your printed CV and copies of academic certificates at the school administration office in Suryabinayak, Bhaktapur between 9:00 AM and 3:30 PM on school days.',
     deadline: '2026-12-30',
     publishedAt: '2026-11-30',
     status: 'published',
@@ -143,14 +151,14 @@ export const SAMPLE_JOBS: Job[] = [
     salary: 'NPR 80,000 – 1,00,000 / month',
     description:
       'Koshi Community Hospital in Biratnagar is looking for an NMC-registered Medical Officer to manage outpatient consultations and emergency ward shifts. You will work alongside specialist consultants in a well-equipped 100-bed facility serving eastern Nepal.',
-    requirements: [
-      'MBBS degree from a recognized university with valid Nepal Medical Council (NMC) registration.',
-      'Minimum 1 year of post-internship clinical experience in emergency or general medicine.',
-      'Calm decision-making under pressure and compassionate patient care.',
-    ],
+    requirementsText: [
+      '- MBBS degree from a recognized university with valid Nepal Medical Council (NMC) registration.',
+      '- Minimum 1 year of post-internship clinical experience in emergency or general medicine.',
+      '- Calm decision-making under pressure and compassionate patient care.',
+    ].join('\n'),
     howToApply:
-      'Apply via email with your NMC registration certificate and CV to recruitment@koshihospital.example.np.',
-    applyEmail: 'recruitment@koshihospital.example.np',
+      'Submit your NMC registration certificate, MBBS credentials, and updated CV through the hospital HR portal.',
+    applyUrl: 'https://koshihospital.example.np/careers/medical-officer',
     deadline: '2026-12-21',
     publishedAt: '2026-11-26',
     status: 'published',
@@ -168,14 +176,14 @@ export const SAMPLE_JOBS: Job[] = [
     salary: 'NPR 28,000 – 36,000 / month',
     description:
       'Located near Sauraha, Chitwan, Rapti River Resort & Lodge welcomes domestic and international nature travelers. We are hiring a friendly Front Office Executive to handle check-ins, jungle safari bookings, and guest hospitality.',
-    requirements: [
-      'Bachelor’s degree or diploma in Hotel Management / Tourism.',
-      'Polite communication skills in Nepali and English; knowledge of Hindi or Chinese is a plus.',
-      'Basic proficiency with reservation systems and MS Office.',
-    ],
+    requirementsText: [
+      '- Bachelor’s degree or diploma in Hotel Management / Tourism.',
+      '- Polite communication skills in Nepali and English; knowledge of Hindi or Chinese is a plus.',
+      '- Basic proficiency with reservation systems and MS Office.',
+    ].join('\n'),
     howToApply:
-      'Send your CV and a recent photograph to careers@raptiresort.example.np.',
-    applyEmail: 'careers@raptiresort.example.np',
+      'Visit our Sauraha resort reception desk with your CV and recent photograph, or submit an online application on our careers page.',
+    applyUrl: 'https://raptiresort.example.np/jobs/front-office',
     deadline: '2026-12-26',
     publishedAt: '2026-11-29',
     status: 'published',
@@ -193,14 +201,13 @@ export const SAMPLE_JOBS: Job[] = [
     salary: 'NPR 50,000 + Sales Incentives',
     description:
       'Everest Consumer Goods Pvt. Ltd. sought a Territory Sales Manager to expand wholesale and retail distribution networks across Kathmandu Valley and Kavrepalanchok.',
-    requirements: [
-      'Bachelor’s degree in Management or Marketing.',
-      '3+ years of FMCG distribution management experience in Bagmati Province.',
-      'Strong analytical and dealer relationship skills.',
-    ],
+    requirementsText: [
+      '- Bachelor’s degree in Management or Marketing.',
+      '- 3+ years of FMCG distribution management experience in Bagmati Province.',
+      '- Strong analytical and dealer relationship skills.',
+    ].join('\n'),
     howToApply:
       'Applications for this role have closed as the deadline has passed.',
-    applyEmail: 'hr@everestconsumer.example.np',
     deadline: '2026-11-20',
     publishedAt: '2026-11-01',
     status: 'published',

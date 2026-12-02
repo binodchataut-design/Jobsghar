@@ -127,6 +127,7 @@ export async function getPublishedPortalDataSSR(): Promise<{
       ? jobDocs.map((doc) => {
           const f = doc.fields;
           const id = docIdFromName(doc.name);
+          const legacyReqs = getStrArray(f, 'requirements');
           return {
             id,
             slug: getStr(f, 'slug') || id,
@@ -139,10 +140,12 @@ export async function getPublishedPortalDataSSR(): Promise<{
             experienceLevel: (getStr(f, 'experienceLevel') || 'Mid Level') as ExperienceLevel,
             salary: getOptStr(f, 'salary'),
             description: getStr(f, 'description'),
-            requirements: getStrArray(f, 'requirements'),
-            howToApply: getStr(f, 'howToApply'),
-            applyEmail: getOptStr(f, 'applyEmail'),
+            requirementsText: getOptStr(f, 'requirementsText'),
+            requirements: legacyReqs.length > 0 ? legacyReqs : undefined,
+            howToApply: getOptStr(f, 'howToApply'),
             applyUrl: getOptStr(f, 'applyUrl'),
+            aboutCompany: getOptStr(f, 'aboutCompany'),
+            companyWebsite: getOptStr(f, 'companyWebsite'),
             deadline: getStr(f, 'deadline'),
             publishedAt: getStr(f, 'publishedAt'),
             status: (getStr(f, 'status') || 'published') as RecordStatus,

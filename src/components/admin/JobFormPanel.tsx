@@ -14,20 +14,21 @@ import {
   JOB_TYPES,
   EXPERIENCE_LEVELS,
   NEPAL_DISTRICTS,
+  getJobRequirementsText,
 } from '../../types/portal';
 import { adToBs, getTodayNepalAd } from '../../lib/bsDate';
 import { processCompanyLogoFile, slugifyCompanyLogoId } from '../../lib/imageProcessor';
 import { uploadCompanyLogoAdmin, createJobAdmin, updateJobAdmin } from '../../lib/firebase';
 import { CompanyLogo } from '../CompanyLogo';
 import { FormattingTextarea } from './FormattingTextarea';
-import { LinesEditor } from './LinesEditor';
 
 function generateJobSlug(title: string): string {
-  const clean = title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 60) || 'job-opening';
+  const clean =
+    title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 60) || 'job-opening';
   const num = Math.floor(1000 + Math.random() * 9000);
   return `${clean}-${num}`;
 }
@@ -69,12 +70,13 @@ export function JobFormPanel({
   );
   const [salary, setSalary] = useState(editingJob?.salary || '');
   const [description, setDescription] = useState(editingJob?.description || '');
-  const [requirements, setRequirements] = useState<string[]>(
-    editingJob?.requirements?.length ? editingJob.requirements : ['']
+  const [requirementsText, setRequirementsText] = useState(() =>
+    editingJob ? getJobRequirementsText(editingJob) : ''
   );
-  const [howToApply, setHowToApply] = useState(editingJob?.howToApply || '');
-  const [applyEmail, setApplyEmail] = useState(editingJob?.applyEmail || '');
   const [applyUrl, setApplyUrl] = useState(editingJob?.applyUrl || '');
+  const [howToApply, setHowToApply] = useState(editingJob?.howToApply || '');
+  const [companyWebsite, setCompanyWebsite] = useState(editingJob?.companyWebsite || '');
+  const [aboutCompany, setAboutCompany] = useState(editingJob?.aboutCompany || '');
   const [deadline, setDeadline] = useState(editingJob?.deadline || todayAd);
   const [status, setStatus] = useState<RecordStatus>(editingJob?.status || 'published');
   const [featured, setFeatured] = useState<boolean>(editingJob?.featured ?? false);
@@ -108,7 +110,9 @@ export function JobFormPanel({
     if (!file) return;
 
     if (company.trim().length < 2) {
-      setErrors(['Please type the Company Name first before uploading a logo so we can save it under that company.']);
+      setErrors([
+        'Please type the Company Name first before uploading a logo so we can save it under that company.',
+      ]);
       e.target.value = '';
       return;
     }
@@ -131,7 +135,7 @@ export function JobFormPanel({
       );
       setLogoUrl(record.url);
       onLogoUploaded(record);
-      setLogoInfo(`Uploaded WebP logo (${Math.round(processed.sizeBytes / 1024 * 10) / 10} KB)`);
+      setLogoInfo(`Uploaded WebP logo (${Math.round((processed.sizeBytes / 1024) * 10) / 10} KB)`);
     } catch (err) {
       setErrors([
         err instanceof Error
@@ -146,8 +150,12 @@ export function JobFormPanel({
 
   const validate = (): string[] => {
     const errs: string[] = [];
-    if (title.trim().length < 3) errs.push('Please enter a job title (at least 3 characters).');
-    if (company.trim().length < 2) errs.push('Please enter the company or organization name.');
+    if (title.trim().length < 3 || title.trim().length > 140) {
+      errs.push('Please enter a job title (3 to 140 characters).');
+    }
+    if (company.trim().length < 2 || company.trim().length > 120) {
+      errs.push('Please enter the company or organization name (2 to 120 characters).');
+    }
     const cleanSlug = (slug || generateJobSlug(title))
       .toLowerCase()
       .replace(/[^a-z0-9-]+/g, '-')
@@ -163,21 +171,35 @@ export function JobFormPanel({
         errs.push('The logo link must start with https:// or be an uploaded /logo/... image.');
       }
     }
-    if (description.trim().length < 20) {
+    const cleanDesc = description.trim();
+    if (cleanDesc.length < 20) {
       errs.push('Please write a job description of at least 20 characters.');
+    } else if (cleanDesc.length > 5000) {
+      errs.push('Job description must be 5,000 characters or shorter.');
     }
-    const cleanReqs = requirements.map((r) => r.trim()).filter(Boolean);
-    if (cleanReqs.length === 0) {
-      errs.push('Please add at least one requirement line.');
+    const cleanReqs = requirementsText.trim();
+    if (cleanReqs.length < 10) {
+      errs.push('Please enter job requirements (at least 10 characters).');
+    } else if (cleanReqs.length > 5000) {
+      errs.push('Requirements must be 5,000 characters or shorter.');
     }
-    if (howToApply.trim().length < 10) {
-      errs.push('Please explain how candidates should apply (at least 10 characters).');
+    const cleanApplyUrl = applyUrl.trim();
+    if (cleanApplyUrl && (!/^https:\/\/.+/.test(cleanApplyUrl) || cleanApplyUrl.length > 300)) {
+      errs.push('Apply Link must start with https:// (up to 300 characters), or leave it empty.');
     }
-    if (applyEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(applyEmail.trim())) {
-      errs.push('Please enter a valid email address for Apply Email (or leave it empty).');
+    const cleanHowToApply = howToApply.trim();
+    if (cleanHowToApply && (cleanHowToApply.length < 5 || cleanHowToApply.length > 1500)) {
+      errs.push('How to Apply instructions must be between 5 and 1,500 characters.');
     }
-    if (applyUrl.trim() && !/^https?:\/\/.+/.test(applyUrl.trim())) {
-      errs.push('Apply Link must start with https:// or http:// (or leave it empty).');
+    if (!cleanApplyUrl && !cleanHowToApply) {
+      errs.push('Please provide either an Apply Link (https://...) or How to Apply instructions.');
+    }
+    const cleanWebsite = companyWebsite.trim();
+    if (cleanWebsite && (!/^https:\/\/.+/.test(cleanWebsite) || cleanWebsite.length > 300)) {
+      errs.push('Company Website must start with https:// (up to 300 characters), or leave it empty.');
+    }
+    if (aboutCompany.trim().length > 3000) {
+      errs.push('About the Company must be 3,000 characters or shorter.');
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(deadline)) {
       errs.push('Please pick a valid application deadline date.');
@@ -213,10 +235,11 @@ export function JobFormPanel({
       experienceLevel,
       salary: salary.trim() || undefined,
       description: description.trim(),
-      requirements: requirements.map((r) => r.trim()).filter(Boolean),
-      howToApply: howToApply.trim(),
-      applyEmail: applyEmail.trim() || undefined,
+      requirementsText: requirementsText.trim(),
+      howToApply: howToApply.trim() || undefined,
       applyUrl: applyUrl.trim() || undefined,
+      aboutCompany: aboutCompany.trim() || undefined,
+      companyWebsite: companyWebsite.trim() || undefined,
       deadline,
       publishedAt: editingJob?.publishedAt || todayAd,
       status,
@@ -278,6 +301,7 @@ export function JobFormPanel({
           <input
             id="job-title"
             type="text"
+            maxLength={140}
             value={title}
             onChange={(e) => handleTitleChange(e.target.value)}
             placeholder="e.g., Branch Operations Officer"
@@ -292,6 +316,7 @@ export function JobFormPanel({
           <input
             id="job-company"
             type="text"
+            maxLength={120}
             value={company}
             onChange={(e) => setCompany(e.target.value)}
             placeholder="e.g., Himalayan Sunrise Bank Ltd."
@@ -532,6 +557,7 @@ export function JobFormPanel({
           <input
             id="job-salary"
             type="text"
+            maxLength={80}
             value={salary}
             onChange={(e) => setSalary(e.target.value)}
             placeholder="e.g., NPR 55,000 – 75,000 / month"
@@ -565,66 +591,89 @@ export function JobFormPanel({
         id="job-desc"
         label="Job Description"
         required
+        maxLength={5000}
         value={description}
         onChange={setDescription}
         placeholder="Describe the role, responsibilities, and team..."
       />
 
       {/* Requirements */}
-      <LinesEditor
+      <FormattingTextarea
+        id="job-requirements"
         label="Requirements"
-        addLabel="Add requirement line"
-        lines={requirements}
-        onChange={setRequirements}
-        placeholder="Requirement"
-        maxLines={25}
+        required
+        maxLength={5000}
+        rows={7}
+        value={requirementsText}
+        onChange={setRequirementsText}
+        placeholder="Paste or type qualifications, skills, experience, or bullet points..."
       />
 
       {/* How to Apply */}
-      <div className="space-y-4">
+      <div className="space-y-4 pt-2 border-t border-[#E2ECF7]">
+        <div className="space-y-1.5">
+          <label htmlFor="job-url" className="block text-sm font-medium text-[#1F2A37]">
+            Apply Link <span className="text-xs font-normal text-[#4A90D9]">(Recommended, optional)</span>
+          </label>
+          <input
+            id="job-url"
+            type="url"
+            maxLength={300}
+            value={applyUrl}
+            onChange={(e) => setApplyUrl(e.target.value)}
+            placeholder="https://company.com.np/careers/apply"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+          />
+          <p className="text-xs text-[#6B7A8C]">
+            Paste the link to your online application page. You can also add instructions below.
+          </p>
+        </div>
+
         <div className="space-y-1.5">
           <label htmlFor="job-apply" className="block text-sm font-medium text-[#1F2A37]">
-            How to Apply <span className="text-rose-600">*</span>
+            How to Apply{' '}
+            <span className="text-xs font-normal text-[#6B7A8C]">
+              (Optional if Apply Link is given)
+            </span>
           </label>
           <textarea
             id="job-apply"
             rows={3}
+            maxLength={1500}
             value={howToApply}
             onChange={(e) => setHowToApply(e.target.value)}
-            placeholder="Explain where candidates should send their CV or apply online..."
+            placeholder="Explain how candidates should apply or what documents are needed..."
+            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+          />
+        </div>
+      </div>
+
+      {/* About the Company */}
+      <div className="space-y-4 pt-2 border-t border-[#E2ECF7]">
+        <div className="space-y-1.5">
+          <label htmlFor="job-company-website" className="block text-sm font-medium text-[#1F2A37]">
+            Company Website (Optional)
+          </label>
+          <input
+            id="job-company-website"
+            type="url"
+            maxLength={300}
+            value={companyWebsite}
+            onChange={(e) => setCompanyWebsite(e.target.value)}
+            placeholder="https://company.com.np"
             className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <label htmlFor="job-email" className="block text-sm font-medium text-[#1F2A37]">
-              Apply Email (Optional)
-            </label>
-            <input
-              id="job-email"
-              type="email"
-              value={applyEmail}
-              onChange={(e) => setApplyEmail(e.target.value)}
-              placeholder="careers@company.com.np"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="job-url" className="block text-sm font-medium text-[#1F2A37]">
-              Apply Link (Optional)
-            </label>
-            <input
-              id="job-url"
-              type="url"
-              value={applyUrl}
-              onChange={(e) => setApplyUrl(e.target.value)}
-              placeholder="https://company.com.np/careers"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
-            />
-          </div>
-        </div>
+        <FormattingTextarea
+          id="job-about-company"
+          label="About the Company (Optional)"
+          maxLength={3000}
+          rows={4}
+          value={aboutCompany}
+          onChange={setAboutCompany}
+          placeholder="Short description of the company or organization..."
+        />
       </div>
 
       {/* Status & Featured */}

@@ -1,4 +1,5 @@
 import type { Job, Tender } from '../types/portal';
+import { getJobRequirementsText } from '../types/portal';
 import { isJobExpired, formatAdDate, adToBs } from './bsDate';
 
 export interface PageMeta {
@@ -70,6 +71,21 @@ export function resolvePageMeta(params: {
     }
 
     const expired = isJobExpired(job.deadline, todayAd);
+    const reqText = getJobRequirementsText(job);
+    const schemaDescParts = [job.description.trim()];
+    if (reqText) {
+      schemaDescParts.push(`Requirements:\n${reqText}`);
+    }
+    if (job.aboutCompany && job.aboutCompany.trim()) {
+      schemaDescParts.push(`About ${job.company}:\n${job.aboutCompany.trim()}`);
+    }
+    const schemaDescription = schemaDescParts.filter(Boolean).join('\n\n');
+
+    const safeWebsite =
+      job.companyWebsite && /^https:\/\//i.test(job.companyWebsite.trim())
+        ? job.companyWebsite.trim()
+        : undefined;
+
     return {
       title: `${job.title} at ${job.company} (${job.location}) | JobsGhar`,
       description: expired
@@ -84,13 +100,14 @@ export function resolvePageMeta(params: {
             '@context': 'https://schema.org',
             '@type': 'JobPosting',
             title: job.title,
-            description: job.description,
+            description: schemaDescription,
             datePosted: job.publishedAt,
             validThrough: `${job.deadline}T23:59:59+05:45`,
             employmentType: job.jobType.toUpperCase().replace('-', '_'),
             hiringOrganization: {
               '@type': 'Organization',
               name: job.company,
+              ...(safeWebsite ? { sameAs: safeWebsite } : {}),
               ...(job.logoUrl
                 ? {
                     logo: job.logoUrl.startsWith('/') ? `${base}${job.logoUrl}` : job.logoUrl,
