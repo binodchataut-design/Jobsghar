@@ -5,6 +5,8 @@ export function ConfirmDialog({
   title,
   message,
   confirmLabel = 'Delete',
+  busyLabel,
+  variant = 'danger',
   busy = false,
   onConfirm,
   onCancel,
@@ -13,11 +15,27 @@ export function ConfirmDialog({
   title: string;
   message: string;
   confirmLabel?: string;
+  busyLabel?: string;
+  variant?: 'danger' | 'warning' | 'primary';
   busy?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
   if (!open) return null;
+
+  const iconBg =
+    variant === 'primary'
+      ? 'bg-[#EAF3FC] text-[#1E4E8C]'
+      : variant === 'warning'
+        ? 'bg-[#FEF3DC] text-[#9A5B00]'
+        : 'bg-rose-50 text-rose-600';
+
+  const confirmBtn =
+    variant === 'primary'
+      ? 'bg-[#1E4E8C] hover:bg-[#163B6B]'
+      : variant === 'warning'
+        ? 'bg-[#D97706] hover:bg-[#B45309]'
+        : 'bg-rose-600 hover:bg-rose-700';
 
   return (
     <div
@@ -28,7 +46,7 @@ export function ConfirmDialog({
     >
       <div className="w-full max-w-md bg-white rounded-2xl border border-[#E2ECF7] shadow-xl p-6 space-y-5">
         <div className="flex items-start gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconBg}`}>
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div className="space-y-1">
@@ -52,9 +70,9 @@ export function ConfirmDialog({
             type="button"
             disabled={busy}
             onClick={onConfirm}
-            className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-sm font-semibold text-white cursor-pointer disabled:opacity-50"
+            className={`px-4 py-2.5 rounded-xl text-sm font-semibold text-white cursor-pointer disabled:opacity-50 ${confirmBtn}`}
           >
-            {busy ? 'Deleting...' : confirmLabel}
+            {busy ? busyLabel || 'Deleting...' : confirmLabel}
           </button>
         </div>
       </div>

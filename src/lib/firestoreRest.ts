@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import type {
+  AnnouncementColor,
   Job,
   Tender,
   BlogPost,
@@ -10,8 +11,18 @@ import type {
   ExperienceLevel,
   TenderSector,
   RecordStatus,
+  SitePageContent,
+  SitePageSlug,
+  SiteSettings,
 } from '../types/portal.ts';
 import { SAMPLE_JOBS, SAMPLE_TENDERS } from './sampleData.ts';
+import {
+  DEFAULT_SITE_PAGES,
+  SITE_PAGE_SLUGS,
+  mergeSitePage,
+  mergeSiteSettings,
+  normalizeHomeSectionOrder,
+} from './siteDefaults.ts';
 
 interface FirebaseAppletConfig {
   projectId: string;
@@ -69,6 +80,14 @@ function getBool(fields: Record<string, FirestoreFieldValue> | undefined, key: s
   return Boolean(fields?.[key]?.booleanValue);
 }
 
+function getOptBool(
+  fields: Record<string, FirestoreFieldValue> | undefined,
+  key: string
+): boolean | undefined {
+  const v = fields?.[key]?.booleanValue;
+  return typeof v === 'boolean' ? v : undefined;
+}
+
 function getStrArray(
   fields: Record<string, FirestoreFieldValue> | undefined,
   key: string
@@ -81,6 +100,40 @@ function getStrArray(
 function docIdFromName(name: string): string {
   const parts = name.split('/');
   return parts[parts.length - 1] || '';
+}
+
+async function fetchSingleDocSSR(
+  collectionId: string,
+  docId: string
+): Promise<FirestoreDocument | null> {
+  const cfg = getFirebaseConfig();
+  if (!cfg || !cfg.projectId || !cfg.apiKey || cfg.projectId === 'remixed-project-id') {
+    return null;
+  }
+
+  const dbId = cfg.firestoreDatabaseId || '(default)';
+  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}/databases/${encodeURIComponent(dbId)}/documents/${encodeURIComponent(collectionId)}/${encodeURIComponent(docId)}?key=${encodeURIComponent(cfg.apiKey)}`;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3500);
+
+  try {
+    const res = await fetch(url, { method: 'GET', signal: controller.signal });
+    if (!res.ok) return null;
+    return (await res.json()) as FirestoreDocument;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function runSitePagesQuerySSR(): Promise<FirestoreDocument[] | null> {
+  const results = await Promise.all(
+    SITE_PAGE_SLUGS.map((slug) => fetchSingleDocSSR('sitePages', slug))
+  );
+  const docs = results.filter((d): d is FirestoreDocument => Boolean(d));
+  return docs.length > 0 ? docs : null;
 }
 
 async function runPublishedQuery(
@@ -130,17 +183,102 @@ async function runPublishedQuery(
   }
 }
 
+function parseSiteSettingsSSR(doc: FirestoreDocument | null): SiteSettings {
+  if (!doc || !doc.fields) {
+    return mergeSiteSettings(null);
+  }
+  const f = doc.fields;
+  const orderArr = getStrArray(f, 'homeSectionOrder');
+  return mergeSiteSettings({
+    id: 'main',
+    siteName: getOptStr(f, 'siteName'),
+    tagline: f.tagline?.stringValue,
+    logoText: getOptStr(f, 'logoText'),
+    contactEmail: getOptStr(f, 'contactEmail'),
+    contactPhone: getOptStr(f, 'contactPhone'),
+    contactAddress: getOptStr(f, 'contactAddress'),
+    facebookUrl: getOptStr(f, 'facebookUrl'),
+    instagramUrl: getOptStr(f, 'instagramUrl'),
+    tiktokUrl: getOptStr(f, 'tiktokUrl'),
+    linkedinUrl: getOptStr(f, 'linkedinUrl'),
+    whatsappUrl: getOptStr(f, 'whatsappUrl'),
+    footerText: f.footerText?.stringValue,
+    copyrightText: getOptStr(f, 'copyrightText'),
+    announcementEnabled: getOptBool(f, 'announcementEnabled'),
+    announcementText: getOptStr(f, 'announcementText'),
+    announcementLink: getOptStr(f, 'announcementLink'),
+    announcementColor: getOptStr(f, 'announcementColor') as AnnouncementColor | undefined,
+    homeHeroHeadline: getOptStr(f, 'homeHeroHeadline'),
+    homeHeroSubheadline: f.homeHeroSubheadline?.stringValue,
+    homeHeroDescription: f.homeHeroDescription?.stringValue,
+    homeSearchHelperText: f.homeSearchHelperText?.stringValue,
+    homePostJobHeadline: getOptStr(f, 'homePostJobHeadline'),
+    homePostJobBody: f.homePostJobBody?.stringValue,
+    homePostJobCtaText: getOptStr(f, 'homePostJobCtaText'),
+    homeResumeEyebrow: f.homeResumeEyebrow?.stringValue,
+    homeResumeHeadline: getOptStr(f, 'homeResumeHeadline'),
+    homeResumeBody: f.homeResumeBody?.stringValue,
+    homeResumeCtaText: getOptStr(f, 'homeResumeCtaText'),
+    homeSectionOrder:
+      orderArr.length > 0 ? normalizeHomeSectionOrder(orderArr) : undefined,
+    homeShowCategories: getOptBool(f, 'homeShowCategories'),
+    homeShowLatestJobs: getOptBool(f, 'homeShowLatestJobs'),
+    homeShowLocations: getOptBool(f, 'homeShowLocations'),
+    homeShowLatestTenders: getOptBool(f, 'homeShowLatestTenders'),
+    homeShowBlogHighlights: getOptBool(f, 'homeShowBlogHighlights'),
+    homeShowResumeBanner: getOptBool(f, 'homeShowResumeBanner'),
+    homeShowPostJobBanner: getOptBool(f, 'homeShowPostJobBanner'),
+    updatedAt: f.updatedAt?.timestampValue || doc.updateTime,
+  });
+}
+
+function parseSitePagesSSR(
+  docs: FirestoreDocument[] | null
+): Partial<Record<SitePageSlug, SitePageContent>> {
+  const pages: Partial<Record<SitePageSlug, SitePageContent>> = {
+    about: { ...DEFAULT_SITE_PAGES.about },
+    contact: { ...DEFAULT_SITE_PAGES.contact },
+    privacy: { ...DEFAULT_SITE_PAGES.privacy },
+    terms: { ...DEFAULT_SITE_PAGES.terms },
+  };
+  if (!Array.isArray(docs)) return pages;
+
+  for (const doc of docs) {
+    const slug = docIdFromName(doc.name) as SitePageSlug;
+    if (!SITE_PAGE_SLUGS.includes(slug)) continue;
+    const f = doc.fields;
+    const ts = f?.updatedAt?.timestampValue || doc.updateTime || DEFAULT_SITE_PAGES[slug].updatedAt;
+    pages[slug] = mergeSitePage(slug, {
+      id: slug,
+      slug,
+      title: getOptStr(f, 'title'),
+      subtitle: f?.subtitle?.stringValue,
+      metaDescription: getOptStr(f, 'metaDescription'),
+      body: getOptStr(f, 'body'),
+      updatedAt: ts,
+    });
+  }
+  return pages;
+}
+
 export async function getPublishedPortalDataSSR(): Promise<{
   jobs: Job[];
   tenders: Tender[];
   posts: BlogPost[];
+  siteSettings: SiteSettings;
+  sitePages: Partial<Record<SitePageSlug, SitePageContent>>;
   source: 'firestore' | 'sample';
 }> {
-  const [jobDocs, tenderDocs, postDocs] = await Promise.all([
+  const [jobDocs, tenderDocs, postDocs, siteSettingsDoc, sitePageDocs] = await Promise.all([
     runPublishedQuery('jobs'),
     runPublishedQuery('tenders'),
     runPublishedQuery('posts'),
+    fetchSingleDocSSR('siteSettings', 'main'),
+    runSitePagesQuerySSR(),
   ]);
+
+  const siteSettings = parseSiteSettingsSSR(siteSettingsDoc);
+  const sitePages = parseSitePagesSSR(sitePageDocs);
 
   const hasFirestoreJobs = Array.isArray(jobDocs) && jobDocs.length > 0;
   const hasFirestoreTenders = Array.isArray(tenderDocs) && tenderDocs.length > 0;
@@ -229,13 +367,15 @@ export async function getPublishedPortalDataSSR(): Promise<{
         })
       : SAMPLE_TENDERS;
 
-    return { jobs, tenders, posts, source: 'firestore' };
+    return { jobs, tenders, posts, siteSettings, sitePages, source: 'firestore' };
   }
 
   return {
     jobs: SAMPLE_JOBS,
     tenders: SAMPLE_TENDERS,
     posts: [],
+    siteSettings,
+    sitePages,
     source: 'sample',
   };
 }

@@ -1,49 +1,45 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Mail, MapPin } from 'lucide-react';
+import { Calendar, CheckCircle2, Mail, MapPin, Phone } from 'lucide-react';
+import type { SitePageContent, SiteSettings } from '../types/portal';
+import { mergeSitePage, mergeSiteSettings } from '../lib/siteDefaults';
+import { BlogArticleBody } from '../lib/blogRenderer';
+import { formatDualDate } from '../lib/bsDate';
 import { Link } from '../lib/router';
 
-export function AboutPage() {
+function formatUpdatedDateLabel(raw?: string): string {
+  const ymd = (raw || '').trim().slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) {
+    return raw || '';
+  }
+  const dual = formatDualDate(ymd);
+  return dual.bs ? `${dual.ad} (${dual.bs})` : dual.ad;
+}
+
+export function AboutPage({ page }: { page?: SitePageContent }) {
+  const resolved = mergeSitePage('about', page);
+  const updatedLabel = formatUpdatedDateLabel(resolved.updatedAt);
+
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12">
       <article className="bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_4px_20px_rgba(30,78,140,0.05)] p-8 sm:p-12 space-y-6">
-        <div className="space-y-2">
+        <div className="space-y-2 border-b border-[#E2ECF7] pb-5">
           <h1 className="font-heading text-3xl sm:text-4xl font-bold text-[#1E4E8C]">
-            About JobsGhar
+            {resolved.title}
           </h1>
-          <p className="font-nepali text-base text-[#4A90D9]">
-            नेपालको सरल र भरपर्दो रोजगारी तथा बोलपत्र पोर्टल
-          </p>
+          {resolved.subtitle && (
+            <p className="font-nepali text-base text-[#4A90D9] leading-relaxed">
+              {resolved.subtitle}
+            </p>
+          )}
+          {updatedLabel && (
+            <p className="inline-flex items-center gap-1.5 text-xs text-[#6B7A8C] pt-1">
+              <Calendar className="w-3.5 h-3.5 text-[#4A90D9]" />
+              <span>Last updated: {updatedLabel}</span>
+            </p>
+          )}
         </div>
 
-        <p className="text-base text-[#1F2A37]/90 leading-relaxed">
-          JobsGhar (jobsghar.com) is built to make finding jobs and public tenders in Nepal simple,
-          fast, and transparent. Many job portals clutter listings with confusing ads, hidden
-          deadlines, and broken links. We focus on clear, verified information so candidates and
-          organizations across all 77 districts can connect effortlessly.
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-2">
-          <div className="rounded-2xl bg-[#F8FBFF] border border-[#E2ECF7] p-5 space-y-1.5">
-            <h2 className="font-heading text-base font-semibold text-[#1E4E8C]">Nepal-First</h2>
-            <p className="text-sm text-[#6B7A8C] leading-relaxed">
-              District-level filtering across all 77 districts plus dual AD &amp; Bikram Sambat
-              (BS) dates on tender notices.
-            </p>
-          </div>
-          <div className="rounded-2xl bg-[#F8FBFF] border border-[#E2ECF7] p-5 space-y-1.5">
-            <h2 className="font-heading text-base font-semibold text-[#1E4E8C]">No Login Needed</h2>
-            <p className="text-sm text-[#6B7A8C] leading-relaxed">
-              Visitors can browse jobs, read full application steps, and view tender notices without
-              creating an account.
-            </p>
-          </div>
-          <div className="rounded-2xl bg-[#F8FBFF] border border-[#E2ECF7] p-5 space-y-1.5">
-            <h2 className="font-heading text-base font-semibold text-[#1E4E8C]">Clean &amp; Honest</h2>
-            <p className="text-sm text-[#6B7A8C] leading-relaxed">
-              Expired jobs are clearly marked so you never waste time applying to closed positions.
-            </p>
-          </div>
-        </div>
+        <BlogArticleBody body={resolved.body} />
 
         <div className="pt-2">
           <Link
@@ -58,7 +54,17 @@ export function AboutPage() {
   );
 }
 
-export function ContactPage() {
+export function ContactPage({
+  page,
+  settings,
+}: {
+  page?: SitePageContent;
+  settings?: SiteSettings;
+}) {
+  const resolvedPage = mergeSitePage('contact', page);
+  const resolvedSettings = mergeSiteSettings(settings);
+  const updatedLabel = formatUpdatedDateLabel(resolvedPage.updatedAt);
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
@@ -68,7 +74,9 @@ export function ContactPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.includes('@') || message.trim().length < 10) {
-      setError('Please enter your name, a valid email address, and a message (at least 10 characters).');
+      setError(
+        'Please enter your name, a valid email address, and a message (at least 10 characters).'
+      );
       return;
     }
     setError('');
@@ -77,24 +85,52 @@ export function ContactPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12">
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
         <div className="md:col-span-5 space-y-5">
-          <h1 className="font-heading text-3xl font-bold text-[#1E4E8C]">Contact Us</h1>
-          <p className="text-sm sm:text-base text-[#6B7A8C] leading-relaxed">
-            Have a question about a job posting, tender notice, or employer listing? Send us a note
-            and our Kathmandu team will respond promptly.
-          </p>
+          <div className="space-y-2">
+            <h1 className="font-heading text-3xl font-bold text-[#1E4E8C]">
+              {resolvedPage.title}
+            </h1>
+            {resolvedPage.subtitle && (
+              <p className="text-sm sm:text-base text-[#6B7A8C] leading-relaxed">
+                {resolvedPage.subtitle}
+              </p>
+            )}
+            {updatedLabel && (
+              <p className="inline-flex items-center gap-1.5 text-xs text-[#6B7A8C]">
+                <Calendar className="w-3.5 h-3.5 text-[#4A90D9]" />
+                <span>Last updated: {updatedLabel}</span>
+              </p>
+            )}
+          </div>
 
-          <div className="space-y-3 pt-2 text-sm text-[#1F2A37]">
+          <div className="space-y-3 pt-1 text-sm text-[#1F2A37] bg-[#F8FBFF] border border-[#E2ECF7] rounded-2xl p-4">
             <div className="flex items-center gap-2.5">
-              <Mail className="w-4 h-4 text-[#4A90D9]" />
-              <span>hello@jobsghar.com</span>
+              <Mail className="w-4 h-4 text-[#4A90D9] shrink-0" />
+              <a
+                href={`mailto:${resolvedSettings.contactEmail}`}
+                className="hover:text-[#1E4E8C] hover:underline break-all"
+              >
+                {resolvedSettings.contactEmail}
+              </a>
             </div>
+            {resolvedSettings.contactPhone && (
+              <div className="flex items-center gap-2.5">
+                <Phone className="w-4 h-4 text-[#4A90D9] shrink-0" />
+                <span>{resolvedSettings.contactPhone}</span>
+              </div>
+            )}
             <div className="flex items-center gap-2.5">
-              <MapPin className="w-4 h-4 text-[#4A90D9]" />
-              <span>New Baneshwor, Kathmandu, Nepal</span>
+              <MapPin className="w-4 h-4 text-[#4A90D9] shrink-0" />
+              <span>{resolvedSettings.contactAddress}</span>
             </div>
           </div>
+
+          {resolvedPage.body.trim() && (
+            <div className="pt-1">
+              <BlogArticleBody body={resolvedPage.body} />
+            </div>
+          )}
         </div>
 
         <div className="md:col-span-7 bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_4px_20px_rgba(30,78,140,0.05)] p-6 sm:p-8">
@@ -126,7 +162,10 @@ export function ContactPage() {
                 </p>
               )}
               <div>
-                <label className="block text-sm font-medium text-[#1F2A37] mb-1.5" htmlFor="contact-name">
+                <label
+                  className="block text-sm font-medium text-[#1F2A37] mb-1.5"
+                  htmlFor="contact-name"
+                >
                   Full Name
                 </label>
                 <input
@@ -139,7 +178,10 @@ export function ContactPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#1F2A37] mb-1.5" htmlFor="contact-email">
+                <label
+                  className="block text-sm font-medium text-[#1F2A37] mb-1.5"
+                  htmlFor="contact-email"
+                >
                   Email Address
                 </label>
                 <input
@@ -152,7 +194,10 @@ export function ContactPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#1F2A37] mb-1.5" htmlFor="contact-msg">
+                <label
+                  className="block text-sm font-medium text-[#1F2A37] mb-1.5"
+                  htmlFor="contact-msg"
+                >
                   Message
                 </label>
                 <textarea
@@ -178,66 +223,49 @@ export function ContactPage() {
   );
 }
 
-export function PrivacyPage() {
+export function PrivacyPage({ page }: { page?: SitePageContent }) {
+  const resolved = mergeSitePage('privacy', page);
+  const updatedLabel = formatUpdatedDateLabel(resolved.updatedAt);
+
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12">
-      <article className="bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_4px_20px_rgba(30,78,140,0.05)] p-8 sm:p-12 space-y-5">
-        <h1 className="font-heading text-3xl font-bold text-[#1E4E8C]">Privacy Policy</h1>
-        <p className="text-xs text-[#6B7A8C]">Effective Date: December 2026 · jobsghar.com</p>
-        <p className="text-sm sm:text-base text-[#1F2A37]/90 leading-relaxed">
-          JobsGhar respects your privacy. Visitors can search and read all published job postings
-          and tender notices on JobsGhar without registering, signing in, or providing personal
-          information.
-        </p>
-        <h2 className="font-heading text-lg font-semibold text-[#1F2A37] pt-2">
-          1. Information We Collect
-        </h2>
-        <p className="text-sm sm:text-base text-[#1F2A37]/90 leading-relaxed">
-          When you voluntarily contact us via the Contact page or email hello@jobsghar.com, we
-          collect only your name, email address, and message to reply to your inquiry.
-        </p>
-        <h2 className="font-heading text-lg font-semibold text-[#1F2A37] pt-2">
-          2. Third-Party Applications &amp; Tender Portals
-        </h2>
-        <p className="text-sm sm:text-base text-[#1F2A37]/90 leading-relaxed">
-          Job listings and tender notices link to hiring organizations or official procurement portals
-          (such as bolpatra.gov.np). When you apply via email or external links, your application is
-          governed by the respective organization&apos;s privacy practices.
-        </p>
-        <h2 className="font-heading text-lg font-semibold text-[#1F2A37] pt-2">3. Contact</h2>
-        <p className="text-sm sm:text-base text-[#1F2A37]/90 leading-relaxed">
-          For privacy questions or data removal requests, email hello@jobsghar.com.
-        </p>
+      <article className="bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_4px_20px_rgba(30,78,140,0.05)] p-8 sm:p-12 space-y-6">
+        <div className="space-y-2 border-b border-[#E2ECF7] pb-5">
+          <h1 className="font-heading text-3xl font-bold text-[#1E4E8C]">{resolved.title}</h1>
+          {resolved.subtitle && <p className="text-xs sm:text-sm text-[#6B7A8C]">{resolved.subtitle}</p>}
+          {updatedLabel && (
+            <p className="inline-flex items-center gap-1.5 text-xs text-[#6B7A8C]">
+              <Calendar className="w-3.5 h-3.5 text-[#4A90D9]" />
+              <span>Last updated: {updatedLabel}</span>
+            </p>
+          )}
+        </div>
+
+        <BlogArticleBody body={resolved.body} />
       </article>
     </div>
   );
 }
 
-export function TermsPage() {
+export function TermsPage({ page }: { page?: SitePageContent }) {
+  const resolved = mergeSitePage('terms', page);
+  const updatedLabel = formatUpdatedDateLabel(resolved.updatedAt);
+
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12">
-      <article className="bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_4px_20px_rgba(30,78,140,0.05)] p-8 sm:p-12 space-y-5">
-        <h1 className="font-heading text-3xl font-bold text-[#1E4E8C]">Terms of Use</h1>
-        <p className="text-xs text-[#6B7A8C]">Effective Date: December 2026 · jobsghar.com</p>
-        <p className="text-sm sm:text-base text-[#1F2A37]/90 leading-relaxed">
-          By accessing JobsGhar (jobsghar.com), you agree to use this portal strictly for lawful
-          career search, recruitment, and procurement notice discovery in Nepal.
-        </p>
-        <h2 className="font-heading text-lg font-semibold text-[#1F2A37] pt-2">
-          1. Accuracy of Listings
-        </h2>
-        <p className="text-sm sm:text-base text-[#1F2A37]/90 leading-relaxed">
-          While we review published jobs and tenders carefully, applicants and bidders should always
-          verify official deadlines, eligibility, and terms directly with the hiring organization or
-          linked official notice before submitting applications or bids.
-        </p>
-        <h2 className="font-heading text-lg font-semibold text-[#1F2A37] pt-2">
-          2. No Recruitment Fees
-        </h2>
-        <p className="text-sm sm:text-base text-[#1F2A37]/90 leading-relaxed">
-          JobsGhar never charges job seekers to browse or apply for vacancies. Please report any
-          suspicious listing requesting payment for job interviews to hello@jobsghar.com.
-        </p>
+      <article className="bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_4px_20px_rgba(30,78,140,0.05)] p-8 sm:p-12 space-y-6">
+        <div className="space-y-2 border-b border-[#E2ECF7] pb-5">
+          <h1 className="font-heading text-3xl font-bold text-[#1E4E8C]">{resolved.title}</h1>
+          {resolved.subtitle && <p className="text-xs sm:text-sm text-[#6B7A8C]">{resolved.subtitle}</p>}
+          {updatedLabel && (
+            <p className="inline-flex items-center gap-1.5 text-xs text-[#6B7A8C]">
+              <Calendar className="w-3.5 h-3.5 text-[#4A90D9]" />
+              <span>Last updated: {updatedLabel}</span>
+            </p>
+          )}
+        </div>
+
+        <BlogArticleBody body={resolved.body} />
       </article>
     </div>
   );

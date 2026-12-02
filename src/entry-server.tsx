@@ -36,6 +36,8 @@ export function render(
     todayAd: data.todayAd,
     facetCounts: data.facetCounts,
     pagination: data.pagination,
+    siteSettings: data.siteSettings,
+    sitePages: data.sitePages,
   });
 
   const html = renderToString(<App initialData={data} initialUrl={url} />);
@@ -44,6 +46,7 @@ export function render(
     ? `<script type="application/ld+json" data-jobsghar-ld="true">${JSON.stringify(meta.jsonLd).replace(/</g, '\\u003c')}</script>`
     : '';
 
+  const siteName = data.siteSettings?.siteName || 'JobsGhar';
   const headTags = [
     `<title>${escapeHtmlAttr(meta.title)}</title>`,
     `<meta name="description" content="${escapeHtmlAttr(meta.description)}" />`,
@@ -52,7 +55,7 @@ export function render(
     meta.prevUrl ? `<link rel="prev" href="${escapeHtmlAttr(meta.prevUrl)}" />` : '',
     meta.nextUrl ? `<link rel="next" href="${escapeHtmlAttr(meta.nextUrl)}" />` : '',
     `<meta property="og:type" content="${escapeHtmlAttr(meta.ogType)}" />`,
-    `<meta property="og:site_name" content="JobsGhar" />`,
+    `<meta property="og:site_name" content="${escapeHtmlAttr(siteName)}" />`,
     `<meta property="og:title" content="${escapeHtmlAttr(meta.title)}" />`,
     `<meta property="og:description" content="${escapeHtmlAttr(meta.description)}" />`,
     `<meta property="og:url" content="${escapeHtmlAttr(meta.canonicalUrl)}" />`,

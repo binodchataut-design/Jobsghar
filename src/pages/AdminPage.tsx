@@ -22,7 +22,12 @@ import {
   ChevronUp,
   RefreshCw,
   BookOpen,
+  SlidersHorizontal,
+  Settings,
+  FileText,
+  Home,
 } from 'lucide-react';
+import { useRouter } from '../lib/router';
 import {
   auth,
   signInAdminWithGoogle,
@@ -31,6 +36,8 @@ import {
   fetchAllTendersAdmin,
   fetchSavedLogosAdmin,
   fetchAllPostsAdmin,
+  fetchSiteSettingsClient,
+  fetchSitePagesClient,
   seedSampleCatalogToFirestore,
   seedStarterBlogDraftsAdmin,
   updateRecordStatusAdmin,
@@ -47,6 +54,14 @@ import {
 import { daysBetweenAd, formatDualDate, getTodayNepalAd } from '../lib/bsDate';
 import { calculateReadingTimeMinutes } from '../lib/blogRenderer';
 import { STARTER_BLOG_DRAFTS } from '../lib/blogStarterPosts';
+import {
+  DEFAULT_SITE_PAGES,
+  DEFAULT_SITE_SETTINGS,
+  SITE_PAGE_LABELS,
+  SITE_PAGE_SLUGS,
+  mergeSitePage,
+  mergeSiteSettings,
+} from '../lib/siteDefaults';
 import type {
   Job,
   Tender,
@@ -54,6 +69,9 @@ import type {
   BlogStatus,
   RecordStatus,
   CompanyLogoRecord,
+  SitePageContent,
+  SitePageSlug,
+  SiteSettings,
   SubmissionContact,
 } from '../types/portal';
 import { CompanyLogo } from '../components/CompanyLogo';
@@ -62,8 +80,9 @@ import { ConfirmDialog } from '../components/admin/ConfirmDialog';
 import { JobFormPanel } from '../components/admin/JobFormPanel';
 import { TenderFormPanel } from '../components/admin/TenderFormPanel';
 import { BlogFormPanel } from '../components/admin/BlogFormPanel';
+import { PagesSettingsPanel, type PagesSubTab } from '../components/admin/PagesSettingsPanel';
 
-type AdminTab = 'dashboard' | 'pending' | 'jobs' | 'tenders' | 'blog';
+type AdminTab = 'dashboard' | 'pending' | 'jobs' | 'tenders' | 'blog' | 'pages';
 
 function formatTimeHHMM(date: Date): string {
   const hh = String(date.getHours()).padStart(2, '0');
@@ -89,15 +108,26 @@ function formatSubmissionTimestamp(job: Job): string {
 }
 
 export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
+  const { search, navigate } = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [loadingAuth, setLoadingAuth] = useState(true);
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
+  const [pagesSubTab, setPagesSubTab] = useState<PagesSubTab>('settings');
 
   const [jobs, setJobs] = useState<Job[]>([]);
   const [tenders, setTenders] = useState<Tender[]>([]);
   const [savedLogos, setSavedLogos] = useState<CompanyLogoRecord[]>([]);
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [postsLoaded, setPostsLoaded] = useState(false);
+  const [cmsSettings, setCmsSettings] = useState<SiteSettings>(() => mergeSiteSettings(null));
+  const [cmsPages, setCmsPages] = useState<Record<SitePageSlug, SitePageContent>>(() => ({
+    about: { ...DEFAULT_SITE_PAGES.about },
+    contact: { ...DEFAULT_SITE_PAGES.contact },
+    privacy: { ...DEFAULT_SITE_PAGES.privacy },
+    terms: { ...DEFAULT_SITE_PAGES.terms },
+  }));
+  const [jobsLoaded, setJobsLoaded] = useState(false);
+  const [tendersLoaded, setTendersLoaded] = useState(false);
 
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -107,10 +137,12 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
   const [tendersError, setTendersError] = useState<{ reason: string; technicalLine: string } | null>(null);
   const [logosError, setLogosError] = useState<{ reason: string; technicalLine: string } | null>(null);
   const [postsError, setPostsError] = useState<{ reason: string; technicalLine: string } | null>(null);
+  const [cmsError, setCmsError] = useState<string | null>(null);
   const [lastRefreshedAt, setLastRefreshedAt] = useState<Date | null>(null);
   const lastFetchStartedAtRef = useRef<number>(0);
   const fetchSeqRef = useRef<number>(0);
   const autoSeedAttemptedRef = useRef<boolean>(false);
+  const handledSearchRef = useRef<string>('');
 
   // Jobs list filters & form mode
   const [jobSearch, setJobSearch] = useState('');
@@ -168,11 +200,13 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
     setTendersError(null);
     setLogosError(null);
     setPostsError(null);
+    setCmsError(null);
 
     const jobsPromise = fetchAllJobsAdmin()
       .then((items) => {
         if (fetchSeqRef.current !== seq) return;
         setJobs(items);
+        setJobsLoaded(true);
         setJobsError(null);
         setLastRefreshedAt(new Date());
       })
@@ -187,6 +221,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
       .then((items) => {
         if (fetchSeqRef.current !== seq) return;
         setTenders(items);
+        setTendersLoaded(true);
         setTendersError(null);
         setLastRefreshedAt(new Date());
       })
@@ -224,7 +259,28 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
         setPostsError(detail);
       });
 
-    await Promise.allSettled([jobsPromise, tendersPromise, logosPromise, postsPromise]);
+    const cmsPromise = Promise.all([fetchSiteSettingsClient(), fetchSitePagesClient()])
+      .then(([settings, pages]) => {
+        if (fetchSeqRef.current !== seq) return;
+        setCmsSettings(settings);
+        setCmsPages({
+          about: mergeSitePage('about', pages.about),
+          contact: mergeSitePage('contact', pages.contact),
+          privacy: mergeSitePage('privacy', pages.privacy),
+          terms: mergeSitePage('terms', pages.terms),
+        });
+        setCmsError(null);
+      })
+      .catch((err) => {
+        const detail = describeFirestoreFailure(err, 'admin');
+        console.error(`[JobsGhar Admin] Request failed: cms — ${detail.reason}`, err);
+        if (fetchSeqRef.current !== seq) return;
+        setCmsError(
+          `Saved site settings or static pages could not be loaded (${detail.reason}). Showing defaults until refreshed.`
+        );
+      });
+
+    await Promise.allSettled([jobsPromise, tendersPromise, logosPromise, postsPromise, cmsPromise]);
     if (fetchSeqRef.current === seq) {
       setRefreshing(false);
     }
@@ -239,11 +295,21 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
       setTenders([]);
       setSavedLogos([]);
       setPosts([]);
+      setJobsLoaded(false);
+      setTendersLoaded(false);
       setPostsLoaded(false);
+      setCmsSettings(mergeSiteSettings(null));
+      setCmsPages({
+        about: { ...DEFAULT_SITE_PAGES.about },
+        contact: { ...DEFAULT_SITE_PAGES.contact },
+        privacy: { ...DEFAULT_SITE_PAGES.privacy },
+        terms: { ...DEFAULT_SITE_PAGES.terms },
+      });
       setJobsError(null);
       setTendersError(null);
       setLogosError(null);
       setPostsError(null);
+      setCmsError(null);
       setLastRefreshedAt(null);
     }
   }, [user, loadAdminRecords]);
@@ -298,6 +364,250 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
       closingSoonJobsList,
     };
   }, [jobs, tenders, pendingJobsList, todayAd]);
+
+  // Deep-link handler for quick edit / dashboard links (?tab=...&edit=...&sub=...)
+  useEffect(() => {
+    if (!user || !search || handledSearchRef.current === search) return;
+    const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
+    const tabParam = params.get('tab') as AdminTab | null;
+    const editParam = params.get('edit');
+    const actionParam = params.get('action');
+    const subParam = params.get('sub') as PagesSubTab | null;
+
+    if (!tabParam) return;
+
+    if (tabParam === 'pages') {
+      setActiveTab('pages');
+      if (
+        subParam === 'settings' ||
+        subParam === 'home' ||
+        subParam === 'about' ||
+        subParam === 'contact' ||
+        subParam === 'privacy' ||
+        subParam === 'terms'
+      ) {
+        setPagesSubTab(subParam);
+      }
+      handledSearchRef.current = search;
+      navigate('/admin', { replace: true });
+      return;
+    }
+
+    if (tabParam === 'pending' || tabParam === 'dashboard') {
+      setActiveTab(tabParam);
+      handledSearchRef.current = search;
+      navigate('/admin', { replace: true });
+      return;
+    }
+
+    if (tabParam === 'jobs') {
+      if (actionParam === 'add') {
+        setActiveTab('jobs');
+        setEditingJob(null);
+        setJobFormMode('add');
+        handledSearchRef.current = search;
+        navigate('/admin', { replace: true });
+      } else if (editParam) {
+        if (!jobsLoaded) return;
+        const found = jobs.find((j) => j.id === editParam || j.slug === editParam);
+        setActiveTab('jobs');
+        if (found) {
+          setEditingJob(found);
+          setJobFormMode('edit');
+        } else {
+          setJobFormMode('list');
+        }
+        handledSearchRef.current = search;
+        navigate('/admin', { replace: true });
+      } else {
+        setActiveTab('jobs');
+        handledSearchRef.current = search;
+        navigate('/admin', { replace: true });
+      }
+      return;
+    }
+
+    if (tabParam === 'tenders') {
+      if (actionParam === 'add') {
+        setActiveTab('tenders');
+        setEditingTender(null);
+        setTenderFormMode('add');
+        handledSearchRef.current = search;
+        navigate('/admin', { replace: true });
+      } else if (editParam) {
+        if (!tendersLoaded) return;
+        const found = tenders.find((t) => t.id === editParam || t.slug === editParam);
+        setActiveTab('tenders');
+        if (found) {
+          setEditingTender(found);
+          setTenderFormMode('edit');
+        } else {
+          setTenderFormMode('list');
+        }
+        handledSearchRef.current = search;
+        navigate('/admin', { replace: true });
+      } else {
+        setActiveTab('tenders');
+        handledSearchRef.current = search;
+        navigate('/admin', { replace: true });
+      }
+      return;
+    }
+
+    if (tabParam === 'blog') {
+      if (actionParam === 'add') {
+        setActiveTab('blog');
+        setEditingPost(null);
+        setBlogFormMode('add');
+        handledSearchRef.current = search;
+        navigate('/admin', { replace: true });
+      } else if (editParam) {
+        if (!postsLoaded) return;
+        const found = posts.find((p) => p.id === editParam || p.slug === editParam);
+        setActiveTab('blog');
+        if (found) {
+          setEditingPost(found);
+          setBlogFormMode('edit');
+        } else {
+          setBlogFormMode('list');
+        }
+        handledSearchRef.current = search;
+        navigate('/admin', { replace: true });
+      } else {
+        setActiveTab('blog');
+        handledSearchRef.current = search;
+        navigate('/admin', { replace: true });
+      }
+    }
+  }, [user, search, jobs, tenders, posts, jobsLoaded, tendersLoaded, postsLoaded, navigate]);
+
+  const latestChanges = useMemo(() => {
+    type ChangeEntry = {
+      key: string;
+      kind: 'Job' | 'Tender' | 'Blog' | 'Page' | 'Settings';
+      title: string;
+      subtitle: string;
+      sortTime: string;
+      displayTime: string;
+      open: () => void;
+    };
+
+    const entries: ChangeEntry[] = [];
+
+    const toSortIso = (primary?: string, fallback?: string): string => {
+      const raw = primary || fallback || '';
+      if (!raw) return '';
+      return raw.length === 10 ? `${raw}T00:00:00.000Z` : raw;
+    };
+
+    const toDisplayDate = (primary?: string, fallback?: string): string => {
+      const raw = primary || fallback || '';
+      if (!raw) return '—';
+      if (raw.length > 10) {
+        const d = new Date(raw);
+        if (!Number.isNaN(d.getTime())) {
+          return d.toLocaleString(undefined, {
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+        }
+      }
+      return raw.slice(0, 10);
+    };
+
+    for (const j of jobs) {
+      const sortTime = toSortIso(j.updatedAt || j.createdAt, j.publishedAt);
+      if (!sortTime) continue;
+      entries.push({
+        key: `job-${j.id}`,
+        kind: 'Job',
+        title: j.title,
+        subtitle: `${j.company} · ${j.status}`,
+        sortTime,
+        displayTime: toDisplayDate(j.updatedAt || j.createdAt, j.publishedAt),
+        open: () => {
+          setActiveTab('jobs');
+          setEditingJob(j);
+          setJobFormMode('edit');
+        },
+      });
+    }
+
+    for (const t of tenders) {
+      const sortTime = toSortIso(t.updatedAt || t.createdAt, t.publishedDate);
+      if (!sortTime) continue;
+      entries.push({
+        key: `tender-${t.id}`,
+        kind: 'Tender',
+        title: t.title,
+        subtitle: `${t.organization} · ${t.status}`,
+        sortTime,
+        displayTime: toDisplayDate(t.updatedAt || t.createdAt, t.publishedDate),
+        open: () => {
+          setActiveTab('tenders');
+          setEditingTender(t);
+          setTenderFormMode('edit');
+        },
+      });
+    }
+
+    for (const p of posts) {
+      const sortTime = toSortIso(p.updatedAt || p.createdAt, p.publishedAt);
+      if (!sortTime) continue;
+      entries.push({
+        key: `post-${p.id}`,
+        kind: 'Blog',
+        title: p.title,
+        subtitle: `${p.category} · ${p.status}`,
+        sortTime,
+        displayTime: toDisplayDate(p.updatedAt || p.createdAt, p.publishedAt),
+        open: () => {
+          setActiveTab('blog');
+          setEditingPost(p);
+          setBlogFormMode('edit');
+        },
+      });
+    }
+
+    for (const slug of SITE_PAGE_SLUGS) {
+      const pg = cmsPages[slug];
+      if (!pg || pg.updatedAt === DEFAULT_SITE_PAGES[slug].updatedAt) continue;
+      const sortTime = toSortIso(pg.updatedAt);
+      entries.push({
+        key: `page-${slug}`,
+        kind: 'Page',
+        title: pg.title,
+        subtitle: `/${slug}`,
+        sortTime,
+        displayTime: toDisplayDate(pg.updatedAt),
+        open: () => {
+          setActiveTab('pages');
+          setPagesSubTab(slug);
+        },
+      });
+    }
+
+    if (cmsSettings.updatedAt) {
+      entries.push({
+        key: 'settings-main',
+        kind: 'Settings',
+        title: `${cmsSettings.siteName} Settings & Home`,
+        subtitle: 'siteSettings/main',
+        sortTime: toSortIso(cmsSettings.updatedAt),
+        displayTime: toDisplayDate(cmsSettings.updatedAt),
+        open: () => {
+          setActiveTab('pages');
+          setPagesSubTab('settings');
+        },
+      });
+    }
+
+    return entries
+      .sort((a, b) => b.sortTime.localeCompare(a.sortTime))
+      .slice(0, 5);
+  }, [jobs, tenders, posts, cmsPages, cmsSettings]);
 
   const filteredJobs = useMemo(() => {
     const q = jobSearch.trim().toLowerCase();
@@ -595,21 +905,32 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
               JobsGhar Admin
             </h1>
             <p className="text-sm text-[#6B7A8C]">
-              Manage jobs, company logos, and tender notices in plain language.
+              Manage jobs, tenders, blog articles, site pages, and settings in plain language.
             </p>
           </div>
-          {user ? (
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="text-xs text-[#6B7A8C] truncate max-w-[220px]">{user.email}</span>
-              <button
-                type="button"
-                onClick={() => signOutAdmin()}
-                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-[#1F2A37] cursor-pointer"
-              >
-                Sign out
-              </button>
-            </div>
-          ) : null}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] border border-[#D4E6FA] text-xs font-semibold text-[#1E4E8C] transition-colors"
+            >
+              <span>View site</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+            {user ? (
+              <>
+                <span className="text-xs text-[#6B7A8C] truncate max-w-[220px]">{user.email}</span>
+                <button
+                  type="button"
+                  onClick={() => signOutAdmin()}
+                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-[#1F2A37] cursor-pointer"
+                >
+                  Sign out
+                </button>
+              </>
+            ) : null}
+          </div>
         </div>
 
         {loadingAuth ? (
@@ -721,6 +1042,21 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 >
                   <BookOpen className="w-4 h-4" />
                   <span>Blog ({posts.length})</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'pages'}
+                  onClick={() => switchTab('pages')}
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    activeTab === 'pages'
+                      ? 'bg-[#1E4E8C] text-white shadow-xs'
+                      : 'text-[#1E4E8C] hover:bg-white/70'
+                  }`}
+                >
+                  <SlidersHorizontal className="w-4 h-4" />
+                  <span>Pages &amp; Settings</span>
                 </button>
               </div>
 
@@ -855,8 +1191,21 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap gap-3">
+                <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="font-heading text-base font-bold text-[#1E4E8C]">
+                      Quick Actions
+                    </h2>
+                    <p className="text-xs text-[#6B7A8C] tabular-nums">
+                      {lastRefreshedAt
+                        ? `Last refreshed at ${formatTimeHHMM(lastRefreshedAt)}`
+                        : refreshing
+                          ? 'Refreshing records...'
+                          : 'Waiting to refresh'}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2.5">
                     <button
                       type="button"
                       onClick={() => {
@@ -864,10 +1213,10 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         setEditingJob(null);
                         setJobFormMode('add');
                       }}
-                      className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-sm font-semibold cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                     >
                       <Plus className="w-4 h-4" />
-                      Add New Job
+                      Add job
                     </button>
                     <button
                       type="button"
@@ -876,20 +1225,118 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         setEditingTender(null);
                         setTenderFormMode('add');
                       }}
-                      className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-[#1F2A37] text-sm font-semibold cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-[#1F2A37] text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                     >
                       <Plus className="w-4 h-4" />
-                      Add New Tender
+                      Add tender
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        switchTab('blog');
+                        setEditingPost(null);
+                        setBlogFormMode('add');
+                      }}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                    >
+                      <BookOpen className="w-4 h-4" />
+                      Write blog post
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPagesSubTab('about');
+                        switchTab('pages');
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-[#1E4E8C] text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                    >
+                      <FileText className="w-4 h-4" />
+                      Edit About page
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPagesSubTab('contact');
+                        switchTab('pages');
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-[#1E4E8C] text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                    >
+                      <Mail className="w-4 h-4" />
+                      Edit Contact page
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPagesSubTab('home');
+                        switchTab('pages');
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-[#1E4E8C] text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                    >
+                      <Home className="w-4 h-4" />
+                      Edit home page
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPagesSubTab('settings');
+                        switchTab('pages');
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-[#1E4E8C] text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                    >
+                      <Settings className="w-4 h-4" />
+                      Site settings
                     </button>
                   </div>
+                </div>
 
-                  <p className="text-xs text-[#6B7A8C] tabular-nums">
-                    {lastRefreshedAt
-                      ? `Last refreshed at ${formatTimeHHMM(lastRefreshedAt)}`
-                      : refreshing
-                        ? 'Refreshing records...'
-                        : 'Waiting to refresh'}
-                  </p>
+                {/* 5 Latest Changes */}
+                <div className="rounded-2xl border border-[#E2ECF7] p-5 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="font-heading text-base font-bold text-[#1F2A37]">
+                      5 Latest Changes
+                    </h2>
+                    <span className="text-xs text-[#6B7A8C]">
+                      Across jobs, tenders, blog &amp; site pages
+                    </span>
+                  </div>
+                  {latestChanges.length === 0 ? (
+                    <p className="text-sm text-[#6B7A8C]">
+                      No saved changes recorded yet. Create or update a listing, article, or page to see activity here.
+                    </p>
+                  ) : (
+                    <div className="divide-y divide-[#F0F4F9]">
+                      {latestChanges.map((entry) => (
+                        <div
+                          key={entry.key}
+                          className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="inline-block px-2 py-0.5 rounded-md bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold shrink-0">
+                              {entry.kind}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="font-semibold text-[#1F2A37] truncate">
+                                {entry.title}
+                              </p>
+                              <p className="text-xs text-[#6B7A8C] truncate">{entry.subtitle}</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
+                            <span className="text-xs text-[#6B7A8C] tabular-nums">
+                              {entry.displayTime}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={entry.open}
+                              className="px-2.5 py-1 rounded-lg bg-[#EAF3FC] hover:bg-[#D7E9FA] text-[#1E4E8C] text-xs font-semibold cursor-pointer"
+                            >
+                              Edit
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {metrics.closingSoonJobsList.length > 0 && (
@@ -1883,6 +2330,28 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   </div>
                 )}
               </div>
+            )}
+
+            {/* PAGES & SETTINGS TAB */}
+            {activeTab === 'pages' && (
+              <PagesSettingsPanel
+                user={user}
+                siteSettings={cmsSettings}
+                sitePages={cmsPages}
+                subTab={pagesSubTab}
+                onChangeSubTab={setPagesSubTab}
+                cmsLoadWarning={cmsError}
+                onSavedSettings={(updated, msg) => {
+                  setCmsSettings(updated);
+                  setFeedback(msg);
+                  onDataChanged();
+                }}
+                onSavedPage={(updated, msg) => {
+                  setCmsPages((prev) => ({ ...prev, [updated.slug]: updated }));
+                  setFeedback(msg);
+                  onDataChanged();
+                }}
+              />
             )}
           </div>
         )}

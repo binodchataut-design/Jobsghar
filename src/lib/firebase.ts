@@ -25,18 +25,31 @@ import {
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 import type {
+  AnnouncementColor,
   Job,
   Tender,
   BlogPost,
   BlogStatus,
+  HomeSectionKey,
   RecordStatus,
   CompanyLogoRecord,
   PortalImageRecord,
+  SitePageContent,
+  SitePageSlug,
+  SiteSettings,
   SubmissionContact,
 } from '../types/portal';
 import { SAMPLE_JOBS, SAMPLE_TENDERS } from './sampleData';
 import { STARTER_BLOG_DRAFTS } from './blogStarterPosts';
 import { getTodayNepalAd } from './bsDate';
+import {
+  DEFAULT_SITE_PAGES,
+  DEFAULT_SITE_SETTINGS,
+  SITE_PAGE_SLUGS,
+  mergeSitePage,
+  mergeSiteSettings,
+  normalizeHomeSectionOrder,
+} from './siteDefaults';
 
 export enum OperationType {
   CREATE = 'create',
@@ -222,6 +235,14 @@ function mapJobDoc(id: string, d: Record<string, unknown>): Job {
         ? d.createdAt
         : undefined;
 
+  const updatedTs = d.updatedAt as { toDate?: () => Date } | undefined;
+  const updatedAt =
+    updatedTs && typeof updatedTs.toDate === 'function'
+      ? updatedTs.toDate().toISOString()
+      : typeof d.updatedAt === 'string' && d.updatedAt.trim()
+        ? d.updatedAt
+        : undefined;
+
   return {
     id,
     slug: String(d.slug || id),
@@ -247,6 +268,7 @@ function mapJobDoc(id: string, d: Record<string, unknown>): Job {
     deadline: String(d.deadline || ''),
     publishedAt: String(d.publishedAt || ''),
     createdAt,
+    updatedAt,
     status: d.status as RecordStatus,
     featured: Boolean(d.featured),
     submittedVia:
@@ -258,6 +280,22 @@ function mapJobDoc(id: string, d: Record<string, unknown>): Job {
 }
 
 function mapTenderDoc(id: string, d: Record<string, unknown>): Tender {
+  const createdTs = d.createdAt as { toDate?: () => Date } | undefined;
+  const createdAt =
+    createdTs && typeof createdTs.toDate === 'function'
+      ? createdTs.toDate().toISOString()
+      : typeof d.createdAt === 'string' && d.createdAt.trim()
+        ? d.createdAt
+        : undefined;
+
+  const updatedTs = d.updatedAt as { toDate?: () => Date } | undefined;
+  const updatedAt =
+    updatedTs && typeof updatedTs.toDate === 'function'
+      ? updatedTs.toDate().toISOString()
+      : typeof d.updatedAt === 'string' && d.updatedAt.trim()
+        ? d.updatedAt
+        : undefined;
+
   return {
     id,
     slug: String(d.slug || id),
@@ -274,6 +312,8 @@ function mapTenderDoc(id: string, d: Record<string, unknown>): Tender {
     noticeUrl: String(d.noticeUrl || ''),
     status: d.status as RecordStatus,
     featured: Boolean(d.featured),
+    createdAt,
+    updatedAt,
     authorId: d.authorId ? String(d.authorId) : undefined,
   };
 }
@@ -1037,6 +1077,290 @@ export async function seedStarterBlogDraftsAdmin(
     return { created: missing.length };
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, 'posts');
+  }
+}
+
+export async function checkIsAdminUser(user: User | null): Promise<boolean> {
+  if (!user || !user.emailVerified) return false;
+  if (user.email?.toLowerCase() === 'b.chataut@gmail.com') {
+    return true;
+  }
+  try {
+    const snap = await getDoc(doc(db, 'admins', user.uid));
+    return snap.exists();
+  } catch {
+    return false;
+  }
+}
+
+function mapTimestampToIso(val: unknown): string | undefined {
+  const ts = val as { toDate?: () => Date } | undefined;
+  if (ts && typeof ts.toDate === 'function') {
+    return ts.toDate().toISOString();
+  }
+  if (typeof val === 'string' && val.trim()) {
+    return val.trim();
+  }
+  return undefined;
+}
+
+function mapSiteSettingsDoc(d: Record<string, unknown>): SiteSettings {
+  return mergeSiteSettings({
+    id: 'main',
+    siteName: typeof d.siteName === 'string' ? d.siteName : undefined,
+    tagline: typeof d.tagline === 'string' ? d.tagline : undefined,
+    logoText: typeof d.logoText === 'string' ? d.logoText : undefined,
+    contactEmail: typeof d.contactEmail === 'string' ? d.contactEmail : undefined,
+    contactPhone: typeof d.contactPhone === 'string' ? d.contactPhone : undefined,
+    contactAddress: typeof d.contactAddress === 'string' ? d.contactAddress : undefined,
+    facebookUrl: typeof d.facebookUrl === 'string' ? d.facebookUrl : undefined,
+    instagramUrl: typeof d.instagramUrl === 'string' ? d.instagramUrl : undefined,
+    tiktokUrl: typeof d.tiktokUrl === 'string' ? d.tiktokUrl : undefined,
+    linkedinUrl: typeof d.linkedinUrl === 'string' ? d.linkedinUrl : undefined,
+    whatsappUrl: typeof d.whatsappUrl === 'string' ? d.whatsappUrl : undefined,
+    footerText: typeof d.footerText === 'string' ? d.footerText : undefined,
+    copyrightText: typeof d.copyrightText === 'string' ? d.copyrightText : undefined,
+    announcementEnabled:
+      typeof d.announcementEnabled === 'boolean' ? d.announcementEnabled : undefined,
+    announcementText: typeof d.announcementText === 'string' ? d.announcementText : undefined,
+    announcementLink: typeof d.announcementLink === 'string' ? d.announcementLink : undefined,
+    announcementColor:
+      typeof d.announcementColor === 'string'
+        ? (d.announcementColor as AnnouncementColor)
+        : undefined,
+    homeHeroHeadline: typeof d.homeHeroHeadline === 'string' ? d.homeHeroHeadline : undefined,
+    homeHeroSubheadline:
+      typeof d.homeHeroSubheadline === 'string' ? d.homeHeroSubheadline : undefined,
+    homeHeroDescription:
+      typeof d.homeHeroDescription === 'string' ? d.homeHeroDescription : undefined,
+    homeSearchHelperText:
+      typeof d.homeSearchHelperText === 'string' ? d.homeSearchHelperText : undefined,
+    homePostJobHeadline:
+      typeof d.homePostJobHeadline === 'string' ? d.homePostJobHeadline : undefined,
+    homePostJobBody: typeof d.homePostJobBody === 'string' ? d.homePostJobBody : undefined,
+    homePostJobCtaText:
+      typeof d.homePostJobCtaText === 'string' ? d.homePostJobCtaText : undefined,
+    homeResumeEyebrow:
+      typeof d.homeResumeEyebrow === 'string' ? d.homeResumeEyebrow : undefined,
+    homeResumeHeadline:
+      typeof d.homeResumeHeadline === 'string' ? d.homeResumeHeadline : undefined,
+    homeResumeBody: typeof d.homeResumeBody === 'string' ? d.homeResumeBody : undefined,
+    homeResumeCtaText:
+      typeof d.homeResumeCtaText === 'string' ? d.homeResumeCtaText : undefined,
+    homeSectionOrder: normalizeHomeSectionOrder(d.homeSectionOrder) as HomeSectionKey[],
+    homeShowCategories:
+      typeof d.homeShowCategories === 'boolean' ? d.homeShowCategories : undefined,
+    homeShowLatestJobs:
+      typeof d.homeShowLatestJobs === 'boolean' ? d.homeShowLatestJobs : undefined,
+    homeShowLocations:
+      typeof d.homeShowLocations === 'boolean' ? d.homeShowLocations : undefined,
+    homeShowLatestTenders:
+      typeof d.homeShowLatestTenders === 'boolean' ? d.homeShowLatestTenders : undefined,
+    homeShowBlogHighlights:
+      typeof d.homeShowBlogHighlights === 'boolean' ? d.homeShowBlogHighlights : undefined,
+    homeShowResumeBanner:
+      typeof d.homeShowResumeBanner === 'boolean' ? d.homeShowResumeBanner : undefined,
+    homeShowPostJobBanner:
+      typeof d.homeShowPostJobBanner === 'boolean' ? d.homeShowPostJobBanner : undefined,
+    createdAt: mapTimestampToIso(d.createdAt),
+    updatedAt: mapTimestampToIso(d.updatedAt),
+    authorId: typeof d.authorId === 'string' ? d.authorId : undefined,
+  });
+}
+
+export async function fetchSiteSettingsClient(): Promise<SiteSettings> {
+  try {
+    const snap = await getDoc(doc(db, 'siteSettings', 'main'));
+    if (!snap.exists()) {
+      return mergeSiteSettings(null);
+    }
+    return mapSiteSettingsDoc(snap.data());
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, 'siteSettings/main');
+  }
+}
+
+export async function saveSiteSettingsAdmin(
+  settings: SiteSettings,
+  user: User
+): Promise<SiteSettings> {
+  const path = 'siteSettings/main';
+  const ref = doc(db, 'siteSettings', 'main');
+
+  try {
+    const existingSnap = await getDoc(ref);
+    const existsInDb = existingSnap.exists();
+
+    const phone = settings.contactPhone?.trim().slice(0, 40) || '';
+    const fb = settings.facebookUrl?.trim().slice(0, 300) || '';
+    const ig = settings.instagramUrl?.trim().slice(0, 300) || '';
+    const tt = settings.tiktokUrl?.trim().slice(0, 300) || '';
+    const li = settings.linkedinUrl?.trim().slice(0, 300) || '';
+    const wa = settings.whatsappUrl?.trim().slice(0, 300) || '';
+    const annText = settings.announcementText?.trim().slice(0, 240) || '';
+    const annLink = settings.announcementLink?.trim().slice(0, 300) || '';
+
+    const coreFields: Record<string, unknown> = {
+      siteName: settings.siteName.trim().slice(0, 80) || DEFAULT_SITE_SETTINGS.siteName,
+      tagline: settings.tagline.trim().slice(0, 160),
+      logoText: settings.logoText.trim().slice(0, 60) || DEFAULT_SITE_SETTINGS.logoText,
+      contactEmail:
+        settings.contactEmail.trim().slice(0, 120) || DEFAULT_SITE_SETTINGS.contactEmail,
+      contactAddress:
+        settings.contactAddress.trim().slice(0, 160) || DEFAULT_SITE_SETTINGS.contactAddress,
+      footerText: settings.footerText.trim().slice(0, 300),
+      copyrightText:
+        settings.copyrightText.trim().slice(0, 160) || DEFAULT_SITE_SETTINGS.copyrightText,
+      announcementEnabled: Boolean(settings.announcementEnabled),
+      announcementColor: settings.announcementColor || 'blue',
+      homeHeroHeadline:
+        settings.homeHeroHeadline.trim().slice(0, 140) ||
+        DEFAULT_SITE_SETTINGS.homeHeroHeadline,
+      homeHeroSubheadline: settings.homeHeroSubheadline.trim().slice(0, 180),
+      homeHeroDescription: settings.homeHeroDescription.trim().slice(0, 400),
+      homeSearchHelperText: settings.homeSearchHelperText.trim().slice(0, 240),
+      homePostJobHeadline:
+        settings.homePostJobHeadline.trim().slice(0, 120) ||
+        DEFAULT_SITE_SETTINGS.homePostJobHeadline,
+      homePostJobBody: settings.homePostJobBody.trim().slice(0, 400),
+      homePostJobCtaText:
+        settings.homePostJobCtaText.trim().slice(0, 60) ||
+        DEFAULT_SITE_SETTINGS.homePostJobCtaText,
+      homeResumeEyebrow: settings.homeResumeEyebrow.trim().slice(0, 60),
+      homeResumeHeadline:
+        settings.homeResumeHeadline.trim().slice(0, 140) ||
+        DEFAULT_SITE_SETTINGS.homeResumeHeadline,
+      homeResumeBody: settings.homeResumeBody.trim().slice(0, 400),
+      homeResumeCtaText:
+        settings.homeResumeCtaText.trim().slice(0, 60) ||
+        DEFAULT_SITE_SETTINGS.homeResumeCtaText,
+      homeSectionOrder: normalizeHomeSectionOrder(settings.homeSectionOrder),
+      homeShowCategories: Boolean(settings.homeShowCategories),
+      homeShowLatestJobs: Boolean(settings.homeShowLatestJobs),
+      homeShowLocations: Boolean(settings.homeShowLocations),
+      homeShowLatestTenders: Boolean(settings.homeShowLatestTenders),
+      homeShowBlogHighlights: Boolean(settings.homeShowBlogHighlights),
+      homeShowResumeBanner: Boolean(settings.homeShowResumeBanner),
+      homeShowPostJobBanner: Boolean(settings.homeShowPostJobBanner),
+      updatedAt: serverTimestamp(),
+    };
+
+    if (existsInDb) {
+      coreFields.contactPhone = phone ? phone : deleteField();
+      coreFields.facebookUrl = fb ? fb : deleteField();
+      coreFields.instagramUrl = ig ? ig : deleteField();
+      coreFields.tiktokUrl = tt ? tt : deleteField();
+      coreFields.linkedinUrl = li ? li : deleteField();
+      coreFields.whatsappUrl = wa ? wa : deleteField();
+      coreFields.announcementText = annText ? annText : deleteField();
+      coreFields.announcementLink = annLink ? annLink : deleteField();
+      await updateDoc(ref, coreFields);
+    } else {
+      if (phone) coreFields.contactPhone = phone;
+      if (fb) coreFields.facebookUrl = fb;
+      if (ig) coreFields.instagramUrl = ig;
+      if (tt) coreFields.tiktokUrl = tt;
+      if (li) coreFields.linkedinUrl = li;
+      if (wa) coreFields.whatsappUrl = wa;
+      if (annText) coreFields.announcementText = annText;
+      if (annLink) coreFields.announcementLink = annLink;
+      coreFields.authorId = user.uid;
+      coreFields.createdAt = serverTimestamp();
+      await setDoc(ref, coreFields);
+    }
+
+    return mergeSiteSettings({
+      ...settings,
+      updatedAt: new Date().toISOString(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function fetchSitePagesClient(): Promise<
+  Partial<Record<SitePageSlug, SitePageContent>>
+> {
+  try {
+    const snaps = await Promise.all(
+      SITE_PAGE_SLUGS.map((slug) => getDoc(doc(db, 'sitePages', slug)))
+    );
+    const pages: Partial<Record<SitePageSlug, SitePageContent>> = {};
+    snaps.forEach((docSnap, idx) => {
+      if (!docSnap.exists()) return;
+      const slug = SITE_PAGE_SLUGS[idx];
+      const d = docSnap.data();
+      pages[slug] = mergeSitePage(slug, {
+        id: slug,
+        slug,
+        title: typeof d.title === 'string' ? d.title : undefined,
+        subtitle: typeof d.subtitle === 'string' ? d.subtitle : undefined,
+        metaDescription:
+          typeof d.metaDescription === 'string' ? d.metaDescription : undefined,
+        body: typeof d.body === 'string' ? d.body : undefined,
+        createdAt: mapTimestampToIso(d.createdAt),
+        updatedAt: mapTimestampToIso(d.updatedAt) || DEFAULT_SITE_PAGES[slug].updatedAt,
+        authorId: typeof d.authorId === 'string' ? d.authorId : undefined,
+      });
+    });
+    return pages;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, 'sitePages');
+  }
+}
+
+export async function saveSitePageAdmin(
+  page: SitePageContent,
+  user: User
+): Promise<SitePageContent> {
+  const path = `sitePages/${page.slug}`;
+  const ref = doc(db, 'sitePages', page.slug);
+
+  try {
+    const existingSnap = await getDoc(ref);
+    const existsInDb = existingSnap.exists();
+    const cleanSubtitle = page.subtitle?.trim().slice(0, 300) || '';
+
+    const cleanTitle = page.title.trim().slice(0, 140) || DEFAULT_SITE_PAGES[page.slug].title;
+    const cleanMeta =
+      page.metaDescription.trim().slice(0, 320) ||
+      DEFAULT_SITE_PAGES[page.slug].metaDescription;
+    const cleanBody = page.body.trim().slice(0, 30000) || DEFAULT_SITE_PAGES[page.slug].body;
+
+    if (existsInDb) {
+      await updateDoc(ref, {
+        title: cleanTitle,
+        subtitle: cleanSubtitle ? cleanSubtitle : deleteField(),
+        metaDescription: cleanMeta,
+        body: cleanBody,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      const payload: Record<string, unknown> = {
+        slug: page.slug,
+        title: cleanTitle,
+        metaDescription: cleanMeta,
+        body: cleanBody,
+        authorId: user.uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      };
+      if (cleanSubtitle) {
+        payload.subtitle = cleanSubtitle;
+      }
+      await setDoc(ref, payload);
+    }
+
+    return mergeSitePage(page.slug, {
+      ...page,
+      title: cleanTitle,
+      subtitle: cleanSubtitle,
+      metaDescription: cleanMeta,
+      body: cleanBody,
+      updatedAt: new Date().toISOString(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
   }
 }
 

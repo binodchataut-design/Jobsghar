@@ -272,6 +272,109 @@ service cloud.firestore {
         && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128;
     }
 
+    function noScriptTag(val) {
+      return val is string && !val.matches('.*<[sS][cC][rR][iI][pP][tT].*');
+    }
+
+    function isValidBannerLink(val) {
+      return val is string
+        && val.size() >= 1
+        && val.size() <= 300
+        && (
+          val.matches('^https://.+')
+          || val.matches('^/[a-zA-Z0-9\\-/_?=&%#]*$')
+        );
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll([
+          'siteName', 'tagline', 'logoText', 'contactEmail', 'contactAddress',
+          'footerText', 'copyrightText', 'announcementEnabled', 'announcementColor',
+          'homeHeroHeadline', 'homeHeroSubheadline', 'homeHeroDescription',
+          'homeSearchHelperText', 'homePostJobHeadline', 'homePostJobBody',
+          'homePostJobCtaText', 'homeResumeEyebrow', 'homeResumeHeadline',
+          'homeResumeBody', 'homeResumeCtaText', 'homeSectionOrder',
+          'homeShowCategories', 'homeShowLatestJobs', 'homeShowLocations',
+          'homeShowLatestTenders', 'homeShowBlogHighlights',
+          'homeShowResumeBanner', 'homeShowPostJobBanner',
+          'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'siteName', 'tagline', 'logoText', 'contactEmail', 'contactPhone',
+          'contactAddress', 'facebookUrl', 'instagramUrl', 'tiktokUrl',
+          'linkedinUrl', 'whatsappUrl', 'footerText', 'copyrightText',
+          'announcementEnabled', 'announcementText', 'announcementLink',
+          'announcementColor', 'homeHeroHeadline', 'homeHeroSubheadline',
+          'homeHeroDescription', 'homeSearchHelperText', 'homePostJobHeadline',
+          'homePostJobBody', 'homePostJobCtaText', 'homeResumeEyebrow',
+          'homeResumeHeadline', 'homeResumeBody', 'homeResumeCtaText',
+          'homeSectionOrder', 'homeShowCategories', 'homeShowLatestJobs',
+          'homeShowLocations', 'homeShowLatestTenders', 'homeShowBlogHighlights',
+          'homeShowResumeBanner', 'homeShowPostJobBanner',
+          'authorId', 'createdAt', 'updatedAt'
+        ])
+        && noScriptTag(data.siteName) && data.siteName.size() >= 2 && data.siteName.size() <= 80
+        && noScriptTag(data.tagline) && data.tagline.size() <= 160
+        && noScriptTag(data.logoText) && data.logoText.size() >= 2 && data.logoText.size() <= 60
+        && isValidEmail(data.contactEmail)
+        && (!('contactPhone' in data) || isValidPhone(data.contactPhone))
+        && noScriptTag(data.contactAddress) && data.contactAddress.size() >= 2 && data.contactAddress.size() <= 160
+        && (!('facebookUrl' in data) || isValidHttpsUrl(data.facebookUrl))
+        && (!('instagramUrl' in data) || isValidHttpsUrl(data.instagramUrl))
+        && (!('tiktokUrl' in data) || isValidHttpsUrl(data.tiktokUrl))
+        && (!('linkedinUrl' in data) || isValidHttpsUrl(data.linkedinUrl))
+        && (!('whatsappUrl' in data) || isValidHttpsUrl(data.whatsappUrl))
+        && noScriptTag(data.footerText) && data.footerText.size() <= 300
+        && noScriptTag(data.copyrightText) && data.copyrightText.size() >= 2 && data.copyrightText.size() <= 160
+        && data.announcementEnabled is bool
+        && (!('announcementText' in data) || (noScriptTag(data.announcementText) && data.announcementText.size() <= 240))
+        && (!data.announcementEnabled || ('announcementText' in data && data.announcementText is string && data.announcementText.size() >= 3))
+        && (!('announcementLink' in data) || isValidBannerLink(data.announcementLink))
+        && data.announcementColor is string && data.announcementColor in ['blue', 'amber', 'emerald', 'rose']
+        && noScriptTag(data.homeHeroHeadline) && data.homeHeroHeadline.size() >= 3 && data.homeHeroHeadline.size() <= 140
+        && noScriptTag(data.homeHeroSubheadline) && data.homeHeroSubheadline.size() <= 180
+        && noScriptTag(data.homeHeroDescription) && data.homeHeroDescription.size() <= 400
+        && noScriptTag(data.homeSearchHelperText) && data.homeSearchHelperText.size() <= 240
+        && noScriptTag(data.homePostJobHeadline) && data.homePostJobHeadline.size() >= 2 && data.homePostJobHeadline.size() <= 120
+        && noScriptTag(data.homePostJobBody) && data.homePostJobBody.size() <= 400
+        && noScriptTag(data.homePostJobCtaText) && data.homePostJobCtaText.size() >= 2 && data.homePostJobCtaText.size() <= 60
+        && noScriptTag(data.homeResumeEyebrow) && data.homeResumeEyebrow.size() <= 60
+        && noScriptTag(data.homeResumeHeadline) && data.homeResumeHeadline.size() >= 2 && data.homeResumeHeadline.size() <= 140
+        && noScriptTag(data.homeResumeBody) && data.homeResumeBody.size() <= 400
+        && noScriptTag(data.homeResumeCtaText) && data.homeResumeCtaText.size() >= 2 && data.homeResumeCtaText.size() <= 60
+        && data.homeSectionOrder is list
+        && data.homeSectionOrder.size() >= 1
+        && data.homeSectionOrder.size() <= 7
+        && data.homeSectionOrder.hasOnly([
+          'categories', 'latestJobs', 'locations', 'latestTenders',
+          'blogHighlights', 'resumeBanner', 'postJobBanner'
+        ])
+        && data.homeShowCategories is bool
+        && data.homeShowLatestJobs is bool
+        && data.homeShowLocations is bool
+        && data.homeShowLatestTenders is bool
+        && data.homeShowBlogHighlights is bool
+        && data.homeShowResumeBanner is bool
+        && data.homeShowPostJobBanner is bool
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128;
+    }
+
+    function isValidSitePage(data, pageId) {
+      return data.keys().hasAll([
+          'slug', 'title', 'metaDescription', 'body', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'slug', 'title', 'subtitle', 'metaDescription', 'body', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.slug is string && data.slug == pageId
+        && data.slug in ['about', 'contact', 'privacy', 'terms']
+        && noScriptTag(data.title) && data.title.size() >= 2 && data.title.size() <= 140
+        && (!('subtitle' in data) || (noScriptTag(data.subtitle) && data.subtitle.size() <= 300))
+        && noScriptTag(data.metaDescription) && data.metaDescription.size() >= 10 && data.metaDescription.size() <= 320
+        && noScriptTag(data.body) && data.body.size() >= 20 && data.body.size() <= 30000
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128;
+    }
+
     function isValidImage(data) {
       return data.keys().hasAll([
           'contentType', 'dataBase64', 'sizeBytes', 'authorId', 'createdAt', 'updatedAt'
@@ -454,6 +557,58 @@ service cloud.firestore {
           'title', 'contentType', 'dataBase64', 'sizeBytes', 'updatedAt'
         ]);
       allow delete: if isAdmin() && isValidId(imageId);
+    }
+
+    match /siteSettings/{settingId} {
+      allow get: if settingId == 'main';
+      allow list: if isAdmin() && existing().siteName is string;
+      allow create: if isAdmin()
+        && settingId == 'main'
+        && isValidSiteSettings(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && settingId == 'main'
+        && isValidSiteSettings(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'siteName', 'tagline', 'logoText', 'contactEmail', 'contactPhone',
+          'contactAddress', 'facebookUrl', 'instagramUrl', 'tiktokUrl',
+          'linkedinUrl', 'whatsappUrl', 'footerText', 'copyrightText',
+          'announcementEnabled', 'announcementText', 'announcementLink',
+          'announcementColor', 'homeHeroHeadline', 'homeHeroSubheadline',
+          'homeHeroDescription', 'homeSearchHelperText', 'homePostJobHeadline',
+          'homePostJobBody', 'homePostJobCtaText', 'homeResumeEyebrow',
+          'homeResumeHeadline', 'homeResumeBody', 'homeResumeCtaText',
+          'homeSectionOrder', 'homeShowCategories', 'homeShowLatestJobs',
+          'homeShowLocations', 'homeShowLatestTenders', 'homeShowBlogHighlights',
+          'homeShowResumeBanner', 'homeShowPostJobBanner', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /sitePages/{pageId} {
+      allow get: if pageId in ['about', 'contact', 'privacy', 'terms'];
+      allow list: if existing().slug in ['about', 'contact', 'privacy', 'terms'];
+      allow create: if isAdmin()
+        && pageId in ['about', 'contact', 'privacy', 'terms']
+        && isValidSitePage(incoming(), pageId)
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && pageId in ['about', 'contact', 'privacy', 'terms']
+        && isValidSitePage(incoming(), pageId)
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'subtitle', 'metaDescription', 'body', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && pageId in ['about', 'contact', 'privacy', 'terms'];
     }
 
     match /admins/{adminId} {

@@ -1,17 +1,30 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import type { BlogPost, FacetCounts, InitialAppData, Job, Tender } from './types/portal';
+import type {
+  BlogPost,
+  FacetCounts,
+  InitialAppData,
+  Job,
+  SitePageContent,
+  SitePageSlug,
+  SiteSettings,
+  Tender,
+} from './types/portal';
 import { RouterProvider, useRouter, Link } from './lib/router';
 import { resolvePageMeta } from './lib/seo';
 import { computeFacetCounts } from './lib/landingData';
+import { mergeSitePage, mergeSiteSettings } from './lib/siteDefaults';
 import {
   testConnection,
   fetchPublishedJobsClient,
   fetchPublishedTendersClient,
   fetchPublishedPostsClient,
+  fetchSiteSettingsClient,
+  fetchSitePagesClient,
 } from './lib/firebase';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
+import { AdminQuickEdit } from './components/AdminQuickEdit';
 import { HomePage } from './pages/HomePage';
 import { JobsPage } from './pages/JobsPage';
 import { JobsLandingPage } from './pages/JobsLandingPage';
@@ -98,6 +111,15 @@ function AppShell({
   const [jobs, setJobs] = useState<Job[]>(initialData.jobs);
   const [tenders, setTenders] = useState<Tender[]>(initialData.tenders);
   const [posts, setPosts] = useState<BlogPost[]>(initialData.posts || []);
+  const [siteSettings, setSiteSettings] = useState<SiteSettings>(() =>
+    mergeSiteSettings(initialData.siteSettings)
+  );
+  const [sitePages, setSitePages] = useState<Record<SitePageSlug, SitePageContent>>(() => ({
+    about: mergeSitePage('about', initialData.sitePages?.about),
+    contact: mergeSitePage('contact', initialData.sitePages?.contact),
+    privacy: mergeSitePage('privacy', initialData.sitePages?.privacy),
+    terms: mergeSitePage('terms', initialData.sitePages?.terms),
+  }));
   const [hydratedFullData, setHydratedFullData] = useState(false);
 
   const todayAd = initialData.todayAd;
@@ -113,10 +135,12 @@ function AppShell({
 
   const refreshFromFirestore = useCallback(async () => {
     try {
-      const [liveJobs, liveTenders, livePosts] = await Promise.all([
+      const [liveJobs, liveTenders, livePosts, liveSettings, livePages] = await Promise.all([
         fetchPublishedJobsClient().catch(() => [] as Job[]),
         fetchPublishedTendersClient().catch(() => [] as Tender[]),
         fetchPublishedPostsClient().catch(() => [] as BlogPost[]),
+        fetchSiteSettingsClient().catch(() => null),
+        fetchSitePagesClient().catch(() => null),
       ]);
 
       let nextJobs = liveJobs;
@@ -134,6 +158,15 @@ function AppShell({
       if (nextJobs.length > 0) setJobs(nextJobs);
       if (nextTenders.length > 0) setTenders(nextTenders);
       setPosts(livePosts);
+      if (liveSettings) setSiteSettings(liveSettings);
+      if (livePages) {
+        setSitePages({
+          about: mergeSitePage('about', livePages.about),
+          contact: mergeSitePage('contact', livePages.contact),
+          privacy: mergeSitePage('privacy', livePages.privacy),
+          terms: mergeSitePage('terms', livePages.terms),
+        });
+      }
     } catch {
       // Keep SSR-rendered data if Firestore client read encounters transient error
     } finally {
@@ -163,10 +196,13 @@ function AppShell({
       todayAd,
       facetCounts,
       pagination: activeSsrPagination,
+      siteSettings,
+      sitePages,
     });
     document.title = meta.title;
     upsertMeta('name', 'description', meta.description);
     upsertMeta('name', 'robots', meta.robots);
+    upsertMeta('property', 'og:site_name', siteSettings.siteName || 'JobsGhar');
     upsertMeta('property', 'og:title', meta.title);
     upsertMeta('property', 'og:description', meta.description);
     upsertMeta('property', 'og:url', meta.canonicalUrl);
@@ -189,6 +225,8 @@ function AppShell({
     todayAd,
     facetCounts,
     activeSsrPagination,
+    siteSettings,
+    sitePages,
   ]);
 
   if (cleanPath === '/resume-builder/print') {
@@ -204,6 +242,7 @@ function AppShell({
         posts={posts}
         todayAd={todayAd}
         facetCounts={facetCounts}
+        siteSettings={siteSettings}
       />
     );
   } else if (cleanPath === '/jobs') {
@@ -307,13 +346,13 @@ function AppShell({
   } else if (cleanPath === '/post-job') {
     pageContent = <PostJobPage todayAd={todayAd} />;
   } else if (cleanPath === '/about') {
-    pageContent = <AboutPage />;
+    pageContent = <AboutPage page={sitePages.about} />;
   } else if (cleanPath === '/contact') {
-    pageContent = <ContactPage />;
+    pageContent = <ContactPage page={sitePages.contact} settings={siteSettings} />;
   } else if (cleanPath === '/privacy') {
-    pageContent = <PrivacyPage />;
+    pageContent = <PrivacyPage page={sitePages.privacy} />;
   } else if (cleanPath === '/terms') {
-    pageContent = <TermsPage />;
+    pageContent = <TermsPage page={sitePages.terms} />;
   } else if (cleanPath === '/admin') {
     pageContent = <AdminPage onDataChanged={refreshFromFirestore} />;
   }
@@ -323,7 +362,7 @@ function AppShell({
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-20 text-center space-y-4">
         <h1 className="font-heading text-3xl font-bold text-[#1E4E8C]">Page Not Found</h1>
         <p className="text-sm text-[#6B7A8C]">
-          The page you are looking for does not exist on JobsGhar.
+          The page you are looking for does not exist on {siteSettings.siteName}.
         </p>
         <div className="pt-2 flex justify-center gap-3">
           <Link
@@ -345,9 +384,12 @@ function AppShell({
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#1F2A37]">
-      <Navbar />
+      <Navbar siteSettings={siteSettings} />
       <main className="flex-1">{pageContent}</main>
-      <Footer facetCounts={facetCounts} />
+      <Footer facetCounts={facetCounts} siteSettings={siteSettings} />
+      {cleanPath !== '/admin' && (
+        <AdminQuickEdit pathname={cleanPath} jobs={jobs} tenders={tenders} posts={posts} />
+      )}
     </div>
   );
 }

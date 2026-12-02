@@ -46,6 +46,7 @@ export interface Job {
   deadline: string; // YYYY-MM-DD (AD)
   publishedAt: string; // YYYY-MM-DD (AD)
   createdAt?: string;
+  updatedAt?: string;
   status: RecordStatus;
   featured: boolean;
   submittedVia?: 'public-form' | 'admin';
@@ -101,6 +102,8 @@ export interface Tender {
   noticeUrl: string;
   status: RecordStatus;
   featured: boolean;
+  createdAt?: string;
+  updatedAt?: string;
   authorId?: string;
 }
 
@@ -137,6 +140,74 @@ export interface PortalImageRecord {
   url: string;
 }
 
+export type AnnouncementColor = 'blue' | 'amber' | 'emerald' | 'rose';
+
+export type HomeSectionKey =
+  | 'categories'
+  | 'latestJobs'
+  | 'locations'
+  | 'latestTenders'
+  | 'blogHighlights'
+  | 'resumeBanner'
+  | 'postJobBanner';
+
+export type SitePageSlug = 'about' | 'contact' | 'privacy' | 'terms';
+
+export interface SiteSettings {
+  id: 'main';
+  siteName: string;
+  tagline: string;
+  logoText: string;
+  contactEmail: string;
+  contactPhone?: string;
+  contactAddress: string;
+  facebookUrl?: string;
+  instagramUrl?: string;
+  tiktokUrl?: string;
+  linkedinUrl?: string;
+  whatsappUrl?: string;
+  footerText: string;
+  copyrightText: string;
+  announcementEnabled: boolean;
+  announcementText?: string;
+  announcementLink?: string;
+  announcementColor: AnnouncementColor;
+  homeHeroHeadline: string;
+  homeHeroSubheadline: string;
+  homeHeroDescription: string;
+  homeSearchHelperText: string;
+  homePostJobHeadline: string;
+  homePostJobBody: string;
+  homePostJobCtaText: string;
+  homeResumeEyebrow: string;
+  homeResumeHeadline: string;
+  homeResumeBody: string;
+  homeResumeCtaText: string;
+  homeSectionOrder: HomeSectionKey[];
+  homeShowCategories: boolean;
+  homeShowLatestJobs: boolean;
+  homeShowLocations: boolean;
+  homeShowLatestTenders: boolean;
+  homeShowBlogHighlights: boolean;
+  homeShowResumeBanner: boolean;
+  homeShowPostJobBanner: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  authorId?: string;
+}
+
+export interface SitePageContent {
+  id: SitePageSlug;
+  slug: SitePageSlug;
+  title: string;
+  subtitle?: string;
+  metaDescription: string;
+  body: string;
+  createdAt?: string;
+  updatedAt: string;
+  authorId?: string;
+}
+
 export interface FacetCounts {
   jobCategories: Record<string, number>;
   jobDistricts: Record<string, number>;
@@ -164,6 +235,8 @@ export interface InitialAppData {
   facetCounts?: FacetCounts;
   pagination?: PaginationMeta;
   scope?: 'home' | 'list' | 'detail' | 'minimal';
+  siteSettings?: SiteSettings;
+  sitePages?: Partial<Record<SitePageSlug, SitePageContent>>;
 }
 
 export const JOB_CATEGORIES: JobCategory[] = [

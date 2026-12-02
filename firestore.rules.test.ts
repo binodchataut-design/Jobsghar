@@ -6,7 +6,16 @@
 export interface DirtyDozenCase {
   id: number;
   name: string;
-  collection: 'jobs' | 'tenders' | 'logos' | 'submissionContacts' | 'admins' | 'posts' | 'images';
+  collection:
+    | 'jobs'
+    | 'tenders'
+    | 'logos'
+    | 'submissionContacts'
+    | 'admins'
+    | 'posts'
+    | 'images'
+    | 'siteSettings'
+    | 'sitePages';
   operation: 'get' | 'list' | 'create' | 'update' | 'delete';
   expected: 'PERMISSION_DENIED';
   description: string;
@@ -212,5 +221,37 @@ export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
     operation: 'list',
     expected: 'PERMISSION_DENIED',
     description: 'Only verified admins can list or write /images (<=150 KB); visitors may only get individual images for /img/:id.',
+  },
+  {
+    id: 26,
+    name: 'Non-Admin SiteSettings Write',
+    collection: 'siteSettings',
+    operation: 'update',
+    expected: 'PERMISSION_DENIED',
+    description: 'Only verified admins (isAdmin()) may create or update siteSettings/main.',
+  },
+  {
+    id: 27,
+    name: 'Delete SiteSettings Main Document',
+    collection: 'siteSettings',
+    operation: 'delete',
+    expected: 'PERMISSION_DENIED',
+    description: 'siteSettings/main cannot be deleted by any client (allow delete: if false).',
+  },
+  {
+    id: 28,
+    name: 'Non-Admin SitePages Write or Invalid Slug',
+    collection: 'sitePages',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    description: 'Only verified admins may write sitePages, and only for slugs about, contact, privacy, terms.',
+  },
+  {
+    id: 29,
+    name: 'CMS Script Tag or Unsafe URL Injection',
+    collection: 'sitePages',
+    operation: 'update',
+    expected: 'PERMISSION_DENIED',
+    description: 'CMS pages and site settings reject <script> tags and non-https external social links.',
   },
 ];

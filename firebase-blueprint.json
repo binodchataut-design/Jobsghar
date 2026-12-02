@@ -503,6 +503,115 @@
         "updatedAt"
       ]
     },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global site settings, announcement banner, and home page content/layout configuration (stored at siteSettings/main).",
+      "type": "object",
+      "properties": {
+        "siteName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "logoText": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "contactEmail": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "contactPhone": { "type": "string", "maxLength": 40 },
+        "contactAddress": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "facebookUrl": { "type": "string", "maxLength": 300, "pattern": "^https://.+" },
+        "instagramUrl": { "type": "string", "maxLength": 300, "pattern": "^https://.+" },
+        "tiktokUrl": { "type": "string", "maxLength": 300, "pattern": "^https://.+" },
+        "linkedinUrl": { "type": "string", "maxLength": 300, "pattern": "^https://.+" },
+        "whatsappUrl": { "type": "string", "maxLength": 300, "pattern": "^https://.+" },
+        "footerText": { "type": "string", "maxLength": 300 },
+        "copyrightText": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "announcementEnabled": { "type": "boolean" },
+        "announcementText": { "type": "string", "maxLength": 240 },
+        "announcementLink": { "type": "string", "maxLength": 300 },
+        "announcementColor": {
+          "type": "string",
+          "enum": ["blue", "amber", "emerald", "rose"]
+        },
+        "homeHeroHeadline": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "homeHeroSubheadline": { "type": "string", "maxLength": 180 },
+        "homeHeroDescription": { "type": "string", "maxLength": 400 },
+        "homeSearchHelperText": { "type": "string", "maxLength": 240 },
+        "homePostJobHeadline": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "homePostJobBody": { "type": "string", "maxLength": 400 },
+        "homePostJobCtaText": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "homeResumeEyebrow": { "type": "string", "maxLength": 60 },
+        "homeResumeHeadline": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "homeResumeBody": { "type": "string", "maxLength": 400 },
+        "homeResumeCtaText": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "homeSectionOrder": { "type": "array" },
+        "homeShowCategories": { "type": "boolean" },
+        "homeShowLatestJobs": { "type": "boolean" },
+        "homeShowLocations": { "type": "boolean" },
+        "homeShowLatestTenders": { "type": "boolean" },
+        "homeShowBlogHighlights": { "type": "boolean" },
+        "homeShowResumeBanner": { "type": "boolean" },
+        "homeShowPostJobBanner": { "type": "boolean" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "siteName",
+        "tagline",
+        "logoText",
+        "contactEmail",
+        "contactAddress",
+        "footerText",
+        "copyrightText",
+        "announcementEnabled",
+        "announcementColor",
+        "homeHeroHeadline",
+        "homeHeroSubheadline",
+        "homeHeroDescription",
+        "homeSearchHelperText",
+        "homePostJobHeadline",
+        "homePostJobBody",
+        "homePostJobCtaText",
+        "homeResumeEyebrow",
+        "homeResumeHeadline",
+        "homeResumeBody",
+        "homeResumeCtaText",
+        "homeSectionOrder",
+        "homeShowCategories",
+        "homeShowLatestJobs",
+        "homeShowLocations",
+        "homeShowLatestTenders",
+        "homeShowBlogHighlights",
+        "homeShowResumeBanner",
+        "homeShowPostJobBanner",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SitePage": {
+      "title": "SitePage",
+      "description": "Editable static site page (about, contact, privacy, terms) stored in sitePages/{slug}.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "enum": ["about", "contact", "privacy", "terms"]
+        },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "subtitle": { "type": "string", "maxLength": 300 },
+        "metaDescription": { "type": "string", "minLength": 10, "maxLength": 320 },
+        "body": { "type": "string", "minLength": 20, "maxLength": 30000 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "slug",
+        "title",
+        "metaDescription",
+        "body",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
     "Admin": {
       "title": "Admin",
       "description": "Trusted administrator marker document keyed by UID.",
@@ -544,6 +653,14 @@
     "/images/{imageId}": {
       "schema": { "$ref": "#/entities/Image" },
       "description": "Publicly readable by ID (get) for /img/:id serving; listing and writes restricted strictly to verified admins (<=150 KB)."
+    },
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Global site settings, announcement banner, and home page content/order (main document publicly gettable, all writes restricted to verified admins)."
+    },
+    "/sitePages/{pageId}": {
+      "schema": { "$ref": "#/entities/SitePage" },
+      "description": "Editable static site pages (about, contact, privacy, terms); publicly readable, writes restricted to verified admins."
     },
     "/admins/{adminId}": {
       "schema": { "$ref": "#/entities/Admin" },

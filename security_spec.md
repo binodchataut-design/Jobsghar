@@ -12,9 +12,10 @@
 6. Optional `logoUrl` on `jobs` must match `^/logo/[a-zA-Z0-9_-]+$` (or `^https?://.+` for admin-created/edited jobs). Public job submissions may only reference uploaded `/logo/<id>` assets created atomically with the job. Individual `/logos/{logoId}` documents are `get`-readable by valid ID for `/logo/:id` serving, while `list` on `/logos` is strictly limited to verified admins.
 7. Blog articles in `posts/{postId}` are publicly readable (`get`/`list`) ONLY when `status == "published"`; `draft` articles are readable solely by verified admins. Optional `coverImageUrl` must match `^/img/[a-zA-Z0-9_-]+$` or `^https://.+`. Blog cover uploads in `images/{imageId}` are restricted to `isAdmin()` writes (`<= 153600` bytes / 150 KB, raster WebP/PNG/JPEG) and `isAdmin()` `list`, while individual `/images/{imageId}` `get` is public so `/img/:id` renders on public articles.
 8. `authorId`, `createdAt`, and `submittedVia` are immutable after creation; `submissionContacts` cannot be updated after creation (`allow update: if false`).
-9. No client may create, update, or delete `/admins/{adminId}` documents to prevent privilege escalation.
+9. `siteSettings/main` and `sitePages/{about|contact|privacy|terms}` are publicly readable (`get` for `'main'` / valid slug, `list` on `sitePages` gated to valid slugs) so SSR and visitors see saved edits immediately; ALL creates, updates, and deletes on `siteSettings` and `sitePages` require verified admin (`isAdmin()`) with strict key allowlists (`hasAll`/`hasOnly`), URL scheme checks (`https://` for external social URLs, `https://` or `/...` for announcement link), section order validation, and `<script` injection rejection. Deleting `siteSettings/main` is disallowed (`allow delete: if false`).
+10. No client may create, update, or delete `/admins/{adminId}` documents to prevent privilege escalation.
 
-## 2. Adversarial Payloads (Dirty Dozen + Public Submission Hardening + Blog)
+## 2. Adversarial Payloads (Dirty Dozen + Public Submission Hardening + Blog + CMS)
 1. **Direct Published Job Creation**: Visitor tries to `create` `/jobs/rand-id...` with `status: "published"` or `featured: true`. Expected: `PERMISSION_DENIED`.
 2. **Unverified Admin Email Spoof**: User with `email: "b.chataut@gmail.com"` and `email_verified: false` attempts to `create` or `update` a job or post. Expected: `PERMISSION_DENIED`.
 3. **Pending Job Read Leak**: Visitor calls `get` or `list` on `/jobs/{jobId}` where `status == "pending"`. Expected: `PERMISSION_DENIED`.
@@ -22,7 +23,7 @@
 5. **Shadow / Ghost Field Injection**: Submitter or admin sends valid payload plus extra field `isVerified: true`. Expected: `PERMISSION_DENIED` (`hasOnly` rejects).
 6. **Public Apply Email Injection**: Visitor or admin attempts to `create` a new job containing `applyEmail`. Expected: `PERMISSION_DENIED`.
 7. **Denial of Wallet String Bomb**: Submitter sends `description` > 5000, `requirementsText` > 5000, `aboutCompany` > 3000, or `body` > 30000 characters. Expected: `PERMISSION_DENIED`.
-8. **Unsafe URL Scheme on applyUrl, companyWebsite, or coverImageUrl**: Submitter sends `http://...`, `javascript:alert(1)`, or `data:...` instead of `https://...` (or `/img/...`). Expected: `PERMISSION_DENIED`.
+8. **Unsafe URL Scheme on applyUrl, companyWebsite, coverImageUrl, or social/banner links**: Submitter sends `http://...`, `javascript:alert(1)`, or `data:...` instead of `https://...` (or `/...`). Expected: `PERMISSION_DENIED`.
 9. **Missing Both Apply Link and How to Apply**: Submitter creates a job with neither `applyUrl` nor `howToApply`. Expected: `PERMISSION_DENIED`.
 10. **Invalid Category or District**: Submitter sends `category: "Crypto"` or `location: "UnknownCity"` outside Nepal's 77 districts. Expected: `PERMISSION_DENIED`.
 11. **Deadline Out of Range**: Submitter sends a past `deadline` or a `deadline` > 90 days in the future. Expected: `PERMISSION_DENIED`.
@@ -35,4 +36,6 @@
 18. **Identity Spoofing / Immortal Field Forgery**: Visitor sets `authorId` to an admin UID, or admin mutates `createdAt` or `authorId` on update. Expected: `PERMISSION_DENIED`.
 19. **Visitor Logo or Image Collection Scrape**: Visitor or non-admin calls `list` on `/logos` or `/images`. Expected: `PERMISSION_DENIED` (`allow list: if isAdmin()`).
 20. **Draft Blog Post Read or Non-Admin Publish**: Visitor or non-admin attempts to `get`/`list` a `draft` post in `/posts` or `create`/`update` any post. Expected: `PERMISSION_DENIED`.
+21. **Non-Admin Site Settings or Site Page Write**: Visitor or unverified user attempts to `create`, `update`, or `delete` `/siteSettings/main` or `/sitePages/about`. Expected: `PERMISSION_DENIED`.
+22. **Invalid Page Slug or Script Injection in CMS**: Admin attempts to write `/sitePages/evil` or inject `<script>` into `sitePages` or `siteSettings`, or delete `/siteSettings/main`. Expected: `PERMISSION_DENIED`.
 

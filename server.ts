@@ -21,7 +21,16 @@ import {
   slugToTenderSector,
   tenderSectorToSlug,
 } from './src/lib/landingData.ts';
-import type { BlogPost, InitialAppData, Job, PaginationMeta, Tender } from './src/types/portal.ts';
+import type {
+  BlogPost,
+  InitialAppData,
+  Job,
+  PaginationMeta,
+  SitePageContent,
+  SitePageSlug,
+  SiteSettings,
+  Tender,
+} from './src/types/portal.ts';
 import {
   BLOG_CATEGORIES,
   JOB_CATEGORIES,
@@ -309,9 +318,11 @@ function buildScopedInitialData(params: {
   jobs: Job[];
   tenders: Tender[];
   posts: BlogPost[];
+  siteSettings?: SiteSettings;
+  sitePages?: Partial<Record<SitePageSlug, SitePageContent>>;
   source: 'firestore' | 'sample';
 }): InitialAppData {
-  const { url, origin, todayAd, jobs, tenders, posts, source } = params;
+  const { url, origin, todayAd, jobs, tenders, posts, siteSettings, sitePages, source } = params;
   const qIdx = url.indexOf('?');
   const rawPathname = qIdx === -1 ? url || '/' : url.slice(0, qIdx) || '/';
   const rawSearch = qIdx === -1 ? '' : url.slice(qIdx);
@@ -367,6 +378,7 @@ function buildScopedInitialData(params: {
       origin,
       source,
       facetCounts,
+      siteSettings,
       scope: 'home',
     };
   }
@@ -408,6 +420,7 @@ function buildScopedInitialData(params: {
       origin,
       source,
       facetCounts,
+      siteSettings,
       pagination: hasFilter ? undefined : pagination,
       scope: 'list',
     };
@@ -438,6 +451,7 @@ function buildScopedInitialData(params: {
       origin,
       source,
       facetCounts,
+      siteSettings,
       pagination,
       scope: 'list',
     };
@@ -468,6 +482,7 @@ function buildScopedInitialData(params: {
       origin,
       source,
       facetCounts,
+      siteSettings,
       pagination,
       scope: 'list',
     };
@@ -495,6 +510,7 @@ function buildScopedInitialData(params: {
       origin,
       source,
       facetCounts,
+      siteSettings,
       scope: 'detail',
     };
   }
@@ -515,6 +531,7 @@ function buildScopedInitialData(params: {
       origin,
       source,
       facetCounts,
+      siteSettings,
       pagination,
       scope: 'list',
     };
@@ -542,6 +559,7 @@ function buildScopedInitialData(params: {
       origin,
       source,
       facetCounts,
+      siteSettings,
       pagination,
       scope: 'list',
     };
@@ -569,6 +587,7 @@ function buildScopedInitialData(params: {
       origin,
       source,
       facetCounts,
+      siteSettings,
       scope: 'detail',
     };
   }
@@ -586,6 +605,7 @@ function buildScopedInitialData(params: {
       origin,
       source,
       facetCounts,
+      siteSettings,
       pagination,
       scope: 'list',
     };
@@ -608,6 +628,7 @@ function buildScopedInitialData(params: {
       origin,
       source,
       facetCounts,
+      siteSettings,
       pagination,
       scope: 'list',
     };
@@ -637,7 +658,27 @@ function buildScopedInitialData(params: {
       origin,
       source,
       facetCounts,
+      siteSettings,
       scope: 'detail',
+    };
+  }
+
+  const baseCms = { siteSettings };
+
+  if (cleanPath === '/about' || cleanPath === '/contact' || cleanPath === '/privacy' || cleanPath === '/terms') {
+    const slug = cleanPath.slice(1) as SitePageSlug;
+    const scopedPage = sitePages?.[slug];
+    return {
+      jobs: [],
+      tenders: [],
+      posts: [],
+      todayAd,
+      origin,
+      source,
+      facetCounts,
+      siteSettings,
+      sitePages: scopedPage ? { [slug]: scopedPage } : undefined,
+      scope: 'minimal',
     };
   }
 
@@ -649,6 +690,7 @@ function buildScopedInitialData(params: {
     origin,
     source,
     facetCounts,
+    ...baseCms,
     scope: 'minimal',
   };
 }
@@ -964,7 +1006,8 @@ async function startServer() {
     try {
       const origin = resolveOrigin(req);
       const todayAd = getTodayNepalAd();
-      const { jobs, tenders, posts, source } = await getPublishedPortalDataSSR();
+      const { jobs, tenders, posts, siteSettings, sitePages, source } =
+        await getPublishedPortalDataSSR();
 
       const initialData = buildScopedInitialData({
         url,
@@ -973,6 +1016,8 @@ async function startServer() {
         jobs,
         tenders,
         posts,
+        siteSettings,
+        sitePages,
         source,
       });
 

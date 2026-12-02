@@ -3,6 +3,9 @@ import type {
   FacetCounts,
   Job,
   PaginationMeta,
+  SitePageContent,
+  SitePageSlug,
+  SiteSettings,
   Tender,
 } from '../types/portal.ts';
 import { getJobRequirementsText } from '../types/portal.ts';
@@ -14,6 +17,12 @@ import {
   slugToJobCategory,
   slugToTenderSector,
 } from './landingData.ts';
+import {
+  DEFAULT_SITE_PAGES,
+  DEFAULT_SITE_SETTINGS,
+  mergeSitePage,
+  mergeSiteSettings,
+} from './siteDefaults.ts';
 
 export interface PageMeta {
   title: string;
@@ -80,6 +89,8 @@ export function resolvePageMeta(params: {
   todayAd: string;
   facetCounts?: FacetCounts;
   pagination?: PaginationMeta;
+  siteSettings?: SiteSettings;
+  sitePages?: Partial<Record<SitePageSlug, SitePageContent>>;
 }): PageMeta {
   const {
     pathname,
@@ -91,27 +102,46 @@ export function resolvePageMeta(params: {
     todayAd,
     facetCounts,
     pagination,
+    siteSettings,
+    sitePages,
   } = params;
 
+  const settings = mergeSiteSettings(siteSettings);
+  const brand = settings.siteName || 'JobsGhar';
   const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
   const base = origin.replace(/\/+$/, '');
   const canonicalUrl = `${base}${cleanPath === '/' ? '' : cleanPath}`;
   const page = parsePageNumber(search);
 
   if (cleanPath === '/') {
+    const isDefaultBranding =
+      brand === DEFAULT_SITE_SETTINGS.siteName &&
+      settings.tagline === DEFAULT_SITE_SETTINGS.tagline;
+    const homeTitle = isDefaultBranding
+      ? "JobsGhar – Nepal's Simple Job Portal & Tender Board"
+      : settings.tagline
+        ? `${brand} – ${settings.tagline}`
+        : brand;
+    const isDefaultHeroDesc =
+      settings.homeHeroDescription === DEFAULT_SITE_SETTINGS.homeHeroDescription;
+    const homeDescription = isDefaultHeroDesc
+      ? 'Find your next job in Nepal across Kathmandu, Pokhara, Lalitpur, Biratnagar and all 77 districts. Browse verified jobs and public tenders with AD and BS dates.'
+      : settings.homeHeroDescription ||
+        settings.tagline ||
+        'Browse verified jobs and public tenders in Nepal.';
+
     return {
-      title: "JobsGhar – Nepal's Simple Job Portal & Tender Board",
-      description:
-        'Find your next job in Nepal across Kathmandu, Pokhara, Lalitpur, Biratnagar and all 77 districts. Browse verified jobs and public tenders with AD and BS dates.',
+      title: homeTitle,
+      description: homeDescription,
       canonicalUrl: `${base}/`,
       robots: 'index, follow',
       ogType: 'website',
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'WebSite',
-        name: 'JobsGhar',
+        name: brand,
         url: `${base}/`,
-        description: "Nepal's simple job portal for jobs and tenders across all 77 districts.",
+        description: settings.tagline || "Nepal's simple job portal for jobs and tenders across all 77 districts.",
         potentialAction: {
           '@type': 'SearchAction',
           target: `${base}/jobs?q={search_term_string}`,
@@ -628,10 +658,15 @@ export function resolvePageMeta(params: {
   }
 
   if (cleanPath === '/about') {
+    const aboutPage = mergeSitePage('about', sitePages?.about);
+    const isDefaultAbout =
+      aboutPage.title === DEFAULT_SITE_PAGES.about.title &&
+      brand === DEFAULT_SITE_SETTINGS.siteName;
     return {
-      title: "About JobsGhar – Nepal's Simple Job Portal",
-      description:
-        'Learn how JobsGhar connects job seekers, employers, and tender bidders across all 77 districts of Nepal with clarity and zero clutter.',
+      title: isDefaultAbout
+        ? "About JobsGhar – Nepal's Simple Job Portal"
+        : `${aboutPage.title} | ${brand}`,
+      description: aboutPage.metaDescription,
       canonicalUrl,
       robots: 'index, follow',
       ogType: 'website',
@@ -639,10 +674,10 @@ export function resolvePageMeta(params: {
   }
 
   if (cleanPath === '/contact') {
+    const contactPage = mergeSitePage('contact', sitePages?.contact);
     return {
-      title: 'Contact Us | JobsGhar',
-      description:
-        'Get in touch with the JobsGhar team in Kathmandu for job listing questions, tender updates, or employer support.',
+      title: `${contactPage.title} | ${brand}`,
+      description: contactPage.metaDescription,
       canonicalUrl,
       robots: 'index, follow',
       ogType: 'website',
@@ -650,10 +685,10 @@ export function resolvePageMeta(params: {
   }
 
   if (cleanPath === '/privacy') {
+    const privacyPage = mergeSitePage('privacy', sitePages?.privacy);
     return {
-      title: 'Privacy Policy | JobsGhar',
-      description:
-        'Read the JobsGhar Privacy Policy explaining how we handle visitor data, job applications, and security across jobsghar.com.',
+      title: `${privacyPage.title} | ${brand}`,
+      description: privacyPage.metaDescription,
       canonicalUrl,
       robots: 'index, follow',
       ogType: 'website',
@@ -661,10 +696,10 @@ export function resolvePageMeta(params: {
   }
 
   if (cleanPath === '/terms') {
+    const termsPage = mergeSitePage('terms', sitePages?.terms);
     return {
-      title: 'Terms of Use | JobsGhar',
-      description:
-        'Review the JobsGhar Terms of Use governing job listings, tender notices, and employer responsibilities in Nepal.',
+      title: `${termsPage.title} | ${brand}`,
+      description: termsPage.metaDescription,
       canonicalUrl,
       robots: 'index, follow',
       ogType: 'website',
