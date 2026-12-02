@@ -10,6 +10,10 @@ service cloud.firestore {
       return id is string && id.size() >= 3 && id.size() <= 160 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isRandomPublicId(id) {
+      return id is string && id.size() >= 20 && id.size() <= 160 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
     function incoming() {
       return request.resource.data;
     }
@@ -35,8 +39,51 @@ service cloud.firestore {
       return val is string && val.size() == 10 && val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
     }
 
+    function isValidFutureDeadline90d(dateStr) {
+      let parts = dateStr.split('-');
+      return isValidDateStr(dateStr)
+        && parts.size() == 3
+        && timestamp.date(int(parts[0]), int(parts[1]), int(parts[2])) - duration.value(345, 'm') > request.time
+        && timestamp.date(int(parts[0]), int(parts[1]), int(parts[2])) - duration.value(345, 'm') <= request.time + duration.value(90, 'd');
+    }
+
     function isValidStatus(val) {
       return val is string && val in ['pending', 'published', 'closed'];
+    }
+
+    function isAllowedDistrict(val) {
+      return val is string
+        && val.size() >= 2
+        && val.size() <= 80
+        && val in [
+          'Achham', 'Arghakhanchi', 'Baglung', 'Baitadi', 'Bajhang', 'Bajura',
+          'Banke', 'Bara', 'Bardiya', 'Bhaktapur', 'Bhojpur', 'Chitwan',
+          'Dadeldhura', 'Dailekh', 'Dang', 'Darchula', 'Dhading', 'Dhankuta',
+          'Dhanusha', 'Dolakha', 'Dolpa', 'Doti', 'Eastern Rukum', 'Gorkha',
+          'Gulmi', 'Humla', 'Ilam', 'Jajarkot', 'Jhapa', 'Jumla',
+          'Kailali', 'Kalikot', 'Kanchanpur', 'Kapilvastu', 'Kaski', 'Kathmandu',
+          'Kavrepalanchok', 'Khotang', 'Lalitpur', 'Lamjung', 'Mahottari', 'Makwanpur',
+          'Manang', 'Morang', 'Mugu', 'Mustang', 'Myagdi', 'Nawalparasi East',
+          'Nawalparasi West', 'Nuwakot', 'Okhaldhunga', 'Palpa', 'Panchthar', 'Parbat',
+          'Parsa', 'Pyuthan', 'Ramechhap', 'Rasuwa', 'Rautahat', 'Rolpa',
+          'Rupandehi', 'Salyan', 'Sankhuwasabha', 'Saptari', 'Sarlahi', 'Sindhuli',
+          'Sindhupalchok', 'Siraha', 'Solukhumbu', 'Sunsari', 'Surkhet', 'Syangja',
+          'Tanahun', 'Taplejung', 'Terhathum', 'Udayapur', 'Western Rukum'
+        ];
+    }
+
+    function isValidEmail(val) {
+      return val is string
+        && val.size() >= 5
+        && val.size() <= 120
+        && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isValidPhone(val) {
+      return val is string
+        && val.size() >= 7
+        && val.size() <= 30
+        && val.matches('^[0-9+()\\-\\s]+$');
     }
 
     function isValidLogoUrl(val) {
@@ -60,7 +107,7 @@ service cloud.firestore {
           'slug', 'title', 'company', 'logoUrl', 'category', 'location',
           'jobType', 'experienceLevel', 'salary', 'description', 'requirements',
           'howToApply', 'applyEmail', 'applyUrl', 'deadline', 'publishedAt',
-          'status', 'featured', 'authorId', 'createdAt', 'updatedAt'
+          'status', 'featured', 'submittedVia', 'authorId', 'createdAt', 'updatedAt'
         ])
         && data.slug is string && data.slug.size() >= 3 && data.slug.size() <= 160 && data.slug.matches('^[a-z0-9\\-]+$')
         && data.title is string && data.title.size() >= 3 && data.title.size() <= 140
@@ -68,22 +115,57 @@ service cloud.firestore {
         && (!('logoUrl' in data) || isValidLogoUrl(data.logoUrl))
         && data.category is string && data.category.size() >= 2 && data.category.size() <= 50
         && data.category in ['IT', 'Banking & Finance', 'Education', 'Health', 'NGO/INGO', 'Engineering', 'Sales & Marketing', 'Hospitality', 'Government']
-        && data.location is string && data.location.size() >= 2 && data.location.size() <= 80
+        && isAllowedDistrict(data.location)
         && data.jobType is string && data.jobType.size() >= 4 && data.jobType.size() <= 30
         && data.jobType in ['Full-time', 'Part-time', 'Contract', 'Internship', 'Remote']
         && data.experienceLevel is string && data.experienceLevel.size() >= 4 && data.experienceLevel.size() <= 30
         && data.experienceLevel in ['Entry Level', 'Mid Level', 'Senior Level', 'Executive']
         && (!('salary' in data) || (data.salary is string && data.salary.size() <= 80))
         && data.description is string && data.description.size() >= 20 && data.description.size() <= 5000
-        && data.requirements is list && data.requirements.size() >= 1 && data.requirements.size() <= 25 && data.requirements[0] is string
+        && data.requirements is list && data.requirements.size() >= 1 && data.requirements.size() <= 25 && data.requirements[0] is string && data.requirements[0].size() <= 300
         && data.howToApply is string && data.howToApply.size() >= 10 && data.howToApply.size() <= 1500
         && (!('applyEmail' in data) || (data.applyEmail is string && data.applyEmail.size() <= 120))
-        && (!('applyUrl' in data) || (data.applyUrl is string && data.applyUrl.size() <= 300))
+        && (!('applyUrl' in data) || (data.applyUrl is string && data.applyUrl.size() <= 300 && data.applyUrl.matches('^https?://.+')))
         && isValidDateStr(data.deadline)
         && isValidDateStr(data.publishedAt)
         && isValidStatus(data.status)
         && data.featured is bool
+        && (!('submittedVia' in data) || (data.submittedVia is string && data.submittedVia.size() >= 5 && data.submittedVia.size() <= 20 && data.submittedVia in ['public-form', 'admin']))
         && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128;
+    }
+
+    function isValidPublicJobCreate(data, jobId) {
+      return isRandomPublicId(jobId)
+        && data.status == 'pending'
+        && data.featured == false
+        && data.authorId == 'public'
+        && ('submittedVia' in data && data.submittedVia == 'public-form')
+        && ('applyEmail' in data && isValidEmail(data.applyEmail))
+        && isValidFutureDeadline90d(data.deadline)
+        && data.createdAt == request.time
+        && data.updatedAt == request.time
+        && (
+          !('logoUrl' in data)
+          || (
+            data.logoUrl.matches('^/logo/[a-zA-Z0-9_\\-]{20,140}$')
+            && existsAfter(/databases/$(database)/documents/logos/$(data.logoUrl.split('/')[2]))
+          )
+        )
+        && existsAfter(/databases/$(database)/documents/submissionContacts/$(jobId));
+    }
+
+    function isValidSubmissionContact(data) {
+      return data.keys().hasAll([
+          'jobId', 'company', 'contactEmail', 'contactPhone', 'authorId', 'submittedAt'
+        ])
+        && data.keys().hasOnly([
+          'jobId', 'company', 'contactEmail', 'contactPhone', 'authorId', 'submittedAt'
+        ])
+        && isRandomPublicId(data.jobId)
+        && data.company is string && data.company.size() >= 2 && data.company.size() <= 120
+        && isValidEmail(data.contactEmail)
+        && isValidPhone(data.contactPhone)
+        && data.authorId is string && data.authorId == 'public';
     }
 
     function isValidTender(data) {
@@ -122,26 +204,33 @@ service cloud.firestore {
           'sizeBytes', 'authorId', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'companyName', 'companyKey', 'contentType', 'dataBase64',
-          'sizeBytes', 'authorId', 'createdAt', 'updatedAt'
+          'companyName', 'companyKey', 'contentType', 'dataBase64', 'dataUrl',
+          'sizeBytes', 'jobId', 'authorId', 'createdAt', 'updatedAt'
         ])
         && data.companyName is string && data.companyName.size() >= 2 && data.companyName.size() <= 120
         && data.companyKey is string && data.companyKey.size() >= 2 && data.companyKey.size() <= 120
         && data.contentType is string && data.contentType in ['image/webp', 'image/png', 'image/jpeg']
-        && data.dataBase64 is string && data.dataBase64.size() >= 16 && data.dataBase64.size() <= 45000
+        && data.dataBase64 is string && data.dataBase64.size() >= 16 && data.dataBase64.size() <= 45000 && data.dataBase64.matches('^[A-Za-z0-9+/]+=*$')
+        && (!('dataUrl' in data) || (data.dataUrl is string && data.dataUrl.size() >= 30 && data.dataUrl.size() <= 45100 && data.dataUrl.matches('^data:image/(webp|png|jpeg);base64,[A-Za-z0-9+/]+=*$')))
         && data.sizeBytes is int && data.sizeBytes >= 1 && data.sizeBytes <= 30720
+        && (!('jobId' in data) || isRandomPublicId(data.jobId))
         && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128;
     }
 
     match /jobs/{jobId} {
       allow get: if isValidId(jobId) && (existing().status == 'published' || isAdmin());
       allow list: if existing().status == 'published' || isAdmin();
-      allow create: if isAdmin()
+      allow create: if (
+        isAdmin()
         && isValidId(jobId)
         && isValidJob(incoming())
         && incoming().authorId == request.auth.uid
         && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time;
+        && incoming().updatedAt == request.time
+      ) || (
+        isValidJob(incoming())
+        && isValidPublicJobCreate(incoming(), jobId)
+      );
       allow update: if isAdmin()
         && isValidId(jobId)
         && isValidJob(incoming())
@@ -151,15 +240,30 @@ service cloud.firestore {
         && (existing().status != 'closed' || isAdmin())
         && (
           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['status', 'publishedAt', 'updatedAt'])
           || incoming().diff(existing()).affectedKeys().hasOnly(['featured', 'updatedAt'])
           || incoming().diff(existing()).affectedKeys().hasOnly([
             'title', 'company', 'logoUrl', 'category', 'location', 'jobType',
             'experienceLevel', 'salary', 'description', 'requirements',
-            'howToApply', 'applyEmail', 'applyUrl', 'deadline',
+            'howToApply', 'applyEmail', 'applyUrl', 'deadline', 'publishedAt',
             'status', 'featured', 'updatedAt'
           ])
         );
       allow delete: if isAdmin() && isValidId(jobId);
+    }
+
+    match /submissionContacts/{contactId} {
+      allow get: if isAdmin() && isValidId(contactId);
+      allow list: if isAdmin() && existing().jobId is string && existing().jobId.size() >= 20;
+      allow create: if isRandomPublicId(contactId)
+        && isValidSubmissionContact(incoming())
+        && incoming().jobId == contactId
+        && incoming().submittedAt == request.time
+        && existsAfter(/databases/$(database)/documents/jobs/$(contactId))
+        && getAfter(/databases/$(database)/documents/jobs/$(contactId)).data.status == 'pending'
+        && getAfter(/databases/$(database)/documents/jobs/$(contactId)).data.featured == false;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(contactId);
     }
 
     match /tenders/{tenderId} {
@@ -194,12 +298,25 @@ service cloud.firestore {
     match /logos/{logoId} {
       allow get: if isValidId(logoId);
       allow list: if isAdmin() && existing().sizeBytes <= 30720;
-      allow create: if isAdmin()
+      allow create: if (
+        isAdmin()
         && isValidId(logoId)
         && isValidLogo(incoming())
         && incoming().authorId == request.auth.uid
         && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time;
+        && incoming().updatedAt == request.time
+      ) || (
+        isRandomPublicId(logoId)
+        && isValidLogo(incoming())
+        && incoming().authorId == 'public'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && 'dataUrl' in incoming()
+        && 'jobId' in incoming()
+        && existsAfter(/databases/$(database)/documents/jobs/$(incoming().jobId))
+        && getAfter(/databases/$(database)/documents/jobs/$(incoming().jobId)).data.status == 'pending'
+        && getAfter(/databases/$(database)/documents/jobs/$(incoming().jobId)).data.logoUrl == '/logo/' + logoId
+      );
       allow update: if isAdmin()
         && isValidId(logoId)
         && isValidLogo(incoming())
@@ -207,7 +324,7 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
-          'companyName', 'companyKey', 'contentType', 'dataBase64', 'sizeBytes', 'updatedAt'
+          'companyName', 'companyKey', 'contentType', 'dataBase64', 'dataUrl', 'sizeBytes', 'updatedAt'
         ]);
       allow delete: if isAdmin() && isValidId(logoId);
     }

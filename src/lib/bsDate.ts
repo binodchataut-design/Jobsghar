@@ -160,6 +160,16 @@ export function daysBetweenAd(fromIso: string, toIso: string): number {
   return Math.round((toUtc - fromUtc) / 86400000);
 }
 
+export function addDaysAd(isoDate: string, days: number): string {
+  const baseUtc = parseAdDateUtc(isoDate);
+  if (baseUtc === null) return isoDate;
+  const d = new Date(baseUtc + days * 86400000);
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
 export function isJobExpired(deadlineIso: string, todayAd: string): boolean {
   return daysBetweenAd(todayAd, deadlineIso) < 0;
 }

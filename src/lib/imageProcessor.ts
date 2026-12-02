@@ -58,9 +58,17 @@ function blobToBase64(blob: Blob): Promise<string> {
   });
 }
 
-export async function processCompanyLogoFile(file: File): Promise<ProcessedLogo> {
+export async function processCompanyLogoFile(
+  file: File,
+  options?: { maxInputBytes?: number }
+): Promise<ProcessedLogo> {
   if (!ALLOWED_INPUT_TYPES.includes(file.type)) {
     throw new Error('Please choose a PNG, JPG, or WebP image file.');
+  }
+
+  if (options?.maxInputBytes && file.size > options.maxInputBytes) {
+    const limitMb = Math.round((options.maxInputBytes / (1024 * 1024)) * 10) / 10;
+    throw new Error(`Please choose an image file smaller than ${limitMb} MB before resizing.`);
   }
 
   const img = await loadImageFromFile(file);

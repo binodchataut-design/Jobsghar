@@ -99,6 +99,10 @@
         "featured": {
           "type": "boolean"
         },
+        "submittedVia": {
+          "type": "string",
+          "enum": ["public-form", "admin"]
+        },
         "authorId": {
           "type": "string",
           "minLength": 1,
@@ -131,6 +135,52 @@
         "authorId",
         "createdAt",
         "updatedAt"
+      ]
+    },
+    "SubmissionContact": {
+      "title": "SubmissionContact",
+      "description": "Private employer contact email and phone linked to a publicly submitted pending job. Write-only for public, readable only by verified admins.",
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 160,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "company": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "contactEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "contactPhone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 30,
+          "pattern": "^[0-9+()\\-\\s]+$"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "jobId",
+        "company",
+        "contactEmail",
+        "contactPhone",
+        "authorId",
+        "submittedAt"
       ]
     },
     "Tender": {
@@ -268,9 +318,20 @@
           "minLength": 16,
           "maxLength": 45000
         },
+        "dataUrl": {
+          "type": "string",
+          "minLength": 30,
+          "maxLength": 45100
+        },
         "sizeBytes": {
           "type": "integer",
           "description": "Decoded byte size (1 to 30720 bytes)"
+        },
+        "jobId": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 160,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
         },
         "authorId": {
           "type": "string",
@@ -317,7 +378,11 @@
   "firestore": {
     "/jobs/{jobId}": {
       "schema": { "$ref": "#/entities/Job" },
-      "description": "Publicly readable job postings when status == 'published'; managed by verified admins."
+      "description": "Publicly readable job postings when status == 'published'; public visitors may create pending jobs atomically with submissionContacts; managed by verified admins."
+    },
+    "/submissionContacts/{contactId}": {
+      "schema": { "$ref": "#/entities/SubmissionContact" },
+      "description": "Write-only private employer contact info linked to pending public job submissions; readable and deletable only by verified admins."
     },
     "/tenders/{tenderId}": {
       "schema": { "$ref": "#/entities/Tender" },
@@ -325,7 +390,7 @@
     },
     "/logos/{logoId}": {
       "schema": { "$ref": "#/entities/Logo" },
-      "description": "Publicly readable by ID for /logo/:id serving; created/updated/deleted only by verified admins."
+      "description": "Publicly readable by ID for /logo/:id serving; public visitors may upload a small <=30 KB logo atomically with a pending job; otherwise managed by verified admins."
     },
     "/admins/{adminId}": {
       "schema": { "$ref": "#/entities/Admin" },

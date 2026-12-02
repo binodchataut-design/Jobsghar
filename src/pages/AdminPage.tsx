@@ -8,6 +8,13 @@ import {
   Star,
   Globe,
   EyeOff,
+  Eye,
+  CheckCircle,
+  Clock,
+  PhoneCall,
+  Mail,
+  X,
+  ExternalLink,
   LayoutDashboard,
   Briefcase,
   FileSpreadsheet,
@@ -25,15 +32,25 @@ import {
   updateRecordStatusAdmin,
   updateRecordFeaturedAdmin,
   deleteRecordAdmin,
+  approvePendingJobAdmin,
+  rejectPendingJobAdmin,
+  fetchSubmissionContactAdmin,
 } from '../lib/firebase';
 import { daysBetweenAd, formatDualDate, getTodayNepalAd } from '../lib/bsDate';
-import type { Job, Tender, RecordStatus, CompanyLogoRecord } from '../types/portal';
+import type {
+  Job,
+  Tender,
+  RecordStatus,
+  CompanyLogoRecord,
+  SubmissionContact,
+} from '../types/portal';
 import { CompanyLogo } from '../components/CompanyLogo';
+import { FormattedText } from '../lib/richText';
 import { ConfirmDialog } from '../components/admin/ConfirmDialog';
 import { JobFormPanel } from '../components/admin/JobFormPanel';
 import { TenderFormPanel } from '../components/admin/TenderFormPanel';
 
-type AdminTab = 'dashboard' | 'jobs' | 'tenders';
+type AdminTab = 'dashboard' | 'pending' | 'jobs' | 'tenders';
 
 export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
   const [user, setUser] = useState<User | null>(null);
@@ -60,11 +77,20 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
   const [tenderFormMode, setTenderFormMode] = useState<'list' | 'add' | 'edit'>('list');
   const [editingTender, setEditingTender] = useState<Tender | null>(null);
 
-  // Delete confirmation modal
+  // Pending tab edit/preview/contact states
+  const [pendingEditingJob, setPendingEditingJob] = useState<Job | null>(null);
+  const [previewJob, setPreviewJob] = useState<Job | null>(null);
+  const [contactModalJob, setContactModalJob] = useState<Job | null>(null);
+  const [contactLoading, setContactLoading] = useState(false);
+  const [contactDetails, setContactDetails] = useState<SubmissionContact | null>(null);
+  const [contactError, setContactError] = useState('');
+
+  // Delete / reject confirmation modal
   const [deleteTarget, setDeleteTarget] = useState<{
     collection: 'jobs' | 'tenders';
     id: string;
     title: string;
+    isPendingReject?: boolean;
   } | null>(null);
 
   // Collapsible developer tools at bottom
@@ -127,6 +153,12 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
       closingSoonJobsList,
     };
   }, [jobs, tenders, todayAd]);
+
+  const pendingJobsList = useMemo(() => {
+    return jobs
+      .filter((j) => j.status === 'pending')
+      .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  }, [jobs]);
 
   const filteredJobs = useMemo(() => {
     const q = jobSearch.trim().toLowerCase();
@@ -225,14 +257,55 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
     }
   };
 
+  const handleApprovePending = async (job: Job) => {
+    setBusy(true);
+    setError('');
+    setFeedback('');
+    try {
+      await approvePendingJobAdmin(job.id, todayAd);
+      setFeedback(`Approved and published "${job.title}" (published date: ${todayAd}).`);
+      await loadAdminRecords();
+      onDataChanged();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not approve pending job.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleOpenContactModal = async (job: Job) => {
+    setContactModalJob(job);
+    setContactDetails(null);
+    setContactError('');
+    setContactLoading(true);
+    try {
+      const contact = await fetchSubmissionContactAdmin(job.id);
+      setContactDetails(contact);
+    } catch (err) {
+      setContactError(
+        err instanceof Error ? err.message : 'Unable to load private contact details.'
+      );
+    } finally {
+      setContactLoading(false);
+    }
+  };
+
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
     setBusy(true);
     setError('');
     setFeedback('');
     try {
-      await deleteRecordAdmin(deleteTarget.collection, deleteTarget.id);
-      setFeedback(`Deleted "${deleteTarget.title}".`);
+      if (deleteTarget.collection === 'jobs') {
+        await rejectPendingJobAdmin(deleteTarget.id);
+      } else {
+        await deleteRecordAdmin(deleteTarget.collection, deleteTarget.id);
+      }
+      setFeedback(
+        deleteTarget.isPendingReject
+          ? `Rejected and deleted "${deleteTarget.title}".`
+          : `Deleted "${deleteTarget.title}".`
+      );
       setDeleteTarget(null);
       await loadAdminRecords();
       onDataChanged();
@@ -245,6 +318,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
 
   const switchTab = (tab: AdminTab) => {
     setActiveTab(tab);
+    setPendingEditingJob(null);
     setJobFormMode('list');
     setEditingJob(null);
     setTenderFormMode('list');
@@ -322,6 +396,32 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
               <button
                 type="button"
                 role="tab"
+                aria-selected={activeTab === 'pending'}
+                onClick={() => switchTab('pending')}
+                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  activeTab === 'pending'
+                    ? 'bg-[#1E4E8C] text-white shadow-xs'
+                    : 'text-[#1E4E8C] hover:bg-white/70'
+                }`}
+              >
+                <Clock className="w-4 h-4" />
+                <span>Pending</span>
+                <span
+                  className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold tabular-nums ${
+                    activeTab === 'pending'
+                      ? 'bg-[#F5A623] text-[#1F2A37]'
+                      : pendingJobsList.length > 0
+                        ? 'bg-[#F5A623] text-[#1F2A37]'
+                        : 'bg-[#DCE8F6] text-[#1E4E8C]'
+                  }`}
+                >
+                  {pendingJobsList.length}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
                 aria-selected={activeTab === 'jobs'}
                 onClick={() => switchTab('jobs')}
                 className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
@@ -372,12 +472,16 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                     </p>
                   </div>
 
-                  <div className="rounded-2xl bg-[#F8FBFF] border border-[#E2ECF7] p-5 space-y-1">
+                  <button
+                    type="button"
+                    onClick={() => switchTab('pending')}
+                    className="text-left rounded-2xl bg-[#F8FBFF] hover:bg-[#EAF3FC]/70 border border-[#E2ECF7] p-5 space-y-1 transition-colors cursor-pointer"
+                  >
                     <p className="text-xs font-semibold text-[#6B7A8C]">Pending Jobs</p>
                     <p className="font-heading text-3xl font-bold text-[#1F2A37] tabular-nums">
                       {metrics.pendingJobs}
                     </p>
-                  </div>
+                  </button>
 
                   <div className="rounded-2xl bg-[#EAF3FC] border border-[#D4E6FA] p-5 space-y-1">
                     <p className="text-xs font-semibold text-[#4A90D9]">Published Tenders</p>
@@ -444,6 +548,150 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         </div>
                       ))}
                     </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* PENDING TAB */}
+            {activeTab === 'pending' && (
+              <div>
+                {pendingEditingJob ? (
+                  <JobFormPanel
+                    editingJob={pendingEditingJob}
+                    user={user}
+                    savedLogos={savedLogos}
+                    onLogoUploaded={(logo) => setSavedLogos((prev) => [logo, ...prev])}
+                    onSaved={async (msg) => {
+                      setFeedback(msg);
+                      setPendingEditingJob(null);
+                      await loadAdminRecords();
+                      onDataChanged();
+                    }}
+                    onCancel={() => setPendingEditingJob(null)}
+                  />
+                ) : (
+                  <div className="space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                      <div>
+                        <h2 className="font-heading text-lg font-bold text-[#1E4E8C]">
+                          Pending Job Submissions ({pendingJobsList.length})
+                        </h2>
+                        <p className="text-xs sm:text-sm text-[#6B7A8C]">
+                          Review submitted jobs, verify employer contact details, and approve or
+                          reject them.
+                        </p>
+                      </div>
+                    </div>
+
+                    {pendingJobsList.length === 0 ? (
+                      <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-8 text-center space-y-2">
+                        <p className="text-sm font-semibold text-[#1F2A37]">
+                          No pending job submissions right now
+                        </p>
+                        <p className="text-xs text-[#6B7A8C]">
+                          New jobs submitted through the public /post-job form will appear here for
+                          your review.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        {pendingJobsList.map((job) => {
+                          const deadlineDual = formatDualDate(job.deadline);
+                          return (
+                            <div
+                              key={job.id}
+                              className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 sm:p-5 space-y-4"
+                            >
+                              <div className="flex flex-col md:flex-row md:items-start justify-between gap-3">
+                                <div className="flex items-start gap-3.5 min-w-0">
+                                  <CompanyLogo company={job.company} logoUrl={job.logoUrl} />
+                                  <div className="min-w-0 space-y-1">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <h3 className="font-heading text-base font-bold text-[#1E4E8C]">
+                                        {job.title}
+                                      </h3>
+                                      {job.submittedVia === 'public-form' && (
+                                        <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#EAF3FC] border border-[#D4E6FA] text-[#1E4E8C] text-xs font-semibold">
+                                          Submitted via public form
+                                        </span>
+                                      )}
+                                    </div>
+                                    <p className="text-sm font-medium text-[#1F2A37]">
+                                      {job.company}
+                                    </p>
+                                    <p className="text-xs text-[#6B7A8C] tabular-nums">
+                                      {job.category} · {job.location} · {job.jobType} · Deadline:{' '}
+                                      {deadlineDual.ad}
+                                      {deadlineDual.bs ? ` (${deadlineDual.bs})` : ''}
+                                    </p>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E2ECF7]">
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => setPreviewJob(job)}
+                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
+                                >
+                                  <Eye className="w-3.5 h-3.5" />
+                                  <span>Preview</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => handleApprovePending(job)}
+                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white cursor-pointer disabled:opacity-50"
+                                >
+                                  <CheckCircle className="w-3.5 h-3.5" />
+                                  <span>Approve &amp; Publish</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => setPendingEditingJob(job)}
+                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
+                                >
+                                  <Edit3 className="w-3.5 h-3.5" />
+                                  <span>Edit</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => handleOpenContactModal(job)}
+                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FEF3DC] hover:bg-[#FCE6B6] text-xs font-semibold text-[#9A5B00] cursor-pointer"
+                                >
+                                  <PhoneCall className="w-3.5 h-3.5" />
+                                  <span>Contact Details</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() =>
+                                    setDeleteTarget({
+                                      collection: 'jobs',
+                                      id: job.id,
+                                      title: job.title,
+                                      isPendingReject: true,
+                                    })
+                                  }
+                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-xs font-semibold text-rose-700 cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <span>Reject</span>
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -538,6 +786,11 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                     <p className="text-xs text-[#6B7A8C] truncate max-w-[260px]">
                                       {job.company} · {job.category}
                                     </p>
+                                    {job.submittedVia === 'public-form' && (
+                                      <p className="text-[11px] font-semibold text-[#4A90D9]">
+                                        Submitted via public form
+                                      </p>
+                                    )}
                                   </div>
                                 </div>
                               </td>
@@ -641,6 +894,11 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                               <p className="text-xs text-[#6B7A8C] tabular-nums mt-0.5">
                                 Deadline: {job.deadline} · Status: <strong>{job.status}</strong>
                               </p>
+                              {job.submittedVia === 'public-form' && (
+                                <p className="text-[11px] font-semibold text-[#4A90D9] mt-0.5">
+                                  Submitted via public form
+                                </p>
+                              )}
                             </div>
                           </div>
 
@@ -1018,12 +1276,226 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
         </section>
       )}
 
-      {/* Confirmation Dialog for Deletes */}
+      {/* Job Preview Modal */}
+      {previewJob && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="preview-job-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-2xl max-h-[88vh] overflow-y-auto bg-white rounded-3xl border border-[#E2ECF7] shadow-xl p-6 sm:p-8 space-y-6">
+            <div className="flex items-start justify-between gap-4 border-b border-[#E2ECF7] pb-4">
+              <div className="flex items-start gap-3.5 min-w-0">
+                <CompanyLogo company={previewJob.company} logoUrl={previewJob.logoUrl} />
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-[#4A90D9]">
+                    {previewJob.category} · {previewJob.jobType} · {previewJob.experienceLevel}
+                  </p>
+                  <h3
+                    id="preview-job-title"
+                    className="font-heading text-xl font-bold text-[#1E4E8C] mt-0.5"
+                  >
+                    {previewJob.title}
+                  </h3>
+                  <p className="text-sm font-medium text-[#1F2A37]">{previewJob.company}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewJob(null)}
+                aria-label="Close preview"
+                className="p-2 rounded-xl text-[#6B7A8C] hover:bg-slate-100 cursor-pointer shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-[#6B7A8C]">
+              <div>
+                <strong className="text-[#1F2A37]">District:</strong> {previewJob.location}, Nepal
+              </div>
+              <div>
+                <strong className="text-[#1F2A37]">Deadline:</strong>{' '}
+                {formatDualDate(previewJob.deadline).ad}
+                {formatDualDate(previewJob.deadline).bs
+                  ? ` (${formatDualDate(previewJob.deadline).bs})`
+                  : ''}
+              </div>
+              {previewJob.salary && (
+                <div>
+                  <strong className="text-[#1F2A37]">Salary:</strong> {previewJob.salary}
+                </div>
+              )}
+              <div>
+                <strong className="text-[#1F2A37]">Slug:</strong> /jobs/{previewJob.slug}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <h4 className="font-heading text-base font-semibold text-[#1F2A37]">
+                Job Description
+              </h4>
+              <FormattedText text={previewJob.description} />
+            </div>
+
+            <div className="space-y-2">
+              <h4 className="font-heading text-base font-semibold text-[#1F2A37]">Requirements</h4>
+              <ul className="list-disc pl-5 text-sm text-[#1F2A37]/90 space-y-1.5">
+                {previewJob.requirements.map((req, idx) => (
+                  <li key={idx}>{req}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="rounded-2xl bg-[#EAF3FC] p-4 space-y-2">
+              <h4 className="font-heading text-sm font-bold text-[#1E4E8C]">How to Apply</h4>
+              <p className="text-sm text-[#1F2A37]">{previewJob.howToApply}</p>
+              <div className="flex flex-wrap gap-3 text-xs font-medium text-[#1E4E8C] pt-1">
+                {previewJob.applyEmail && (
+                  <span className="inline-flex items-center gap-1">
+                    <Mail className="w-3.5 h-3.5" /> {previewJob.applyEmail}
+                  </span>
+                )}
+                {previewJob.applyUrl && /^https?:\/\//i.test(previewJob.applyUrl) && (
+                  <a
+                    href={previewJob.applyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 underline"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" /> {previewJob.applyUrl}
+                  </a>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-[#E2ECF7]">
+              <button
+                type="button"
+                onClick={() => setPreviewJob(null)}
+                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-[#1F2A37] cursor-pointer"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={async () => {
+                  const target = previewJob;
+                  setPreviewJob(null);
+                  await handleApprovePending(target);
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-sm font-semibold text-white cursor-pointer disabled:opacity-50"
+              >
+                <CheckCircle className="w-4 h-4" />
+                Approve &amp; Publish
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Private Employer Contact Modal */}
+      {contactModalJob && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="contact-dialog-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-md bg-white rounded-2xl border border-[#E2ECF7] shadow-xl p-6 space-y-5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold text-[#4A90D9]">
+                  PRIVATE VERIFICATION CONTACT
+                </p>
+                <h3
+                  id="contact-dialog-title"
+                  className="font-heading text-lg font-bold text-[#1E4E8C] mt-0.5"
+                >
+                  {contactModalJob.company}
+                </h3>
+                <p className="text-xs text-[#6B7A8C]">{contactModalJob.title}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setContactModalJob(null)}
+                aria-label="Close contact dialog"
+                className="p-1.5 rounded-lg text-[#6B7A8C] hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {contactLoading ? (
+              <p className="text-sm text-[#6B7A8C]">Loading employer contact details...</p>
+            ) : contactError ? (
+              <p className="text-xs sm:text-sm text-rose-800 bg-rose-50 border border-rose-200 rounded-xl p-3">
+                {contactError}
+              </p>
+            ) : !contactDetails ? (
+              <p className="text-sm text-[#6B7A8C] bg-[#F8FBFF] border border-[#E2ECF7] rounded-xl p-4">
+                No private submission contact was recorded for this job (it may have been created
+                directly in Admin).
+              </p>
+            ) : (
+              <div className="space-y-3 bg-[#F8FBFF] border border-[#E2ECF7] rounded-2xl p-4 text-sm">
+                <div className="flex items-center gap-2.5">
+                  <Mail className="w-4 h-4 text-[#4A90D9] shrink-0" />
+                  <a
+                    href={`mailto:${contactDetails.contactEmail}`}
+                    className="font-medium text-[#1E4E8C] hover:underline break-all"
+                  >
+                    {contactDetails.contactEmail}
+                  </a>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <PhoneCall className="w-4 h-4 text-[#4A90D9] shrink-0" />
+                  <a
+                    href={`tel:${contactDetails.contactPhone}`}
+                    className="font-medium text-[#1F2A37] hover:underline tabular-nums"
+                  >
+                    {contactDetails.contactPhone}
+                  </a>
+                </div>
+                {contactDetails.submittedAt && (
+                  <p className="text-xs text-[#6B7A8C] pt-1 border-t border-[#E2ECF7] tabular-nums">
+                    Submitted: {new Date(contactDetails.submittedAt).toLocaleString()}
+                  </p>
+                )}
+              </div>
+            )}
+
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setContactModalJob(null)}
+                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-[#1F2A37] cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Confirmation Dialog for Deletes / Pending Rejects */}
       <ConfirmDialog
         open={Boolean(deleteTarget)}
-        title={deleteTarget?.collection === 'jobs' ? 'Delete this job?' : 'Delete this tender?'}
-        message={`Are you sure you want to permanently delete "${deleteTarget?.title ?? ''}"? This cannot be undone.`}
-        confirmLabel="Yes, delete"
+        title={
+          deleteTarget?.isPendingReject
+            ? 'Reject and delete submission?'
+            : deleteTarget?.collection === 'jobs'
+              ? 'Delete this job?'
+              : 'Delete this tender?'
+        }
+        message={
+          deleteTarget?.isPendingReject
+            ? `Are you sure you want to reject and permanently delete "${deleteTarget?.title ?? ''}" and its private contact record? This cannot be undone.`
+            : `Are you sure you want to permanently delete "${deleteTarget?.title ?? ''}"? This cannot be undone.`
+        }
+        confirmLabel={deleteTarget?.isPendingReject ? 'Yes, reject & delete' : 'Yes, delete'}
         busy={busy}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleConfirmDelete}

@@ -16,6 +16,7 @@ import { JobDetailPage } from './pages/JobDetailPage';
 import { TendersPage } from './pages/TendersPage';
 import { TenderDetailPage } from './pages/TenderDetailPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
+import { PostJobPage } from './pages/PostJobPage';
 import { AboutPage, ContactPage, PrivacyPage, TermsPage } from './pages/StaticPages';
 import { AdminPage } from './pages/AdminPage';
 
@@ -105,7 +106,7 @@ function AppShell({ initialData }: { initialData: InitialAppData }) {
   } else if (cleanPath === '/resume-builder') {
     pageContent = <ComingSoonPage mode="resume-builder" />;
   } else if (cleanPath === '/post-job') {
-    pageContent = <ComingSoonPage mode="post-job" />;
+    pageContent = <PostJobPage todayAd={todayAd} />;
   } else if (cleanPath === '/about') {
     pageContent = <AboutPage />;
   } else if (cleanPath === '/contact') {

@@ -10,6 +10,7 @@ import {
   getFirestore,
   collection,
   doc,
+  getDoc,
   getDocFromServer,
   getDocs,
   query,
@@ -22,7 +23,13 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
-import type { Job, Tender, RecordStatus, CompanyLogoRecord } from '../types/portal';
+import type {
+  Job,
+  Tender,
+  RecordStatus,
+  CompanyLogoRecord,
+  SubmissionContact,
+} from '../types/portal';
 import { SAMPLE_JOBS, SAMPLE_TENDERS } from './sampleData';
 
 export enum OperationType {
@@ -116,6 +123,10 @@ function mapJobDoc(id: string, d: Record<string, unknown>): Job {
     publishedAt: String(d.publishedAt || ''),
     status: d.status as RecordStatus,
     featured: Boolean(d.featured),
+    submittedVia:
+      d.submittedVia === 'public-form' || d.submittedVia === 'admin'
+        ? d.submittedVia
+        : undefined,
     authorId: d.authorId ? String(d.authorId) : undefined,
   };
 }
@@ -413,6 +424,7 @@ export async function updateJobAdmin(job: Job): Promise<void> {
       applyEmail: job.applyEmail?.trim() ? job.applyEmail.trim().slice(0, 120) : deleteField(),
       applyUrl: job.applyUrl?.trim() ? job.applyUrl.trim().slice(0, 300) : deleteField(),
       deadline: job.deadline,
+      publishedAt: job.publishedAt,
       status: job.status,
       featured: job.featured,
       updatedAt: serverTimestamp(),
@@ -420,6 +432,171 @@ export async function updateJobAdmin(job: Job): Promise<void> {
     await updateDoc(doc(db, 'jobs', docId), payload);
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+function generatePublicRandomId(prefix: string): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `${prefix}-${crypto.randomUUID().replace(/-/g, '')}`;
+  }
+  const bytes = new Uint8Array(16);
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i++) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return `${prefix}-${hex}`;
+}
+
+export async function submitPublicJobToFirestore(params: {
+  title: string;
+  company: string;
+  category: Job['category'];
+  location: string;
+  jobType: Job['jobType'];
+  experienceLevel: Job['experienceLevel'];
+  salary?: string;
+  description: string;
+  requirements: string[];
+  howToApply: string;
+  applyEmail: string;
+  applyUrl?: string;
+  deadline: string;
+  todayAd: string;
+  contactEmail: string;
+  contactPhone: string;
+  logo?: {
+    base64: string;
+    contentType: 'image/webp';
+    sizeBytes: number;
+    previewDataUrl: string;
+  } | null;
+}): Promise<{ jobId: string; slug: string }> {
+  const jobId = generatePublicRandomId('pubjob');
+  const titleBase =
+    params.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 60) || 'job-opening';
+  const slugNum = Math.floor(1000 + Math.random() * 9000);
+  const slug = `${titleBase}-${slugNum}`;
+
+  const batch = writeBatch(db);
+
+  let logoUrl: string | undefined;
+  if (params.logo) {
+    const logoId = generatePublicRandomId('publogo');
+    logoUrl = `/logo/${logoId}`;
+    const trimmedCompany = params.company.trim().slice(0, 120);
+    batch.set(doc(db, 'logos', logoId), {
+      companyName: trimmedCompany,
+      companyKey: trimmedCompany.toLowerCase(),
+      contentType: params.logo.contentType,
+      dataBase64: params.logo.base64,
+      dataUrl: params.logo.previewDataUrl,
+      sizeBytes: params.logo.sizeBytes,
+      jobId,
+      authorId: 'public',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  }
+
+  const jobPayload: Record<string, unknown> = {
+    slug,
+    title: params.title.trim().slice(0, 140),
+    company: params.company.trim().slice(0, 120),
+    category: params.category,
+    location: params.location.trim().slice(0, 80),
+    jobType: params.jobType,
+    experienceLevel: params.experienceLevel,
+    description: params.description.trim().slice(0, 5000),
+    requirements: params.requirements.map((r) => r.trim().slice(0, 300)).filter(Boolean).slice(0, 25),
+    howToApply: params.howToApply.trim().slice(0, 1500),
+    applyEmail: params.applyEmail.trim().slice(0, 120),
+    deadline: params.deadline,
+    publishedAt: params.todayAd,
+    status: 'pending',
+    featured: false,
+    submittedVia: 'public-form',
+    authorId: 'public',
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+  if (logoUrl) jobPayload.logoUrl = logoUrl;
+  if (params.salary?.trim()) jobPayload.salary = params.salary.trim().slice(0, 80);
+  if (params.applyUrl?.trim()) jobPayload.applyUrl = params.applyUrl.trim().slice(0, 300);
+
+  batch.set(doc(db, 'jobs', jobId), jobPayload);
+
+  batch.set(doc(db, 'submissionContacts', jobId), {
+    jobId,
+    company: params.company.trim().slice(0, 120),
+    contactEmail: params.contactEmail.trim().slice(0, 120),
+    contactPhone: params.contactPhone.trim().slice(0, 30),
+    authorId: 'public',
+    submittedAt: serverTimestamp(),
+  });
+
+  try {
+    await batch.commit();
+    return { jobId, slug };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `jobs/${jobId}`);
+  }
+}
+
+export async function approvePendingJobAdmin(jobId: string, publishedAt: string): Promise<void> {
+  const path = `jobs/${jobId}`;
+  try {
+    await updateDoc(doc(db, 'jobs', jobId), {
+      status: 'published',
+      publishedAt,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function fetchSubmissionContactAdmin(
+  jobId: string
+): Promise<SubmissionContact | null> {
+  const path = `submissionContacts/${jobId}`;
+  try {
+    const snap = await getDoc(doc(db, 'submissionContacts', jobId));
+    if (!snap.exists()) return null;
+    const d = snap.data();
+    const ts = d.submittedAt as { toDate?: () => Date } | undefined;
+    const submittedAt =
+      ts && typeof ts.toDate === 'function' ? ts.toDate().toISOString() : undefined;
+    return {
+      id: snap.id,
+      jobId: String(d.jobId || snap.id),
+      company: String(d.company || ''),
+      contactEmail: String(d.contactEmail || ''),
+      contactPhone: String(d.contactPhone || ''),
+      submittedAt,
+      authorId: d.authorId ? String(d.authorId) : undefined,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, path);
+  }
+}
+
+export async function rejectPendingJobAdmin(jobId: string): Promise<void> {
+  const path = `jobs/${jobId}`;
+  try {
+    const batch = writeBatch(db);
+    batch.delete(doc(db, 'jobs', jobId));
+    batch.delete(doc(db, 'submissionContacts', jobId));
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
 

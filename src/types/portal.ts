@@ -44,6 +44,17 @@ export interface Job {
   publishedAt: string; // YYYY-MM-DD (AD)
   status: RecordStatus;
   featured: boolean;
+  submittedVia?: 'public-form' | 'admin';
+  authorId?: string;
+}
+
+export interface SubmissionContact {
+  id: string;
+  jobId: string;
+  company: string;
+  contactEmail: string;
+  contactPhone: string;
+  submittedAt?: string;
   authorId?: string;
 }
 

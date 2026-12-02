@@ -155,9 +155,9 @@ export function resolvePageMeta(params: {
 
   if (cleanPath === '/post-job') {
     return {
-      title: 'Post a Job for Free in Nepal (Coming Soon) | JobsGhar',
+      title: 'Post a Job for Free in Nepal | JobsGhar',
       description:
-        'Employers across Nepal will soon be able to post verified job openings directly on JobsGhar for free.',
+        'Post your job opening in Nepal for free on JobsGhar. Reach qualified candidates across all 77 districts after quick team review.',
       canonicalUrl,
       robots: 'index, follow',
       ogType: 'website',
