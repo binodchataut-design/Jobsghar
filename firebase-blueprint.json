@@ -406,7 +406,7 @@
     },
     "/logos/{logoId}": {
       "schema": { "$ref": "#/entities/Logo" },
-      "description": "Publicly readable by ID for /logo/:id serving; public visitors may upload a small <=30 KB logo atomically with a pending job; otherwise managed by verified admins."
+      "description": "Publicly readable by ID (get) for /logo/:id serving; listing is restricted strictly to verified admins (queried up to 200 items); public visitors may upload a small <=30 KB logo atomically with a pending job; otherwise managed by verified admins."
     },
     "/admins/{adminId}": {
       "schema": { "$ref": "#/entities/Admin" },

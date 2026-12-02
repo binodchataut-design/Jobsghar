@@ -331,7 +331,7 @@ service cloud.firestore {
 
     match /logos/{logoId} {
       allow get: if isValidId(logoId);
-      allow list: if isAdmin() && existing().sizeBytes <= 30720;
+      allow list: if isAdmin();
       allow create: if (
         isAdmin()
         && isValidId(logoId)

@@ -181,4 +181,12 @@ export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
     expected: 'PERMISSION_DENIED',
     description: 'No client writes allowed to /admins.',
   },
+  {
+    id: 22,
+    name: 'Visitor Logo Collection Scrape',
+    collection: 'logos',
+    operation: 'list',
+    expected: 'PERMISSION_DENIED',
+    description: 'Only verified admins (isAdmin()) can list the logos collection; visitors may only get individual logos by ID for /logo/:id.',
+  },
 ];

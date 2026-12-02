@@ -15,6 +15,7 @@ import {
   getDocs,
   query,
   where,
+  limit,
   setDoc,
   updateDoc,
   deleteDoc,
@@ -328,7 +329,7 @@ export async function fetchAllTendersAdmin(): Promise<Tender[]> {
 
 export async function fetchSavedLogosAdmin(): Promise<CompanyLogoRecord[]> {
   try {
-    const q = query(collection(db, 'logos'), where('sizeBytes', '<=', 30720));
+    const q = query(collection(db, 'logos'), limit(200));
     const snap = await getDocs(q);
     const items: CompanyLogoRecord[] = [];
     snap.forEach((docSnap) => {

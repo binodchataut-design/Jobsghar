@@ -91,9 +91,12 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
   const [refreshing, setRefreshing] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [error, setError] = useState('');
-  const [loadError, setLoadError] = useState<{ reason: string; technicalLine: string } | null>(null);
+  const [jobsError, setJobsError] = useState<{ reason: string; technicalLine: string } | null>(null);
+  const [tendersError, setTendersError] = useState<{ reason: string; technicalLine: string } | null>(null);
+  const [logosError, setLogosError] = useState<{ reason: string; technicalLine: string } | null>(null);
   const [lastRefreshedAt, setLastRefreshedAt] = useState<Date | null>(null);
   const lastFetchStartedAtRef = useRef<number>(0);
+  const fetchSeqRef = useRef<number>(0);
 
   // Jobs list filters & form mode
   const [jobSearch, setJobSearch] = useState('');
@@ -138,46 +141,56 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
   }, []);
 
   const loadAdminRecords = useCallback(async () => {
+    const seq = ++fetchSeqRef.current;
     lastFetchStartedAtRef.current = Date.now();
     setRefreshing(true);
-    setLoadError(null);
-    try {
-      const [jobsRes, tendersRes, logosRes] = await Promise.allSettled([
-        fetchAllJobsAdmin(),
-        fetchAllTendersAdmin(),
-        fetchSavedLogosAdmin(),
-      ]);
+    setJobsError(null);
+    setTendersError(null);
+    setLogosError(null);
 
-      const failures: unknown[] = [];
-
-      if (jobsRes.status === 'fulfilled') {
-        setJobs(jobsRes.value);
-      } else {
-        failures.push(jobsRes.reason);
-      }
-
-      if (tendersRes.status === 'fulfilled') {
-        setTenders(tendersRes.value);
-      } else {
-        failures.push(tendersRes.reason);
-      }
-
-      if (logosRes.status === 'fulfilled') {
-        setSavedLogos(logosRes.value);
-      } else {
-        failures.push(logosRes.reason);
-      }
-
-      if (failures.length > 0) {
-        console.error('[JobsGhar Admin] Failed to load Firestore records:', failures);
-        setLoadError(describeFirestoreFailure(failures[0], 'admin'));
-      } else {
+    const jobsPromise = fetchAllJobsAdmin()
+      .then((items) => {
+        if (fetchSeqRef.current !== seq) return;
+        setJobs(items);
+        setJobsError(null);
         setLastRefreshedAt(new Date());
-      }
-    } catch (err) {
-      console.error('[JobsGhar Admin] Unexpected load error:', err);
-      setLoadError(describeFirestoreFailure(err, 'admin'));
-    } finally {
+      })
+      .catch((err) => {
+        const detail = describeFirestoreFailure(err, 'admin');
+        console.error(`[JobsGhar Admin] Request failed: jobs — ${detail.reason}`, err);
+        if (fetchSeqRef.current !== seq) return;
+        setJobsError(detail);
+      });
+
+    const tendersPromise = fetchAllTendersAdmin()
+      .then((items) => {
+        if (fetchSeqRef.current !== seq) return;
+        setTenders(items);
+        setTendersError(null);
+        setLastRefreshedAt(new Date());
+      })
+      .catch((err) => {
+        const detail = describeFirestoreFailure(err, 'admin');
+        console.error(`[JobsGhar Admin] Request failed: tenders — ${detail.reason}`, err);
+        if (fetchSeqRef.current !== seq) return;
+        setTendersError(detail);
+      });
+
+    const logosPromise = fetchSavedLogosAdmin()
+      .then((items) => {
+        if (fetchSeqRef.current !== seq) return;
+        setSavedLogos(items);
+        setLogosError(null);
+      })
+      .catch((err) => {
+        const detail = describeFirestoreFailure(err, 'admin');
+        console.error(`[JobsGhar Admin] Request failed: logos — ${detail.reason}`, err);
+        if (fetchSeqRef.current !== seq) return;
+        setLogosError(detail);
+      });
+
+    await Promise.allSettled([jobsPromise, tendersPromise, logosPromise]);
+    if (fetchSeqRef.current === seq) {
       setRefreshing(false);
     }
   }, []);
@@ -186,10 +199,13 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
     if (user) {
       void loadAdminRecords();
     } else {
+      fetchSeqRef.current++;
       setJobs([]);
       setTenders([]);
       setSavedLogos([]);
-      setLoadError(null);
+      setJobsError(null);
+      setTendersError(null);
+      setLogosError(null);
       setLastRefreshedAt(null);
     }
   }, [user, loadAdminRecords]);
@@ -217,25 +233,6 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
     };
   }, [user, loadAdminRecords]);
 
-  // Dashboard metrics
-  const metrics = useMemo(() => {
-    const publishedJobs = jobs.filter((j) => j.status === 'published').length;
-    const pendingJobs = jobs.filter((j) => j.status === 'pending').length;
-    const publishedTenders = tenders.filter((t) => t.status === 'published').length;
-    const closingSoonJobsList = jobs.filter((j) => {
-      if (j.status !== 'published') return false;
-      const diff = daysBetweenAd(todayAd, j.deadline);
-      return diff >= 0 && diff <= 7;
-    });
-    return {
-      publishedJobs,
-      pendingJobs,
-      publishedTenders,
-      closingSoonJobsCount: closingSoonJobsList.length,
-      closingSoonJobsList,
-    };
-  }, [jobs, tenders, todayAd]);
-
   const pendingJobsList = useMemo(() => {
     return jobs
       .filter((j) => j.status === 'pending')
@@ -245,6 +242,24 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
         return keyB.localeCompare(keyA);
       });
   }, [jobs]);
+
+  // Dashboard metrics (Pending Jobs count comes directly from pendingJobsList)
+  const metrics = useMemo(() => {
+    const publishedJobs = jobs.filter((j) => j.status === 'published').length;
+    const publishedTenders = tenders.filter((t) => t.status === 'published').length;
+    const closingSoonJobsList = jobs.filter((j) => {
+      if (j.status !== 'published') return false;
+      const diff = daysBetweenAd(todayAd, j.deadline);
+      return diff >= 0 && diff <= 7;
+    });
+    return {
+      publishedJobs,
+      pendingJobs: pendingJobsList.length,
+      publishedTenders,
+      closingSoonJobsCount: closingSoonJobsList.length,
+      closingSoonJobsList,
+    };
+  }, [jobs, tenders, pendingJobsList, todayAd]);
 
   const filteredJobs = useMemo(() => {
     const q = jobSearch.trim().toLowerCase();
@@ -577,16 +592,39 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 {feedback}
               </div>
             )}
-            {loadError && (
+            {jobsError &&
+              (activeTab === 'dashboard' || activeTab === 'pending' || activeTab === 'jobs') && (
+                <div
+                  role="alert"
+                  className="bg-rose-50 border border-rose-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-rose-900"
+                >
+                  <div className="space-y-1 min-w-0">
+                    <p className="text-sm font-bold">Failed to load jobs</p>
+                    <p className="text-xs sm:text-sm text-rose-800">{jobsError.reason}</p>
+                    <p className="text-xs font-mono text-rose-700 break-words">
+                      {jobsError.technicalLine}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={refreshing}
+                    onClick={() => void loadAdminRecords()}
+                    className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer shrink-0 self-start sm:self-center"
+                  >
+                    Try Again
+                  </button>
+                </div>
+              )}
+            {tendersError && (activeTab === 'dashboard' || activeTab === 'tenders') && (
               <div
                 role="alert"
                 className="bg-rose-50 border border-rose-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-rose-900"
               >
                 <div className="space-y-1 min-w-0">
-                  <p className="text-sm font-bold">Failed to load Firestore records</p>
-                  <p className="text-xs sm:text-sm text-rose-800">{loadError.reason}</p>
+                  <p className="text-sm font-bold">Failed to load tenders</p>
+                  <p className="text-xs sm:text-sm text-rose-800">{tendersError.reason}</p>
                   <p className="text-xs font-mono text-rose-700 break-words">
-                    {loadError.technicalLine}
+                    {tendersError.technicalLine}
                   </p>
                 </div>
                 <button
@@ -718,6 +756,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                     editingJob={pendingEditingJob}
                     user={user}
                     savedLogos={savedLogos}
+                    logosLoadWarning={Boolean(logosError)}
                     onLogoUploaded={(logo) => setSavedLogos((prev) => [logo, ...prev])}
                     onSaved={async (msg) => {
                       setFeedback(msg);
@@ -742,10 +781,10 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                     </div>
 
                     {pendingJobsList.length === 0 ? (
-                      loadError ? (
+                      jobsError ? (
                         <div className="rounded-2xl border border-rose-300 bg-rose-50 p-6 text-center space-y-2 text-rose-900">
                           <p className="text-sm font-bold">Unable to load pending submissions</p>
-                          <p className="text-xs sm:text-sm text-rose-800">{loadError.reason}</p>
+                          <p className="text-xs sm:text-sm text-rose-800">{jobsError.reason}</p>
                         </div>
                       ) : (
                         <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-8 text-center space-y-2">
@@ -874,6 +913,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                     editingJob={editingJob}
                     user={user}
                     savedLogos={savedLogos}
+                    logosLoadWarning={Boolean(logosError)}
                     onLogoUploaded={(logo) => setSavedLogos((prev) => [logo, ...prev])}
                     onSaved={async (msg) => {
                       setFeedback(msg);
@@ -1040,9 +1080,9 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         </tbody>
                       </table>
                       {filteredJobs.length === 0 && (
-                        loadError ? (
+                        jobsError ? (
                           <p className="p-8 text-center text-sm font-medium text-rose-700 bg-rose-50">
-                            Unable to load jobs: {loadError.reason}
+                            Unable to load jobs: {jobsError.reason}
                           </p>
                         ) : (
                           <p className="p-8 text-center text-sm text-[#6B7A8C]">
@@ -1136,9 +1176,9 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         </div>
                       ))}
                       {filteredJobs.length === 0 && (
-                        loadError ? (
+                        jobsError ? (
                           <p className="p-6 text-center text-sm font-medium text-rose-700 bg-rose-50 rounded-xl border border-rose-200">
-                            Unable to load jobs: {loadError.reason}
+                            Unable to load jobs: {jobsError.reason}
                           </p>
                         ) : (
                           <p className="p-6 text-center text-sm text-[#6B7A8C]">
@@ -1320,9 +1360,9 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         </tbody>
                       </table>
                       {filteredTenders.length === 0 && (
-                        loadError ? (
+                        tendersError ? (
                           <p className="p-8 text-center text-sm font-medium text-rose-700 bg-rose-50">
-                            Unable to load tenders: {loadError.reason}
+                            Unable to load tenders: {tendersError.reason}
                           </p>
                         ) : (
                           <p className="p-8 text-center text-sm text-[#6B7A8C]">
@@ -1415,9 +1455,9 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         );
                       })}
                       {filteredTenders.length === 0 && (
-                        loadError ? (
+                        tendersError ? (
                           <p className="p-6 text-center text-sm font-medium text-rose-700 bg-rose-50 rounded-xl border border-rose-200">
-                            Unable to load tenders: {loadError.reason}
+                            Unable to load tenders: {tendersError.reason}
                           </p>
                         ) : (
                           <p className="p-6 text-center text-sm text-[#6B7A8C]">

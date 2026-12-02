@@ -37,6 +37,7 @@ export function JobFormPanel({
   editingJob,
   user,
   savedLogos,
+  logosLoadWarning = false,
   onLogoUploaded,
   onSaved,
   onCancel,
@@ -44,6 +45,7 @@ export function JobFormPanel({
   editingJob: Job | null;
   user: User;
   savedLogos: CompanyLogoRecord[];
+  logosLoadWarning?: boolean;
   onLogoUploaded: (logo: CompanyLogoRecord) => void;
   onSaved: (message: string) => void;
   onCancel: () => void;
@@ -433,6 +435,15 @@ export function JobFormPanel({
               placeholder="https://example.com/company-logo.png"
               className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
             />
+          </div>
+        )}
+
+        {logosLoadWarning && (
+          <div
+            role="status"
+            className="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs font-medium text-amber-900"
+          >
+            Saved logos could not be loaded, you can still upload a new logo
           </div>
         )}
 
