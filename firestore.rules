@@ -103,6 +103,16 @@ service cloud.firestore {
         );
     }
 
+    function isValidPostCoverUrl(val) {
+      return val is string
+        && val.size() >= 6
+        && val.size() <= 500
+        && (
+          val.matches('^/img/[a-zA-Z0-9_\\-]+$')
+          || val.matches('^https://.+')
+        );
+    }
+
     function isValidJob(data) {
       return data.keys().hasAll([
           'slug', 'title', 'company', 'category', 'location',
@@ -240,6 +250,42 @@ service cloud.firestore {
         && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128;
     }
 
+    function isValidPost(data) {
+      return data.keys().hasAll([
+          'slug', 'title', 'excerpt', 'category', 'body',
+          'status', 'publishedAt', 'authorName', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'slug', 'title', 'excerpt', 'category', 'coverImageUrl',
+          'body', 'status', 'publishedAt', 'authorName', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.slug is string && data.slug.size() >= 3 && data.slug.size() <= 160 && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.title is string && data.title.size() >= 5 && data.title.size() <= 160
+        && data.excerpt is string && data.excerpt.size() >= 20 && data.excerpt.size() <= 400
+        && data.category is string && data.category.size() >= 3 && data.category.size() <= 50
+        && data.category in ['CV & Cover Letter', 'Interview Tips', 'Job Search Safety', 'Tenders & e-GP', 'Career Advice']
+        && (!('coverImageUrl' in data) || isValidPostCoverUrl(data.coverImageUrl))
+        && data.body is string && data.body.size() >= 50 && data.body.size() <= 30000
+        && data.status is string && data.status.size() >= 5 && data.status.size() <= 15 && data.status in ['draft', 'published']
+        && isValidDateStr(data.publishedAt)
+        && data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 80
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128;
+    }
+
+    function isValidImage(data) {
+      return data.keys().hasAll([
+          'contentType', 'dataBase64', 'sizeBytes', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'contentType', 'dataBase64', 'sizeBytes', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && (!('title' in data) || (data.title is string && data.title.size() <= 140))
+        && data.contentType is string && data.contentType in ['image/webp', 'image/png', 'image/jpeg']
+        && data.dataBase64 is string && data.dataBase64.size() >= 16 && data.dataBase64.size() <= 215000 && data.dataBase64.matches('^[A-Za-z0-9+/]+=*$')
+        && data.sizeBytes is int && data.sizeBytes >= 1 && data.sizeBytes <= 153600
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128;
+    }
+
     match /jobs/{jobId} {
       allow get: if isValidId(jobId) && (existing().status == 'published' || isAdmin());
       allow list: if existing().status == 'published' || isAdmin();
@@ -361,6 +407,53 @@ service cloud.firestore {
           'companyName', 'companyKey', 'contentType', 'dataBase64', 'dataUrl', 'sizeBytes', 'updatedAt'
         ]);
       allow delete: if isAdmin() && isValidId(logoId);
+    }
+
+    match /posts/{postId} {
+      allow get: if isValidId(postId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(postId)
+        && isValidPost(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(postId)
+        && isValidPost(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['status', 'publishedAt', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'excerpt', 'category', 'coverImageUrl',
+            'body', 'status', 'publishedAt', 'authorName', 'updatedAt'
+          ])
+        );
+      allow delete: if isAdmin() && isValidId(postId);
+    }
+
+    match /images/{imageId} {
+      allow get: if isValidId(imageId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(imageId)
+        && isValidImage(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(imageId)
+        && isValidImage(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'contentType', 'dataBase64', 'sizeBytes', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(imageId);
     }
 
     match /admins/{adminId} {

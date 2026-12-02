@@ -1,6 +1,16 @@
 import fs from 'fs';
 import path from 'path';
-import type { Job, Tender, JobCategory, JobType, ExperienceLevel, TenderSector, RecordStatus } from '../types/portal.ts';
+import type {
+  Job,
+  Tender,
+  BlogPost,
+  BlogCategory,
+  JobCategory,
+  JobType,
+  ExperienceLevel,
+  TenderSector,
+  RecordStatus,
+} from '../types/portal.ts';
 import { SAMPLE_JOBS, SAMPLE_TENDERS } from './sampleData.ts';
 
 interface FirebaseAppletConfig {
@@ -13,12 +23,15 @@ interface FirestoreFieldValue {
   stringValue?: string;
   booleanValue?: boolean;
   integerValue?: string;
+  timestampValue?: string;
   arrayValue?: { values?: FirestoreFieldValue[] };
 }
 
 interface FirestoreDocument {
   name: string;
   fields?: Record<string, FirestoreFieldValue>;
+  createTime?: string;
+  updateTime?: string;
 }
 
 interface RunQueryRow {
@@ -44,7 +57,10 @@ function getStr(fields: Record<string, FirestoreFieldValue> | undefined, key: st
   return fields?.[key]?.stringValue ?? '';
 }
 
-function getOptStr(fields: Record<string, FirestoreFieldValue> | undefined, key: string): string | undefined {
+function getOptStr(
+  fields: Record<string, FirestoreFieldValue> | undefined,
+  key: string
+): string | undefined {
   const val = fields?.[key]?.stringValue;
   return val ? val : undefined;
 }
@@ -53,7 +69,10 @@ function getBool(fields: Record<string, FirestoreFieldValue> | undefined, key: s
   return Boolean(fields?.[key]?.booleanValue);
 }
 
-function getStrArray(fields: Record<string, FirestoreFieldValue> | undefined, key: string): string[] {
+function getStrArray(
+  fields: Record<string, FirestoreFieldValue> | undefined,
+  key: string
+): string[] {
   const values = fields?.[key]?.arrayValue?.values;
   if (!Array.isArray(values)) return [];
   return values.map((v) => v.stringValue ?? '').filter(Boolean);
@@ -64,7 +83,9 @@ function docIdFromName(name: string): string {
   return parts[parts.length - 1] || '';
 }
 
-async function runPublishedQuery(collectionId: 'jobs' | 'tenders'): Promise<FirestoreDocument[] | null> {
+async function runPublishedQuery(
+  collectionId: 'jobs' | 'tenders' | 'posts'
+): Promise<FirestoreDocument[] | null> {
   const cfg = getFirebaseConfig();
   if (!cfg || !cfg.projectId || !cfg.apiKey || cfg.projectId === 'remixed-project-id') {
     return null;
@@ -91,7 +112,7 @@ async function runPublishedQuery(collectionId: 'jobs' | 'tenders'): Promise<Fire
               value: { stringValue: 'published' },
             },
           },
-          limit: 100,
+          limit: 300,
         },
       }),
     });
@@ -112,17 +133,45 @@ async function runPublishedQuery(collectionId: 'jobs' | 'tenders'): Promise<Fire
 export async function getPublishedPortalDataSSR(): Promise<{
   jobs: Job[];
   tenders: Tender[];
+  posts: BlogPost[];
   source: 'firestore' | 'sample';
 }> {
-  const [jobDocs, tenderDocs] = await Promise.all([
+  const [jobDocs, tenderDocs, postDocs] = await Promise.all([
     runPublishedQuery('jobs'),
     runPublishedQuery('tenders'),
+    runPublishedQuery('posts'),
   ]);
 
   const hasFirestoreJobs = Array.isArray(jobDocs) && jobDocs.length > 0;
   const hasFirestoreTenders = Array.isArray(tenderDocs) && tenderDocs.length > 0;
+  const hasFirestorePosts = Array.isArray(postDocs) && postDocs.length > 0;
 
-  if (hasFirestoreJobs || hasFirestoreTenders) {
+  const posts: BlogPost[] = hasFirestorePosts
+    ? postDocs
+        .map((doc) => {
+          const f = doc.fields;
+          const id = docIdFromName(doc.name);
+          const tsVal = f?.updatedAt?.timestampValue || doc.updateTime || '';
+          const updatedAt = tsVal ? tsVal.slice(0, 10) : getStr(f, 'publishedAt');
+          return {
+            id,
+            slug: getStr(f, 'slug') || id,
+            title: getStr(f, 'title'),
+            excerpt: getStr(f, 'excerpt'),
+            category: (getStr(f, 'category') || 'Career Advice') as BlogCategory,
+            coverImageUrl: getOptStr(f, 'coverImageUrl'),
+            body: getStr(f, 'body'),
+            status: 'published' as const,
+            publishedAt: getStr(f, 'publishedAt'),
+            updatedAt,
+            authorName: getStr(f, 'authorName') || 'JobsGhar Team',
+            authorId: getOptStr(f, 'authorId'),
+          };
+        })
+        .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+    : [];
+
+  if (hasFirestoreJobs || hasFirestoreTenders || hasFirestorePosts) {
     const jobs: Job[] = hasFirestoreJobs
       ? jobDocs.map((doc) => {
           const f = doc.fields;
@@ -180,20 +229,22 @@ export async function getPublishedPortalDataSSR(): Promise<{
         })
       : SAMPLE_TENDERS;
 
-    return { jobs, tenders, source: 'firestore' };
+    return { jobs, tenders, posts, source: 'firestore' };
   }
 
   return {
     jobs: SAMPLE_JOBS,
     tenders: SAMPLE_TENDERS,
+    posts: [],
     source: 'sample',
   };
 }
 
-export async function getLogoByIdSSR(
-  logoId: string
+async function getStoredBinaryAssetByIdSSR(
+  collectionName: 'logos' | 'images',
+  assetId: string
 ): Promise<{ contentType: string; buffer: Buffer } | null> {
-  if (!/^[a-zA-Z0-9_-]{3,160}$/.test(logoId)) {
+  if (!/^[a-zA-Z0-9_-]{3,160}$/.test(assetId)) {
     return null;
   }
 
@@ -203,7 +254,7 @@ export async function getLogoByIdSSR(
   }
 
   const dbId = cfg.firestoreDatabaseId || '(default)';
-  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}/databases/${encodeURIComponent(dbId)}/documents/logos/${encodeURIComponent(logoId)}?key=${encodeURIComponent(cfg.apiKey)}`;
+  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}/databases/${encodeURIComponent(dbId)}/documents/${collectionName}/${encodeURIComponent(assetId)}?key=${encodeURIComponent(cfg.apiKey)}`;
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 3500);
@@ -228,4 +279,16 @@ export async function getLogoByIdSSR(
   } finally {
     clearTimeout(timeout);
   }
+}
+
+export async function getLogoByIdSSR(
+  logoId: string
+): Promise<{ contentType: string; buffer: Buffer } | null> {
+  return getStoredBinaryAssetByIdSSR('logos', logoId);
+}
+
+export async function getImageByIdSSR(
+  imageId: string
+): Promise<{ contentType: string; buffer: Buffer } | null> {
+  return getStoredBinaryAssetByIdSSR('images', imageId);
 }

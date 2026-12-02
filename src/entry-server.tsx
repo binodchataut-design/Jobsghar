@@ -2,6 +2,12 @@ import { renderToString } from 'react-dom/server';
 import App from './App';
 import type { InitialAppData } from './types/portal';
 import { resolvePageMeta } from './lib/seo';
+import {
+  slugToBlogCategory,
+  slugToDistrict,
+  slugToJobCategory,
+  slugToTenderSector,
+} from './lib/landingData';
 
 function escapeHtmlAttr(value: string): string {
   return value
@@ -11,16 +17,25 @@ function escapeHtmlAttr(value: string): string {
     .replace(/>/g, '&gt;');
 }
 
-export function render(url: string, data: InitialAppData): { html: string; headTags: string; status: number } {
-  const pathname = url.split('?')[0] || '/';
+export function render(
+  url: string,
+  data: InitialAppData
+): { html: string; headTags: string; status: number } {
+  const qIdx = url.indexOf('?');
+  const pathname = qIdx === -1 ? url || '/' : url.slice(0, qIdx) || '/';
+  const search = qIdx === -1 ? '' : url.slice(qIdx);
   const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
 
   const meta = resolvePageMeta({
     pathname: cleanPath,
+    search,
     origin: data.origin,
     jobs: data.jobs,
     tenders: data.tenders,
+    posts: data.posts,
     todayAd: data.todayAd,
+    facetCounts: data.facetCounts,
+    pagination: data.pagination,
   });
 
   const html = renderToString(<App initialData={data} initialUrl={url} />);
@@ -34,30 +49,28 @@ export function render(url: string, data: InitialAppData): { html: string; headT
     `<meta name="description" content="${escapeHtmlAttr(meta.description)}" />`,
     `<meta name="robots" content="${escapeHtmlAttr(meta.robots)}" />`,
     `<link rel="canonical" href="${escapeHtmlAttr(meta.canonicalUrl)}" />`,
+    meta.prevUrl ? `<link rel="prev" href="${escapeHtmlAttr(meta.prevUrl)}" />` : '',
+    meta.nextUrl ? `<link rel="next" href="${escapeHtmlAttr(meta.nextUrl)}" />` : '',
     `<meta property="og:type" content="${escapeHtmlAttr(meta.ogType)}" />`,
     `<meta property="og:site_name" content="JobsGhar" />`,
     `<meta property="og:title" content="${escapeHtmlAttr(meta.title)}" />`,
     `<meta property="og:description" content="${escapeHtmlAttr(meta.description)}" />`,
     `<meta property="og:url" content="${escapeHtmlAttr(meta.canonicalUrl)}" />`,
+    meta.ogImage ? `<meta property="og:image" content="${escapeHtmlAttr(meta.ogImage)}" />` : '',
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${escapeHtmlAttr(meta.title)}" />`,
     `<meta name="twitter:description" content="${escapeHtmlAttr(meta.description)}" />`,
+    meta.ogImage ? `<meta name="twitter:image" content="${escapeHtmlAttr(meta.ogImage)}" />` : '',
     jsonLdScript,
   ]
     .filter(Boolean)
     .join('\n    ');
 
-  const isMissingJob =
-    cleanPath.startsWith('/jobs/') &&
-    !data.jobs.some((j) => j.slug === decodeURIComponent(cleanPath.slice('/jobs/'.length)));
-  const isMissingTender =
-    cleanPath.startsWith('/tenders/') &&
-    !data.tenders.some((t) => t.slug === decodeURIComponent(cleanPath.slice('/tenders/'.length)));
-
-  const knownStatic = [
+  const knownStatic = new Set([
     '/',
     '/jobs',
     '/tenders',
+    '/blog',
     '/resume-builder',
     '/resume-builder/print',
     '/post-job',
@@ -66,11 +79,34 @@ export function render(url: string, data: InitialAppData): { html: string; headT
     '/privacy',
     '/terms',
     '/admin',
-  ];
-  const isKnown =
-    knownStatic.includes(cleanPath) ||
-    (cleanPath.startsWith('/jobs/') && !isMissingJob) ||
-    (cleanPath.startsWith('/tenders/') && !isMissingTender);
+  ]);
+
+  let isKnown = knownStatic.has(cleanPath);
+
+  if (!isKnown && cleanPath.startsWith('/jobs/category/')) {
+    const slug = decodeURIComponent(cleanPath.slice('/jobs/category/'.length));
+    isKnown = !slug.includes('/') && Boolean(slugToJobCategory(slug));
+  } else if (!isKnown && cleanPath.startsWith('/jobs/location/')) {
+    const slug = decodeURIComponent(cleanPath.slice('/jobs/location/'.length));
+    isKnown = !slug.includes('/') && Boolean(slugToDistrict(slug));
+  } else if (!isKnown && cleanPath.startsWith('/jobs/')) {
+    const slug = decodeURIComponent(cleanPath.slice('/jobs/'.length));
+    isKnown = !slug.includes('/') && data.jobs.some((j) => j.slug === slug);
+  } else if (!isKnown && cleanPath.startsWith('/tenders/sector/')) {
+    const slug = decodeURIComponent(cleanPath.slice('/tenders/sector/'.length));
+    isKnown = !slug.includes('/') && Boolean(slugToTenderSector(slug));
+  } else if (!isKnown && cleanPath.startsWith('/tenders/')) {
+    const slug = decodeURIComponent(cleanPath.slice('/tenders/'.length));
+    isKnown = !slug.includes('/') && data.tenders.some((t) => t.slug === slug);
+  } else if (!isKnown && cleanPath.startsWith('/blog/category/')) {
+    const slug = decodeURIComponent(cleanPath.slice('/blog/category/'.length));
+    isKnown = !slug.includes('/') && Boolean(slugToBlogCategory(slug));
+  } else if (!isKnown && cleanPath.startsWith('/blog/')) {
+    const slug = decodeURIComponent(cleanPath.slice('/blog/'.length));
+    isKnown =
+      !slug.includes('/') &&
+      data.posts.some((p) => p.slug === slug && p.status === 'published');
+  }
 
   return {
     html,

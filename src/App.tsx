@@ -1,28 +1,38 @@
-import { useState, useEffect, useCallback } from 'react';
-import type { InitialAppData, Job, Tender } from './types/portal';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import type { BlogPost, FacetCounts, InitialAppData, Job, Tender } from './types/portal';
 import { RouterProvider, useRouter, Link } from './lib/router';
 import { resolvePageMeta } from './lib/seo';
+import { computeFacetCounts } from './lib/landingData';
 import {
   testConnection,
   fetchPublishedJobsClient,
   fetchPublishedTendersClient,
+  fetchPublishedPostsClient,
 } from './lib/firebase';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
 import { JobsPage } from './pages/JobsPage';
+import { JobsLandingPage } from './pages/JobsLandingPage';
 import { JobDetailPage } from './pages/JobDetailPage';
 import { TendersPage } from './pages/TendersPage';
+import { TendersSectorPage } from './pages/TendersSectorPage';
 import { TenderDetailPage } from './pages/TenderDetailPage';
+import { BlogListPage } from './pages/BlogListPage';
+import { BlogDetailPage } from './pages/BlogDetailPage';
 import { ResumeBuilderPage } from './pages/ResumeBuilderPage';
 import { ResumePrintPage } from './pages/ResumePrintPage';
 import { PostJobPage } from './pages/PostJobPage';
 import { AboutPage, ContactPage, PrivacyPage, TermsPage } from './pages/StaticPages';
 import { AdminPage } from './pages/AdminPage';
 
-function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
+function upsertMeta(attr: 'name' | 'property', key: string, content: string | undefined) {
   let el = document.head.querySelector(`meta[${attr}="${key}"]`) as HTMLMetaElement | null;
+  if (!content) {
+    if (el) el.remove();
+    return;
+  }
   if (!el) {
     el = document.createElement('meta');
     el.setAttribute(attr, key);
@@ -31,11 +41,15 @@ function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
   el.setAttribute('content', content);
 }
 
-function upsertCanonical(href: string) {
-  let link = document.head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+function upsertLinkRel(rel: 'canonical' | 'prev' | 'next', href: string | undefined) {
+  let link = document.head.querySelector(`link[rel="${rel}"]`) as HTMLLinkElement | null;
+  if (!href) {
+    if (link) link.remove();
+    return;
+  }
   if (!link) {
     link = document.createElement('link');
-    link.setAttribute('rel', 'canonical');
+    link.setAttribute('rel', rel);
     document.head.appendChild(link);
   }
   link.setAttribute('href', href);
@@ -43,7 +57,7 @@ function upsertCanonical(href: string) {
 
 function upsertJsonLd(data: Record<string, unknown> | null | undefined) {
   const existingScripts = Array.from(
-    document.head.querySelectorAll('script[type="application/ld+json"]'),
+    document.head.querySelectorAll('script[type="application/ld+json"]')
   ) as HTMLScriptElement[];
 
   if (!data) {
@@ -69,39 +83,86 @@ function upsertJsonLd(data: Record<string, unknown> | null | undefined) {
   script.textContent = JSON.stringify(data);
 }
 
-function AppShell({ initialData }: { initialData: InitialAppData }) {
-  const { pathname } = useRouter();
+function normalizePath(path: string): string {
+  return path === '/' ? '/' : path.replace(/\/+$/, '');
+}
+
+function AppShell({
+  initialData,
+  initialCleanPath,
+}: {
+  initialData: InitialAppData;
+  initialCleanPath: string;
+}) {
+  const { pathname, search } = useRouter();
   const [jobs, setJobs] = useState<Job[]>(initialData.jobs);
   const [tenders, setTenders] = useState<Tender[]>(initialData.tenders);
+  const [posts, setPosts] = useState<BlogPost[]>(initialData.posts || []);
+  const [hydratedFullData, setHydratedFullData] = useState(false);
+
   const todayAd = initialData.todayAd;
   const origin =
     typeof window !== 'undefined' ? window.location.origin : initialData.origin;
 
+  const facetCounts: FacetCounts = useMemo(() => {
+    if (!hydratedFullData && initialData.facetCounts) {
+      return initialData.facetCounts;
+    }
+    return computeFacetCounts(jobs, tenders, posts, todayAd);
+  }, [hydratedFullData, initialData.facetCounts, jobs, tenders, posts, todayAd]);
+
   const refreshFromFirestore = useCallback(async () => {
     try {
-      const [liveJobs, liveTenders] = await Promise.all([
-        fetchPublishedJobsClient(),
-        fetchPublishedTendersClient(),
+      const [liveJobs, liveTenders, livePosts] = await Promise.all([
+        fetchPublishedJobsClient().catch(() => [] as Job[]),
+        fetchPublishedTendersClient().catch(() => [] as Tender[]),
+        fetchPublishedPostsClient().catch(() => [] as BlogPost[]),
       ]);
-      if (liveJobs.length > 0) setJobs(liveJobs);
-      if (liveTenders.length > 0) setTenders(liveTenders);
+
+      let nextJobs = liveJobs;
+      let nextTenders = liveTenders;
+
+      if (
+        (nextJobs.length === 0 || nextTenders.length === 0) &&
+        initialData.source === 'sample'
+      ) {
+        const sample = await import('./lib/sampleData');
+        if (nextJobs.length === 0) nextJobs = sample.SAMPLE_JOBS;
+        if (nextTenders.length === 0) nextTenders = sample.SAMPLE_TENDERS;
+      }
+
+      if (nextJobs.length > 0) setJobs(nextJobs);
+      if (nextTenders.length > 0) setTenders(nextTenders);
+      setPosts(livePosts);
     } catch {
       // Keep SSR-rendered data if Firestore client read encounters transient error
+    } finally {
+      setHydratedFullData(true);
     }
-  }, []);
+  }, [initialData.source]);
 
   useEffect(() => {
     testConnection();
-    refreshFromFirestore();
+    void refreshFromFirestore();
   }, [refreshFromFirestore]);
+
+  const cleanPath = normalizePath(pathname);
+  const rawPage = Number(new URLSearchParams(search).get('page') || '1');
+  const currentPage = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+  const activeSsrPagination =
+    !hydratedFullData && cleanPath === initialCleanPath ? initialData.pagination : undefined;
 
   useEffect(() => {
     const meta = resolvePageMeta({
-      pathname,
+      pathname: cleanPath,
+      search,
       origin,
       jobs,
       tenders,
+      posts,
       todayAd,
+      facetCounts,
+      pagination: activeSsrPagination,
     });
     document.title = meta.title;
     upsertMeta('name', 'description', meta.description);
@@ -110,11 +171,25 @@ function AppShell({ initialData }: { initialData: InitialAppData }) {
     upsertMeta('property', 'og:description', meta.description);
     upsertMeta('property', 'og:url', meta.canonicalUrl);
     upsertMeta('property', 'og:type', meta.ogType);
-    upsertCanonical(meta.canonicalUrl);
+    upsertMeta('property', 'og:image', meta.ogImage);
+    upsertMeta('name', 'twitter:title', meta.title);
+    upsertMeta('name', 'twitter:description', meta.description);
+    upsertMeta('name', 'twitter:image', meta.ogImage);
+    upsertLinkRel('canonical', meta.canonicalUrl);
+    upsertLinkRel('prev', meta.prevUrl);
+    upsertLinkRel('next', meta.nextUrl);
     upsertJsonLd(meta.jsonLd);
-  }, [pathname, origin, jobs, tenders, todayAd]);
-
-  const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+  }, [
+    cleanPath,
+    search,
+    origin,
+    jobs,
+    tenders,
+    posts,
+    todayAd,
+    facetCounts,
+    activeSsrPagination,
+  ]);
 
   if (cleanPath === '/resume-builder/print') {
     return <ResumePrintPage />;
@@ -122,21 +197,111 @@ function AppShell({ initialData }: { initialData: InitialAppData }) {
 
   let pageContent: React.ReactNode;
   if (cleanPath === '/') {
-    pageContent = <HomePage jobs={jobs} tenders={tenders} todayAd={todayAd} />;
+    pageContent = (
+      <HomePage
+        jobs={jobs}
+        tenders={tenders}
+        posts={posts}
+        todayAd={todayAd}
+        facetCounts={facetCounts}
+      />
+    );
   } else if (cleanPath === '/jobs') {
-    pageContent = <JobsPage jobs={jobs} todayAd={todayAd} />;
+    pageContent = (
+      <JobsPage
+        jobs={jobs}
+        todayAd={todayAd}
+        ssrPagination={activeSsrPagination}
+        hydratedFullData={hydratedFullData}
+      />
+    );
+  } else if (cleanPath.startsWith('/jobs/category/')) {
+    const slug = decodeURIComponent(cleanPath.slice('/jobs/category/'.length));
+    pageContent = !slug.includes('/') ? (
+      <JobsLandingPage
+        mode="category"
+        slug={slug}
+        jobs={jobs}
+        todayAd={todayAd}
+        facetCounts={facetCounts}
+        currentPage={currentPage}
+        ssrPagination={activeSsrPagination}
+        hydratedFullData={hydratedFullData}
+      />
+    ) : null;
+  } else if (cleanPath.startsWith('/jobs/location/')) {
+    const slug = decodeURIComponent(cleanPath.slice('/jobs/location/'.length));
+    pageContent = !slug.includes('/') ? (
+      <JobsLandingPage
+        mode="location"
+        slug={slug}
+        jobs={jobs}
+        todayAd={todayAd}
+        facetCounts={facetCounts}
+        currentPage={currentPage}
+        ssrPagination={activeSsrPagination}
+        hydratedFullData={hydratedFullData}
+      />
+    ) : null;
   } else if (cleanPath.startsWith('/jobs/')) {
     const slug = decodeURIComponent(cleanPath.slice('/jobs/'.length));
-    pageContent = (
+    pageContent = !slug.includes('/') ? (
       <JobDetailPage slug={slug} jobs={jobs} todayAd={todayAd} origin={origin} />
-    );
+    ) : null;
   } else if (cleanPath === '/tenders') {
-    pageContent = <TendersPage tenders={tenders} todayAd={todayAd} />;
+    pageContent = (
+      <TendersPage
+        tenders={tenders}
+        todayAd={todayAd}
+        ssrPagination={activeSsrPagination}
+        hydratedFullData={hydratedFullData}
+      />
+    );
+  } else if (cleanPath.startsWith('/tenders/sector/')) {
+    const slug = decodeURIComponent(cleanPath.slice('/tenders/sector/'.length));
+    pageContent = !slug.includes('/') ? (
+      <TendersSectorPage
+        slug={slug}
+        tenders={tenders}
+        todayAd={todayAd}
+        facetCounts={facetCounts}
+        currentPage={currentPage}
+        ssrPagination={activeSsrPagination}
+        hydratedFullData={hydratedFullData}
+      />
+    ) : null;
   } else if (cleanPath.startsWith('/tenders/')) {
     const slug = decodeURIComponent(cleanPath.slice('/tenders/'.length));
-    pageContent = (
+    pageContent = !slug.includes('/') ? (
       <TenderDetailPage slug={slug} tenders={tenders} todayAd={todayAd} origin={origin} />
+    ) : null;
+  } else if (cleanPath === '/blog') {
+    pageContent = (
+      <BlogListPage
+        posts={posts}
+        facetCounts={facetCounts}
+        currentPage={currentPage}
+        ssrPagination={activeSsrPagination}
+        hydratedFullData={hydratedFullData}
+      />
     );
+  } else if (cleanPath.startsWith('/blog/category/')) {
+    const slug = decodeURIComponent(cleanPath.slice('/blog/category/'.length));
+    pageContent = !slug.includes('/') ? (
+      <BlogListPage
+        posts={posts}
+        categorySlug={slug}
+        facetCounts={facetCounts}
+        currentPage={currentPage}
+        ssrPagination={activeSsrPagination}
+        hydratedFullData={hydratedFullData}
+      />
+    ) : null;
+  } else if (cleanPath.startsWith('/blog/')) {
+    const slug = decodeURIComponent(cleanPath.slice('/blog/'.length));
+    pageContent = !slug.includes('/') ? (
+      <BlogDetailPage slug={slug} posts={posts} origin={origin} />
+    ) : null;
   } else if (cleanPath === '/resume-builder') {
     pageContent = <ResumeBuilderPage />;
   } else if (cleanPath === '/post-job') {
@@ -151,7 +316,9 @@ function AppShell({ initialData }: { initialData: InitialAppData }) {
     pageContent = <TermsPage />;
   } else if (cleanPath === '/admin') {
     pageContent = <AdminPage onDataChanged={refreshFromFirestore} />;
-  } else {
+  }
+
+  if (!pageContent) {
     pageContent = (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-20 text-center space-y-4">
         <h1 className="font-heading text-3xl font-bold text-[#1E4E8C]">Page Not Found</h1>
@@ -180,7 +347,7 @@ function AppShell({ initialData }: { initialData: InitialAppData }) {
     <div className="min-h-screen flex flex-col bg-white text-[#1F2A37]">
       <Navbar />
       <main className="flex-1">{pageContent}</main>
-      <Footer />
+      <Footer facetCounts={facetCounts} />
     </div>
   );
 }
@@ -192,10 +359,12 @@ export default function App({
   initialData: InitialAppData;
   initialUrl?: string;
 }) {
+  const initialPathname = initialUrl.split('?')[0] || '/';
+  const initialCleanPath = normalizePath(initialPathname);
   return (
     <ErrorBoundary>
       <RouterProvider initialUrl={initialUrl}>
-        <AppShell initialData={initialData} />
+        <AppShell initialData={initialData} initialCleanPath={initialCleanPath} />
       </RouterProvider>
     </ErrorBoundary>
   );

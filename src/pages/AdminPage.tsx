@@ -21,6 +21,7 @@ import {
   ChevronDown,
   ChevronUp,
   RefreshCw,
+  BookOpen,
 } from 'lucide-react';
 import {
   auth,
@@ -29,10 +30,14 @@ import {
   fetchAllJobsAdmin,
   fetchAllTendersAdmin,
   fetchSavedLogosAdmin,
+  fetchAllPostsAdmin,
   seedSampleCatalogToFirestore,
+  seedStarterBlogDraftsAdmin,
   updateRecordStatusAdmin,
   updateRecordFeaturedAdmin,
+  updatePostStatusAdmin,
   deleteRecordAdmin,
+  deletePostAdmin,
   approvePendingJobAdmin,
   rejectPendingJobAdmin,
   fetchSubmissionContactAdmin,
@@ -40,9 +45,13 @@ import {
   describeFirestoreFailure,
 } from '../lib/firebase';
 import { daysBetweenAd, formatDualDate, getTodayNepalAd } from '../lib/bsDate';
+import { calculateReadingTimeMinutes } from '../lib/blogRenderer';
+import { STARTER_BLOG_DRAFTS } from '../lib/blogStarterPosts';
 import type {
   Job,
   Tender,
+  BlogPost,
+  BlogStatus,
   RecordStatus,
   CompanyLogoRecord,
   SubmissionContact,
@@ -52,8 +61,9 @@ import { FormattedText } from '../lib/richText';
 import { ConfirmDialog } from '../components/admin/ConfirmDialog';
 import { JobFormPanel } from '../components/admin/JobFormPanel';
 import { TenderFormPanel } from '../components/admin/TenderFormPanel';
+import { BlogFormPanel } from '../components/admin/BlogFormPanel';
 
-type AdminTab = 'dashboard' | 'pending' | 'jobs' | 'tenders';
+type AdminTab = 'dashboard' | 'pending' | 'jobs' | 'tenders' | 'blog';
 
 function formatTimeHHMM(date: Date): string {
   const hh = String(date.getHours()).padStart(2, '0');
@@ -86,6 +96,8 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [tenders, setTenders] = useState<Tender[]>([]);
   const [savedLogos, setSavedLogos] = useState<CompanyLogoRecord[]>([]);
+  const [posts, setPosts] = useState<BlogPost[]>([]);
+  const [postsLoaded, setPostsLoaded] = useState(false);
 
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -94,9 +106,11 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
   const [jobsError, setJobsError] = useState<{ reason: string; technicalLine: string } | null>(null);
   const [tendersError, setTendersError] = useState<{ reason: string; technicalLine: string } | null>(null);
   const [logosError, setLogosError] = useState<{ reason: string; technicalLine: string } | null>(null);
+  const [postsError, setPostsError] = useState<{ reason: string; technicalLine: string } | null>(null);
   const [lastRefreshedAt, setLastRefreshedAt] = useState<Date | null>(null);
   const lastFetchStartedAtRef = useRef<number>(0);
   const fetchSeqRef = useRef<number>(0);
+  const autoSeedAttemptedRef = useRef<boolean>(false);
 
   // Jobs list filters & form mode
   const [jobSearch, setJobSearch] = useState('');
@@ -110,6 +124,12 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
   const [tenderFormMode, setTenderFormMode] = useState<'list' | 'add' | 'edit'>('list');
   const [editingTender, setEditingTender] = useState<Tender | null>(null);
 
+  // Blog list filters & form mode
+  const [blogSearch, setBlogSearch] = useState('');
+  const [blogStatusFilter, setBlogStatusFilter] = useState<'all' | BlogStatus>('all');
+  const [blogFormMode, setBlogFormMode] = useState<'list' | 'add' | 'edit'>('list');
+  const [editingPost, setEditingPost] = useState<BlogPost | null>(null);
+
   // Pending tab edit/preview/contact states
   const [pendingEditingJob, setPendingEditingJob] = useState<Job | null>(null);
   const [previewJob, setPreviewJob] = useState<Job | null>(null);
@@ -120,7 +140,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
 
   // Delete / reject confirmation modal
   const [deleteTarget, setDeleteTarget] = useState<{
-    collection: 'jobs' | 'tenders';
+    collection: 'jobs' | 'tenders' | 'posts';
     id: string;
     title: string;
     isPendingReject?: boolean;
@@ -147,6 +167,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
     setJobsError(null);
     setTendersError(null);
     setLogosError(null);
+    setPostsError(null);
 
     const jobsPromise = fetchAllJobsAdmin()
       .then((items) => {
@@ -189,7 +210,21 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
         setLogosError(detail);
       });
 
-    await Promise.allSettled([jobsPromise, tendersPromise, logosPromise]);
+    const postsPromise = fetchAllPostsAdmin()
+      .then((items) => {
+        if (fetchSeqRef.current !== seq) return;
+        setPosts(items);
+        setPostsLoaded(true);
+        setPostsError(null);
+      })
+      .catch((err) => {
+        const detail = describeFirestoreFailure(err, 'admin');
+        console.error(`[JobsGhar Admin] Request failed: posts — ${detail.reason}`, err);
+        if (fetchSeqRef.current !== seq) return;
+        setPostsError(detail);
+      });
+
+    await Promise.allSettled([jobsPromise, tendersPromise, logosPromise, postsPromise]);
     if (fetchSeqRef.current === seq) {
       setRefreshing(false);
     }
@@ -203,9 +238,12 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
       setJobs([]);
       setTenders([]);
       setSavedLogos([]);
+      setPosts([]);
+      setPostsLoaded(false);
       setJobsError(null);
       setTendersError(null);
       setLogosError(null);
+      setPostsError(null);
       setLastRefreshedAt(null);
     }
   }, [user, loadAdminRecords]);
@@ -288,6 +326,49 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
       })
       .sort((a, b) => a.closingDate.localeCompare(b.closingDate));
   }, [tenders, tenderSearch, tenderStatusFilter]);
+
+  const filteredPosts = useMemo(() => {
+    const q = blogSearch.trim().toLowerCase();
+    return posts
+      .filter((p) => {
+        if (blogStatusFilter !== 'all' && p.status !== blogStatusFilter) return false;
+        if (q) {
+          const hay = `${p.title} ${p.excerpt} ${p.category} ${p.slug}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  }, [posts, blogSearch, blogStatusFilter]);
+
+  const missingStarterCount = useMemo(() => {
+    const existingSlugs = new Set(posts.map((p) => p.slug));
+    return STARTER_BLOG_DRAFTS.filter((d) => !existingSlugs.has(d.slug)).length;
+  }, [posts]);
+
+  useEffect(() => {
+    if (!user || activeTab !== 'blog' || !postsLoaded || postsError || autoSeedAttemptedRef.current) {
+      return;
+    }
+    if (posts.length > 0) return;
+    if (typeof window !== 'undefined' && window.localStorage.getItem('jg_starter_posts_seeded_v1')) {
+      return;
+    }
+    autoSeedAttemptedRef.current = true;
+    seedStarterBlogDraftsAdmin(user, [])
+      .then(async (res) => {
+        if (typeof window !== 'undefined') {
+          window.localStorage.setItem('jg_starter_posts_seeded_v1', '1');
+        }
+        if (res.created > 0) {
+          setFeedback(`Loaded ${res.created} starter career guide drafts into Blog (kept as drafts for your review).`);
+          await loadAdminRecords();
+        }
+      })
+      .catch((err) => {
+        console.error('[JobsGhar Admin] Starter draft seeding failed:', err);
+      });
+  }, [user, activeTab, postsLoaded, postsError, posts.length, loadAdminRecords]);
 
   const handleSignIn = async () => {
     setError('');
@@ -399,6 +480,8 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
     try {
       if (deleteTarget.collection === 'jobs') {
         await rejectPendingJobAdmin(deleteTarget.id);
+      } else if (deleteTarget.collection === 'posts') {
+        await deletePostAdmin(deleteTarget.id);
       } else {
         await deleteRecordAdmin(deleteTarget.collection, deleteTarget.id);
       }
@@ -412,6 +495,54 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
       onDataChanged();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not delete record.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleTogglePostStatus = async (post: BlogPost) => {
+    const nextStatus: BlogStatus = post.status === 'published' ? 'draft' : 'published';
+    setBusy(true);
+    setError('');
+    setFeedback('');
+    try {
+      await updatePostStatusAdmin(
+        post.id,
+        nextStatus,
+        nextStatus === 'published' ? post.publishedAt || todayAd : undefined
+      );
+      setFeedback(
+        nextStatus === 'published'
+          ? `Published article "${post.title}".`
+          : `Moved article "${post.title}" back to draft.`
+      );
+      await loadAdminRecords();
+      onDataChanged();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not update article status.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleLoadStarterDrafts = async () => {
+    if (!user) return;
+    setBusy(true);
+    setError('');
+    setFeedback('');
+    try {
+      const res = await seedStarterBlogDraftsAdmin(user, posts);
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem('jg_starter_posts_seeded_v1', '1');
+      }
+      setFeedback(
+        res.created > 0
+          ? `Added ${res.created} starter career guide drafts (saved as draft).`
+          : 'All 5 starter drafts already exist.'
+      );
+      await loadAdminRecords();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load starter drafts.');
     } finally {
       setBusy(false);
     }
@@ -445,6 +576,8 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
     setEditingJob(null);
     setTenderFormMode('list');
     setEditingTender(null);
+    setBlogFormMode('list');
+    setEditingPost(null);
     setFeedback('');
     setError('');
     if (user) {
@@ -574,6 +707,21 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   <FileSpreadsheet className="w-4 h-4" />
                   <span>Tenders ({tenders.length})</span>
                 </button>
+
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'blog'}
+                  onClick={() => switchTab('blog')}
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    activeTab === 'blog'
+                      ? 'bg-[#1E4E8C] text-white shadow-xs'
+                      : 'text-[#1E4E8C] hover:bg-white/70'
+                  }`}
+                >
+                  <BookOpen className="w-4 h-4" />
+                  <span>Blog ({posts.length})</span>
+                </button>
               </div>
 
               <button
@@ -625,6 +773,28 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   <p className="text-xs sm:text-sm text-rose-800">{tendersError.reason}</p>
                   <p className="text-xs font-mono text-rose-700 break-words">
                     {tendersError.technicalLine}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={refreshing}
+                  onClick={() => void loadAdminRecords()}
+                  className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer shrink-0 self-start sm:self-center"
+                >
+                  Try Again
+                </button>
+              </div>
+            )}
+            {postsError && activeTab === 'blog' && (
+              <div
+                role="alert"
+                className="bg-rose-50 border border-rose-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-rose-900"
+              >
+                <div className="space-y-1 min-w-0">
+                  <p className="text-sm font-bold">Failed to load blog articles</p>
+                  <p className="text-xs sm:text-sm text-rose-800">{postsError.reason}</p>
+                  <p className="text-xs font-mono text-rose-700 break-words">
+                    {postsError.technicalLine}
                   </p>
                 </div>
                 <button
@@ -1470,6 +1640,250 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 )}
               </div>
             )}
+
+            {/* BLOG TAB */}
+            {activeTab === 'blog' && (
+              <div>
+                {blogFormMode !== 'list' ? (
+                  <BlogFormPanel
+                    editingPost={editingPost}
+                    user={user}
+                    onSaved={async (msg) => {
+                      setFeedback(msg);
+                      setBlogFormMode('list');
+                      setEditingPost(null);
+                      await loadAdminRecords();
+                      onDataChanged();
+                    }}
+                    onCancel={() => {
+                      setBlogFormMode('list');
+                      setEditingPost(null);
+                    }}
+                  />
+                ) : (
+                  <div className="space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                      <div className="flex-1 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus-within:border-[#4A90D9] focus-within:bg-white">
+                        <Search className="w-4 h-4 text-[#6B7A8C] shrink-0" />
+                        <input
+                          type="text"
+                          value={blogSearch}
+                          onChange={(e) => setBlogSearch(e.target.value)}
+                          placeholder="Search articles by title, category, or slug..."
+                          aria-label="Search blog articles"
+                          className="w-full bg-transparent text-sm focus:outline-none"
+                        />
+                      </div>
+
+                      <select
+                        value={blogStatusFilter}
+                        onChange={(e) =>
+                          setBlogStatusFilter(e.target.value as 'all' | BlogStatus)
+                        }
+                        aria-label="Filter articles by status"
+                        className="px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+                      >
+                        <option value="all">All statuses</option>
+                        <option value="published">Published</option>
+                        <option value="draft">Draft</option>
+                      </select>
+
+                      {missingStarterCount > 0 && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={handleLoadStarterDrafts}
+                          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] border border-[#DCE8F6] text-[#1E4E8C] text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 transition-colors"
+                        >
+                          <BookOpen className="w-4 h-4" />
+                          <span>Load Starter Drafts ({missingStarterCount})</span>
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingPost(null);
+                          setBlogFormMode('add');
+                        }}
+                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                      >
+                        <Plus className="w-4 h-4" />
+                        Add article
+                      </button>
+                    </div>
+
+                    {/* Desktop Table */}
+                    <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#E2ECF7]">
+                      <table className="w-full text-left border-collapse text-sm">
+                        <thead className="bg-[#F2F7FD] text-xs font-semibold text-[#1E4E8C] border-b border-[#E2ECF7]">
+                          <tr>
+                            <th className="py-3 px-4">Article</th>
+                            <th className="py-3 px-3">Category</th>
+                            <th className="py-3 px-3">Date</th>
+                            <th className="py-3 px-3">Status</th>
+                            <th className="py-3 px-4 text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#F0F4F9]">
+                          {filteredPosts.map((post) => (
+                            <tr key={post.id} className="hover:bg-[#F8FBFF]">
+                              <td className="py-3.5 px-4">
+                                <p className="font-semibold text-[#1F2A37] max-w-[320px] truncate">
+                                  {post.title}
+                                </p>
+                                <p className="text-xs text-[#6B7A8C] max-w-[320px] truncate tabular-nums">
+                                  /blog/{post.slug} · {calculateReadingTimeMinutes(post.body)} min read
+                                </p>
+                              </td>
+                              <td className="py-3.5 px-3 text-xs text-[#1F2A37] whitespace-nowrap">
+                                {post.category}
+                              </td>
+                              <td className="py-3.5 px-3 text-xs text-[#6B7A8C] tabular-nums whitespace-nowrap">
+                                {post.publishedAt}
+                              </td>
+                              <td className="py-3.5 px-3 whitespace-nowrap">
+                                <span
+                                  className={`inline-block px-2.5 py-1 rounded-md text-xs font-semibold ${
+                                    post.status === 'published'
+                                      ? 'bg-emerald-50 text-emerald-700'
+                                      : 'bg-[#FEF3DC] text-[#9A5B00]'
+                                  }`}
+                                >
+                                  {post.status}
+                                </span>
+                              </td>
+                              <td className="py-3.5 px-4">
+                                <div className="flex items-center justify-end gap-1.5">
+                                  <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => {
+                                      setEditingPost(post);
+                                      setBlogFormMode('edit');
+                                    }}
+                                    className="px-2.5 py-1.5 rounded-lg bg-[#EAF3FC] hover:bg-[#D7E9FA] text-[#1E4E8C] text-xs font-semibold cursor-pointer"
+                                  >
+                                    Edit
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => handleTogglePostStatus(post)}
+                                    className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#1F2A37] text-xs font-semibold cursor-pointer"
+                                  >
+                                    {post.status === 'published' ? 'Unpublish' : 'Publish'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() =>
+                                      setDeleteTarget({
+                                        collection: 'posts',
+                                        id: post.id,
+                                        title: post.title,
+                                      })
+                                    }
+                                    aria-label={`Delete ${post.title}`}
+                                    className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                      {filteredPosts.length === 0 && (
+                        postsError ? (
+                          <p className="p-8 text-center text-sm font-medium text-rose-700 bg-rose-50">
+                            Unable to load blog articles: {postsError.reason}
+                          </p>
+                        ) : (
+                          <p className="p-8 text-center text-sm text-[#6B7A8C]">
+                            No blog articles match your filter yet. Click &ldquo;Load Starter Drafts&rdquo; or &ldquo;Add article&rdquo;.
+                          </p>
+                        )
+                      )}
+                    </div>
+
+                    {/* Mobile Stacked Cards */}
+                    <div className="md:hidden space-y-3">
+                      {filteredPosts.map((post) => (
+                        <div
+                          key={post.id}
+                          className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 space-y-3"
+                        >
+                          <div>
+                            <p className="text-sm font-semibold text-[#1F2A37]">{post.title}</p>
+                            <p className="text-xs text-[#6B7A8C] mt-0.5">
+                              {post.category} · {post.publishedAt} ·{' '}
+                              <strong className="text-[#1F2A37]">{post.status}</strong>
+                            </p>
+                          </div>
+
+                          <div className="flex flex-wrap gap-2 pt-1">
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => {
+                                setEditingPost(post);
+                                setBlogFormMode('edit');
+                              }}
+                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" /> Edit
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => handleTogglePostStatus(post)}
+                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs font-semibold text-[#1F2A37] cursor-pointer"
+                            >
+                              {post.status === 'published' ? (
+                                <>
+                                  <EyeOff className="w-3.5 h-3.5" /> Unpublish
+                                </>
+                              ) : (
+                                <>
+                                  <Globe className="w-3.5 h-3.5" /> Publish
+                                </>
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() =>
+                                setDeleteTarget({
+                                  collection: 'posts',
+                                  id: post.id,
+                                  title: post.title,
+                                })
+                              }
+                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" /> Delete
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                      {filteredPosts.length === 0 && (
+                        postsError ? (
+                          <p className="p-6 text-center text-sm font-medium text-rose-700 bg-rose-50 rounded-xl border border-rose-200">
+                            Unable to load blog articles: {postsError.reason}
+                          </p>
+                        ) : (
+                          <p className="p-6 text-center text-sm text-[#6B7A8C]">
+                            No blog articles match your filter.
+                          </p>
+                        )
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -1764,7 +2178,9 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
             ? 'Reject and delete submission?'
             : deleteTarget?.collection === 'jobs'
               ? 'Delete this job?'
-              : 'Delete this tender?'
+              : deleteTarget?.collection === 'posts'
+                ? 'Delete this blog article?'
+                : 'Delete this tender?'
         }
         message={
           deleteTarget?.isPendingReject

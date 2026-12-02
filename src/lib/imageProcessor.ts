@@ -134,3 +134,85 @@ export function slugifyCompanyLogoId(companyName: string): string {
   const suffix = Math.floor(1000 + Math.random() * 9000);
   return `logo-${base}-${suffix}`;
 }
+
+export async function processBlogCoverFile(
+  file: File,
+  options?: { maxInputBytes?: number }
+): Promise<ProcessedLogo> {
+  if (!ALLOWED_INPUT_TYPES.includes(file.type)) {
+    throw new Error('Please choose a PNG, JPG, or WebP image file.');
+  }
+
+  if (options?.maxInputBytes && file.size > options.maxInputBytes) {
+    const limitMb = Math.round((options.maxInputBytes / (1024 * 1024)) * 10) / 10;
+    throw new Error(`Please choose an image file smaller than ${limitMb} MB before resizing.`);
+  }
+
+  const COVER_MAX_WIDTH = 1200;
+  const COVER_MAX_BYTES = 153600; // 150 KB
+
+  const img = await loadImageFromFile(file);
+  const srcW = img.naturalWidth || img.width;
+  const srcH = img.naturalHeight || img.height;
+  if (!srcW || !srcH) {
+    throw new Error('Invalid image dimensions.');
+  }
+
+  const scale = Math.min(1, COVER_MAX_WIDTH / srcW);
+  const targetW = Math.max(1, Math.round(srcW * scale));
+  const targetH = Math.max(1, Math.round(srcH * scale));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = targetW;
+  canvas.height = targetH;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    throw new Error('Canvas is unavailable in this browser.');
+  }
+  ctx.clearRect(0, 0, targetW, targetH);
+  ctx.drawImage(img, 0, 0, targetW, targetH);
+
+  const qualities = [0.82, 0.72, 0.62, 0.52, 0.42, 0.34];
+  let chosenBlob: Blob | null = null;
+
+  for (const q of qualities) {
+    const blob = await canvasToWebpBlob(canvas, q);
+    if (blob.type === 'image/webp' && blob.size <= COVER_MAX_BYTES) {
+      chosenBlob = blob;
+      break;
+    }
+    if (!chosenBlob || blob.size < chosenBlob.size) {
+      chosenBlob = blob;
+    }
+  }
+
+  if (!chosenBlob) {
+    throw new Error('Could not optimize the cover image.');
+  }
+  if (chosenBlob.type !== 'image/webp') {
+    throw new Error('This browser does not support WebP encoding. Please paste an image URL instead.');
+  }
+  if (chosenBlob.size > COVER_MAX_BYTES) {
+    throw new Error('Even after resizing to 1200px WebP, the cover image exceeds 150 KB. Please choose a simpler photo.');
+  }
+
+  const base64 = await blobToBase64(chosenBlob);
+  return {
+    base64,
+    contentType: 'image/webp',
+    sizeBytes: chosenBlob.size,
+    previewDataUrl: `data:image/webp;base64,${base64}`,
+  };
+}
+
+export function slugifyBlogImageId(title: string): string {
+  const base =
+    title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 48) || 'blog-cover';
+  const suffix = Math.floor(1000 + Math.random() * 9000);
+  return `img-${base}-${suffix}`;
+}
+

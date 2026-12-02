@@ -19,6 +19,7 @@ function readInitialData(): InitialAppData {
   return {
     jobs: SAMPLE_JOBS,
     tenders: SAMPLE_TENDERS,
+    posts: [],
     todayAd: getTodayNepalAd(),
     origin: typeof window !== 'undefined' ? window.location.origin : 'https://jobsghar.com',
     source: 'sample',

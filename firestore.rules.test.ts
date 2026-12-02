@@ -6,7 +6,7 @@
 export interface DirtyDozenCase {
   id: number;
   name: string;
-  collection: 'jobs' | 'tenders' | 'logos' | 'submissionContacts' | 'admins';
+  collection: 'jobs' | 'tenders' | 'logos' | 'submissionContacts' | 'admins' | 'posts' | 'images';
   operation: 'get' | 'list' | 'create' | 'update' | 'delete';
   expected: 'PERMISSION_DENIED';
   description: string;
@@ -188,5 +188,29 @@ export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
     operation: 'list',
     expected: 'PERMISSION_DENIED',
     description: 'Only verified admins (isAdmin()) can list the logos collection; visitors may only get individual logos by ID for /logo/:id.',
+  },
+  {
+    id: 23,
+    name: 'Visitor Draft Blog Post Read Leak',
+    collection: 'posts',
+    operation: 'get',
+    expected: 'PERMISSION_DENIED',
+    description: 'Visitors can only read blog posts where status == "published"; drafts are admin-only.',
+  },
+  {
+    id: 24,
+    name: 'Non-Admin Blog Post Create or Publish',
+    collection: 'posts',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    description: 'Only verified admins (isAdmin()) can create, update, publish, or delete blog posts.',
+  },
+  {
+    id: 25,
+    name: 'Visitor Blog Image List or Oversized Upload',
+    collection: 'images',
+    operation: 'list',
+    expected: 'PERMISSION_DENIED',
+    description: 'Only verified admins can list or write /images (<=150 KB); visitors may only get individual images for /img/:id.',
   },
 ];

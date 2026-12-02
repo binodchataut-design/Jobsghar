@@ -14,11 +14,20 @@ import {
   Building,
   FileText,
   Briefcase,
+  FileSpreadsheet,
+  BookOpen,
 } from 'lucide-react';
-import type { Job, Tender, JobCategory } from '../types/portal';
-import { JOB_CATEGORIES, NEPAL_DISTRICTS } from '../types/portal';
+import type { BlogPost, FacetCounts, Job, Tender, JobCategory } from '../types/portal';
+import { JOB_CATEGORIES, NEPAL_DISTRICTS, TENDER_SECTORS } from '../types/portal';
 import { Link, useRouter } from '../lib/router';
-import { isJobExpired } from '../lib/bsDate';
+import { formatAdDate, isJobExpired } from '../lib/bsDate';
+import {
+  districtToSlug,
+  getTopLocationDistricts,
+  jobCategoryToSlug,
+  tenderSectorToSlug,
+} from '../lib/landingData';
+import { calculateReadingTimeMinutes } from '../lib/blogRenderer';
 import { JobCard } from '../components/JobCard';
 import { TenderRow } from '../components/TenderRow';
 
@@ -37,11 +46,15 @@ const CATEGORY_ICONS: Record<JobCategory, React.ReactNode> = {
 export function HomePage({
   jobs,
   tenders,
+  posts = [],
   todayAd,
+  facetCounts,
 }: {
   jobs: Job[];
   tenders: Tender[];
+  posts?: BlogPost[];
   todayAd: string;
+  facetCounts?: FacetCounts;
 }) {
   const { navigate } = useRouter();
   const [keyword, setKeyword] = useState('');
@@ -72,6 +85,22 @@ export function HomePage({
   const latestTenders = [...tenders]
     .sort((a, b) => a.closingDate.localeCompare(b.closingDate))
     .slice(0, 4);
+
+  const latestPosts = posts
+    .filter((p) => p.status === 'published')
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+    .slice(0, 3);
+
+  const fallbackCounts: Record<string, number> = {};
+  for (const job of jobs) {
+    if (job.status === 'published' && !isJobExpired(job.deadline, todayAd)) {
+      fallbackCounts[job.location] = (fallbackCounts[job.location] || 0) + 1;
+    }
+  }
+  const topLocations = getTopLocationDistricts(
+    facetCounts?.jobDistricts || fallbackCounts,
+    12
+  );
 
   return (
     <div>
@@ -161,34 +190,39 @@ export function HomePage({
         </div>
       </section>
 
-      {/* Category Chips */}
+      {/* Browse by category (SEO Links) */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
           <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#1F2A37]">
-            Browse by Category
+            Browse by category
           </h2>
           <Link
             to="/jobs"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#4A90D9] hover:text-[#1E4E8C] transition-colors"
           >
-            All categories <ArrowRight className="w-4 h-4" />
+            All jobs <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
 
         <div className="flex flex-wrap gap-2.5">
-          {JOB_CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => navigate(`/jobs?category=${encodeURIComponent(cat)}`)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#4A90D9] text-[#1E4E8C] hover:text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer group"
-            >
-              <span className="group-hover:[&>svg]:text-white transition-colors">
-                {CATEGORY_ICONS[cat]}
-              </span>
-              <span>{cat}</span>
-            </button>
-          ))}
+          {JOB_CATEGORIES.map((cat) => {
+            const count = facetCounts?.jobCategories[cat];
+            return (
+              <Link
+                key={cat}
+                to={`/jobs/category/${jobCategoryToSlug(cat)}`}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#4A90D9] text-[#1E4E8C] hover:text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0 group"
+              >
+                <span className="group-hover:[&>svg]:text-white transition-colors">
+                  {CATEGORY_ICONS[cat]}
+                </span>
+                <span>{cat}</span>
+                {typeof count === 'number' && count > 0 && (
+                  <span className="text-xs opacity-80 tabular-nums">({count})</span>
+                )}
+              </Link>
+            );
+          })}
         </div>
       </section>
 
@@ -218,6 +252,48 @@ export function HomePage({
         </div>
       </section>
 
+      {/* Browse by location (Top 12 Districts) */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+        <div className="bg-[#F8FBFF] rounded-3xl border border-[#E2ECF7] p-6 sm:p-8 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#1E4E8C]">
+                Browse by location
+              </h2>
+              <p className="text-xs sm:text-sm text-[#6B7A8C] mt-0.5">
+                Explore active job openings across top hiring districts in Nepal
+              </p>
+            </div>
+            <Link
+              to="/jobs"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#4A90D9] hover:text-[#1E4E8C] whitespace-nowrap"
+            >
+              Search all 77 districts <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+            {topLocations.map((item) => (
+              <Link
+                key={item.district}
+                to={`/jobs/location/${districtToSlug(item.district)}`}
+                className="flex items-center justify-between gap-2 px-4 py-3 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] hover:bg-[#EAF3FC]/50 text-sm font-medium text-[#1F2A37] transition-colors"
+              >
+                <span className="inline-flex items-center gap-2 min-w-0 truncate">
+                  <MapPin className="w-3.5 h-3.5 text-[#4A90D9] shrink-0" />
+                  <span className="truncate">{item.district}</span>
+                </span>
+                {item.count > 0 && (
+                  <span className="text-xs font-semibold text-[#1E4E8C] tabular-nums shrink-0">
+                    {item.count}
+                  </span>
+                )}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Latest Tenders List */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
         <div className="flex items-end justify-between gap-4 mb-6">
@@ -242,7 +318,89 @@ export function HomePage({
             <TenderRow key={tender.id} tender={tender} todayAd={todayAd} />
           ))}
         </div>
+
+        {/* Browse tenders by sector */}
+        <div className="mt-8 bg-white rounded-2xl border border-[#E2ECF7] p-5 sm:p-6 space-y-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-heading text-base sm:text-lg font-bold text-[#1E4E8C]">
+              Browse tenders by sector
+            </h3>
+            <Link
+              to="/tenders"
+              className="text-xs sm:text-sm font-semibold text-[#4A90D9] hover:text-[#1E4E8C]"
+            >
+              All sectors &rarr;
+            </Link>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {TENDER_SECTORS.map((sector) => {
+              const count = facetCounts?.tenderSectors[sector];
+              return (
+                <Link
+                  key={sector}
+                  to={`/tenders/sector/${tenderSectorToSlug(sector)}`}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F4F8FD] hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs sm:text-sm font-medium text-[#1E4E8C] transition-colors"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#4A90D9] shrink-0" />
+                  <span>{sector}</span>
+                  {typeof count === 'number' && count > 0 && (
+                    <span className="text-xs text-[#4A90D9] tabular-nums">({count})</span>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
       </section>
+
+      {/* Latest Career Guides from Blog (if published posts exist) */}
+      {latestPosts.length > 0 && (
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+          <div className="flex items-end justify-between gap-4 mb-6">
+            <div>
+              <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#1F2A37]">
+                Career &amp; Tender Guides
+              </h2>
+              <p className="text-sm text-[#6B7A8C] mt-1">
+                Practical tips for job seekers and tender bidders across Nepal
+              </p>
+            </div>
+            <Link
+              to="/blog"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E4E8C] hover:text-[#4A90D9] whitespace-nowrap shrink-0"
+            >
+              Read all guides <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {latestPosts.map((post) => (
+              <Link
+                key={post.id}
+                to={`/blog/${post.slug}`}
+                className="bg-white rounded-2xl border border-[#E2ECF7] p-5 hover:border-[#4A90D9]/60 hover:shadow-sm transition-all flex flex-col justify-between space-y-3"
+              >
+                <div className="space-y-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4A90D9]">
+                    <BookOpen className="w-3.5 h-3.5" />
+                    <span>{post.category}</span>
+                  </span>
+                  <h3 className="font-heading text-base sm:text-lg font-bold text-[#1F2A37] leading-snug">
+                    {post.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#6B7A8C] line-clamp-2 leading-relaxed">
+                    {post.excerpt}
+                  </p>
+                </div>
+                <div className="pt-2 border-t border-[#F0F4F9] flex items-center justify-between text-xs text-[#6B7A8C] tabular-nums">
+                  <span>{formatAdDate(post.publishedAt)}</span>
+                  <span>{calculateReadingTimeMinutes(post.body)} min read</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Free Resume Builder Banner */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8">

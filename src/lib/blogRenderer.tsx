@@ -1,0 +1,162 @@
+import React from 'react';
+import { Link } from './router.tsx';
+
+export function calculateReadingTimeMinutes(text: string): number {
+  const words = text
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / 200));
+}
+
+function isSafeExternalHref(url: string): boolean {
+  return /^https?:\/\/[^\s<>"]+$/i.test(url.trim());
+}
+
+function isSafeInternalPath(url: string): boolean {
+  return /^\/[a-zA-Z0-9\-/_?=&%#]*$/.test(url.trim());
+}
+
+function renderInlineBoldAndLinks(text: string): React.ReactNode[] {
+  // Tokenize [label](url) and **bold** safely without dangerouslySetInnerHTML
+  const tokenRegex = /(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*)/g;
+  const parts = text.split(tokenRegex);
+
+  return parts.map((part, idx) => {
+    const linkMatch = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
+    if (linkMatch) {
+      const label = linkMatch[1];
+      const href = linkMatch[2].trim();
+      if (isSafeInternalPath(href)) {
+        return (
+          <Link
+            key={idx}
+            to={href}
+            className="text-[#1E4E8C] font-medium underline decoration-[#4A90D9]/60 hover:text-[#4A90D9]"
+          >
+            {label}
+          </Link>
+        );
+      }
+      if (isSafeExternalHref(href)) {
+        return (
+          <a
+            key={idx}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#1E4E8C] font-medium underline decoration-[#4A90D9]/60 hover:text-[#4A90D9]"
+          >
+            {label}
+          </a>
+        );
+      }
+      return <React.Fragment key={idx}>{label}</React.Fragment>;
+    }
+
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={idx} className="font-semibold text-[#1F2A37]">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
+export function BlogArticleBody({ body }: { body: string }) {
+  const lines = body.split(/\r?\n/);
+  const blocks: React.ReactNode[] = [];
+  let listType: 'ul' | 'ol' | null = null;
+  let listItems: string[] = [];
+
+  const flushList = (keyPrefix: number) => {
+    if (listItems.length === 0 || !listType) return;
+    if (listType === 'ol') {
+      blocks.push(
+        <ol
+          key={`ol-${keyPrefix}`}
+          className="list-decimal pl-6 space-y-2 text-[15.5px] sm:text-base text-[#1F2A37]/90 leading-[1.75]"
+        >
+          {listItems.map((item, idx) => (
+            <li key={idx}>{renderInlineBoldAndLinks(item)}</li>
+          ))}
+        </ol>
+      );
+    } else {
+      blocks.push(
+        <ul
+          key={`ul-${keyPrefix}`}
+          className="list-disc pl-6 space-y-2 text-[15.5px] sm:text-base text-[#1F2A37]/90 leading-[1.75]"
+        >
+          {listItems.map((item, idx) => (
+            <li key={idx}>{renderInlineBoldAndLinks(item)}</li>
+          ))}
+        </ul>
+      );
+    }
+    listType = null;
+    listItems = [];
+  };
+
+  lines.forEach((rawLine, idx) => {
+    const trimmed = rawLine.trim();
+
+    if (trimmed.startsWith('### ')) {
+      flushList(idx);
+      blocks.push(
+        <h3
+          key={`h3-${idx}`}
+          className="font-heading text-lg sm:text-xl font-semibold text-[#1E4E8C] pt-3"
+        >
+          {renderInlineBoldAndLinks(trimmed.slice(4).trim())}
+        </h3>
+      );
+      return;
+    }
+
+    if (trimmed.startsWith('## ')) {
+      flushList(idx);
+      blocks.push(
+        <h2
+          key={`h2-${idx}`}
+          className="font-heading text-xl sm:text-2xl font-bold text-[#1E4E8C] pt-4"
+        >
+          {renderInlineBoldAndLinks(trimmed.slice(3).trim())}
+        </h2>
+      );
+      return;
+    }
+
+    const bulletMatch = trimmed.match(/^(?:[-•*])\s+(.+)$/);
+    if (bulletMatch) {
+      if (listType === 'ol') flushList(idx);
+      listType = 'ul';
+      listItems.push(bulletMatch[1].trim());
+      return;
+    }
+
+    const orderedMatch = trimmed.match(/^\d+[.)]\s+(.+)$/);
+    if (orderedMatch) {
+      if (listType === 'ul') flushList(idx);
+      listType = 'ol';
+      listItems.push(orderedMatch[1].trim());
+      return;
+    }
+
+    flushList(idx);
+    if (!trimmed) return;
+
+    blocks.push(
+      <p key={`p-${idx}`} className="text-[15.5px] sm:text-base text-[#1F2A37]/90 leading-[1.78]">
+        {renderInlineBoldAndLinks(trimmed)}
+      </p>
+    );
+  });
+
+  flushList(lines.length);
+
+  return <div className="space-y-4">{blocks}</div>;
+}

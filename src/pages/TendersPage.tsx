@@ -1,11 +1,28 @@
 import { useState, useMemo } from 'react';
 import { Search, RotateCcw } from 'lucide-react';
-import type { Tender } from '../types/portal';
+import type { PaginationMeta, Tender } from '../types/portal';
 import { TENDER_SECTORS, NEPAL_DISTRICTS } from '../types/portal';
+import { useRouter } from '../lib/router';
 import { isTenderClosingSoon, isTenderClosed } from '../lib/bsDate';
 import { TenderRow } from '../components/TenderRow';
+import { PaginationNav } from '../components/PaginationNav';
 
-export function TendersPage({ tenders, todayAd }: { tenders: Tender[]; todayAd: string }) {
+export function TendersPage({
+  tenders,
+  todayAd,
+  ssrPagination,
+  hydratedFullData = true,
+}: {
+  tenders: Tender[];
+  todayAd: string;
+  ssrPagination?: PaginationMeta;
+  hydratedFullData?: boolean;
+}) {
+  const { search } = useRouter();
+  const params = useMemo(() => new URLSearchParams(search), [search]);
+  const rawPage = Number(params.get('page') || '1');
+  const currentPage = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+
   const [q, setQ] = useState('');
   const [sector, setSector] = useState('');
   const [location, setLocation] = useState('');
@@ -33,6 +50,17 @@ export function TendersPage({ tenders, todayAd }: { tenders: Tender[]; todayAd: 
   }, [tenders, q, sector, location, onlyClosingSoon, todayAd]);
 
   const hasFilters = Boolean(q || sector || location || onlyClosingSoon);
+  const pageSize = 20;
+  const usingServerSlice = !hydratedFullData && !hasFilters && Boolean(ssrPagination);
+  const totalCount = usingServerSlice ? (ssrPagination?.totalItems ?? filteredTenders.length) : filteredTenders.length;
+  const totalPages = usingServerSlice
+    ? Math.max(1, ssrPagination?.totalPages ?? 1)
+    : Math.max(1, Math.ceil(totalCount / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+
+  const visibleTenders = usingServerSlice
+    ? filteredTenders.slice(0, pageSize)
+    : filteredTenders.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   const handleReset = () => {
     setQ('');
@@ -117,8 +145,9 @@ export function TendersPage({ tenders, todayAd }: { tenders: Tender[]; todayAd: 
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs sm:text-sm">
           <p className="text-[#6B7A8C] tabular-nums">
-            Showing <span className="font-semibold text-[#1F2A37]">{filteredTenders.length}</span>{' '}
-            {filteredTenders.length === 1 ? 'tender notice' : 'tender notices'}
+            Showing <span className="font-semibold text-[#1F2A37]">{totalCount}</span>{' '}
+            {totalCount === 1 ? 'tender notice' : 'tender notices'}
+            {totalPages > 1 ? ` (page ${safePage} of ${totalPages})` : ''}
           </p>
           {hasFilters && (
             <button
@@ -133,7 +162,7 @@ export function TendersPage({ tenders, todayAd }: { tenders: Tender[]; todayAd: 
         </div>
       </div>
 
-      {filteredTenders.length === 0 ? (
+      {visibleTenders.length === 0 ? (
         <div className="bg-white rounded-2xl border border-[#E2ECF7] p-12 text-center space-y-4">
           <p className="font-heading text-lg font-semibold text-[#1F2A37]">
             No matching tender notices found
@@ -150,11 +179,16 @@ export function TendersPage({ tenders, todayAd }: { tenders: Tender[]; todayAd: 
           </button>
         </div>
       ) : (
-        <div className="space-y-4">
-          {filteredTenders.map((tender) => (
-            <TenderRow key={tender.id} tender={tender} todayAd={todayAd} />
-          ))}
-        </div>
+        <>
+          <div className="space-y-4">
+            {visibleTenders.map((tender) => (
+              <TenderRow key={tender.id} tender={tender} todayAd={todayAd} />
+            ))}
+          </div>
+          {!hasFilters && (
+            <PaginationNav basePath="/tenders" currentPage={safePage} totalPages={totalPages} />
+          )}
+        </>
       )}
     </div>
   );

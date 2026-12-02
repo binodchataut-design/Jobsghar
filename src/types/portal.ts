@@ -104,12 +104,66 @@ export interface Tender {
   authorId?: string;
 }
 
+export type BlogStatus = 'draft' | 'published';
+
+export type BlogCategory =
+  | 'CV & Cover Letter'
+  | 'Interview Tips'
+  | 'Job Search Safety'
+  | 'Tenders & e-GP'
+  | 'Career Advice';
+
+export interface BlogPost {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  category: BlogCategory;
+  coverImageUrl?: string;
+  body: string;
+  status: BlogStatus;
+  publishedAt: string; // YYYY-MM-DD (AD)
+  updatedAt?: string; // ISO string or YYYY-MM-DD
+  createdAt?: string;
+  authorName: string;
+  authorId?: string;
+}
+
+export interface PortalImageRecord {
+  id: string;
+  title?: string;
+  contentType: string;
+  sizeBytes: number;
+  url: string;
+}
+
+export interface FacetCounts {
+  jobCategories: Record<string, number>;
+  jobDistricts: Record<string, number>;
+  tenderSectors: Record<string, number>;
+  blogCategories: Record<string, number>;
+  totalOpenJobs: number;
+  totalOpenTenders: number;
+  totalPublishedPosts: number;
+}
+
+export interface PaginationMeta {
+  page: number;
+  pageSize: number;
+  totalItems: number;
+  totalPages: number;
+}
+
 export interface InitialAppData {
   jobs: Job[];
   tenders: Tender[];
+  posts: BlogPost[];
   todayAd: string;
   origin: string;
   source: 'firestore' | 'sample';
+  facetCounts?: FacetCounts;
+  pagination?: PaginationMeta;
+  scope?: 'home' | 'list' | 'detail' | 'minimal';
 }
 
 export const JOB_CATEGORIES: JobCategory[] = [
@@ -147,6 +201,14 @@ export const TENDER_SECTORS: TenderSector[] = [
   'Supply & Procurement',
   'Energy & Hydropower',
   'Education',
+];
+
+export const BLOG_CATEGORIES: BlogCategory[] = [
+  'CV & Cover Letter',
+  'Interview Tips',
+  'Job Search Safety',
+  'Tenders & e-GP',
+  'Career Advice',
 ];
 
 export const NEPAL_DISTRICTS: string[] = [

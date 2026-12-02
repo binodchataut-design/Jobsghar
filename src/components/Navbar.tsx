@@ -7,6 +7,7 @@ const NAV_LINKS = [
   { label: 'Home', to: '/' },
   { label: 'Jobs', to: '/jobs' },
   { label: 'Tenders', to: '/tenders' },
+  { label: 'Blog', to: '/blog' },
   { label: 'Resume Builder', to: '/resume-builder' },
 ];
 

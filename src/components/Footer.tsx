@@ -1,10 +1,20 @@
+import type { FacetCounts } from '../types/portal';
+import { JOB_CATEGORIES, TENDER_SECTORS } from '../types/portal';
 import { Link } from '../lib/router';
+import {
+  districtToSlug,
+  getTopLocationDistricts,
+  jobCategoryToSlug,
+  tenderSectorToSlug,
+} from '../lib/landingData';
 import { JobsGharLogoIcon } from './Icons';
 
-export function Footer() {
+export function Footer({ facetCounts }: { facetCounts?: FacetCounts }) {
+  const topLocations = getTopLocationDistricts(facetCounts?.jobDistricts || {}, 12);
+
   return (
     <footer className="bg-[#1E4E8C] text-white mt-20 print:hidden">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-10">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-8 pb-8 border-b border-white/15">
           <div className="space-y-2">
             <Link to="/" className="inline-flex items-center gap-2.5">
@@ -31,11 +41,17 @@ export function Footer() {
             <Link to="/tenders" className="hover:text-white transition-colors whitespace-nowrap">
               Tenders
             </Link>
+            <Link to="/blog" className="hover:text-white transition-colors whitespace-nowrap">
+              Blog
+            </Link>
             <Link
               to="/resume-builder"
               className="hover:text-white transition-colors whitespace-nowrap"
             >
               Resume Builder
+            </Link>
+            <Link to="/post-job" className="hover:text-white transition-colors whitespace-nowrap">
+              Post a Job
             </Link>
             <Link to="/about" className="hover:text-white transition-colors whitespace-nowrap">
               About
@@ -52,7 +68,64 @@ export function Footer() {
           </nav>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-[#EAF3FC]/80">
+        {/* SEO Directory Link Blocks */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-white/15">
+          <div className="space-y-3">
+            <h2 className="font-heading text-sm font-semibold text-white">
+              Browse by category
+            </h2>
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-[#EAF3FC]/90">
+              {JOB_CATEGORIES.map((cat) => (
+                <li key={cat}>
+                  <Link
+                    to={`/jobs/category/${jobCategoryToSlug(cat)}`}
+                    className="hover:text-white hover:underline transition-colors"
+                  >
+                    {cat}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="space-y-3">
+            <h2 className="font-heading text-sm font-semibold text-white">
+              Browse by location
+            </h2>
+            <ul className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 text-xs text-[#EAF3FC]/90">
+              {topLocations.map((item) => (
+                <li key={item.district}>
+                  <Link
+                    to={`/jobs/location/${districtToSlug(item.district)}`}
+                    className="hover:text-white hover:underline transition-colors"
+                  >
+                    {item.district}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="space-y-3">
+            <h2 className="font-heading text-sm font-semibold text-white">
+              Browse tenders by sector
+            </h2>
+            <ul className="space-y-2 text-xs text-[#EAF3FC]/90">
+              {TENDER_SECTORS.map((sec) => (
+                <li key={sec}>
+                  <Link
+                    to={`/tenders/sector/${tenderSectorToSlug(sec)}`}
+                    className="hover:text-white hover:underline transition-colors"
+                  >
+                    {sec}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-[#EAF3FC]/80">
           <p>© {new Date().getFullYear()} JobsGhar (jobsghar.com). Built for Nepal.</p>
           <p>Kathmandu, Nepal · hello@jobsghar.com</p>
         </div>

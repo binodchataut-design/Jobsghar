@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Search, RotateCcw } from 'lucide-react';
-import type { Job } from '../types/portal';
+import type { Job, PaginationMeta } from '../types/portal';
 import {
   JOB_CATEGORIES,
   JOB_TYPES,
@@ -10,8 +10,19 @@ import {
 import { useRouter } from '../lib/router';
 import { isJobExpired } from '../lib/bsDate';
 import { JobCard } from '../components/JobCard';
+import { PaginationNav } from '../components/PaginationNav';
 
-export function JobsPage({ jobs, todayAd }: { jobs: Job[]; todayAd: string }) {
+export function JobsPage({
+  jobs,
+  todayAd,
+  ssrPagination,
+  hydratedFullData = true,
+}: {
+  jobs: Job[];
+  todayAd: string;
+  ssrPagination?: PaginationMeta;
+  hydratedFullData?: boolean;
+}) {
   const { search, navigate } = useRouter();
   const params = useMemo(() => new URLSearchParams(search), [search]);
 
@@ -20,6 +31,9 @@ export function JobsPage({ jobs, todayAd }: { jobs: Job[]; todayAd: string }) {
   const [location, setLocation] = useState(params.get('location') || '');
   const [jobType, setJobType] = useState(params.get('type') || '');
   const [experienceLevel, setExperienceLevel] = useState(params.get('level') || '');
+
+  const rawPage = Number(params.get('page') || '1');
+  const currentPage = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
 
   useEffect(() => {
     setQ(params.get('q') || '');
@@ -78,6 +92,27 @@ export function JobsPage({ jobs, todayAd }: { jobs: Job[]; todayAd: string }) {
   }, [jobs, q, category, location, jobType, experienceLevel, todayAd]);
 
   const hasFilters = Boolean(q || category || location || jobType || experienceLevel);
+  const pageSize = 20;
+  const usingServerSlice = !hydratedFullData && !hasFilters && Boolean(ssrPagination);
+  const totalCount = usingServerSlice ? (ssrPagination?.totalItems ?? filteredJobs.length) : filteredJobs.length;
+  const totalPages = usingServerSlice
+    ? Math.max(1, ssrPagination?.totalPages ?? 1)
+    : Math.max(1, Math.ceil(totalCount / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+
+  const visibleJobs = usingServerSlice
+    ? filteredJobs.slice(0, pageSize)
+    : filteredJobs.slice((safePage - 1) * pageSize, safePage * pageSize);
+
+  const extraQuery = useMemo(() => {
+    const p = new URLSearchParams();
+    if (q.trim()) p.set('q', q.trim());
+    if (category) p.set('category', category);
+    if (location) p.set('location', location);
+    if (jobType) p.set('type', jobType);
+    if (experienceLevel) p.set('level', experienceLevel);
+    return p;
+  }, [q, category, location, jobType, experienceLevel]);
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
@@ -192,8 +227,9 @@ export function JobsPage({ jobs, todayAd }: { jobs: Job[]; todayAd: string }) {
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs sm:text-sm">
           <p className="text-[#6B7A8C] tabular-nums">
-            Showing <span className="font-semibold text-[#1F2A37]">{filteredJobs.length}</span>{' '}
-            {filteredJobs.length === 1 ? 'job' : 'jobs'}
+            Showing <span className="font-semibold text-[#1F2A37]">{totalCount}</span>{' '}
+            {totalCount === 1 ? 'job' : 'jobs'}
+            {totalPages > 1 ? ` (page ${safePage} of ${totalPages})` : ''}
           </p>
           {hasFilters && (
             <button
@@ -209,7 +245,7 @@ export function JobsPage({ jobs, todayAd }: { jobs: Job[]; todayAd: string }) {
       </div>
 
       {/* Results Grid */}
-      {filteredJobs.length === 0 ? (
+      {visibleJobs.length === 0 ? (
         <div className="bg-white rounded-2xl border border-[#E2ECF7] p-12 text-center space-y-4">
           <p className="font-heading text-lg font-semibold text-[#1F2A37]">
             No matching jobs found
@@ -226,11 +262,19 @@ export function JobsPage({ jobs, todayAd }: { jobs: Job[]; todayAd: string }) {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {filteredJobs.map((job) => (
-            <JobCard key={job.id} job={job} todayAd={todayAd} />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {visibleJobs.map((job) => (
+              <JobCard key={job.id} job={job} todayAd={todayAd} />
+            ))}
+          </div>
+          <PaginationNav
+            basePath="/jobs"
+            currentPage={safePage}
+            totalPages={totalPages}
+            extraQuery={extraQuery}
+          />
+        </>
       )}
     </div>
   );

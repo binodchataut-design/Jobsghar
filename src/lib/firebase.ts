@@ -27,11 +27,16 @@ import firebaseConfig from '../../firebase-applet-config.json';
 import type {
   Job,
   Tender,
+  BlogPost,
+  BlogStatus,
   RecordStatus,
   CompanyLogoRecord,
+  PortalImageRecord,
   SubmissionContact,
 } from '../types/portal';
 import { SAMPLE_JOBS, SAMPLE_TENDERS } from './sampleData';
+import { STARTER_BLOG_DRAFTS } from './blogStarterPosts';
+import { getTodayNepalAd } from './bsDate';
 
 export enum OperationType {
   CREATE = 'create',
@@ -269,6 +274,40 @@ function mapTenderDoc(id: string, d: Record<string, unknown>): Tender {
     noticeUrl: String(d.noticeUrl || ''),
     status: d.status as RecordStatus,
     featured: Boolean(d.featured),
+    authorId: d.authorId ? String(d.authorId) : undefined,
+  };
+}
+
+function mapPostDoc(id: string, d: Record<string, unknown>): BlogPost {
+  const updatedTs = d.updatedAt as { toDate?: () => Date } | undefined;
+  const updatedAt =
+    updatedTs && typeof updatedTs.toDate === 'function'
+      ? updatedTs.toDate().toISOString().slice(0, 10)
+      : typeof d.updatedAt === 'string' && d.updatedAt.trim()
+        ? d.updatedAt.slice(0, 10)
+        : undefined;
+
+  const createdTs = d.createdAt as { toDate?: () => Date } | undefined;
+  const createdAt =
+    createdTs && typeof createdTs.toDate === 'function'
+      ? createdTs.toDate().toISOString()
+      : typeof d.createdAt === 'string' && d.createdAt.trim()
+        ? d.createdAt
+        : undefined;
+
+  return {
+    id,
+    slug: String(d.slug || id),
+    title: String(d.title || ''),
+    excerpt: String(d.excerpt || ''),
+    category: (d.category || 'Career Advice') as BlogPost['category'],
+    coverImageUrl: d.coverImageUrl ? String(d.coverImageUrl) : undefined,
+    body: String(d.body || ''),
+    status: (d.status === 'published' ? 'published' : 'draft') as BlogStatus,
+    publishedAt: String(d.publishedAt || ''),
+    updatedAt,
+    createdAt,
+    authorName: String(d.authorName || 'JobsGhar Team'),
     authorId: d.authorId ? String(d.authorId) : undefined,
   };
 }
@@ -821,6 +860,183 @@ export async function updateTenderAdmin(tender: Tender): Promise<void> {
     await updateDoc(doc(db, 'tenders', docId), payload);
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function fetchPublishedPostsClient(): Promise<BlogPost[]> {
+  try {
+    const q = query(collection(db, 'posts'), where('status', '==', 'published'));
+    const snap = await getDocs(q);
+    const items: BlogPost[] = [];
+    snap.forEach((docSnap) => {
+      items.push(mapPostDoc(docSnap.id, docSnap.data()));
+    });
+    return items.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'posts');
+  }
+}
+
+export async function fetchAllPostsAdmin(): Promise<BlogPost[]> {
+  try {
+    const snap = await getDocs(collection(db, 'posts'));
+    const items: BlogPost[] = [];
+    snap.forEach((docSnap) => {
+      items.push(mapPostDoc(docSnap.id, docSnap.data()));
+    });
+    return items.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'posts');
+  }
+}
+
+export async function createPostAdmin(post: BlogPost, user: User): Promise<void> {
+  const path = `posts/${post.slug}`;
+  try {
+    const payload: Record<string, unknown> = {
+      slug: post.slug,
+      title: post.title.trim().slice(0, 160),
+      excerpt: post.excerpt.trim().slice(0, 400),
+      category: post.category,
+      body: post.body.trim().slice(0, 30000),
+      status: post.status,
+      publishedAt: post.publishedAt,
+      authorName: post.authorName.trim().slice(0, 80) || 'JobsGhar Team',
+      authorId: user.uid,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+    if (post.coverImageUrl?.trim()) {
+      payload.coverImageUrl = post.coverImageUrl.trim().slice(0, 500);
+    }
+    await setDoc(doc(db, 'posts', post.slug), payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function updatePostAdmin(post: BlogPost): Promise<void> {
+  const docId = post.id || post.slug;
+  const path = `posts/${docId}`;
+  try {
+    const payload: Record<string, unknown> = {
+      title: post.title.trim().slice(0, 160),
+      excerpt: post.excerpt.trim().slice(0, 400),
+      category: post.category,
+      coverImageUrl: post.coverImageUrl?.trim()
+        ? post.coverImageUrl.trim().slice(0, 500)
+        : deleteField(),
+      body: post.body.trim().slice(0, 30000),
+      status: post.status,
+      publishedAt: post.publishedAt,
+      authorName: post.authorName.trim().slice(0, 80) || 'JobsGhar Team',
+      updatedAt: serverTimestamp(),
+    };
+    await updateDoc(doc(db, 'posts', docId), payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function updatePostStatusAdmin(
+  postId: string,
+  status: BlogStatus,
+  publishedAt?: string
+): Promise<void> {
+  const path = `posts/${postId}`;
+  try {
+    const payload: Record<string, unknown> = {
+      status,
+      updatedAt: serverTimestamp(),
+    };
+    if (publishedAt) {
+      payload.publishedAt = publishedAt;
+    }
+    await updateDoc(doc(db, 'posts', postId), payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function deletePostAdmin(postId: string): Promise<void> {
+  const path = `posts/${postId}`;
+  try {
+    await deleteDoc(doc(db, 'posts', postId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function uploadBlogCoverAdmin(
+  params: {
+    imageId: string;
+    title: string;
+    contentType: 'image/webp' | 'image/png' | 'image/jpeg';
+    dataBase64: string;
+    sizeBytes: number;
+  },
+  user: User
+): Promise<PortalImageRecord> {
+  const path = `images/${params.imageId}`;
+  const cleanTitle = params.title.trim().slice(0, 140);
+  try {
+    const payload: Record<string, unknown> = {
+      contentType: params.contentType,
+      dataBase64: params.dataBase64,
+      sizeBytes: params.sizeBytes,
+      authorId: user.uid,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+    if (cleanTitle) {
+      payload.title = cleanTitle;
+    }
+    await setDoc(doc(db, 'images', params.imageId), payload);
+    return {
+      id: params.imageId,
+      title: cleanTitle || undefined,
+      contentType: params.contentType,
+      sizeBytes: params.sizeBytes,
+      url: `/img/${params.imageId}`,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function seedStarterBlogDraftsAdmin(
+  user: User,
+  existingPosts: BlogPost[]
+): Promise<{ created: number }> {
+  const existingSlugs = new Set(existingPosts.map((p) => p.slug));
+  const missing = STARTER_BLOG_DRAFTS.filter((d) => !existingSlugs.has(d.slug));
+  if (missing.length === 0) {
+    return { created: 0 };
+  }
+
+  const todayAd = getTodayNepalAd();
+  const batch = writeBatch(db);
+  for (const draft of missing) {
+    batch.set(doc(db, 'posts', draft.slug), {
+      slug: draft.slug,
+      title: draft.title.slice(0, 160),
+      excerpt: draft.excerpt.slice(0, 400),
+      category: draft.category,
+      body: draft.body.slice(0, 30000),
+      status: 'draft',
+      publishedAt: todayAd,
+      authorName: draft.authorName.slice(0, 80),
+      authorId: user.uid,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  }
+
+  try {
+    await batch.commit();
+    return { created: missing.length };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, 'posts');
   }
 }
 
