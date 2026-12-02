@@ -18,13 +18,25 @@ import { CV_ACCENT_OPTIONS } from '../types/cv';
 import { adToBs } from './bsDate';
 import { buildCvFilename } from './cvPrint';
 
-const DOCX_FONT = {
+const DOCX_DEFAULT_FONT = {
   name: 'Noto Sans Devanagari',
   ascii: 'Calibri',
   hAnsi: 'Calibri',
-  cs: 'Noto Sans Devanagari',
+  cs: 'Mangal',
   eastAsia: 'Noto Sans Devanagari',
 };
+
+const DOCX_NEPALI_FONT = {
+  name: 'Noto Sans Devanagari',
+  ascii: 'Noto Sans Devanagari',
+  hAnsi: 'Noto Sans Devanagari',
+  cs: 'Mangal',
+  eastAsia: 'Noto Sans Devanagari',
+};
+
+function hasDevanagari(text: string): boolean {
+  return /[\u0900-\u097F]/.test(text);
+}
 
 const NO_BORDERS = {
   top: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
@@ -114,34 +126,40 @@ function makeTextRun(
   text: string,
   options?: { bold?: boolean; italics?: boolean; sizeHalfPt?: number; colorHex?: string }
 ): TextRun {
+  // Minimum body size: 21 half-pt (10.5 pt)
+  const sizeHalfPt = Math.max(21, options?.sizeHalfPt ?? 22);
   return new TextRun({
     text,
     bold: options?.bold,
     italics: options?.italics,
-    size: options?.sizeHalfPt ?? 21,
+    size: sizeHalfPt,
     color: options?.colorHex ?? '1F2A37',
-    font: DOCX_FONT,
+    font: hasDevanagari(text) ? DOCX_NEPALI_FONT : DOCX_DEFAULT_FONT,
   });
 }
 
 function buildDescriptionParagraphs(
   text: string,
-  options?: { sizeHalfPt?: number; spacingAfter?: number }
+  options?: { sizeHalfPt?: number; spacingAfter?: number; compactLine?: boolean }
 ): Paragraph[] {
-  const size = options?.sizeHalfPt ?? 20;
+  const size = Math.max(21, options?.sizeHalfPt ?? 22);
   const lines = text.split(/\r?\n/);
   const out: Paragraph[] = [];
 
   for (const raw of lines) {
     const trimmed = raw.trim();
     if (!trimmed) continue;
+    const isDeva = hasDevanagari(trimmed);
+    // 240 = 1.0x single line; 276 = 1.15x; 288 = 1.2x; 300 = 1.25x; 312 = 1.3x
+    const lineSpacing = isDeva ? 300 : options?.compactLine ? 276 : 288;
+
     const bulletMatch = trimmed.match(/^(?:[-•*]|\u2022|\d+\))\s+(.*)$/);
     if (bulletMatch) {
       out.push(
         new Paragraph({
           bullet: { level: 0 },
           alignment: AlignmentType.LEFT,
-          spacing: { after: 50, line: 276 },
+          spacing: { after: 60, line: lineSpacing },
           children: [makeTextRun(bulletMatch[1], { sizeHalfPt: size })],
         })
       );
@@ -149,7 +167,7 @@ function buildDescriptionParagraphs(
       out.push(
         new Paragraph({
           alignment: AlignmentType.JUSTIFIED,
-          spacing: { after: options?.spacingAfter ?? 80, line: 276 },
+          spacing: { after: options?.spacingAfter ?? 90, line: lineSpacing },
           children: [makeTextRun(trimmed, { sizeHalfPt: size })],
         })
       );
@@ -199,14 +217,23 @@ function getLangRating(
   return 'Average';
 }
 
-function cellParagraph(text: string, opts?: { bold?: boolean; align?: (typeof AlignmentType)[keyof typeof AlignmentType]; sizeHalfPt?: number; justified?: boolean }) {
+function cellParagraph(
+  text: string,
+  opts?: {
+    bold?: boolean;
+    align?: (typeof AlignmentType)[keyof typeof AlignmentType];
+    sizeHalfPt?: number;
+    justified?: boolean;
+  }
+) {
+  const line = hasDevanagari(text) ? 288 : 276; // 1.2x Nepali, 1.15x English inside tables
   return new Paragraph({
     alignment: opts?.justified ? AlignmentType.JUSTIFIED : (opts?.align ?? AlignmentType.LEFT),
-    spacing: { before: 40, after: 40, line: 260 },
+    spacing: { before: 40, after: 40, line },
     children: [
       makeTextRun(text, {
         bold: opts?.bold,
-        sizeHalfPt: opts?.sizeHalfPt ?? 19,
+        sizeHalfPt: Math.max(21, opts?.sizeHalfPt ?? 21), // 10.5pt minimum
         colorHex: '111827',
       }),
     ],
@@ -224,10 +251,10 @@ function makeTableCell(
       ? { type: ShadingType.CLEAR, color: 'auto', fill: opts.fillHex }
       : undefined,
     margins: {
-      top: 70,
-      bottom: 70,
-      left: 110,
-      right: 110,
+      top: 95,
+      bottom: 95,
+      left: 120,
+      right: 120,
     },
     children,
   });
@@ -241,20 +268,7 @@ function buildLoksewaDocxChildren(
   const gov = cv.government;
   const children: Array<Paragraph | Table> = [];
 
-  // Format disclaimer
-  children.push(
-    new Paragraph({
-      spacing: { after: 80 },
-      children: [
-        makeTextRun(
-          'Common government application format. Always follow the exact format in the vacancy notice.',
-          { italics: true, sizeHalfPt: 17, colorHex: '4B5563' }
-        ),
-      ],
-    })
-  );
-
-  // Two-column Header + Passport Photo Box
+  // Two-column Header + Passport Photo Box (No disclaimer notice)
   const photoCellParagraphs: Paragraph[] = parsedPhoto
     ? [
         new Paragraph({
@@ -263,7 +277,7 @@ function buildLoksewaDocxChildren(
             new ImageRun({
               data: parsedPhoto.bytes,
               type: parsedPhoto.type,
-              transformation: { width: 82, height: 96 },
+              transformation: { width: 84, height: 98 },
             }),
           ],
         }),
@@ -271,10 +285,10 @@ function buildLoksewaDocxChildren(
     : [
         new Paragraph({
           alignment: AlignmentType.CENTER,
-          spacing: { before: 320, after: 320 },
+          spacing: { before: 300, after: 300, line: 288 },
           children: [
-            makeTextRun('पासपोर्ट साइज फोटो\nPassport Size Photo', {
-              sizeHalfPt: 16,
+            makeTextRun('पासपोर्ट साइज फोटो\nPassport Photo', {
+              sizeHalfPt: 21,
               colorHex: '4B5563',
             }),
           ],
@@ -288,13 +302,15 @@ function buildLoksewaDocxChildren(
       borders: NO_BORDERS,
       rows: [
         new TableRow({
+          cantSplit: true,
           children: [
             new TableCell({
-              width: { size: 78, type: WidthType.PERCENTAGE },
+              width: { size: 76, type: WidthType.PERCENTAGE },
               borders: NO_BORDERS,
+              margins: { top: 40, bottom: 80, left: 0, right: 120 },
               children: [
                 new Paragraph({
-                  spacing: { after: 60 },
+                  spacing: { after: 70, line: 288 },
                   children: [
                     makeTextRun('वैयक्तिक विवरण / Curriculum Vitae', {
                       bold: true,
@@ -306,7 +322,7 @@ function buildLoksewaDocxChildren(
                 ...(headerNameText
                   ? [
                       new Paragraph({
-                        spacing: { after: 40 },
+                        spacing: { after: 50, line: 288 },
                         children: [
                           makeTextRun(headerNameText, {
                             bold: true,
@@ -320,10 +336,10 @@ function buildLoksewaDocxChildren(
                 ...(p.headline.trim()
                   ? [
                       new Paragraph({
-                        spacing: { after: 40 },
+                        spacing: { after: 40, line: 288 },
                         children: [
                           makeTextRun(`आवेदित पद / Post Applied: ${p.headline.trim()}`, {
-                            sizeHalfPt: 20,
+                            sizeHalfPt: 22,
                             colorHex: '111827',
                           }),
                         ],
@@ -333,13 +349,14 @@ function buildLoksewaDocxChildren(
               ],
             }),
             new TableCell({
-              width: { size: 22, type: WidthType.PERCENTAGE },
+              width: { size: 24, type: WidthType.PERCENTAGE },
               borders: {
                 top: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
                 bottom: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
                 left: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
                 right: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
               },
+              margins: { top: 60, bottom: 60, left: 60, right: 60 },
               children: photoCellParagraphs,
             }),
           ],
@@ -350,9 +367,9 @@ function buildLoksewaDocxChildren(
 
   const sectionBanner = (title: string) =>
     new Paragraph({
-      spacing: { before: 180, after: 60 },
+      spacing: { before: 190, after: 65, line: 288 },
       keepNext: true,
-      children: [makeTextRun(title, { bold: true, sizeHalfPt: 21, colorHex: '000000' })],
+      children: [makeTextRun(title, { bold: true, sizeHalfPt: 22, colorHex: '000000' })],
     });
 
   // 1. Personal & Citizenship Table
@@ -370,12 +387,14 @@ function buildLoksewaDocxChildren(
   children.push(sectionBanner('१. व्यक्तिगत विवरण / Personal Details'));
   const personalRows: TableRow[] = [
     new TableRow({
+      cantSplit: true,
       children: [
         makeTableCell([cellParagraph('पूरा नाम (नेपाली / English)', { bold: true })], { widthPct: 34, fillHex: 'F3F4F6' }),
         makeTableCell([cellParagraph(headerNameText || '—')], { widthPct: 66, columnSpan: 3 }),
       ],
     }),
     new TableRow({
+      cantSplit: true,
       children: [
         makeTableCell([cellParagraph('लिङ्ग / Gender', { bold: true })], { widthPct: 26, fillHex: 'F3F4F6' }),
         makeTableCell([cellParagraph(gov.gender || '—')], { widthPct: 24 }),
@@ -384,12 +403,14 @@ function buildLoksewaDocxChildren(
       ],
     }),
     new TableRow({
+      cantSplit: true,
       children: [
         makeTableCell([cellParagraph('जन्म मिति / Date of Birth (BS & AD)', { bold: true })], { widthPct: 34, fillHex: 'F3F4F6' }),
         makeTableCell([cellParagraph(dobCombined || '—')], { widthPct: 66, columnSpan: 3 }),
       ],
     }),
     new TableRow({
+      cantSplit: true,
       children: [
         makeTableCell([cellParagraph('नागरिकता नं. / Citizenship No.', { bold: true })], { widthPct: 26, fillHex: 'F3F4F6' }),
         makeTableCell([cellParagraph(gov.citizenshipNumber.trim() || '—')], { widthPct: 24 }),
@@ -398,6 +419,7 @@ function buildLoksewaDocxChildren(
       ],
     }),
     new TableRow({
+      cantSplit: true,
       children: [
         makeTableCell([cellParagraph('जारी मिति / Issue Date', { bold: true })], { widthPct: 26, fillHex: 'F3F4F6' }),
         makeTableCell([cellParagraph(citIssueCombined || '—')], { widthPct: 24 }),
@@ -410,6 +432,7 @@ function buildLoksewaDocxChildren(
   if (gov.showInclusionFields) {
     personalRows.push(
       new TableRow({
+        cantSplit: true,
         children: [
           makeTableCell([cellParagraph('समावेशी समूह / Inclusion Group', { bold: true })], { widthPct: 26, fillHex: 'F3F4F6' }),
           makeTableCell([cellParagraph(gov.inclusionGroup.trim() || '—')], { widthPct: 24 }),
@@ -436,6 +459,7 @@ function buildLoksewaDocxChildren(
       borders: SOLID_BLACK_BORDERS,
       rows: [
         new TableRow({
+          cantSplit: true,
           children: [
             makeTableCell([cellParagraph("बुबाको नाम / Father's Name", { bold: true })], { widthPct: 26, fillHex: 'F3F4F6' }),
             makeTableCell([cellParagraph(gov.fatherName.trim() || '—')], { widthPct: 24 }),
@@ -444,6 +468,7 @@ function buildLoksewaDocxChildren(
           ],
         }),
         new TableRow({
+          cantSplit: true,
           children: [
             makeTableCell([cellParagraph("बाजेको नाम / Grandfather's Name", { bold: true })], { widthPct: 26, fillHex: 'F3F4F6' }),
             makeTableCell([cellParagraph(gov.grandfatherName.trim() || '—')], { widthPct: 24 }),
@@ -464,18 +489,21 @@ function buildLoksewaDocxChildren(
       borders: SOLID_BLACK_BORDERS,
       rows: [
         new TableRow({
+          cantSplit: true,
           children: [
             makeTableCell([cellParagraph('स्थायी ठेगाना / Permanent Address', { bold: true })], { widthPct: 30, fillHex: 'F3F4F6' }),
             makeTableCell([cellParagraph(formatGovAddress(gov.permanentAddress) || fullAddress || '—')], { widthPct: 70, columnSpan: 3 }),
           ],
         }),
         new TableRow({
+          cantSplit: true,
           children: [
             makeTableCell([cellParagraph('अस्थायी ठेगाना / Temporary Address', { bold: true })], { widthPct: 30, fillHex: 'F3F4F6' }),
             makeTableCell([cellParagraph(formatGovAddress(gov.temporaryAddress) || fullAddress || '—')], { widthPct: 70, columnSpan: 3 }),
           ],
         }),
         new TableRow({
+          cantSplit: true,
           children: [
             makeTableCell([cellParagraph('मोबाइल नं. / Mobile No.', { bold: true })], { widthPct: 25, fillHex: 'F3F4F6' }),
             makeTableCell([cellParagraph(p.phone.trim() || '—')], { widthPct: 25 }),
@@ -497,6 +525,8 @@ function buildLoksewaDocxChildren(
         borders: SOLID_BLACK_BORDERS,
         rows: [
           new TableRow({
+            cantSplit: true,
+            tableHeader: true,
             children: [
               makeTableCell([cellParagraph('तह / Level', { bold: true })], { fillHex: 'F3F4F6' }),
               makeTableCell([cellParagraph('संस्था/बोर्ड / Institution', { bold: true })], { fillHex: 'F3F4F6' }),
@@ -508,6 +538,7 @@ function buildLoksewaDocxChildren(
           ...validEdu.map(
             (edu) =>
               new TableRow({
+                cantSplit: true,
                 children: [
                   makeTableCell([cellParagraph(edu.degree.trim() || '—', { bold: true })]),
                   makeTableCell([cellParagraph(edu.institution.trim() || '—')]),
@@ -532,6 +563,8 @@ function buildLoksewaDocxChildren(
         borders: SOLID_BLACK_BORDERS,
         rows: [
           new TableRow({
+            cantSplit: true,
+            tableHeader: true,
             children: [
               makeTableCell([cellParagraph('संस्था / Provider', { bold: true })], { fillHex: 'F3F4F6' }),
               makeTableCell([cellParagraph('विषय / Subject', { bold: true })], { fillHex: 'F3F4F6' }),
@@ -541,6 +574,7 @@ function buildLoksewaDocxChildren(
           ...validTrainings.map(
             (t) =>
               new TableRow({
+                cantSplit: true,
                 children: [
                   makeTableCell([cellParagraph(t.provider.trim() || '—')]),
                   makeTableCell([cellParagraph(t.title.trim() || '—', { bold: true })]),
@@ -565,6 +599,8 @@ function buildLoksewaDocxChildren(
         borders: SOLID_BLACK_BORDERS,
         rows: [
           new TableRow({
+            cantSplit: true,
+            tableHeader: true,
             children: [
               makeTableCell([cellParagraph('विषय / Subject', { bold: true })], { fillHex: 'F3F4F6' }),
               makeTableCell([cellParagraph('संस्था / Organization', { bold: true })], { fillHex: 'F3F4F6' }),
@@ -575,6 +611,7 @@ function buildLoksewaDocxChildren(
           ...validDelivered.map(
             (t) =>
               new TableRow({
+                cantSplit: true,
                 children: [
                   makeTableCell([cellParagraph(t.subject.trim() || '—')]),
                   makeTableCell([cellParagraph(t.organization.trim() || '—')]),
@@ -600,6 +637,8 @@ function buildLoksewaDocxChildren(
         borders: SOLID_BLACK_BORDERS,
         rows: [
           new TableRow({
+            cantSplit: true,
+            tableHeader: true,
             children: [
               makeTableCell([cellParagraph('अवधि / Dates', { bold: true })], { fillHex: 'F3F4F6', widthPct: 16 }),
               makeTableCell([cellParagraph('कार्यालय / Organization', { bold: true })], { fillHex: 'F3F4F6', widthPct: 18 }),
@@ -620,15 +659,20 @@ function buildLoksewaDocxChildren(
                 exp.isCurrent
               );
             const dutyParagraphs = exp.description.trim()
-              ? buildDescriptionParagraphs(exp.description.trim(), { sizeHalfPt: 18, spacingAfter: 40 })
+              ? buildDescriptionParagraphs(exp.description.trim(), {
+                  sizeHalfPt: 21,
+                  spacingAfter: 50,
+                  compactLine: true,
+                })
               : [cellParagraph('—')];
             return new TableRow({
+              cantSplit: true,
               children: [
-                makeTableCell([cellParagraph(dates || '—', { sizeHalfPt: 18 })]),
-                makeTableCell([cellParagraph(exp.organization.trim() || '—', { sizeHalfPt: 18 })]),
-                makeTableCell([cellParagraph(exp.jobTitle.trim() || '—', { bold: true, sizeHalfPt: 18 })]),
-                makeTableCell([cellParagraph(exp.location.trim() || '—', { sizeHalfPt: 18 })]),
-                makeTableCell([cellParagraph(exp.employmentSector || 'Non-Government', { sizeHalfPt: 18 })]),
+                makeTableCell([cellParagraph(dates || '—', { sizeHalfPt: 21 })]),
+                makeTableCell([cellParagraph(exp.organization.trim() || '—', { sizeHalfPt: 21 })]),
+                makeTableCell([cellParagraph(exp.jobTitle.trim() || '—', { bold: true, sizeHalfPt: 21 })]),
+                makeTableCell([cellParagraph(exp.location.trim() || '—', { sizeHalfPt: 21 })]),
+                makeTableCell([cellParagraph(exp.employmentSector || 'Non-Government', { sizeHalfPt: 21 })]),
                 makeTableCell(dutyParagraphs),
               ],
             });
@@ -648,6 +692,8 @@ function buildLoksewaDocxChildren(
         borders: SOLID_BLACK_BORDERS,
         rows: [
           new TableRow({
+            cantSplit: true,
+            tableHeader: true,
             children: [
               makeTableCell([cellParagraph('भाषा / Language', { bold: true })], { fillHex: 'F3F4F6' }),
               makeTableCell([cellParagraph('बोल्न / Speaking', { bold: true, align: AlignmentType.CENTER })], { fillHex: 'F3F4F6' }),
@@ -658,6 +704,7 @@ function buildLoksewaDocxChildren(
           ...validLangs.map(
             (l) =>
               new TableRow({
+                cantSplit: true,
                 children: [
                   makeTableCell([cellParagraph(l.name.trim(), { bold: true })]),
                   makeTableCell([cellParagraph(getLangRating(l, 'speaking'), { align: AlignmentType.CENTER })]),
@@ -676,7 +723,9 @@ function buildLoksewaDocxChildren(
     children.push(
       sectionBanner('८. मुख्य अनुभव तथा योग्यता विवरण / Key Experience & Qualifications')
     );
-    children.push(...buildDescriptionParagraphs(gov.keyExperienceStatement.trim(), { sizeHalfPt: 20 }));
+    children.push(
+      ...buildDescriptionParagraphs(gov.keyExperienceStatement.trim(), { sizeHalfPt: 22 })
+    );
   }
 
   // 9. Attachments Checklist
@@ -688,9 +737,16 @@ function buildLoksewaDocxChildren(
       rows: gov.attachments.map(
         (att) =>
           new TableRow({
+            cantSplit: true,
             children: [
-              makeTableCell([cellParagraph(att.checked ? '☑' : '☐', { bold: true, align: AlignmentType.CENTER })], { widthPct: 8 }),
-              makeTableCell([cellParagraph(`${att.labelNe} / ${att.label}`, { sizeHalfPt: 18 })], { widthPct: 92 }),
+              makeTableCell(
+                [cellParagraph(att.checked ? '☑' : '☐', { bold: true, align: AlignmentType.CENTER, sizeHalfPt: 21 })],
+                { widthPct: 8 }
+              ),
+              makeTableCell(
+                [cellParagraph(`${att.labelNe} / ${att.label}`, { sizeHalfPt: 21 })],
+                { widthPct: 92 }
+              ),
             ],
           })
       ),
@@ -700,12 +756,13 @@ function buildLoksewaDocxChildren(
   // 10. Declaration & Signature Table
   children.push(
     new Paragraph({
-      spacing: { before: 200, after: 120 },
+      spacing: { before: 200, after: 120, line: 288 },
       alignment: AlignmentType.JUSTIFIED,
+      keepNext: true,
       children: [
         makeTextRun(
           'I declare that the above information is true and correct. (माथि उल्लेखित सम्पूर्ण विवरण सत्य र तथ्यपरक छन् भनी घोषणा गर्दछु।)',
-          { bold: true, sizeHalfPt: 19, colorHex: '000000' }
+          { bold: true, sizeHalfPt: 21, colorHex: '000000' }
         ),
       ],
     })
@@ -716,10 +773,12 @@ function buildLoksewaDocxChildren(
       borders: NO_BORDERS,
       rows: [
         new TableRow({
+          cantSplit: true,
           children: [
             new TableCell({
               width: { size: 55, type: WidthType.PERCENTAGE },
               borders: NO_BORDERS,
+              margins: { top: 80, bottom: 80, left: 0, right: 80 },
               children: [
                 cellParagraph(`मिति / Date: ${gov.declarationDate.trim() || '_____________________'}`),
               ],
@@ -732,14 +791,15 @@ function buildLoksewaDocxChildren(
                 left: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
                 right: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
               },
+              margins: { top: 80, bottom: 80, left: 80, right: 80 },
               children: [
                 new Paragraph({
-                  spacing: { before: 240, after: 40 },
+                  spacing: { before: 240, after: 40, line: 276 },
                   alignment: AlignmentType.CENTER,
                   children: [
                     makeTextRun("आवेदकको दस्तखत / Applicant's Signature", {
                       bold: true,
-                      sizeHalfPt: 18,
+                      sizeHalfPt: 21,
                       colorHex: '000000',
                     }),
                   ],
@@ -774,10 +834,9 @@ function buildStandardDocxChildren(
     Boolean
   );
 
-  // Two-column Header Table (Left: Name/Headline/Contact, Right: Contact summary or Photo)
   const leftHeaderParagraphs: Paragraph[] = [
     new Paragraph({
-      spacing: { after: 40 },
+      spacing: { after: 50, line: 288 },
       children: [
         makeTextRun(p.fullName.trim() || 'Your Full Name', {
           bold: true,
@@ -789,11 +848,11 @@ function buildStandardDocxChildren(
     ...(p.headline.trim()
       ? [
           new Paragraph({
-            spacing: { after: 60 },
+            spacing: { after: 60, line: 288 },
             children: [
               makeTextRun(p.headline.trim(), {
                 bold: true,
-                sizeHalfPt: 22,
+                sizeHalfPt: 23,
                 colorHex: '374151',
               }),
             ],
@@ -803,7 +862,7 @@ function buildStandardDocxChildren(
     ...(p.showPersonalExtras && (p.dateOfBirth.trim() || p.nationality.trim())
       ? [
           new Paragraph({
-            spacing: { after: 40 },
+            spacing: { after: 40, line: 276 },
             children: [
               makeTextRun(
                 [
@@ -812,7 +871,7 @@ function buildStandardDocxChildren(
                 ]
                   .filter(Boolean)
                   .join(' | '),
-                { sizeHalfPt: 18, colorHex: '4B5563' }
+                { sizeHalfPt: 21, colorHex: '4B5563' }
               ),
             ],
           }),
@@ -825,7 +884,7 @@ function buildStandardDocxChildren(
     rightHeaderParagraphs.push(
       new Paragraph({
         alignment: AlignmentType.RIGHT,
-        spacing: { after: 60 },
+        spacing: { after: 70 },
         children: [
           new ImageRun({
             data: parsedPhoto.bytes,
@@ -840,8 +899,8 @@ function buildStandardDocxChildren(
     rightHeaderParagraphs.push(
       new Paragraph({
         alignment: AlignmentType.RIGHT,
-        spacing: { after: 30 },
-        children: [makeTextRun(c, { sizeHalfPt: 18, colorHex: '374151' })],
+        spacing: { after: 35, line: 276 },
+        children: [makeTextRun(c, { sizeHalfPt: 21, colorHex: '374151' })],
       })
     );
   }
@@ -858,25 +917,26 @@ function buildStandardDocxChildren(
       },
       rows: [
         new TableRow({
+          cantSplit: true,
           children: [
             new TableCell({
-              width: { size: 62, type: WidthType.PERCENTAGE },
+              width: { size: 60, type: WidthType.PERCENTAGE },
               borders: NO_BORDERS,
               shading:
                 cv.template === 'modern-blue'
                   ? { type: ShadingType.CLEAR, color: 'auto', fill: softHex }
                   : undefined,
-              margins: { top: 80, bottom: 100, left: 100, right: 100 },
+              margins: { top: 90, bottom: 110, left: 110, right: 110 },
               children: leftHeaderParagraphs,
             }),
             new TableCell({
-              width: { size: 38, type: WidthType.PERCENTAGE },
+              width: { size: 40, type: WidthType.PERCENTAGE },
               borders: NO_BORDERS,
               shading:
                 cv.template === 'modern-blue'
                   ? { type: ShadingType.CLEAR, color: 'auto', fill: softHex }
                   : undefined,
-              margins: { top: 80, bottom: 100, left: 100, right: 100 },
+              margins: { top: 90, bottom: 110, left: 110, right: 110 },
               children: rightHeaderParagraphs,
             }),
           ],
@@ -887,7 +947,7 @@ function buildStandardDocxChildren(
 
   const sectionHeading = (label: string) =>
     new Paragraph({
-      spacing: { before: isCompact ? 160 : 220, after: 80 },
+      spacing: { before: isCompact ? 180 : 230, after: 85, line: 288 },
       keepNext: true,
       border: {
         bottom: { style: BorderStyle.SINGLE, size: 6, color: accentHex },
@@ -895,20 +955,21 @@ function buildStandardDocxChildren(
       children: [
         makeTextRun(label.toUpperCase(), {
           bold: true,
-          sizeHalfPt: isCompact ? 20 : 22,
+          sizeHalfPt: 22, // 11pt
           colorHex: accentHex,
         }),
       ],
     });
 
-  const bodySize = cv.fontSize === 'small' ? 19 : 21;
+  // Always 10.5pt (21) or 11pt (22) for readable Word output
+  const bodySize = cv.fontSize === 'small' ? 21 : 22;
 
   if (cv.summary.trim()) {
     children.push(sectionHeading('Professional Summary'));
     children.push(
       ...buildDescriptionParagraphs(cv.summary.trim(), {
         sizeHalfPt: bodySize,
-        spacingAfter: isCompact ? 60 : 90,
+        spacingAfter: isCompact ? 70 : 100,
       })
     );
   }
@@ -924,7 +985,7 @@ function buildStandardDocxChildren(
         formatDateSpan(exp.startMonth, exp.startYear, exp.endMonth, exp.endYear, exp.isCurrent);
       children.push(
         new Paragraph({
-          spacing: { before: 80, after: 20 },
+          spacing: { before: 90, after: 30, line: 288 },
           keepNext: true,
           children: [
             makeTextRun(exp.jobTitle.trim() || 'Role', {
@@ -933,7 +994,7 @@ function buildStandardDocxChildren(
               colorHex: '111827',
             }),
             ...(dateSpan
-              ? [makeTextRun(`   (${dateSpan})`, { sizeHalfPt: bodySize - 2, colorHex: '4B5563' })]
+              ? [makeTextRun(`   (${dateSpan})`, { sizeHalfPt: 21, colorHex: '4B5563' })]
               : []),
           ],
         })
@@ -941,12 +1002,12 @@ function buildStandardDocxChildren(
       if (exp.organization.trim() || exp.location.trim()) {
         children.push(
           new Paragraph({
-            spacing: { after: 40 },
+            spacing: { after: 50, line: 288 },
             keepNext: true,
             children: [
               makeTextRun([exp.organization.trim(), exp.location.trim()].filter(Boolean).join(' · '), {
                 bold: true,
-                sizeHalfPt: bodySize - 1,
+                sizeHalfPt: 21,
                 colorHex: accentHex,
               }),
             ],
@@ -957,7 +1018,7 @@ function buildStandardDocxChildren(
         children.push(
           ...buildDescriptionParagraphs(exp.description.trim(), {
             sizeHalfPt: bodySize,
-            spacingAfter: isCompact ? 50 : 70,
+            spacingAfter: isCompact ? 60 : 85,
           })
         );
       }
@@ -971,7 +1032,8 @@ function buildStandardDocxChildren(
       const years = [edu.startYear.trim(), edu.endYear.trim()].filter(Boolean).join(' – ');
       children.push(
         new Paragraph({
-          spacing: { before: 60, after: 20 },
+          spacing: { before: 70, after: 30, line: 288 },
+          keepNext: true,
           children: [
             makeTextRun(edu.degree.trim() || 'Qualification', {
               bold: true,
@@ -979,7 +1041,7 @@ function buildStandardDocxChildren(
               colorHex: '111827',
             }),
             ...(years
-              ? [makeTextRun(`   (${years})`, { sizeHalfPt: bodySize - 2, colorHex: '4B5563' })]
+              ? [makeTextRun(`   (${years})`, { sizeHalfPt: 21, colorHex: '4B5563' })]
               : []),
           ],
         })
@@ -987,13 +1049,13 @@ function buildStandardDocxChildren(
       if (edu.institution.trim() || edu.faculty?.trim() || edu.grade.trim()) {
         children.push(
           new Paragraph({
-            spacing: { after: 50 },
+            spacing: { after: 60, line: 288 },
             children: [
               makeTextRun(
                 [edu.institution.trim(), edu.faculty?.trim() || '', edu.grade.trim()]
                   .filter(Boolean)
                   .join(' · '),
-                { sizeHalfPt: bodySize - 1, colorHex: '4B5563' }
+                { sizeHalfPt: 21, colorHex: '4B5563' }
               ),
             ],
           })
@@ -1007,7 +1069,7 @@ function buildStandardDocxChildren(
     children.push(sectionHeading('Skills'));
     children.push(
       new Paragraph({
-        spacing: { after: 70 },
+        spacing: { after: 80, line: 288 },
         children: [makeTextRun(validSkills.join(' · '), { sizeHalfPt: bodySize })],
       })
     );
@@ -1018,7 +1080,7 @@ function buildStandardDocxChildren(
     children.push(sectionHeading('Languages'));
     children.push(
       new Paragraph({
-        spacing: { after: 70 },
+        spacing: { after: 80, line: 288 },
         children: [
           makeTextRun(
             validLangs.map((l) => `${l.name.trim()} (${l.level})`).join(' · '),
@@ -1036,7 +1098,7 @@ function buildStandardDocxChildren(
       children.push(
         new Paragraph({
           bullet: { level: 0 },
-          spacing: { after: 50 },
+          spacing: { after: 60, line: 288 },
           children: [
             makeTextRun(t.title.trim(), { bold: true, sizeHalfPt: bodySize }),
             ...(t.provider.trim() || t.year.trim() || t.notes.trim()
@@ -1045,7 +1107,7 @@ function buildStandardDocxChildren(
                     ` — ${[t.provider.trim(), t.duration?.trim() || t.year.trim(), t.notes.trim()]
                       .filter(Boolean)
                       .join(' · ')}`,
-                    { sizeHalfPt: bodySize - 1, colorHex: '4B5563' }
+                    { sizeHalfPt: 21, colorHex: '4B5563' }
                   ),
                 ]
               : []),
@@ -1061,12 +1123,12 @@ function buildStandardDocxChildren(
     for (const pr of validProjects) {
       children.push(
         new Paragraph({
-          spacing: { before: 60, after: 20 },
+          spacing: { before: 70, after: 30, line: 288 },
           keepNext: true,
           children: [
             makeTextRun(pr.name.trim(), { bold: true, sizeHalfPt: bodySize }),
             ...(pr.roleOrYear.trim()
-              ? [makeTextRun(` (${pr.roleOrYear.trim()})`, { sizeHalfPt: bodySize - 2, colorHex: '4B5563' })]
+              ? [makeTextRun(` (${pr.roleOrYear.trim()})`, { sizeHalfPt: 21, colorHex: '4B5563' })]
               : []),
           ],
         })
@@ -1074,8 +1136,8 @@ function buildStandardDocxChildren(
       if (pr.url.trim()) {
         children.push(
           new Paragraph({
-            spacing: { after: 30 },
-            children: [makeTextRun(pr.url.trim(), { sizeHalfPt: bodySize - 2, colorHex: '4B5563' })],
+            spacing: { after: 40, line: 276 },
+            children: [makeTextRun(pr.url.trim(), { sizeHalfPt: 21, colorHex: '4B5563' })],
           })
         );
       }
@@ -1093,7 +1155,7 @@ function buildStandardDocxChildren(
     for (const v of validVol) {
       children.push(
         new Paragraph({
-          spacing: { before: 60, after: 20 },
+          spacing: { before: 70, after: 30, line: 288 },
           keepNext: true,
           children: [
             makeTextRun(v.title.trim(), { bold: true, sizeHalfPt: bodySize }),
@@ -1101,7 +1163,7 @@ function buildStandardDocxChildren(
               ? [
                   makeTextRun(
                     ` — ${[v.organization.trim(), v.year.trim()].filter(Boolean).join(' · ')}`,
-                    { sizeHalfPt: bodySize - 1, colorHex: '4B5563' }
+                    { sizeHalfPt: 21, colorHex: '4B5563' }
                   ),
                 ]
               : []),
@@ -1120,7 +1182,7 @@ function buildStandardDocxChildren(
     if (cv.referencesAvailableOnRequest) {
       children.push(
         new Paragraph({
-          spacing: { after: 60 },
+          spacing: { after: 70, line: 288 },
           children: [makeTextRun('References available on request.', { sizeHalfPt: bodySize })],
         })
       );
@@ -1128,14 +1190,14 @@ function buildStandardDocxChildren(
       for (const r of validRefs) {
         children.push(
           new Paragraph({
-            spacing: { after: 50 },
+            spacing: { after: 60, line: 288 },
             children: [
               makeTextRun(r.name.trim(), { bold: true, sizeHalfPt: bodySize }),
               ...(r.title.trim() || r.organization.trim()
                 ? [
                     makeTextRun(
                       ` — ${[r.title.trim(), r.organization.trim()].filter(Boolean).join(', ')}`,
-                      { sizeHalfPt: bodySize - 1, colorHex: '4B5563' }
+                      { sizeHalfPt: 21, colorHex: '4B5563' }
                     ),
                   ]
                 : []),
@@ -1143,7 +1205,7 @@ function buildStandardDocxChildren(
                 ? [
                     makeTextRun(
                       ` | ${[r.phone.trim(), r.email.trim()].filter(Boolean).join(' · ')}`,
-                      { sizeHalfPt: bodySize - 2, colorHex: '4B5563' }
+                      { sizeHalfPt: 21, colorHex: '4B5563' }
                     ),
                   ]
                 : []),

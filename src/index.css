@@ -54,13 +54,40 @@
     border: none !important;
   }
 
+  .cv-sheet-print * {
+    overflow: visible !important;
+  }
+
+  .cv-sheet-print h1,
+  .cv-sheet-print h2,
+  .cv-sheet-print h3 {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    line-height: 1.4 !important;
+  }
+
+  .cv-sheet-print tr,
+  .cv-sheet-print li,
+  .cv-sheet-print .break-inside-avoid {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .cv-sheet-print th,
+  .cv-sheet-print td {
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+
   .cv-print-size-small {
-    font-size: 9.5pt !important;
-    line-height: 1.42 !important;
+    font-size: 10pt !important;
+    line-height: 1.55 !important;
   }
 
   .cv-print-size-normal {
     font-size: 10.5pt !important;
-    line-height: 1.48 !important;
+    line-height: 1.55 !important;
   }
 }

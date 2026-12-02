@@ -34,9 +34,6 @@ export function buildCvPlainText(cv: CvDocumentData): string {
 
   if (cv.template === 'loksewa') {
     lines.push('CURRICULUM VITAE (NEPAL GOVERNMENT / LOKSEWA FORMAT)');
-    lines.push(
-      'Note: Common government application format. Always follow the exact format in the vacancy notice.'
-    );
     const fullNames = [gov.fullNameNepali.trim(), p.fullName.trim()].filter(Boolean).join(' / ');
     if (fullNames) lines.push(`Full Name: ${fullNames}`);
     if (p.headline.trim()) lines.push(`Applied Post: ${p.headline.trim()}`);
@@ -263,7 +260,7 @@ export function printViaHiddenIframe(): Promise<void> {
       }, 2000);
     };
 
-    iframe.onload = () => {
+    iframe.onload = async () => {
       try {
         const win = iframe.contentWindow;
         if (!win) {
@@ -271,12 +268,20 @@ export function printViaHiddenIframe(): Promise<void> {
           cleanup();
           return;
         }
+        try {
+          const docWithFonts = win.document as Document & { fonts?: FontFaceSet };
+          if (docWithFonts?.fonts?.ready) {
+            await docWithFonts.fonts.ready;
+          }
+        } catch {
+          // Ignore font readiness check error across frames
+        }
         setTimeout(() => {
           win.focus();
           win.print();
           resolve();
           cleanup();
-        }, 450);
+        }, 400);
       } catch (err) {
         reject(err instanceof Error ? err : new Error('Print failed inside embedded frame.'));
         cleanup();

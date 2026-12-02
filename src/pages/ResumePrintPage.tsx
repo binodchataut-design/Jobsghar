@@ -75,13 +75,35 @@ export function ResumePrintPage() {
     setReady(true);
   }, []);
 
+  const waitForAssetsAndPrint = async () => {
+    if ('fonts' in document) {
+      try {
+        await document.fonts.ready;
+      } catch {
+        // Ignore font check error
+      }
+    }
+    const imgs = Array.from(document.images || []);
+    await Promise.all(
+      imgs.map((img) =>
+        img.complete
+          ? Promise.resolve()
+          : new Promise<void>((res) => {
+              img.onload = () => res();
+              img.onerror = () => res();
+            })
+      )
+    );
+    window.print();
+  };
+
   useEffect(() => {
     if (!ready || typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
     if (params.get('autoprint') !== '1') return;
 
     let cancelled = false;
-    const triggerPrint = async () => {
+    const runAutoPrint = async () => {
       if ('fonts' in document) {
         try {
           await document.fonts.ready;
@@ -89,13 +111,24 @@ export function ResumePrintPage() {
           // Ignore font readiness check failure
         }
       }
+      const imgs = Array.from(document.images || []);
+      await Promise.all(
+        imgs.map((img) =>
+          img.complete
+            ? Promise.resolve()
+            : new Promise<void>((res) => {
+                img.onload = () => res();
+                img.onerror = () => res();
+              })
+        )
+      );
       setTimeout(() => {
         if (!cancelled) {
           window.print();
         }
-      }, 350);
+      }, 300);
     };
-    triggerPrint();
+    runAutoPrint();
 
     return () => {
       cancelled = true;
@@ -115,12 +148,12 @@ export function ResumePrintPage() {
             <span>Back to editor</span>
           </Link>
           <p className="text-xs text-[#6B7A8C]">
-            A4 paper · 12 mm margins · Uncheck &quot;Headers and footers&quot; in your print dialog
+            A4 paper · 12 mm margins · Choose <strong>Save as PDF</strong> as printer for sharpest selectable text
           </p>
         </div>
         <button
           type="button"
-          onClick={() => window.print()}
+          onClick={waitForAssetsAndPrint}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-xs font-semibold cursor-pointer transition-colors"
         >
           <Printer className="w-4 h-4" />

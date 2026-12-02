@@ -28,6 +28,7 @@ import {
 import { Link } from '../lib/router';
 import { CvFormEditor } from '../components/cv/CvFormEditor';
 import { CvPreviewSheet } from '../components/cv/CvPreviewSheet';
+import { CvFullPreviewModal } from '../components/cv/CvFullPreviewModal';
 import { ConfirmDialog } from '../components/admin/ConfirmDialog';
 import { CV_STORAGE_KEY, hydrateSavedCv } from './ResumePrintPage';
 
@@ -61,6 +62,7 @@ export function ResumeBuilderPage() {
   const [docxBusy, setDocxBusy] = useState(false);
   const [exportError, setExportError] = useState('');
   const [popupBlocked, setPopupBlocked] = useState(false);
+  const [fullPreviewOpen, setFullPreviewOpen] = useState(false);
 
   // Load saved browser CV draft after mount to preserve clean SSR hydration
   useEffect(() => {
@@ -114,8 +116,8 @@ export function ResumeBuilderPage() {
     } catch (err) {
       setExportError(
         err instanceof Error
-          ? `Could not create PDF: ${err.message}. You can use Print CV or Download Word (.docx) instead.`
-          : 'Could not create PDF in this browser. Try Print CV or Download Word (.docx).'
+          ? `Could not create PDF file (${err.message}). Please use "Print / Save as PDF (sharpest)" instead for crisp, selectable text.`
+          : 'Could not create PDF file in this browser. Please use "Print / Save as PDF (sharpest)" instead.'
       );
     } finally {
       setPdfBusy(false);
@@ -143,7 +145,7 @@ export function ResumeBuilderPage() {
     }
   };
 
-  const handlePrintCv = async () => {
+  const handlePrintSavePdf = async () => {
     setExportError('');
     setPopupBlocked(false);
     persistSnapshotNow();
@@ -167,6 +169,20 @@ export function ResumeBuilderPage() {
           : 'Could not open print dialog here. Open the print page in a new tab instead.'
       );
     }
+  };
+
+  const handlePrintCv = async () => {
+    setExportError('');
+    setPopupBlocked(false);
+    persistSnapshotNow();
+    const isInsideIframe = typeof window !== 'undefined' && window.self !== window.top;
+    if (isInsideIframe) {
+      const { openDedicatedPrintTab } = await import('../lib/cvPrint');
+      const res = openDedicatedPrintTab();
+      if (!res.opened) setPopupBlocked(true);
+      return;
+    }
+    await handlePrintDirectIframe();
   };
 
   const handleCopyText = async () => {
@@ -238,6 +254,14 @@ export function ResumeBuilderPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setFullPreviewOpen(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors"
+            >
+              <Eye className="w-4 h-4" />
+              <span>Preview CV</span>
+            </button>
             <button
               type="button"
               onClick={handleLoadSample}
@@ -428,14 +452,23 @@ export function ResumeBuilderPage() {
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
+                onClick={handlePrintSavePdf}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>Print / Save as PDF (sharpest)</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={handleDownloadPdf}
                 disabled={pdfBusy}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] disabled:opacity-75 text-white text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] disabled:opacity-75 text-white text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors"
               >
                 {pdfBusy ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  <Download className="w-4 h-4" />
+                  <Download className="w-3.5 h-3.5" />
                 )}
                 <span>{pdfBusy ? pdfProgress || 'Generating PDF...' : 'Download PDF'}</span>
               </button>
@@ -465,22 +498,29 @@ export function ResumeBuilderPage() {
 
               <button
                 type="button"
+                onClick={() => setFullPreviewOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#F2F7FD] border border-[#CFE0F5] hover:border-[#4A90D9] text-[#1E4E8C] text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors"
+              >
+                <Eye className="w-3.5 h-3.5" />
+                <span>Preview CV</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={handleCopyText}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#1F2A37] text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#1F2A37] text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors"
               >
                 {copiedText ? (
                   <Check className="w-3.5 h-3.5 text-emerald-600" />
                 ) : (
                   <Copy className="w-3.5 h-3.5" />
                 )}
-                <span>{copiedText ? 'Copied CV text' : 'Copy CV text'}</span>
+                <span>{copiedText ? 'Copied text' : 'Copy CV text'}</span>
               </button>
             </div>
 
             <p className="text-xs text-[#6B7A8C] leading-relaxed">
-              <strong>Which should I choose?</strong> Use <strong>Download PDF</strong> to send to
-              employers, <strong>Download Word (.docx)</strong> to edit later, and{' '}
-              <strong>Print CV</strong> for paper copies.
+              Use Print / Save as PDF (sharpest) for selectable text, Download PDF to save a file directly, Download Word (.docx) to edit, or Print CV for paper copies.
             </p>
 
             {popupBlocked && (
@@ -548,16 +588,26 @@ export function ResumeBuilderPage() {
         </div>
       </div>
 
-      {/* Mobile Floating Download PDF Button */}
-      <button
-        type="button"
-        onClick={handleDownloadPdf}
-        disabled={pdfBusy}
-        className="lg:hidden print:hidden fixed bottom-4 right-4 z-30 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] disabled:opacity-75 text-white text-sm font-semibold shadow-lg cursor-pointer"
-      >
-        {pdfBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-        <span>{pdfBusy ? 'Creating PDF...' : 'Download PDF'}</span>
-      </button>
+      {/* Mobile Floating Preview & Download PDF Action Area */}
+      <div className="lg:hidden print:hidden fixed bottom-4 right-4 z-30 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setFullPreviewOpen(true)}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-[#BBD4F0] hover:bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold shadow-lg cursor-pointer"
+        >
+          <Eye className="w-4 h-4" />
+          <span>Preview CV</span>
+        </button>
+        <button
+          type="button"
+          onClick={handleDownloadPdf}
+          disabled={pdfBusy}
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] disabled:opacity-75 text-white text-xs font-semibold shadow-lg cursor-pointer"
+        >
+          {pdfBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+          <span>{pdfBusy ? 'Creating PDF...' : 'Download PDF'}</span>
+        </button>
+      </div>
 
       {/* Helper Guides & FAQs */}
       <section className="pt-6 border-t border-[#E2ECF7] space-y-12 print:hidden">
@@ -670,6 +720,24 @@ export function ResumeBuilderPage() {
         confirmLabel="Yes, clear all data"
         onCancel={() => setClearConfirmOpen(false)}
         onConfirm={handleConfirmClearAll}
+      />
+
+      <CvFullPreviewModal
+        open={fullPreviewOpen}
+        cv={cv}
+        onClose={() => setFullPreviewOpen(false)}
+        onChangeTemplate={setTemplate}
+        onDownloadPdf={handleDownloadPdf}
+        onDownloadDocx={handleDownloadDocx}
+        onPrintSavePdf={handlePrintSavePdf}
+        onPrintDirect={handlePrintCv}
+        onPrintViaIframe={handlePrintDirectIframe}
+        pdfBusy={pdfBusy}
+        pdfProgress={pdfProgress}
+        docxBusy={docxBusy}
+        exportError={exportError}
+        popupBlocked={popupBlocked}
+        onPersistSnapshot={persistSnapshotNow}
       />
     </div>
   );

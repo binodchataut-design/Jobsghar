@@ -3,16 +3,15 @@ import { createRoot } from 'react-dom/client';
 import type { CvDocumentData } from '../types/cv';
 import { CvPreviewSheet } from '../components/cv/CvPreviewSheet';
 import { buildCvFilename } from './cvPrint';
-
-const A4_WIDTH_MM = 210;
-const A4_HEIGHT_MM = 297;
-const PAGE_MARGIN_MM = 12;
-const PRINTABLE_WIDTH_MM = A4_WIDTH_MM - PAGE_MARGIN_MM * 2; // 186mm
-const PRINTABLE_HEIGHT_MM = A4_HEIGHT_MM - PAGE_MARGIN_MM * 2; // 273mm
-const EXPORT_RENDER_WIDTH_PX = 703; // 186mm @ 96dpi
+import {
+  EXPORT_RENDER_WIDTH_PX,
+  PAGE_MARGIN_MM,
+  PRINTABLE_WIDTH_MM,
+  computePageSlices,
+} from './cvPagination';
 
 /**
- * Resolves any modern CSS color function (oklch, oklab, color-mix, lab, lch) to
+ * Resolves any modern CSS color function (oklch, oklab, color-mix) to
  * standard sRGB/rgba via a 1x1 canvas so html2canvas never throws unsupported-color errors.
  */
 function createCssColorNormalizer() {
@@ -77,11 +76,12 @@ function createCssColorNormalizer() {
   };
 }
 
-function sanitizeClonedDocumentColors(clonedDoc: Document, clonedRoot: HTMLElement) {
+function sanitizeClonedDocumentColorsAndTypography(
+  clonedDoc: Document,
+  clonedRoot: HTMLElement
+) {
   const normalize = createCssColorNormalizer();
 
-  // Extract all active rules from main document stylesheets, normalize oklch/oklab/color-mix,
-  // and replace clonedDoc stylesheets so html2canvas reads pure sRGB/hex CSS.
   const collectedRules: string[] = [];
   try {
     for (const sheet of Array.from(document.styleSheets)) {
@@ -92,7 +92,7 @@ function sanitizeClonedDocumentColors(clonedDoc: Document, clonedRoot: HTMLEleme
           collectedRules.push(normalize(rule.cssText));
         }
       } catch {
-        // Skip cross-origin font stylesheets cleanly (fonts already rendered from loaded FontFaces)
+        // Cross-origin Google Font stylesheets are already loaded via FontFaceSet
       }
     }
   } catch {
@@ -110,108 +110,56 @@ function sanitizeClonedDocumentColors(clonedDoc: Document, clonedRoot: HTMLEleme
     }
   });
 
-  if (collectedRules.length > 0) {
-    const cleanStyle = clonedDoc.createElement('style');
-    cleanStyle.textContent = collectedRules.join('\n');
-    clonedDoc.head.appendChild(cleanStyle);
-  }
+  const enforcedSafetyCss = `
+    #cv-print-sheet, #cv-print-sheet * {
+      overflow: visible !important;
+    }
+    #cv-print-sheet p, #cv-print-sheet li, #cv-print-sheet td, #cv-print-sheet th {
+      line-height: 1.55 !important;
+    }
+    #cv-print-sheet h1, #cv-print-sheet h2, #cv-print-sheet h3 {
+      line-height: 1.4 !important;
+    }
+    #cv-print-sheet th, #cv-print-sheet td {
+      padding-top: 4px !important;
+      padding-bottom: 4px !important;
+    }
+  `;
+
+  const cleanStyle = clonedDoc.createElement('style');
+  cleanStyle.textContent = `${collectedRules.join('\n')}\n${enforcedSafetyCss}`;
+  clonedDoc.head.appendChild(cleanStyle);
 
   clonedDoc.documentElement.style.backgroundColor = '#FFFFFF';
   clonedDoc.body.style.backgroundColor = '#FFFFFF';
   clonedDoc.body.style.color = '#1F2A37';
   clonedRoot.style.backgroundColor = '#FFFFFF';
   clonedRoot.style.boxShadow = 'none';
-}
 
-interface BreakRange {
-  top: number;
-  bottom: number;
-}
-
-function collectAtomicBreakBlocks(container: HTMLElement): BreakRange[] {
-  const containerTop = container.getBoundingClientRect().top;
-  const blocks: BreakRange[] = [];
-
-  const pushRect = (top: number, bottom: number) => {
-    if (bottom > top + 2) {
-      blocks.push({ top: Math.floor(top), bottom: Math.ceil(bottom) });
-    }
-  };
-
-  // Atomic elements that must not be sliced across page boundaries
-  const atomicNodes = container.querySelectorAll(
-    'header, footer, tr, li, .break-inside-avoid'
-  );
-  atomicNodes.forEach((node) => {
-    const rect = node.getBoundingClientRect();
-    pushRect(rect.top - containerTop, rect.bottom - containerTop);
-  });
-
-  // Keep section headings attached to at least 44px of following content
-  const headings = container.querySelectorAll('h1, h2, h3');
-  headings.forEach((h) => {
-    const rect = h.getBoundingClientRect();
-    const hTop = rect.top - containerTop;
-    const hBottom = rect.bottom - containerTop;
-    pushRect(hTop, hBottom + 44);
-  });
-
-  // Line-level boxes inside paragraphs so multi-line prose never cuts mid-glyph
-  const paragraphs = container.querySelectorAll('p');
-  paragraphs.forEach((p) => {
-    const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
-    let textNode: Node | null;
-    while ((textNode = walker.nextNode())) {
-      if (!textNode.textContent || !textNode.textContent.trim()) continue;
-      const range = document.createRange();
-      range.selectNodeContents(textNode);
-      const rects = range.getClientRects();
-      for (const r of Array.from(rects)) {
-        pushRect(r.top - containerTop, r.bottom - containerTop);
+  // Enforce >= 13.33px font size and bottom breathing padding on flex/inline text containers
+  const clonedSheet = clonedDoc.getElementById('cv-print-sheet') || clonedRoot;
+  const win = clonedDoc.defaultView;
+  if (win) {
+    clonedSheet.querySelectorAll('*').forEach((node) => {
+      const el = node as HTMLElement;
+      const style = win.getComputedStyle(el);
+      const px = parseFloat(style.fontSize);
+      if (!Number.isNaN(px) && px > 0 && px < 13.33) {
+        el.style.fontSize = '13.33px';
       }
-    }
-  });
-
-  return blocks;
-}
-
-function computePageSlices(container: HTMLElement): Array<[number, number]> {
-  const totalHeight = Math.ceil(container.scrollHeight);
-  const pageContentPx = Math.floor(
-    EXPORT_RENDER_WIDTH_PX * (PRINTABLE_HEIGHT_MM / PRINTABLE_WIDTH_MM)
-  );
-  const blocks = collectAtomicBreakBlocks(container);
-
-  const slices: Array<[number, number]> = [];
-  let cursor = 0;
-
-  while (cursor < totalHeight - 2) {
-    const idealEnd = cursor + pageContentPx;
-    if (idealEnd >= totalHeight) {
-      slices.push([cursor, totalHeight]);
-      break;
-    }
-
-    let safeEnd = idealEnd;
-    for (const blk of blocks) {
-      // Only push block to next page if it straddles idealEnd and fits on one page
-      if (blk.top < safeEnd && blk.bottom > safeEnd) {
-        const blkHeight = blk.bottom - blk.top;
-        if (blkHeight <= pageContentPx * 0.85 && blk.top > cursor + 80) {
-          safeEnd = Math.min(safeEnd, Math.max(cursor + 80, blk.top - 3));
+      if (
+        (style.display === 'flex' ||
+          style.display === 'inline-flex' ||
+          style.display === 'inline-block') &&
+        el.textContent?.trim()
+      ) {
+        const pb = parseFloat(style.paddingBottom);
+        if (!Number.isNaN(pb) && pb < 2) {
+          el.style.paddingBottom = '2px';
         }
       }
-    }
-
-    if (safeEnd <= cursor + 60) {
-      safeEnd = Math.min(totalHeight, idealEnd);
-    }
-
-    slices.push([cursor, safeEnd]);
-    cursor = safeEnd;
+    });
   }
-
-  return slices.length > 0 ? slices : [[0, Math.max(1, totalHeight)]];
 }
 
 export async function downloadCvPdf(
@@ -227,6 +175,11 @@ export async function downloadCvPdf(
     import('html2canvas'),
     import('jspdf'),
   ]);
+
+  // Wait for Noto Sans Devanagari & Poppins fonts before mounting and measuring
+  if ('fonts' in document) {
+    await document.fonts.ready;
+  }
 
   const host = document.createElement('div');
   host.setAttribute('aria-hidden', 'true');
@@ -246,7 +199,6 @@ export async function downloadCvPdf(
     onProgress?.('Preparing A4 layout...');
     root.render(React.createElement(CvPreviewSheet, { cv, forExport: true }));
 
-    // Let React commit, load Google Fonts (including Noto Sans Devanagari), and decode images
     await new Promise<void>((resolve) =>
       requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
     );
@@ -269,8 +221,8 @@ export async function downloadCvPdf(
     const exportSheet = (host.querySelector('#cv-print-sheet') as HTMLElement | null) || host;
     const slices = computePageSlices(exportSheet);
 
-    onProgress?.('Rendering high-resolution CV...');
-    const scale = 2;
+    onProgress?.('Rendering high-resolution CV (3x)...');
+    const scale = 3;
     const fullCanvas = await html2canvas(exportSheet, {
       scale,
       useCORS: true,
@@ -280,7 +232,7 @@ export async function downloadCvPdf(
       windowWidth: EXPORT_RENDER_WIDTH_PX,
       logging: false,
       onclone: (clonedDoc, clonedEl) => {
-        sanitizeClonedDocumentColors(clonedDoc, clonedEl);
+        sanitizeClonedDocumentColorsAndTypography(clonedDoc, clonedEl);
       },
     });
 
@@ -322,16 +274,14 @@ export async function downloadCvPdf(
       if (idx > 0) {
         pdf.addPage('a4', 'portrait');
       }
-      const imgData = sliceCanvas.toDataURL('image/png');
+      const imgData = sliceCanvas.toDataURL('image/jpeg', 0.92);
       pdf.addImage(
         imgData,
-        'PNG',
+        'JPEG',
         PAGE_MARGIN_MM,
         PAGE_MARGIN_MM,
         PRINTABLE_WIDTH_MM,
-        sliceHeightMm,
-        undefined,
-        'FAST'
+        sliceHeightMm
       );
     });
 
