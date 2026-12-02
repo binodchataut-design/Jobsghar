@@ -1,0 +1,679 @@
+import React, { useState, useMemo } from 'react';
+import { ArrowLeft, Upload, Link2, Trash2, Check } from 'lucide-react';
+import type { User } from 'firebase/auth';
+import type {
+  Job,
+  JobCategory,
+  JobType,
+  ExperienceLevel,
+  RecordStatus,
+  CompanyLogoRecord,
+} from '../../types/portal';
+import {
+  JOB_CATEGORIES,
+  JOB_TYPES,
+  EXPERIENCE_LEVELS,
+  NEPAL_DISTRICTS,
+} from '../../types/portal';
+import { adToBs, getTodayNepalAd } from '../../lib/bsDate';
+import { processCompanyLogoFile, slugifyCompanyLogoId } from '../../lib/imageProcessor';
+import { uploadCompanyLogoAdmin, createJobAdmin, updateJobAdmin } from '../../lib/firebase';
+import { CompanyLogo } from '../CompanyLogo';
+import { FormattingTextarea } from './FormattingTextarea';
+import { LinesEditor } from './LinesEditor';
+
+function generateJobSlug(title: string): string {
+  const clean = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60) || 'job-opening';
+  const num = Math.floor(1000 + Math.random() * 9000);
+  return `${clean}-${num}`;
+}
+
+export function JobFormPanel({
+  editingJob,
+  user,
+  savedLogos,
+  onLogoUploaded,
+  onSaved,
+  onCancel,
+}: {
+  editingJob: Job | null;
+  user: User;
+  savedLogos: CompanyLogoRecord[];
+  onLogoUploaded: (logo: CompanyLogoRecord) => void;
+  onSaved: (message: string) => void;
+  onCancel: () => void;
+}) {
+  const isEditing = Boolean(editingJob);
+  const todayAd = getTodayNepalAd();
+
+  const [title, setTitle] = useState(editingJob?.title || '');
+  const [slug, setSlug] = useState(editingJob?.slug || '');
+  const [slugTouched, setSlugTouched] = useState(isEditing);
+  const [company, setCompany] = useState(editingJob?.company || '');
+  const [logoUrl, setLogoUrl] = useState(editingJob?.logoUrl || '');
+  const [logoMode, setLogoMode] = useState<'upload' | 'link'>(
+    editingJob?.logoUrl && editingJob.logoUrl.startsWith('http') ? 'link' : 'upload'
+  );
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [logoInfo, setLogoInfo] = useState('');
+
+  const [category, setCategory] = useState<JobCategory>(editingJob?.category || 'IT');
+  const [location, setLocation] = useState(editingJob?.location || 'Kathmandu');
+  const [jobType, setJobType] = useState<JobType>(editingJob?.jobType || 'Full-time');
+  const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel>(
+    editingJob?.experienceLevel || 'Mid Level'
+  );
+  const [salary, setSalary] = useState(editingJob?.salary || '');
+  const [description, setDescription] = useState(editingJob?.description || '');
+  const [requirements, setRequirements] = useState<string[]>(
+    editingJob?.requirements?.length ? editingJob.requirements : ['']
+  );
+  const [howToApply, setHowToApply] = useState(editingJob?.howToApply || '');
+  const [applyEmail, setApplyEmail] = useState(editingJob?.applyEmail || '');
+  const [applyUrl, setApplyUrl] = useState(editingJob?.applyUrl || '');
+  const [deadline, setDeadline] = useState(editingJob?.deadline || todayAd);
+  const [status, setStatus] = useState<RecordStatus>(editingJob?.status || 'published');
+  const [featured, setFeatured] = useState<boolean>(editingJob?.featured ?? false);
+
+  const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState<string[]>([]);
+
+  const deadlineBs = useMemo(() => (deadline ? adToBs(deadline) : null), [deadline]);
+
+  // Remember logos per company name: matching logos first, then other saved logos
+  const companyLogos = useMemo(() => {
+    const key = company.trim().toLowerCase();
+    const matching = key
+      ? savedLogos.filter(
+          (l) => l.companyKey === key || l.companyKey.includes(key) || key.includes(l.companyKey)
+        )
+      : [];
+    const others = savedLogos.filter((l) => !matching.some((m) => m.id === l.id));
+    return { matching, others };
+  }, [savedLogos, company]);
+
+  const handleTitleChange = (val: string) => {
+    setTitle(val);
+    if (!isEditing && !slugTouched) {
+      setSlug(val.trim() ? generateJobSlug(val) : '');
+    }
+  };
+
+  const handleLogoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (company.trim().length < 2) {
+      setErrors(['Please type the Company Name first before uploading a logo so we can save it under that company.']);
+      e.target.value = '';
+      return;
+    }
+
+    setErrors([]);
+    setLogoInfo('');
+    setUploadingLogo(true);
+    try {
+      const processed = await processCompanyLogoFile(file);
+      const logoId = slugifyCompanyLogoId(company);
+      const record = await uploadCompanyLogoAdmin(
+        {
+          logoId,
+          companyName: company.trim(),
+          contentType: processed.contentType,
+          dataBase64: processed.base64,
+          sizeBytes: processed.sizeBytes,
+        },
+        user
+      );
+      setLogoUrl(record.url);
+      onLogoUploaded(record);
+      setLogoInfo(`Uploaded WebP logo (${Math.round(processed.sizeBytes / 1024 * 10) / 10} KB)`);
+    } catch (err) {
+      setErrors([
+        err instanceof Error
+          ? err.message
+          : 'Could not upload the logo image. Please try another file.',
+      ]);
+    } finally {
+      setUploadingLogo(false);
+      e.target.value = '';
+    }
+  };
+
+  const validate = (): string[] => {
+    const errs: string[] = [];
+    if (title.trim().length < 3) errs.push('Please enter a job title (at least 3 characters).');
+    if (company.trim().length < 2) errs.push('Please enter the company or organization name.');
+    const cleanSlug = (slug || generateJobSlug(title))
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    if (cleanSlug.length < 3 || !/^[a-z0-9-]+$/.test(cleanSlug)) {
+      errs.push('The web link slug should only use lowercase letters, numbers, and hyphens.');
+    }
+    if (logoUrl.trim()) {
+      const l = logoUrl.trim();
+      const validLocal = /^\/logo\/[a-zA-Z0-9_-]+$/.test(l);
+      const validHttp = /^https?:\/\/.+/.test(l);
+      if (!validLocal && !validHttp) {
+        errs.push('The logo link must start with https:// or be an uploaded /logo/... image.');
+      }
+    }
+    if (description.trim().length < 20) {
+      errs.push('Please write a job description of at least 20 characters.');
+    }
+    const cleanReqs = requirements.map((r) => r.trim()).filter(Boolean);
+    if (cleanReqs.length === 0) {
+      errs.push('Please add at least one requirement line.');
+    }
+    if (howToApply.trim().length < 10) {
+      errs.push('Please explain how candidates should apply (at least 10 characters).');
+    }
+    if (applyEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(applyEmail.trim())) {
+      errs.push('Please enter a valid email address for Apply Email (or leave it empty).');
+    }
+    if (applyUrl.trim() && !/^https?:\/\/.+/.test(applyUrl.trim())) {
+      errs.push('Apply Link must start with https:// or http:// (or leave it empty).');
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(deadline)) {
+      errs.push('Please pick a valid application deadline date.');
+    }
+    return errs;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const validationErrors = validate();
+    if (validationErrors.length > 0) {
+      setErrors(validationErrors);
+      return;
+    }
+
+    setErrors([]);
+    setSaving(true);
+
+    const finalSlug = (slug || generateJobSlug(title))
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+
+    const jobPayload: Job = {
+      id: editingJob?.id || finalSlug,
+      slug: editingJob?.slug || finalSlug,
+      title: title.trim(),
+      company: company.trim(),
+      logoUrl: logoUrl.trim() || undefined,
+      category,
+      location,
+      jobType,
+      experienceLevel,
+      salary: salary.trim() || undefined,
+      description: description.trim(),
+      requirements: requirements.map((r) => r.trim()).filter(Boolean),
+      howToApply: howToApply.trim(),
+      applyEmail: applyEmail.trim() || undefined,
+      applyUrl: applyUrl.trim() || undefined,
+      deadline,
+      publishedAt: editingJob?.publishedAt || todayAd,
+      status,
+      featured,
+    };
+
+    try {
+      if (isEditing) {
+        await updateJobAdmin(jobPayload);
+        onSaved(`Updated "${jobPayload.title}".`);
+      } else {
+        await createJobAdmin(jobPayload, user);
+        onSaved(`Created "${jobPayload.title}".`);
+      }
+    } catch (err) {
+      setErrors([
+        err instanceof Error
+          ? `Could not save job: ${err.message}`
+          : 'Could not save job. Please check your entries and try again.',
+      ]);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#E2ECF7]">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#4A90D9] hover:text-[#1E4E8C] cursor-pointer self-start"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to Jobs list</span>
+        </button>
+        <h2 className="font-heading text-xl font-bold text-[#1E4E8C]">
+          {isEditing ? 'Edit Job' : 'Add New Job'}
+        </h2>
+      </div>
+
+      {errors.length > 0 && (
+        <div role="alert" className="bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-1.5">
+          <p className="text-sm font-semibold text-rose-900">Please fix the following:</p>
+          <ul className="list-disc pl-5 text-xs sm:text-sm text-rose-800 space-y-1">
+            {errors.map((err, i) => (
+              <li key={i}>{err}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Basic Details */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="space-y-1.5">
+          <label htmlFor="job-title" className="block text-sm font-medium text-[#1F2A37]">
+            Job Title <span className="text-rose-600">*</span>
+          </label>
+          <input
+            id="job-title"
+            type="text"
+            value={title}
+            onChange={(e) => handleTitleChange(e.target.value)}
+            placeholder="e.g., Branch Operations Officer"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="job-company" className="block text-sm font-medium text-[#1F2A37]">
+            Company Name <span className="text-rose-600">*</span>
+          </label>
+          <input
+            id="job-company"
+            type="text"
+            value={company}
+            onChange={(e) => setCompany(e.target.value)}
+            placeholder="e.g., Himalayan Sunrise Bank Ltd."
+            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+          />
+        </div>
+      </div>
+
+      {/* Auto-generated Slug */}
+      <div className="space-y-1.5">
+        <label htmlFor="job-slug" className="block text-sm font-medium text-[#1F2A37]">
+          Web Link Slug {isEditing ? '(locked for existing URLs)' : '(auto-generated)'}
+        </label>
+        <div className="flex items-center rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] overflow-hidden focus-within:border-[#4A90D9] focus-within:bg-white">
+          <span className="px-3 py-2.5 text-xs text-[#6B7A8C] bg-[#F2F7FD] border-r border-[#E2ECF7] shrink-0">
+            /jobs/
+          </span>
+          <input
+            id="job-slug"
+            type="text"
+            disabled={isEditing}
+            value={slug}
+            onChange={(e) => {
+              setSlugTouched(true);
+              setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-'));
+            }}
+            placeholder="branch-operations-officer-4821"
+            className="w-full px-3 py-2.5 bg-transparent text-sm text-[#1F2A37] focus:outline-none disabled:opacity-65"
+          />
+        </div>
+      </div>
+
+      {/* Company Logo Section */}
+      <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 sm:p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3.5">
+            <CompanyLogo company={company || 'JobsGhar'} logoUrl={logoUrl || undefined} />
+            <div>
+              <p className="text-sm font-semibold text-[#1F2A37]">Company Logo (Optional)</p>
+              <p className="text-xs text-[#6B7A8C]">
+                Upload PNG/JPG/WebP (resized to 160x160 WebP under 30 KB) or paste a link. If left
+                blank, a colored first-letter circle is shown automatically.
+              </p>
+            </div>
+          </div>
+
+          {logoUrl && (
+            <button
+              type="button"
+              onClick={() => {
+                setLogoUrl('');
+                setLogoInfo('');
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#DCE8F6] text-xs font-medium text-rose-600 hover:bg-rose-50 cursor-pointer self-start sm:self-center shrink-0"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              Remove logo
+            </button>
+          )}
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setLogoMode('upload')}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
+              logoMode === 'upload'
+                ? 'bg-[#1E4E8C] text-white'
+                : 'bg-white border border-[#DCE8F6] text-[#1F2A37]'
+            }`}
+          >
+            <Upload className="w-3.5 h-3.5" />
+            Upload Logo File
+          </button>
+          <button
+            type="button"
+            onClick={() => setLogoMode('link')}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
+              logoMode === 'link'
+                ? 'bg-[#1E4E8C] text-white'
+                : 'bg-white border border-[#DCE8F6] text-[#1F2A37]'
+            }`}
+          >
+            <Link2 className="w-3.5 h-3.5" />
+            Paste Image Link
+          </button>
+        </div>
+
+        {logoMode === 'upload' ? (
+          <div className="space-y-2">
+            <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-sm font-medium text-[#1E4E8C] cursor-pointer">
+              <Upload className="w-4 h-4" />
+              <span>{uploadingLogo ? 'Optimizing & uploading...' : 'Choose PNG, JPG, or WebP'}</span>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                disabled={uploadingLogo}
+                onChange={handleLogoFileChange}
+                className="sr-only"
+              />
+            </label>
+            {logoInfo && <p className="text-xs text-emerald-700 font-medium">{logoInfo}</p>}
+          </div>
+        ) : (
+          <div className="space-y-1.5">
+            <label htmlFor="logo-url-input" className="block text-xs font-medium text-[#6B7A8C]">
+              Image URL (https://... or /logo/...)
+            </label>
+            <input
+              id="logo-url-input"
+              type="text"
+              value={logoUrl}
+              onChange={(e) => setLogoUrl(e.target.value)}
+              placeholder="https://example.com/company-logo.png"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+            />
+          </div>
+        )}
+
+        {/* Saved Company Logos Picker */}
+        {(companyLogos.matching.length > 0 || companyLogos.others.length > 0) && (
+          <div className="space-y-2 pt-2 border-t border-[#E2ECF7]">
+            <p className="text-xs font-semibold text-[#1E4E8C]">
+              {companyLogos.matching.length > 0
+                ? `Saved logos matching "${company.trim()}"`
+                : 'Previously uploaded company logos'}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {[...companyLogos.matching, ...companyLogos.others].slice(0, 10).map((item) => {
+                const selected = logoUrl === item.url;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setLogoUrl(item.url)}
+                    className={`inline-flex items-center gap-2 p-1.5 pr-3 rounded-xl border text-xs cursor-pointer transition-colors ${
+                      selected
+                        ? 'border-[#1E4E8C] bg-[#EAF3FC] text-[#1E4E8C] font-semibold'
+                        : 'border-[#DCE8F6] bg-white text-[#1F2A37] hover:border-[#4A90D9]'
+                    }`}
+                  >
+                    <img
+                      src={item.url}
+                      alt={item.companyName}
+                      className="w-7 h-7 rounded-lg object-contain bg-white border border-[#E2ECF7]"
+                    />
+                    <span className="max-w-[130px] truncate">{item.companyName}</span>
+                    {selected && <Check className="w-3.5 h-3.5 text-[#1E4E8C]" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Category, Location, Job Type, Experience Level */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="space-y-1.5">
+          <label htmlFor="job-category" className="block text-sm font-medium text-[#1F2A37]">
+            Category <span className="text-rose-600">*</span>
+          </label>
+          <select
+            id="job-category"
+            value={category}
+            onChange={(e) => setCategory(e.target.value as JobCategory)}
+            className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+          >
+            {JOB_CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="job-location" className="block text-sm font-medium text-[#1F2A37]">
+            District <span className="text-rose-600">*</span>
+          </label>
+          <select
+            id="job-location"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+          >
+            {NEPAL_DISTRICTS.map((d) => (
+              <option key={d} value={d}>
+                {d}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="job-type" className="block text-sm font-medium text-[#1F2A37]">
+            Job Type <span className="text-rose-600">*</span>
+          </label>
+          <select
+            id="job-type"
+            value={jobType}
+            onChange={(e) => setJobType(e.target.value as JobType)}
+            className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+          >
+            {JOB_TYPES.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="job-exp" className="block text-sm font-medium text-[#1F2A37]">
+            Experience Level <span className="text-rose-600">*</span>
+          </label>
+          <select
+            id="job-exp"
+            value={experienceLevel}
+            onChange={(e) => setExperienceLevel(e.target.value as ExperienceLevel)}
+            className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+          >
+            {EXPERIENCE_LEVELS.map((lvl) => (
+              <option key={lvl} value={lvl}>
+                {lvl}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Salary & Deadline */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="space-y-1.5">
+          <label htmlFor="job-salary" className="block text-sm font-medium text-[#1F2A37]">
+            Salary (Optional)
+          </label>
+          <input
+            id="job-salary"
+            type="text"
+            value={salary}
+            onChange={(e) => setSalary(e.target.value)}
+            placeholder="e.g., NPR 55,000 – 75,000 / month"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="job-deadline" className="block text-sm font-medium text-[#1F2A37]">
+            Application Deadline <span className="text-rose-600">*</span>
+          </label>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+            <input
+              id="job-deadline"
+              type="date"
+              value={deadline}
+              onChange={(e) => setDeadline(e.target.value)}
+              className="px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+            />
+            {deadlineBs && (
+              <span className="text-xs font-medium text-[#4A90D9] tabular-nums">
+                BS: {deadlineBs.formattedEn}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Description */}
+      <FormattingTextarea
+        id="job-desc"
+        label="Job Description"
+        required
+        value={description}
+        onChange={setDescription}
+        placeholder="Describe the role, responsibilities, and team..."
+      />
+
+      {/* Requirements */}
+      <LinesEditor
+        label="Requirements"
+        addLabel="Add requirement line"
+        lines={requirements}
+        onChange={setRequirements}
+        placeholder="Requirement"
+        maxLines={25}
+      />
+
+      {/* How to Apply */}
+      <div className="space-y-4">
+        <div className="space-y-1.5">
+          <label htmlFor="job-apply" className="block text-sm font-medium text-[#1F2A37]">
+            How to Apply <span className="text-rose-600">*</span>
+          </label>
+          <textarea
+            id="job-apply"
+            rows={3}
+            value={howToApply}
+            onChange={(e) => setHowToApply(e.target.value)}
+            placeholder="Explain where candidates should send their CV or apply online..."
+            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <label htmlFor="job-email" className="block text-sm font-medium text-[#1F2A37]">
+              Apply Email (Optional)
+            </label>
+            <input
+              id="job-email"
+              type="email"
+              value={applyEmail}
+              onChange={(e) => setApplyEmail(e.target.value)}
+              placeholder="careers@company.com.np"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="job-url" className="block text-sm font-medium text-[#1F2A37]">
+              Apply Link (Optional)
+            </label>
+            <input
+              id="job-url"
+              type="url"
+              value={applyUrl}
+              onChange={(e) => setApplyUrl(e.target.value)}
+              placeholder="https://company.com.np/careers"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Status & Featured */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center pt-2 border-t border-[#E2ECF7]">
+        <div className="space-y-1.5">
+          <label htmlFor="job-status" className="block text-sm font-medium text-[#1F2A37]">
+            Status
+          </label>
+          <select
+            id="job-status"
+            value={status}
+            onChange={(e) => setStatus(e.target.value as RecordStatus)}
+            className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+          >
+            <option value="published">published (visible to everyone)</option>
+            <option value="pending">pending (draft, hidden from visitors)</option>
+            <option value="closed">closed (hidden from visitors)</option>
+          </select>
+        </div>
+
+        <label className="flex items-center gap-3 pt-4 sm:pt-6 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={featured}
+            onChange={(e) => setFeatured(e.target.checked)}
+            className="w-5 h-5 rounded border-[#DCE8F6] text-[#1E4E8C] focus:ring-[#4A90D9]"
+          />
+          <span className="text-sm font-medium text-[#1F2A37]">
+            Feature this job on the Home page
+          </span>
+        </label>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-[#E2ECF7]">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-[#1F2A37] cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          disabled={saving || uploadingLogo}
+          className="px-6 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
+        >
+          {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Publish / Save Job'}
+        </button>
+      </div>
+    </form>
+  );
+}

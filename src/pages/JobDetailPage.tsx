@@ -15,6 +15,8 @@ import {
 import type { Job } from '../types/portal';
 import { Link } from '../lib/router';
 import { formatDualDate, isJobExpired } from '../lib/bsDate';
+import { CompanyLogo } from '../components/CompanyLogo';
+import { FormattedText } from '../lib/richText';
 
 export function JobDetailPage({
   slug,
@@ -109,11 +111,15 @@ export function JobDetailPage({
             <span>{job.experienceLevel}</span>
           </div>
 
-          <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#1E4E8C] leading-tight">
-            {job.title}
-          </h1>
-
-          <p className="text-lg font-medium text-[#1F2A37]">{job.company}</p>
+          <div className="flex items-start gap-4">
+            <CompanyLogo company={job.company} logoUrl={job.logoUrl} />
+            <div className="min-w-0 space-y-1">
+              <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#1E4E8C] leading-tight">
+                {job.title}
+              </h1>
+              <p className="text-lg font-medium text-[#1F2A37]">{job.company}</p>
+            </div>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-2 text-sm">
             <div className="flex items-center gap-2 text-[#6B7A8C]">
@@ -150,9 +156,7 @@ export function JobDetailPage({
         {/* Description */}
         <section className="space-y-3">
           <h2 className="font-heading text-xl font-semibold text-[#1F2A37]">Job Description</h2>
-          <p className="text-base text-[#1F2A37]/90 leading-relaxed whitespace-pre-line">
-            {job.description}
-          </p>
+          <FormattedText text={job.description} />
         </section>
 
         {/* Requirements */}

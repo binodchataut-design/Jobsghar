@@ -12,6 +12,7 @@ import {
 import type { Tender } from '../types/portal';
 import { Link } from '../lib/router';
 import { formatDualDate, isTenderClosingSoon, isTenderClosed } from '../lib/bsDate';
+import { FormattedText } from '../lib/richText';
 
 export function TenderDetailPage({
   slug,
@@ -156,9 +157,7 @@ export function TenderDetailPage({
 
         <section className="space-y-3">
           <h2 className="font-heading text-xl font-semibold text-[#1F2A37]">Notice Summary</h2>
-          <p className="text-base text-[#1F2A37]/90 leading-relaxed whitespace-pre-line">
-            {tender.description}
-          </p>
+          <FormattedText text={tender.description} />
         </section>
 
         <section className="space-y-3">

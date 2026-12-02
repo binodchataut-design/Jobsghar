@@ -91,6 +91,11 @@ export function resolvePageMeta(params: {
             hiringOrganization: {
               '@type': 'Organization',
               name: job.company,
+              ...(job.logoUrl
+                ? {
+                    logo: job.logoUrl.startsWith('/') ? `${base}${job.logoUrl}` : job.logoUrl,
+                  }
+                : {}),
             },
             jobLocation: {
               '@type': 'Place',

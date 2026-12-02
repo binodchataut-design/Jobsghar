@@ -1,24 +1,76 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
+import {
+  Plus,
+  Search,
+  Edit3,
+  Trash2,
+  Star,
+  Globe,
+  EyeOff,
+  LayoutDashboard,
+  Briefcase,
+  FileSpreadsheet,
+  ChevronDown,
+  ChevronUp,
+} from 'lucide-react';
 import {
   auth,
   signInAdminWithGoogle,
   signOutAdmin,
   fetchAllJobsAdmin,
   fetchAllTendersAdmin,
+  fetchSavedLogosAdmin,
   seedSampleCatalogToFirestore,
   updateRecordStatusAdmin,
+  updateRecordFeaturedAdmin,
+  deleteRecordAdmin,
 } from '../lib/firebase';
-import type { Job, Tender, RecordStatus } from '../types/portal';
+import { daysBetweenAd, formatDualDate, getTodayNepalAd } from '../lib/bsDate';
+import type { Job, Tender, RecordStatus, CompanyLogoRecord } from '../types/portal';
+import { CompanyLogo } from '../components/CompanyLogo';
+import { ConfirmDialog } from '../components/admin/ConfirmDialog';
+import { JobFormPanel } from '../components/admin/JobFormPanel';
+import { TenderFormPanel } from '../components/admin/TenderFormPanel';
+
+type AdminTab = 'dashboard' | 'jobs' | 'tenders';
 
 export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
   const [user, setUser] = useState<User | null>(null);
   const [loadingAuth, setLoadingAuth] = useState(true);
+  const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
+
   const [jobs, setJobs] = useState<Job[]>([]);
   const [tenders, setTenders] = useState<Tender[]>([]);
+  const [savedLogos, setSavedLogos] = useState<CompanyLogoRecord[]>([]);
+
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [error, setError] = useState('');
+
+  // Jobs list filters & form mode
+  const [jobSearch, setJobSearch] = useState('');
+  const [jobStatusFilter, setJobStatusFilter] = useState<'all' | RecordStatus>('all');
+  const [jobFormMode, setJobFormMode] = useState<'list' | 'add' | 'edit'>('list');
+  const [editingJob, setEditingJob] = useState<Job | null>(null);
+
+  // Tenders list filters & form mode
+  const [tenderSearch, setTenderSearch] = useState('');
+  const [tenderStatusFilter, setTenderStatusFilter] = useState<'all' | RecordStatus>('all');
+  const [tenderFormMode, setTenderFormMode] = useState<'list' | 'add' | 'edit'>('list');
+  const [editingTender, setEditingTender] = useState<Tender | null>(null);
+
+  // Delete confirmation modal
+  const [deleteTarget, setDeleteTarget] = useState<{
+    collection: 'jobs' | 'tenders';
+    id: string;
+    title: string;
+  } | null>(null);
+
+  // Collapsible developer tools at bottom
+  const [devOpen, setDevOpen] = useState(false);
+
+  const todayAd = getTodayNepalAd();
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (u) => {
@@ -32,11 +84,20 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
     setBusy(true);
     setError('');
     try {
-      const [j, t] = await Promise.all([fetchAllJobsAdmin(), fetchAllTendersAdmin()]);
+      const [j, t, l] = await Promise.all([
+        fetchAllJobsAdmin(),
+        fetchAllTendersAdmin(),
+        fetchSavedLogosAdmin(),
+      ]);
       setJobs(j);
       setTenders(t);
+      setSavedLogos(l);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load records from Firestore.');
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to load records from Firestore. Please check your permissions.'
+      );
     } finally {
       setBusy(false);
     }
@@ -47,6 +108,53 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
       loadAdminRecords();
     }
   }, [user]);
+
+  // Dashboard metrics
+  const metrics = useMemo(() => {
+    const publishedJobs = jobs.filter((j) => j.status === 'published').length;
+    const pendingJobs = jobs.filter((j) => j.status === 'pending').length;
+    const publishedTenders = tenders.filter((t) => t.status === 'published').length;
+    const closingSoonJobsList = jobs.filter((j) => {
+      if (j.status !== 'published') return false;
+      const diff = daysBetweenAd(todayAd, j.deadline);
+      return diff >= 0 && diff <= 7;
+    });
+    return {
+      publishedJobs,
+      pendingJobs,
+      publishedTenders,
+      closingSoonJobsCount: closingSoonJobsList.length,
+      closingSoonJobsList,
+    };
+  }, [jobs, tenders, todayAd]);
+
+  const filteredJobs = useMemo(() => {
+    const q = jobSearch.trim().toLowerCase();
+    return jobs
+      .filter((j) => {
+        if (jobStatusFilter !== 'all' && j.status !== jobStatusFilter) return false;
+        if (q) {
+          const hay = `${j.title} ${j.company} ${j.location} ${j.category}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  }, [jobs, jobSearch, jobStatusFilter]);
+
+  const filteredTenders = useMemo(() => {
+    const q = tenderSearch.trim().toLowerCase();
+    return tenders
+      .filter((t) => {
+        if (tenderStatusFilter !== 'all' && t.status !== tenderStatusFilter) return false;
+        if (q) {
+          const hay = `${t.title} ${t.organization} ${t.location} ${t.sector} ${t.noticeNumber || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => a.closingDate.localeCompare(b.closingDate));
+  }, [tenders, tenderSearch, tenderStatusFilter]);
 
   const handleSignIn = async () => {
     setError('');
@@ -74,39 +182,93 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
     }
   };
 
-  const handleStatusChange = async (
+  const handleTogglePublish = async (
     col: 'jobs' | 'tenders',
     id: string,
-    status: RecordStatus
+    currentStatus: RecordStatus
   ) => {
+    const nextStatus: RecordStatus = currentStatus === 'published' ? 'pending' : 'published';
     setBusy(true);
     setError('');
+    setFeedback('');
     try {
-      await updateRecordStatusAdmin(col, id, status);
+      await updateRecordStatusAdmin(col, id, nextStatus);
+      setFeedback(
+        nextStatus === 'published' ? 'Listing published to site.' : 'Listing moved to pending.'
+      );
       await loadAdminRecords();
       onDataChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Status update failed.');
+      setError(err instanceof Error ? err.message : 'Could not update status.');
     } finally {
       setBusy(false);
     }
   };
 
+  const handleToggleFeatured = async (
+    col: 'jobs' | 'tenders',
+    id: string,
+    currentFeatured: boolean
+  ) => {
+    setBusy(true);
+    setError('');
+    setFeedback('');
+    try {
+      await updateRecordFeaturedAdmin(col, id, !currentFeatured);
+      setFeedback(!currentFeatured ? 'Marked as featured.' : 'Removed featured mark.');
+      await loadAdminRecords();
+      onDataChanged();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not update featured state.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setBusy(true);
+    setError('');
+    setFeedback('');
+    try {
+      await deleteRecordAdmin(deleteTarget.collection, deleteTarget.id);
+      setFeedback(`Deleted "${deleteTarget.title}".`);
+      setDeleteTarget(null);
+      await loadAdminRecords();
+      onDataChanged();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not delete record.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const switchTab = (tab: AdminTab) => {
+    setActiveTab(tab);
+    setJobFormMode('list');
+    setEditingJob(null);
+    setTenderFormMode('list');
+    setEditingTender(null);
+    setFeedback('');
+    setError('');
+  };
+
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12">
-      <div className="bg-white rounded-3xl border border-[#E2ECF7] p-6 sm:p-8 space-y-6">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+      <div className="bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_4px_20px_rgba(30,78,140,0.05)] p-5 sm:p-8 space-y-6">
+        {/* Top Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#E2ECF7] pb-5">
           <div>
-            <h1 className="font-heading text-2xl font-bold text-[#1E4E8C]">
-              JobsGhar Firestore Admin
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#1E4E8C]">
+              JobsGhar Admin
             </h1>
             <p className="text-sm text-[#6B7A8C]">
-              Manage jobs and tenders in Cloud Firestore (status: pending / published / closed).
+              Manage jobs, company logos, and tender notices in plain language.
             </p>
           </div>
           {user ? (
-            <div className="flex items-center gap-3">
-              <span className="text-xs text-[#6B7A8C]">{user.email}</span>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-xs text-[#6B7A8C] truncate max-w-[220px]">{user.email}</span>
               <button
                 type="button"
                 onClick={() => signOutAdmin()}
@@ -121,9 +283,10 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
         {loadingAuth ? (
           <p className="text-sm text-[#6B7A8C]">Checking authentication...</p>
         ) : !user ? (
-          <div className="py-8 text-center space-y-4">
-            <p className="text-sm text-[#6B7A8C]">
-              Sign in with the verified administrator Google account to manage or seed Firestore records.
+          <div className="py-10 text-center space-y-4">
+            <p className="text-sm text-[#6B7A8C] max-w-md mx-auto">
+              Sign in with the verified administrator Google account to manage JobsGhar jobs,
+              tenders, and company logos.
             </p>
             <button
               type="button"
@@ -135,23 +298,710 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
           </div>
         ) : (
           <div className="space-y-6">
+            {/* Navigation Tabs */}
+            <div
+              role="tablist"
+              aria-label="Admin sections"
+              className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-[#F2F7FD] border border-[#E2ECF7] overflow-x-auto"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'dashboard'}
+                onClick={() => switchTab('dashboard')}
+                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  activeTab === 'dashboard'
+                    ? 'bg-[#1E4E8C] text-white shadow-xs'
+                    : 'text-[#1E4E8C] hover:bg-white/70'
+                }`}
+              >
+                <LayoutDashboard className="w-4 h-4" />
+                <span>Dashboard</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'jobs'}
+                onClick={() => switchTab('jobs')}
+                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  activeTab === 'jobs'
+                    ? 'bg-[#1E4E8C] text-white shadow-xs'
+                    : 'text-[#1E4E8C] hover:bg-white/70'
+                }`}
+              >
+                <Briefcase className="w-4 h-4" />
+                <span>Jobs ({jobs.length})</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'tenders'}
+                onClick={() => switchTab('tenders')}
+                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  activeTab === 'tenders'
+                    ? 'bg-[#1E4E8C] text-white shadow-xs'
+                    : 'text-[#1E4E8C] hover:bg-white/70'
+                }`}
+              >
+                <FileSpreadsheet className="w-4 h-4" />
+                <span>Tenders ({tenders.length})</span>
+              </button>
+            </div>
+
             {feedback && (
-              <p className="text-sm text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+              <div className="text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
                 {feedback}
-              </p>
+              </div>
             )}
             {error && (
-              <p className="text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded-xl p-3 break-all">
+              <div className="text-xs sm:text-sm text-rose-900 bg-rose-50 border border-rose-200 rounded-xl p-3.5 break-words">
                 {error}
-              </p>
+              </div>
             )}
 
-            <div className="flex flex-wrap items-center gap-3">
+            {/* DASHBOARD TAB */}
+            {activeTab === 'dashboard' && (
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="rounded-2xl bg-[#EAF3FC] border border-[#D4E6FA] p-5 space-y-1">
+                    <p className="text-xs font-semibold text-[#4A90D9]">Published Jobs</p>
+                    <p className="font-heading text-3xl font-bold text-[#1E4E8C] tabular-nums">
+                      {metrics.publishedJobs}
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl bg-[#F8FBFF] border border-[#E2ECF7] p-5 space-y-1">
+                    <p className="text-xs font-semibold text-[#6B7A8C]">Pending Jobs</p>
+                    <p className="font-heading text-3xl font-bold text-[#1F2A37] tabular-nums">
+                      {metrics.pendingJobs}
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl bg-[#EAF3FC] border border-[#D4E6FA] p-5 space-y-1">
+                    <p className="text-xs font-semibold text-[#4A90D9]">Published Tenders</p>
+                    <p className="font-heading text-3xl font-bold text-[#1E4E8C] tabular-nums">
+                      {metrics.publishedTenders}
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl bg-[#FEF3DC] border border-[#F5A623]/40 p-5 space-y-1">
+                    <p className="text-xs font-semibold text-[#9A5B00]">
+                      Jobs Closing Within 7 Days
+                    </p>
+                    <p className="font-heading text-3xl font-bold text-[#9A5B00] tabular-nums">
+                      {metrics.closingSoonJobsCount}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('jobs');
+                      setEditingJob(null);
+                      setJobFormMode('add');
+                    }}
+                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-sm font-semibold cursor-pointer transition-colors"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Add New Job
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('tenders');
+                      setEditingTender(null);
+                      setTenderFormMode('add');
+                    }}
+                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-[#1F2A37] text-sm font-semibold cursor-pointer transition-colors"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Add New Tender
+                  </button>
+                </div>
+
+                {metrics.closingSoonJobsList.length > 0 && (
+                  <div className="rounded-2xl border border-[#E2ECF7] p-5 space-y-3">
+                    <h2 className="font-heading text-base font-bold text-[#1F2A37]">
+                      Jobs Closing Within 7 Days
+                    </h2>
+                    <div className="divide-y divide-[#F0F4F9]">
+                      {metrics.closingSoonJobsList.map((j) => (
+                        <div
+                          key={j.id}
+                          className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm"
+                        >
+                          <div>
+                            <span className="font-semibold text-[#1F2A37]">{j.title}</span>
+                            <span className="text-[#6B7A8C]"> · {j.company}</span>
+                          </div>
+                          <span className="text-xs font-semibold text-[#9A5B00] tabular-nums">
+                            Deadline: {j.deadline}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* JOBS TAB */}
+            {activeTab === 'jobs' && (
+              <div>
+                {jobFormMode !== 'list' ? (
+                  <JobFormPanel
+                    editingJob={editingJob}
+                    user={user}
+                    savedLogos={savedLogos}
+                    onLogoUploaded={(logo) => setSavedLogos((prev) => [logo, ...prev])}
+                    onSaved={async (msg) => {
+                      setFeedback(msg);
+                      setJobFormMode('list');
+                      setEditingJob(null);
+                      await loadAdminRecords();
+                      onDataChanged();
+                    }}
+                    onCancel={() => {
+                      setJobFormMode('list');
+                      setEditingJob(null);
+                    }}
+                  />
+                ) : (
+                  <div className="space-y-4">
+                    {/* Search + Filter + Add button */}
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                      <div className="flex-1 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus-within:border-[#4A90D9] focus-within:bg-white">
+                        <Search className="w-4 h-4 text-[#6B7A8C] shrink-0" />
+                        <input
+                          type="text"
+                          value={jobSearch}
+                          onChange={(e) => setJobSearch(e.target.value)}
+                          placeholder="Search jobs by title, company, or district..."
+                          aria-label="Search admin jobs"
+                          className="w-full bg-transparent text-sm focus:outline-none"
+                        />
+                      </div>
+
+                      <select
+                        value={jobStatusFilter}
+                        onChange={(e) =>
+                          setJobStatusFilter(e.target.value as 'all' | RecordStatus)
+                        }
+                        aria-label="Filter jobs by status"
+                        className="px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+                      >
+                        <option value="all">All statuses</option>
+                        <option value="published">Published</option>
+                        <option value="pending">Pending</option>
+                        <option value="closed">Closed</option>
+                      </select>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingJob(null);
+                          setJobFormMode('add');
+                        }}
+                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                      >
+                        <Plus className="w-4 h-4" />
+                        Add job
+                      </button>
+                    </div>
+
+                    {/* Desktop Table */}
+                    <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#E2ECF7]">
+                      <table className="w-full text-left border-collapse text-sm">
+                        <thead className="bg-[#F2F7FD] text-xs font-semibold text-[#1E4E8C] border-b border-[#E2ECF7]">
+                          <tr>
+                            <th className="py-3 px-4">Job &amp; Company</th>
+                            <th className="py-3 px-3">District</th>
+                            <th className="py-3 px-3">Deadline</th>
+                            <th className="py-3 px-3">Status</th>
+                            <th className="py-3 px-4 text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#F0F4F9]">
+                          {filteredJobs.map((job) => (
+                            <tr key={job.id} className="hover:bg-[#F8FBFF]">
+                              <td className="py-3.5 px-4">
+                                <div className="flex items-center gap-3">
+                                  <CompanyLogo company={job.company} logoUrl={job.logoUrl} />
+                                  <div className="min-w-0">
+                                    <p className="font-semibold text-[#1F2A37] truncate max-w-[260px]">
+                                      {job.title}
+                                    </p>
+                                    <p className="text-xs text-[#6B7A8C] truncate max-w-[260px]">
+                                      {job.company} · {job.category}
+                                    </p>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-3 text-xs text-[#1F2A37] whitespace-nowrap">
+                                {job.location}
+                              </td>
+                              <td className="py-3.5 px-3 text-xs text-[#6B7A8C] tabular-nums whitespace-nowrap">
+                                {job.deadline}
+                              </td>
+                              <td className="py-3.5 px-3 whitespace-nowrap">
+                                <span
+                                  className={`inline-block px-2.5 py-1 rounded-md text-xs font-semibold ${
+                                    job.status === 'published'
+                                      ? 'bg-emerald-50 text-emerald-700'
+                                      : job.status === 'pending'
+                                        ? 'bg-[#FEF3DC] text-[#9A5B00]'
+                                        : 'bg-slate-100 text-slate-600'
+                                  }`}
+                                >
+                                  {job.status}
+                                </span>
+                              </td>
+                              <td className="py-3.5 px-4">
+                                <div className="flex items-center justify-end gap-1.5">
+                                  <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => {
+                                      setEditingJob(job);
+                                      setJobFormMode('edit');
+                                    }}
+                                    className="px-2.5 py-1.5 rounded-lg bg-[#EAF3FC] hover:bg-[#D7E9FA] text-[#1E4E8C] text-xs font-semibold cursor-pointer"
+                                  >
+                                    Edit
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => handleTogglePublish('jobs', job.id, job.status)}
+                                    className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#1F2A37] text-xs font-semibold cursor-pointer"
+                                  >
+                                    {job.status === 'published' ? 'Unpublish' : 'Publish'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() =>
+                                      handleToggleFeatured('jobs', job.id, job.featured)
+                                    }
+                                    title={job.featured ? 'Remove featured' : 'Mark featured'}
+                                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+                                      job.featured
+                                        ? 'bg-[#FEF3DC] text-[#9A5B00]'
+                                        : 'bg-slate-100 text-[#6B7A8C] hover:text-[#1F2A37]'
+                                    }`}
+                                  >
+                                    {job.featured ? 'Featured' : 'Feature'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() =>
+                                      setDeleteTarget({
+                                        collection: 'jobs',
+                                        id: job.id,
+                                        title: job.title,
+                                      })
+                                    }
+                                    aria-label={`Delete ${job.title}`}
+                                    className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                      {filteredJobs.length === 0 && (
+                        <p className="p-8 text-center text-sm text-[#6B7A8C]">
+                          No jobs match your search or status filter.
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Mobile Stacked Cards */}
+                    <div className="md:hidden space-y-3">
+                      {filteredJobs.map((job) => (
+                        <div
+                          key={job.id}
+                          className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 space-y-3"
+                        >
+                          <div className="flex items-start gap-3">
+                            <CompanyLogo company={job.company} logoUrl={job.logoUrl} />
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm font-semibold text-[#1F2A37]">{job.title}</p>
+                              <p className="text-xs text-[#6B7A8C]">
+                                {job.company} · {job.location}
+                              </p>
+                              <p className="text-xs text-[#6B7A8C] tabular-nums mt-0.5">
+                                Deadline: {job.deadline} · Status: <strong>{job.status}</strong>
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap gap-2 pt-1">
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => {
+                                setEditingJob(job);
+                                setJobFormMode('edit');
+                              }}
+                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" /> Edit
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => handleTogglePublish('jobs', job.id, job.status)}
+                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs font-semibold text-[#1F2A37] cursor-pointer"
+                            >
+                              {job.status === 'published' ? (
+                                <>
+                                  <EyeOff className="w-3.5 h-3.5" /> Unpublish
+                                </>
+                              ) : (
+                                <>
+                                  <Globe className="w-3.5 h-3.5" /> Publish
+                                </>
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => handleToggleFeatured('jobs', job.id, job.featured)}
+                              className={`inline-flex items-center gap-1 px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${
+                                job.featured
+                                  ? 'bg-[#FEF3DC] border-[#F5A623] text-[#9A5B00]'
+                                  : 'bg-white border-[#DCE8F6] text-[#6B7A8C]'
+                              }`}
+                            >
+                              <Star className="w-3.5 h-3.5" />
+                              {job.featured ? 'Featured' : 'Feature'}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() =>
+                                setDeleteTarget({
+                                  collection: 'jobs',
+                                  id: job.id,
+                                  title: job.title,
+                                })
+                              }
+                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" /> Delete
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                      {filteredJobs.length === 0 && (
+                        <p className="p-6 text-center text-sm text-[#6B7A8C]">
+                          No jobs match your search or status filter.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TENDERS TAB */}
+            {activeTab === 'tenders' && (
+              <div>
+                {tenderFormMode !== 'list' ? (
+                  <TenderFormPanel
+                    editingTender={editingTender}
+                    user={user}
+                    onSaved={async (msg) => {
+                      setFeedback(msg);
+                      setTenderFormMode('list');
+                      setEditingTender(null);
+                      await loadAdminRecords();
+                      onDataChanged();
+                    }}
+                    onCancel={() => {
+                      setTenderFormMode('list');
+                      setEditingTender(null);
+                    }}
+                  />
+                ) : (
+                  <div className="space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                      <div className="flex-1 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus-within:border-[#4A90D9] focus-within:bg-white">
+                        <Search className="w-4 h-4 text-[#6B7A8C] shrink-0" />
+                        <input
+                          type="text"
+                          value={tenderSearch}
+                          onChange={(e) => setTenderSearch(e.target.value)}
+                          placeholder="Search tenders by title, organization, or district..."
+                          aria-label="Search admin tenders"
+                          className="w-full bg-transparent text-sm focus:outline-none"
+                        />
+                      </div>
+
+                      <select
+                        value={tenderStatusFilter}
+                        onChange={(e) =>
+                          setTenderStatusFilter(e.target.value as 'all' | RecordStatus)
+                        }
+                        aria-label="Filter tenders by status"
+                        className="px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+                      >
+                        <option value="all">All statuses</option>
+                        <option value="published">Published</option>
+                        <option value="pending">Pending</option>
+                        <option value="closed">Closed</option>
+                      </select>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingTender(null);
+                          setTenderFormMode('add');
+                        }}
+                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                      >
+                        <Plus className="w-4 h-4" />
+                        Add tender
+                      </button>
+                    </div>
+
+                    {/* Desktop Table */}
+                    <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#E2ECF7]">
+                      <table className="w-full text-left border-collapse text-sm">
+                        <thead className="bg-[#F2F7FD] text-xs font-semibold text-[#1E4E8C] border-b border-[#E2ECF7]">
+                          <tr>
+                            <th className="py-3 px-4">Tender &amp; Organization</th>
+                            <th className="py-3 px-3">District</th>
+                            <th className="py-3 px-3">Closing (AD / BS)</th>
+                            <th className="py-3 px-3">Status</th>
+                            <th className="py-3 px-4 text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#F0F4F9]">
+                          {filteredTenders.map((t) => {
+                            const closeDual = formatDualDate(t.closingDate);
+                            return (
+                              <tr key={t.id} className="hover:bg-[#F8FBFF]">
+                                <td className="py-3.5 px-4">
+                                  <p className="font-semibold text-[#1F2A37] max-w-[300px] truncate">
+                                    {t.title}
+                                  </p>
+                                  <p className="text-xs text-[#6B7A8C] max-w-[300px] truncate">
+                                    {t.organization} · {t.sector}
+                                  </p>
+                                </td>
+                                <td className="py-3.5 px-3 text-xs text-[#1F2A37] whitespace-nowrap">
+                                  {t.location}
+                                </td>
+                                <td className="py-3.5 px-3 text-xs tabular-nums whitespace-nowrap">
+                                  <p className="font-medium text-[#1F2A37]">{closeDual.ad}</p>
+                                  {closeDual.bs && (
+                                    <p className="text-[#4A90D9]">{closeDual.bs}</p>
+                                  )}
+                                </td>
+                                <td className="py-3.5 px-3 whitespace-nowrap">
+                                  <span
+                                    className={`inline-block px-2.5 py-1 rounded-md text-xs font-semibold ${
+                                      t.status === 'published'
+                                        ? 'bg-emerald-50 text-emerald-700'
+                                        : t.status === 'pending'
+                                          ? 'bg-[#FEF3DC] text-[#9A5B00]'
+                                          : 'bg-slate-100 text-slate-600'
+                                    }`}
+                                  >
+                                    {t.status}
+                                  </span>
+                                </td>
+                                <td className="py-3.5 px-4">
+                                  <div className="flex items-center justify-end gap-1.5">
+                                    <button
+                                      type="button"
+                                      disabled={busy}
+                                      onClick={() => {
+                                        setEditingTender(t);
+                                        setTenderFormMode('edit');
+                                      }}
+                                      className="px-2.5 py-1.5 rounded-lg bg-[#EAF3FC] hover:bg-[#D7E9FA] text-[#1E4E8C] text-xs font-semibold cursor-pointer"
+                                    >
+                                      Edit
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={busy}
+                                      onClick={() =>
+                                        handleTogglePublish('tenders', t.id, t.status)
+                                      }
+                                      className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#1F2A37] text-xs font-semibold cursor-pointer"
+                                    >
+                                      {t.status === 'published' ? 'Unpublish' : 'Publish'}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={busy}
+                                      onClick={() =>
+                                        handleToggleFeatured('tenders', t.id, t.featured)
+                                      }
+                                      className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+                                        t.featured
+                                          ? 'bg-[#FEF3DC] text-[#9A5B00]'
+                                          : 'bg-slate-100 text-[#6B7A8C] hover:text-[#1F2A37]'
+                                      }`}
+                                    >
+                                      {t.featured ? 'Featured' : 'Feature'}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={busy}
+                                      onClick={() =>
+                                        setDeleteTarget({
+                                          collection: 'tenders',
+                                          id: t.id,
+                                          title: t.title,
+                                        })
+                                      }
+                                      aria-label={`Delete ${t.title}`}
+                                      className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                    >
+                                      <Trash2 className="w-4 h-4" />
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                      {filteredTenders.length === 0 && (
+                        <p className="p-8 text-center text-sm text-[#6B7A8C]">
+                          No tenders match your search or status filter.
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Mobile Stacked Cards */}
+                    <div className="md:hidden space-y-3">
+                      {filteredTenders.map((t) => {
+                        const closeDual = formatDualDate(t.closingDate);
+                        return (
+                          <div
+                            key={t.id}
+                            className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 space-y-3"
+                          >
+                            <div>
+                              <p className="text-sm font-semibold text-[#1F2A37]">{t.title}</p>
+                              <p className="text-xs text-[#6B7A8C] mt-0.5">
+                                {t.organization} · {t.location}
+                              </p>
+                              <p className="text-xs text-[#4A90D9] tabular-nums mt-1">
+                                Closing: {closeDual.ad}
+                                {closeDual.bs ? ` (${closeDual.bs})` : ''} ·{' '}
+                                <span className="text-[#1F2A37] font-semibold">{t.status}</span>
+                              </p>
+                            </div>
+
+                            <div className="flex flex-wrap gap-2 pt-1">
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => {
+                                  setEditingTender(t);
+                                  setTenderFormMode('edit');
+                                }}
+                                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
+                              >
+                                <Edit3 className="w-3.5 h-3.5" /> Edit
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => handleTogglePublish('tenders', t.id, t.status)}
+                                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs font-semibold text-[#1F2A37] cursor-pointer"
+                              >
+                                {t.status === 'published' ? (
+                                  <>
+                                    <EyeOff className="w-3.5 h-3.5" /> Unpublish
+                                  </>
+                                ) : (
+                                  <>
+                                    <Globe className="w-3.5 h-3.5" /> Publish
+                                  </>
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() =>
+                                  handleToggleFeatured('tenders', t.id, t.featured)
+                                }
+                                className={`inline-flex items-center gap-1 px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${
+                                  t.featured
+                                    ? 'bg-[#FEF3DC] border-[#F5A623] text-[#9A5B00]'
+                                    : 'bg-white border-[#DCE8F6] text-[#6B7A8C]'
+                                }`}
+                              >
+                                <Star className="w-3.5 h-3.5" />
+                                {t.featured ? 'Featured' : 'Feature'}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() =>
+                                  setDeleteTarget({
+                                    collection: 'tenders',
+                                    id: t.id,
+                                    title: t.title,
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" /> Delete
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                      {filteredTenders.length === 0 && (
+                        <p className="p-6 text-center text-sm text-[#6B7A8C]">
+                          No tenders match your search or status filter.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Subtle Developer Tools section at the bottom */}
+      {user && (
+        <section className="bg-[#F8FBFF] rounded-2xl border border-[#E2ECF7] px-5 py-3.5">
+          <button
+            type="button"
+            onClick={() => setDevOpen((prev) => !prev)}
+            className="w-full flex items-center justify-between text-xs font-semibold text-[#6B7A8C] hover:text-[#1E4E8C] cursor-pointer"
+          >
+            <span>Developer tools</span>
+            {devOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          </button>
+
+          {devOpen && (
+            <div className="pt-3 mt-3 border-t border-[#E2ECF7] flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 disabled={busy}
                 onClick={handleSeed}
-                className="px-5 py-2.5 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-[#1F2A37] text-sm font-semibold disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-[#1F2A37] text-xs font-semibold disabled:opacity-50 cursor-pointer"
               >
                 Seed 8 Sample Jobs &amp; 5 Tenders to Firestore
               </button>
@@ -159,76 +1009,25 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 type="button"
                 disabled={busy}
                 onClick={loadAdminRecords}
-                className="px-5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-[#1E4E8C] text-sm font-semibold disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-[#1E4E8C] text-xs font-semibold disabled:opacity-50 cursor-pointer"
               >
                 Refresh Firestore Records
               </button>
             </div>
+          )}
+        </section>
+      )}
 
-            <div className="space-y-3">
-              <h2 className="font-heading text-lg font-semibold text-[#1F2A37]">
-                Firestore Jobs ({jobs.length})
-              </h2>
-              {jobs.map((job) => (
-                <div
-                  key={job.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-[#E2ECF7] bg-[#F8FBFF]"
-                >
-                  <div>
-                    <p className="text-sm font-semibold text-[#1F2A37]">{job.title}</p>
-                    <p className="text-xs text-[#6B7A8C]">
-                      {job.company} · {job.location} · Featured: {job.featured ? 'Yes' : 'No'}
-                    </p>
-                  </div>
-                  <select
-                    value={job.status}
-                    disabled={busy}
-                    onChange={(e) =>
-                      handleStatusChange('jobs', job.id, e.target.value as RecordStatus)
-                    }
-                    className="px-3 py-1.5 rounded-lg bg-white border border-[#DCE8F6] text-xs font-medium"
-                  >
-                    <option value="pending">pending</option>
-                    <option value="published">published</option>
-                    <option value="closed">closed</option>
-                  </select>
-                </div>
-              ))}
-            </div>
-
-            <div className="space-y-3">
-              <h2 className="font-heading text-lg font-semibold text-[#1F2A37]">
-                Firestore Tenders ({tenders.length})
-              </h2>
-              {tenders.map((t) => (
-                <div
-                  key={t.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-[#E2ECF7] bg-[#F8FBFF]"
-                >
-                  <div>
-                    <p className="text-sm font-semibold text-[#1F2A37]">{t.title}</p>
-                    <p className="text-xs text-[#6B7A8C]">
-                      {t.organization} · {t.location} · Featured: {t.featured ? 'Yes' : 'No'}
-                    </p>
-                  </div>
-                  <select
-                    value={t.status}
-                    disabled={busy}
-                    onChange={(e) =>
-                      handleStatusChange('tenders', t.id, e.target.value as RecordStatus)
-                    }
-                    className="px-3 py-1.5 rounded-lg bg-white border border-[#DCE8F6] text-xs font-medium"
-                  >
-                    <option value="pending">pending</option>
-                    <option value="published">published</option>
-                    <option value="closed">closed</option>
-                  </select>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+      {/* Confirmation Dialog for Deletes */}
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title={deleteTarget?.collection === 'jobs' ? 'Delete this job?' : 'Delete this tender?'}
+        message={`Are you sure you want to permanently delete "${deleteTarget?.title ?? ''}"? This cannot be undone.`}
+        confirmLabel="Yes, delete"
+        busy={busy}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }

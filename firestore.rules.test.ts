@@ -1,12 +1,12 @@
 /**
  * Phase 0 Security Test Specification for JobsGhar Firestore Rules.
- * Verifies that all Dirty Dozen payloads are rejected with PERMISSION_DENIED.
+ * Verifies that all adversarial payloads are rejected with PERMISSION_DENIED.
  */
 
 export interface DirtyDozenCase {
   id: number;
   name: string;
-  collection: 'jobs' | 'tenders' | 'admins';
+  collection: 'jobs' | 'tenders' | 'logos' | 'admins';
   operation: 'get' | 'list' | 'create' | 'update' | 'delete';
   expected: 'PERMISSION_DENIED';
   description: string;
@@ -108,5 +108,45 @@ export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
     operation: 'create',
     expected: 'PERMISSION_DENIED',
     description: 'No client writes allowed to /admins.',
+  },
+  {
+    id: 13,
+    name: 'Unsafe Job logoUrl Scheme',
+    collection: 'jobs',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    description: 'logoUrl must match /logo/<id> or https?://; javascript: and data: are rejected.',
+  },
+  {
+    id: 14,
+    name: 'Unauthenticated Logo Upload',
+    collection: 'logos',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    description: 'Only verified admins can write to /logos.',
+  },
+  {
+    id: 15,
+    name: 'Oversized Logo Payload (>30 KB)',
+    collection: 'logos',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    description: 'Logos exceeding 30720 bytes or 45000 base64 chars are rejected.',
+  },
+  {
+    id: 16,
+    name: 'Invalid Logo Content Type',
+    collection: 'logos',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    description: 'Non-raster types like image/svg+xml are rejected.',
+  },
+  {
+    id: 17,
+    name: 'Unauthenticated Logo List Scrape',
+    collection: 'logos',
+    operation: 'list',
+    expected: 'PERMISSION_DENIED',
+    description: 'Public visitors can get a logo by ID, not list the logos collection.',
   },
 ];

@@ -16,11 +16,13 @@ import {
   where,
   setDoc,
   updateDoc,
+  deleteDoc,
+  deleteField,
   serverTimestamp,
   writeBatch,
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
-import type { Job, Tender, RecordStatus } from '../types/portal';
+import type { Job, Tender, RecordStatus, CompanyLogoRecord } from '../types/portal';
 import { SAMPLE_JOBS, SAMPLE_TENDERS } from './sampleData';
 
 export enum OperationType {
@@ -93,34 +95,59 @@ export async function testConnection(): Promise<void> {
   }
 }
 
+function mapJobDoc(id: string, d: Record<string, unknown>): Job {
+  return {
+    id,
+    slug: String(d.slug || id),
+    title: String(d.title || ''),
+    company: String(d.company || ''),
+    logoUrl: d.logoUrl ? String(d.logoUrl) : undefined,
+    category: d.category as Job['category'],
+    location: String(d.location || ''),
+    jobType: d.jobType as Job['jobType'],
+    experienceLevel: d.experienceLevel as Job['experienceLevel'],
+    salary: d.salary ? String(d.salary) : undefined,
+    description: String(d.description || ''),
+    requirements: Array.isArray(d.requirements) ? d.requirements.map(String) : [],
+    howToApply: String(d.howToApply || ''),
+    applyEmail: d.applyEmail ? String(d.applyEmail) : undefined,
+    applyUrl: d.applyUrl ? String(d.applyUrl) : undefined,
+    deadline: String(d.deadline || ''),
+    publishedAt: String(d.publishedAt || ''),
+    status: d.status as RecordStatus,
+    featured: Boolean(d.featured),
+    authorId: d.authorId ? String(d.authorId) : undefined,
+  };
+}
+
+function mapTenderDoc(id: string, d: Record<string, unknown>): Tender {
+  return {
+    id,
+    slug: String(d.slug || id),
+    title: String(d.title || ''),
+    organization: String(d.organization || ''),
+    sector: d.sector as Tender['sector'],
+    location: String(d.location || ''),
+    publishedDate: String(d.publishedDate || ''),
+    closingDate: String(d.closingDate || ''),
+    noticeNumber: d.noticeNumber ? String(d.noticeNumber) : undefined,
+    estimatedBudget: d.estimatedBudget ? String(d.estimatedBudget) : undefined,
+    description: String(d.description || ''),
+    eligibility: Array.isArray(d.eligibility) ? d.eligibility.map(String) : [],
+    noticeUrl: String(d.noticeUrl || ''),
+    status: d.status as RecordStatus,
+    featured: Boolean(d.featured),
+    authorId: d.authorId ? String(d.authorId) : undefined,
+  };
+}
+
 export async function fetchPublishedJobsClient(): Promise<Job[]> {
   try {
     const q = query(collection(db, 'jobs'), where('status', '==', 'published'));
     const snap = await getDocs(q);
     const items: Job[] = [];
     snap.forEach((docSnap) => {
-      const d = docSnap.data();
-      items.push({
-        id: docSnap.id,
-        slug: String(d.slug || docSnap.id),
-        title: String(d.title || ''),
-        company: String(d.company || ''),
-        category: d.category,
-        location: String(d.location || ''),
-        jobType: d.jobType,
-        experienceLevel: d.experienceLevel,
-        salary: d.salary ? String(d.salary) : undefined,
-        description: String(d.description || ''),
-        requirements: Array.isArray(d.requirements) ? d.requirements.map(String) : [],
-        howToApply: String(d.howToApply || ''),
-        applyEmail: d.applyEmail ? String(d.applyEmail) : undefined,
-        applyUrl: d.applyUrl ? String(d.applyUrl) : undefined,
-        deadline: String(d.deadline || ''),
-        publishedAt: String(d.publishedAt || ''),
-        status: d.status,
-        featured: Boolean(d.featured),
-        authorId: d.authorId ? String(d.authorId) : undefined,
-      });
+      items.push(mapJobDoc(docSnap.id, docSnap.data()));
     });
     return items;
   } catch (error) {
@@ -134,25 +161,7 @@ export async function fetchPublishedTendersClient(): Promise<Tender[]> {
     const snap = await getDocs(q);
     const items: Tender[] = [];
     snap.forEach((docSnap) => {
-      const d = docSnap.data();
-      items.push({
-        id: docSnap.id,
-        slug: String(d.slug || docSnap.id),
-        title: String(d.title || ''),
-        organization: String(d.organization || ''),
-        sector: d.sector,
-        location: String(d.location || ''),
-        publishedDate: String(d.publishedDate || ''),
-        closingDate: String(d.closingDate || ''),
-        noticeNumber: d.noticeNumber ? String(d.noticeNumber) : undefined,
-        estimatedBudget: d.estimatedBudget ? String(d.estimatedBudget) : undefined,
-        description: String(d.description || ''),
-        eligibility: Array.isArray(d.eligibility) ? d.eligibility.map(String) : [],
-        noticeUrl: String(d.noticeUrl || ''),
-        status: d.status,
-        featured: Boolean(d.featured),
-        authorId: d.authorId ? String(d.authorId) : undefined,
-      });
+      items.push(mapTenderDoc(docSnap.id, docSnap.data()));
     });
     return items;
   } catch (error) {
@@ -165,28 +174,7 @@ export async function fetchAllJobsAdmin(): Promise<Job[]> {
     const snap = await getDocs(collection(db, 'jobs'));
     const items: Job[] = [];
     snap.forEach((docSnap) => {
-      const d = docSnap.data();
-      items.push({
-        id: docSnap.id,
-        slug: String(d.slug || docSnap.id),
-        title: String(d.title || ''),
-        company: String(d.company || ''),
-        category: d.category,
-        location: String(d.location || ''),
-        jobType: d.jobType,
-        experienceLevel: d.experienceLevel,
-        salary: d.salary ? String(d.salary) : undefined,
-        description: String(d.description || ''),
-        requirements: Array.isArray(d.requirements) ? d.requirements.map(String) : [],
-        howToApply: String(d.howToApply || ''),
-        applyEmail: d.applyEmail ? String(d.applyEmail) : undefined,
-        applyUrl: d.applyUrl ? String(d.applyUrl) : undefined,
-        deadline: String(d.deadline || ''),
-        publishedAt: String(d.publishedAt || ''),
-        status: d.status,
-        featured: Boolean(d.featured),
-        authorId: d.authorId ? String(d.authorId) : undefined,
-      });
+      items.push(mapJobDoc(docSnap.id, docSnap.data()));
     });
     return items;
   } catch (error) {
@@ -199,25 +187,7 @@ export async function fetchAllTendersAdmin(): Promise<Tender[]> {
     const snap = await getDocs(collection(db, 'tenders'));
     const items: Tender[] = [];
     snap.forEach((docSnap) => {
-      const d = docSnap.data();
-      items.push({
-        id: docSnap.id,
-        slug: String(d.slug || docSnap.id),
-        title: String(d.title || ''),
-        organization: String(d.organization || ''),
-        sector: d.sector,
-        location: String(d.location || ''),
-        publishedDate: String(d.publishedDate || ''),
-        closingDate: String(d.closingDate || ''),
-        noticeNumber: d.noticeNumber ? String(d.noticeNumber) : undefined,
-        estimatedBudget: d.estimatedBudget ? String(d.estimatedBudget) : undefined,
-        description: String(d.description || ''),
-        eligibility: Array.isArray(d.eligibility) ? d.eligibility.map(String) : [],
-        noticeUrl: String(d.noticeUrl || ''),
-        status: d.status,
-        featured: Boolean(d.featured),
-        authorId: d.authorId ? String(d.authorId) : undefined,
-      });
+      items.push(mapTenderDoc(docSnap.id, docSnap.data()));
     });
     return items;
   } catch (error) {
@@ -225,7 +195,68 @@ export async function fetchAllTendersAdmin(): Promise<Tender[]> {
   }
 }
 
-export async function seedSampleCatalogToFirestore(user: User): Promise<{ jobsSeeded: number; tendersSeeded: number }> {
+export async function fetchSavedLogosAdmin(): Promise<CompanyLogoRecord[]> {
+  try {
+    const snap = await getDocs(collection(db, 'logos'));
+    const items: CompanyLogoRecord[] = [];
+    snap.forEach((docSnap) => {
+      const d = docSnap.data();
+      items.push({
+        id: docSnap.id,
+        companyName: String(d.companyName || ''),
+        companyKey: String(d.companyKey || ''),
+        contentType: String(d.contentType || 'image/webp'),
+        sizeBytes: Number(d.sizeBytes || 0),
+        url: `/logo/${docSnap.id}`,
+      });
+    });
+    return items;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'logos');
+  }
+}
+
+export async function uploadCompanyLogoAdmin(
+  params: {
+    logoId: string;
+    companyName: string;
+    contentType: 'image/webp' | 'image/png' | 'image/jpeg';
+    dataBase64: string;
+    sizeBytes: number;
+  },
+  user: User
+): Promise<CompanyLogoRecord> {
+  const path = `logos/${params.logoId}`;
+  const trimmedName = params.companyName.trim().slice(0, 120);
+  const companyKey = trimmedName.toLowerCase();
+
+  try {
+    await setDoc(doc(db, 'logos', params.logoId), {
+      companyName: trimmedName,
+      companyKey,
+      contentType: params.contentType,
+      dataBase64: params.dataBase64,
+      sizeBytes: params.sizeBytes,
+      authorId: user.uid,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return {
+      id: params.logoId,
+      companyName: trimmedName,
+      companyKey,
+      contentType: params.contentType,
+      sizeBytes: params.sizeBytes,
+      url: `/logo/${params.logoId}`,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function seedSampleCatalogToFirestore(
+  user: User
+): Promise<{ jobsSeeded: number; tendersSeeded: number }> {
   const batch = writeBatch(db);
   for (const job of SAMPLE_JOBS) {
     const ref = doc(db, 'jobs', job.slug);
@@ -248,6 +279,7 @@ export async function seedSampleCatalogToFirestore(user: User): Promise<{ jobsSe
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     };
+    if (job.logoUrl) payload.logoUrl = job.logoUrl.slice(0, 500);
     if (job.salary) payload.salary = job.salary.slice(0, 80);
     if (job.applyEmail) payload.applyEmail = job.applyEmail.slice(0, 120);
     if (job.applyUrl) payload.applyUrl = job.applyUrl.slice(0, 300);
@@ -302,20 +334,48 @@ export async function updateRecordStatusAdmin(
   }
 }
 
-export async function createOrUpdateJobAdmin(job: Job, user: User): Promise<void> {
+export async function updateRecordFeaturedAdmin(
+  collectionName: 'jobs' | 'tenders',
+  docId: string,
+  featured: boolean
+): Promise<void> {
+  const path = `${collectionName}/${docId}`;
+  try {
+    await updateDoc(doc(db, collectionName, docId), {
+      featured,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function deleteRecordAdmin(
+  collectionName: 'jobs' | 'tenders',
+  docId: string
+): Promise<void> {
+  const path = `${collectionName}/${docId}`;
+  try {
+    await deleteDoc(doc(db, collectionName, docId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function createJobAdmin(job: Job, user: User): Promise<void> {
   const path = `jobs/${job.slug}`;
   try {
     const payload: Record<string, unknown> = {
       slug: job.slug,
-      title: job.title.slice(0, 140),
-      company: job.company.slice(0, 120),
+      title: job.title.trim().slice(0, 140),
+      company: job.company.trim().slice(0, 120),
       category: job.category,
-      location: job.location.slice(0, 80),
+      location: job.location.trim().slice(0, 80),
       jobType: job.jobType,
       experienceLevel: job.experienceLevel,
-      description: job.description.slice(0, 5000),
-      requirements: job.requirements.slice(0, 25),
-      howToApply: job.howToApply.slice(0, 1500),
+      description: job.description.trim().slice(0, 5000),
+      requirements: job.requirements.map((r) => r.trim()).filter(Boolean).slice(0, 25),
+      howToApply: job.howToApply.trim().slice(0, 1500),
       deadline: job.deadline,
       publishedAt: job.publishedAt,
       status: job.status,
@@ -324,12 +384,102 @@ export async function createOrUpdateJobAdmin(job: Job, user: User): Promise<void
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     };
-    if (job.salary) payload.salary = job.salary.slice(0, 80);
-    if (job.applyEmail) payload.applyEmail = job.applyEmail.slice(0, 120);
-    if (job.applyUrl) payload.applyUrl = job.applyUrl.slice(0, 300);
+    if (job.logoUrl?.trim()) payload.logoUrl = job.logoUrl.trim().slice(0, 500);
+    if (job.salary?.trim()) payload.salary = job.salary.trim().slice(0, 80);
+    if (job.applyEmail?.trim()) payload.applyEmail = job.applyEmail.trim().slice(0, 120);
+    if (job.applyUrl?.trim()) payload.applyUrl = job.applyUrl.trim().slice(0, 300);
     await setDoc(doc(db, 'jobs', job.slug), payload);
   } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, path);
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function updateJobAdmin(job: Job): Promise<void> {
+  const docId = job.id || job.slug;
+  const path = `jobs/${docId}`;
+  try {
+    const payload: Record<string, unknown> = {
+      title: job.title.trim().slice(0, 140),
+      company: job.company.trim().slice(0, 120),
+      logoUrl: job.logoUrl?.trim() ? job.logoUrl.trim().slice(0, 500) : deleteField(),
+      category: job.category,
+      location: job.location.trim().slice(0, 80),
+      jobType: job.jobType,
+      experienceLevel: job.experienceLevel,
+      salary: job.salary?.trim() ? job.salary.trim().slice(0, 80) : deleteField(),
+      description: job.description.trim().slice(0, 5000),
+      requirements: job.requirements.map((r) => r.trim()).filter(Boolean).slice(0, 25),
+      howToApply: job.howToApply.trim().slice(0, 1500),
+      applyEmail: job.applyEmail?.trim() ? job.applyEmail.trim().slice(0, 120) : deleteField(),
+      applyUrl: job.applyUrl?.trim() ? job.applyUrl.trim().slice(0, 300) : deleteField(),
+      deadline: job.deadline,
+      status: job.status,
+      featured: job.featured,
+      updatedAt: serverTimestamp(),
+    };
+    await updateDoc(doc(db, 'jobs', docId), payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function createTenderAdmin(tender: Tender, user: User): Promise<void> {
+  const path = `tenders/${tender.slug}`;
+  try {
+    const payload: Record<string, unknown> = {
+      slug: tender.slug,
+      title: tender.title.trim().slice(0, 180),
+      organization: tender.organization.trim().slice(0, 140),
+      sector: tender.sector,
+      location: tender.location.trim().slice(0, 80),
+      publishedDate: tender.publishedDate,
+      closingDate: tender.closingDate,
+      description: tender.description.trim().slice(0, 5000),
+      eligibility: tender.eligibility.map((r) => r.trim()).filter(Boolean).slice(0, 20),
+      noticeUrl: tender.noticeUrl.trim().slice(0, 300),
+      status: tender.status,
+      featured: tender.featured,
+      authorId: user.uid,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+    if (tender.noticeNumber?.trim()) payload.noticeNumber = tender.noticeNumber.trim().slice(0, 80);
+    if (tender.estimatedBudget?.trim()) {
+      payload.estimatedBudget = tender.estimatedBudget.trim().slice(0, 80);
+    }
+    await setDoc(doc(db, 'tenders', tender.slug), payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function updateTenderAdmin(tender: Tender): Promise<void> {
+  const docId = tender.id || tender.slug;
+  const path = `tenders/${docId}`;
+  try {
+    const payload: Record<string, unknown> = {
+      title: tender.title.trim().slice(0, 180),
+      organization: tender.organization.trim().slice(0, 140),
+      sector: tender.sector,
+      location: tender.location.trim().slice(0, 80),
+      publishedDate: tender.publishedDate,
+      closingDate: tender.closingDate,
+      noticeNumber: tender.noticeNumber?.trim()
+        ? tender.noticeNumber.trim().slice(0, 80)
+        : deleteField(),
+      estimatedBudget: tender.estimatedBudget?.trim()
+        ? tender.estimatedBudget.trim().slice(0, 80)
+        : deleteField(),
+      description: tender.description.trim().slice(0, 5000),
+      eligibility: tender.eligibility.map((r) => r.trim()).filter(Boolean).slice(0, 20),
+      noticeUrl: tender.noticeUrl.trim().slice(0, 300),
+      status: tender.status,
+      featured: tender.featured,
+      updatedAt: serverTimestamp(),
+    };
+    await updateDoc(doc(db, 'tenders', docId), payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
   }
 }
 

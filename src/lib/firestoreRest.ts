@@ -132,6 +132,7 @@ export async function getPublishedPortalDataSSR(): Promise<{
             slug: getStr(f, 'slug') || id,
             title: getStr(f, 'title'),
             company: getStr(f, 'company'),
+            logoUrl: getOptStr(f, 'logoUrl'),
             category: (getStr(f, 'category') || 'IT') as JobCategory,
             location: getStr(f, 'location'),
             jobType: (getStr(f, 'jobType') || 'Full-time') as JobType,
@@ -184,4 +185,44 @@ export async function getPublishedPortalDataSSR(): Promise<{
     tenders: SAMPLE_TENDERS,
     source: 'sample',
   };
+}
+
+export async function getLogoByIdSSR(
+  logoId: string
+): Promise<{ contentType: string; buffer: Buffer } | null> {
+  if (!/^[a-zA-Z0-9_-]{3,160}$/.test(logoId)) {
+    return null;
+  }
+
+  const cfg = getFirebaseConfig();
+  if (!cfg || !cfg.projectId || !cfg.apiKey || cfg.projectId === 'remixed-project-id') {
+    return null;
+  }
+
+  const dbId = cfg.firestoreDatabaseId || '(default)';
+  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}/databases/${encodeURIComponent(dbId)}/documents/logos/${encodeURIComponent(logoId)}?key=${encodeURIComponent(cfg.apiKey)}`;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3500);
+
+  try {
+    const res = await fetch(url, { method: 'GET', signal: controller.signal });
+    if (!res.ok) return null;
+    const doc = (await res.json()) as FirestoreDocument;
+    const f = doc.fields;
+    const contentType = getStr(f, 'contentType') || 'image/webp';
+    const dataBase64 = getStr(f, 'dataBase64');
+    if (!dataBase64) return null;
+    if (!['image/webp', 'image/png', 'image/jpeg'].includes(contentType)) {
+      return null;
+    }
+    return {
+      contentType,
+      buffer: Buffer.from(dataBase64, 'base64'),
+    };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
 }

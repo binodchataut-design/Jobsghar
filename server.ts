@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import express from 'express';
-import { getPublishedPortalDataSSR } from './src/lib/firestoreRest.ts';
+import { getPublishedPortalDataSSR, getLogoByIdSSR } from './src/lib/firestoreRest.ts';
 import { getTodayNepalAd, isJobExpired } from './src/lib/bsDate.ts';
 import type { InitialAppData } from './src/types/portal.ts';
 
@@ -103,6 +103,28 @@ ${urls.map((u) => `  <url><loc>${escapeXml(u)}</loc></url>`).join('\n')}
   // Health endpoint
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, service: 'jobsghar' });
+  });
+
+  // Public company logo endpoint backed by Firestore "logos" collection
+  app.get('/logo/:id', async (req, res) => {
+    try {
+      const logo = await getLogoByIdSSR(req.params.id);
+      if (!logo) {
+        res.status(404).type('text/plain').send('Logo not found');
+        return;
+      }
+      res
+        .status(200)
+        .set({
+          'Content-Type': logo.contentType,
+          'Content-Length': String(logo.buffer.length),
+          'Cache-Control': 'public, max-age=31536000, immutable',
+          'X-Content-Type-Options': 'nosniff',
+        })
+        .send(logo.buffer);
+    } catch {
+      res.status(404).type('text/plain').send('Logo not found');
+    }
   });
 
   // SSR handler for all public pages

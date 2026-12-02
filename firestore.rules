@@ -39,6 +39,16 @@ service cloud.firestore {
       return val is string && val in ['pending', 'published', 'closed'];
     }
 
+    function isValidLogoUrl(val) {
+      return val is string
+        && val.size() >= 6
+        && val.size() <= 500
+        && (
+          val.matches('^/logo/[a-zA-Z0-9_\\-]+$')
+          || val.matches('^https?://.+')
+        );
+    }
+
     function isValidJob(data) {
       return data.keys().hasAll([
           'slug', 'title', 'company', 'category', 'location',
@@ -47,7 +57,7 @@ service cloud.firestore {
           'featured', 'authorId', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'slug', 'title', 'company', 'category', 'location',
+          'slug', 'title', 'company', 'logoUrl', 'category', 'location',
           'jobType', 'experienceLevel', 'salary', 'description', 'requirements',
           'howToApply', 'applyEmail', 'applyUrl', 'deadline', 'publishedAt',
           'status', 'featured', 'authorId', 'createdAt', 'updatedAt'
@@ -55,6 +65,7 @@ service cloud.firestore {
         && data.slug is string && data.slug.size() >= 3 && data.slug.size() <= 160 && data.slug.matches('^[a-z0-9\\-]+$')
         && data.title is string && data.title.size() >= 3 && data.title.size() <= 140
         && data.company is string && data.company.size() >= 2 && data.company.size() <= 120
+        && (!('logoUrl' in data) || isValidLogoUrl(data.logoUrl))
         && data.category is string && data.category.size() >= 2 && data.category.size() <= 50
         && data.category in ['IT', 'Banking & Finance', 'Education', 'Health', 'NGO/INGO', 'Engineering', 'Sales & Marketing', 'Hospitality', 'Government']
         && data.location is string && data.location.size() >= 2 && data.location.size() <= 80
@@ -105,6 +116,23 @@ service cloud.firestore {
         && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128;
     }
 
+    function isValidLogo(data) {
+      return data.keys().hasAll([
+          'companyName', 'companyKey', 'contentType', 'dataBase64',
+          'sizeBytes', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'companyName', 'companyKey', 'contentType', 'dataBase64',
+          'sizeBytes', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.companyName is string && data.companyName.size() >= 2 && data.companyName.size() <= 120
+        && data.companyKey is string && data.companyKey.size() >= 2 && data.companyKey.size() <= 120
+        && data.contentType is string && data.contentType in ['image/webp', 'image/png', 'image/jpeg']
+        && data.dataBase64 is string && data.dataBase64.size() >= 16 && data.dataBase64.size() <= 45000
+        && data.sizeBytes is int && data.sizeBytes >= 1 && data.sizeBytes <= 30720
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128;
+    }
+
     match /jobs/{jobId} {
       allow get: if isValidId(jobId) && (existing().status == 'published' || isAdmin());
       allow list: if existing().status == 'published' || isAdmin();
@@ -123,8 +151,9 @@ service cloud.firestore {
         && (existing().status != 'closed' || isAdmin())
         && (
           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['featured', 'updatedAt'])
           || incoming().diff(existing()).affectedKeys().hasOnly([
-            'title', 'company', 'category', 'location', 'jobType',
+            'title', 'company', 'logoUrl', 'category', 'location', 'jobType',
             'experienceLevel', 'salary', 'description', 'requirements',
             'howToApply', 'applyEmail', 'applyUrl', 'deadline',
             'status', 'featured', 'updatedAt'
@@ -151,6 +180,7 @@ service cloud.firestore {
         && (existing().status != 'closed' || isAdmin())
         && (
           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['featured', 'updatedAt'])
           || incoming().diff(existing()).affectedKeys().hasOnly([
             'title', 'organization', 'sector', 'location',
             'publishedDate', 'closingDate', 'noticeNumber', 'estimatedBudget',
@@ -159,6 +189,27 @@ service cloud.firestore {
           ])
         );
       allow delete: if isAdmin() && isValidId(tenderId);
+    }
+
+    match /logos/{logoId} {
+      allow get: if isValidId(logoId);
+      allow list: if isAdmin() && existing().sizeBytes <= 30720;
+      allow create: if isAdmin()
+        && isValidId(logoId)
+        && isValidLogo(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(logoId)
+        && isValidLogo(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'companyName', 'companyKey', 'contentType', 'dataBase64', 'sizeBytes', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(logoId);
     }
 
     match /admins/{adminId} {

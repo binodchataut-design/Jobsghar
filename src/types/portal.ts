@@ -29,6 +29,7 @@ export interface Job {
   slug: string;
   title: string;
   company: string;
+  logoUrl?: string;
   category: JobCategory;
   location: string;
   jobType: JobType;
@@ -44,6 +45,15 @@ export interface Job {
   status: RecordStatus;
   featured: boolean;
   authorId?: string;
+}
+
+export interface CompanyLogoRecord {
+  id: string;
+  companyName: string;
+  companyKey: string;
+  contentType: string;
+  sizeBytes: number;
+  url: string;
 }
 
 export interface Tender {
