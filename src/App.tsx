@@ -15,7 +15,7 @@ import { JobsPage } from './pages/JobsPage';
 import { JobDetailPage } from './pages/JobDetailPage';
 import { TendersPage } from './pages/TendersPage';
 import { TenderDetailPage } from './pages/TenderDetailPage';
-import { ComingSoonPage } from './pages/ComingSoonPage';
+import { ResumeBuilderPage } from './pages/ResumeBuilderPage';
 import { PostJobPage } from './pages/PostJobPage';
 import { AboutPage, ContactPage, PrivacyPage, TermsPage } from './pages/StaticPages';
 import { AdminPage } from './pages/AdminPage';
@@ -38,6 +38,34 @@ function upsertCanonical(href: string) {
     document.head.appendChild(link);
   }
   link.setAttribute('href', href);
+}
+
+function upsertJsonLd(data: Record<string, unknown> | null | undefined) {
+  const existingScripts = Array.from(
+    document.head.querySelectorAll('script[type="application/ld+json"]'),
+  ) as HTMLScriptElement[];
+
+  if (!data) {
+    existingScripts.forEach((s) => s.remove());
+    return;
+  }
+
+  let script =
+    existingScripts.find((s) => s.getAttribute('data-jobsghar-ld') === 'true') ||
+    existingScripts[0] ||
+    null;
+
+  existingScripts.forEach((s) => {
+    if (s !== script) s.remove();
+  });
+
+  if (!script) {
+    script = document.createElement('script');
+    script.type = 'application/ld+json';
+    document.head.appendChild(script);
+  }
+  script.setAttribute('data-jobsghar-ld', 'true');
+  script.textContent = JSON.stringify(data);
 }
 
 function AppShell({ initialData }: { initialData: InitialAppData }) {
@@ -82,6 +110,7 @@ function AppShell({ initialData }: { initialData: InitialAppData }) {
     upsertMeta('property', 'og:url', meta.canonicalUrl);
     upsertMeta('property', 'og:type', meta.ogType);
     upsertCanonical(meta.canonicalUrl);
+    upsertJsonLd(meta.jsonLd);
   }, [pathname, origin, jobs, tenders, todayAd]);
 
   const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
@@ -104,7 +133,7 @@ function AppShell({ initialData }: { initialData: InitialAppData }) {
       <TenderDetailPage slug={slug} tenders={tenders} todayAd={todayAd} origin={origin} />
     );
   } else if (cleanPath === '/resume-builder') {
-    pageContent = <ComingSoonPage mode="resume-builder" />;
+    pageContent = <ResumeBuilderPage />;
   } else if (cleanPath === '/post-job') {
     pageContent = <PostJobPage todayAd={todayAd} />;
   } else if (cleanPath === '/about') {

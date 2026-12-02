@@ -22,3 +22,38 @@
     font-family: var(--font-nepali);
   }
 }
+
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .cv-sheet-print {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  .cv-print-size-small {
+    font-size: 9.5pt !important;
+    line-height: 1.42 !important;
+  }
+
+  .cv-print-size-normal {
+    font-size: 10.5pt !important;
+    line-height: 1.48 !important;
+  }
+}

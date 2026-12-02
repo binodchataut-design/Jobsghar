@@ -11,6 +11,8 @@ import {
   Copy,
   ExternalLink,
   Globe,
+  FileText,
+  ArrowRight,
 } from 'lucide-react';
 import type { Job } from '../types/portal';
 import { Link } from '../lib/router';
@@ -82,7 +84,7 @@ export function JobDetailPage({
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
       <div className="mb-6">
         <Link
           to="/jobs"
@@ -108,7 +110,8 @@ export function JobDetailPage({
         </div>
       )}
 
-      <article className="bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_4px_20px_rgba(30,78,140,0.06)] p-6 sm:p-10 space-y-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+        <article className="lg:col-span-8 bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_4px_20px_rgba(30,78,140,0.06)] p-6 sm:p-10 space-y-8">
         {/* Header */}
         <header className="space-y-4 pb-6 border-b border-[#E2ECF7]">
           <div className="flex flex-wrap items-center gap-2 text-xs text-[#6B7A8C]">
@@ -276,6 +279,67 @@ export function JobDetailPage({
           </div>
         </footer>
       </article>
+
+        {/* Job Detail Sidebar */}
+        <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
+          {/* Quick Summary Card */}
+          <div className="bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_4px_20px_rgba(30,78,140,0.05)] p-6 space-y-4">
+            <h2 className="font-heading text-base font-bold text-[#1E4E8C]">Job Snapshot</h2>
+            <dl className="space-y-2.5 text-sm">
+              <div className="flex justify-between gap-2 border-b border-[#F0F5FB] pb-2">
+                <dt className="text-[#6B7A8C]">Category</dt>
+                <dd className="font-medium text-[#1F2A37] text-right">{job.category}</dd>
+              </div>
+              <div className="flex justify-between gap-2 border-b border-[#F0F5FB] pb-2">
+                <dt className="text-[#6B7A8C]">District</dt>
+                <dd className="font-medium text-[#1F2A37] text-right">{job.location}</dd>
+              </div>
+              <div className="flex justify-between gap-2 border-b border-[#F0F5FB] pb-2">
+                <dt className="text-[#6B7A8C]">Type</dt>
+                <dd className="font-medium text-[#1F2A37] text-right">{job.jobType}</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-[#6B7A8C]">Deadline</dt>
+                <dd className={`font-semibold text-right tabular-nums ${expired ? 'text-rose-700' : 'text-[#1E4E8C]'}`}>
+                  {deadlineDual.ad}
+                </dd>
+              </div>
+            </dl>
+            {!expired && safeApplyUrl && (
+              <a
+                href={safeApplyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-sm font-semibold transition-colors"
+              >
+                <ExternalLink className="w-4 h-4" />
+                <span>Apply Online</span>
+              </a>
+            )}
+          </div>
+
+          {/* Build Your CV Sidebar CTA */}
+          <div className="bg-[#EAF3FC] rounded-3xl border border-[#D4E6FA] p-6 space-y-3.5">
+            <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white text-[#1E4E8C]">
+              <FileText className="w-5 h-5" />
+            </div>
+            <h2 className="font-heading text-lg font-bold text-[#1E4E8C]">
+              Need a CV for this job?
+            </h2>
+            <p className="text-sm text-[#1F2A37]/80 leading-relaxed">
+              Create a clean, ATS-friendly CV in English or Nepali and download it as PDF in
+              minutes—100% free and saved only in your browser.
+            </p>
+            <Link
+              to="/resume-builder"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-[#1F2A37] text-sm font-semibold transition-colors"
+            >
+              <span>Build your CV</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

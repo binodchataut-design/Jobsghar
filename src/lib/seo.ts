@@ -1,6 +1,7 @@
 import type { Job, Tender } from '../types/portal';
 import { getJobRequirementsText } from '../types/portal';
 import { isJobExpired, formatAdDate, adToBs } from './bsDate';
+import { CV_FAQS } from './cvGuide';
 
 export interface PageMeta {
   title: string;
@@ -161,12 +162,24 @@ export function resolvePageMeta(params: {
 
   if (cleanPath === '/resume-builder') {
     return {
-      title: 'Free Resume Builder for Nepal (Coming Soon) | JobsGhar',
+      title: 'Free Resume & CV Builder for Nepal (PDF Download) | JobsGhar',
       description:
-        'Build a clean, recruiter-ready CV tailored for Nepali employers. JobsGhar Free Resume Builder is launching soon.',
+        'Create a clean, ATS-friendly CV in English or Nepali for jobs in Nepal. Choose from Classic, Modern Blue, and Compact A4 templates and download as PDF free.',
       canonicalUrl,
       robots: 'index, follow',
       ogType: 'website',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: CV_FAQS.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.answer,
+          },
+        })),
+      },
     };
   }
 

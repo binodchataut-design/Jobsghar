@@ -3,7 +3,7 @@ import { JobsGharLogoIcon } from './Icons';
 
 export function Footer() {
   return (
-    <footer className="bg-[#1E4E8C] text-white mt-20">
+    <footer className="bg-[#1E4E8C] text-white mt-20 print:hidden">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-8 pb-8 border-b border-white/15">
           <div className="space-y-2">
@@ -30,6 +30,12 @@ export function Footer() {
             </Link>
             <Link to="/tenders" className="hover:text-white transition-colors whitespace-nowrap">
               Tenders
+            </Link>
+            <Link
+              to="/resume-builder"
+              className="hover:text-white transition-colors whitespace-nowrap"
+            >
+              Resume Builder
             </Link>
             <Link to="/about" className="hover:text-white transition-colors whitespace-nowrap">
               About

@@ -20,7 +20,7 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#E2ECF7]">
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#E2ECF7] print:hidden">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
         {/* Zone 1: Brand wordmark + house-briefcase icon */}
         <Link
@@ -86,6 +86,7 @@ export function Navbar() {
                 <Link
                   key={item.to}
                   to={item.to}
+                  ariaCurrent={active ? 'page' : undefined}
                   onClick={() => setMobileOpen(false)}
                   className={`px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                     active

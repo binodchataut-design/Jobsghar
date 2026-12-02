@@ -26,7 +26,7 @@ export function render(url: string, data: InitialAppData): { html: string; headT
   const html = renderToString(<App initialData={data} initialUrl={url} />);
 
   const jsonLdScript = meta.jsonLd
-    ? `<script type="application/ld+json">${JSON.stringify(meta.jsonLd).replace(/</g, '\\u003c')}</script>`
+    ? `<script type="application/ld+json" data-jobsghar-ld="true">${JSON.stringify(meta.jsonLd).replace(/</g, '\\u003c')}</script>`
     : '';
 
   const headTags = [
