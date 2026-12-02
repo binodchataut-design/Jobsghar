@@ -1,4 +1,4 @@
-export type CvTemplateId = 'classic' | 'modern-blue' | 'compact';
+export type CvTemplateId = 'classic' | 'modern-blue' | 'compact' | 'loksewa';
 
 export type CvFontSize = 'small' | 'normal';
 
@@ -39,6 +39,10 @@ export const CV_LANGUAGE_LEVELS: CvLanguageLevel[] = [
   'Basic',
 ];
 
+export type CvLanguageSkillRating = 'Good' | 'Average' | 'Poor';
+
+export const CV_LANGUAGE_RATINGS: CvLanguageSkillRating[] = ['Good', 'Average', 'Poor'];
+
 export const CV_MONTHS = [
   'Jan',
   'Feb',
@@ -52,6 +56,16 @@ export const CV_MONTHS = [
   'Oct',
   'Nov',
   'Dec',
+] as const;
+
+export const NEPAL_PROVINCES = [
+  'Koshi Province',
+  'Madhesh Province',
+  'Bagmati Province',
+  'Gandaki Province',
+  'Lumbini Province',
+  'Karnali Province',
+  'Sudurpashchim Province',
 ] as const;
 
 export interface CvPersonalDetails {
@@ -80,12 +94,17 @@ export interface CvExperienceItem {
   endYear: string;
   isCurrent: boolean;
   description: string;
+  /** Optional BS/AD display span override for government CV tables */
+  dateRangeOverride?: string;
+  /** Government vs Non-Government classification for Loksewa tables */
+  employmentSector?: 'Government' | 'Non-Government' | '';
 }
 
 export interface CvEducationItem {
   id: string;
   degree: string;
   institution: string;
+  faculty?: string;
   startYear: string;
   endYear: string;
   grade: string;
@@ -95,6 +114,9 @@ export interface CvLanguageItem {
   id: string;
   name: string;
   level: CvLanguageLevel;
+  speaking?: CvLanguageSkillRating;
+  reading?: CvLanguageSkillRating;
+  writing?: CvLanguageSkillRating;
 }
 
 export interface CvTrainingItem {
@@ -102,7 +124,16 @@ export interface CvTrainingItem {
   title: string;
   provider: string;
   year: string;
+  duration?: string;
   notes: string;
+}
+
+export interface CvTrainingDeliveredItem {
+  id: string;
+  subject: string;
+  organization: string;
+  durationOrDate: string;
+  location: string;
 }
 
 export interface CvProjectItem {
@@ -130,6 +161,45 @@ export interface CvReferenceItem {
   email: string;
 }
 
+export interface CvAttachmentItem {
+  id: string;
+  label: string;
+  labelNe: string;
+  checked: boolean;
+}
+
+export interface CvGovernmentAddress {
+  province: string;
+  district: string;
+  localLevel: string;
+  wardNo: string;
+  tole: string;
+}
+
+export interface CvGovernmentDetails {
+  fullNameNepali: string;
+  gender: 'Male' | 'Female' | 'Other' | '';
+  dobBs: string;
+  citizenshipNumber: string;
+  citizenshipDistrict: string;
+  citizenshipIssueDateBs: string;
+  citizenshipIssueDateAd: string;
+  maritalStatus: 'Single' | 'Married' | 'Widowed' | 'Divorced' | 'Other' | '';
+  fatherName: string;
+  motherName: string;
+  grandfatherName: string;
+  spouseName: string;
+  permanentAddress: CvGovernmentAddress;
+  temporaryAddress: CvGovernmentAddress;
+  showInclusionFields: boolean;
+  inclusionGroup: string;
+  disabilityStatus: string;
+  trainingsDelivered: CvTrainingDeliveredItem[];
+  keyExperienceStatement: string;
+  declarationDate: string;
+  attachments: CvAttachmentItem[];
+}
+
 export interface CvDocumentData {
   personal: CvPersonalDetails;
   summary: string;
@@ -142,6 +212,7 @@ export interface CvDocumentData {
   volunteering: CvVolunteeringItem[];
   references: CvReferenceItem[];
   referencesAvailableOnRequest: boolean;
+  government: CvGovernmentDetails;
   template: CvTemplateId;
   accentColor: CvAccentId;
   fontSize: CvFontSize;

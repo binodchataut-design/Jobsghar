@@ -1,0 +1,137 @@
+import { useEffect, useState } from 'react';
+import { Printer, ArrowLeft } from 'lucide-react';
+import type { CvDocumentData } from '../types/cv';
+import { createEmptyCvData } from '../lib/cvGuide';
+import { CvPreviewSheet } from '../components/cv/CvPreviewSheet';
+import { Link } from '../lib/router';
+
+export const CV_STORAGE_KEY = 'jobsghar_cv_builder_v1';
+
+export function hydrateSavedCv(raw: string): CvDocumentData | null {
+  try {
+    const parsed = JSON.parse(raw) as Partial<CvDocumentData> | null;
+    if (!parsed || typeof parsed !== 'object') return null;
+    const base = createEmptyCvData();
+    return {
+      ...base,
+      ...parsed,
+      personal: {
+        ...base.personal,
+        ...(parsed.personal || {}),
+      },
+      government: {
+        ...base.government,
+        ...(parsed.government || {}),
+        permanentAddress: {
+          ...base.government.permanentAddress,
+          ...(parsed.government?.permanentAddress || {}),
+        },
+        temporaryAddress: {
+          ...base.government.temporaryAddress,
+          ...(parsed.government?.temporaryAddress || {}),
+        },
+        trainingsDelivered: Array.isArray(parsed.government?.trainingsDelivered)
+          ? parsed.government.trainingsDelivered
+          : base.government.trainingsDelivered,
+        attachments:
+          Array.isArray(parsed.government?.attachments) && parsed.government.attachments.length > 0
+            ? parsed.government.attachments
+            : base.government.attachments,
+      },
+      experiences: Array.isArray(parsed.experiences) ? parsed.experiences : base.experiences,
+      education: Array.isArray(parsed.education) ? parsed.education : base.education,
+      skills: Array.isArray(parsed.skills) ? parsed.skills : base.skills,
+      languages: Array.isArray(parsed.languages) ? parsed.languages : base.languages,
+      trainings: Array.isArray(parsed.trainings) ? parsed.trainings : base.trainings,
+      projects: Array.isArray(parsed.projects) ? parsed.projects : base.projects,
+      volunteering: Array.isArray(parsed.volunteering) ? parsed.volunteering : base.volunteering,
+      references: Array.isArray(parsed.references) ? parsed.references : base.references,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function ResumePrintPage() {
+  const [cv, setCv] = useState<CvDocumentData>(() => createEmptyCvData());
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let loaded: CvDocumentData | null = null;
+    try {
+      const raw = window.localStorage.getItem(CV_STORAGE_KEY);
+      if (raw) loaded = hydrateSavedCv(raw);
+    } catch {
+      // Ignore storage access errors
+    }
+    if (loaded) {
+      setCv(loaded);
+      const cleanName = loaded.personal.fullName.trim();
+      if (cleanName) {
+        document.title = `${cleanName} - CV`;
+      }
+    }
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!ready || typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('autoprint') !== '1') return;
+
+    let cancelled = false;
+    const triggerPrint = async () => {
+      if ('fonts' in document) {
+        try {
+          await document.fonts.ready;
+        } catch {
+          // Ignore font readiness check failure
+        }
+      }
+      setTimeout(() => {
+        if (!cancelled) {
+          window.print();
+        }
+      }, 350);
+    };
+    triggerPrint();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [ready]);
+
+  return (
+    <div className="min-h-screen bg-[#F3F7FC] print:bg-white py-6 px-4 print:p-0 print:m-0">
+      {/* Non-printing Toolbar */}
+      <div className="max-w-[210mm] mx-auto mb-5 bg-white rounded-2xl border border-[#DCE8F6] px-4 py-3 flex flex-wrap items-center justify-between gap-3 print:hidden">
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            to="/resume-builder"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-xs font-semibold text-[#1E4E8C] transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to editor</span>
+          </Link>
+          <p className="text-xs text-[#6B7A8C]">
+            A4 paper · 12 mm margins · Uncheck &quot;Headers and footers&quot; in your print dialog
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-xs font-semibold cursor-pointer transition-colors"
+        >
+          <Printer className="w-4 h-4" />
+          <span>Print / Save as PDF</span>
+        </button>
+      </div>
+
+      {/* Selectable A4 Sheet */}
+      <div className="max-w-[210mm] mx-auto bg-white p-[12mm] shadow-[0_8px_28px_rgba(30,78,140,0.08)] print:shadow-none print:p-0 print:max-w-none print:w-full">
+        <CvPreviewSheet cv={cv} forExport />
+      </div>
+    </div>
+  );
+}

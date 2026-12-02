@@ -1,4 +1,5 @@
 import type { CvDocumentData } from '../types/cv';
+import { adToBs } from './bsDate';
 
 function formatRange(
   startMonth: string,
@@ -15,37 +16,89 @@ function formatRange(
   return start || end || '';
 }
 
+export function buildCvFilename(fullName: string, ext: 'pdf' | 'docx'): string {
+  const cleaned = fullName
+    .trim()
+    .replace(/[/\\?%*:|"<>]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  const base = cleaned ? `${cleaned}-CV` : 'My-CV';
+  return `${base}.${ext}`;
+}
+
 export function buildCvPlainText(cv: CvDocumentData): string {
   const lines: string[] = [];
   const p = cv.personal;
+  const gov = cv.government;
 
-  if (p.fullName.trim()) {
-    lines.push(p.fullName.trim().toUpperCase());
-  }
-  if (p.headline.trim()) {
-    lines.push(p.headline.trim());
-  }
+  if (cv.template === 'loksewa') {
+    lines.push('CURRICULUM VITAE (NEPAL GOVERNMENT / LOKSEWA FORMAT)');
+    lines.push(
+      'Note: Common government application format. Always follow the exact format in the vacancy notice.'
+    );
+    const fullNames = [gov.fullNameNepali.trim(), p.fullName.trim()].filter(Boolean).join(' / ');
+    if (fullNames) lines.push(`Full Name: ${fullNames}`);
+    if (p.headline.trim()) lines.push(`Applied Post: ${p.headline.trim()}`);
+    if (gov.gender) lines.push(`Gender: ${gov.gender}`);
+    const dobBs = gov.dobBs.trim() || (p.dateOfBirth ? adToBs(p.dateOfBirth)?.formattedShortEn || '' : '');
+    if (dobBs || p.dateOfBirth.trim()) {
+      lines.push(
+        `Date of Birth: ${[dobBs ? `BS ${dobBs}` : '', p.dateOfBirth.trim() ? `AD ${p.dateOfBirth.trim()}` : ''].filter(Boolean).join(' / ')}`
+      );
+    }
+    if (gov.citizenshipNumber.trim() || gov.citizenshipDistrict.trim()) {
+      lines.push(
+        `Citizenship: ${[
+          gov.citizenshipNumber.trim() ? `No. ${gov.citizenshipNumber.trim()}` : '',
+          gov.citizenshipDistrict.trim() ? `District: ${gov.citizenshipDistrict.trim()}` : '',
+          gov.citizenshipIssueDateBs.trim() ? `Issued (BS): ${gov.citizenshipIssueDateBs.trim()}` : '',
+        ]
+          .filter(Boolean)
+          .join(' | ')}`
+      );
+    }
+    if (gov.maritalStatus) lines.push(`Marital Status: ${gov.maritalStatus}`);
+    if (p.nationality.trim()) lines.push(`Nationality: ${p.nationality.trim()}`);
+    if (gov.fatherName.trim()) lines.push(`Father's Name: ${gov.fatherName.trim()}`);
+    if (gov.motherName.trim()) lines.push(`Mother's Name: ${gov.motherName.trim()}`);
+    if (gov.grandfatherName.trim()) lines.push(`Grandfather's Name: ${gov.grandfatherName.trim()}`);
+    if (gov.spouseName.trim()) lines.push(`Spouse's Name: ${gov.spouseName.trim()}`);
+    if (p.phone.trim() || p.email.trim()) {
+      lines.push(`Contact: ${[p.phone.trim(), p.email.trim()].filter(Boolean).join(' | ')}`);
+    }
+    if (gov.keyExperienceStatement.trim()) {
+      lines.push('', 'KEY EXPERIENCE & QUALIFICATIONS', '-------------------------------', gov.keyExperienceStatement.trim());
+    }
+  } else {
+    if (p.fullName.trim()) {
+      lines.push(p.fullName.trim());
+    }
+    if (p.headline.trim()) {
+      lines.push(p.headline.trim());
+    }
 
-  const addressParts = [p.addressText.trim(), p.district ? `${p.district}, Nepal` : '']
-    .filter(Boolean)
-    .join(', ');
-  const contactItems = [p.phone.trim(), p.email.trim(), addressParts, p.portfolioUrl.trim()].filter(
-    Boolean
-  );
-  if (contactItems.length > 0) {
-    lines.push(contactItems.join(' | '));
-  }
+    const addressParts = [p.addressText.trim(), p.district ? `${p.district}, Nepal` : '']
+      .filter(Boolean)
+      .join(', ');
+    const contactItems = [p.phone.trim(), p.email.trim(), addressParts, p.portfolioUrl.trim()].filter(
+      Boolean
+    );
+    if (contactItems.length > 0) {
+      lines.push(contactItems.join(' | '));
+    }
 
-  if (p.showPersonalExtras && (p.dateOfBirth.trim() || p.nationality.trim())) {
-    const extras = [
-      p.dateOfBirth.trim() ? `DOB: ${p.dateOfBirth.trim()}` : '',
-      p.nationality.trim() ? `Nationality: ${p.nationality.trim()}` : '',
-    ].filter(Boolean);
-    if (extras.length > 0) lines.push(extras.join(' | '));
-  }
+    if (p.showPersonalExtras && (p.dateOfBirth.trim() || p.nationality.trim())) {
+      const extras = [
+        p.dateOfBirth.trim() ? `DOB: ${p.dateOfBirth.trim()}` : '',
+        p.nationality.trim() ? `Nationality: ${p.nationality.trim()}` : '',
+      ].filter(Boolean);
+      if (extras.length > 0) lines.push(extras.join(' | '));
+    }
 
-  if (cv.summary.trim()) {
-    lines.push('', 'PROFESSIONAL SUMMARY', '--------------------', cv.summary.trim());
+    if (cv.summary.trim()) {
+      lines.push('', 'PROFESSIONAL SUMMARY', '--------------------', cv.summary.trim());
+    }
   }
 
   const validExp = cv.experiences.filter(
@@ -55,10 +108,10 @@ export function buildCvPlainText(cv: CvDocumentData): string {
     lines.push('', 'WORK EXPERIENCE', '---------------');
     for (const exp of validExp) {
       const titleOrg = [exp.jobTitle.trim(), exp.organization.trim()].filter(Boolean).join(' — ');
-      const meta = [
-        formatRange(exp.startMonth, exp.startYear, exp.endMonth, exp.endYear, exp.isCurrent),
-        exp.location.trim(),
-      ]
+      const dateStr =
+        exp.dateRangeOverride?.trim() ||
+        formatRange(exp.startMonth, exp.startYear, exp.endMonth, exp.endYear, exp.isCurrent);
+      const meta = [dateStr, exp.location.trim(), exp.employmentSector || '']
         .filter(Boolean)
         .join(' | ');
       if (titleOrg) lines.push(titleOrg);
@@ -73,7 +126,9 @@ export function buildCvPlainText(cv: CvDocumentData): string {
     lines.push('', 'EDUCATION', '---------');
     for (const edu of validEdu) {
       const years = [edu.startYear.trim(), edu.endYear.trim()].filter(Boolean).join(' – ');
-      const header = [edu.degree.trim(), edu.institution.trim()].filter(Boolean).join(' — ');
+      const header = [edu.degree.trim(), edu.institution.trim(), edu.faculty?.trim() || '']
+        .filter(Boolean)
+        .join(' — ');
       const extra = [years, edu.grade.trim()].filter(Boolean).join(' | ');
       if (header) lines.push(header);
       if (extra) lines.push(extra);
@@ -81,7 +136,7 @@ export function buildCvPlainText(cv: CvDocumentData): string {
   }
 
   const validSkills = cv.skills.map((s) => s.trim()).filter(Boolean);
-  if (validSkills.length > 0) {
+  if (cv.template !== 'loksewa' && validSkills.length > 0) {
     lines.push('', 'SKILLS', '------', validSkills.join(', '));
   }
 
@@ -91,7 +146,13 @@ export function buildCvPlainText(cv: CvDocumentData): string {
       '',
       'LANGUAGES',
       '---------',
-      validLangs.map((l) => `${l.name.trim()} (${l.level})`).join(' · ')
+      validLangs
+        .map((l) =>
+          cv.template === 'loksewa'
+            ? `${l.name.trim()} (Speaking: ${l.speaking || 'Good'}, Reading: ${l.reading || 'Good'}, Writing: ${l.writing || 'Good'})`
+            : `${l.name.trim()} (${l.level})`
+        )
+        .join(' · ')
     );
   }
 
@@ -99,102 +160,136 @@ export function buildCvPlainText(cv: CvDocumentData): string {
   if (validTrainings.length > 0) {
     lines.push('', 'TRAINING & CERTIFICATIONS', '-------------------------');
     for (const t of validTrainings) {
-      const head = [t.title.trim(), t.provider.trim(), t.year.trim()].filter(Boolean).join(' — ');
+      const head = [t.title.trim(), t.provider.trim(), t.duration?.trim() || t.year.trim()]
+        .filter(Boolean)
+        .join(' — ');
       if (head) lines.push(`• ${head}`);
       if (t.notes.trim()) lines.push(`  ${t.notes.trim()}`);
     }
   }
 
-  const validProjects = cv.projects.filter((pr) => pr.name.trim() || pr.description.trim());
-  if (validProjects.length > 0) {
-    lines.push('', 'PROJECTS', '--------');
-    for (const pr of validProjects) {
-      const head = [pr.name.trim(), pr.roleOrYear.trim()].filter(Boolean).join(' — ');
-      if (head) lines.push(head);
-      if (pr.url.trim()) lines.push(pr.url.trim());
-      if (pr.description.trim()) lines.push(pr.description.trim());
-      lines.push('');
-    }
-  }
-
-  const validVol = cv.volunteering.filter((v) => v.title.trim() || v.organization.trim());
-  if (validVol.length > 0) {
-    lines.push('', 'VOLUNTEERING & ACHIEVEMENTS', '---------------------------');
-    for (const v of validVol) {
-      const head = [v.title.trim(), v.organization.trim(), v.year.trim()]
-        .filter(Boolean)
-        .join(' — ');
-      if (head) lines.push(head);
-      if (v.description.trim()) lines.push(v.description.trim());
-    }
-  }
-
-  if (cv.referencesAvailableOnRequest) {
-    lines.push('', 'REFERENCES', '----------', 'References available on request.');
-  } else {
-    const validRefs = cv.references.filter((r) => r.name.trim() || r.organization.trim());
-    if (validRefs.length > 0) {
-      lines.push('', 'REFERENCES', '----------');
-      for (const r of validRefs) {
-        const who = [r.name.trim(), r.title.trim(), r.organization.trim()]
-          .filter(Boolean)
-          .join(', ');
-        const contact = [r.phone.trim(), r.email.trim()].filter(Boolean).join(' · ');
-        if (who) lines.push(who);
-        if (contact) lines.push(contact);
+  if (cv.template !== 'loksewa') {
+    const validProjects = cv.projects.filter((pr) => pr.name.trim() || pr.description.trim());
+    if (validProjects.length > 0) {
+      lines.push('', 'PROJECTS', '--------');
+      for (const pr of validProjects) {
+        const head = [pr.name.trim(), pr.roleOrYear.trim()].filter(Boolean).join(' — ');
+        if (head) lines.push(head);
+        if (pr.url.trim()) lines.push(pr.url.trim());
+        if (pr.description.trim()) lines.push(pr.description.trim());
+        lines.push('');
       }
     }
+
+    const validVol = cv.volunteering.filter((v) => v.title.trim() || v.organization.trim());
+    if (validVol.length > 0) {
+      lines.push('', 'VOLUNTEERING & ACHIEVEMENTS', '---------------------------');
+      for (const v of validVol) {
+        const head = [v.title.trim(), v.organization.trim(), v.year.trim()]
+          .filter(Boolean)
+          .join(' — ');
+        if (head) lines.push(head);
+        if (v.description.trim()) lines.push(v.description.trim());
+      }
+    }
+
+    if (cv.referencesAvailableOnRequest) {
+      lines.push('', 'REFERENCES', '----------', 'References available on request.');
+    } else {
+      const validRefs = cv.references.filter((r) => r.name.trim() || r.organization.trim());
+      if (validRefs.length > 0) {
+        lines.push('', 'REFERENCES', '----------');
+        for (const r of validRefs) {
+          const who = [r.name.trim(), r.title.trim(), r.organization.trim()]
+            .filter(Boolean)
+            .join(', ');
+          const contact = [r.phone.trim(), r.email.trim()].filter(Boolean).join(' · ');
+          if (who) lines.push(who);
+          if (contact) lines.push(contact);
+        }
+      }
+    }
+  } else {
+    lines.push(
+      '',
+      'I declare that the above information is true and correct.',
+      `Date: ${gov.declarationDate.trim() || '________________'}`
+    );
   }
 
   return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
-}
-
-export function printCvDocument(fullName: string): void {
-  if (typeof window === 'undefined') return;
-  const originalTitle = document.title;
-  const cleanName = fullName
-    .trim()
-    .replace(/[^a-zA-Z0-9\u0900-\u097F]+/g, '_')
-    .replace(/^_+|_+$/g, '');
-  document.title = cleanName ? `${cleanName}_CV` : 'JobsGhar_CV';
-
-  let restored = false;
-  const restore = () => {
-    if (restored) return;
-    restored = true;
-    document.title = originalTitle;
-    window.removeEventListener('afterprint', restore);
-  };
-
-  window.addEventListener('afterprint', restore);
-  window.print();
-  setTimeout(restore, 1500);
-}
-
-export function downloadCvTextFile(cv: CvDocumentData): void {
-  if (typeof window === 'undefined') return;
-  const text = buildCvPlainText(cv);
-  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  const slug =
-    cv.personal.fullName
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '') || 'my-cv';
-  a.href = url;
-  a.download = `${slug}-cv.txt`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
 }
 
 export async function copyCvPlainText(cv: CvDocumentData): Promise<boolean> {
   if (typeof navigator === 'undefined' || !navigator.clipboard) return false;
   await navigator.clipboard.writeText(buildCvPlainText(cv));
   return true;
+}
+
+export function openDedicatedPrintTab(): { opened: boolean } {
+  if (typeof window === 'undefined') return { opened: false };
+  const printWindow = window.open('/resume-builder/print?autoprint=1', '_blank', 'noopener');
+  if (!printWindow || printWindow.closed || typeof printWindow.closed === 'undefined') {
+    return { opened: false };
+  }
+  return { opened: true };
+}
+
+export function printViaHiddenIframe(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (typeof document === 'undefined') {
+      reject(new Error('Print is only available in a browser.'));
+      return;
+    }
+    const existing = document.getElementById('jobsghar-print-iframe');
+    if (existing) existing.remove();
+
+    const iframe = document.createElement('iframe');
+    iframe.id = 'jobsghar-print-iframe';
+    iframe.setAttribute('aria-hidden', 'true');
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '1px';
+    iframe.style.height = '1px';
+    iframe.style.opacity = '0';
+    iframe.style.pointerEvents = 'none';
+    iframe.style.border = '0';
+    iframe.src = '/resume-builder/print';
+
+    const cleanup = () => {
+      setTimeout(() => {
+        if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+      }, 2000);
+    };
+
+    iframe.onload = () => {
+      try {
+        const win = iframe.contentWindow;
+        if (!win) {
+          reject(new Error('Unable to access print frame.'));
+          cleanup();
+          return;
+        }
+        setTimeout(() => {
+          win.focus();
+          win.print();
+          resolve();
+          cleanup();
+        }, 450);
+      } catch (err) {
+        reject(err instanceof Error ? err : new Error('Print failed inside embedded frame.'));
+        cleanup();
+      }
+    };
+
+    iframe.onerror = () => {
+      reject(new Error('Unable to load print sheet.'));
+      cleanup();
+    };
+
+    document.body.appendChild(iframe);
+  });
 }
 
 export async function processCvPhotoFile(file: File): Promise<string> {

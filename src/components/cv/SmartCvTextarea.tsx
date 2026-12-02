@@ -1,0 +1,139 @@
+import React, { useState } from 'react';
+import { Sparkles, Undo2 } from 'lucide-react';
+import { cleanCvText, cleanPastedFragment } from '../../lib/cvTextCleanup';
+
+interface SmartCvTextareaProps {
+  id?: string;
+  label?: string;
+  ariaLabel?: string;
+  value: string;
+  onChangeValue: (nextValue: string) => void;
+  placeholder?: string;
+  rows?: number;
+  allowBullets?: boolean;
+  singleParagraph?: boolean;
+  headerRight?: React.ReactNode;
+  footerHint?: React.ReactNode;
+  className?: string;
+}
+
+export function SmartCvTextarea({
+  id,
+  label,
+  ariaLabel,
+  value,
+  onChangeValue,
+  placeholder,
+  rows = 4,
+  allowBullets = true,
+  singleParagraph = false,
+  headerRight,
+  footerHint,
+  className = '',
+}: SmartCvTextareaProps) {
+  const [undoSnapshot, setUndoSnapshot] = useState<string | null>(null);
+  const [formattedNotice, setFormattedNotice] = useState(false);
+
+  const runAutoFormat = (sourceText: string) => {
+    const cleaned = cleanCvText(sourceText, { allowBullets, singleParagraph });
+    if (cleaned !== sourceText) {
+      setUndoSnapshot(sourceText);
+      onChangeValue(cleaned);
+      setFormattedNotice(true);
+      setTimeout(() => setFormattedNotice(false), 1800);
+    }
+  };
+
+  const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const pasted = e.clipboardData.getData('text');
+    if (!pasted) return;
+
+    const cleanedPaste = cleanPastedFragment(pasted, { allowBullets, singleParagraph });
+    const target = e.currentTarget;
+    const start = target.selectionStart ?? value.length;
+    const end = target.selectionEnd ?? value.length;
+
+    const before = value.slice(0, start);
+    const after = value.slice(end);
+    const combinedRaw = `${before}${cleanedPaste}${after}`;
+    const combinedCleaned = cleanCvText(combinedRaw, { allowBullets, singleParagraph });
+
+    if (combinedCleaned !== value || cleanedPaste !== pasted) {
+      e.preventDefault();
+      setUndoSnapshot(value);
+      onChangeValue(combinedCleaned);
+      setFormattedNotice(true);
+      setTimeout(() => setFormattedNotice(false), 1800);
+    }
+  };
+
+  const handleBlur = () => {
+    if (!value.trim()) return;
+    runAutoFormat(value);
+  };
+
+  const handleUndo = () => {
+    if (undoSnapshot === null) return;
+    onChangeValue(undoSnapshot);
+    setUndoSnapshot(null);
+    setFormattedNotice(false);
+  };
+
+  return (
+    <div className="space-y-1.5">
+      {(label || headerRight || undoSnapshot !== null || value.trim().length > 0) && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {label ? (
+            <label htmlFor={id} className="text-xs font-medium text-[#1F2A37]">
+              {label}
+            </label>
+          ) : (
+            <span />
+          )}
+
+          <div className="flex flex-wrap items-center gap-2">
+            {headerRight}
+
+            {undoSnapshot !== null && (
+              <button
+                type="button"
+                onClick={handleUndo}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 text-[11px] font-semibold text-amber-900 whitespace-nowrap cursor-pointer transition-colors"
+              >
+                <Undo2 className="w-3 h-3" />
+                <span>Undo</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => runAutoFormat(value)}
+              disabled={!value.trim()}
+              title="Clean extra spaces, fix broken line wraps, and format bullets"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EAF3FC] hover:bg-[#D7E9FA] disabled:opacity-40 text-[11px] font-semibold text-[#1E4E8C] whitespace-nowrap cursor-pointer disabled:cursor-default transition-colors"
+            >
+              <Sparkles className="w-3 h-3" />
+              <span>{formattedNotice ? 'Formatted' : 'Auto-format'}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      <textarea
+        id={id}
+        aria-label={ariaLabel || label}
+        rows={rows}
+        value={value}
+        onChange={(e) => {
+          onChangeValue(e.target.value);
+        }}
+        onPaste={handlePaste}
+        onBlur={handleBlur}
+        placeholder={placeholder}
+        className={`w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm leading-relaxed focus:outline-none focus:border-[#4A90D9] focus:bg-white ${className}`}
+      />
+
+      {footerHint}
+    </div>
+  );
+}

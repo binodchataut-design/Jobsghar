@@ -1,6 +1,12 @@
 import React from 'react';
 import { Phone, Mail, MapPin, Globe } from 'lucide-react';
-import type { CvAccentId, CvDocumentData } from '../../types/cv';
+import type {
+  CvAccentId,
+  CvDocumentData,
+  CvGovernmentAddress,
+  CvLanguageItem,
+} from '../../types/cv';
+import { adToBs } from '../../lib/bsDate';
 
 interface AccentTheme {
   text: string;
@@ -63,7 +69,33 @@ function formatDateSpan(
   return start || end || '';
 }
 
-function CvDescriptionText({
+function formatGovAddress(addr: CvGovernmentAddress): string {
+  const parts: string[] = [];
+  if (addr.tole.trim()) parts.push(addr.tole.trim());
+  const localWard = [
+    addr.localLevel.trim(),
+    addr.wardNo.trim() ? `Ward-${addr.wardNo.trim()}` : '',
+  ]
+    .filter(Boolean)
+    .join(', ');
+  if (localWard) parts.push(localWard);
+  if (addr.district.trim()) parts.push(addr.district.trim());
+  if (addr.province.trim()) parts.push(addr.province.trim());
+  return parts.join(', ');
+}
+
+function getLangRating(
+  lang: CvLanguageItem,
+  field: 'speaking' | 'reading' | 'writing'
+): 'Good' | 'Average' | 'Poor' {
+  const explicit = lang[field];
+  if (explicit) return explicit;
+  if (lang.level === 'Native' || lang.level === 'Fluent') return 'Good';
+  if (lang.level === 'Basic') return 'Poor';
+  return 'Average';
+}
+
+export function CvDescriptionText({
   text,
   compact = false,
 }: {
@@ -83,7 +115,7 @@ function CvDescriptionText({
       }
       continue;
     }
-    const bulletMatch = trimmed.match(/^(?:[-•*]|\u2022)\s+(.*)$/);
+    const bulletMatch = trimmed.match(/^(?:[-•*]|\u2022|\d+\))\s+(.*)$/);
     if (bulletMatch) {
       listBuf.push(bulletMatch[1]);
     } else {
@@ -102,13 +134,13 @@ function CvDescriptionText({
     <div className={compact ? 'space-y-1' : 'space-y-1.5'}>
       {blocks.map((block, idx) =>
         block.type === 'ul' ? (
-          <ul key={idx} className="list-disc pl-4 space-y-0.5 leading-snug">
+          <ul key={idx} className="list-disc pl-4 space-y-0.5 leading-[1.45] text-left [overflow-wrap:anywhere]">
             {block.items.map((item, i) => (
               <li key={i}>{item}</li>
             ))}
           </ul>
         ) : (
-          <p key={idx} className="leading-snug">
+          <p key={idx} className="cv-prose-justify leading-[1.5]">
             {block.text}
           </p>
         )
@@ -117,9 +149,16 @@ function CvDescriptionText({
   );
 }
 
-export function CvPreviewSheet({ cv }: { cv: CvDocumentData }) {
+export function CvPreviewSheet({
+  cv,
+  forExport = false,
+}: {
+  cv: CvDocumentData;
+  forExport?: boolean;
+}) {
   const theme = ACCENT_THEMES[cv.accentColor] || ACCENT_THEMES['deep-blue'];
   const p = cv.personal;
+  const gov = cv.government;
 
   const fullAddress = [p.addressText.trim(), p.district ? `${p.district}, Nepal` : '']
     .filter(Boolean)
@@ -143,6 +182,15 @@ export function CvPreviewSheet({ cv }: { cv: CvDocumentData }) {
   const validReferences = cv.references.filter((r) => r.name.trim() || r.organization.trim());
   const showReferencesSection = cv.referencesAvailableOnRequest || validReferences.length > 0;
 
+  const hasGovSpecificContent = Boolean(
+    gov.fullNameNepali.trim() ||
+      gov.citizenshipNumber.trim() ||
+      gov.fatherName.trim() ||
+      gov.motherName.trim() ||
+      gov.keyExperienceStatement.trim() ||
+      gov.trainingsDelivered.length
+  );
+
   const hasAnyContent = Boolean(
     p.fullName.trim() ||
       p.headline.trim() ||
@@ -158,17 +206,34 @@ export function CvPreviewSheet({ cv }: { cv: CvDocumentData }) {
       validTrainings.length ||
       validProjects.length ||
       validVolunteering.length ||
-      validReferences.length
+      validReferences.length ||
+      (cv.template === 'loksewa' && hasGovSpecificContent)
   );
 
   const baseSizeClass =
     cv.fontSize === 'small'
-      ? 'text-[11px] leading-[1.42] cv-print-size-small'
-      : 'text-[12px] sm:text-[12.5px] leading-[1.48] cv-print-size-normal';
+      ? 'text-[11px] leading-[1.44] cv-print-size-small'
+      : 'text-[12px] sm:text-[12.5px] leading-[1.5] cv-print-size-normal';
 
   const contactItems = [p.phone.trim(), p.email.trim(), fullAddress, p.portfolioUrl.trim()].filter(
     Boolean
   );
+
+  const renderSummaryBlocks = (summaryText: string) => {
+    const paragraphs = summaryText
+      .split(/\n{2,}/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    return (
+      <div className="space-y-1.5">
+        {paragraphs.map((para, idx) => (
+          <p key={idx} className="cv-prose-justify leading-[1.5]">
+            {para}
+          </p>
+        ))}
+      </div>
+    );
+  };
 
   const renderMainSections = (options: {
     classicBlack?: boolean;
@@ -178,7 +243,7 @@ export function CvPreviewSheet({ cv }: { cv: CvDocumentData }) {
     const isClassic = Boolean(options.classicBlack);
     const isCompact = Boolean(options.compact);
     const headingClass = isClassic
-      ? 'font-heading text-[11.5px] font-bold uppercase tracking-wider text-black border-b border-black pb-0.5 mb-2 break-after-avoid'
+      ? 'font-heading text-[11.5px] font-bold uppercase tracking-wider text-[#000000] border-b border-[#000000] pb-0.5 mb-2 break-after-avoid'
       : `font-heading ${
           isCompact ? 'text-[11px] mb-1.5' : 'text-[12px] mb-2'
         } font-bold uppercase tracking-wider ${theme.text} border-b ${theme.rule} pb-0.5 break-after-avoid`;
@@ -191,7 +256,7 @@ export function CvPreviewSheet({ cv }: { cv: CvDocumentData }) {
         {cv.summary.trim() && (
           <section className="break-inside-avoid">
             <h2 className={headingClass}>Professional Summary</h2>
-            <p className="whitespace-pre-line">{cv.summary.trim()}</p>
+            {renderSummaryBlocks(cv.summary.trim())}
           </section>
         )}
 
@@ -200,13 +265,15 @@ export function CvPreviewSheet({ cv }: { cv: CvDocumentData }) {
             <h2 className={headingClass}>Work Experience</h2>
             <div className={itemSpacing}>
               {validExperiences.map((exp) => {
-                const dateRange = formatDateSpan(
-                  exp.startMonth,
-                  exp.startYear,
-                  exp.endMonth,
-                  exp.endYear,
-                  exp.isCurrent
-                );
+                const dateRange =
+                  exp.dateRangeOverride?.trim() ||
+                  formatDateSpan(
+                    exp.startMonth,
+                    exp.startYear,
+                    exp.endMonth,
+                    exp.endYear,
+                    exp.isCurrent
+                  );
                 return (
                   <div key={exp.id} className="break-inside-avoid">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-2">
@@ -254,9 +321,11 @@ export function CvPreviewSheet({ cv }: { cv: CvDocumentData }) {
                         <span className="text-[0.88em] text-[#4B5563] tabular-nums">{years}</span>
                       )}
                     </div>
-                    {(edu.institution.trim() || edu.grade.trim()) && (
+                    {(edu.institution.trim() || edu.faculty?.trim() || edu.grade.trim()) && (
                       <p className="text-[0.92em] text-[#4B5563]">
-                        {[edu.institution.trim(), edu.grade.trim()].filter(Boolean).join(' · ')}
+                        {[edu.institution.trim(), edu.faculty?.trim(), edu.grade.trim()]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </p>
                     )}
                   </div>
@@ -278,7 +347,7 @@ export function CvPreviewSheet({ cv }: { cv: CvDocumentData }) {
               <section className="break-inside-avoid">
                 <h2 className={headingClass}>Skills</h2>
                 {isClassic || isCompact ? (
-                  <p>{validSkills.join(' · ')}</p>
+                  <p className="leading-[1.45]">{validSkills.join(' · ')}</p>
                 ) : (
                   <div className="flex flex-wrap gap-1.5">
                     {validSkills.map((skill, i) => (
@@ -313,9 +382,9 @@ export function CvPreviewSheet({ cv }: { cv: CvDocumentData }) {
                 <div key={t.id} className="break-inside-avoid">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-2">
                     <span className="font-semibold text-[#111827]">{t.title.trim()}</span>
-                    {t.year.trim() && (
+                    {(t.duration?.trim() || t.year.trim()) && (
                       <span className="text-[0.88em] text-[#4B5563] tabular-nums">
-                        {t.year.trim()}
+                        {t.duration?.trim() || t.year.trim()}
                       </span>
                     )}
                   </div>
@@ -410,7 +479,7 @@ export function CvPreviewSheet({ cv }: { cv: CvDocumentData }) {
     );
   };
 
-  if (!hasAnyContent) {
+  if (!hasAnyContent && cv.template !== 'loksewa') {
     return (
       <div
         id="cv-print-sheet"
@@ -425,17 +494,42 @@ export function CvPreviewSheet({ cv }: { cv: CvDocumentData }) {
     );
   }
 
+  // Computed BS/AD strings for Loksewa table
+  const dobBsDisplay =
+    gov.dobBs.trim() || (p.dateOfBirth ? adToBs(p.dateOfBirth)?.formattedShortEn || '' : '');
+  const dobAdDisplay = p.dateOfBirth.trim();
+  const dobCombined = [
+    dobBsDisplay ? `BS: ${dobBsDisplay}` : '',
+    dobAdDisplay ? `AD: ${dobAdDisplay}` : '',
+  ]
+    .filter(Boolean)
+    .join(' / ');
+
+  const citIssueCombined = [
+    gov.citizenshipIssueDateBs.trim() ? `BS: ${gov.citizenshipIssueDateBs.trim()}` : '',
+    gov.citizenshipIssueDateAd.trim() ? `AD: ${gov.citizenshipIssueDateAd.trim()}` : '',
+  ]
+    .filter(Boolean)
+    .join(' / ');
+
+  const permAddressText = formatGovAddress(gov.permanentAddress) || fullAddress;
+  const tempAddressText = formatGovAddress(gov.temporaryAddress) || fullAddress;
+
+  const sheetBorderClass = forExport
+    ? 'border-0 rounded-none shadow-none min-h-0'
+    : 'rounded-xl border border-[#DCE8F6] shadow-[0_8px_32px_rgba(30,78,140,0.09)] print:border-0 print:rounded-none print:shadow-none print:min-h-0';
+
   return (
     <div
       id="cv-print-sheet"
-      className={`cv-sheet-print font-nepali w-full min-h-[700px] sm:min-h-[900px] bg-white text-[#1F2A37] rounded-xl border border-[#DCE8F6] shadow-[0_8px_32px_rgba(30,78,140,0.09)] overflow-hidden print:border-0 print:rounded-none print:shadow-none print:min-h-0 ${baseSizeClass}`}
+      className={`cv-sheet-print font-nepali w-full min-h-[700px] sm:min-h-[900px] bg-[#FFFFFF] text-[#1F2A37] overflow-hidden ${sheetBorderClass} ${baseSizeClass}`}
     >
       {/* TEMPLATE 1: CLASSIC (Black & White Single Column) */}
       {cv.template === 'classic' && (
-        <div className="p-6 sm:p-9 print:p-0 space-y-5">
-          <header className="border-b-2 border-black pb-4 flex items-start justify-between gap-4">
+        <div className={forExport ? 'p-0 space-y-5' : 'p-6 sm:p-9 print:p-0 space-y-5'}>
+          <header className="border-b-2 border-[#000000] pb-4 flex items-start justify-between gap-4">
             <div className="space-y-1 min-w-0">
-              <h1 className="font-heading text-[1.75em] font-bold text-black leading-tight">
+              <h1 className="font-heading text-[1.75em] font-bold text-[#000000] leading-tight">
                 {p.fullName.trim() || 'Your Full Name'}
               </h1>
               {p.headline.trim() && (
@@ -461,7 +555,7 @@ export function CvPreviewSheet({ cv }: { cv: CvDocumentData }) {
               <img
                 src={p.photoDataUrl}
                 alt={p.fullName || 'Candidate photo'}
-                className="w-20 h-20 object-cover border border-neutral-400 shrink-0"
+                className="w-20 h-20 object-cover border border-[#9CA3AF] shrink-0"
               />
             )}
           </header>
@@ -472,17 +566,22 @@ export function CvPreviewSheet({ cv }: { cv: CvDocumentData }) {
 
       {/* TEMPLATE 2: MODERN BLUE (Sidebar + Main Column) */}
       {cv.template === 'modern-blue' && (
-        <div className="grid grid-cols-1 sm:grid-cols-12 print:grid-cols-12 min-h-[700px] sm:min-h-[900px] print:min-h-0">
-          {/* Sidebar */}
+        <div
+          className={`grid ${
+            forExport ? 'grid-cols-12 min-h-0' : 'grid-cols-1 sm:grid-cols-12 print:grid-cols-12 min-h-[700px] sm:min-h-[900px] print:min-h-0'
+          }`}
+        >
           <aside
-            className={`sm:col-span-4 print:col-span-4 ${theme.softBg} p-5 sm:p-6 print:p-5 space-y-5 border-b sm:border-b-0 sm:border-r print:border-r ${theme.rule}`}
+            className={`${
+              forExport ? 'col-span-4 p-5 border-r' : 'sm:col-span-4 print:col-span-4 p-5 sm:p-6 print:p-5 border-b sm:border-b-0 sm:border-r print:border-r'
+            } ${theme.softBg} space-y-5 ${theme.rule}`}
           >
             {showPhoto && (
               <div className="flex justify-center sm:justify-start">
                 <img
                   src={p.photoDataUrl}
                   alt={p.fullName || 'Candidate photo'}
-                  className={`w-24 h-24 rounded-xl object-cover border-2 ${theme.border} bg-white`}
+                  className={`w-24 h-24 rounded-xl object-cover border-2 ${theme.border} bg-[#FFFFFF]`}
                 />
               </div>
             )}
@@ -550,7 +649,7 @@ export function CvPreviewSheet({ cv }: { cv: CvDocumentData }) {
                 >
                   Skills
                 </h2>
-                <ul className="space-y-1 text-[0.9em]">
+                <ul className="space-y-1 text-[0.9em] text-left">
                   {validSkills.map((skill, idx) => (
                     <li key={`${skill}-${idx}`} className="leading-snug">
                       • {skill}
@@ -579,8 +678,11 @@ export function CvPreviewSheet({ cv }: { cv: CvDocumentData }) {
             )}
           </aside>
 
-          {/* Main Content */}
-          <div className="sm:col-span-8 print:col-span-8 p-5 sm:p-7 print:p-6 space-y-4">
+          <div
+            className={`${
+              forExport ? 'col-span-8 p-6' : 'sm:col-span-8 print:col-span-8 p-5 sm:p-7 print:p-6'
+            } space-y-4`}
+          >
             <header className={`border-b-2 ${theme.border} pb-3`}>
               <h1 className={`font-heading text-[1.8em] font-bold ${theme.text} leading-tight`}>
                 {p.fullName.trim() || 'Your Full Name'}
@@ -599,7 +701,7 @@ export function CvPreviewSheet({ cv }: { cv: CvDocumentData }) {
 
       {/* TEMPLATE 3: COMPACT (Dense 1-Page ATS) */}
       {cv.template === 'compact' && (
-        <div className="p-5 sm:p-7 print:p-0 space-y-3">
+        <div className={forExport ? 'p-0 space-y-3' : 'p-5 sm:p-7 print:p-0 space-y-3'}>
           <header className={`border-b-2 ${theme.border} pb-2.5 flex items-center justify-between gap-4`}>
             <div className="space-y-0.5 min-w-0">
               <div className="flex flex-wrap items-baseline gap-x-2.5">
@@ -638,6 +740,498 @@ export function CvPreviewSheet({ cv }: { cv: CvDocumentData }) {
           </header>
 
           {renderMainSections({ compact: true })}
+        </div>
+      )}
+
+      {/* TEMPLATE 4: NEPAL GOVERNMENT (LOKSEWA STYLE - Formal B&W Bilingual Tables) */}
+      {cv.template === 'loksewa' && (
+        <div
+          className={`${
+            forExport ? 'p-0 space-y-3.5' : 'p-5 sm:p-8 print:p-0 space-y-3.5'
+          } text-[#000000] bg-[#FFFFFF]`}
+        >
+          {/* Format Label + Bilingual Document Title + Passport Photo Box */}
+          <div className="flex items-start justify-between gap-4 border-b-2 border-[#000000] pb-3">
+            <div className="space-y-1 flex-1 min-w-0">
+              <p className="text-[0.78em] text-[#374151] italic">
+                Common government application format. Always follow the exact format in the vacancy notice.
+              </p>
+              <h1 className="font-heading text-[1.45em] font-bold text-[#000000] leading-snug">
+                वैयक्तिक विवरण / Curriculum Vitae
+              </h1>
+              {(gov.fullNameNepali.trim() || p.fullName.trim()) && (
+                <p className="text-[1.08em] font-bold text-[#000000]">
+                  {[gov.fullNameNepali.trim(), p.fullName.trim()].filter(Boolean).join(' / ')}
+                </p>
+              )}
+              {p.headline.trim() && (
+                <p className="text-[0.95em] text-[#111827]">
+                  <span className="font-semibold">आवेदित पद / Post Applied:</span> {p.headline.trim()}
+                </p>
+              )}
+            </div>
+
+            {/* Passport-size photo box */}
+            <div className="w-[88px] h-[108px] border border-[#000000] flex items-center justify-center text-center p-1 shrink-0 bg-[#FFFFFF]">
+              {showPhoto ? (
+                <img
+                  src={p.photoDataUrl}
+                  alt={p.fullName || 'Passport photo'}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <span className="text-[9.5px] leading-tight text-[#4B5563]">
+                  पासपोर्ट साइज फोटो
+                  <br />
+                  Passport Size Photo
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* 1. Personal & Citizenship Details Table */}
+          <section className="break-inside-avoid">
+            <h2 className="font-heading text-[0.96em] font-bold bg-[#F3F4F6] border border-b-0 border-[#000000] px-2.5 py-1">
+              १. व्यक्तिगत विवरण / Personal Details
+            </h2>
+            <table className="w-full border-collapse border border-[#000000] text-[0.9em]">
+              <tbody>
+                <tr>
+                  <td className="border border-[#000000] px-2 py-1 font-semibold w-[36%]">
+                    पूरा नाम (नेपाली / English)
+                  </td>
+                  <td className="border border-[#000000] px-2 py-1" colSpan={3}>
+                    {[gov.fullNameNepali.trim(), p.fullName.trim()].filter(Boolean).join(' / ') || '—'}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="border border-[#000000] px-2 py-1 font-semibold">लिङ्ग / Gender</td>
+                  <td className="border border-[#000000] px-2 py-1 w-[20%]">{gov.gender || '—'}</td>
+                  <td className="border border-[#000000] px-2 py-1 font-semibold w-[22%]">
+                    वैवाहिक स्थिति / Marital Status
+                  </td>
+                  <td className="border border-[#000000] px-2 py-1">{gov.maritalStatus || '—'}</td>
+                </tr>
+                <tr>
+                  <td className="border border-[#000000] px-2 py-1 font-semibold">
+                    जन्म मिति / Date of Birth (BS &amp; AD)
+                  </td>
+                  <td className="border border-[#000000] px-2 py-1 tabular-nums" colSpan={3}>
+                    {dobCombined || '—'}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="border border-[#000000] px-2 py-1 font-semibold">
+                    नागरिकता नं. / Citizenship No.
+                  </td>
+                  <td className="border border-[#000000] px-2 py-1 tabular-nums">
+                    {gov.citizenshipNumber.trim() || '—'}
+                  </td>
+                  <td className="border border-[#000000] px-2 py-1 font-semibold">
+                    जारी जिल्ला / Issuing District
+                  </td>
+                  <td className="border border-[#000000] px-2 py-1">
+                    {gov.citizenshipDistrict.trim() || '—'}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="border border-[#000000] px-2 py-1 font-semibold">
+                    नागरिकता जारी मिति / Issue Date
+                  </td>
+                  <td className="border border-[#000000] px-2 py-1 tabular-nums">
+                    {citIssueCombined || '—'}
+                  </td>
+                  <td className="border border-[#000000] px-2 py-1 font-semibold">
+                    राष्ट्रियता / Nationality
+                  </td>
+                  <td className="border border-[#000000] px-2 py-1">
+                    {p.nationality.trim() || 'Nepali'}
+                  </td>
+                </tr>
+                {gov.showInclusionFields && (
+                  <tr>
+                    <td className="border border-[#000000] px-2 py-1 font-semibold">
+                      समावेशी समूह / Inclusion Group
+                    </td>
+                    <td className="border border-[#000000] px-2 py-1">
+                      {gov.inclusionGroup.trim() || '—'}
+                    </td>
+                    <td className="border border-[#000000] px-2 py-1 font-semibold">
+                      अपाङ्गता / Disability Status
+                    </td>
+                    <td className="border border-[#000000] px-2 py-1">
+                      {gov.disabilityStatus.trim() || '—'}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </section>
+
+          {/* 2. Family Details */}
+          <section className="break-inside-avoid">
+            <h2 className="font-heading text-[0.96em] font-bold bg-[#F3F4F6] border border-b-0 border-[#000000] px-2.5 py-1">
+              २. पारिवारिक विवरण / Family Details
+            </h2>
+            <table className="w-full border-collapse border border-[#000000] text-[0.9em]">
+              <tbody>
+                <tr>
+                  <td className="border border-[#000000] px-2 py-1 font-semibold w-[28%]">
+                    बुबाको नाम / Father&apos;s Name
+                  </td>
+                  <td className="border border-[#000000] px-2 py-1 w-[22%]">
+                    {gov.fatherName.trim() || '—'}
+                  </td>
+                  <td className="border border-[#000000] px-2 py-1 font-semibold w-[28%]">
+                    आमाको नाम / Mother&apos;s Name
+                  </td>
+                  <td className="border border-[#000000] px-2 py-1">
+                    {gov.motherName.trim() || '—'}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="border border-[#000000] px-2 py-1 font-semibold">
+                    बाजेको नाम / Grandfather&apos;s Name
+                  </td>
+                  <td className="border border-[#000000] px-2 py-1">
+                    {gov.grandfatherName.trim() || '—'}
+                  </td>
+                  <td className="border border-[#000000] px-2 py-1 font-semibold">
+                    पति/पत्नी / Spouse (Optional)
+                  </td>
+                  <td className="border border-[#000000] px-2 py-1">
+                    {gov.spouseName.trim() || '—'}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          {/* 3. Address & Contact Details */}
+          <section className="break-inside-avoid">
+            <h2 className="font-heading text-[0.96em] font-bold bg-[#F3F4F6] border border-b-0 border-[#000000] px-2.5 py-1">
+              ३. ठेगाना तथा सम्पर्क विवरण / Address &amp; Contact Details
+            </h2>
+            <table className="w-full border-collapse border border-[#000000] text-[0.9em]">
+              <tbody>
+                <tr>
+                  <td className="border border-[#000000] px-2 py-1 font-semibold w-[32%]">
+                    स्थायी ठेगाना / Permanent Address
+                  </td>
+                  <td className="border border-[#000000] px-2 py-1" colSpan={3}>
+                    {permAddressText || '—'}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="border border-[#000000] px-2 py-1 font-semibold">
+                    अस्थायी ठेगाना / Temporary Address
+                  </td>
+                  <td className="border border-[#000000] px-2 py-1" colSpan={3}>
+                    {tempAddressText || '—'}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="border border-[#000000] px-2 py-1 font-semibold">
+                    मोबाइल नं. / Mobile No.
+                  </td>
+                  <td className="border border-[#000000] px-2 py-1 tabular-nums">
+                    {p.phone.trim() || '—'}
+                  </td>
+                  <td className="border border-[#000000] px-2 py-1 font-semibold w-[18%]">
+                    इमेल / Email
+                  </td>
+                  <td className="border border-[#000000] px-2 py-1 break-all">
+                    {p.email.trim() || '—'}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          {/* 4. Educational Qualifications Table */}
+          {validEducation.length > 0 && (
+            <section className="break-inside-avoid">
+              <h2 className="font-heading text-[0.96em] font-bold bg-[#F3F4F6] border border-b-0 border-[#000000] px-2.5 py-1">
+                ४. शैक्षिक योग्यता / Educational Qualifications
+              </h2>
+              <table className="w-full border-collapse border border-[#000000] text-[0.88em]">
+                <thead>
+                  <tr className="bg-[#F9FAFB]">
+                    <th className="border border-[#000000] px-2 py-1 text-left">तह / Level</th>
+                    <th className="border border-[#000000] px-2 py-1 text-left">
+                      संस्था वा बोर्ड / Institution / Board
+                    </th>
+                    <th className="border border-[#000000] px-2 py-1 text-left">
+                      संकाय/विषय / Faculty
+                    </th>
+                    <th className="border border-[#000000] px-2 py-1 text-left">उत्तीर्ण वर्ष / Year</th>
+                    <th className="border border-[#000000] px-2 py-1 text-left">
+                      श्रेणी / % / GPA
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {validEducation.map((edu) => (
+                    <tr key={edu.id}>
+                      <td className="border border-[#000000] px-2 py-1 font-medium">
+                        {edu.degree.trim() || '—'}
+                      </td>
+                      <td className="border border-[#000000] px-2 py-1">
+                        {edu.institution.trim() || '—'}
+                      </td>
+                      <td className="border border-[#000000] px-2 py-1">
+                        {edu.faculty?.trim() || '—'}
+                      </td>
+                      <td className="border border-[#000000] px-2 py-1 tabular-nums">
+                        {edu.endYear.trim() || edu.startYear.trim() || '—'}
+                      </td>
+                      <td className="border border-[#000000] px-2 py-1">
+                        {edu.grade.trim() || '—'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          )}
+
+          {/* 5. Training Received Table */}
+          {validTrainings.length > 0 && (
+            <section className="break-inside-avoid">
+              <h2 className="font-heading text-[0.96em] font-bold bg-[#F3F4F6] border border-b-0 border-[#000000] px-2.5 py-1">
+                ५. प्राप्त तालिम / Training Received
+              </h2>
+              <table className="w-full border-collapse border border-[#000000] text-[0.88em]">
+                <thead>
+                  <tr className="bg-[#F9FAFB]">
+                    <th className="border border-[#000000] px-2 py-1 text-left">
+                      तालिम दिने संस्था / Provider
+                    </th>
+                    <th className="border border-[#000000] px-2 py-1 text-left">विषय / Subject</th>
+                    <th className="border border-[#000000] px-2 py-1 text-left">
+                      अवधि / मिति / Duration &amp; Date
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {validTrainings.map((trn) => (
+                    <tr key={trn.id}>
+                      <td className="border border-[#000000] px-2 py-1">
+                        {trn.provider.trim() || '—'}
+                      </td>
+                      <td className="border border-[#000000] px-2 py-1 font-medium">
+                        {trn.title.trim() || '—'}
+                      </td>
+                      <td className="border border-[#000000] px-2 py-1 tabular-nums">
+                        {trn.duration?.trim() || trn.year.trim() || '—'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          )}
+
+          {/* Optional Training Delivered Table */}
+          {gov.trainingsDelivered.some((t) => t.subject.trim() || t.organization.trim()) && (
+            <section className="break-inside-avoid">
+              <h2 className="font-heading text-[0.96em] font-bold bg-[#F3F4F6] border border-b-0 border-[#000000] px-2.5 py-1">
+                प्रदान गरिएको तालिम / Training Delivered
+              </h2>
+              <table className="w-full border-collapse border border-[#000000] text-[0.88em]">
+                <thead>
+                  <tr className="bg-[#F9FAFB]">
+                    <th className="border border-[#000000] px-2 py-1 text-left">विषय / Subject</th>
+                    <th className="border border-[#000000] px-2 py-1 text-left">
+                      आयोजक संस्था / Organization
+                    </th>
+                    <th className="border border-[#000000] px-2 py-1 text-left">
+                      अवधि / मिति / Duration
+                    </th>
+                    <th className="border border-[#000000] px-2 py-1 text-left">स्थान / Location</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {gov.trainingsDelivered
+                    .filter((t) => t.subject.trim() || t.organization.trim())
+                    .map((item) => (
+                      <tr key={item.id}>
+                        <td className="border border-[#000000] px-2 py-1 font-medium">
+                          {item.subject.trim() || '—'}
+                        </td>
+                        <td className="border border-[#000000] px-2 py-1">
+                          {item.organization.trim() || '—'}
+                        </td>
+                        <td className="border border-[#000000] px-2 py-1">
+                          {item.durationOrDate.trim() || '—'}
+                        </td>
+                        <td className="border border-[#000000] px-2 py-1">
+                          {item.location.trim() || '—'}
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </section>
+          )}
+
+          {/* 6. Work Experience Table */}
+          {validExperiences.length > 0 && (
+            <section>
+              <h2 className="font-heading text-[0.96em] font-bold bg-[#F3F4F6] border border-b-0 border-[#000000] px-2.5 py-1 break-after-avoid">
+                ६. कार्य अनुभव (पछिल्लो अनुभव सुरुमा) / Work Experience (Most Recent First)
+              </h2>
+              <table className="w-full border-collapse border border-[#000000] text-[0.86em]">
+                <thead>
+                  <tr className="bg-[#F9FAFB]">
+                    <th className="border border-[#000000] px-1.5 py-1 text-left">
+                      अवधि (BS/AD)
+                    </th>
+                    <th className="border border-[#000000] px-1.5 py-1 text-left">
+                      कार्यालय / Organization
+                    </th>
+                    <th className="border border-[#000000] px-1.5 py-1 text-left">पद / Position</th>
+                    <th className="border border-[#000000] px-1.5 py-1 text-left">
+                      कार्यस्थल / Station
+                    </th>
+                    <th className="border border-[#000000] px-1.5 py-1 text-left">प्रकार / Type</th>
+                    <th className="border border-[#000000] px-1.5 py-1 text-left">
+                      मुख्य जिम्मेवारी / Brief Duties
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {validExperiences.map((exp) => {
+                    const dates =
+                      exp.dateRangeOverride?.trim() ||
+                      formatDateSpan(
+                        exp.startMonth,
+                        exp.startYear,
+                        exp.endMonth,
+                        exp.endYear,
+                        exp.isCurrent
+                      );
+                    return (
+                      <tr key={exp.id} className="break-inside-avoid align-top">
+                        <td className="border border-[#000000] px-1.5 py-1 tabular-nums">
+                          {dates || '—'}
+                        </td>
+                        <td className="border border-[#000000] px-1.5 py-1">
+                          {exp.organization.trim() || '—'}
+                        </td>
+                        <td className="border border-[#000000] px-1.5 py-1 font-medium">
+                          {exp.jobTitle.trim() || '—'}
+                        </td>
+                        <td className="border border-[#000000] px-1.5 py-1">
+                          {exp.location.trim() || '—'}
+                        </td>
+                        <td className="border border-[#000000] px-1.5 py-1">
+                          {exp.employmentSector || 'Non-Government'}
+                        </td>
+                        <td className="border border-[#000000] px-1.5 py-1">
+                          {exp.description.trim() ? (
+                            <CvDescriptionText text={exp.description.trim()} compact />
+                          ) : (
+                            '—'
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </section>
+          )}
+
+          {/* 7. Language Skills Table */}
+          {validLanguages.length > 0 && (
+            <section className="break-inside-avoid">
+              <h2 className="font-heading text-[0.96em] font-bold bg-[#F3F4F6] border border-b-0 border-[#000000] px-2.5 py-1">
+                ७. भाषिक ज्ञान / Language Skills
+              </h2>
+              <table className="w-full border-collapse border border-[#000000] text-[0.88em]">
+                <thead>
+                  <tr className="bg-[#F9FAFB]">
+                    <th className="border border-[#000000] px-2 py-1 text-left">भाषा / Language</th>
+                    <th className="border border-[#000000] px-2 py-1 text-center">बोल्न / Speaking</th>
+                    <th className="border border-[#000000] px-2 py-1 text-center">पढ्न / Reading</th>
+                    <th className="border border-[#000000] px-2 py-1 text-center">लेख्न / Writing</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {validLanguages.map((lang) => (
+                    <tr key={lang.id}>
+                      <td className="border border-[#000000] px-2 py-1 font-medium">
+                        {lang.name.trim()}
+                      </td>
+                      <td className="border border-[#000000] px-2 py-1 text-center">
+                        {getLangRating(lang, 'speaking')}
+                      </td>
+                      <td className="border border-[#000000] px-2 py-1 text-center">
+                        {getLangRating(lang, 'reading')}
+                      </td>
+                      <td className="border border-[#000000] px-2 py-1 text-center">
+                        {getLangRating(lang, 'writing')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          )}
+
+          {/* 8. Key Experience and Qualifications Statement */}
+          {gov.keyExperienceStatement.trim() && (
+            <section className="break-inside-avoid">
+              <h2 className="font-heading text-[0.96em] font-bold bg-[#F3F4F6] border border-b-0 border-[#000000] px-2.5 py-1">
+                ८. मुख्य अनुभव तथा योग्यता विवरण / Key Experience &amp; Qualifications
+              </h2>
+              <div className="border border-[#000000] px-3 py-2 text-[0.9em]">
+                <CvDescriptionText text={gov.keyExperienceStatement.trim()} />
+              </div>
+            </section>
+          )}
+
+          {/* 9. Attachments Checklist */}
+          <section className="break-inside-avoid">
+            <h2 className="font-heading text-[0.96em] font-bold bg-[#F3F4F6] border border-b-0 border-[#000000] px-2.5 py-1">
+              ९. संलग्न कागजातहरूको विवरण / Attachments Checklist
+            </h2>
+            <div className="border border-[#000000] p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[0.86em]">
+              {gov.attachments.map((att) => (
+                <div key={att.id} className="flex items-start gap-2">
+                  <span className="font-bold text-[1.05em] leading-none mt-0.5">
+                    {att.checked ? '☑' : '☐'}
+                  </span>
+                  <span>
+                    {att.labelNe} / {att.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* 10. Declaration, Date & Signature Box */}
+          <footer className="break-inside-avoid border border-[#000000] p-3 space-y-4">
+            <p className="text-[0.9em] font-medium text-[#000000] cv-prose-justify">
+              I declare that the above information is true and correct. (माथि उल्लेखित सम्पूर्ण
+              विवरण सत्य र तथ्यपरक छन् भनी घोषणा गर्दछु।)
+            </p>
+            <div className="flex flex-wrap items-end justify-between gap-6 pt-2">
+              <div className="space-y-1 text-[0.88em]">
+                <p>
+                  <span className="font-semibold">मिति / Date:</span>{' '}
+                  {gov.declarationDate.trim() || '_____________________'}
+                </p>
+              </div>
+              <div className="flex flex-col items-center space-y-1">
+                <div className="w-44 h-12 border border-[#000000] bg-[#FFFFFF]" />
+                <span className="text-[0.85em] font-semibold">
+                  आवेदकको दस्तखत / Applicant&apos;s Signature
+                </span>
+              </div>
+            </div>
+          </footer>
         </div>
       )}
     </div>

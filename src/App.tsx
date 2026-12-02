@@ -16,6 +16,7 @@ import { JobDetailPage } from './pages/JobDetailPage';
 import { TendersPage } from './pages/TendersPage';
 import { TenderDetailPage } from './pages/TenderDetailPage';
 import { ResumeBuilderPage } from './pages/ResumeBuilderPage';
+import { ResumePrintPage } from './pages/ResumePrintPage';
 import { PostJobPage } from './pages/PostJobPage';
 import { AboutPage, ContactPage, PrivacyPage, TermsPage } from './pages/StaticPages';
 import { AdminPage } from './pages/AdminPage';
@@ -114,6 +115,10 @@ function AppShell({ initialData }: { initialData: InitialAppData }) {
   }, [pathname, origin, jobs, tenders, todayAd]);
 
   const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+
+  if (cleanPath === '/resume-builder/print') {
+    return <ResumePrintPage />;
+  }
 
   let pageContent: React.ReactNode;
   if (cleanPath === '/') {

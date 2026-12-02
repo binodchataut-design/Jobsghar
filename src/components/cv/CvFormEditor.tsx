@@ -8,6 +8,8 @@ import {
   ArrowDown,
   Upload,
   X,
+  CheckCircle2,
+  AlertTriangle,
 } from 'lucide-react';
 import type {
   CvDocumentData,
@@ -22,6 +24,9 @@ import type {
 } from '../../types/cv';
 import { CV_LANGUAGE_LEVELS, CV_MONTHS } from '../../types/cv';
 import { NEPAL_DISTRICTS } from '../../types/portal';
+import { analyzeSummaryQuality } from '../../lib/cvTextCleanup';
+import { SmartCvTextarea } from './SmartCvTextarea';
+import { CvLoksewaSections } from './CvLoksewaSections';
 
 function makeId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -140,6 +145,10 @@ export function CvFormEditor({
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoError, setPhotoError] = useState('');
 
+  if (cv.template === 'loksewa') {
+    return <CvLoksewaSections cv={cv} onChange={onChange} />;
+  }
+
   const toggleSection = (key: string) => {
     setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
   };
@@ -181,7 +190,6 @@ export function CvFormEditor({
     }
   };
 
-  // Experience handlers
   const addExperience = () => {
     const item: CvExperienceItem = {
       id: makeId('exp'),
@@ -205,7 +213,6 @@ export function CvFormEditor({
     }));
   };
 
-  // Education handlers
   const addEducation = () => {
     const item: CvEducationItem = {
       id: makeId('edu'),
@@ -225,7 +232,6 @@ export function CvFormEditor({
     }));
   };
 
-  // Skills handlers
   const handleAddSkill = () => {
     const tokens = skillInput
       .split(',')
@@ -240,17 +246,18 @@ export function CvFormEditor({
     setSkillInput('');
   };
 
-  // Languages handlers
   const addLanguage = (presetName = '') => {
     const item: CvLanguageItem = {
       id: makeId('lang'),
       name: presetName,
       level: presetName === 'Nepali' ? 'Native' : 'Fluent',
+      speaking: 'Good',
+      reading: 'Good',
+      writing: 'Good',
     };
     onChange((prev) => ({ ...prev, languages: [...prev.languages, item] }));
   };
 
-  // Training handlers
   const addTraining = () => {
     const item: CvTrainingItem = {
       id: makeId('trn'),
@@ -262,7 +269,6 @@ export function CvFormEditor({
     onChange((prev) => ({ ...prev, trainings: [...prev.trainings, item] }));
   };
 
-  // Project handlers
   const addProject = () => {
     const item: CvProjectItem = {
       id: makeId('prj'),
@@ -274,7 +280,6 @@ export function CvFormEditor({
     onChange((prev) => ({ ...prev, projects: [...prev.projects, item] }));
   };
 
-  // Volunteering handlers
   const addVolunteering = () => {
     const item: CvVolunteeringItem = {
       id: makeId('vol'),
@@ -286,7 +291,6 @@ export function CvFormEditor({
     onChange((prev) => ({ ...prev, volunteering: [...prev.volunteering, item] }));
   };
 
-  // Reference handlers
   const addReference = () => {
     const item: CvReferenceItem = {
       id: makeId('ref'),
@@ -303,8 +307,7 @@ export function CvFormEditor({
     }));
   };
 
-  const summaryCount = cv.summary.trim().length;
-  const summaryInIdealRange = summaryCount >= 300 && summaryCount <= 600;
+  const summaryQuality = analyzeSummaryQuality(cv.summary);
 
   return (
     <div className="space-y-4">
@@ -523,32 +526,61 @@ export function CvFormEditor({
       {/* 2. Professional Summary */}
       <SectionAccordion
         title="2. Professional Summary"
-        meta={`${summaryCount} chars`}
+        meta={`${summaryQuality.chars} chars · ${summaryQuality.label}`}
         open={openSections.summary}
         onToggle={() => toggleSection('summary')}
       >
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <label htmlFor="cv-summary" className="text-xs font-medium text-[#1F2A37]">
-              Career Overview (English or नेपाली)
-            </label>
+        <SmartCvTextarea
+          id="cv-summary"
+          label="Career Overview (English or नेपाली)"
+          value={cv.summary}
+          onChangeValue={(next) => onChange((prev) => ({ ...prev, summary: next }))}
+          rows={4}
+          allowBullets={false}
+          singleParagraph={false}
+          placeholder="Summarize your years of experience, core strengths, and the type of role you are targeting in Nepal..."
+          headerRight={
             <span
               className={`text-xs tabular-nums ${
-                summaryInIdealRange ? 'text-emerald-700 font-semibold' : 'text-[#6B7A8C]'
+                summaryQuality.status === 'ideal' || summaryQuality.status === 'acceptable'
+                  ? 'text-emerald-700 font-semibold'
+                  : summaryQuality.status === 'long'
+                    ? 'text-amber-700 font-semibold'
+                    : 'text-[#6B7A8C]'
               }`}
             >
-              {summaryCount} chars · Ideal: 300–600 characters
+              {summaryQuality.chars} chars
             </span>
-          </div>
-          <textarea
-            id="cv-summary"
-            rows={4}
-            value={cv.summary}
-            onChange={(e) => onChange((prev) => ({ ...prev, summary: e.target.value }))}
-            placeholder="Summarize your years of experience, core strengths, and the type of role you are targeting in Nepal..."
-            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm leading-relaxed focus:outline-none focus:border-[#4A90D9] focus:bg-white"
-          />
-        </div>
+          }
+          footerHint={
+            <div className="space-y-1.5 pt-0.5">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                {summaryQuality.status === 'ideal' || summaryQuality.status === 'acceptable' ? (
+                  <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>{summaryQuality.label}:</span>
+                  </span>
+                ) : summaryQuality.status === 'long' ? (
+                  <span className="inline-flex items-center gap-1 font-semibold text-amber-800">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{summaryQuality.label}:</span>
+                  </span>
+                ) : null}
+                <span className="text-[#6B7A8C]">{summaryQuality.hint}</span>
+              </div>
+
+              {summaryQuality.hasAllCapsWarning && (
+                <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5">
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    Avoid ALL-CAPS text in your summary — use normal sentence case for better
+                    readability.
+                  </span>
+                </p>
+              )}
+            </div>
+          }
+        />
       </SectionAccordion>
 
       {/* 3. Work Experience */}
@@ -683,18 +715,14 @@ export function CvFormEditor({
                 )}
               </div>
 
-              <div className="space-y-1">
-                <label className="block text-xs font-medium text-[#6B7A8C]">
-                  Key responsibilities &amp; achievements (type paragraphs or start lines with - )
-                </label>
-                <textarea
-                  rows={4}
-                  value={exp.description}
-                  onChange={(e) => updateExperience(exp.id, { description: e.target.value })}
-                  placeholder={'- Managed daily operations...\n- Improved turnaround time by 20%...'}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm leading-relaxed focus:outline-none focus:border-[#4A90D9]"
-                />
-              </div>
+              <SmartCvTextarea
+                label="Key responsibilities & achievements (paragraphs or bullet points)"
+                value={exp.description}
+                onChangeValue={(next) => updateExperience(exp.id, { description: next })}
+                rows={4}
+                placeholder={'• Managed daily operations...\n• Improved turnaround time by 20%...'}
+                className="bg-white"
+              />
             </div>
           ))}
 
@@ -1173,19 +1201,20 @@ export function CvFormEditor({
                   placeholder="Optional link (https://...)"
                   className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                 />
-                <textarea
-                  rows={2}
+                <SmartCvTextarea
+                  label="Project description"
                   value={prj.description}
-                  onChange={(e) =>
+                  onChangeValue={(next) =>
                     onChange((prev) => ({
                       ...prev,
                       projects: prev.projects.map((p) =>
-                        p.id === prj.id ? { ...p, description: e.target.value } : p
+                        p.id === prj.id ? { ...p, description: next } : p
                       ),
                     }))
                   }
+                  rows={2}
                   placeholder="Brief description of what you built or achieved"
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                  className="bg-white text-xs"
                 />
               </div>
             ))}
@@ -1280,19 +1309,20 @@ export function CvFormEditor({
                   placeholder="Organization / Event"
                   className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                 />
-                <textarea
-                  rows={2}
+                <SmartCvTextarea
+                  label="Short description"
                   value={vol.description}
-                  onChange={(e) =>
+                  onChangeValue={(next) =>
                     onChange((prev) => ({
                       ...prev,
                       volunteering: prev.volunteering.map((v) =>
-                        v.id === vol.id ? { ...v, description: e.target.value } : v
+                        v.id === vol.id ? { ...v, description: next } : v
                       ),
                     }))
                   }
+                  rows={2}
                   placeholder="Short description"
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                  className="bg-white text-xs"
                 />
               </div>
             ))}

@@ -59,6 +59,7 @@ export function render(url: string, data: InitialAppData): { html: string; headT
     '/jobs',
     '/tenders',
     '/resume-builder',
+    '/resume-builder/print',
     '/post-job',
     '/about',
     '/contact',

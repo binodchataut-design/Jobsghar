@@ -162,9 +162,9 @@ export function resolvePageMeta(params: {
 
   if (cleanPath === '/resume-builder') {
     return {
-      title: 'Free Resume & CV Builder for Nepal (PDF Download) | JobsGhar',
+      title: 'Free Resume & CV Builder for Nepal (PDF & Word) | JobsGhar',
       description:
-        'Create a clean, ATS-friendly CV in English or Nepali for jobs in Nepal. Choose from Classic, Modern Blue, and Compact A4 templates and download as PDF free.',
+        'Build a free CV for jobs in Nepal in English or Nepali. Includes Classic, Modern Blue, Compact, and Nepal Government (Loksewa style) templates with PDF, Word, and print.',
       canonicalUrl,
       robots: 'index, follow',
       ogType: 'website',
@@ -180,6 +180,17 @@ export function resolvePageMeta(params: {
           },
         })),
       },
+    };
+  }
+
+  if (cleanPath === '/resume-builder/print') {
+    return {
+      title: 'Print CV | JobsGhar',
+      description: 'Print-ready A4 CV sheet generated locally in your browser on JobsGhar.',
+      canonicalUrl,
+      robots: 'noindex, nofollow',
+      ogType: 'website',
+      jsonLd: null,
     };
   }
 
