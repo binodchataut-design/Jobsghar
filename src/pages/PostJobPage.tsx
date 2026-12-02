@@ -18,7 +18,7 @@ import {
 } from '../types/portal';
 import { addDaysAd, adToBs, daysBetweenAd, formatDualDate } from '../lib/bsDate';
 import { processCompanyLogoFile, type ProcessedLogo } from '../lib/imageProcessor';
-import { submitPublicJobToFirestore } from '../lib/firebase';
+import { describeFirestoreFailure, submitPublicJobToFirestore } from '../lib/firebase';
 import { Link } from '../lib/router';
 import { CompanyLogo } from '../components/CompanyLogo';
 import { FormattingTextarea } from '../components/admin/FormattingTextarea';
@@ -103,7 +103,12 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
 
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
-  const [submittedJob, setSubmittedJob] = useState<{ title: string; company: string } | null>(null);
+  const [technicalError, setTechnicalError] = useState('');
+  const [submittedJob, setSubmittedJob] = useState<{
+    title: string;
+    company: string;
+    referenceNumber: string;
+  } | null>(null);
 
   useEffect(() => {
     formLoadedAtRef.current = Date.now();
@@ -162,6 +167,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
     setMathAnswer('');
     setMathChallenge(makeMathChallenge());
     setErrors([]);
+    setTechnicalError('');
     setSubmittedJob(null);
     formLoadedAtRef.current = Date.now();
     setRecentCount(getRecentSubmissions().length);
@@ -284,17 +290,17 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Silent discard if hidden honeypot field is filled by bots
+    // Never show a fake success screen if the trap input was filled
     if (honeypot.trim().length > 0) {
-      setSubmittedJob({
-        title: title.trim() || 'Your job opening',
-        company: company.trim() || 'your organization',
-      });
+      setTechnicalError('');
+      setErrors(['We could not submit your job. Please reload the page and try again.']);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
     const validationErrors = validate();
     if (validationErrors.length > 0) {
+      setTechnicalError('');
       setErrors(validationErrors);
       if (mathChallenge && Number(mathAnswer.trim()) !== mathChallenge.a + mathChallenge.b) {
         setMathChallenge(makeMathChallenge());
@@ -305,10 +311,11 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
     }
 
     setErrors([]);
+    setTechnicalError('');
     setSubmitting(true);
 
     try {
-      await submitPublicJobToFirestore({
+      const saved = await submitPublicJobToFirestore({
         title,
         company,
         category,
@@ -329,17 +336,23 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
         logo,
       });
 
+      if (!saved || !saved.jobId) {
+        throw new Error('Missing saved job document ID from Firestore.');
+      }
+
       const updated = recordSubmissionTimestamp();
       setRecentCount(updated.length);
       setSubmittedJob({
         title: title.trim(),
         company: company.trim(),
+        referenceNumber: saved.jobId.slice(-8),
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch {
-      setErrors([
-        'We could not submit your job right now. Please check all fields (including deadline within 90 days) and try again.',
-      ]);
+    } catch (err) {
+      console.error('[JobsGhar] Failed to save public job submission:', err);
+      const { reason, technicalLine } = describeFirestoreFailure(err, 'public');
+      setErrors([reason]);
+      setTechnicalError(technicalLine);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setSubmitting(false);
@@ -362,6 +375,12 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
             <p className="font-nepali text-sm sm:text-base text-[#4A90D9]">
               तपाईंको रोजगारी सूचना प्राप्त भयो। समीक्षा पछि २४ घण्टाभित्र प्रकाशित गरिनेछ।
             </p>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#EAF3FC] border border-[#D4E6FA] text-sm font-semibold text-[#1E4E8C]">
+              <span>Reference number:</span>
+              <span className="font-mono tracking-wider font-bold text-[#1F2A37]">
+                {submittedJob.referenceNumber}
+              </span>
+            </div>
             <p className="text-sm sm:text-base text-[#6B7A8C] max-w-xl mx-auto leading-relaxed">
               We have received{' '}
               <span className="font-semibold text-[#1F2A37]">{submittedJob.title}</span> at{' '}
@@ -416,12 +435,15 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
         noValidate
         className="bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_4px_20px_rgba(30,78,140,0.05)] p-5 sm:p-8 space-y-6"
       >
-        {/* Honeypot anti-bot field (hidden from users and screen readers) */}
-        <div className="sr-only" aria-hidden="true">
-          <label htmlFor="company-website-confirm">Leave this field empty</label>
+        {/* Anti-bot trap hidden offscreen via CSS without autofill-triggering keywords */}
+        <div
+          aria-hidden="true"
+          className="absolute -left-[9999px] opacity-0 pointer-events-none"
+        >
+          <label htmlFor="hp_trap_x7">Leave blank</label>
           <input
-            id="company-website-confirm"
-            name="companyWebsiteConfirm"
+            id="hp_trap_x7"
+            name="hp_trap_x7"
             type="text"
             tabIndex={-1}
             autoComplete="off"
@@ -443,6 +465,11 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                 <li key={idx}>{err}</li>
               ))}
             </ul>
+            {technicalError && (
+              <p className="text-xs font-mono text-rose-700 pt-1.5 mt-1.5 border-t border-rose-200 break-words">
+                Technical code: {technicalError}
+              </p>
+            )}
           </div>
         )}
 

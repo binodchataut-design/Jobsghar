@@ -45,6 +45,7 @@ export interface Job {
   companyWebsite?: string;
   deadline: string; // YYYY-MM-DD (AD)
   publishedAt: string; // YYYY-MM-DD (AD)
+  createdAt?: string;
   status: RecordStatus;
   featured: boolean;
   submittedVia?: 'public-form' | 'admin';

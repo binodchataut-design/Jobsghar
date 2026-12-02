@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   Plus,
@@ -20,6 +20,7 @@ import {
   FileSpreadsheet,
   ChevronDown,
   ChevronUp,
+  RefreshCw,
 } from 'lucide-react';
 import {
   auth,
@@ -36,6 +37,7 @@ import {
   rejectPendingJobAdmin,
   fetchSubmissionContactAdmin,
   removeLegacyApplyEmailsAdmin,
+  describeFirestoreFailure,
 } from '../lib/firebase';
 import { daysBetweenAd, formatDualDate, getTodayNepalAd } from '../lib/bsDate';
 import type {
@@ -53,6 +55,29 @@ import { TenderFormPanel } from '../components/admin/TenderFormPanel';
 
 type AdminTab = 'dashboard' | 'pending' | 'jobs' | 'tenders';
 
+function formatTimeHHMM(date: Date): string {
+  const hh = String(date.getHours()).padStart(2, '0');
+  const mm = String(date.getMinutes()).padStart(2, '0');
+  return `${hh}:${mm}`;
+}
+
+function formatSubmissionTimestamp(job: Job): string {
+  if (job.createdAt) {
+    const parsed = new Date(job.createdAt);
+    if (!Number.isNaN(parsed.getTime())) {
+      return parsed.toLocaleString(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    }
+  }
+  const dual = formatDualDate(job.publishedAt);
+  return dual.bs ? `${dual.ad} (${dual.bs})` : dual.ad;
+}
+
 export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
   const [user, setUser] = useState<User | null>(null);
   const [loadingAuth, setLoadingAuth] = useState(true);
@@ -63,8 +88,12 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
   const [savedLogos, setSavedLogos] = useState<CompanyLogoRecord[]>([]);
 
   const [busy, setBusy] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState<{ reason: string; technicalLine: string } | null>(null);
+  const [lastRefreshedAt, setLastRefreshedAt] = useState<Date | null>(null);
+  const lastFetchStartedAtRef = useRef<number>(0);
 
   // Jobs list filters & form mode
   const [jobSearch, setJobSearch] = useState('');
@@ -108,34 +137,85 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
     return () => unsub();
   }, []);
 
-  const loadAdminRecords = async () => {
-    setBusy(true);
-    setError('');
+  const loadAdminRecords = useCallback(async () => {
+    lastFetchStartedAtRef.current = Date.now();
+    setRefreshing(true);
+    setLoadError(null);
     try {
-      const [j, t, l] = await Promise.all([
+      const [jobsRes, tendersRes, logosRes] = await Promise.allSettled([
         fetchAllJobsAdmin(),
         fetchAllTendersAdmin(),
         fetchSavedLogosAdmin(),
       ]);
-      setJobs(j);
-      setTenders(t);
-      setSavedLogos(l);
+
+      const failures: unknown[] = [];
+
+      if (jobsRes.status === 'fulfilled') {
+        setJobs(jobsRes.value);
+      } else {
+        failures.push(jobsRes.reason);
+      }
+
+      if (tendersRes.status === 'fulfilled') {
+        setTenders(tendersRes.value);
+      } else {
+        failures.push(tendersRes.reason);
+      }
+
+      if (logosRes.status === 'fulfilled') {
+        setSavedLogos(logosRes.value);
+      } else {
+        failures.push(logosRes.reason);
+      }
+
+      if (failures.length > 0) {
+        console.error('[JobsGhar Admin] Failed to load Firestore records:', failures);
+        setLoadError(describeFirestoreFailure(failures[0], 'admin'));
+      } else {
+        setLastRefreshedAt(new Date());
+      }
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Unable to load records from Firestore. Please check your permissions.'
-      );
+      console.error('[JobsGhar Admin] Unexpected load error:', err);
+      setLoadError(describeFirestoreFailure(err, 'admin'));
     } finally {
-      setBusy(false);
+      setRefreshing(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (user) {
-      loadAdminRecords();
+      void loadAdminRecords();
+    } else {
+      setJobs([]);
+      setTenders([]);
+      setSavedLogos([]);
+      setLoadError(null);
+      setLastRefreshedAt(null);
     }
-  }, [user]);
+  }, [user, loadAdminRecords]);
+
+  // Reload automatically when the admin returns focus to this browser tab
+  useEffect(() => {
+    if (!user || typeof window === 'undefined') return;
+
+    const triggerFocusRefresh = () => {
+      if (Date.now() - lastFetchStartedAtRef.current < 1500) return;
+      void loadAdminRecords();
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        triggerFocusRefresh();
+      }
+    };
+
+    window.addEventListener('focus', triggerFocusRefresh);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.removeEventListener('focus', triggerFocusRefresh);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [user, loadAdminRecords]);
 
   // Dashboard metrics
   const metrics = useMemo(() => {
@@ -159,7 +239,11 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
   const pendingJobsList = useMemo(() => {
     return jobs
       .filter((j) => j.status === 'pending')
-      .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+      .sort((a, b) => {
+        const keyB = b.createdAt || b.publishedAt || '';
+        const keyA = a.createdAt || a.publishedAt || '';
+        return keyB.localeCompare(keyA);
+      });
   }, [jobs]);
 
   const filteredJobs = useMemo(() => {
@@ -348,6 +432,9 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
     setEditingTender(null);
     setFeedback('');
     setError('');
+    if (user) {
+      void loadAdminRecords();
+    }
   };
 
   return (
@@ -395,81 +482,93 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
           </div>
         ) : (
           <div className="space-y-6">
-            {/* Navigation Tabs */}
-            <div
-              role="tablist"
-              aria-label="Admin sections"
-              className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-[#F2F7FD] border border-[#E2ECF7] overflow-x-auto"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'dashboard'}
-                onClick={() => switchTab('dashboard')}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                  activeTab === 'dashboard'
-                    ? 'bg-[#1E4E8C] text-white shadow-xs'
-                    : 'text-[#1E4E8C] hover:bg-white/70'
-                }`}
+            {/* Navigation Tabs + Visible Refresh Button */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div
+                role="tablist"
+                aria-label="Admin sections"
+                className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-[#F2F7FD] border border-[#E2ECF7] overflow-x-auto"
               >
-                <LayoutDashboard className="w-4 h-4" />
-                <span>Dashboard</span>
-              </button>
-
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'pending'}
-                onClick={() => switchTab('pending')}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                  activeTab === 'pending'
-                    ? 'bg-[#1E4E8C] text-white shadow-xs'
-                    : 'text-[#1E4E8C] hover:bg-white/70'
-                }`}
-              >
-                <Clock className="w-4 h-4" />
-                <span>Pending</span>
-                <span
-                  className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold tabular-nums ${
-                    activeTab === 'pending'
-                      ? 'bg-[#F5A623] text-[#1F2A37]'
-                      : pendingJobsList.length > 0
-                        ? 'bg-[#F5A623] text-[#1F2A37]'
-                        : 'bg-[#DCE8F6] text-[#1E4E8C]'
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'dashboard'}
+                  onClick={() => switchTab('dashboard')}
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    activeTab === 'dashboard'
+                      ? 'bg-[#1E4E8C] text-white shadow-xs'
+                      : 'text-[#1E4E8C] hover:bg-white/70'
                   }`}
                 >
-                  {pendingJobsList.length}
-                </span>
-              </button>
+                  <LayoutDashboard className="w-4 h-4" />
+                  <span>Dashboard</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'pending'}
+                  onClick={() => switchTab('pending')}
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    activeTab === 'pending'
+                      ? 'bg-[#1E4E8C] text-white shadow-xs'
+                      : 'text-[#1E4E8C] hover:bg-white/70'
+                  }`}
+                >
+                  <Clock className="w-4 h-4" />
+                  <span>Pending</span>
+                  <span
+                    className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold tabular-nums ${
+                      activeTab === 'pending'
+                        ? 'bg-[#F5A623] text-[#1F2A37]'
+                        : pendingJobsList.length > 0
+                          ? 'bg-[#F5A623] text-[#1F2A37]'
+                          : 'bg-[#DCE8F6] text-[#1E4E8C]'
+                    }`}
+                  >
+                    {pendingJobsList.length}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'jobs'}
+                  onClick={() => switchTab('jobs')}
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    activeTab === 'jobs'
+                      ? 'bg-[#1E4E8C] text-white shadow-xs'
+                      : 'text-[#1E4E8C] hover:bg-white/70'
+                  }`}
+                >
+                  <Briefcase className="w-4 h-4" />
+                  <span>Jobs ({jobs.length})</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'tenders'}
+                  onClick={() => switchTab('tenders')}
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    activeTab === 'tenders'
+                      ? 'bg-[#1E4E8C] text-white shadow-xs'
+                      : 'text-[#1E4E8C] hover:bg-white/70'
+                  }`}
+                >
+                  <FileSpreadsheet className="w-4 h-4" />
+                  <span>Tenders ({tenders.length})</span>
+                </button>
+              </div>
 
               <button
                 type="button"
-                role="tab"
-                aria-selected={activeTab === 'jobs'}
-                onClick={() => switchTab('jobs')}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                  activeTab === 'jobs'
-                    ? 'bg-[#1E4E8C] text-white shadow-xs'
-                    : 'text-[#1E4E8C] hover:bg-white/70'
-                }`}
+                disabled={refreshing || busy}
+                onClick={() => void loadAdminRecords()}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] border border-[#D4E6FA] text-sm font-semibold text-[#1E4E8C] whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 transition-colors self-start md:self-auto"
               >
-                <Briefcase className="w-4 h-4" />
-                <span>Jobs ({jobs.length})</span>
-              </button>
-
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'tenders'}
-                onClick={() => switchTab('tenders')}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                  activeTab === 'tenders'
-                    ? 'bg-[#1E4E8C] text-white shadow-xs'
-                    : 'text-[#1E4E8C] hover:bg-white/70'
-                }`}
-              >
-                <FileSpreadsheet className="w-4 h-4" />
-                <span>Tenders ({tenders.length})</span>
+                <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
+                <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
               </button>
             </div>
 
@@ -478,8 +577,33 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 {feedback}
               </div>
             )}
+            {loadError && (
+              <div
+                role="alert"
+                className="bg-rose-50 border border-rose-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-rose-900"
+              >
+                <div className="space-y-1 min-w-0">
+                  <p className="text-sm font-bold">Failed to load Firestore records</p>
+                  <p className="text-xs sm:text-sm text-rose-800">{loadError.reason}</p>
+                  <p className="text-xs font-mono text-rose-700 break-words">
+                    {loadError.technicalLine}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={refreshing}
+                  onClick={() => void loadAdminRecords()}
+                  className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer shrink-0 self-start sm:self-center"
+                >
+                  Try Again
+                </button>
+              </div>
+            )}
             {error && (
-              <div className="text-xs sm:text-sm text-rose-900 bg-rose-50 border border-rose-200 rounded-xl p-3.5 break-words">
+              <div
+                role="alert"
+                className="text-xs sm:text-sm text-rose-900 bg-rose-50 border border-rose-200 rounded-xl p-3.5 break-words"
+              >
                 {error}
               </div>
             )}
@@ -523,31 +647,41 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('jobs');
-                      setEditingJob(null);
-                      setJobFormMode('add');
-                    }}
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-sm font-semibold cursor-pointer transition-colors"
-                  >
-                    <Plus className="w-4 h-4" />
-                    Add New Job
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('tenders');
-                      setEditingTender(null);
-                      setTenderFormMode('add');
-                    }}
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-[#1F2A37] text-sm font-semibold cursor-pointer transition-colors"
-                  >
-                    <Plus className="w-4 h-4" />
-                    Add New Tender
-                  </button>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        switchTab('jobs');
+                        setEditingJob(null);
+                        setJobFormMode('add');
+                      }}
+                      className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-sm font-semibold cursor-pointer transition-colors"
+                    >
+                      <Plus className="w-4 h-4" />
+                      Add New Job
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        switchTab('tenders');
+                        setEditingTender(null);
+                        setTenderFormMode('add');
+                      }}
+                      className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-[#1F2A37] text-sm font-semibold cursor-pointer transition-colors"
+                    >
+                      <Plus className="w-4 h-4" />
+                      Add New Tender
+                    </button>
+                  </div>
+
+                  <p className="text-xs text-[#6B7A8C] tabular-nums">
+                    {lastRefreshedAt
+                      ? `Last refreshed at ${formatTimeHHMM(lastRefreshedAt)}`
+                      : refreshing
+                        ? 'Refreshing records...'
+                        : 'Waiting to refresh'}
+                  </p>
                 </div>
 
                 {metrics.closingSoonJobsList.length > 0 && (
@@ -608,19 +742,28 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                     </div>
 
                     {pendingJobsList.length === 0 ? (
-                      <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-8 text-center space-y-2">
-                        <p className="text-sm font-semibold text-[#1F2A37]">
-                          No pending job submissions right now
-                        </p>
-                        <p className="text-xs text-[#6B7A8C]">
-                          New jobs submitted through the public /post-job form will appear here for
-                          your review.
-                        </p>
-                      </div>
+                      loadError ? (
+                        <div className="rounded-2xl border border-rose-300 bg-rose-50 p-6 text-center space-y-2 text-rose-900">
+                          <p className="text-sm font-bold">Unable to load pending submissions</p>
+                          <p className="text-xs sm:text-sm text-rose-800">{loadError.reason}</p>
+                        </div>
+                      ) : (
+                        <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-8 text-center space-y-2">
+                          <p className="text-sm font-semibold text-[#1F2A37]">
+                            No pending job submissions right now
+                          </p>
+                          <p className="text-xs text-[#6B7A8C]">
+                            New jobs submitted through the public /post-job form will appear here for
+                            your review.
+                          </p>
+                        </div>
+                      )
                     ) : (
                       <div className="space-y-3">
                         {pendingJobsList.map((job) => {
                           const deadlineDual = formatDualDate(job.deadline);
+                          const isPublicSubmission =
+                            job.submittedVia === 'public-form' || job.authorId === 'public';
                           return (
                             <div
                               key={job.id}
@@ -634,18 +777,21 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                       <h3 className="font-heading text-base font-bold text-[#1E4E8C]">
                                         {job.title}
                                       </h3>
-                                      {job.submittedVia === 'public-form' && (
+                                      {isPublicSubmission && (
                                         <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#EAF3FC] border border-[#D4E6FA] text-[#1E4E8C] text-xs font-semibold">
                                           Submitted via public form
                                         </span>
                                       )}
+                                      <span className="inline-block px-2 py-0.5 rounded-md bg-white border border-[#E2ECF7] text-[#6B7A8C] text-xs font-mono">
+                                        Ref: {job.id.slice(-8)}
+                                      </span>
                                     </div>
                                     <p className="text-sm font-medium text-[#1F2A37]">
                                       {job.company}
                                     </p>
                                     <p className="text-xs text-[#6B7A8C] tabular-nums">
-                                      {job.category} · {job.location} · {job.jobType} · Deadline:{' '}
-                                      {deadlineDual.ad}
+                                      {job.category} · {job.location} · {job.jobType} · Submitted:{' '}
+                                      {formatSubmissionTimestamp(job)} · Deadline: {deadlineDual.ad}
                                       {deadlineDual.bs ? ` (${deadlineDual.bs})` : ''}
                                     </p>
                                   </div>
@@ -894,9 +1040,15 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         </tbody>
                       </table>
                       {filteredJobs.length === 0 && (
-                        <p className="p-8 text-center text-sm text-[#6B7A8C]">
-                          No jobs match your search or status filter.
-                        </p>
+                        loadError ? (
+                          <p className="p-8 text-center text-sm font-medium text-rose-700 bg-rose-50">
+                            Unable to load jobs: {loadError.reason}
+                          </p>
+                        ) : (
+                          <p className="p-8 text-center text-sm text-[#6B7A8C]">
+                            No jobs match your search or status filter.
+                          </p>
+                        )
                       )}
                     </div>
 
@@ -984,9 +1136,15 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         </div>
                       ))}
                       {filteredJobs.length === 0 && (
-                        <p className="p-6 text-center text-sm text-[#6B7A8C]">
-                          No jobs match your search or status filter.
-                        </p>
+                        loadError ? (
+                          <p className="p-6 text-center text-sm font-medium text-rose-700 bg-rose-50 rounded-xl border border-rose-200">
+                            Unable to load jobs: {loadError.reason}
+                          </p>
+                        ) : (
+                          <p className="p-6 text-center text-sm text-[#6B7A8C]">
+                            No jobs match your search or status filter.
+                          </p>
+                        )
                       )}
                     </div>
                   </div>
@@ -1162,9 +1320,15 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         </tbody>
                       </table>
                       {filteredTenders.length === 0 && (
-                        <p className="p-8 text-center text-sm text-[#6B7A8C]">
-                          No tenders match your search or status filter.
-                        </p>
+                        loadError ? (
+                          <p className="p-8 text-center text-sm font-medium text-rose-700 bg-rose-50">
+                            Unable to load tenders: {loadError.reason}
+                          </p>
+                        ) : (
+                          <p className="p-8 text-center text-sm text-[#6B7A8C]">
+                            No tenders match your search or status filter.
+                          </p>
+                        )
                       )}
                     </div>
 
@@ -1251,9 +1415,15 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         );
                       })}
                       {filteredTenders.length === 0 && (
-                        <p className="p-6 text-center text-sm text-[#6B7A8C]">
-                          No tenders match your search or status filter.
-                        </p>
+                        loadError ? (
+                          <p className="p-6 text-center text-sm font-medium text-rose-700 bg-rose-50 rounded-xl border border-rose-200">
+                            Unable to load tenders: {loadError.reason}
+                          </p>
+                        ) : (
+                          <p className="p-6 text-center text-sm text-[#6B7A8C]">
+                            No tenders match your search or status filter.
+                          </p>
+                        )
                       )}
                     </div>
                   </div>
