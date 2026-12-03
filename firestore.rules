@@ -286,6 +286,22 @@ service cloud.firestore {
         );
     }
 
+    function isValidAdsensePublisherId(val) {
+      return val is string && val.size() == 23 && val.matches('^ca-pub-[0-9]{16}$');
+    }
+
+    function isValidAdSlotId(val) {
+      return val is string && val.size() >= 6 && val.size() <= 20 && val.matches('^[0-9]{6,20}$');
+    }
+
+    function isValidGaMeasurementId(val) {
+      return val is string && val.size() >= 8 && val.size() <= 16 && val.matches('^G-[A-Z0-9]{6,14}$');
+    }
+
+    function isValidVerificationCode(val) {
+      return val is string && val.size() >= 10 && val.size() <= 120 && val.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
     function isValidSiteSettings(data) {
       return data.keys().hasAll([
           'siteName', 'tagline', 'logoText', 'contactEmail', 'contactAddress',
@@ -311,6 +327,11 @@ service cloud.firestore {
           'homeSectionOrder', 'homeShowCategories', 'homeShowLatestJobs',
           'homeShowLocations', 'homeShowLatestTenders', 'homeShowBlogHighlights',
           'homeShowResumeBanner', 'homeShowPostJobBanner',
+          'adsEnabled', 'adPreviewMode', 'adsensePublisherId',
+          'adSlotHomeBanner', 'adSlotJobsListFeed', 'adSlotJobDetailSidebar',
+          'adSlotJobDetailAfterDesc', 'adSlotTendersFeed', 'adSlotResumeSidebar',
+          'adSlotResumeReady', 'adSlotBlogMiddle', 'adSlotBlogEnd', 'adSlotBlogListFeed',
+          'analyticsEnabled', 'gaMeasurementId', 'googleSiteVerification', 'bingSiteVerification',
           'authorId', 'createdAt', 'updatedAt'
         ])
         && noScriptTag(data.siteName) && data.siteName.size() >= 2 && data.siteName.size() <= 80
@@ -356,6 +377,23 @@ service cloud.firestore {
         && data.homeShowBlogHighlights is bool
         && data.homeShowResumeBanner is bool
         && data.homeShowPostJobBanner is bool
+        && (!('adsEnabled' in data) || data.adsEnabled is bool)
+        && (!('adPreviewMode' in data) || data.adPreviewMode is bool)
+        && (!('adsensePublisherId' in data) || isValidAdsensePublisherId(data.adsensePublisherId))
+        && (!('adSlotHomeBanner' in data) || isValidAdSlotId(data.adSlotHomeBanner))
+        && (!('adSlotJobsListFeed' in data) || isValidAdSlotId(data.adSlotJobsListFeed))
+        && (!('adSlotJobDetailSidebar' in data) || isValidAdSlotId(data.adSlotJobDetailSidebar))
+        && (!('adSlotJobDetailAfterDesc' in data) || isValidAdSlotId(data.adSlotJobDetailAfterDesc))
+        && (!('adSlotTendersFeed' in data) || isValidAdSlotId(data.adSlotTendersFeed))
+        && (!('adSlotResumeSidebar' in data) || isValidAdSlotId(data.adSlotResumeSidebar))
+        && (!('adSlotResumeReady' in data) || isValidAdSlotId(data.adSlotResumeReady))
+        && (!('adSlotBlogMiddle' in data) || isValidAdSlotId(data.adSlotBlogMiddle))
+        && (!('adSlotBlogEnd' in data) || isValidAdSlotId(data.adSlotBlogEnd))
+        && (!('adSlotBlogListFeed' in data) || isValidAdSlotId(data.adSlotBlogListFeed))
+        && (!('analyticsEnabled' in data) || data.analyticsEnabled is bool)
+        && (!('gaMeasurementId' in data) || isValidGaMeasurementId(data.gaMeasurementId))
+        && (!('googleSiteVerification' in data) || isValidVerificationCode(data.googleSiteVerification))
+        && (!('bingSiteVerification' in data) || isValidVerificationCode(data.bingSiteVerification))
         && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128;
     }
 
@@ -585,7 +623,13 @@ service cloud.firestore {
           'homeResumeHeadline', 'homeResumeBody', 'homeResumeCtaText',
           'homeSectionOrder', 'homeShowCategories', 'homeShowLatestJobs',
           'homeShowLocations', 'homeShowLatestTenders', 'homeShowBlogHighlights',
-          'homeShowResumeBanner', 'homeShowPostJobBanner', 'updatedAt'
+          'homeShowResumeBanner', 'homeShowPostJobBanner',
+          'adsEnabled', 'adPreviewMode', 'adsensePublisherId',
+          'adSlotHomeBanner', 'adSlotJobsListFeed', 'adSlotJobDetailSidebar',
+          'adSlotJobDetailAfterDesc', 'adSlotTendersFeed', 'adSlotResumeSidebar',
+          'adSlotResumeReady', 'adSlotBlogMiddle', 'adSlotBlogEnd', 'adSlotBlogListFeed',
+          'analyticsEnabled', 'gaMeasurementId', 'googleSiteVerification', 'bingSiteVerification',
+          'updatedAt'
         ]);
       allow delete: if false;
     }

@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { BookOpen, Calendar, Clock, ArrowRight, ChevronRight } from 'lucide-react';
 import type { BlogCategory, BlogPost, FacetCounts, PaginationMeta } from '../types/portal.ts';
 import { BLOG_CATEGORIES } from '../types/portal.ts';
@@ -6,6 +7,7 @@ import { formatAdDate } from '../lib/bsDate.ts';
 import { calculateReadingTimeMinutes } from '../lib/blogRenderer.tsx';
 import { blogCategoryToSlug, slugToBlogCategory } from '../lib/landingData.ts';
 import { PaginationNav } from '../components/PaginationNav.tsx';
+import { AdSlot } from '../components/AdSlot.tsx';
 
 export function BlogListPage({
   posts,
@@ -185,11 +187,13 @@ export function BlogListPage({
       ) : (
         <section className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {visiblePosts.map((post) => {
+            {visiblePosts.map((post, idx) => {
               const readingMin = calculateReadingTimeMinutes(post.body);
+              const showFeedAd =
+                visiblePosts.length >= 3 && (idx + 1) % 4 === 0 && (idx + 1) / 4 <= 2;
               return (
+                <Fragment key={post.id}>
                 <article
-                  key={post.id}
                   className="bg-white rounded-2xl border border-[#E2ECF7] shadow-[0_2px_14px_rgba(30,78,140,0.05)] hover:shadow-[0_8px_24px_rgba(30,78,140,0.10)] hover:border-[#4A90D9]/50 transition-all overflow-hidden flex flex-col"
                 >
                   <Link to={`/blog/${post.slug}`} className="block aspect-[16/9] bg-[#EAF3FC] overflow-hidden">
@@ -252,6 +256,8 @@ export function BlogListPage({
                     </div>
                   </div>
                 </article>
+                {showFeedAd && <AdSlot placement="blog_feed" className="col-span-full" />}
+                </Fragment>
               );
             })}
           </div>

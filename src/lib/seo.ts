@@ -34,6 +34,8 @@ export interface PageMeta {
   robots: string;
   ogType: 'website' | 'article';
   jsonLd?: Record<string, unknown> | null;
+  googleSiteVerification?: string;
+  bingSiteVerification?: string;
 }
 
 function parsePageNumber(search?: string): number {
@@ -92,6 +94,31 @@ export function resolvePageMeta(params: {
   siteSettings?: SiteSettings;
   sitePages?: Partial<Record<SitePageSlug, SitePageContent>>;
 }): PageMeta {
+  const settings = mergeSiteSettings(params.siteSettings);
+  const meta = resolvePageMetaInner(params, settings);
+  return {
+    ...meta,
+    googleSiteVerification: settings.googleSiteVerification?.trim() || undefined,
+    bingSiteVerification: settings.bingSiteVerification?.trim() || undefined,
+  };
+}
+
+function resolvePageMetaInner(
+  params: {
+    pathname: string;
+    search?: string;
+    origin: string;
+    jobs: Job[];
+    tenders: Tender[];
+    posts?: BlogPost[];
+    todayAd: string;
+    facetCounts?: FacetCounts;
+    pagination?: PaginationMeta;
+    siteSettings?: SiteSettings;
+    sitePages?: Partial<Record<SitePageSlug, SitePageContent>>;
+  },
+  settings: SiteSettings
+): PageMeta {
   const {
     pathname,
     search,
@@ -102,11 +129,9 @@ export function resolvePageMeta(params: {
     todayAd,
     facetCounts,
     pagination,
-    siteSettings,
     sitePages,
   } = params;
 
-  const settings = mergeSiteSettings(siteSettings);
   const brand = settings.siteName || 'JobsGhar';
   const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
   const base = origin.replace(/\/+$/, '');

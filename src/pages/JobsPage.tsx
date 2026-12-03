@@ -11,6 +11,7 @@ import { useRouter } from '../lib/router';
 import { isJobExpired } from '../lib/bsDate';
 import { JobCard } from '../components/JobCard';
 import { PaginationNav } from '../components/PaginationNav';
+import { AdSlot } from '../components/AdSlot';
 
 export function JobsPage({
   jobs,
@@ -264,9 +265,17 @@ export function JobsPage({
       ) : (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {visibleJobs.map((job) => (
-              <JobCard key={job.id} job={job} todayAd={todayAd} />
-            ))}
+            {visibleJobs.map((job, idx) => {
+              const slotNum = (idx + 1) / 6;
+              const showFeedAd =
+                visibleJobs.length >= 3 && (idx + 1) % 6 === 0 && slotNum <= 3;
+              return (
+                <div key={job.id} className="contents">
+                  <JobCard job={job} todayAd={todayAd} />
+                  {showFeedAd && <AdSlot placement="jobs_feed" className="col-span-full" />}
+                </div>
+              );
+            })}
           </div>
           <PaginationNav
             basePath="/jobs"

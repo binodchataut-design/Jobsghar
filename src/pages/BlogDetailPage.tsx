@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef, Fragment } from 'react';
 import {
   ArrowLeft,
   Calendar,
@@ -15,8 +15,10 @@ import {
 import type { BlogPost } from '../types/portal.ts';
 import { Link } from '../lib/router.tsx';
 import { formatAdDate } from '../lib/bsDate.ts';
-import { BlogArticleBody, calculateReadingTimeMinutes } from '../lib/blogRenderer.tsx';
+import { BlogArticleBody, calculateReadingTimeMinutes, countWords } from '../lib/blogRenderer.tsx';
 import { blogCategoryToSlug } from '../lib/landingData.ts';
+import { AdSlot } from '../components/AdSlot.tsx';
+import { trackBlogRead75, trackJobShareClick } from '../lib/analytics.ts';
 
 export function BlogDetailPage({
   slug,
@@ -28,8 +30,32 @@ export function BlogDetailPage({
   origin: string;
 }) {
   const [copied, setCopied] = useState(false);
+  const articleRef = useRef<HTMLElement | null>(null);
+  const trackedSlugRef = useRef<string>('');
 
   const post = posts.find((p) => p.slug === slug && p.status === 'published');
+
+  useEffect(() => {
+    if (!post || typeof window === 'undefined') return;
+    if (trackedSlugRef.current === post.slug) return;
+
+    const handleScroll = () => {
+      if (trackedSlugRef.current === post.slug) return;
+      const el = articleRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const elTop = window.scrollY + rect.top;
+      const elHeight = Math.max(1, el.offsetHeight);
+      if (window.scrollY + window.innerHeight >= elTop + elHeight * 0.75) {
+        trackedSlugRef.current = post.slug;
+        trackBlogRead75({ articleSlug: post.slug, category: post.category });
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [post]);
 
   if (!post) {
     return (
@@ -58,6 +84,8 @@ export function BlogDetailPage({
     );
   }
 
+  const wordCount = countWords(post.body);
+  const longEnoughForAds = wordCount >= 300;
   const readingMin = calculateReadingTimeMinutes(post.body);
   const shareUrl =
     typeof window !== 'undefined' ? window.location.href : `${origin}/blog/${post.slug}`;
@@ -67,6 +95,7 @@ export function BlogDetailPage({
   const facebookHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
 
   const handleCopy = async () => {
+    trackJobShareClick({ method: 'copy', contentType: 'blog', itemSlug: post.slug });
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard) {
         await navigator.clipboard.writeText(shareUrl);
@@ -107,7 +136,10 @@ export function BlogDetailPage({
         </Link>
       </nav>
 
-      <article className="bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_4px_20px_rgba(30,78,140,0.06)] overflow-hidden">
+      <article
+        ref={articleRef}
+        className="bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_4px_20px_rgba(30,78,140,0.06)] overflow-hidden"
+      >
         {post.coverImageUrl && (
           <div className="aspect-[16/8] w-full bg-[#EAF3FC] overflow-hidden border-b border-[#E2ECF7]">
             <img
@@ -150,7 +182,12 @@ export function BlogDetailPage({
             </div>
           </header>
 
-          <BlogArticleBody body={post.body} />
+          <BlogArticleBody
+            body={post.body}
+            afterThirdParagraph={
+              longEnoughForAds ? <AdSlot placement="blog_middle" className="my-6" /> : undefined
+            }
+          />
 
           {/* End CTAs */}
           <section className="rounded-2xl bg-[#EAF3FC] border border-[#D4E6FA] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -192,6 +229,9 @@ export function BlogDetailPage({
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() =>
+                  trackJobShareClick({ method: 'whatsapp', contentType: 'blog', itemSlug: post.slug })
+                }
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#E8F8EE] hover:bg-[#D5F2DF] text-[#146C3B] text-xs font-semibold transition-colors"
               >
                 WhatsApp
@@ -200,6 +240,9 @@ export function BlogDetailPage({
                 href={facebookHref}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() =>
+                  trackJobShareClick({ method: 'facebook', contentType: 'blog', itemSlug: post.slug })
+                }
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-[#1E4E8C] text-xs font-semibold transition-colors"
               >
                 Facebook
@@ -216,6 +259,8 @@ export function BlogDetailPage({
           </footer>
         </div>
       </article>
+
+      {longEnoughForAds && <AdSlot placement="blog_end" />}
 
       {/* Related Articles */}
       {relatedPosts.length > 0 && (

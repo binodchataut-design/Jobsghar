@@ -30,6 +30,8 @@ import { CvFormEditor } from '../components/cv/CvFormEditor';
 import { CvPreviewSheet } from '../components/cv/CvPreviewSheet';
 import { CvFullPreviewModal } from '../components/cv/CvFullPreviewModal';
 import { ConfirmDialog } from '../components/admin/ConfirmDialog';
+import { AdSlot } from '../components/AdSlot';
+import { trackResumeDownload } from '../lib/analytics';
 import { CV_STORAGE_KEY, hydrateSavedCv } from './ResumePrintPage';
 
 const TEMPLATE_OPTIONS: {
@@ -112,6 +114,7 @@ export function ResumeBuilderPage() {
     try {
       const { downloadCvPdf } = await import('../lib/cvExportPdf');
       await downloadCvPdf(cv, (stage) => setPdfProgress(stage));
+      trackResumeDownload({ format: 'pdf', template: cv.template });
       notify('Downloaded A4 PDF.');
     } catch (err) {
       setExportError(
@@ -133,6 +136,7 @@ export function ResumeBuilderPage() {
     try {
       const { downloadCvDocx } = await import('../lib/cvExportDocx');
       await downloadCvDocx(cv);
+      trackResumeDownload({ format: 'docx', template: cv.template });
       notify('Downloaded editable Word (.docx) CV.');
     } catch (err) {
       setExportError(
@@ -153,6 +157,8 @@ export function ResumeBuilderPage() {
     const res = openDedicatedPrintTab();
     if (!res.opened) {
       setPopupBlocked(true);
+    } else {
+      trackResumeDownload({ format: 'print', template: cv.template });
     }
   };
 
@@ -162,6 +168,7 @@ export function ResumeBuilderPage() {
     try {
       const { printViaHiddenIframe } = await import('../lib/cvPrint');
       await printViaHiddenIframe();
+      trackResumeDownload({ format: 'print', template: cv.template });
     } catch (err) {
       setExportError(
         err instanceof Error
@@ -180,6 +187,7 @@ export function ResumeBuilderPage() {
       const { openDedicatedPrintTab } = await import('../lib/cvPrint');
       const res = openDedicatedPrintTab();
       if (!res.opened) setPopupBlocked(true);
+      else trackResumeDownload({ format: 'print', template: cv.template });
       return;
     }
     await handlePrintDirectIframe();
@@ -439,6 +447,7 @@ export function ResumeBuilderPage() {
           }`}
         >
           <CvFormEditor cv={cv} onChange={setCv} />
+          <AdSlot placement="resume_sidebar" className="hidden lg:block mt-6" />
         </div>
 
         {/* Sticky A4 Preview Column */}
@@ -585,6 +594,8 @@ export function ResumeBuilderPage() {
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
+
+          <AdSlot placement="resume_ready" className="mt-4" />
         </div>
       </div>
 

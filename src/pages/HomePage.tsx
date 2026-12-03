@@ -39,6 +39,7 @@ import {
 import { calculateReadingTimeMinutes } from '../lib/blogRenderer';
 import { JobCard } from '../components/JobCard';
 import { TenderRow } from '../components/TenderRow';
+import { AdSlot } from '../components/AdSlot';
 
 const CATEGORY_ICONS: Record<JobCategory, React.ReactNode> = {
   IT: <Laptop className="w-4 h-4 text-[#4A90D9]" />,
@@ -151,6 +152,10 @@ export function HomePage({
                   </Link>
                 );
               })}
+            </div>
+
+            <div className="pt-6">
+              <AdSlot placement="home_banner" />
             </div>
           </section>
         );

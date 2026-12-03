@@ -12,6 +12,7 @@ import {
 } from '../lib/landingData.ts';
 import { TenderRow } from '../components/TenderRow.tsx';
 import { PaginationNav } from '../components/PaginationNav.tsx';
+import { AdSlot } from '../components/AdSlot.tsx';
 
 export function TendersSectorPage({
   slug,
@@ -165,9 +166,20 @@ export function TendersSectorPage({
           </div>
 
           <div className="space-y-4">
-            {visibleTenders.map((tender) => (
-              <TenderRow key={tender.id} tender={tender} todayAd={todayAd} />
-            ))}
+            {visibleTenders.map((tender, idx) => {
+              const slotNum = (idx + 1) / 8;
+              const showFeedAd =
+                totalOpenCount >= 3 &&
+                visibleTenders.length >= 3 &&
+                (idx + 1) % 8 === 0 &&
+                slotNum <= 3;
+              return (
+                <div key={tender.id} className="space-y-4">
+                  <TenderRow tender={tender} todayAd={todayAd} />
+                  {showFeedAd && <AdSlot placement="tenders_feed" />}
+                </div>
+              );
+            })}
           </div>
 
           <PaginationNav

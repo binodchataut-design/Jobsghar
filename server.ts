@@ -8,6 +8,7 @@ import {
   getPublishedPortalDataSSR,
   getLogoByIdSSR,
   getImageByIdSSR,
+  fetchSiteSettingsSSR,
 } from './src/lib/firestoreRest.ts';
 import { getTodayNepalAd, isJobExpired, isTenderClosed } from './src/lib/bsDate.ts';
 import {
@@ -238,6 +239,7 @@ function canonicalRedirectMiddleware(
     rawPath.startsWith('/logo/') ||
     rawPath.startsWith('/img/') ||
     rawPath === '/robots.txt' ||
+    rawPath === '/ads.txt' ||
     rawPath.startsWith('/sitemap')
   ) {
     return next();
@@ -859,8 +861,54 @@ async function startServer() {
   app.get('/robots.txt', (req, res) => {
     const origin = resolveOrigin(req);
     res.type('text/plain').send(
-      `User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: ${origin}/sitemap.xml\n`
+      [
+        'User-agent: Googlebot',
+        'Allow: /',
+        '',
+        'User-agent: Mediapartners-Google',
+        'Allow: /',
+        '',
+        'User-agent: *',
+        'Allow: /',
+        'Disallow: /admin',
+        'Disallow: /resume-builder/print',
+        `Sitemap: ${origin}/sitemap.xml`,
+        '',
+      ].join('\n')
     );
+  });
+
+  // Dynamic ads.txt served from Firestore siteSettings/main
+  app.get('/ads.txt', async (_req, res) => {
+    try {
+      const settings = await fetchSiteSettingsSSR();
+      const match = /^ca-pub-([0-9]{16})$/.exec((settings.adsensePublisherId || '').trim());
+      if (!match) {
+        res
+          .status(404)
+          .set({
+            'Content-Type': 'text/plain; charset=utf-8',
+            'Cache-Control': 'public, max-age=60',
+          })
+          .send('ads.txt is not configured yet.\n');
+        return;
+      }
+      res
+        .status(200)
+        .set({
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'public, max-age=300',
+        })
+        .send(`google.com, pub-${match[1]}, DIRECT, f08c47fec0942fa0\n`);
+    } catch {
+      res
+        .status(404)
+        .set({
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'no-store',
+        })
+        .send('ads.txt is unavailable.\n');
+    }
   });
 
   // Dedicated sub-sitemaps with lastmod

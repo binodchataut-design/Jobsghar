@@ -6,6 +6,7 @@ import { useRouter } from '../lib/router';
 import { isTenderClosingSoon, isTenderClosed } from '../lib/bsDate';
 import { TenderRow } from '../components/TenderRow';
 import { PaginationNav } from '../components/PaginationNav';
+import { AdSlot } from '../components/AdSlot';
 
 export function TendersPage({
   tenders,
@@ -181,9 +182,17 @@ export function TendersPage({
       ) : (
         <>
           <div className="space-y-4">
-            {visibleTenders.map((tender) => (
-              <TenderRow key={tender.id} tender={tender} todayAd={todayAd} />
-            ))}
+            {visibleTenders.map((tender, idx) => {
+              const slotNum = (idx + 1) / 8;
+              const showFeedAd =
+                visibleTenders.length >= 3 && (idx + 1) % 8 === 0 && slotNum <= 3;
+              return (
+                <div key={tender.id} className="space-y-4">
+                  <TenderRow tender={tender} todayAd={todayAd} />
+                  {showFeedAd && <AdSlot placement="tenders_feed" />}
+                </div>
+              );
+            })}
           </div>
           {!hasFilters && (
             <PaginationNav basePath="/tenders" currentPage={safePage} totalPages={totalPages} />

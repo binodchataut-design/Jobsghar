@@ -16,6 +16,7 @@ import {
 } from '../lib/landingData.ts';
 import { JobCard } from '../components/JobCard.tsx';
 import { PaginationNav } from '../components/PaginationNav.tsx';
+import { AdSlot } from '../components/AdSlot.tsx';
 
 export function JobsLandingPage({
   mode,
@@ -236,9 +237,20 @@ export function JobsLandingPage({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {visibleJobs.map((job) => (
-              <JobCard key={job.id} job={job} todayAd={todayAd} />
-            ))}
+            {visibleJobs.map((job, idx) => {
+              const slotNum = (idx + 1) / 6;
+              const showFeedAd =
+                totalOpenCount >= 3 &&
+                visibleJobs.length >= 3 &&
+                (idx + 1) % 6 === 0 &&
+                slotNum <= 3;
+              return (
+                <div key={job.id} className="contents">
+                  <JobCard job={job} todayAd={todayAd} />
+                  {showFeedAd && <AdSlot placement="jobs_feed" className="col-span-full" />}
+                </div>
+              );
+            })}
           </div>
 
           <PaginationNav

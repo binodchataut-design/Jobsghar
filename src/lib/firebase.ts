@@ -1162,6 +1162,34 @@ function mapSiteSettingsDoc(d: Record<string, unknown>): SiteSettings {
       typeof d.homeShowResumeBanner === 'boolean' ? d.homeShowResumeBanner : undefined,
     homeShowPostJobBanner:
       typeof d.homeShowPostJobBanner === 'boolean' ? d.homeShowPostJobBanner : undefined,
+    adsEnabled: typeof d.adsEnabled === 'boolean' ? d.adsEnabled : undefined,
+    adPreviewMode: typeof d.adPreviewMode === 'boolean' ? d.adPreviewMode : undefined,
+    adsensePublisherId:
+      typeof d.adsensePublisherId === 'string' ? d.adsensePublisherId : undefined,
+    adSlotHomeBanner: typeof d.adSlotHomeBanner === 'string' ? d.adSlotHomeBanner : undefined,
+    adSlotJobsListFeed:
+      typeof d.adSlotJobsListFeed === 'string' ? d.adSlotJobsListFeed : undefined,
+    adSlotJobDetailSidebar:
+      typeof d.adSlotJobDetailSidebar === 'string' ? d.adSlotJobDetailSidebar : undefined,
+    adSlotJobDetailAfterDesc:
+      typeof d.adSlotJobDetailAfterDesc === 'string' ? d.adSlotJobDetailAfterDesc : undefined,
+    adSlotTendersFeed:
+      typeof d.adSlotTendersFeed === 'string' ? d.adSlotTendersFeed : undefined,
+    adSlotResumeSidebar:
+      typeof d.adSlotResumeSidebar === 'string' ? d.adSlotResumeSidebar : undefined,
+    adSlotResumeReady:
+      typeof d.adSlotResumeReady === 'string' ? d.adSlotResumeReady : undefined,
+    adSlotBlogMiddle: typeof d.adSlotBlogMiddle === 'string' ? d.adSlotBlogMiddle : undefined,
+    adSlotBlogEnd: typeof d.adSlotBlogEnd === 'string' ? d.adSlotBlogEnd : undefined,
+    adSlotBlogListFeed:
+      typeof d.adSlotBlogListFeed === 'string' ? d.adSlotBlogListFeed : undefined,
+    analyticsEnabled:
+      typeof d.analyticsEnabled === 'boolean' ? d.analyticsEnabled : undefined,
+    gaMeasurementId: typeof d.gaMeasurementId === 'string' ? d.gaMeasurementId : undefined,
+    googleSiteVerification:
+      typeof d.googleSiteVerification === 'string' ? d.googleSiteVerification : undefined,
+    bingSiteVerification:
+      typeof d.bingSiteVerification === 'string' ? d.bingSiteVerification : undefined,
     createdAt: mapTimestampToIso(d.createdAt),
     updatedAt: mapTimestampToIso(d.updatedAt),
     authorId: typeof d.authorId === 'string' ? d.authorId : undefined,
@@ -1199,6 +1227,21 @@ export async function saveSiteSettingsAdmin(
     const wa = settings.whatsappUrl?.trim().slice(0, 300) || '';
     const annText = settings.announcementText?.trim().slice(0, 240) || '';
     const annLink = settings.announcementLink?.trim().slice(0, 300) || '';
+
+    const pubId = settings.adsensePublisherId?.trim() || '';
+    const slotHomeBanner = settings.adSlotHomeBanner?.trim() || '';
+    const slotJobsFeed = settings.adSlotJobsListFeed?.trim() || '';
+    const slotJobSidebar = settings.adSlotJobDetailSidebar?.trim() || '';
+    const slotJobAfterDesc = settings.adSlotJobDetailAfterDesc?.trim() || '';
+    const slotTendersFeed = settings.adSlotTendersFeed?.trim() || '';
+    const slotResumeSidebar = settings.adSlotResumeSidebar?.trim() || '';
+    const slotResumeReady = settings.adSlotResumeReady?.trim() || '';
+    const slotBlogMiddle = settings.adSlotBlogMiddle?.trim() || '';
+    const slotBlogEnd = settings.adSlotBlogEnd?.trim() || '';
+    const slotBlogFeed = settings.adSlotBlogListFeed?.trim() || '';
+    const gaId = settings.gaMeasurementId?.trim() || '';
+    const gVerification = settings.googleSiteVerification?.trim() || '';
+    const bVerification = settings.bingSiteVerification?.trim() || '';
 
     const coreFields: Record<string, unknown> = {
       siteName: settings.siteName.trim().slice(0, 80) || DEFAULT_SITE_SETTINGS.siteName,
@@ -1242,6 +1285,9 @@ export async function saveSiteSettingsAdmin(
       homeShowBlogHighlights: Boolean(settings.homeShowBlogHighlights),
       homeShowResumeBanner: Boolean(settings.homeShowResumeBanner),
       homeShowPostJobBanner: Boolean(settings.homeShowPostJobBanner),
+      adsEnabled: Boolean(settings.adsEnabled),
+      adPreviewMode: Boolean(settings.adPreviewMode),
+      analyticsEnabled: Boolean(settings.analyticsEnabled),
       updatedAt: serverTimestamp(),
     };
 
@@ -1254,6 +1300,20 @@ export async function saveSiteSettingsAdmin(
       coreFields.whatsappUrl = wa ? wa : deleteField();
       coreFields.announcementText = annText ? annText : deleteField();
       coreFields.announcementLink = annLink ? annLink : deleteField();
+      coreFields.adsensePublisherId = pubId ? pubId : deleteField();
+      coreFields.adSlotHomeBanner = slotHomeBanner ? slotHomeBanner : deleteField();
+      coreFields.adSlotJobsListFeed = slotJobsFeed ? slotJobsFeed : deleteField();
+      coreFields.adSlotJobDetailSidebar = slotJobSidebar ? slotJobSidebar : deleteField();
+      coreFields.adSlotJobDetailAfterDesc = slotJobAfterDesc ? slotJobAfterDesc : deleteField();
+      coreFields.adSlotTendersFeed = slotTendersFeed ? slotTendersFeed : deleteField();
+      coreFields.adSlotResumeSidebar = slotResumeSidebar ? slotResumeSidebar : deleteField();
+      coreFields.adSlotResumeReady = slotResumeReady ? slotResumeReady : deleteField();
+      coreFields.adSlotBlogMiddle = slotBlogMiddle ? slotBlogMiddle : deleteField();
+      coreFields.adSlotBlogEnd = slotBlogEnd ? slotBlogEnd : deleteField();
+      coreFields.adSlotBlogListFeed = slotBlogFeed ? slotBlogFeed : deleteField();
+      coreFields.gaMeasurementId = gaId ? gaId : deleteField();
+      coreFields.googleSiteVerification = gVerification ? gVerification : deleteField();
+      coreFields.bingSiteVerification = bVerification ? bVerification : deleteField();
       await updateDoc(ref, coreFields);
     } else {
       if (phone) coreFields.contactPhone = phone;
@@ -1264,6 +1324,20 @@ export async function saveSiteSettingsAdmin(
       if (wa) coreFields.whatsappUrl = wa;
       if (annText) coreFields.announcementText = annText;
       if (annLink) coreFields.announcementLink = annLink;
+      if (pubId) coreFields.adsensePublisherId = pubId;
+      if (slotHomeBanner) coreFields.adSlotHomeBanner = slotHomeBanner;
+      if (slotJobsFeed) coreFields.adSlotJobsListFeed = slotJobsFeed;
+      if (slotJobSidebar) coreFields.adSlotJobDetailSidebar = slotJobSidebar;
+      if (slotJobAfterDesc) coreFields.adSlotJobDetailAfterDesc = slotJobAfterDesc;
+      if (slotTendersFeed) coreFields.adSlotTendersFeed = slotTendersFeed;
+      if (slotResumeSidebar) coreFields.adSlotResumeSidebar = slotResumeSidebar;
+      if (slotResumeReady) coreFields.adSlotResumeReady = slotResumeReady;
+      if (slotBlogMiddle) coreFields.adSlotBlogMiddle = slotBlogMiddle;
+      if (slotBlogEnd) coreFields.adSlotBlogEnd = slotBlogEnd;
+      if (slotBlogFeed) coreFields.adSlotBlogListFeed = slotBlogFeed;
+      if (gaId) coreFields.gaMeasurementId = gaId;
+      if (gVerification) coreFields.googleSiteVerification = gVerification;
+      if (bVerification) coreFields.bingSiteVerification = bVerification;
       coreFields.authorId = user.uid;
       coreFields.createdAt = serverTimestamp();
       await setDoc(ref, coreFields);

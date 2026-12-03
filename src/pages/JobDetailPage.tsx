@@ -19,6 +19,8 @@ import { Link } from '../lib/router';
 import { formatDualDate, isJobExpired } from '../lib/bsDate';
 import { CompanyLogo } from '../components/CompanyLogo';
 import { FormattedText } from '../lib/richText';
+import { AdSlot } from '../components/AdSlot';
+import { trackJobApplyClick, trackJobShareClick } from '../lib/analytics';
 
 export function JobDetailPage({
   slug,
@@ -72,6 +74,7 @@ export function JobDetailPage({
   const hasAboutCompany = Boolean(job.aboutCompany?.trim() || safeCompanyWebsite);
 
   const handleCopy = async () => {
+    trackJobShareClick({ method: 'copy', itemSlug: job.slug, contentType: 'job' });
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard) {
         await navigator.clipboard.writeText(shareUrl);
@@ -170,6 +173,8 @@ export function JobDetailPage({
           <FormattedText text={job.description} />
         </section>
 
+        {!expired && <AdSlot placement="job_after_desc" className="mt-2 mb-10" />}
+
         {/* Requirements */}
         <section className="space-y-3">
           <h2 className="font-heading text-xl font-semibold text-[#1F2A37]">Requirements</h2>
@@ -235,6 +240,14 @@ export function JobDetailPage({
                 href={safeApplyUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() =>
+                  trackJobApplyClick({
+                    jobSlug: job.slug,
+                    category: job.category,
+                    location: job.location,
+                    placement: 'main',
+                  })
+                }
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-sm font-semibold transition-colors"
               >
                 <ExternalLink className="w-4 h-4" />
@@ -256,6 +269,9 @@ export function JobDetailPage({
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() =>
+                trackJobShareClick({ method: 'whatsapp', itemSlug: job.slug, contentType: 'job' })
+              }
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#E8F8EE] hover:bg-[#D5F2DF] text-[#146C3B] text-xs font-semibold transition-colors"
             >
               WhatsApp
@@ -264,6 +280,9 @@ export function JobDetailPage({
               href={facebookHref}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() =>
+                trackJobShareClick({ method: 'facebook', itemSlug: job.slug, contentType: 'job' })
+              }
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-[#1E4E8C] text-xs font-semibold transition-colors"
             >
               Facebook
@@ -310,6 +329,14 @@ export function JobDetailPage({
                 href={safeApplyUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() =>
+                  trackJobApplyClick({
+                    jobSlug: job.slug,
+                    category: job.category,
+                    location: job.location,
+                    placement: 'sidebar',
+                  })
+                }
                 className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-sm font-semibold transition-colors"
               >
                 <ExternalLink className="w-4 h-4" />
@@ -338,6 +365,8 @@ export function JobDetailPage({
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
+
+          {!expired && <AdSlot placement="job_sidebar" className="hidden lg:block pt-2" />}
         </aside>
       </div>
     </div>

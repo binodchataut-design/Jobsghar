@@ -1,11 +1,15 @@
 import React from 'react';
 import { Link } from './router.tsx';
 
-export function calculateReadingTimeMinutes(text: string): number {
-  const words = text
+export function countWords(text: string): number {
+  return text
     .trim()
     .split(/\s+/)
     .filter(Boolean).length;
+}
+
+export function calculateReadingTimeMinutes(text: string): number {
+  const words = countWords(text);
   return Math.max(1, Math.ceil(words / 200));
 }
 
@@ -66,11 +70,18 @@ function renderInlineBoldAndLinks(text: string): React.ReactNode[] {
   });
 }
 
-export function BlogArticleBody({ body }: { body: string }) {
+export function BlogArticleBody({
+  body,
+  afterThirdParagraph,
+}: {
+  body: string;
+  afterThirdParagraph?: React.ReactNode;
+}) {
   const lines = body.split(/\r?\n/);
   const blocks: React.ReactNode[] = [];
   let listType: 'ul' | 'ol' | null = null;
   let listItems: string[] = [];
+  let paragraphCount = 0;
 
   const flushList = (keyPrefix: number) => {
     if (listItems.length === 0 || !listType) return;
@@ -154,6 +165,12 @@ export function BlogArticleBody({ body }: { body: string }) {
         {renderInlineBoldAndLinks(trimmed)}
       </p>
     );
+    paragraphCount += 1;
+    if (paragraphCount === 3 && afterThirdParagraph) {
+      blocks.push(
+        <React.Fragment key="after-third-paragraph">{afterThirdParagraph}</React.Fragment>
+      );
+    }
   });
 
   flushList(lines.length);

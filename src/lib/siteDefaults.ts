@@ -1,4 +1,5 @@
 import type {
+  AdPlacementKey,
   AnnouncementColor,
   HomeSectionKey,
   SitePageContent,
@@ -118,7 +119,127 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   homeShowBlogHighlights: true,
   homeShowResumeBanner: true,
   homeShowPostJobBanner: true,
+  adsEnabled: false,
+  adPreviewMode: false,
+  adsensePublisherId: '',
+  adSlotHomeBanner: '',
+  adSlotJobsListFeed: '',
+  adSlotJobDetailSidebar: '',
+  adSlotJobDetailAfterDesc: '',
+  adSlotTendersFeed: '',
+  adSlotResumeSidebar: '',
+  adSlotResumeReady: '',
+  adSlotBlogMiddle: '',
+  adSlotBlogEnd: '',
+  adSlotBlogListFeed: '',
+  analyticsEnabled: false,
+  gaMeasurementId: '',
+  googleSiteVerification: '',
+  bingSiteVerification: '',
 };
+
+export interface AdPlacementMeta {
+  key: AdPlacementKey;
+  settingsField: keyof SiteSettings;
+  label: string;
+  description: string;
+  group: 'listings' | 'job_detail' | 'resume' | 'blog';
+  sizeHint: string;
+  minHeightClass: string;
+}
+
+export const AD_PLACEMENT_META: AdPlacementMeta[] = [
+  {
+    key: 'home_banner',
+    settingsField: 'adSlotHomeBanner',
+    label: 'Home Banner',
+    description: 'Shown below the category chips on the Home page.',
+    group: 'listings',
+    sizeHint: 'Responsive horizontal banner (min 100px tall)',
+    minHeightClass: 'min-h-[100px]',
+  },
+  {
+    key: 'jobs_feed',
+    settingsField: 'adSlotJobsListFeed',
+    label: 'Jobs List In-Feed',
+    description: 'Appears after every 6th job card on /jobs and category/district job pages (max 3 per page).',
+    group: 'listings',
+    sizeHint: 'Responsive in-feed unit (min 100px tall)',
+    minHeightClass: 'min-h-[100px]',
+  },
+  {
+    key: 'tenders_feed',
+    settingsField: 'adSlotTendersFeed',
+    label: 'Tenders In-Feed',
+    description: 'Appears after every 8th tender row on /tenders and sector pages (max 3 per page).',
+    group: 'listings',
+    sizeHint: 'Responsive in-feed unit (min 100px tall)',
+    minHeightClass: 'min-h-[100px]',
+  },
+  {
+    key: 'job_sidebar',
+    settingsField: 'adSlotJobDetailSidebar',
+    label: 'Job Detail Sidebar',
+    description: 'Shown below the sticky summary cards on desktop job detail pages.',
+    group: 'job_detail',
+    sizeHint: 'Sidebar rectangle (min 250px tall)',
+    minHeightClass: 'min-h-[250px]',
+  },
+  {
+    key: 'job_after_desc',
+    settingsField: 'adSlotJobDetailAfterDesc',
+    label: 'Job Detail After Description',
+    description: 'Shown after the Job Description block, kept well clear of Apply and Share buttons.',
+    group: 'job_detail',
+    sizeHint: 'Responsive content unit (min 100px tall)',
+    minHeightClass: 'min-h-[100px]',
+  },
+  {
+    key: 'resume_sidebar',
+    settingsField: 'adSlotResumeSidebar',
+    label: 'Resume Builder Sidebar',
+    description: 'Shown on desktop beside the Resume Builder form (never inside CV preview or print).',
+    group: 'resume',
+    sizeHint: 'Responsive banner (min 100px tall)',
+    minHeightClass: 'min-h-[100px]',
+  },
+  {
+    key: 'resume_ready',
+    settingsField: 'adSlotResumeReady',
+    label: 'Resume Ready Panel',
+    description: 'Shown below the "Ready to apply with your CV?" card away from download buttons.',
+    group: 'resume',
+    sizeHint: 'Responsive banner (min 100px tall)',
+    minHeightClass: 'min-h-[100px]',
+  },
+  {
+    key: 'blog_feed',
+    settingsField: 'adSlotBlogListFeed',
+    label: 'Blog List In-Feed',
+    description: 'Appears after every 4th article card on /blog and category pages.',
+    group: 'blog',
+    sizeHint: 'Responsive in-feed unit (min 100px tall)',
+    minHeightClass: 'min-h-[100px]',
+  },
+  {
+    key: 'blog_middle',
+    settingsField: 'adSlotBlogMiddle',
+    label: 'Blog Article Middle',
+    description: 'Shown after the 3rd paragraph on blog articles of 300+ words.',
+    group: 'blog',
+    sizeHint: 'Responsive in-article unit (min 100px tall)',
+    minHeightClass: 'min-h-[100px]',
+  },
+  {
+    key: 'blog_end',
+    settingsField: 'adSlotBlogEnd',
+    label: 'Blog Article End',
+    description: 'Shown at the end of blog articles (300+ words) before Related Articles.',
+    group: 'blog',
+    sizeHint: 'Responsive horizontal unit (min 100px tall)',
+    minHeightClass: 'min-h-[100px]',
+  },
+];
 
 export const DEFAULT_SITE_PAGES: Record<SitePageSlug, SitePageContent> = {
   about: {
@@ -166,22 +287,33 @@ Expired jobs are clearly marked so you never waste time applying to closed posit
     title: 'Privacy Policy',
     subtitle: 'Effective Date: December 2026 · jobsghar.com',
     metaDescription:
-      'Read the JobsGhar Privacy Policy explaining how we handle visitor data, job applications, and security across jobsghar.com.',
-    body: `JobsGhar respects your privacy. Visitors can search and read all published job postings and tender notices on JobsGhar without registering, signing in, or providing personal information.
+      'Read the JobsGhar Privacy Policy explaining visitor privacy, Resume Builder local storage, cookie consent, Google Analytics, and Google AdSense.',
+    body: `JobsGhar respects your privacy. Visitors can search and read all published job postings, tenders, and career guides on JobsGhar without registering, signing in, or creating an account.
 
-## 1. Information We Collect
+## 1. Information We Collect & Local Browser Storage
 
-When you voluntarily contact us via the Contact page or email our support address, we collect only your name, email address, and message to reply to your inquiry. Resume Builder data stays strictly in your browser and never leaves your device.
+When you voluntarily contact us via email, we receive only the information you send so our team can reply. Resume Builder data (your CV details, work history, education, and optional photo) stays strictly inside your browser's local storage and is never uploaded to our servers. We also store your cookie consent preference locally in your browser.
 
-## 2. Third-Party Applications & Tender Portals
+## 2. Analytics & Cookies (Google Analytics 4)
 
-Job listings and tender notices link to hiring organizations or official procurement portals (such as bolpatra.gov.np). When you apply via email or external links, your application is governed by the respective organization's privacy practices.
+If enabled by JobsGhar and only after you click **Accept** in our cookie notice, we use Google Analytics 4 with IP anonymization to measure general page visits and anonymized feature usage (such as job apply clicks, share actions, and CV download formats). We never send names, phone numbers, email addresses, or Resume Builder content to analytics.
 
-## 3. Employer Verification Contacts
+## 3. Advertising (Google AdSense)
+
+When advertising is enabled on JobsGhar, Google AdSense may serve advertisements on eligible public pages (never inside your CV preview, print pages, or job submission forms).
+- If you click **Accept** on the cookie notice, Google and its partners may use cookies to serve ads tailored to your interests.
+- If you click **Decline** (or before you accept), JobsGhar requests **non-personalized ads** only and does not load Google Analytics.
+- You can clear or change your cookie preference anytime by clearing browser site data for jobsghar.com, or manage Google ad preferences at Google Ad Settings.
+
+## 4. Third-Party Applications & Tender Portals
+
+Job listings and tender notices link to hiring organizations or official procurement portals (such as bolpatra.gov.np). When you apply via external links, your application is governed by the respective organization's privacy practices.
+
+## 5. Employer Verification Contacts
 
 When employers submit a job via our free public form, verification phone numbers and emails are stored privately for team review and are never shown publicly on job pages.
 
-## 4. Contact
+## 6. Contact
 
 For privacy questions or data removal requests, email hello@jobsghar.com.`,
     updatedAt: '2026-12-01',
@@ -316,6 +448,23 @@ export function mergeSiteSettings(partial?: Partial<SiteSettings> | null): SiteS
       partial.homeShowResumeBanner === undefined ? true : Boolean(partial.homeShowResumeBanner),
     homeShowPostJobBanner:
       partial.homeShowPostJobBanner === undefined ? true : Boolean(partial.homeShowPostJobBanner),
+    adsEnabled: Boolean(partial.adsEnabled),
+    adPreviewMode: Boolean(partial.adPreviewMode),
+    adsensePublisherId: partial.adsensePublisherId?.trim() || '',
+    adSlotHomeBanner: partial.adSlotHomeBanner?.trim() || '',
+    adSlotJobsListFeed: partial.adSlotJobsListFeed?.trim() || '',
+    adSlotJobDetailSidebar: partial.adSlotJobDetailSidebar?.trim() || '',
+    adSlotJobDetailAfterDesc: partial.adSlotJobDetailAfterDesc?.trim() || '',
+    adSlotTendersFeed: partial.adSlotTendersFeed?.trim() || '',
+    adSlotResumeSidebar: partial.adSlotResumeSidebar?.trim() || '',
+    adSlotResumeReady: partial.adSlotResumeReady?.trim() || '',
+    adSlotBlogMiddle: partial.adSlotBlogMiddle?.trim() || '',
+    adSlotBlogEnd: partial.adSlotBlogEnd?.trim() || '',
+    adSlotBlogListFeed: partial.adSlotBlogListFeed?.trim() || '',
+    analyticsEnabled: Boolean(partial.analyticsEnabled),
+    gaMeasurementId: partial.gaMeasurementId?.trim() || '',
+    googleSiteVerification: partial.googleSiteVerification?.trim() || '',
+    bingSiteVerification: partial.bingSiteVerification?.trim() || '',
   };
 }
 

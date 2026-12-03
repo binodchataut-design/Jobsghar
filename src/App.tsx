@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import { onAuthStateChanged } from 'firebase/auth';
 import type {
   BlogPost,
   FacetCounts,
@@ -13,7 +14,11 @@ import { RouterProvider, useRouter, Link } from './lib/router';
 import { resolvePageMeta } from './lib/seo';
 import { computeFacetCounts } from './lib/landingData';
 import { mergeSitePage, mergeSiteSettings } from './lib/siteDefaults';
+import { useCookieConsent } from './lib/consent';
+import { scheduleLazyAnalytics, trackPageView } from './lib/analytics';
 import {
+  auth,
+  checkIsAdminUser,
   testConnection,
   fetchPublishedJobsClient,
   fetchPublishedTendersClient,
@@ -25,6 +30,8 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { AdminQuickEdit } from './components/AdminQuickEdit';
+import { AdConfigProvider } from './components/AdSlot';
+import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { HomePage } from './pages/HomePage';
 import { JobsPage } from './pages/JobsPage';
 import { JobsLandingPage } from './pages/JobsLandingPage';
@@ -121,6 +128,8 @@ function AppShell({
     terms: mergeSitePage('terms', initialData.sitePages?.terms),
   }));
   const [hydratedFullData, setHydratedFullData] = useState(false);
+  const [isVerifiedAdmin, setIsVerifiedAdmin] = useState(false);
+  const { consent, hydrated: consentHydrated, acceptConsent, declineConsent } = useCookieConsent();
 
   const todayAd = initialData.todayAd;
   const origin =
@@ -179,15 +188,50 @@ function AppShell({
     void refreshFromFirestore();
   }, [refreshFromFirestore]);
 
+  useEffect(() => {
+    let active = true;
+    const unsub = onAuthStateChanged(auth, (u) => {
+      if (!u) {
+        if (active) setIsVerifiedAdmin(false);
+        return;
+      }
+      checkIsAdminUser(u)
+        .then((ok) => {
+          if (active) setIsVerifiedAdmin(ok);
+        })
+        .catch(() => {
+          if (active) setIsVerifiedAdmin(false);
+        });
+    });
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, []);
+
   const cleanPath = normalizePath(pathname);
   const rawPage = Number(new URLSearchParams(search).get('page') || '1');
   const currentPage = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
   const activeSsrPagination =
     !hydratedFullData && cleanPath === initialCleanPath ? initialData.pagination : undefined;
 
-  useEffect(() => {
-    const meta = resolvePageMeta({
-      pathname: cleanPath,
+  const currentMeta = useMemo(
+    () =>
+      resolvePageMeta({
+        pathname: cleanPath,
+        search,
+        origin,
+        jobs,
+        tenders,
+        posts,
+        todayAd,
+        facetCounts,
+        pagination: activeSsrPagination,
+        siteSettings,
+        sitePages,
+      }),
+    [
+      cleanPath,
       search,
       origin,
       jobs,
@@ -195,42 +239,59 @@ function AppShell({
       posts,
       todayAd,
       facetCounts,
-      pagination: activeSsrPagination,
+      activeSsrPagination,
       siteSettings,
       sitePages,
-    });
-    document.title = meta.title;
-    upsertMeta('name', 'description', meta.description);
-    upsertMeta('name', 'robots', meta.robots);
+    ]
+  );
+
+  useEffect(() => {
+    document.title = currentMeta.title;
+    upsertMeta('name', 'description', currentMeta.description);
+    upsertMeta('name', 'robots', currentMeta.robots);
+    upsertMeta('name', 'google-site-verification', currentMeta.googleSiteVerification);
+    upsertMeta('name', 'msvalidate.01', currentMeta.bingSiteVerification);
     upsertMeta('property', 'og:site_name', siteSettings.siteName || 'JobsGhar');
-    upsertMeta('property', 'og:title', meta.title);
-    upsertMeta('property', 'og:description', meta.description);
-    upsertMeta('property', 'og:url', meta.canonicalUrl);
-    upsertMeta('property', 'og:type', meta.ogType);
-    upsertMeta('property', 'og:image', meta.ogImage);
-    upsertMeta('name', 'twitter:title', meta.title);
-    upsertMeta('name', 'twitter:description', meta.description);
-    upsertMeta('name', 'twitter:image', meta.ogImage);
-    upsertLinkRel('canonical', meta.canonicalUrl);
-    upsertLinkRel('prev', meta.prevUrl);
-    upsertLinkRel('next', meta.nextUrl);
-    upsertJsonLd(meta.jsonLd);
-  }, [
-    cleanPath,
-    search,
-    origin,
-    jobs,
-    tenders,
-    posts,
-    todayAd,
-    facetCounts,
-    activeSsrPagination,
-    siteSettings,
-    sitePages,
-  ]);
+    upsertMeta('property', 'og:title', currentMeta.title);
+    upsertMeta('property', 'og:description', currentMeta.description);
+    upsertMeta('property', 'og:url', currentMeta.canonicalUrl);
+    upsertMeta('property', 'og:type', currentMeta.ogType);
+    upsertMeta('property', 'og:image', currentMeta.ogImage);
+    upsertMeta('name', 'twitter:title', currentMeta.title);
+    upsertMeta('name', 'twitter:description', currentMeta.description);
+    upsertMeta('name', 'twitter:image', currentMeta.ogImage);
+    upsertLinkRel('canonical', currentMeta.canonicalUrl);
+    upsertLinkRel('prev', currentMeta.prevUrl);
+    upsertLinkRel('next', currentMeta.nextUrl);
+    upsertJsonLd(currentMeta.jsonLd);
+    trackPageView(`${cleanPath}${search}`, currentMeta.title);
+  }, [currentMeta, siteSettings.siteName, cleanPath, search]);
+
+  useEffect(() => {
+    return scheduleLazyAnalytics({
+      enabled: siteSettings.analyticsEnabled,
+      measurementId: siteSettings.gaMeasurementId,
+      consent,
+    });
+  }, [siteSettings.analyticsEnabled, siteSettings.gaMeasurementId, consent]);
+
+  const adConfigValue = useMemo(
+    () => ({
+      siteSettings,
+      isVerifiedAdmin,
+      isNoindexPage: currentMeta.robots.includes('noindex'),
+      consent,
+      consentHydrated,
+    }),
+    [siteSettings, isVerifiedAdmin, currentMeta.robots, consent, consentHydrated]
+  );
 
   if (cleanPath === '/resume-builder/print') {
-    return <ResumePrintPage />;
+    return (
+      <AdConfigProvider value={adConfigValue}>
+        <ResumePrintPage />
+      </AdConfigProvider>
+    );
   }
 
   let pageContent: React.ReactNode;
@@ -383,14 +444,21 @@ function AppShell({
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#1F2A37]">
-      <Navbar siteSettings={siteSettings} />
-      <main className="flex-1">{pageContent}</main>
-      <Footer facetCounts={facetCounts} siteSettings={siteSettings} />
-      {cleanPath !== '/admin' && (
-        <AdminQuickEdit pathname={cleanPath} jobs={jobs} tenders={tenders} posts={posts} />
-      )}
-    </div>
+    <AdConfigProvider value={adConfigValue}>
+      <div className="min-h-screen flex flex-col bg-white text-[#1F2A37]">
+        <Navbar siteSettings={siteSettings} />
+        <main className="flex-1">{pageContent}</main>
+        <Footer facetCounts={facetCounts} siteSettings={siteSettings} />
+        {cleanPath !== '/admin' && (
+          <AdminQuickEdit pathname={cleanPath} jobs={jobs} tenders={tenders} posts={posts} />
+        )}
+        <CookieConsentBanner
+          cleanPath={cleanPath}
+          onAccept={acceptConsent}
+          onDecline={declineConsent}
+        />
+      </div>
+    </AdConfigProvider>
   );
 }
 

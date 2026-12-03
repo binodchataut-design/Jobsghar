@@ -12,6 +12,8 @@ import {
   Save,
   Megaphone,
   ExternalLink,
+  BarChart3,
+  ShieldCheck,
 } from 'lucide-react';
 import type {
   AnnouncementColor,
@@ -21,6 +23,7 @@ import type {
   SiteSettings,
 } from '../../types/portal';
 import {
+  AD_PLACEMENT_META,
   ANNOUNCEMENT_COLOR_STYLES,
   DEFAULT_HOME_SECTION_ORDER,
   DEFAULT_SITE_PAGES,
@@ -38,9 +41,13 @@ import {
 } from '../../lib/firebase';
 import { BlogArticleBody } from '../../lib/blogRenderer';
 import { formatDualDate } from '../../lib/bsDate';
+import { isValidAdsensePublisherId, isValidAdsenseSlotId } from '../AdSlot';
+import { isValidGaMeasurementId } from '../../lib/analytics';
 import { ConfirmDialog } from './ConfirmDialog';
 
-export type PagesSubTab = 'settings' | 'home' | SitePageSlug;
+export type PagesSubTab = 'settings' | 'home' | 'ads' | SitePageSlug;
+
+const VERIFICATION_CODE_REGEX = /^[a-zA-Z0-9_-]{10,120}$/;
 
 const SOCIAL_FIELDS: Array<{
   key: 'facebookUrl' | 'instagramUrl' | 'tiktokUrl' | 'linkedinUrl' | 'whatsappUrl';
@@ -233,6 +240,46 @@ export function PagesSettingsPanel({
     if (settingsDraft.homeResumeHeadline.trim().length < 2 || settingsDraft.homeResumeCtaText.trim().length < 2) {
       errs.push('Resume Builder banner headline and button text are required.');
     }
+
+    const pubId = (settingsDraft.adsensePublisherId || '').trim();
+    if (pubId && !isValidAdsensePublisherId(pubId)) {
+      errs.push(
+        'AdSense Publisher ID must follow ca-pub-1234567890123456 (ca-pub- followed by 16 digits).'
+      );
+    }
+    if (settingsDraft.adsEnabled && !isValidAdsensePublisherId(pubId)) {
+      errs.push(
+        'Enter a valid AdSense Publisher ID (ca-pub-1234567890123456) before turning Google AdSense ON.'
+      );
+    }
+    for (const meta of AD_PLACEMENT_META) {
+      const slotVal = String(settingsDraft[meta.settingsField] || '').trim();
+      if (slotVal && !isValidAdsenseSlotId(slotVal)) {
+        errs.push(`${meta.label} slot ID must be 6 to 20 digits (numbers only).`);
+      }
+    }
+
+    const gaId = (settingsDraft.gaMeasurementId || '').trim();
+    if (gaId && !isValidGaMeasurementId(gaId)) {
+      errs.push('GA4 Measurement ID must look like G-XXXXXXXXXX.');
+    }
+    if (settingsDraft.analyticsEnabled && !isValidGaMeasurementId(gaId)) {
+      errs.push('Enter a valid GA4 Measurement ID (G-XXXXXXXXXX) before turning Analytics ON.');
+    }
+
+    const gscCode = (settingsDraft.googleSiteVerification || '').trim();
+    if (gscCode && !VERIFICATION_CODE_REGEX.test(gscCode)) {
+      errs.push(
+        'Google Search Console verification code must be 10–120 characters (only letters, numbers, "-" or "_"; paste only the content value).'
+      );
+    }
+    const bingCode = (settingsDraft.bingSiteVerification || '').trim();
+    if (bingCode && !VERIFICATION_CODE_REGEX.test(bingCode)) {
+      errs.push(
+        'Bing Webmaster verification code must be 10–120 characters (only letters, numbers, "-" or "_"; paste only the content value).'
+      );
+    }
+
     return errs;
   };
 
@@ -252,7 +299,10 @@ export function PagesSettingsPanel({
     }
   };
 
-  const handleSaveSettingsSubmit = async (e: React.FormEvent, mode: 'settings' | 'home') => {
+  const handleSaveSettingsSubmit = async (
+    e: React.FormEvent,
+    mode: 'settings' | 'home' | 'ads'
+  ) => {
     e.preventDefault();
     const errs = validateSettings();
     if (errs.length > 0) {
@@ -274,6 +324,13 @@ export function PagesSettingsPanel({
       if (siteSettings.homeHeroDescription.trim().length > 30 && !settingsDraft.homeHeroDescription.trim()) {
         removedReasons.push('clears the hero description');
       }
+    } else if (mode === 'ads') {
+      if (siteSettings.adsEnabled && !settingsDraft.adsEnabled) {
+        removedReasons.push('turns OFF Google AdSense ads across JobsGhar');
+      }
+      if (siteSettings.analyticsEnabled && !settingsDraft.analyticsEnabled) {
+        removedReasons.push('turns OFF Google Analytics tracking');
+      }
     } else {
       if (siteSettings.announcementEnabled && !settingsDraft.announcementEnabled) {
         removedReasons.push('turns off the announcement banner');
@@ -286,11 +343,13 @@ export function PagesSettingsPanel({
     const successMsg =
       mode === 'home'
         ? 'Home page content and section layout saved.'
-        : 'Site settings saved and live across JobsGhar.';
+        : mode === 'ads'
+          ? 'Ads, Analytics, and verification settings saved.'
+          : 'Site settings saved and live across JobsGhar.';
 
     if (removedReasons.length > 0) {
       setConfirmState({
-        title: 'Save changes that hide or clear content?',
+        title: 'Save changes that hide or turn off features?',
         message: `This update ${removedReasons.join(' and ')}. Visitors will immediately see the updated site. Continue?`,
         confirmLabel: 'Yes, save changes',
         busyLabel: 'Saving...',
@@ -301,6 +360,40 @@ export function PagesSettingsPanel({
     }
 
     await executeSaveSettings(settingsDraft, successMsg);
+  };
+
+  const handleResetAdsSettings = () => {
+    setConfirmState({
+      title: 'Reset Ads, Analytics & verification settings?',
+      message:
+        'This turns OFF AdSense, Ad Preview Mode, and Google Analytics, and clears all Publisher, Slot, GA4, and Search Console/Bing verification IDs.',
+      confirmLabel: 'Yes, turn off & clear',
+      busyLabel: 'Resetting...',
+      variant: 'warning',
+      action: async () => {
+        const next: SiteSettings = {
+          ...settingsDraft,
+          adsEnabled: false,
+          adPreviewMode: false,
+          adsensePublisherId: '',
+          adSlotHomeBanner: '',
+          adSlotJobsListFeed: '',
+          adSlotJobDetailSidebar: '',
+          adSlotJobDetailAfterDesc: '',
+          adSlotTendersFeed: '',
+          adSlotResumeSidebar: '',
+          adSlotResumeReady: '',
+          adSlotBlogMiddle: '',
+          adSlotBlogEnd: '',
+          adSlotBlogListFeed: '',
+          analyticsEnabled: false,
+          gaMeasurementId: '',
+          googleSiteVerification: '',
+          bingSiteVerification: '',
+        };
+        await executeSaveSettings(next, 'Ads, Analytics, and verification settings reset.');
+      },
+    });
   };
 
   const handleResetGeneralSettings = () => {
@@ -552,6 +645,22 @@ export function PagesSettingsPanel({
         >
           <Home className="w-4 h-4" />
           <span>Home Page</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setErrors([]);
+            onChangeSubTab('ads');
+          }}
+          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
+            subTab === 'ads'
+              ? 'bg-[#1E4E8C] text-white'
+              : 'bg-[#F2F7FD] text-[#1E4E8C] hover:bg-[#EAF3FC]'
+          }`}
+        >
+          <BarChart3 className="w-4 h-4" />
+          <span>Ads &amp; Analytics</span>
         </button>
 
         {SITE_PAGE_SLUGS.map((slug) => (
@@ -1145,6 +1254,282 @@ export function PagesSettingsPanel({
           </div>
         </form>
       )}
+
+      {/* SUBTAB 3: ADS, ANALYTICS & WEBMASTER VERIFICATION */}
+      {subTab === 'ads' && (() => {
+        const pubMatch = /^ca-pub-([0-9]{16})$/.exec((settingsDraft.adsensePublisherId || '').trim());
+        const groups: Array<{
+          key: 'listings' | 'job_detail' | 'resume' | 'blog';
+          title: string;
+        }> = [
+          { key: 'listings', title: 'Home, Jobs & Tenders Listings' },
+          { key: 'job_detail', title: 'Job Detail Pages' },
+          { key: 'resume', title: 'Resume Builder' },
+          { key: 'blog', title: 'Blog Guides' },
+        ];
+        return (
+          <form onSubmit={(e) => handleSaveSettingsSubmit(e, 'ads')} className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="font-heading text-lg font-bold text-[#1E4E8C]">
+                  Ads, Analytics &amp; Verification
+                </h2>
+                <p className="text-xs sm:text-sm text-[#6B7A8C]">
+                  Everything stays OFF until you enable it here. Preview boxes are visible only to you when signed in as admin.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={handleResetAdsSettings}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-[#1F2A37] cursor-pointer self-start sm:self-auto"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset Ads &amp; Analytics</span>
+              </button>
+            </div>
+
+            {/* Google AdSense & Preview Mode */}
+            <div className="rounded-2xl border border-[#DCE8F6] bg-[#F8FBFF] p-4 sm:p-5 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-heading text-base font-bold text-[#1E4E8C]">
+                    Google AdSense
+                  </h3>
+                  <p className="text-xs text-[#6B7A8C]">
+                    Ads never appear on /admin, /post-job, printable CVs, 404s, empty searches, or expired jobs.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs sm:text-sm font-semibold text-[#1F2A37] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={settingsDraft.adsEnabled}
+                      onChange={(e) => updateSettingsField('adsEnabled', e.target.checked)}
+                      className="w-4 h-4 accent-[#1E4E8C]"
+                    />
+                    <span>Ads Enabled ({settingsDraft.adsEnabled ? 'ON' : 'OFF'})</span>
+                  </label>
+
+                  <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs sm:text-sm font-semibold text-[#1E4E8C] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={settingsDraft.adPreviewMode}
+                      onChange={(e) => updateSettingsField('adPreviewMode', e.target.checked)}
+                      className="w-4 h-4 accent-[#4A90D9]"
+                    />
+                    <span>Ad preview mode ({settingsDraft.adPreviewMode ? 'ON' : 'OFF'})</span>
+                  </label>
+                </div>
+              </div>
+
+              {settingsDraft.adPreviewMode && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
+                  Ad preview mode is ON: while signed in as admin, you will see grey dashed
+                  &quot;Ad placement (preview)&quot; boxes across allowed public pages so you can check spacing before AdSense approval. Visitors never see them.
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label htmlFor="cms-adsense-pub" className="block text-sm font-medium text-[#1F2A37]">
+                    AdSense Publisher ID
+                  </label>
+                  <input
+                    id="cms-adsense-pub"
+                    type="text"
+                    maxLength={23}
+                    placeholder="ca-pub-1234567890123456"
+                    value={settingsDraft.adsensePublisherId || ''}
+                    onChange={(e) => updateSettingsField('adsensePublisherId', e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE8F6] font-mono text-sm focus:outline-none focus:border-[#4A90D9]"
+                  />
+                  <p className="text-xs text-[#6B7A8C]">
+                    Format: <code className="font-mono">ca-pub-</code> followed by 16 digits.
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-white border border-[#DCE8F6] p-3.5 space-y-1">
+                  <p className="text-xs font-semibold text-[#1E4E8C]">Dynamic /ads.txt preview</p>
+                  {pubMatch ? (
+                    <code className="block text-xs font-mono text-emerald-800 break-all">
+                      google.com, pub-{pubMatch[1]}, DIRECT, f08c47fec0942fa0
+                    </code>
+                  ) : (
+                    <p className="text-xs text-[#6B7A8C]">
+                      Not published yet (/ads.txt returns 404 until a valid Publisher ID is saved).
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Optional Placement Slot IDs */}
+              <div className="space-y-4 pt-2 border-t border-[#DCE8F6]">
+                <div>
+                  <h4 className="font-heading text-sm font-bold text-[#1E4E8C]">
+                    Placement Slot IDs (optional)
+                  </h4>
+                  <p className="text-xs text-[#6B7A8C]">
+                    Leave any slot blank to keep that individual placement hidden even when AdSense is ON. Slot IDs are numbers from your AdSense Ad Units screen (6–20 digits).
+                  </p>
+                </div>
+
+                <div className="space-y-4">
+                  {groups.map((grp) => {
+                    const items = AD_PLACEMENT_META.filter((m) => m.group === grp.key);
+                    return (
+                      <div key={grp.key} className="rounded-xl bg-white border border-[#E2ECF7] p-4 space-y-3">
+                        <h5 className="text-xs font-bold uppercase tracking-wider text-[#1E4E8C]">
+                          {grp.title}
+                        </h5>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {items.map((item) => {
+                            const fieldId = `cms-slot-${item.key}`;
+                            const val = String(settingsDraft[item.settingsField] || '');
+                            return (
+                              <div key={item.key} className="space-y-1">
+                                <label
+                                  htmlFor={fieldId}
+                                  className="block text-xs font-semibold text-[#1F2A37]"
+                                >
+                                  {item.label}
+                                </label>
+                                <input
+                                  id={fieldId}
+                                  type="text"
+                                  inputMode="numeric"
+                                  maxLength={20}
+                                  placeholder="e.g. 1234567890"
+                                  value={val}
+                                  onChange={(e) =>
+                                    updateSettingsField(
+                                      item.settingsField,
+                                      e.target.value as SiteSettings[typeof item.settingsField]
+                                    )
+                                  }
+                                  className="w-full px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] font-mono text-xs focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+                                />
+                                <p className="text-[11px] text-[#6B7A8C]">{item.description}</p>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Google Analytics 4 */}
+            <div className="rounded-2xl border border-[#E2ECF7] bg-white p-4 sm:p-5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-heading text-base font-bold text-[#1E4E8C]">
+                    Google Analytics 4 (GA4)
+                  </h3>
+                  <p className="text-xs text-[#6B7A8C]">
+                    Loads lazily only after a visitor clicks Accept on the cookie notice, with anonymized IP and zero personal data.
+                  </p>
+                </div>
+
+                <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-xs sm:text-sm font-semibold text-[#1F2A37] cursor-pointer self-start sm:self-auto">
+                  <input
+                    type="checkbox"
+                    checked={settingsDraft.analyticsEnabled}
+                    onChange={(e) => updateSettingsField('analyticsEnabled', e.target.checked)}
+                    className="w-4 h-4 accent-[#1E4E8C]"
+                  />
+                  <span>Analytics Enabled ({settingsDraft.analyticsEnabled ? 'ON' : 'OFF'})</span>
+                </label>
+              </div>
+
+              <div className="max-w-md space-y-1.5">
+                <label htmlFor="cms-ga4-id" className="block text-sm font-medium text-[#1F2A37]">
+                  GA4 Measurement ID
+                </label>
+                <input
+                  id="cms-ga4-id"
+                  type="text"
+                  maxLength={20}
+                  placeholder="G-XXXXXXXXXX"
+                  value={settingsDraft.gaMeasurementId || ''}
+                  onChange={(e) => updateSettingsField('gaMeasurementId', e.target.value.toUpperCase())}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] font-mono text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+                />
+                <p className="text-xs text-[#6B7A8C]">
+                  Tracks safe aggregate events only: job Apply clicks, Share clicks, Resume downloads, job submissions, and 75% blog reads.
+                </p>
+              </div>
+            </div>
+
+            {/* Search Console & Bing Webmaster Verification */}
+            <div className="rounded-2xl border border-[#E2ECF7] bg-white p-4 sm:p-5 space-y-4">
+              <div className="flex items-start gap-2.5">
+                <ShieldCheck className="w-5 h-5 text-[#4A90D9] shrink-0 mt-0.5" />
+                <div>
+                  <h3 className="font-heading text-base font-bold text-[#1E4E8C]">
+                    Search Console &amp; Bing Webmaster Verification
+                  </h3>
+                  <p className="text-xs text-[#6B7A8C]">
+                    Paste only the <code className="font-mono">content</code> token value (not the full &lt;meta&gt; HTML tag). It is added automatically to every page.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label htmlFor="cms-gsc-code" className="block text-sm font-medium text-[#1F2A37]">
+                    Google Search Console Verification Code
+                  </label>
+                  <input
+                    id="cms-gsc-code"
+                    type="text"
+                    maxLength={120}
+                    placeholder="e.g. abc123XYZ_verification_token"
+                    value={settingsDraft.googleSiteVerification || ''}
+                    onChange={(e) => updateSettingsField('googleSiteVerification', e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] font-mono text-xs sm:text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+                  />
+                  <p className="text-[11px] text-[#6B7A8C]">
+                    Renders <code className="font-mono">&lt;meta name=&quot;google-site-verification&quot; ... /&gt;</code>
+                  </p>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="cms-bing-code" className="block text-sm font-medium text-[#1F2A37]">
+                    Bing Webmaster Verification Code (optional)
+                  </label>
+                  <input
+                    id="cms-bing-code"
+                    type="text"
+                    maxLength={120}
+                    placeholder="e.g. 1234567890ABCDEF1234567890ABCDEF"
+                    value={settingsDraft.bingSiteVerification || ''}
+                    onChange={(e) => updateSettingsField('bingSiteVerification', e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] font-mono text-xs sm:text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+                  />
+                  <p className="text-[11px] text-[#6B7A8C]">
+                    Renders <code className="font-mono">&lt;meta name=&quot;msvalidate.01&quot; ... /&gt;</code>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-end pt-3 border-t border-[#E2ECF7]">
+              <button
+                type="submit"
+                disabled={saving}
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
+              >
+                <Save className="w-4 h-4" />
+                <span>{saving ? 'Saving...' : 'Save Ads & Analytics'}</span>
+              </button>
+            </div>
+          </form>
+        );
+      })()}
 
       {/* SUBTABS 3–6: EDITABLE STATIC PAGES (About, Contact, Privacy, Terms) */}
       {activePageSlug && (() => {

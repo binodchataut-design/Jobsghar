@@ -22,6 +22,7 @@ import { describeFirestoreFailure, submitPublicJobToFirestore } from '../lib/fir
 import { Link } from '../lib/router';
 import { CompanyLogo } from '../components/CompanyLogo';
 import { FormattingTextarea } from '../components/admin/FormattingTextarea';
+import { trackPostJobSubmitted } from '../lib/analytics';
 
 const SUBMISSION_HISTORY_KEY = 'jobsghar_public_job_submissions_v1';
 const ONE_HOUR_MS = 60 * 60 * 1000;
@@ -342,6 +343,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
 
       const updated = recordSubmissionTimestamp();
       setRecentCount(updated.length);
+      trackPostJobSubmitted({ category, location, jobType });
       setSubmittedJob({
         title: title.trim(),
         company: company.trim(),

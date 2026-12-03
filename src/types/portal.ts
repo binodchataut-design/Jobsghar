@@ -153,6 +153,18 @@ export type HomeSectionKey =
 
 export type SitePageSlug = 'about' | 'contact' | 'privacy' | 'terms';
 
+export type AdPlacementKey =
+  | 'home_banner'
+  | 'jobs_feed'
+  | 'job_sidebar'
+  | 'job_after_desc'
+  | 'tenders_feed'
+  | 'resume_sidebar'
+  | 'resume_ready'
+  | 'blog_middle'
+  | 'blog_end'
+  | 'blog_feed';
+
 export interface SiteSettings {
   id: 'main';
   siteName: string;
@@ -191,6 +203,23 @@ export interface SiteSettings {
   homeShowBlogHighlights: boolean;
   homeShowResumeBanner: boolean;
   homeShowPostJobBanner: boolean;
+  adsEnabled: boolean;
+  adPreviewMode: boolean;
+  adsensePublisherId?: string;
+  adSlotHomeBanner?: string;
+  adSlotJobsListFeed?: string;
+  adSlotJobDetailSidebar?: string;
+  adSlotJobDetailAfterDesc?: string;
+  adSlotTendersFeed?: string;
+  adSlotResumeSidebar?: string;
+  adSlotResumeReady?: string;
+  adSlotBlogMiddle?: string;
+  adSlotBlogEnd?: string;
+  adSlotBlogListFeed?: string;
+  analyticsEnabled: boolean;
+  gaMeasurementId?: string;
+  googleSiteVerification?: string;
+  bingSiteVerification?: string;
   createdAt?: string;
   updatedAt?: string;
   authorId?: string;

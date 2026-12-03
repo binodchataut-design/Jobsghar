@@ -228,8 +228,30 @@ function parseSiteSettingsSSR(doc: FirestoreDocument | null): SiteSettings {
     homeShowBlogHighlights: getOptBool(f, 'homeShowBlogHighlights'),
     homeShowResumeBanner: getOptBool(f, 'homeShowResumeBanner'),
     homeShowPostJobBanner: getOptBool(f, 'homeShowPostJobBanner'),
+    adsEnabled: getOptBool(f, 'adsEnabled'),
+    adPreviewMode: getOptBool(f, 'adPreviewMode'),
+    adsensePublisherId: getOptStr(f, 'adsensePublisherId'),
+    adSlotHomeBanner: getOptStr(f, 'adSlotHomeBanner'),
+    adSlotJobsListFeed: getOptStr(f, 'adSlotJobsListFeed'),
+    adSlotJobDetailSidebar: getOptStr(f, 'adSlotJobDetailSidebar'),
+    adSlotJobDetailAfterDesc: getOptStr(f, 'adSlotJobDetailAfterDesc'),
+    adSlotTendersFeed: getOptStr(f, 'adSlotTendersFeed'),
+    adSlotResumeSidebar: getOptStr(f, 'adSlotResumeSidebar'),
+    adSlotResumeReady: getOptStr(f, 'adSlotResumeReady'),
+    adSlotBlogMiddle: getOptStr(f, 'adSlotBlogMiddle'),
+    adSlotBlogEnd: getOptStr(f, 'adSlotBlogEnd'),
+    adSlotBlogListFeed: getOptStr(f, 'adSlotBlogListFeed'),
+    analyticsEnabled: getOptBool(f, 'analyticsEnabled'),
+    gaMeasurementId: getOptStr(f, 'gaMeasurementId'),
+    googleSiteVerification: getOptStr(f, 'googleSiteVerification'),
+    bingSiteVerification: getOptStr(f, 'bingSiteVerification'),
     updatedAt: f.updatedAt?.timestampValue || doc.updateTime,
   });
+}
+
+export async function fetchSiteSettingsSSR(): Promise<SiteSettings> {
+  const doc = await fetchSingleDocSSR('siteSettings', 'main');
+  return parseSiteSettingsSSR(doc);
 }
 
 function parseSitePagesSSR(

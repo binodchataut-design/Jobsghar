@@ -51,6 +51,12 @@ export function render(
     `<title>${escapeHtmlAttr(meta.title)}</title>`,
     `<meta name="description" content="${escapeHtmlAttr(meta.description)}" />`,
     `<meta name="robots" content="${escapeHtmlAttr(meta.robots)}" />`,
+    meta.googleSiteVerification
+      ? `<meta name="google-site-verification" content="${escapeHtmlAttr(meta.googleSiteVerification)}" />`
+      : '',
+    meta.bingSiteVerification
+      ? `<meta name="msvalidate.01" content="${escapeHtmlAttr(meta.bingSiteVerification)}" />`
+      : '',
     `<link rel="canonical" href="${escapeHtmlAttr(meta.canonicalUrl)}" />`,
     meta.prevUrl ? `<link rel="prev" href="${escapeHtmlAttr(meta.prevUrl)}" />` : '',
     meta.nextUrl ? `<link rel="next" href="${escapeHtmlAttr(meta.nextUrl)}" />` : '',

@@ -381,6 +381,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
       if (
         subParam === 'settings' ||
         subParam === 'home' ||
+        subParam === 'ads' ||
         subParam === 'about' ||
         subParam === 'contact' ||
         subParam === 'privacy' ||
