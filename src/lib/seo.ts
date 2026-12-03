@@ -143,17 +143,17 @@ function resolvePageMetaInner(
       brand === DEFAULT_SITE_SETTINGS.siteName &&
       settings.tagline === DEFAULT_SITE_SETTINGS.tagline;
     const homeTitle = isDefaultBranding
-      ? "JobsGhar – Nepal's Simple Job Portal & Tender Board"
+      ? 'Jobs in Nepal – Latest Vacancies & Tenders | JobsGhar'
       : settings.tagline
         ? `${brand} – ${settings.tagline}`
         : brand;
     const isDefaultHeroDesc =
       settings.homeHeroDescription === DEFAULT_SITE_SETTINGS.homeHeroDescription;
     const homeDescription = isDefaultHeroDesc
-      ? 'Find your next job in Nepal across Kathmandu, Pokhara, Lalitpur, Biratnagar and all 77 districts. Browse verified jobs and public tenders with AD and BS dates.'
+      ? 'Find verified jobs in Nepal, government & private tenders with BS and AD dates, and build your CV with our free resume builder on JobsGhar across all 77 districts.'
       : settings.homeHeroDescription ||
         settings.tagline ||
-        'Browse verified jobs and public tenders in Nepal.';
+        'Browse verified jobs, tenders, and resume tools in Nepal.';
 
     return {
       title: homeTitle,

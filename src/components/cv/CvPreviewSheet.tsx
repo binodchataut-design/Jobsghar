@@ -180,10 +180,13 @@ export function CvDescriptionText({
 export function CvPreviewSheet({
   cv,
   forExport = false,
+  decorativePreview = false,
 }: {
   cv: CvDocumentData;
   forExport?: boolean;
+  decorativePreview?: boolean;
 }) {
+  const Heading1Tag = decorativePreview ? 'div' : 'h1';
   const theme = ACCENT_THEMES[cv.accentColor] || ACCENT_THEMES['deep-blue'];
   const p = cv.personal;
   const gov = cv.government;
@@ -628,13 +631,13 @@ export function CvPreviewSheet({
         <div className={forExport ? 'p-0 space-y-5 overflow-visible' : 'p-6 sm:p-9 print:p-0 space-y-5 overflow-visible'}>
           <header className="border-b-2 border-[#000000] pb-4 flex items-start justify-between gap-4 overflow-visible">
             <div className="space-y-1.5 min-w-0 pb-[2px] overflow-visible">
-              <h1
+              <Heading1Tag
                 className={`text-[24px] font-bold text-[#000000] pb-[2px] ${getHeadingFontAndLine(
                   p.fullName
                 )}`}
               >
                 {p.fullName.trim() || 'Your Full Name'}
-              </h1>
+              </Heading1Tag>
               {p.headline.trim() && (
                 <p
                   className={`text-[15px] font-medium text-[#374151] pb-[2px] ${getBodyFontAndLine(
@@ -804,13 +807,13 @@ export function CvPreviewSheet({
             } space-y-4 overflow-visible`}
           >
             <header className={`border-b-2 ${theme.border} pb-3 overflow-visible`}>
-              <h1
+              <Heading1Tag
                 className={`text-[24px] font-bold ${theme.text} pb-[2px] ${getHeadingFontAndLine(
                   p.fullName
                 )}`}
               >
                 {p.fullName.trim() || 'Your Full Name'}
-              </h1>
+              </Heading1Tag>
               {p.headline.trim() && (
                 <p
                   className={`text-[15px] font-medium text-[#374151] mt-1 pb-[2px] ${getBodyFontAndLine(
@@ -841,13 +844,13 @@ export function CvPreviewSheet({
           >
             <div className="space-y-1 min-w-0 pb-[2px] overflow-visible">
               <div className="flex flex-wrap items-baseline gap-x-2.5 pb-[2px]">
-                <h1
+                <Heading1Tag
                   className={`text-[21px] font-bold ${theme.text} pb-[2px] ${getHeadingFontAndLine(
                     p.fullName
                   )}`}
                 >
                   {p.fullName.trim() || 'Your Full Name'}
-                </h1>
+                </Heading1Tag>
                 {p.headline.trim() && (
                   <span
                     className={`text-[14px] font-semibold text-[#374151] pb-[2px] ${getBodyFontAndLine(
@@ -899,9 +902,9 @@ export function CvPreviewSheet({
           {/* Bilingual Document Title + Passport Photo Box (No format disclaimer notice) */}
           <div className="flex items-start justify-between gap-4 border-b-2 border-[#000000] pb-3.5 overflow-visible">
             <div className="space-y-1.5 flex-1 min-w-0 pb-[2px] overflow-visible">
-              <h1 className="font-nepali text-[20px] font-bold text-[#000000] leading-[1.4] pb-[2px]">
+              <Heading1Tag className="font-nepali text-[20px] font-bold text-[#000000] leading-[1.4] pb-[2px]">
                 वैयक्तिक विवरण / Curriculum Vitae
-              </h1>
+              </Heading1Tag>
               {(gov.fullNameNepali.trim() || p.fullName.trim()) && (
                 <p className="font-nepali text-[15px] font-bold text-[#000000] leading-[1.5] pb-[2px]">
                   {[gov.fullNameNepali.trim(), p.fullName.trim()].filter(Boolean).join(' / ')}

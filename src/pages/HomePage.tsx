@@ -13,7 +13,6 @@ import {
   Utensils,
   Building,
   FileText,
-  Briefcase,
   FileSpreadsheet,
   BookOpen,
   CheckCircle2,
@@ -91,7 +90,6 @@ export function HomePage({
   const { lang } = useSiteLanguage();
   const [keyword, setKeyword] = useState('');
   const [district, setDistrict] = useState('');
-  const [heroImgFailed, setHeroImgFailed] = useState(false);
 
   const settings = mergeSiteSettings(siteSettings);
   const copy = SITE_COPY[lang].home;
@@ -163,8 +161,11 @@ export function HomePage({
   // Hide zero-job districts on HomePage
   const topLocations = getTopLocationDistricts(districtCountsMap, 12, false);
 
+  const isDefaultHeroHeadline =
+    settings.homeHeroHeadline === DEFAULT_SITE_SETTINGS.homeHeroHeadline ||
+    settings.homeHeroHeadline === 'Find your next job in Nepal';
   const heroHeadlineText =
-    lang === 'ne' && settings.homeHeroHeadline === DEFAULT_SITE_SETTINGS.homeHeroHeadline
+    lang === 'ne' && isDefaultHeroHeadline
       ? copy.heroHeadlineDefault
       : settings.homeHeroHeadline;
 
@@ -472,7 +473,7 @@ export function HomePage({
                 <div className="lg:col-span-5" aria-hidden="true">
                   <div className="relative h-[280px] sm:h-[340px] lg:h-[370px] w-full rounded-2xl border border-[#C5DDF7] bg-white shadow-[0_6px_24px_rgba(30,78,140,0.08)] overflow-hidden pointer-events-none select-none">
                     <div className="absolute top-0 left-0 w-[794px] origin-top-left scale-[0.40] sm:scale-[0.47] lg:scale-[0.52]">
-                      <CvPreviewSheet cv={BANNER_PREVIEW_CV} />
+                      <CvPreviewSheet cv={BANNER_PREVIEW_CV} decorativePreview />
                     </div>
                     <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-white via-white/80 to-transparent pointer-events-none" />
                   </div>
@@ -585,131 +586,273 @@ export function HomePage({
     }
   };
 
+  const districtsCoveredCount = activeDistrictCount > 0 ? activeDistrictCount : 77;
+  const heroStats: Array<{ key: string; value: string; label: string }> = [
+    ...(totalOpenJobs > 0
+      ? [
+          {
+            key: 'jobs',
+            value: formatStatNumber(totalOpenJobs, lang),
+            label: copy.statJobsLabel,
+          },
+        ]
+      : []),
+    ...(totalOpenTenders > 0
+      ? [
+          {
+            key: 'tenders',
+            value: formatStatNumber(totalOpenTenders, lang),
+            label: copy.statTendersLabel,
+          },
+        ]
+      : []),
+    {
+      key: 'districts',
+      value: formatStatNumber(districtsCoveredCount, lang),
+      label: copy.statDistrictsLabel,
+    },
+  ];
+
+  const renderFeatureIcon = (id: string) => {
+    if (id === 'post-jobs') {
+      return (
+        <svg
+          width="28"
+          height="28"
+          viewBox="0 0 28 28"
+          fill="none"
+          aria-hidden="true"
+          className="w-7 h-7 text-[#2F73BF] shrink-0"
+        >
+          <rect
+            x="3.5"
+            y="8"
+            width="21"
+            height="15.5"
+            rx="3"
+            stroke="currentColor"
+            strokeWidth="1.9"
+          />
+          <path
+            d="M10 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+          />
+          <path
+            d="M14 12.5v6M11 15.5h6"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+    }
+    if (id === 'tenders-bs-ad') {
+      return (
+        <svg
+          width="28"
+          height="28"
+          viewBox="0 0 28 28"
+          fill="none"
+          aria-hidden="true"
+          className="w-7 h-7 text-[#2F73BF] shrink-0"
+        >
+          <rect
+            x="3.5"
+            y="5.5"
+            width="21"
+            height="19"
+            rx="3"
+            stroke="currentColor"
+            strokeWidth="1.9"
+          />
+          <path
+            d="M9 3.5v4M19 3.5v4M3.5 11h21"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+          />
+          <path
+            d="M10 17.5l2.8 2.8L18.5 14.5"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    }
+    return (
+      <svg
+        width="28"
+        height="28"
+        viewBox="0 0 28 28"
+        fill="none"
+        aria-hidden="true"
+        className="w-7 h-7 text-[#2F73BF] shrink-0"
+      >
+        <path
+          d="M7.5 3.5h9.5l5 5v16a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 6 24.5V5A1.5 1.5 0 0 1 7.5 3.5Z"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M17 3.5V9h5"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M10 14h8M10 18h8M10 21.5h5"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  };
+
   return (
     <div>
       {/* Hero Section */}
-      <section className="bg-gradient-to-b from-[#EAF3FC] via-[#F4F9FE] to-white border-b border-[#E2ECF7]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 lg:py-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-7 space-y-5">
-              <div className="space-y-2.5">
-                <h1
-                  className={`font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1E4E8C] leading-[1.15] tracking-tight text-balance ${neClass}`}
-                >
-                  {heroHeadlineText}
-                </h1>
-                {settings.homeHeroSubheadline && (
-                  <p className="font-nepali text-base sm:text-lg text-[#2F73BF] font-medium">
-                    {settings.homeHeroSubheadline}
-                  </p>
-                )}
-                {settings.homeHeroDescription && (
-                  <p className="text-sm sm:text-base text-[#5B6B7E] max-w-xl leading-relaxed">
-                    {settings.homeHeroDescription}
-                  </p>
-                )}
-              </div>
+      <section className="relative overflow-hidden bg-[linear-gradient(180deg,#EAF3FC_0%,#F7FBFF_70%,#FFFFFF_100%)]">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 200"
+          preserveAspectRatio="none"
+          className="pointer-events-none select-none absolute inset-x-0 bottom-0 w-full h-[110px] sm:h-[200px]"
+        >
+          <path
+            d="M0 200V144L118 96L224 128L368 58L494 114L628 42L764 106L912 34L1044 98L1178 48L1308 102L1440 66V200H0Z"
+            fill="#DCEBFA"
+          />
+          <path
+            d="M0 200V168L148 128L286 154L432 98L566 142L708 86L846 138L992 92L1136 144L1286 106L1440 148V200H0Z"
+            fill="#C9E0F6"
+          />
+        </svg>
 
-              {/* Search Bar + Live Stats + Quick Searches */}
-              <div className="space-y-3">
-                <form
-                  onSubmit={handleSearch}
-                  className="bg-white p-2.5 sm:p-3 rounded-2xl border border-[#DCE8F6] shadow-[0_6px_22px_rgba(30,78,140,0.07)] flex flex-col sm:flex-row gap-2.5"
-                >
-                  <div className="flex-1 min-w-0 flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-transparent focus-within:border-[#2F73BF] focus-within:bg-white transition-colors">
-                    <Search className="w-4 h-4 text-[#5B6B7E] shrink-0" />
-                    <input
-                      type="text"
-                      value={keyword}
-                      onChange={(e) => setKeyword(e.target.value)}
-                      placeholder={copy.searchPlaceholder}
-                      aria-label="Search job keyword"
-                      className={`w-full min-w-0 bg-transparent text-sm text-[#1F2A37] placeholder:text-[#5B6B7E] focus:outline-none ${neClass}`}
-                    />
-                  </div>
-
-                  <div className="sm:w-44 min-w-0 flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-transparent focus-within:border-[#2F73BF] focus-within:bg-white transition-colors">
-                    <MapPin className="w-4 h-4 text-[#2F73BF] shrink-0" />
-                    <select
-                      value={district}
-                      onChange={(e) => setDistrict(e.target.value)}
-                      aria-label="Select Nepal district"
-                      className={`w-full min-w-0 bg-transparent text-sm text-[#1F2A37] focus:outline-none cursor-pointer ${neClass}`}
-                    >
-                      <option value="">{copy.allNepal}</option>
-                      {NEPAL_DISTRICTS.map((d) => (
-                        <option key={d} value={d}>
-                          {d}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <button
-                    type="submit"
-                    className={`px-6 py-3 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${neClass}`}
-                  >
-                    {copy.searchButton}
-                  </button>
-                </form>
-
-                {totalOpenJobs > 0 && (
-                  <p className={`text-[13px] font-medium text-[#1E4E8C] tabular-nums pl-1 ${neClass}`}>
-                    {lang === 'ne' ? (
-                      <>
-                        {formatStatNumber(totalOpenJobs, lang)} खुला रोजगारी ·{' '}
-                        {formatStatNumber(totalOpenTenders, lang)} खुला टेन्डर ·{' '}
-                        {formatStatNumber(activeDistrictCount, lang)} जिल्ला
-                      </>
-                    ) : (
-                      <>
-                        {totalOpenJobs} open {totalOpenJobs === 1 ? 'job' : 'jobs'} ·{' '}
-                        {totalOpenTenders} open {totalOpenTenders === 1 ? 'tender' : 'tenders'} ·{' '}
-                        {activeDistrictCount} {activeDistrictCount === 1 ? 'district' : 'districts'}
-                      </>
-                    )}
-                  </p>
-                )}
-
-                <div className="flex flex-wrap items-center gap-2 pl-1">
-                  <span className={`text-[13px] text-[#5B6B7E] font-medium ${neClass}`}>
-                    {copy.popularLabel}
-                  </span>
-                  {quickSearches.map((item) => (
-                    <Link
-                      key={item.to}
-                      to={item.to}
-                      className={`px-3 py-1 rounded-lg bg-white border border-[#DCE8F6] hover:border-[#2F73BF] hover:bg-[#EAF3FC] text-[13px] font-medium text-[#1E4E8C] transition-colors whitespace-nowrap ${neClass}`}
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Hero Editorial Visual — hidden below 640px so categories appear in the first screen */}
-            <div className="hidden sm:block lg:col-span-5">
-              <div className="relative rounded-3xl overflow-hidden border border-[#DCE8F6] shadow-[0_8px_28px_rgba(30,78,140,0.08)] bg-[#EAF3FC] aspect-[16/9] sm:aspect-[16/10] lg:aspect-[4/3]">
-                {!heroImgFailed ? (
-                  <img
-                    src="/src/assets/images/nepal_office_hero_1796188997550.jpg"
-                    alt="Modern sunlit workplace in Kathmandu overlooking green hills and Himalayan peaks"
-                    referrerPolicy="no-referrer"
-                    onError={() => setHeroImgFailed(true)}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-[#EAF3FC] to-[#D4E6FA]">
-                    <Briefcase className="w-12 h-12 text-[#1E4E8C] mb-3" />
-                    <p className="font-heading text-lg font-semibold text-[#1E4E8C]">
-                      Opportunities Across Nepal
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
+        <div className="relative z-10 max-w-[860px] mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-16 sm:pb-24 text-center">
+          <div>
+            <span
+              className={`inline-block bg-white border border-[#D3E4F6] rounded-full px-4 py-[7px] text-[13px] font-medium text-[#1E4E8C] leading-none ${neClass}`}
+            >
+              {copy.heroBadge}
+            </span>
           </div>
+
+          <h1
+            className={`mt-5 font-[family-name:var(--font-hero)] font-extrabold text-[40px] sm:text-[56px] lg:text-[72px] tracking-[-1.2px] lg:tracking-[-2px] leading-[1.06] text-[#1E4E8C] text-balance ${neClass}`}
+          >
+            {heroHeadlineText}
+          </h1>
+
+          {/* Search Bar */}
+          <form
+            onSubmit={handleSearch}
+            className="mx-auto mt-7 sm:mt-8 w-full max-w-[820px] bg-white border border-[#D3E4F6] shadow-[0_12px_32px_rgba(30,78,140,0.12)] rounded-[24px] sm:rounded-full p-3 sm:p-2 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-0 text-left"
+          >
+            <div className="flex-1 min-w-0 flex items-center gap-2.5 px-3 min-h-[44px]">
+              <label htmlFor="hero-job-keyword" className="sr-only">
+                {copy.searchPlaceholder}
+              </label>
+              <Search className="w-5 h-5 text-[#5B6B7E] shrink-0" aria-hidden="true" />
+              <input
+                id="hero-job-keyword"
+                type="text"
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+                placeholder={copy.searchPlaceholder}
+                className={`w-full min-w-0 min-h-[44px] bg-transparent text-[16px] text-[#1F2A37] placeholder:text-[#5B6B7E] focus:outline-none ${neClass}`}
+              />
+            </div>
+
+            <div
+              className="h-px w-full bg-[#E2ECF7] sm:h-7 sm:w-px sm:bg-[#D3E4F6] sm:mx-2 shrink-0"
+              aria-hidden="true"
+            />
+
+            <div className="sm:w-48 min-w-0 flex items-center gap-2 px-3 min-h-[44px]">
+              <label htmlFor="hero-job-district" className="sr-only">
+                {copy.allNepal}
+              </label>
+              <MapPin className="w-5 h-5 text-[#2F73BF] shrink-0" aria-hidden="true" />
+              <select
+                id="hero-job-district"
+                value={district}
+                onChange={(e) => setDistrict(e.target.value)}
+                className={`w-full min-w-0 min-h-[44px] bg-transparent text-[16px] text-[#1F2A37] focus:outline-none cursor-pointer ${neClass}`}
+              >
+                <option value="">{copy.allNepal}</option>
+                {NEPAL_DISTRICTS.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <button
+              type="submit"
+              className={`w-full sm:w-auto h-[52px] px-[34px] rounded-full bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-[16px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${neClass}`}
+            >
+              {copy.searchButton}
+            </button>
+          </form>
+
+          {/* Popular-search chips */}
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            <span className={`hidden sm:inline text-[13px] font-medium text-[#5B6B7E] mr-1 ${neClass}`}>
+              {copy.popularLabel}
+            </span>
+            {quickSearches.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={`inline-flex items-center min-h-[44px] sm:min-h-0 px-[14px] py-[10px] sm:py-[8px] rounded-full bg-white border border-[#D3E4F6] hover:border-[#2F73BF] hover:bg-[#EAF3FC] text-[14px] font-medium text-[#1E4E8C] transition-colors whitespace-nowrap ${neClass}`}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+
+          {/* Live Stats Row */}
+          <div className="mt-8 sm:mt-10 flex flex-wrap items-start justify-center gap-8 sm:gap-14">
+            {heroStats.map((stat) => (
+              <div key={stat.key} className="text-center">
+                <div className="font-heading font-bold text-[22px] sm:text-[28px] leading-tight text-[#1E4E8C] tabular-nums">
+                  {stat.value}
+                </div>
+                <div className={`text-[14px] text-[#5B6B7E] mt-1 ${neClass}`}>{stat.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Three Feature Cards Directly Below Hero */}
+      <section className="max-w-[1100px] mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-2">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-[20px]">
+          {copy.featureCards.map((card) => (
+            <Link
+              key={card.id}
+              to={card.to}
+              className="bg-white border border-[#E2ECF7] hover:border-[#2F73BF]/60 rounded-[16px] p-[22px] flex flex-col gap-3 transition-colors"
+            >
+              {renderFeatureIcon(card.id)}
+              <div className="space-y-1">
+                <h2 className={`font-heading font-semibold text-[17px] text-[#1F2A37] leading-snug ${neClass}`}>
+                  {card.title}
+                </h2>
+                <p className={`text-[15px] leading-[1.55] text-[#5B6B7E] ${neClass}`}>
+                  {card.description}
+                </p>
+              </div>
+            </Link>
+          ))}
         </div>
       </section>
 

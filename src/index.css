@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme {
+  --font-hero: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
   --font-heading: "Poppins", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
   --font-sans: "Inter", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
   --font-nepali: "Noto Sans Devanagari", "Inter", system-ui, sans-serif;

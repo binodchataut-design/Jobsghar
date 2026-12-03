@@ -96,7 +96,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   announcementText: '',
   announcementLink: '',
   announcementColor: 'blue',
-  homeHeroHeadline: 'Find your next job in Nepal',
+  homeHeroHeadline: "Nepal's job portal",
   homeHeroSubheadline: 'नेपालका उत्कृष्ट रोजगारी र टेन्डर सूचनाहरू एकै ठाउँमा',
   homeHeroDescription:
     'Explore verified vacancies and public tender notices across Kathmandu, Pokhara, Lalitpur, Biratnagar, and all 77 districts of Nepal.',
