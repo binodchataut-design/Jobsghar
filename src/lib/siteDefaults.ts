@@ -10,11 +10,11 @@ import type {
 export const DEFAULT_HOME_SECTION_ORDER: HomeSectionKey[] = [
   'categories',
   'latestJobs',
-  'locations',
   'latestTenders',
-  'blogHighlights',
+  'locations',
   'resumeBanner',
   'postJobBanner',
+  'blogHighlights',
 ];
 
 export const HOME_SECTION_LABELS: Record<
@@ -110,7 +110,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   homeResumeHeadline: 'Build a clean CV with our free Resume Builder',
   homeResumeBody:
     'Create a clear, employer-ready resume formatted specifically for Nepali banks, tech companies, NGOs, and hospitality teams—completely free.',
-  homeResumeCtaText: 'Try Resume Builder',
+  homeResumeCtaText: 'Build my CV free',
   homeSectionOrder: [...DEFAULT_HOME_SECTION_ORDER],
   homeShowCategories: true,
   homeShowLatestJobs: true,

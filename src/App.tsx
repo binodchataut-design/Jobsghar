@@ -10,6 +10,7 @@ import type {
   Tender,
 } from './types/portal';
 import { RouterProvider, useRouter, Link } from './lib/router';
+import { LanguageProvider } from './lib/i18n';
 import { resolvePageMeta } from './lib/seo';
 import { computeFacetCounts } from './lib/landingData';
 import { mergeSitePage, mergeSiteSettings } from './lib/siteDefaults';
@@ -602,9 +603,11 @@ export default function App({
   const initialCleanPath = normalizePath(initialPathname);
   return (
     <ErrorBoundary>
-      <RouterProvider initialUrl={initialUrl}>
-        <AppShell initialData={initialData} initialCleanPath={initialCleanPath} />
-      </RouterProvider>
+      <LanguageProvider>
+        <RouterProvider initialUrl={initialUrl}>
+          <AppShell initialData={initialData} initialCleanPath={initialCleanPath} />
+        </RouterProvider>
+      </LanguageProvider>
     </ErrorBoundary>
   );
 }

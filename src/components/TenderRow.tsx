@@ -12,11 +12,11 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
   return (
     <Link
       to={`/tenders/${tender.slug}`}
-      className="group block bg-white rounded-2xl p-5 sm:p-6 border border-[#E2ECF7] shadow-[0_2px_12px_rgba(30,78,140,0.04)] hover:shadow-[0_8px_24px_rgba(30,78,140,0.09)] hover:border-[#4A90D9]/50 transition-all duration-200"
+      className="group block bg-white rounded-2xl p-5 sm:p-6 border border-[#E2ECF7] shadow-[0_1px_4px_rgba(30,78,140,0.04)] hover:shadow-[0_6px_20px_rgba(30,78,140,0.09)] hover:border-[#2F73BF]/50 transition-all duration-200"
     >
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-2 min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#5B6B7E]">
+          <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#5B6B7E]">
             <span>{tender.sector}</span>
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1">

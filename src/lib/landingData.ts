@@ -683,7 +683,8 @@ const FALLBACK_KEY_DISTRICTS = [
 
 export function getTopLocationDistricts(
   jobDistrictCounts: Record<string, number>,
-  limit = 12
+  limit = 12,
+  includeFallback = true
 ): Array<{ district: string; count: number }> {
   const withCounts = NEPAL_DISTRICTS.map((district) => ({
     district,
@@ -695,7 +696,7 @@ export function getTopLocationDistricts(
     return a.district.localeCompare(b.district);
   });
 
-  if (withCounts.length >= limit) {
+  if (!includeFallback || withCounts.length >= limit) {
     return withCounts.slice(0, limit);
   }
 
