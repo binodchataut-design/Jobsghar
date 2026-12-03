@@ -10,12 +10,16 @@ import {
   ChevronRight,
   FileText,
   Briefcase,
-  BookOpen,
 } from 'lucide-react';
 import type { BlogPost } from '../types/portal.ts';
 import { Link } from '../lib/router.tsx';
 import { formatAdDate } from '../lib/bsDate.ts';
-import { BlogArticleBody, calculateReadingTimeMinutes, countWords } from '../lib/blogRenderer.tsx';
+import {
+  BlogArticleBody,
+  calculateReadingTimeMinutes,
+  countWords,
+  getGuideCategoryPillClass,
+} from '../lib/blogRenderer.tsx';
 import { blogCategoryToSlug } from '../lib/landingData.ts';
 import { AdSlot } from '../components/AdSlot.tsx';
 import { trackBlogRead75, trackJobShareClick } from '../lib/analytics.ts';
@@ -74,7 +78,7 @@ export function BlogDetailPage({
             </Link>
             <Link
               to="/jobs"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-[#1E4E8C] text-sm font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-sm font-semibold transition-colors"
             >
               Browse Jobs
             </Link>
@@ -145,6 +149,9 @@ export function BlogDetailPage({
             <img
               src={post.coverImageUrl}
               alt={post.title}
+              width={1200}
+              height={600}
+              decoding="async"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
             />
@@ -155,7 +162,9 @@ export function BlogDetailPage({
           <header className="space-y-4 pb-6 border-b border-[#E2ECF7]">
             <Link
               to={`/blog/category/${blogCategoryToSlug(post.category)}`}
-              className="inline-block px-3 py-1 rounded-lg bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold hover:bg-[#D7E9FA] transition-colors"
+              className={`inline-block px-3 py-1 rounded-full text-[13px] font-semibold transition-opacity hover:opacity-90 ${getGuideCategoryPillClass(
+                post.category
+              )}`}
             >
               {post.category}
             </Link>
@@ -190,26 +199,26 @@ export function BlogDetailPage({
           />
 
           {/* End CTAs */}
-          <section className="rounded-2xl bg-[#EAF3FC] border border-[#D4E6FA] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <section className="rounded-2xl bg-[#EAF3FC] border border-[#D3E4F6] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <h2 className="font-heading text-lg font-bold text-[#1E4E8C]">
                 Ready for your next opportunity in Nepal?
               </h2>
-              <p className="text-sm text-[#1F2A37]/80">
+              <p className="text-sm text-[#1F2A37]">
                 Create a clean CV for free or explore verified vacancies across all 77 districts.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
               <Link
                 to="/resume-builder"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-[#1F2A37] text-sm font-semibold transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 text-[#1F2A37] text-sm font-semibold transition-opacity"
               >
                 <FileText className="w-4 h-4" />
                 <span>Build your CV</span>
               </Link>
               <Link
                 to="/jobs"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-sm font-semibold transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] text-white text-sm font-semibold transition-colors"
               >
                 <Briefcase className="w-4 h-4" />
                 <span>Browse jobs</span>
@@ -232,7 +241,7 @@ export function BlogDetailPage({
                 onClick={() =>
                   trackJobShareClick({ method: 'whatsapp', contentType: 'blog', itemSlug: post.slug })
                 }
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#E8F8EE] hover:bg-[#D5F2DF] text-[#146C3B] text-xs font-semibold transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition-colors"
               >
                 WhatsApp
               </a>
@@ -243,16 +252,16 @@ export function BlogDetailPage({
                 onClick={() =>
                   trackJobShareClick({ method: 'facebook', contentType: 'blog', itemSlug: post.slug })
                 }
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-[#1E4E8C] text-xs font-semibold transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-xs font-semibold transition-colors"
               >
                 Facebook
               </a>
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#1F2A37] text-xs font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-xs font-semibold transition-colors cursor-pointer"
               >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copied ? 'Link copied' : 'Copy link'}</span>
               </button>
             </div>
@@ -273,19 +282,22 @@ export function BlogDetailPage({
                 to={`/blog/${rel.slug}`}
                 className="bg-white rounded-2xl border border-[#E2ECF7] p-5 hover:border-[#4A90D9]/60 hover:shadow-sm transition-all flex flex-col justify-between space-y-3"
               >
-                <div className="space-y-2">
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#2F73BF]">
-                    <BookOpen className="w-3.5 h-3.5" />
-                    <span>{rel.category}</span>
+                <div className="space-y-2 flex flex-col">
+                  <span
+                    className={`inline-flex items-center self-start px-3 py-1 rounded-full text-[13px] font-semibold ${getGuideCategoryPillClass(
+                      rel.category
+                    )}`}
+                  >
+                    {rel.category}
                   </span>
                   <h3 className="font-heading text-base font-bold text-[#1F2A37] leading-snug">
                     {rel.title}
                   </h3>
-                  <p className="text-xs text-[#5B6B7E] line-clamp-2 leading-relaxed">
+                  <p className="text-[13px] text-[#5B6B7E] line-clamp-2 leading-relaxed">
                     {rel.excerpt}
                   </p>
                 </div>
-                <span className="text-xs font-semibold text-[#1E4E8C] tabular-nums">
+                <span className="text-[13px] font-semibold text-[#1E4E8C] tabular-nums">
                   {formatAdDate(rel.publishedAt)}
                 </span>
               </Link>

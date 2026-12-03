@@ -208,7 +208,7 @@ export function JobDetailPage({
                     href={safeCompanyWebsite}
                     target="_blank"
                     rel="nofollow noopener"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-xs font-semibold text-[#1E4E8C] transition-colors shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E2ECF7] hover:border-[#4A90D9] text-xs font-semibold text-[#1E4E8C] transition-colors shrink-0"
                   >
                     <Globe className="w-3.5 h-3.5 text-[#2F73BF]" />
                     <span>Visit website</span>
@@ -248,7 +248,7 @@ export function JobDetailPage({
                     placement: 'main',
                   })
                 }
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-sm font-semibold transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] text-white text-sm font-semibold transition-colors"
               >
                 <ExternalLink className="w-4 h-4" />
                 Apply Online
@@ -272,7 +272,7 @@ export function JobDetailPage({
               onClick={() =>
                 trackJobShareClick({ method: 'whatsapp', itemSlug: job.slug, contentType: 'job' })
               }
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#E8F8EE] hover:bg-[#D5F2DF] text-[#146C3B] text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition-colors"
             >
               WhatsApp
             </a>
@@ -283,16 +283,16 @@ export function JobDetailPage({
               onClick={() =>
                 trackJobShareClick({ method: 'facebook', itemSlug: job.slug, contentType: 'job' })
               }
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-[#1E4E8C] text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-xs font-semibold transition-colors"
             >
               Facebook
             </a>
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#1F2A37] text-xs font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-xs font-semibold transition-colors cursor-pointer"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? 'Link copied' : 'Copy link'}</span>
             </button>
           </div>
@@ -305,15 +305,15 @@ export function JobDetailPage({
           <div className="bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_4px_20px_rgba(30,78,140,0.05)] p-6 space-y-4">
             <h2 className="font-heading text-base font-bold text-[#1E4E8C]">Job Snapshot</h2>
             <dl className="space-y-2.5 text-sm">
-              <div className="flex justify-between gap-2 border-b border-[#F0F5FB] pb-2">
+              <div className="flex justify-between gap-2 border-b border-[#E2ECF7] pb-2">
                 <dt className="text-[#5B6B7E]">Category</dt>
                 <dd className="font-medium text-[#1F2A37] text-right">{job.category}</dd>
               </div>
-              <div className="flex justify-between gap-2 border-b border-[#F0F5FB] pb-2">
+              <div className="flex justify-between gap-2 border-b border-[#E2ECF7] pb-2">
                 <dt className="text-[#5B6B7E]">District</dt>
                 <dd className="font-medium text-[#1F2A37] text-right">{job.location}</dd>
               </div>
-              <div className="flex justify-between gap-2 border-b border-[#F0F5FB] pb-2">
+              <div className="flex justify-between gap-2 border-b border-[#E2ECF7] pb-2">
                 <dt className="text-[#5B6B7E]">Type</dt>
                 <dd className="font-medium text-[#1F2A37] text-right">{job.jobType}</dd>
               </div>
@@ -337,7 +337,7 @@ export function JobDetailPage({
                     placement: 'sidebar',
                   })
                 }
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-sm font-semibold transition-colors"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] text-white text-sm font-semibold transition-colors"
               >
                 <ExternalLink className="w-4 h-4" />
                 <span>Apply Online</span>
@@ -346,20 +346,20 @@ export function JobDetailPage({
           </div>
 
           {/* Build Your CV Sidebar CTA */}
-          <div className="bg-[#EAF3FC] rounded-3xl border border-[#D4E6FA] p-6 space-y-3.5">
+          <div className="bg-[#EAF3FC] rounded-3xl border border-[#D3E4F6] p-6 space-y-3.5">
             <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white text-[#1E4E8C]">
               <FileText className="w-5 h-5" />
             </div>
             <h2 className="font-heading text-lg font-bold text-[#1E4E8C]">
               Need a CV for this job?
             </h2>
-            <p className="text-sm text-[#1F2A37]/80 leading-relaxed">
+            <p className="text-sm text-[#1F2A37] leading-relaxed">
               Create a clean, ATS-friendly CV in English or Nepali and download it as PDF in
               minutes—100% free and saved only in your browser.
             </p>
             <Link
               to="/resume-builder"
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-[#1F2A37] text-sm font-semibold transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 text-[#1F2A37] text-sm font-semibold transition-opacity"
             >
               <span>Build your CV</span>
               <ArrowRight className="w-4 h-4" />

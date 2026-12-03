@@ -13,6 +13,16 @@ export function calculateReadingTimeMinutes(text: string): number {
   return Math.max(1, Math.ceil(words / 200));
 }
 
+export function getGuideCategoryPillClass(category: string): string {
+  if (category === 'Interview Tips') {
+    return 'bg-[#DCEBFA] text-[#1E4E8C]';
+  }
+  if (category === 'CV & Cover Letter') {
+    return 'bg-[#FEF3DC] text-[#9A5B00]';
+  }
+  return 'bg-[#EAF3FC] text-[#1E4E8C]';
+}
+
 function isSafeExternalHref(url: string): boolean {
   return /^https?:\/\/[^\s<>"]+$/i.test(url.trim());
 }

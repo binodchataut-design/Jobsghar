@@ -7,11 +7,12 @@ import {
   EXPERIENCE_LEVELS,
   NEPAL_DISTRICTS,
 } from '../types/portal';
-import { Link, useRouter } from '../lib/router';
+import { useRouter } from '../lib/router';
 import { isJobExpired } from '../lib/bsDate';
 import { JobCard } from '../components/JobCard';
 import { PaginationNav } from '../components/PaginationNav';
 import { AdSlot } from '../components/AdSlot';
+import { EmptyState } from '../components/EmptyState';
 
 export function JobsPage({
   jobs,
@@ -129,7 +130,7 @@ export function JobsPage({
       {/* Search & Filters Card */}
       <div className="bg-white rounded-2xl border border-[#E2ECF7] shadow-[0_2px_14px_rgba(30,78,140,0.05)] p-5 mb-8 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div className="md:col-span-4 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus-within:border-[#4A90D9] focus-within:bg-white">
+          <div className="md:col-span-4 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] focus-within:border-[#4A90D9] focus-within:bg-white">
             <Search className="w-4 h-4 text-[#5B6B7E] shrink-0" />
             <input
               type="text"
@@ -154,7 +155,7 @@ export function JobsPage({
                 syncUrl({ q, category: val, location, type: jobType, level: experienceLevel });
               }}
               aria-label="Filter by category"
-              className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm text-[#1F2A37] focus:outline-none focus:border-[#4A90D9]"
+              className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#4A90D9]"
             >
               <option value="">All Categories</option>
               {JOB_CATEGORIES.map((c) => (
@@ -174,7 +175,7 @@ export function JobsPage({
                 syncUrl({ q, category, location: val, type: jobType, level: experienceLevel });
               }}
               aria-label="Filter by Nepal district"
-              className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm text-[#1F2A37] focus:outline-none focus:border-[#4A90D9]"
+              className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#4A90D9]"
             >
               <option value="">All Districts</option>
               {NEPAL_DISTRICTS.map((d) => (
@@ -194,7 +195,7 @@ export function JobsPage({
                 syncUrl({ q, category, location, type: val, level: experienceLevel });
               }}
               aria-label="Filter by job type"
-              className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm text-[#1F2A37] focus:outline-none focus:border-[#4A90D9]"
+              className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#4A90D9]"
             >
               <option value="">All Job Types</option>
               {JOB_TYPES.map((t) => (
@@ -214,7 +215,7 @@ export function JobsPage({
                 syncUrl({ q, category, location, type: jobType, level: val });
               }}
               aria-label="Filter by experience level"
-              className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm text-[#1F2A37] focus:outline-none focus:border-[#4A90D9]"
+              className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#4A90D9]"
             >
               <option value="">All Experience</option>
               {EXPERIENCE_LEVELS.map((lvl) => (
@@ -248,36 +249,21 @@ export function JobsPage({
       {/* Results Grid */}
       {visibleJobs.length === 0 ? (
         hasFilters ? (
-          <div className="bg-white rounded-2xl border border-[#E2ECF7] p-12 text-center space-y-4">
-            <p className="font-heading text-lg font-semibold text-[#1F2A37]">
-              No matching jobs found
-            </p>
-            <p className="text-sm text-[#5B6B7E]">
-              Try adjusting your keyword, district, or filter selections.
-            </p>
-            <button
-              type="button"
-              onClick={handleClear}
-              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold cursor-pointer transition-colors"
-            >
-              Show all jobs
-            </button>
-          </div>
+          <EmptyState
+            variant="search"
+            title="No results found"
+            description="Try a different keyword or district."
+            actionLabel="Clear filters"
+            onAction={handleClear}
+          />
         ) : (
-          <div className="bg-white rounded-2xl border border-[#E2ECF7] p-12 text-center space-y-4">
-            <p className="font-heading text-lg font-semibold text-[#1F2A37]">
-              No open jobs right now
-            </p>
-            <p className="text-sm text-[#5B6B7E]">
-              No open jobs right now. Check back soon or post a job for free.
-            </p>
-            <Link
-              to="/post-job"
-              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
-            >
-              Post a job for free
-            </Link>
-          </div>
+          <EmptyState
+            variant="jobs"
+            title="No open jobs right now"
+            description="Check back soon or post a job for free."
+            actionLabel="Post a job for free"
+            actionTo="/post-job"
+          />
         )
       ) : (
         <>

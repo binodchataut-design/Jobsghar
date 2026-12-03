@@ -951,9 +951,6 @@ async function startServer() {
   app.use(securityHeadersMiddleware);
   app.use(compressionMiddleware);
 
-  // Serve generated assets in both dev and prod
-  app.use('/src/assets', express.static(path.resolve(__dirname, 'src/assets')));
-
   let vite: import('vite').ViteDevServer | null = null;
 
   if (!isProd) {

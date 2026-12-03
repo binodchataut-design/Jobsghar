@@ -25,7 +25,7 @@ export function CookieConsentBanner({
     <div
       role="region"
       aria-label="Cookie preference notice"
-      className="fixed bottom-0 inset-x-0 z-50 border-t border-[#D4E6FA] bg-white/95 backdrop-blur-sm shadow-[0_-4px_20px_rgba(30,78,140,0.08)] print:hidden"
+      className="fixed bottom-0 inset-x-0 z-50 border-t border-[#D3E4F6] bg-white/95 backdrop-blur-sm shadow-[0_-4px_20px_rgba(30,78,140,0.08)] print:hidden"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <p className="text-xs sm:text-sm text-[#1F2A37]">
@@ -42,14 +42,14 @@ export function CookieConsentBanner({
           <button
             type="button"
             onClick={onDecline}
-            className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#1F2A37] text-xs font-semibold cursor-pointer transition-colors"
+            className="px-3.5 py-1.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-xs font-semibold cursor-pointer transition-colors"
           >
             Decline
           </button>
           <button
             type="button"
             onClick={onAccept}
-            className="px-4 py-1.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-xs font-semibold cursor-pointer transition-colors"
+            className="px-4 py-1.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] text-white text-xs font-semibold cursor-pointer transition-colors"
           >
             Accept
           </button>

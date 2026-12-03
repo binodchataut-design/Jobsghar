@@ -49,7 +49,7 @@ export function TendersSectorPage({
           </Link>
           <Link
             to="/"
-            className="px-5 py-2.5 rounded-xl bg-[#EAF3FC] text-[#1E4E8C] text-sm font-semibold hover:bg-[#D7E9FA] transition-colors"
+            className="px-5 py-2.5 rounded-xl bg-[#EAF3FC] text-[#1E4E8C] text-sm font-semibold hover:bg-[#DCEBFA] transition-colors"
           >
             Go Home
           </Link>
@@ -100,9 +100,9 @@ export function TendersSectorPage({
         <span className="font-medium text-[#1E4E8C]">{sector}</span>
       </nav>
 
-      <header className="bg-gradient-to-b from-[#EAF3FC] to-[#F7FBFF] rounded-3xl border border-[#DCE8F6] p-6 sm:p-8 space-y-4">
+      <header className="bg-gradient-to-b from-[#EAF3FC] to-[#F8FBFF] rounded-3xl border border-[#E2ECF7] p-6 sm:p-8 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E4E8C] bg-white px-3 py-1 rounded-lg border border-[#DCE8F6] tabular-nums">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E4E8C] bg-white px-3 py-1 rounded-lg border border-[#E2ECF7] tabular-nums">
             <FileSpreadsheet className="w-3.5 h-3.5 text-[#2F73BF]" />
             <span>
               {totalOpenCount} open {totalOpenCount === 1 ? 'tender' : 'tenders'}
@@ -121,7 +121,7 @@ export function TendersSectorPage({
           {sector} tenders in Nepal
         </h1>
 
-        <p className="text-sm sm:text-base text-[#1F2A37]/85 leading-relaxed max-w-4xl">
+        <p className="text-sm sm:text-base text-[#1F2A37] leading-relaxed max-w-4xl">
           {TENDER_SECTOR_INTROS[sector]}
         </p>
       </header>
@@ -148,7 +148,7 @@ export function TendersSectorPage({
             </Link>
             <Link
               to="/jobs"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-[#1E4E8C] text-sm font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-sm font-semibold transition-colors"
             >
               <Briefcase className="w-4 h-4" />
               <span>Browse open jobs</span>
@@ -203,7 +203,7 @@ export function TendersSectorPage({
                 <Link
                   key={sec}
                   to={`/tenders/sector/${tenderSectorToSlug(sec)}`}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F4F8FD] hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs sm:text-sm font-medium text-[#1E4E8C] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#E2ECF7] text-xs sm:text-sm font-medium text-[#1E4E8C] transition-colors"
                 >
                   <span>{sec}</span>
                   {typeof count === 'number' && count > 0 && (
@@ -224,7 +224,7 @@ export function TendersSectorPage({
               <Link
                 key={d.district}
                 to={`/jobs/location/${districtToSlug(d.district)}`}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F4F8FD] hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs sm:text-sm font-medium text-[#1E4E8C] transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#E2ECF7] text-xs sm:text-sm font-medium text-[#1E4E8C] transition-colors"
               >
                 <span>{d.district}</span>
                 {d.count > 0 && (

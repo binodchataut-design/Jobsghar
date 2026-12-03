@@ -367,7 +367,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <div className="bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_6px_28px_rgba(30,78,140,0.06)] p-7 sm:p-11 text-center space-y-6">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-700">
             <CheckCircle2 className="w-9 h-9" />
           </div>
 
@@ -378,7 +378,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
             <p className="font-nepali text-sm sm:text-base text-[#2F73BF]">
               तपाईंको रोजगारी सूचना प्राप्त भयो। समीक्षा पछि २४ घण्टाभित्र प्रकाशित गरिनेछ।
             </p>
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#EAF3FC] border border-[#D4E6FA] text-sm font-semibold text-[#1E4E8C]">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#EAF3FC] border border-[#D3E4F6] text-sm font-semibold text-[#1E4E8C]">
               <span>Reference number:</span>
               <span className="font-mono tracking-wider font-bold text-[#1F2A37]">
                 {submittedJob.referenceNumber}
@@ -405,7 +405,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
               <button
                 type="button"
                 onClick={resetForAnother}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-[#1E4E8C] text-sm font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-sm font-semibold transition-colors cursor-pointer"
               >
                 Post Another Job
               </button>
@@ -419,7 +419,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-6">
       {/* Header & Free Note */}
-      <div className="bg-gradient-to-br from-[#EAF3FC] via-white to-[#F4F9FE] rounded-3xl border border-[#DCE8F6] p-6 sm:p-8 space-y-3">
+      <div className="bg-gradient-to-br from-[#EAF3FC] via-white to-[#F8FBFF] rounded-3xl border border-[#E2ECF7] p-6 sm:p-8 space-y-3">
         <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#2F73BF]">
           <Briefcase className="w-4 h-4" />
           <span>EMPLOYERS IN NEPAL</span>
@@ -427,7 +427,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
         <h1 className="font-heading text-2xl sm:text-4xl font-bold text-[#1E4E8C] leading-tight">
           Post a Job for Free
         </h1>
-        <p className="text-sm sm:text-base font-medium text-[#1F2A37] bg-white/90 border border-[#D4E6FA] rounded-2xl px-4 py-3">
+        <p className="text-sm sm:text-base font-medium text-[#1F2A37] bg-white/90 border border-[#D3E4F6] rounded-2xl px-4 py-3">
           Posting is free. Jobs are reviewed by our team and usually go live within 24 hours.
         </p>
       </div>
@@ -494,7 +494,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g., Accounts Officer"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
               />
             </div>
 
@@ -509,7 +509,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
                 placeholder="e.g., Lumbini Traders Pvt. Ltd."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
               />
             </div>
           </div>
@@ -540,7 +540,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                     setLogo(null);
                     setLogoMessage('');
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#DCE8F6] text-xs font-medium text-rose-600 hover:bg-rose-50 cursor-pointer self-start sm:self-center shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E2ECF7] text-xs font-medium text-rose-600 hover:bg-rose-50 cursor-pointer self-start sm:self-center shrink-0"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   Remove logo
@@ -549,7 +549,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-sm font-medium text-[#1E4E8C] cursor-pointer">
+              <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E2ECF7] hover:border-[#4A90D9] text-sm font-medium text-[#1E4E8C] cursor-pointer">
                 <Upload className="w-4 h-4" />
                 <span>
                   {processingLogo ? 'Resizing image...' : 'Choose logo image (PNG/JPG/WebP)'}
@@ -578,7 +578,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                 id="post-job-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value as JobCategory)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+                className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9]"
               >
                 {JOB_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -596,7 +596,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                 id="post-job-location"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+                className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9]"
               >
                 {NEPAL_DISTRICTS.map((d) => (
                   <option key={d} value={d}>
@@ -614,7 +614,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                 id="post-job-type"
                 value={jobType}
                 onChange={(e) => setJobType(e.target.value as JobType)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+                className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9]"
               >
                 {JOB_TYPES.map((t) => (
                   <option key={t} value={t}>
@@ -632,7 +632,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                 id="post-job-exp"
                 value={experienceLevel}
                 onChange={(e) => setExperienceLevel(e.target.value as ExperienceLevel)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+                className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9]"
               >
                 {EXPERIENCE_LEVELS.map((lvl) => (
                   <option key={lvl} value={lvl}>
@@ -656,7 +656,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                 value={salary}
                 onChange={(e) => setSalary(e.target.value)}
                 placeholder="e.g., NPR 40,000 – 55,000 / month"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
               />
             </div>
 
@@ -673,7 +673,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                   max={maxDeadline}
                   value={deadline}
                   onChange={(e) => setDeadline(e.target.value)}
-                  className="px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+                  className="px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
                 />
                 {deadlineBs && (
                   <span className="text-xs font-medium text-[#2F73BF] tabular-nums">
@@ -730,7 +730,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
               value={applyUrl}
               onChange={(e) => setApplyUrl(e.target.value)}
               placeholder="https://company.com.np/careers/apply"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
             />
             <p className="text-xs text-[#5B6B7E]">
               Paste the link to your online application page. You can also add instructions below.
@@ -751,7 +751,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
               value={howToApply}
               onChange={(e) => setHowToApply(e.target.value)}
               placeholder="Explain what documents candidates should prepare or how to apply..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
             />
           </div>
         </div>
@@ -773,7 +773,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
               value={companyWebsite}
               onChange={(e) => setCompanyWebsite(e.target.value)}
               placeholder="https://company.com.np"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
             />
           </div>
 
@@ -789,7 +789,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
         </div>
 
         {/* Section 5: Private Verification Contact */}
-        <div className="rounded-2xl border border-[#D4E6FA] bg-[#EAF3FC]/55 p-4 sm:p-5 space-y-4">
+        <div className="rounded-2xl border border-[#D3E4F6] bg-[#EAF3FC]/55 p-4 sm:p-5 space-y-4">
           <div className="flex items-start gap-2.5">
             <Lock className="w-4 h-4 text-[#1E4E8C] shrink-0 mt-0.5" />
             <div>
@@ -818,7 +818,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                 value={contactEmail}
                 onChange={(e) => setContactEmail(e.target.value)}
                 placeholder="hr.manager@company.com.np"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9]"
               />
             </div>
 
@@ -836,7 +836,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                 value={contactPhone}
                 onChange={(e) => setContactPhone(e.target.value)}
                 placeholder="e.g., +977 9800000000"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9]"
               />
             </div>
           </div>
@@ -870,7 +870,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
               value={mathAnswer}
               onChange={(e) => setMathAnswer(e.target.value.replace(/[^0-9]/g, ''))}
               placeholder="Answer"
-              className="w-24 px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE8F6] text-sm font-semibold text-center tabular-nums focus:outline-none focus:border-[#4A90D9]"
+              className="w-24 px-3.5 py-2.5 rounded-xl bg-white border border-[#E2ECF7] text-sm font-semibold text-center tabular-nums focus:outline-none focus:border-[#4A90D9]"
             />
             <button
               type="button"
@@ -880,7 +880,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
               }}
               aria-label="New math question"
               title="New question"
-              className="p-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-[#5B6B7E] hover:text-[#1E4E8C] cursor-pointer"
+              className="p-2.5 rounded-xl bg-white border border-[#E2ECF7] hover:border-[#4A90D9] text-[#5B6B7E] hover:text-[#1E4E8C] cursor-pointer"
             >
               <RefreshCw className="w-4 h-4" />
             </button>
@@ -900,7 +900,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
           <button
             type="submit"
             disabled={submitting || processingLogo}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-[#1F2A37] text-sm font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#F5A623] hover:opacity-90 text-[#1F2A37] text-sm font-semibold shadow-xs transition-opacity cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
           >
             {submitting ? 'Submitting job...' : 'Submit Job for Review'}
           </button>

@@ -10,7 +10,7 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
   const closingSoon = !expired && daysLeft <= 7;
   const fresh = isJobNew(job.publishedAt, job.deadline, todayAd);
 
-  const salaryText = job.salary?.trim() || 'Negotiable';
+  const salaryText = job.salary?.trim();
   const deadlineLabel = expired
     ? `Closed · ${formatAdDate(job.deadline)}`
     : daysLeft === 0
@@ -57,16 +57,18 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
         <span>{job.experienceLevel}</span>
       </div>
 
-      <div className="mt-4 pt-4 border-t border-[#F0F4F9] flex flex-wrap items-center justify-between gap-3 text-sm text-[#1F2A37]">
+      <div className="mt-4 pt-4 border-t border-[#E2ECF7] flex flex-wrap items-center justify-between gap-3 text-sm text-[#1F2A37]">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] sm:text-sm text-[#5B6B7E]">
           <span className="inline-flex items-center gap-1.5">
             <MapPin className="w-4 h-4 text-[#2F73BF] shrink-0" />
             <span>{job.location}, Nepal</span>
           </span>
-          <span className="inline-flex items-center gap-1.5 text-[#1F2A37] font-medium tabular-nums">
-            <Banknote className="w-4 h-4 text-[#2F73BF] shrink-0" />
-            <span>{salaryText}</span>
-          </span>
+          {salaryText && (
+            <span className="inline-flex items-center gap-1.5 text-[#1F2A37] font-medium tabular-nums">
+              <Banknote className="w-4 h-4 text-[#2F73BF] shrink-0" />
+              <span>{salaryText}</span>
+            </span>
+          )}
         </div>
 
         <span

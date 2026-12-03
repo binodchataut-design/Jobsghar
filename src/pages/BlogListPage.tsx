@@ -4,7 +4,7 @@ import type { BlogCategory, BlogPost, FacetCounts, PaginationMeta } from '../typ
 import { BLOG_CATEGORIES } from '../types/portal.ts';
 import { Link } from '../lib/router.tsx';
 import { formatAdDate } from '../lib/bsDate.ts';
-import { calculateReadingTimeMinutes } from '../lib/blogRenderer.tsx';
+import { calculateReadingTimeMinutes, getGuideCategoryPillClass } from '../lib/blogRenderer.tsx';
 import { blogCategoryToSlug, slugToBlogCategory } from '../lib/landingData.ts';
 import { PaginationNav } from '../components/PaginationNav.tsx';
 import { AdSlot } from '../components/AdSlot.tsx';
@@ -46,7 +46,7 @@ export function BlogListPage({
           </Link>
           <Link
             to="/jobs"
-            className="px-5 py-2.5 rounded-xl bg-[#EAF3FC] text-[#1E4E8C] text-sm font-semibold hover:bg-[#D7E9FA] transition-colors"
+            className="px-5 py-2.5 rounded-xl bg-[#EAF3FC] text-[#1E4E8C] text-sm font-semibold hover:bg-[#DCEBFA] transition-colors"
           >
             Browse Jobs
           </Link>
@@ -105,11 +105,11 @@ export function BlogListPage({
         )}
       </nav>
 
-      <header className="bg-gradient-to-b from-[#EAF3FC] to-[#F7FBFF] rounded-3xl border border-[#DCE8F6] p-6 sm:p-8 space-y-4">
+      <header className="bg-gradient-to-b from-[#EAF3FC] to-[#F8FBFF] rounded-3xl border border-[#E2ECF7] p-6 sm:p-8 space-y-4">
         <h1 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1E4E8C]">
           {activeCategory ? `${activeCategory} Articles` : 'JobsGhar Career & Tender Guides'}
         </h1>
-        <p className="text-sm sm:text-base text-[#1F2A37]/85 max-w-3xl leading-relaxed">
+        <p className="text-sm sm:text-base text-[#1F2A37] max-w-3xl leading-relaxed">
           Practical guides on writing clean CVs in Nepal, preparing for interviews, reading e-GP
           tender notices, and staying safe from fake job offers.
         </p>
@@ -122,7 +122,7 @@ export function BlogListPage({
             className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
               !activeCategory
                 ? 'bg-[#1E4E8C] text-white'
-                : 'bg-white border border-[#DCE8F6] text-[#1E4E8C] hover:bg-[#EAF3FC]'
+                : 'bg-white border border-[#E2ECF7] text-[#1E4E8C] hover:bg-[#EAF3FC]'
             }`}
           >
             All Articles
@@ -137,7 +137,7 @@ export function BlogListPage({
                 className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
                   selected
                     ? 'bg-[#1E4E8C] text-white'
-                    : 'bg-white border border-[#DCE8F6] text-[#1E4E8C] hover:bg-[#EAF3FC]'
+                    : 'bg-white border border-[#E2ECF7] text-[#1E4E8C] hover:bg-[#EAF3FC]'
                 }`}
               >
                 {cat}
@@ -165,7 +165,7 @@ export function BlogListPage({
             {activeCategory && (
               <Link
                 to="/blog"
-                className="px-5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-[#1E4E8C] text-sm font-semibold transition-colors"
+                className="px-5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-sm font-semibold transition-colors"
               >
                 View all blog topics
               </Link>
@@ -178,7 +178,7 @@ export function BlogListPage({
             </Link>
             <Link
               to="/resume-builder"
-              className="px-5 py-2.5 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-[#1F2A37] text-sm font-semibold transition-colors"
+              className="px-5 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 text-[#1F2A37] text-sm font-semibold transition-opacity"
             >
               Build your CV
             </Link>
@@ -201,23 +201,29 @@ export function BlogListPage({
                       <img
                         src={post.coverImageUrl}
                         alt={post.title}
+                        width={800}
+                        height={450}
+                        loading={idx >= 3 ? 'lazy' : undefined}
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#EAF3FC] to-[#D4E6FA] p-6 text-center">
+                      <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#EAF3FC] to-[#D3E4F6] p-6 text-center">
                         <BookOpen className="w-9 h-9 text-[#1E4E8C] mb-2" />
-                        <span className="text-xs font-semibold text-[#1E4E8C]">{post.category}</span>
+                        <span className="text-[13px] font-semibold text-[#1E4E8C]">{post.category}</span>
                       </div>
                     )}
                   </Link>
 
                   <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
                     <div className="space-y-2.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5B6B7E]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#5B6B7E]">
                         <Link
                           to={`/blog/category/${blogCategoryToSlug(post.category)}`}
-                          className="font-semibold text-[#2F73BF] hover:text-[#1E4E8C]"
+                          className={`inline-flex items-center px-3 py-1 rounded-full text-[13px] font-semibold ${getGuideCategoryPillClass(
+                            post.category
+                          )}`}
                         >
                           {post.category}
                         </Link>
@@ -241,7 +247,7 @@ export function BlogListPage({
                       </p>
                     </div>
 
-                    <div className="pt-3 border-t border-[#F0F4F9] flex items-center justify-between text-xs text-[#5B6B7E]">
+                    <div className="pt-3 border-t border-[#E2ECF7] flex items-center justify-between text-[13px] text-[#5B6B7E]">
                       <span className="inline-flex items-center gap-1.5 tabular-nums">
                         <Calendar className="w-3.5 h-3.5 text-[#2F73BF]" />
                         {formatAdDate(post.publishedAt)}

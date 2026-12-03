@@ -50,7 +50,7 @@ export function PaginationNav({
       {currentPage > 1 && (
         <Link
           to={buildPaginatedHref(basePath, currentPage - 1, extraQuery)}
-          className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl border border-[#DCE8F6] bg-white hover:bg-[#EAF3FC] text-xs sm:text-sm font-semibold text-[#1E4E8C] transition-colors"
+          className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl border border-[#E2ECF7] bg-white hover:bg-[#EAF3FC] text-xs sm:text-sm font-semibold text-[#1E4E8C] transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
           <span>Previous</span>
@@ -74,7 +74,7 @@ export function PaginationNav({
               className={`min-w-[38px] h-9 px-3 inline-flex items-center justify-center rounded-xl text-xs sm:text-sm font-semibold tabular-nums transition-colors ${
                 active
                   ? 'bg-[#1E4E8C] text-white'
-                  : 'border border-[#DCE8F6] bg-white hover:bg-[#EAF3FC] text-[#1E4E8C]'
+                  : 'border border-[#E2ECF7] bg-white hover:bg-[#EAF3FC] text-[#1E4E8C]'
               }`}
             >
               {p}
@@ -86,7 +86,7 @@ export function PaginationNav({
       {currentPage < totalPages && (
         <Link
           to={buildPaginatedHref(basePath, currentPage + 1, extraQuery)}
-          className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl border border-[#DCE8F6] bg-white hover:bg-[#EAF3FC] text-xs sm:text-sm font-semibold text-[#1E4E8C] transition-colors"
+          className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl border border-[#E2ECF7] bg-white hover:bg-[#EAF3FC] text-xs sm:text-sm font-semibold text-[#1E4E8C] transition-colors"
         >
           <span>Next</span>
           <ChevronRight className="w-4 h-4" />

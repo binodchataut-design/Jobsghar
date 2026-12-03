@@ -136,7 +136,7 @@ export function ContactPage({
         <div className="md:col-span-7 bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_4px_20px_rgba(30,78,140,0.05)] p-6 sm:p-8">
           {submitted ? (
             <div className="py-8 text-center space-y-3">
-              <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
+              <CheckCircle2 className="w-10 h-10 text-emerald-700 mx-auto" />
               <h2 className="font-heading text-xl font-bold text-[#1E4E8C]">Message Received</h2>
               <p className="text-sm text-[#5B6B7E]">
                 Thank you, {name}. We have received your inquiry and will reply to {email} soon.
@@ -174,7 +174,7 @@ export function ContactPage({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Sita Sharma"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
                 />
               </div>
               <div>
@@ -190,7 +190,7 @@ export function ContactPage({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
                 />
               </div>
               <div>
@@ -206,7 +206,7 @@ export function ContactPage({
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="How can we help?"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
                 />
               </div>
               <button

@@ -56,7 +56,7 @@ export function JobsLandingPage({
           </Link>
           <Link
             to="/"
-            className="px-5 py-2.5 rounded-xl bg-[#EAF3FC] text-[#1E4E8C] text-sm font-semibold hover:bg-[#D7E9FA] transition-colors"
+            className="px-5 py-2.5 rounded-xl bg-[#EAF3FC] text-[#1E4E8C] text-sm font-semibold hover:bg-[#DCEBFA] transition-colors"
           >
             Go Home
           </Link>
@@ -149,9 +149,9 @@ export function JobsLandingPage({
       </nav>
 
       {/* Landing Header + Unique Intro */}
-      <header className="bg-gradient-to-b from-[#EAF3FC] to-[#F7FBFF] rounded-3xl border border-[#DCE8F6] p-6 sm:p-8 space-y-4">
+      <header className="bg-gradient-to-b from-[#EAF3FC] to-[#F8FBFF] rounded-3xl border border-[#E2ECF7] p-6 sm:p-8 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E4E8C] bg-white px-3 py-1 rounded-lg border border-[#DCE8F6] tabular-nums">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E4E8C] bg-white px-3 py-1 rounded-lg border border-[#E2ECF7] tabular-nums">
             {mode === 'location' ? (
               <MapPin className="w-3.5 h-3.5 text-[#2F73BF]" />
             ) : (
@@ -174,7 +174,7 @@ export function JobsLandingPage({
           {pageHeading}
         </h1>
 
-        <p className="text-sm sm:text-base text-[#1F2A37]/85 leading-relaxed max-w-4xl">
+        <p className="text-sm sm:text-base text-[#1F2A37] leading-relaxed max-w-4xl">
           {introParagraph}
         </p>
       </header>
@@ -203,14 +203,14 @@ export function JobsLandingPage({
             </Link>
             <Link
               to="/resume-builder"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-[#1E4E8C] text-sm font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-sm font-semibold transition-colors"
             >
               <FileText className="w-4 h-4" />
               <span>Build your CV</span>
             </Link>
             <Link
               to="/post-job"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-[#1F2A37] text-sm font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 text-[#1F2A37] text-sm font-semibold transition-opacity"
             >
               <span>Post a job for free</span>
             </Link>
@@ -274,7 +274,7 @@ export function JobsLandingPage({
                 <Link
                   key={cat}
                   to={`/jobs/category/${jobCategoryToSlug(cat)}`}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F4F8FD] hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs sm:text-sm font-medium text-[#1E4E8C] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#E2ECF7] text-xs sm:text-sm font-medium text-[#1E4E8C] transition-colors"
                 >
                   <span>{cat}</span>
                   {typeof count === 'number' && count > 0 && (
@@ -297,7 +297,7 @@ export function JobsLandingPage({
                 <Link
                   key={dist}
                   to={`/jobs/location/${districtToSlug(dist)}`}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F4F8FD] hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs sm:text-sm font-medium text-[#1E4E8C] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#E2ECF7] text-xs sm:text-sm font-medium text-[#1E4E8C] transition-colors"
                 >
                   <MapPin className="w-3.5 h-3.5 text-[#2F73BF]" />
                   <span>{dist}</span>

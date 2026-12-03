@@ -115,7 +115,7 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
           <div
             role="group"
             aria-label="Language switch"
-            className="inline-flex items-center rounded-lg border border-[#DCE8F6] bg-[#F8FBFF] p-0.5 shrink-0"
+            className="inline-flex items-center rounded-lg border border-[#E2ECF7] bg-[#F8FBFF] p-0.5 shrink-0"
           >
             <button
               type="button"
@@ -146,7 +146,7 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
 
           <Link
             to="/post-job"
-            className={`hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-[#1F2A37] text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
+            className={`hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#F5A623] hover:opacity-90 text-[#1F2A37] text-sm font-semibold whitespace-nowrap shrink-0 transition-opacity ${
               lang === 'ne' ? 'font-nepali' : ''
             }`}
           >
@@ -194,7 +194,7 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
             <Link
               to="/post-job"
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center justify-center w-full px-4 py-2.5 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-[#1F2A37] text-sm font-semibold transition-colors ${
+              className={`flex items-center justify-center w-full px-4 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 text-[#1F2A37] text-sm font-semibold transition-opacity ${
                 lang === 'ne' ? 'font-nepali' : ''
               }`}
             >

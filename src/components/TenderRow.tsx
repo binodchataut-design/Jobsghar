@@ -41,10 +41,10 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-3 shrink-0 border-t lg:border-t-0 pt-3 lg:pt-0 border-[#F0F4F9]">
+        <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-3 shrink-0 border-t lg:border-t-0 pt-3 lg:pt-0 border-[#E2ECF7]">
           <div className="flex items-center gap-2">
             {closed ? (
-              <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-600">
+              <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-50 text-rose-700">
                 Closed
               </span>
             ) : closingSoon ? (

@@ -7,6 +7,7 @@ import { isTenderClosingSoon, isTenderClosed } from '../lib/bsDate';
 import { TenderRow } from '../components/TenderRow';
 import { PaginationNav } from '../components/PaginationNav';
 import { AdSlot } from '../components/AdSlot';
+import { EmptyState } from '../components/EmptyState';
 
 export function TendersPage({
   tenders,
@@ -111,7 +112,7 @@ export function TendersPage({
       {/* Filters */}
       <div className="bg-white rounded-2xl border border-[#E2ECF7] shadow-[0_2px_14px_rgba(30,78,140,0.05)] p-5 mb-8 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div className="md:col-span-5 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus-within:border-[#4A90D9] focus-within:bg-white">
+          <div className="md:col-span-5 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] focus-within:border-[#4A90D9] focus-within:bg-white">
             <Search className="w-4 h-4 text-[#5B6B7E] shrink-0" />
             <input
               type="text"
@@ -136,7 +137,7 @@ export function TendersPage({
                 syncUrl({ q, sector: val, location, closingSoon: onlyClosingSoon });
               }}
               aria-label="Filter by sector"
-              className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm text-[#1F2A37] focus:outline-none focus:border-[#4A90D9]"
+              className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#4A90D9]"
             >
               <option value="">All Sectors</option>
               {TENDER_SECTORS.map((s) => (
@@ -156,7 +157,7 @@ export function TendersPage({
                 syncUrl({ q, sector, location: val, closingSoon: onlyClosingSoon });
               }}
               aria-label="Filter by district"
-              className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm text-[#1F2A37] focus:outline-none focus:border-[#4A90D9]"
+              className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#4A90D9]"
             >
               <option value="">All Districts</option>
               {NEPAL_DISTRICTS.map((d) => (
@@ -179,7 +180,7 @@ export function TendersPage({
               className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer border ${
                 onlyClosingSoon
                   ? 'bg-[#FEF3DC] border-[#F5A623] text-[#9A5B00]'
-                  : 'bg-[#F8FBFF] border-[#DCE8F6] text-[#1F2A37] hover:bg-[#EAF3FC]'
+                  : 'bg-[#F8FBFF] border-[#E2ECF7] text-[#1F2A37] hover:bg-[#EAF3FC]'
               }`}
             >
               Closing Soon Only
@@ -208,30 +209,21 @@ export function TendersPage({
 
       {visibleTenders.length === 0 ? (
         hasFilters ? (
-          <div className="bg-white rounded-2xl border border-[#E2ECF7] p-12 text-center space-y-4">
-            <p className="font-heading text-lg font-semibold text-[#1F2A37]">
-              No matching tender notices found
-            </p>
-            <p className="text-sm text-[#5B6B7E]">
-              Try clearing your filters or searching with broader keywords.
-            </p>
-            <button
-              type="button"
-              onClick={handleReset}
-              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold cursor-pointer transition-colors"
-            >
-              Show all tenders
-            </button>
-          </div>
+          <EmptyState
+            variant="search"
+            title="No results found"
+            description="Try a different keyword or district."
+            actionLabel="Clear filters"
+            onAction={handleReset}
+          />
         ) : (
-          <div className="bg-white rounded-2xl border border-[#E2ECF7] p-12 text-center space-y-2">
-            <p className="font-heading text-lg font-semibold text-[#1F2A37]">
-              No active tender notices right now
-            </p>
-            <p className="text-sm text-[#5B6B7E]">
-              Check back soon for new public and institutional procurement notices.
-            </p>
-          </div>
+          <EmptyState
+            variant="tenders"
+            title="No open tenders right now"
+            description="New procurement notices are added regularly."
+            actionLabel="Browse all jobs"
+            actionTo="/jobs"
+          />
         )
       ) : (
         <>

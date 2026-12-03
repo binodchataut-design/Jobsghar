@@ -93,7 +93,7 @@ export function TenderDetailPage({
             </div>
 
             {closed ? (
-              <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-600">
+              <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-50 text-rose-700">
                 Closed
               </span>
             ) : closingSoon ? (
@@ -133,7 +133,7 @@ export function TenderDetailPage({
               )}
             </div>
 
-            <div className="rounded-2xl bg-[#EAF3FC] border border-[#D4E6FA] p-4 space-y-1 tabular-nums">
+            <div className="rounded-2xl bg-[#EAF3FC] border border-[#D3E4F6] p-4 space-y-1 tabular-nums">
               <p className="text-xs font-medium text-[#1E4E8C] flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-[#1E4E8C]" />
                 Closing Date
@@ -184,7 +184,7 @@ export function TenderDetailPage({
             href={tender.noticeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-sm font-semibold whitespace-nowrap shrink-0 transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] text-white text-sm font-semibold whitespace-nowrap shrink-0 transition-colors"
           >
             <span>View Original Notice</span>
             <ExternalLink className="w-4 h-4" />
@@ -202,7 +202,7 @@ export function TenderDetailPage({
               href={`https://wa.me/?text=${encodeURIComponent(`${shareText} — ${shareUrl}`)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#E8F8EE] hover:bg-[#D5F2DF] text-[#146C3B] text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition-colors"
             >
               WhatsApp
             </a>
@@ -210,16 +210,16 @@ export function TenderDetailPage({
               href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-[#1E4E8C] text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-xs font-semibold transition-colors"
             >
               Facebook
             </a>
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#1F2A37] text-xs font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-xs font-semibold transition-colors cursor-pointer"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? 'Link copied' : 'Copy link'}</span>
             </button>
           </div>

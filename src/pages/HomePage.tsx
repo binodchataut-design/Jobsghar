@@ -14,7 +14,6 @@ import {
   Building,
   FileText,
   FileSpreadsheet,
-  BookOpen,
   CheckCircle2,
 } from 'lucide-react';
 import type {
@@ -36,13 +35,13 @@ import {
   jobCategoryToSlug,
   tenderSectorToSlug,
 } from '../lib/landingData';
-import { calculateReadingTimeMinutes } from '../lib/blogRenderer';
-import { createSampleCvData } from '../lib/cvGuide';
+import { calculateReadingTimeMinutes, getGuideCategoryPillClass } from '../lib/blogRenderer';
 import { formatStatNumber, SITE_COPY, useSiteLanguage } from '../lib/i18n';
 import { JobCard } from '../components/JobCard';
 import { TenderRow } from '../components/TenderRow';
 import { AdSlot } from '../components/AdSlot';
-import { CvPreviewSheet } from '../components/cv/CvPreviewSheet';
+import { SectionHeading } from '../components/SectionHeading';
+import { EmptyState } from '../components/EmptyState';
 
 const CATEGORY_ICONS: Record<JobCategory, React.ReactNode> = {
   IT: <Laptop className="w-4 h-4 text-[#2F73BF]" />,
@@ -56,20 +55,131 @@ const CATEGORY_ICONS: Record<JobCategory, React.ReactNode> = {
   Government: <Building className="w-4 h-4 text-[#2F73BF]" />,
 };
 
-const BANNER_PREVIEW_CV = (() => {
-  const sample = createSampleCvData();
-  return {
-    ...sample,
-    personal: {
-      ...sample.personal,
-      showPhoto: false,
-      photoDataUrl: '',
-    },
-    template: 'modern-blue' as const,
-    accentColor: 'deep-blue' as const,
-    fontSize: 'small' as const,
-  };
-})();
+function MiniCvMockup() {
+  return (
+    <div className="w-full max-w-[264px] mx-auto" aria-hidden="true">
+      <svg
+        viewBox="0 0 264 372"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="w-full h-auto rounded-2xl border border-[#D3E4F6] bg-white shadow-[0_12px_32px_rgba(30,78,140,0.12)]"
+      >
+        <rect width="264" height="372" rx="14" fill="#FFFFFF" />
+        {/* Top Colored Header Strip */}
+        <rect x="0" y="0" width="264" height="74" fill="#1E4E8C" />
+        <circle cx="38" cy="37" r="18" fill="#DCEBFA" />
+        <circle cx="38" cy="33" r="6" fill="#1E4E8C" />
+        <path
+          d="M27 48C27 42.5 31.5 39 38 39C44.5 39 49 42.5 49 48"
+          fill="#1E4E8C"
+        />
+        <rect x="68" y="22" width="128" height="10" rx="5" fill="#FFFFFF" />
+        <rect x="68" y="38" width="94" height="6" rx="3" fill="#DCEBFA" />
+        <rect x="68" y="51" width="44" height="4" rx="2" fill="#4A90D9" />
+        <rect x="118" y="51" width="52" height="4" rx="2" fill="#4A90D9" />
+        <rect x="0" y="71" width="264" height="3" fill="#F5A623" />
+
+        {/* Profile Summary */}
+        <rect x="20" y="92" width="66" height="6" rx="3" fill="#1E4E8C" />
+        <rect x="20" y="106" width="224" height="4.5" rx="2.25" fill="#DCEBFA" />
+        <rect x="20" y="116" width="210" height="4.5" rx="2.25" fill="#DCEBFA" />
+        <rect x="20" y="126" width="176" height="4.5" rx="2.25" fill="#E2ECF7" />
+
+        {/* Divider */}
+        <line x1="20" y1="144" x2="244" y2="144" stroke="#E2ECF7" strokeWidth="1" />
+
+        {/* Experience Block 1 */}
+        <rect x="20" y="156" width="84" height="6" rx="3" fill="#1E4E8C" />
+        <rect x="20" y="170" width="118" height="5.5" rx="2.75" fill="#2F73BF" />
+        <rect x="196" y="171" width="48" height="4" rx="2" fill="#DCEBFA" />
+        <circle cx="23" cy="185" r="2" fill="#4A90D9" />
+        <rect x="30" y="183" width="198" height="4" rx="2" fill="#E2ECF7" />
+        <circle cx="23" cy="195" r="2" fill="#4A90D9" />
+        <rect x="30" y="193" width="182" height="4" rx="2" fill="#E2ECF7" />
+        <circle cx="23" cy="205" r="2" fill="#4A90D9" />
+        <rect x="30" y="203" width="164" height="4" rx="2" fill="#E2ECF7" />
+
+        {/* Experience Block 2 */}
+        <rect x="20" y="220" width="110" height="5.5" rx="2.75" fill="#2F73BF" />
+        <rect x="196" y="221" width="48" height="4" rx="2" fill="#DCEBFA" />
+        <circle cx="23" cy="235" r="2" fill="#4A90D9" />
+        <rect x="30" y="233" width="192" height="4" rx="2" fill="#E2ECF7" />
+        <circle cx="23" cy="245" r="2" fill="#4A90D9" />
+        <rect x="30" y="243" width="174" height="4" rx="2" fill="#E2ECF7" />
+
+        {/* Divider */}
+        <line x1="20" y1="262" x2="244" y2="262" stroke="#E2ECF7" strokeWidth="1" />
+
+        {/* Skills Chips (3 prominent chips + balanced row) */}
+        <rect x="20" y="274" width="54" height="6" rx="3" fill="#1E4E8C" />
+        <rect x="20" y="288" width="66" height="18" rx="9" fill="#EAF3FC" stroke="#D3E4F6" />
+        <rect x="31" y="295" width="44" height="4" rx="2" fill="#1E4E8C" />
+        <rect x="92" y="288" width="74" height="18" rx="9" fill="#EAF3FC" stroke="#D3E4F6" />
+        <rect x="103" y="295" width="52" height="4" rx="2" fill="#1E4E8C" />
+        <rect x="172" y="288" width="70" height="18" rx="9" fill="#EAF3FC" stroke="#D3E4F6" />
+        <rect x="183" y="295" width="48" height="4" rx="2" fill="#1E4E8C" />
+
+        {/* Education Footer Section */}
+        <line x1="20" y1="320" x2="244" y2="320" stroke="#E2ECF7" strokeWidth="1" />
+        <rect x="20" y="330" width="70" height="5.5" rx="2.75" fill="#1E4E8C" />
+        <rect x="20" y="343" width="142" height="4.5" rx="2.25" fill="#4A90D9" />
+        <rect x="20" y="353" width="106" height="4" rx="2" fill="#DCEBFA" />
+      </svg>
+    </div>
+  );
+}
+
+function PostJobIllustration() {
+  return (
+    <svg
+      width="176"
+      height="148"
+      viewBox="0 0 176 148"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className="w-44 h-auto shrink-0"
+    >
+      <circle cx="88" cy="76" r="58" fill="#DCEBFA" />
+      {/* Person torso & head */}
+      <circle cx="52" cy="46" r="14" fill="#1E4E8C" />
+      <path
+        d="M28 118C28 94 38 78 52 78C66 78 76 94 76 118H28Z"
+        fill="#4A90D9"
+      />
+      {/* Arm holding job card */}
+      <path
+        d="M66 90L88 84"
+        stroke="#1E4E8C"
+        strokeWidth="7"
+        strokeLinecap="round"
+      />
+      {/* Job card */}
+      <rect
+        x="76"
+        y="40"
+        width="76"
+        height="72"
+        rx="10"
+        fill="#FFFFFF"
+        stroke="#1E4E8C"
+        strokeWidth="2.5"
+      />
+      <rect x="88" y="54" width="38" height="6" rx="3" fill="#1E4E8C" />
+      <rect x="88" y="66" width="52" height="4.5" rx="2.25" fill="#4A90D9" />
+      <rect x="88" y="76" width="44" height="4.5" rx="2.25" fill="#DCEBFA" />
+      <rect x="88" y="88" width="46" height="12" rx="6" fill="#F5A623" />
+      <circle cx="144" cy="40" r="8" fill="#F5A623" />
+      <path
+        d="M140.5 40L143 42.5L147.5 37.5"
+        stroke="#1E4E8C"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 export function HomePage({
   jobs,
@@ -117,8 +227,15 @@ export function HomePage({
     fallbackCategoryCounts[job.category] = (fallbackCategoryCounts[job.category] || 0) + 1;
   }
 
+  const fallbackTenderSectorCounts: Record<string, number> = {};
+  for (const tender of openTendersList) {
+    fallbackTenderSectorCounts[tender.sector] =
+      (fallbackTenderSectorCounts[tender.sector] || 0) + 1;
+  }
+
   const districtCountsMap = facetCounts?.jobDistricts || fallbackDistrictCounts;
   const categoryCountsMap = facetCounts?.jobCategories || fallbackCategoryCounts;
+  const tenderSectorCountsMap = facetCounts?.tenderSectors || fallbackTenderSectorCounts;
 
   const totalOpenJobs = facetCounts?.totalOpenJobs ?? openJobsList.length;
   const totalOpenTenders = facetCounts?.totalOpenTenders ?? openTendersList.length;
@@ -157,9 +274,27 @@ export function HomePage({
     if (b.count !== a.count) return b.count - a.count;
     return a.idx - b.idx;
   });
+  const activeCategories = sortedCategories.filter((c) => c.count > 0);
+  const visibleCategories =
+    activeCategories.length >= 4 ? activeCategories : sortedCategories;
 
-  // Hide zero-job districts on HomePage
-  const topLocations = getTopLocationDistricts(districtCountsMap, 12, false);
+  const sortedTenderSectors = TENDER_SECTORS.map((sector, idx) => ({
+    sector,
+    idx,
+    count: tenderSectorCountsMap[sector] ?? 0,
+  })).sort((a, b) => {
+    if (b.count !== a.count) return b.count - a.count;
+    return a.idx - b.idx;
+  });
+  const activeTenderSectors = sortedTenderSectors.filter((s) => s.count > 0);
+  const visibleTenderSectors =
+    activeTenderSectors.length >= 4 ? activeTenderSectors : sortedTenderSectors;
+
+  const activeLocations = getTopLocationDistricts(districtCountsMap, 12, false);
+  const topLocations =
+    activeLocations.length >= 4
+      ? activeLocations
+      : getTopLocationDistricts(districtCountsMap, 12, true);
 
   const isDefaultHeroHeadline =
     settings.homeHeroHeadline === DEFAULT_SITE_SETTINGS.homeHeroHeadline ||
@@ -210,49 +345,32 @@ export function HomePage({
         if (!settings.homeShowCategories) return null;
         return (
           <section key="categories" className="max-w-6xl mx-auto px-4 sm:px-6 py-9 sm:py-12">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
-              <h2 className={`font-heading text-xl sm:text-2xl font-bold text-[#1F2A37] ${neClass}`}>
-                {copy.categoriesTitle}
-              </h2>
-              <Link
-                to="/jobs"
-                className={`inline-flex items-center gap-1.5 text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C] transition-colors ${neClass}`}
-              >
-                {copy.allJobsLink} <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
+            <SectionHeading
+              title={copy.categoriesTitle}
+              viewAllTo="/jobs"
+              viewAllLabel={copy.allJobsLink}
+              langClass={neClass}
+              className="mb-5"
+            />
 
             <div className="flex flex-wrap gap-2.5">
-              {sortedCategories.map(({ cat, count }) => {
-                const isZero = count === 0;
-                return (
-                  <Link
-                    key={cat}
-                    to={`/jobs/category/${jobCategoryToSlug(cat)}`}
-                    className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap shrink-0 group ${
-                      isZero
-                        ? 'bg-[#F5F8FC] text-[#5B6B7E]/80 opacity-65 hover:opacity-100 hover:bg-[#EAF3FC] hover:text-[#1E4E8C]'
-                        : 'bg-[#EAF3FC] hover:bg-[#2F73BF] text-[#1E4E8C] hover:text-white'
-                    }`}
-                  >
-                    <span
-                      className={`transition-colors ${
-                        isZero ? 'opacity-75 group-hover:opacity-100' : 'group-hover:[&>svg]:text-white'
-                      }`}
-                    >
-                      {CATEGORY_ICONS[cat]}
-                    </span>
-                    <span>{cat}</span>
-                    <span
-                      className={`text-[13px] tabular-nums ${
-                        isZero ? 'text-[#5B6B7E]/80' : 'opacity-80'
-                      }`}
-                    >
+              {visibleCategories.map(({ cat, count }) => (
+                <Link
+                  key={cat}
+                  to={`/jobs/category/${jobCategoryToSlug(cat)}`}
+                  className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#2F73BF] text-[#1E4E8C] hover:text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0 group"
+                >
+                  <span className="transition-colors group-hover:[&>svg]:text-white">
+                    {CATEGORY_ICONS[cat]}
+                  </span>
+                  <span>{cat}</span>
+                  {count > 0 && (
+                    <span className="text-[13px] text-[#5B6B7E] group-hover:text-white tabular-nums">
                       ({count})
                     </span>
-                  </Link>
-                );
-              })}
+                  )}
+                </Link>
+              ))}
             </div>
 
             <AdSlot placement="home_banner" className="mt-6" />
@@ -264,40 +382,25 @@ export function HomePage({
         return (
           <section
             key="latestJobs"
-            className="max-w-6xl mx-auto px-4 sm:px-6 py-9 sm:py-14 border-t border-[#E2ECF7]/75"
+            className="max-w-6xl mx-auto px-4 sm:px-6 py-9 sm:py-14 border-t border-[#E2ECF7]"
           >
-            <div className="flex items-end justify-between gap-4 mb-6">
-              <div>
-                <h2 className={`font-heading text-2xl sm:text-3xl font-bold text-[#1F2A37] ${neClass}`}>
-                  {copy.latestJobsTitle}
-                </h2>
-                <p className={`text-sm text-[#5B6B7E] mt-1 ${neClass}`}>
-                  {copy.latestJobsSubtitle}
-                </p>
-              </div>
-              <Link
-                to="/jobs"
-                className={`inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E4E8C] hover:text-[#2F73BF] whitespace-nowrap shrink-0 transition-colors ${neClass}`}
-              >
-                {copy.viewAllJobs} <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
+            <SectionHeading
+              title={copy.latestJobsTitle}
+              subtitle={copy.latestJobsSubtitle}
+              viewAllTo="/jobs"
+              viewAllLabel={copy.viewAllJobs}
+              langClass={neClass}
+            />
 
             {latestJobs.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-[#E2ECF7] p-8 sm:p-10 text-center space-y-3">
-                <p className={`font-heading text-lg font-semibold text-[#1F2A37] ${neClass}`}>
-                  {copy.noOpenJobsTitle}
-                </p>
-                <p className={`text-sm text-[#5B6B7E] ${neClass}`}>{copy.noOpenJobsBody}</p>
-                <div className="pt-1">
-                  <Link
-                    to="/post-job"
-                    className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors ${neClass}`}
-                  >
-                    {copy.postJobCtaDefault} <ArrowRight className="w-4 h-4" />
-                  </Link>
-                </div>
-              </div>
+              <EmptyState
+                variant="jobs"
+                title={copy.noOpenJobsTitle}
+                description={copy.noOpenJobsBody}
+                actionLabel={copy.postJobCtaDefault}
+                actionTo="/post-job"
+                langClass={neClass}
+              />
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {latestJobs.map((job) => (
@@ -313,32 +416,25 @@ export function HomePage({
         return (
           <section
             key="latestTenders"
-            className="max-w-6xl mx-auto px-4 sm:px-6 py-9 sm:py-14 border-t border-[#E2ECF7]/75"
+            className="max-w-6xl mx-auto px-4 sm:px-6 py-9 sm:py-14 border-t border-[#E2ECF7]"
           >
-            <div className="flex items-end justify-between gap-4 mb-6">
-              <div>
-                <h2 className={`font-heading text-2xl sm:text-3xl font-bold text-[#1F2A37] ${neClass}`}>
-                  {copy.latestTendersTitle}
-                </h2>
-                <p className={`text-sm text-[#5B6B7E] mt-1 ${neClass}`}>
-                  {copy.latestTendersSubtitle}
-                </p>
-              </div>
-              <Link
-                to="/tenders"
-                className={`inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E4E8C] hover:text-[#2F73BF] whitespace-nowrap shrink-0 transition-colors ${neClass}`}
-              >
-                {copy.viewAllTenders} <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
+            <SectionHeading
+              title={copy.latestTendersTitle}
+              subtitle={copy.latestTendersSubtitle}
+              viewAllTo="/tenders"
+              viewAllLabel={copy.viewAllTenders}
+              langClass={neClass}
+            />
 
             {latestTenders.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-[#E2ECF7] p-8 sm:p-10 text-center space-y-2">
-                <p className={`font-heading text-lg font-semibold text-[#1F2A37] ${neClass}`}>
-                  {copy.noOpenTendersTitle}
-                </p>
-                <p className={`text-sm text-[#5B6B7E] ${neClass}`}>{copy.noOpenTendersBody}</p>
-              </div>
+              <EmptyState
+                variant="tenders"
+                title={copy.noOpenTendersTitle}
+                description={copy.noOpenTendersBody}
+                actionLabel={copy.browseAllJobsBtn}
+                actionTo="/jobs"
+                langClass={neClass}
+              />
             ) : (
               <div className="space-y-4">
                 {latestTenders.map((tender) => (
@@ -347,78 +443,64 @@ export function HomePage({
               </div>
             )}
 
-            <div className="mt-8 pt-6 border-t border-[#E2ECF7] space-y-3.5">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className={`font-heading text-base sm:text-lg font-bold text-[#1E4E8C] ${neClass}`}>
-                  {copy.tenderSectorsTitle}
-                </h3>
-                <Link
-                  to="/tenders"
-                  className={`text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C] ${neClass}`}
-                >
-                  {copy.allSectorsLink} &rarr;
-                </Link>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {TENDER_SECTORS.map((sector) => {
-                  const count = facetCounts?.tenderSectors[sector];
-                  return (
-                    <Link
-                      key={sector}
-                      to={`/tenders/sector/${tenderSectorToSlug(sector)}`}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F4F8FD] hover:bg-[#EAF3FC] border border-[#DCE8F6] text-[13px] sm:text-sm font-medium text-[#1E4E8C] transition-colors"
-                    >
-                      <FileSpreadsheet className="w-3.5 h-3.5 text-[#2F73BF] shrink-0" />
-                      <span>{sector}</span>
-                      {typeof count === 'number' && count > 0 && (
-                        <span className="text-[13px] text-[#2F73BF] tabular-nums">({count})</span>
-                      )}
-                    </Link>
-                  );
-                })}
+            <div className="mt-10 pt-8 border-t border-[#E2ECF7]">
+              <SectionHeading
+                title={copy.tenderSectorsTitle}
+                viewAllTo="/tenders"
+                viewAllLabel={copy.allSectorsLink}
+                langClass={neClass}
+                className="mb-4"
+              />
+              <div className="flex flex-wrap gap-2.5">
+                {visibleTenderSectors.map(({ sector, count }) => (
+                  <Link
+                    key={sector}
+                    to={`/tenders/sector/${tenderSectorToSlug(sector)}`}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#E2ECF7] hover:border-[#2F73BF] text-[13px] sm:text-sm font-medium text-[#1E4E8C] transition-colors"
+                  >
+                    <FileSpreadsheet className="w-3.5 h-3.5 text-[#2F73BF] shrink-0" />
+                    <span>{sector}</span>
+                    {count > 0 && (
+                      <span className="text-[13px] text-[#5B6B7E] tabular-nums">({count})</span>
+                    )}
+                  </Link>
+                ))}
               </div>
             </div>
           </section>
         );
 
       case 'locations':
-        if (!settings.homeShowLocations || topLocations.length === 0) return null;
+        if (!settings.homeShowLocations) return null;
         return (
           <section
             key="locations"
-            className="max-w-6xl mx-auto px-4 sm:px-6 py-9 sm:py-14 border-t border-[#E2ECF7]/75"
+            className="max-w-6xl mx-auto px-4 sm:px-6 py-9 sm:py-14 border-t border-[#E2ECF7]"
           >
-            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-6">
-              <div>
-                <h2 className={`font-heading text-2xl sm:text-3xl font-bold text-[#1F2A37] ${neClass}`}>
-                  {copy.locationsTitle}
-                </h2>
-                <p className={`text-sm text-[#5B6B7E] mt-1 ${neClass}`}>
-                  {copy.locationsSubtitle}
-                </p>
-              </div>
-              <Link
-                to="/jobs"
-                className={`inline-flex items-center gap-1.5 text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C] whitespace-nowrap ${neClass}`}
-              >
-                {copy.allDistrictsLink} <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
+            <SectionHeading
+              title={copy.locationsTitle}
+              subtitle={copy.locationsSubtitle}
+              viewAllTo="/jobs"
+              viewAllLabel={copy.allDistrictsLink}
+              langClass={neClass}
+            />
 
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
               {topLocations.map((item) => (
                 <Link
                   key={item.district}
                   to={`/jobs/location/${districtToSlug(item.district)}`}
-                  className="flex items-center justify-between gap-2 px-4 py-3 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] hover:border-[#2F73BF] hover:bg-[#EAF3FC]/70 text-sm font-medium text-[#1F2A37] transition-colors"
+                  className="flex items-center justify-between gap-2 px-4 py-3 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] hover:border-[#2F73BF] hover:bg-[#EAF3FC] text-sm font-medium text-[#1F2A37] transition-colors"
                 >
                   <span className="inline-flex items-center gap-2 min-w-0 truncate">
                     <MapPin className="w-4 h-4 text-[#2F73BF] shrink-0" />
                     <span className="truncate">{item.district}</span>
                   </span>
-                  <span className="text-[13px] font-semibold text-[#1E4E8C] tabular-nums shrink-0">
-                    {item.count}
-                  </span>
+                  {item.count > 0 && (
+                    <span className="text-[13px] font-semibold text-[#1E4E8C] tabular-nums shrink-0">
+                      {item.count}
+                    </span>
+                  )}
                 </Link>
               ))}
             </div>
@@ -429,7 +511,7 @@ export function HomePage({
         if (!settings.homeShowResumeBanner) return null;
         return (
           <section key="resumeBanner" className="max-w-6xl mx-auto px-4 sm:px-6 py-9 sm:py-14">
-            <div className="bg-[#EAF3FC] rounded-3xl border border-[#D4E6FA] p-6 sm:p-10 lg:p-12">
+            <div className="bg-[#EAF3FC] rounded-3xl border border-[#D3E4F6] p-6 sm:p-10 lg:p-12">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                 <div className="lg:col-span-7 space-y-4">
                   {settings.homeResumeEyebrow && (
@@ -437,13 +519,14 @@ export function HomePage({
                       {settings.homeResumeEyebrow}
                     </p>
                   )}
-                  <h2
-                    className={`font-heading text-2xl sm:text-3xl font-bold text-[#1E4E8C] text-balance ${neClass}`}
-                  >
-                    {resumeHeadlineText}
-                  </h2>
+                  <SectionHeading
+                    title={resumeHeadlineText}
+                    titleColorClass="text-[#1E4E8C]"
+                    langClass={neClass}
+                    className="mb-0"
+                  />
                   {settings.homeResumeBody && (
-                    <p className="text-sm sm:text-base text-[#1F2A37]/85 max-w-xl leading-relaxed">
+                    <p className="font-sans text-base text-[#1F2A37] max-w-xl leading-relaxed">
                       {settings.homeResumeBody}
                     </p>
                   )}
@@ -469,14 +552,8 @@ export function HomePage({
                   </div>
                 </div>
 
-                {/* Live miniature preview using our real CV sheet component */}
-                <div className="lg:col-span-5" aria-hidden="true">
-                  <div className="relative h-[280px] sm:h-[340px] lg:h-[370px] w-full rounded-2xl border border-[#C5DDF7] bg-white shadow-[0_6px_24px_rgba(30,78,140,0.08)] overflow-hidden pointer-events-none select-none">
-                    <div className="absolute top-0 left-0 w-[794px] origin-top-left scale-[0.40] sm:scale-[0.47] lg:scale-[0.52]">
-                      <CvPreviewSheet cv={BANNER_PREVIEW_CV} decorativePreview />
-                    </div>
-                    <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-white via-white/80 to-transparent pointer-events-none" />
-                  </div>
+                <div className="lg:col-span-5">
+                  <MiniCvMockup />
                 </div>
               </div>
             </div>
@@ -487,36 +564,42 @@ export function HomePage({
         if (!settings.homeShowPostJobBanner) return null;
         return (
           <section key="postJobBanner" className="max-w-6xl mx-auto px-4 sm:px-6 py-9 sm:py-12">
-            <div className="bg-[#FEF3DC] rounded-3xl border border-[#F5A623]/45 p-7 sm:p-10 lg:p-12 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-              <div className="space-y-3.5 max-w-2xl">
-                <h2 className={`font-heading text-2xl sm:text-3xl font-bold text-[#1F2A37] ${neClass}`}>
-                  {postJobHeadlineText}
-                </h2>
+            <div className="bg-white rounded-3xl border border-[#E2ECF7] border-t-4 border-t-[#F5A623] p-6 sm:p-10 lg:p-12 flex flex-col md:flex-row md:items-center md:justify-between gap-8">
+              <div className="space-y-4 max-w-2xl">
+                <SectionHeading
+                  title={postJobHeadlineText}
+                  langClass={neClass}
+                  className="mb-0"
+                />
                 {settings.homePostJobBody && (
-                  <p className="text-sm sm:text-base text-[#1F2A37]/80 leading-relaxed">
+                  <p className="text-sm sm:text-base text-[#5B6B7E] leading-relaxed">
                     {settings.homePostJobBody}
                   </p>
                 )}
-                <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
+                <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-0.5">
                   {copy.postJobBenefits.map((benefit) => (
                     <li
                       key={benefit}
                       className={`inline-flex items-center gap-2 text-sm font-medium text-[#1F2A37] ${neClass}`}
                     >
-                      <CheckCircle2 className="w-4 h-4 text-[#9A5B00] shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#2F73BF] shrink-0" />
                       <span>{benefit}</span>
                     </li>
                   ))}
                 </ul>
+                <div className="pt-1">
+                  <Link
+                    to="/post-job"
+                    className={`inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold whitespace-nowrap transition-colors ${neClass}`}
+                  >
+                    {postJobCtaText}
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
               </div>
-              <div className="shrink-0">
-                <Link
-                  to="/post-job"
-                  className={`inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-sm font-semibold whitespace-nowrap transition-colors ${neClass}`}
-                >
-                  {postJobCtaText}
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
+
+              <div className="hidden md:flex shrink-0 items-center justify-center">
+                <PostJobIllustration />
               </div>
             </div>
           </section>
@@ -533,36 +616,30 @@ export function HomePage({
         return (
           <section
             key="blogHighlights"
-            className="max-w-6xl mx-auto px-4 sm:px-6 py-9 sm:py-14 border-t border-[#E2ECF7]/75"
+            className="max-w-6xl mx-auto px-4 sm:px-6 py-9 sm:py-14 border-t border-[#E2ECF7]"
           >
-            <div className="flex items-end justify-between gap-4 mb-6">
-              <div>
-                <h2 className={`font-heading text-2xl sm:text-3xl font-bold text-[#1F2A37] ${neClass}`}>
-                  {copy.guidesTitle}
-                </h2>
-                <p className={`text-sm text-[#5B6B7E] mt-1 ${neClass}`}>
-                  {copy.guidesSubtitle}
-                </p>
-              </div>
-              <Link
-                to="/blog"
-                className={`inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E4E8C] hover:text-[#2F73BF] whitespace-nowrap shrink-0 ${neClass}`}
-              >
-                {copy.readAllGuides} <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
+            <SectionHeading
+              title={copy.guidesTitle}
+              subtitle={copy.guidesSubtitle}
+              viewAllTo="/blog"
+              viewAllLabel={copy.readAllGuides}
+              langClass={neClass}
+            />
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {latestPosts.map((post) => (
                 <Link
                   key={post.id}
                   to={`/blog/${post.slug}`}
-                  className="bg-white rounded-2xl border border-[#E2ECF7] p-5 hover:border-[#2F73BF]/60 hover:shadow-[0_6px_20px_rgba(30,78,140,0.08)] transition-all flex flex-col justify-between space-y-3"
+                  className="bg-white rounded-2xl border border-[#E2ECF7] p-5 hover:border-[#2F73BF] hover:shadow-[0_6px_20px_rgba(30,78,140,0.08)] transition-all flex flex-col justify-between space-y-3"
                 >
-                  <div className="space-y-2">
-                    <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#2F73BF]">
-                      <BookOpen className="w-3.5 h-3.5" />
-                      <span>{post.category}</span>
+                  <div className="space-y-2.5 flex flex-col">
+                    <span
+                      className={`inline-flex items-center self-start px-3 py-1 rounded-full text-[13px] font-semibold ${getGuideCategoryPillClass(
+                        post.category
+                      )}`}
+                    >
+                      {post.category}
                     </span>
                     <h3 className="font-heading text-base sm:text-lg font-bold text-[#1F2A37] leading-snug">
                       {post.title}
@@ -571,7 +648,7 @@ export function HomePage({
                       {post.excerpt}
                     </p>
                   </div>
-                  <div className="pt-2 border-t border-[#F0F4F9] flex items-center justify-between text-[13px] text-[#5B6B7E] tabular-nums">
+                  <div className="pt-2.5 border-t border-[#E2ECF7] flex items-center justify-between text-[13px] text-[#5B6B7E] tabular-nums">
                     <span>{formatAdDate(post.publishedAt)}</span>
                     <span>{calculateReadingTimeMinutes(post.body)} min read</span>
                   </div>
@@ -835,19 +912,19 @@ export function HomePage({
 
       {/* Three Feature Cards Directly Below Hero */}
       <section className="max-w-[1100px] mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-2">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-[20px]">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-[20px]">
           {copy.featureCards.map((card) => (
             <Link
               key={card.id}
               to={card.to}
-              className="bg-white border border-[#E2ECF7] hover:border-[#2F73BF]/60 rounded-[16px] p-[22px] flex flex-col gap-3 transition-colors"
+              className="bg-white border border-[#E2ECF7] hover:border-[#2F73BF] rounded-[16px] p-3.5 md:p-[22px] flex flex-row md:flex-col items-start gap-3.5 md:gap-3 transition-colors"
             >
-              {renderFeatureIcon(card.id)}
-              <div className="space-y-1">
-                <h2 className={`font-heading font-semibold text-[17px] text-[#1F2A37] leading-snug ${neClass}`}>
+              <span className="mt-0.5 md:mt-0 shrink-0">{renderFeatureIcon(card.id)}</span>
+              <div className="min-w-0 flex-1 space-y-0.5 md:space-y-1">
+                <h2 className={`font-heading font-semibold text-[16px] md:text-[17px] text-[#1F2A37] leading-snug ${neClass}`}>
                   {card.title}
                 </h2>
-                <p className={`text-[15px] leading-[1.55] text-[#5B6B7E] ${neClass}`}>
+                <p className={`text-[14px] md:text-[15px] leading-[1.5] md:leading-[1.55] text-[#5B6B7E] ${neClass}`}>
                   {card.description}
                 </p>
               </div>
