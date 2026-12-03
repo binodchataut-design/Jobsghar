@@ -41,12 +41,12 @@ export function JobDetailPage({
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
         <div className="bg-white rounded-2xl border border-[#E2ECF7] p-10 text-center space-y-4">
           <h1 className="font-heading text-2xl font-bold text-[#1E4E8C]">Job not found</h1>
-          <p className="text-sm text-[#6B7A8C]">
+          <p className="text-sm text-[#5B6B7E]">
             The job listing you are looking for may have been removed or the URL is incorrect.
           </p>
           <Link
             to="/jobs"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
           >
             <ArrowLeft className="w-4 h-4" /> Browse all jobs
           </Link>
@@ -91,7 +91,7 @@ export function JobDetailPage({
       <div className="mb-6">
         <Link
           to="/jobs"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4A90D9] hover:text-[#1E4E8C] transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#2F73BF] hover:text-[#1E4E8C] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" /> Back to Jobs
         </Link>
@@ -117,8 +117,8 @@ export function JobDetailPage({
         <article className="lg:col-span-8 bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_4px_20px_rgba(30,78,140,0.06)] p-6 sm:p-10 space-y-8">
         {/* Header */}
         <header className="space-y-4 pb-6 border-b border-[#E2ECF7]">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#6B7A8C]">
-            <span className="font-semibold text-[#4A90D9]">{job.category}</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#5B6B7E]">
+            <span className="font-semibold text-[#2F73BF]">{job.category}</span>
             <span aria-hidden="true">·</span>
             <span>{job.jobType}</span>
             <span aria-hidden="true">·</span>
@@ -136,20 +136,20 @@ export function JobDetailPage({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-2 text-sm">
-            <div className="flex items-center gap-2 text-[#6B7A8C]">
-              <MapPin className="w-4 h-4 text-[#4A90D9] shrink-0" />
+            <div className="flex items-center gap-2 text-[#5B6B7E]">
+              <MapPin className="w-4 h-4 text-[#2F73BF] shrink-0" />
               <span>{job.location}, Nepal</span>
             </div>
 
             {job.salary && (
               <div className="flex items-center gap-2 text-[#1F2A37] font-medium tabular-nums">
-                <Banknote className="w-4 h-4 text-[#4A90D9] shrink-0" />
+                <Banknote className="w-4 h-4 text-[#2F73BF] shrink-0" />
                 <span>{job.salary}</span>
               </div>
             )}
 
-            <div className="flex items-center gap-2 text-[#6B7A8C] tabular-nums">
-              <Briefcase className="w-4 h-4 text-[#4A90D9] shrink-0" />
+            <div className="flex items-center gap-2 text-[#5B6B7E] tabular-nums">
+              <Briefcase className="w-4 h-4 text-[#2F73BF] shrink-0" />
               <span>Published: {pubDual.ad}</span>
             </div>
 
@@ -210,7 +210,7 @@ export function JobDetailPage({
                     rel="nofollow noopener"
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-xs font-semibold text-[#1E4E8C] transition-colors shrink-0"
                   >
-                    <Globe className="w-3.5 h-3.5 text-[#4A90D9]" />
+                    <Globe className="w-3.5 h-3.5 text-[#2F73BF]" />
                     <span>Visit website</span>
                     <ExternalLink className="w-3 h-3" />
                   </a>
@@ -259,8 +259,8 @@ export function JobDetailPage({
 
         {/* Share Buttons */}
         <footer className="pt-4 border-t border-[#E2ECF7] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="flex items-center gap-2 text-sm font-medium text-[#6B7A8C]">
-            <Share2 className="w-4 h-4 text-[#4A90D9]" />
+          <div className="flex items-center gap-2 text-sm font-medium text-[#5B6B7E]">
+            <Share2 className="w-4 h-4 text-[#2F73BF]" />
             <span>Share this job</span>
           </div>
 
@@ -306,19 +306,19 @@ export function JobDetailPage({
             <h2 className="font-heading text-base font-bold text-[#1E4E8C]">Job Snapshot</h2>
             <dl className="space-y-2.5 text-sm">
               <div className="flex justify-between gap-2 border-b border-[#F0F5FB] pb-2">
-                <dt className="text-[#6B7A8C]">Category</dt>
+                <dt className="text-[#5B6B7E]">Category</dt>
                 <dd className="font-medium text-[#1F2A37] text-right">{job.category}</dd>
               </div>
               <div className="flex justify-between gap-2 border-b border-[#F0F5FB] pb-2">
-                <dt className="text-[#6B7A8C]">District</dt>
+                <dt className="text-[#5B6B7E]">District</dt>
                 <dd className="font-medium text-[#1F2A37] text-right">{job.location}</dd>
               </div>
               <div className="flex justify-between gap-2 border-b border-[#F0F5FB] pb-2">
-                <dt className="text-[#6B7A8C]">Type</dt>
+                <dt className="text-[#5B6B7E]">Type</dt>
                 <dd className="font-medium text-[#1F2A37] text-right">{job.jobType}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-[#6B7A8C]">Deadline</dt>
+                <dt className="text-[#5B6B7E]">Deadline</dt>
                 <dd className={`font-semibold text-right tabular-nums ${expired ? 'text-rose-700' : 'text-[#1E4E8C]'}`}>
                   {deadlineDual.ad}
                 </dd>

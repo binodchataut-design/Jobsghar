@@ -42,15 +42,15 @@ import { TenderRow } from '../components/TenderRow';
 import { AdSlot } from '../components/AdSlot';
 
 const CATEGORY_ICONS: Record<JobCategory, React.ReactNode> = {
-  IT: <Laptop className="w-4 h-4 text-[#4A90D9]" />,
-  'Banking & Finance': <Landmark className="w-4 h-4 text-[#4A90D9]" />,
-  Education: <GraduationCap className="w-4 h-4 text-[#4A90D9]" />,
-  Health: <HeartPulse className="w-4 h-4 text-[#4A90D9]" />,
-  'NGO/INGO': <Globe2 className="w-4 h-4 text-[#4A90D9]" />,
-  Engineering: <HardHat className="w-4 h-4 text-[#4A90D9]" />,
-  'Sales & Marketing': <TrendingUp className="w-4 h-4 text-[#4A90D9]" />,
-  Hospitality: <Utensils className="w-4 h-4 text-[#4A90D9]" />,
-  Government: <Building className="w-4 h-4 text-[#4A90D9]" />,
+  IT: <Laptop className="w-4 h-4 text-[#2F73BF]" />,
+  'Banking & Finance': <Landmark className="w-4 h-4 text-[#2F73BF]" />,
+  Education: <GraduationCap className="w-4 h-4 text-[#2F73BF]" />,
+  Health: <HeartPulse className="w-4 h-4 text-[#2F73BF]" />,
+  'NGO/INGO': <Globe2 className="w-4 h-4 text-[#2F73BF]" />,
+  Engineering: <HardHat className="w-4 h-4 text-[#2F73BF]" />,
+  'Sales & Marketing': <TrendingUp className="w-4 h-4 text-[#2F73BF]" />,
+  Hospitality: <Utensils className="w-4 h-4 text-[#2F73BF]" />,
+  Government: <Building className="w-4 h-4 text-[#2F73BF]" />,
 };
 
 export function HomePage({
@@ -127,7 +127,7 @@ export function HomePage({
               </h2>
               <Link
                 to="/jobs"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#4A90D9] hover:text-[#1E4E8C] transition-colors"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C] transition-colors"
               >
                 All jobs <ArrowRight className="w-4 h-4" />
               </Link>
@@ -140,7 +140,7 @@ export function HomePage({
                   <Link
                     key={cat}
                     to={`/jobs/category/${jobCategoryToSlug(cat)}`}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#4A90D9] text-[#1E4E8C] hover:text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0 group"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#2F73BF] text-[#1E4E8C] hover:text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0 group"
                   >
                     <span className="group-hover:[&>svg]:text-white transition-colors">
                       {CATEGORY_ICONS[cat]}
@@ -169,23 +169,42 @@ export function HomePage({
                 <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#1F2A37]">
                   Latest Jobs
                 </h2>
-                <p className="text-sm text-[#6B7A8C] mt-1">
+                <p className="text-sm text-[#5B6B7E] mt-1">
                   Verified opportunities from organizations across Nepal
                 </p>
               </div>
               <Link
                 to="/jobs"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E4E8C] hover:text-[#4A90D9] whitespace-nowrap shrink-0 transition-colors"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E4E8C] hover:text-[#2F73BF] whitespace-nowrap shrink-0 transition-colors"
               >
                 View all jobs <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {latestJobs.map((job) => (
-                <JobCard key={job.id} job={job} todayAd={todayAd} />
-              ))}
-            </div>
+            {latestJobs.length === 0 ? (
+              <div className="bg-white rounded-2xl border border-[#E2ECF7] p-8 sm:p-10 text-center space-y-3">
+                <p className="font-heading text-lg font-semibold text-[#1F2A37]">
+                  No open jobs right now.
+                </p>
+                <p className="text-sm text-[#5B6B7E]">
+                  Check back soon or post a job for free to reach candidates across Nepal.
+                </p>
+                <div className="pt-1">
+                  <Link
+                    to="/post-job"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
+                  >
+                    Post a job for free <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {latestJobs.map((job) => (
+                  <JobCard key={job.id} job={job} todayAd={todayAd} />
+                ))}
+              </div>
+            )}
           </section>
         );
 
@@ -199,13 +218,13 @@ export function HomePage({
                   <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#1E4E8C]">
                     Browse by location
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#6B7A8C] mt-0.5">
+                  <p className="text-xs sm:text-sm text-[#5B6B7E] mt-0.5">
                     Explore active job openings across top hiring districts in Nepal
                   </p>
                 </div>
                 <Link
                   to="/jobs"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#4A90D9] hover:text-[#1E4E8C] whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C] whitespace-nowrap"
                 >
                   Search all 77 districts <ArrowRight className="w-4 h-4" />
                 </Link>
@@ -219,7 +238,7 @@ export function HomePage({
                     className="flex items-center justify-between gap-2 px-4 py-3 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] hover:bg-[#EAF3FC]/50 text-sm font-medium text-[#1F2A37] transition-colors"
                   >
                     <span className="inline-flex items-center gap-2 min-w-0 truncate">
-                      <MapPin className="w-3.5 h-3.5 text-[#4A90D9] shrink-0" />
+                      <MapPin className="w-3.5 h-3.5 text-[#2F73BF] shrink-0" />
                       <span className="truncate">{item.district}</span>
                     </span>
                     {item.count > 0 && (
@@ -243,23 +262,32 @@ export function HomePage({
                 <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#1F2A37]">
                   Latest Tenders
                 </h2>
-                <p className="text-sm text-[#6B7A8C] mt-1">
+                <p className="text-sm text-[#5B6B7E] mt-1">
                   Public &amp; institutional procurement notices with AD and Bikram Sambat (BS) dates
                 </p>
               </div>
               <Link
                 to="/tenders"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E4E8C] hover:text-[#4A90D9] whitespace-nowrap shrink-0 transition-colors"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E4E8C] hover:text-[#2F73BF] whitespace-nowrap shrink-0 transition-colors"
               >
                 View all tenders <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
 
-            <div className="space-y-4">
-              {latestTenders.map((tender) => (
-                <TenderRow key={tender.id} tender={tender} todayAd={todayAd} />
-              ))}
-            </div>
+            {latestTenders.length === 0 ? (
+              <div className="bg-white rounded-2xl border border-[#E2ECF7] p-8 sm:p-10 text-center space-y-2">
+                <p className="font-heading text-lg font-semibold text-[#1F2A37]">
+                  No active tender notices right now.
+                </p>
+                <p className="text-sm text-[#5B6B7E]">Check back soon for new procurement notices.</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {latestTenders.map((tender) => (
+                  <TenderRow key={tender.id} tender={tender} todayAd={todayAd} />
+                ))}
+              </div>
+            )}
 
             <div className="mt-8 bg-white rounded-2xl border border-[#E2ECF7] p-5 sm:p-6 space-y-3.5">
               <div className="flex items-center justify-between gap-2">
@@ -268,7 +296,7 @@ export function HomePage({
                 </h3>
                 <Link
                   to="/tenders"
-                  className="text-xs sm:text-sm font-semibold text-[#4A90D9] hover:text-[#1E4E8C]"
+                  className="text-xs sm:text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C]"
                 >
                   All sectors &rarr;
                 </Link>
@@ -282,10 +310,10 @@ export function HomePage({
                       to={`/tenders/sector/${tenderSectorToSlug(sector)}`}
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F4F8FD] hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs sm:text-sm font-medium text-[#1E4E8C] transition-colors"
                     >
-                      <FileSpreadsheet className="w-3.5 h-3.5 text-[#4A90D9] shrink-0" />
+                      <FileSpreadsheet className="w-3.5 h-3.5 text-[#2F73BF] shrink-0" />
                       <span>{sector}</span>
                       {typeof count === 'number' && count > 0 && (
-                        <span className="text-xs text-[#4A90D9] tabular-nums">({count})</span>
+                        <span className="text-xs text-[#2F73BF] tabular-nums">({count})</span>
                       )}
                     </Link>
                   );
@@ -304,13 +332,13 @@ export function HomePage({
                 <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#1F2A37]">
                   Career &amp; Tender Guides
                 </h2>
-                <p className="text-sm text-[#6B7A8C] mt-1">
+                <p className="text-sm text-[#5B6B7E] mt-1">
                   Practical tips for job seekers and tender bidders across Nepal
                 </p>
               </div>
               <Link
                 to="/blog"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E4E8C] hover:text-[#4A90D9] whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E4E8C] hover:text-[#2F73BF] whitespace-nowrap shrink-0"
               >
                 Read all guides <ArrowRight className="w-4 h-4" />
               </Link>
@@ -324,18 +352,18 @@ export function HomePage({
                   className="bg-white rounded-2xl border border-[#E2ECF7] p-5 hover:border-[#4A90D9]/60 hover:shadow-sm transition-all flex flex-col justify-between space-y-3"
                 >
                   <div className="space-y-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4A90D9]">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2F73BF]">
                       <BookOpen className="w-3.5 h-3.5" />
                       <span>{post.category}</span>
                     </span>
                     <h3 className="font-heading text-base sm:text-lg font-bold text-[#1F2A37] leading-snug">
                       {post.title}
                     </h3>
-                    <p className="text-xs sm:text-sm text-[#6B7A8C] line-clamp-2 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#5B6B7E] line-clamp-2 leading-relaxed">
                       {post.excerpt}
                     </p>
                   </div>
-                  <div className="pt-2 border-t border-[#F0F4F9] flex items-center justify-between text-xs text-[#6B7A8C] tabular-nums">
+                  <div className="pt-2 border-t border-[#F0F4F9] flex items-center justify-between text-xs text-[#5B6B7E] tabular-nums">
                     <span>{formatAdDate(post.publishedAt)}</span>
                     <span>{calculateReadingTimeMinutes(post.body)} min read</span>
                   </div>
@@ -353,7 +381,7 @@ export function HomePage({
               <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
                 <div className="lg:col-span-7 p-8 sm:p-10 lg:p-12 space-y-4">
                   {settings.homeResumeEyebrow && (
-                    <p className="text-xs font-semibold tracking-wide text-[#4A90D9]">
+                    <p className="text-xs font-semibold tracking-wide text-[#2F73BF]">
                       {settings.homeResumeEyebrow}
                     </p>
                   )}
@@ -406,7 +434,7 @@ export function HomePage({
                   {settings.homePostJobHeadline}
                 </h2>
                 {settings.homePostJobBody && (
-                  <p className="text-sm sm:text-base text-[#6B7A8C] leading-relaxed">
+                  <p className="text-sm sm:text-base text-[#5B6B7E] leading-relaxed">
                     {settings.homePostJobBody}
                   </p>
                 )}
@@ -441,12 +469,12 @@ export function HomePage({
                   {settings.homeHeroHeadline}
                 </h1>
                 {settings.homeHeroSubheadline && (
-                  <p className="font-nepali text-base sm:text-lg text-[#4A90D9] font-medium">
+                  <p className="font-nepali text-base sm:text-lg text-[#2F73BF] font-medium">
                     {settings.homeHeroSubheadline}
                   </p>
                 )}
                 {settings.homeHeroDescription && (
-                  <p className="text-base text-[#6B7A8C] max-w-xl leading-relaxed">
+                  <p className="text-base text-[#5B6B7E] max-w-xl leading-relaxed">
                     {settings.homeHeroDescription}
                   </p>
                 )}
@@ -459,19 +487,19 @@ export function HomePage({
                   className="bg-white p-2.5 sm:p-3 rounded-2xl border border-[#DCE8F6] shadow-[0_8px_28px_rgba(30,78,140,0.08)] flex flex-col sm:flex-row gap-2.5"
                 >
                   <div className="flex-1 flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[#F8FBFF] border border-transparent focus-within:border-[#4A90D9] focus-within:bg-white transition-colors">
-                    <Search className="w-4 h-4 text-[#6B7A8C] shrink-0" />
+                    <Search className="w-4 h-4 text-[#5B6B7E] shrink-0" />
                     <input
                       type="text"
                       value={keyword}
                       onChange={(e) => setKeyword(e.target.value)}
                       placeholder="Job title, skill, or company..."
                       aria-label="Search job keyword"
-                      className="w-full bg-transparent text-sm text-[#1F2A37] placeholder:text-[#6B7A8C] focus:outline-none"
+                      className="w-full bg-transparent text-sm text-[#1F2A37] placeholder:text-[#5B6B7E] focus:outline-none"
                     />
                   </div>
 
                   <div className="sm:w-52 flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F8FBFF] border border-transparent focus-within:border-[#4A90D9] focus-within:bg-white transition-colors">
-                    <MapPin className="w-4 h-4 text-[#4A90D9] shrink-0" />
+                    <MapPin className="w-4 h-4 text-[#2F73BF] shrink-0" />
                     <select
                       value={district}
                       onChange={(e) => setDistrict(e.target.value)}
@@ -489,14 +517,14 @@ export function HomePage({
 
                   <button
                     type="submit"
-                    className="px-6 py-3 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                    className="px-6 py-3 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                   >
                     Search
                   </button>
                 </form>
 
                 {settings.homeSearchHelperText && (
-                  <p className="text-xs text-[#6B7A8C] pl-1">{settings.homeSearchHelperText}</p>
+                  <p className="text-xs text-[#5B6B7E] pl-1">{settings.homeSearchHelperText}</p>
                 )}
               </div>
             </div>

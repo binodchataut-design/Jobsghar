@@ -40,7 +40,7 @@ export function LinesEditor({
         <span className="block text-sm font-medium text-[#1F2A37]">
           {label} <span className="text-rose-600">*</span>
         </span>
-        <span className="text-xs text-[#6B7A8C] tabular-nums">
+        <span className="text-xs text-[#5B6B7E] tabular-nums">
           {lines.filter((l) => l.trim()).length} / {maxLines} lines
         </span>
       </div>
@@ -54,14 +54,14 @@ export function LinesEditor({
               onChange={(e) => handleLineChange(idx, e.target.value)}
               placeholder={`${placeholder} #${idx + 1}`}
               aria-label={`${label} line ${idx + 1}`}
-              className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm text-[#1F2A37] placeholder:text-[#6B7A8C] focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm text-[#1F2A37] placeholder:text-[#5B6B7E] focus:outline-none focus:border-[#4A90D9] focus:bg-white"
             />
             <button
               type="button"
               onClick={() => handleRemove(idx)}
               title="Remove line"
               aria-label={`Remove line ${idx + 1}`}
-              className="w-10 h-10 shrink-0 inline-flex items-center justify-center rounded-xl border border-[#DCE8F6] text-[#6B7A8C] hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition-colors cursor-pointer"
+              className="w-10 h-10 shrink-0 inline-flex items-center justify-center rounded-xl border border-[#DCE8F6] text-[#5B6B7E] hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition-colors cursor-pointer"
             >
               <Trash2 className="w-4 h-4" />
             </button>

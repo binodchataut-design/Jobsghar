@@ -26,9 +26,9 @@ const ACCENT_THEMES: Record<CvAccentId, AccentTheme> = {
   },
   'mild-blue': {
     text: 'text-[#2B6CB0]',
-    bg: 'bg-[#4A90D9]',
+    bg: 'bg-[#2F73BF]',
     softBg: 'bg-[#EDF5FD]',
-    border: 'border-[#4A90D9]',
+    border: 'border-[#2F73BF]',
     rule: 'border-[#CCE2F8]',
   },
   'steel-blue': {
@@ -581,7 +581,7 @@ export function CvPreviewSheet({
         <p className="font-heading text-lg font-bold text-[#1E4E8C] leading-[1.4]">
           Your live A4 CV preview
         </p>
-        <p className="text-sm text-[#6B7A8C] max-w-sm leading-relaxed">
+        <p className="text-sm text-[#5B6B7E] max-w-sm leading-relaxed">
           Start typing your details on the left or click &quot;Load sample CV&quot; above to preview
           how your resume looks on A4 paper.
         </p>

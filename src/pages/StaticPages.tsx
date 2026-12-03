@@ -27,13 +27,13 @@ export function AboutPage({ page }: { page?: SitePageContent }) {
             {resolved.title}
           </h1>
           {resolved.subtitle && (
-            <p className="font-nepali text-base text-[#4A90D9] leading-relaxed">
+            <p className="font-nepali text-base text-[#2F73BF] leading-relaxed">
               {resolved.subtitle}
             </p>
           )}
           {updatedLabel && (
-            <p className="inline-flex items-center gap-1.5 text-xs text-[#6B7A8C] pt-1">
-              <Calendar className="w-3.5 h-3.5 text-[#4A90D9]" />
+            <p className="inline-flex items-center gap-1.5 text-xs text-[#5B6B7E] pt-1">
+              <Calendar className="w-3.5 h-3.5 text-[#2F73BF]" />
               <span>Last updated: {updatedLabel}</span>
             </p>
           )}
@@ -44,7 +44,7 @@ export function AboutPage({ page }: { page?: SitePageContent }) {
         <div className="pt-2">
           <Link
             to="/jobs"
-            className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
+            className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
           >
             Explore Open Jobs
           </Link>
@@ -92,13 +92,13 @@ export function ContactPage({
               {resolvedPage.title}
             </h1>
             {resolvedPage.subtitle && (
-              <p className="text-sm sm:text-base text-[#6B7A8C] leading-relaxed">
+              <p className="text-sm sm:text-base text-[#5B6B7E] leading-relaxed">
                 {resolvedPage.subtitle}
               </p>
             )}
             {updatedLabel && (
-              <p className="inline-flex items-center gap-1.5 text-xs text-[#6B7A8C]">
-                <Calendar className="w-3.5 h-3.5 text-[#4A90D9]" />
+              <p className="inline-flex items-center gap-1.5 text-xs text-[#5B6B7E]">
+                <Calendar className="w-3.5 h-3.5 text-[#2F73BF]" />
                 <span>Last updated: {updatedLabel}</span>
               </p>
             )}
@@ -106,7 +106,7 @@ export function ContactPage({
 
           <div className="space-y-3 pt-1 text-sm text-[#1F2A37] bg-[#F8FBFF] border border-[#E2ECF7] rounded-2xl p-4">
             <div className="flex items-center gap-2.5">
-              <Mail className="w-4 h-4 text-[#4A90D9] shrink-0" />
+              <Mail className="w-4 h-4 text-[#2F73BF] shrink-0" />
               <a
                 href={`mailto:${resolvedSettings.contactEmail}`}
                 className="hover:text-[#1E4E8C] hover:underline break-all"
@@ -116,12 +116,12 @@ export function ContactPage({
             </div>
             {resolvedSettings.contactPhone && (
               <div className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-[#4A90D9] shrink-0" />
+                <Phone className="w-4 h-4 text-[#2F73BF] shrink-0" />
                 <span>{resolvedSettings.contactPhone}</span>
               </div>
             )}
             <div className="flex items-center gap-2.5">
-              <MapPin className="w-4 h-4 text-[#4A90D9] shrink-0" />
+              <MapPin className="w-4 h-4 text-[#2F73BF] shrink-0" />
               <span>{resolvedSettings.contactAddress}</span>
             </div>
           </div>
@@ -138,7 +138,7 @@ export function ContactPage({
             <div className="py-8 text-center space-y-3">
               <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
               <h2 className="font-heading text-xl font-bold text-[#1E4E8C]">Message Received</h2>
-              <p className="text-sm text-[#6B7A8C]">
+              <p className="text-sm text-[#5B6B7E]">
                 Thank you, {name}. We have received your inquiry and will reply to {email} soon.
               </p>
               <button
@@ -211,7 +211,7 @@ export function ContactPage({
               </div>
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors cursor-pointer"
+                className="w-full py-3 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors cursor-pointer"
               >
                 Send Message
               </button>
@@ -232,10 +232,10 @@ export function PrivacyPage({ page }: { page?: SitePageContent }) {
       <article className="bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_4px_20px_rgba(30,78,140,0.05)] p-8 sm:p-12 space-y-6">
         <div className="space-y-2 border-b border-[#E2ECF7] pb-5">
           <h1 className="font-heading text-3xl font-bold text-[#1E4E8C]">{resolved.title}</h1>
-          {resolved.subtitle && <p className="text-xs sm:text-sm text-[#6B7A8C]">{resolved.subtitle}</p>}
+          {resolved.subtitle && <p className="text-xs sm:text-sm text-[#5B6B7E]">{resolved.subtitle}</p>}
           {updatedLabel && (
-            <p className="inline-flex items-center gap-1.5 text-xs text-[#6B7A8C]">
-              <Calendar className="w-3.5 h-3.5 text-[#4A90D9]" />
+            <p className="inline-flex items-center gap-1.5 text-xs text-[#5B6B7E]">
+              <Calendar className="w-3.5 h-3.5 text-[#2F73BF]" />
               <span>Last updated: {updatedLabel}</span>
             </p>
           )}
@@ -256,10 +256,10 @@ export function TermsPage({ page }: { page?: SitePageContent }) {
       <article className="bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_4px_20px_rgba(30,78,140,0.05)] p-8 sm:p-12 space-y-6">
         <div className="space-y-2 border-b border-[#E2ECF7] pb-5">
           <h1 className="font-heading text-3xl font-bold text-[#1E4E8C]">{resolved.title}</h1>
-          {resolved.subtitle && <p className="text-xs sm:text-sm text-[#6B7A8C]">{resolved.subtitle}</p>}
+          {resolved.subtitle && <p className="text-xs sm:text-sm text-[#5B6B7E]">{resolved.subtitle}</p>}
           {updatedLabel && (
-            <p className="inline-flex items-center gap-1.5 text-xs text-[#6B7A8C]">
-              <Calendar className="w-3.5 h-3.5 text-[#4A90D9]" />
+            <p className="inline-flex items-center gap-1.5 text-xs text-[#5B6B7E]">
+              <Calendar className="w-3.5 h-3.5 text-[#2F73BF]" />
               <span>Last updated: {updatedLabel}</span>
             </p>
           )}

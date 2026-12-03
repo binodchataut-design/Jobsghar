@@ -147,7 +147,7 @@ export function ResumePrintPage() {
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to editor</span>
           </Link>
-          <p className="text-xs text-[#6B7A8C]">
+          <p className="text-xs text-[#5B6B7E]">
             A4 paper · 12 mm margins · Choose <strong>Save as PDF</strong> as printer for sharpest selectable text
           </p>
         </div>

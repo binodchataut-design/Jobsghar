@@ -61,7 +61,7 @@ export function FormattingTextarea({
         <label htmlFor={id} className="block text-sm font-medium text-[#1F2A37]">
           {label} {required && <span className="text-rose-600">*</span>}
         </label>
-        <span className="text-xs text-[#6B7A8C] tabular-nums">
+        <span className="text-xs text-[#5B6B7E] tabular-nums">
           {value.length} / {maxLength}
         </span>
       </div>
@@ -105,7 +105,7 @@ export function FormattingTextarea({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="w-full px-3.5 py-2.5 bg-transparent text-sm text-[#1F2A37] placeholder:text-[#6B7A8C] focus:outline-none resize-y"
+          className="w-full px-3.5 py-2.5 bg-transparent text-sm text-[#1F2A37] placeholder:text-[#5B6B7E] focus:outline-none resize-y"
         />
       </div>
     </div>

@@ -68,12 +68,12 @@ function SectionCard({
       >
         <div className="min-w-0 flex items-baseline gap-2.5 flex-wrap">
           <h2 className="font-heading text-base font-bold text-[#1E4E8C] font-nepali">{title}</h2>
-          {subtitle && <span className="text-xs text-[#6B7A8C] tabular-nums">{subtitle}</span>}
+          {subtitle && <span className="text-xs text-[#5B6B7E] tabular-nums">{subtitle}</span>}
         </div>
         {open ? (
-          <ChevronUp className="w-4 h-4 text-[#4A90D9] shrink-0" />
+          <ChevronUp className="w-4 h-4 text-[#2F73BF] shrink-0" />
         ) : (
-          <ChevronDown className="w-4 h-4 text-[#6B7A8C] shrink-0" />
+          <ChevronDown className="w-4 h-4 text-[#5B6B7E] shrink-0" />
         )}
       </button>
       {open && <div className="px-5 pb-5 pt-2 border-t border-[#F0F5FB] space-y-4">{children}</div>}
@@ -103,7 +103,7 @@ function ItemRowControls({
         disabled={index === 0}
         onClick={onUp}
         aria-label={`Move ${label} up`}
-        className="p-1.5 rounded-lg text-[#6B7A8C] hover:text-[#1E4E8C] hover:bg-[#EAF3FC] disabled:opacity-35 cursor-pointer disabled:cursor-default"
+        className="p-1.5 rounded-lg text-[#5B6B7E] hover:text-[#1E4E8C] hover:bg-[#EAF3FC] disabled:opacity-35 cursor-pointer disabled:cursor-default"
       >
         <ArrowUp className="w-3.5 h-3.5" />
       </button>
@@ -112,7 +112,7 @@ function ItemRowControls({
         disabled={index === total - 1}
         onClick={onDown}
         aria-label={`Move ${label} down`}
-        className="p-1.5 rounded-lg text-[#6B7A8C] hover:text-[#1E4E8C] hover:bg-[#EAF3FC] disabled:opacity-35 cursor-pointer disabled:cursor-default"
+        className="p-1.5 rounded-lg text-[#5B6B7E] hover:text-[#1E4E8C] hover:bg-[#EAF3FC] disabled:opacity-35 cursor-pointer disabled:cursor-default"
       >
         <ArrowDown className="w-3.5 h-3.5" />
       </button>
@@ -779,7 +779,7 @@ export function CvLoksewaSections({
             <button
               type="button"
               onClick={copyPermanentToTemporary}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-[11px] font-semibold text-[#1E4E8C] cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
             >
               <CopyCheck className="w-3.5 h-3.5" />
               <span>Same as permanent</span>
@@ -1440,7 +1440,7 @@ export function CvLoksewaSections({
               <div className="grid grid-cols-3 gap-2.5">
                 {(['speaking', 'reading', 'writing'] as const).map((skillKey) => (
                   <div key={skillKey} className="space-y-1">
-                    <label className="block text-[11px] font-medium text-[#6B7A8C] capitalize">
+                    <label className="block text-xs font-medium text-[#5B6B7E] capitalize">
                       {skillKey}
                     </label>
                     <select
@@ -1505,8 +1505,8 @@ export function CvLoksewaSections({
           placeholder="Write a clear narrative summarizing your relevant administrative, technical, or field qualifications for the post..."
           footerHint={
             <div className="space-y-1 pt-0.5">
-              <p className="text-xs text-[#6B7A8C] flex items-center gap-1.5 tabular-nums">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#4A90D9] shrink-0" />
+              <p className="text-xs text-[#5B6B7E] flex items-center gap-1.5 tabular-nums">
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#2F73BF] shrink-0" />
                 <span>
                   {keyStmtWords} words ·{' '}
                   {keyStmtWords > 320
@@ -1533,7 +1533,7 @@ export function CvLoksewaSections({
         onToggle={() => toggle('attachments')}
       >
         <div className="space-y-2.5">
-          <p className="text-xs text-[#6B7A8C]">
+          <p className="text-xs text-[#5B6B7E]">
             Tick the supporting documents you are attaching with your printed or uploaded CV:
           </p>
           <div className="space-y-2">
@@ -1557,7 +1557,7 @@ export function CvLoksewaSections({
                 />
                 <div className="text-xs leading-snug">
                   <p className="font-medium text-[#1F2A37] font-nepali">{att.labelNe}</p>
-                  <p className="text-[#6B7A8C]">{att.label}</p>
+                  <p className="text-[#5B6B7E]">{att.label}</p>
                 </div>
               </label>
             ))}

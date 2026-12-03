@@ -30,6 +30,7 @@ import {
 import { useRouter } from '../lib/router';
 import {
   auth,
+  checkIsAdminUser,
   signInAdminWithGoogle,
   signOutAdmin,
   fetchAllJobsAdmin,
@@ -185,11 +186,42 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
   const todayAd = getTodayNepalAd();
 
   useEffect(() => {
+    let active = true;
     const unsub = onAuthStateChanged(auth, (u) => {
+      if (!active) return;
       setUser(u);
       setLoadingAuth(false);
+      if (!u) {
+        try {
+          window.localStorage.removeItem('jobsghar_admin_hint');
+          window.dispatchEvent(new Event('jobsghar-admin-auth-changed'));
+        } catch {
+          // ignore
+        }
+        return;
+      }
+      checkIsAdminUser(u)
+        .then((ok) => {
+          if (!active) return;
+          try {
+            if (ok) {
+              window.localStorage.setItem('jobsghar_admin_hint', '1');
+            } else {
+              window.localStorage.removeItem('jobsghar_admin_hint');
+            }
+            window.dispatchEvent(new Event('jobsghar-admin-auth-changed'));
+          } catch {
+            // ignore
+          }
+        })
+        .catch(() => {
+          // ignore
+        });
     });
-    return () => unsub();
+    return () => {
+      active = false;
+      unsub();
+    };
   }, []);
 
   const loadAdminRecords = useCallback(async () => {
@@ -905,7 +937,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
             <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#1E4E8C]">
               JobsGhar Admin
             </h1>
-            <p className="text-sm text-[#6B7A8C]">
+            <p className="text-sm text-[#5B6B7E]">
               Manage jobs, tenders, blog articles, site pages, and settings in plain language.
             </p>
           </div>
@@ -921,7 +953,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
             </a>
             {user ? (
               <>
-                <span className="text-xs text-[#6B7A8C] truncate max-w-[220px]">{user.email}</span>
+                <span className="text-xs text-[#5B6B7E] truncate max-w-[220px]">{user.email}</span>
                 <button
                   type="button"
                   onClick={() => signOutAdmin()}
@@ -935,10 +967,10 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
         </div>
 
         {loadingAuth ? (
-          <p className="text-sm text-[#6B7A8C]">Checking authentication...</p>
+          <p className="text-sm text-[#5B6B7E]">Checking authentication...</p>
         ) : !user ? (
           <div className="py-10 text-center space-y-4">
-            <p className="text-sm text-[#6B7A8C] max-w-md mx-auto">
+            <p className="text-sm text-[#5B6B7E] max-w-md mx-auto">
               Sign in with the verified administrator Google account to manage JobsGhar jobs,
               tenders, and company logos.
             </p>
@@ -1158,7 +1190,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
               <div className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <div className="rounded-2xl bg-[#EAF3FC] border border-[#D4E6FA] p-5 space-y-1">
-                    <p className="text-xs font-semibold text-[#4A90D9]">Published Jobs</p>
+                    <p className="text-xs font-semibold text-[#2F73BF]">Published Jobs</p>
                     <p className="font-heading text-3xl font-bold text-[#1E4E8C] tabular-nums">
                       {metrics.publishedJobs}
                     </p>
@@ -1169,14 +1201,14 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                     onClick={() => switchTab('pending')}
                     className="text-left rounded-2xl bg-[#F8FBFF] hover:bg-[#EAF3FC]/70 border border-[#E2ECF7] p-5 space-y-1 transition-colors cursor-pointer"
                   >
-                    <p className="text-xs font-semibold text-[#6B7A8C]">Pending Jobs</p>
+                    <p className="text-xs font-semibold text-[#5B6B7E]">Pending Jobs</p>
                     <p className="font-heading text-3xl font-bold text-[#1F2A37] tabular-nums">
                       {metrics.pendingJobs}
                     </p>
                   </button>
 
                   <div className="rounded-2xl bg-[#EAF3FC] border border-[#D4E6FA] p-5 space-y-1">
-                    <p className="text-xs font-semibold text-[#4A90D9]">Published Tenders</p>
+                    <p className="text-xs font-semibold text-[#2F73BF]">Published Tenders</p>
                     <p className="font-heading text-3xl font-bold text-[#1E4E8C] tabular-nums">
                       {metrics.publishedTenders}
                     </p>
@@ -1197,7 +1229,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                     <h2 className="font-heading text-base font-bold text-[#1E4E8C]">
                       Quick Actions
                     </h2>
-                    <p className="text-xs text-[#6B7A8C] tabular-nums">
+                    <p className="text-xs text-[#5B6B7E] tabular-nums">
                       {lastRefreshedAt
                         ? `Last refreshed at ${formatTimeHHMM(lastRefreshedAt)}`
                         : refreshing
@@ -1214,7 +1246,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         setEditingJob(null);
                         setJobFormMode('add');
                       }}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                     >
                       <Plus className="w-4 h-4" />
                       Add job
@@ -1296,12 +1328,12 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                     <h2 className="font-heading text-base font-bold text-[#1F2A37]">
                       5 Latest Changes
                     </h2>
-                    <span className="text-xs text-[#6B7A8C]">
+                    <span className="text-xs text-[#5B6B7E]">
                       Across jobs, tenders, blog &amp; site pages
                     </span>
                   </div>
                   {latestChanges.length === 0 ? (
-                    <p className="text-sm text-[#6B7A8C]">
+                    <p className="text-sm text-[#5B6B7E]">
                       No saved changes recorded yet. Create or update a listing, article, or page to see activity here.
                     </p>
                   ) : (
@@ -1319,11 +1351,11 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                               <p className="font-semibold text-[#1F2A37] truncate">
                                 {entry.title}
                               </p>
-                              <p className="text-xs text-[#6B7A8C] truncate">{entry.subtitle}</p>
+                              <p className="text-xs text-[#5B6B7E] truncate">{entry.subtitle}</p>
                             </div>
                           </div>
                           <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
-                            <span className="text-xs text-[#6B7A8C] tabular-nums">
+                            <span className="text-xs text-[#5B6B7E] tabular-nums">
                               {entry.displayTime}
                             </span>
                             <button
@@ -1353,7 +1385,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         >
                           <div>
                             <span className="font-semibold text-[#1F2A37]">{j.title}</span>
-                            <span className="text-[#6B7A8C]"> · {j.company}</span>
+                            <span className="text-[#5B6B7E]"> · {j.company}</span>
                           </div>
                           <span className="text-xs font-semibold text-[#9A5B00] tabular-nums">
                             Deadline: {j.deadline}
@@ -1391,7 +1423,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         <h2 className="font-heading text-lg font-bold text-[#1E4E8C]">
                           Pending Job Submissions ({pendingJobsList.length})
                         </h2>
-                        <p className="text-xs sm:text-sm text-[#6B7A8C]">
+                        <p className="text-xs sm:text-sm text-[#5B6B7E]">
                           Review submitted jobs, verify employer contact details, and approve or
                           reject them.
                         </p>
@@ -1409,7 +1441,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                           <p className="text-sm font-semibold text-[#1F2A37]">
                             No pending job submissions right now
                           </p>
-                          <p className="text-xs text-[#6B7A8C]">
+                          <p className="text-xs text-[#5B6B7E]">
                             New jobs submitted through the public /post-job form will appear here for
                             your review.
                           </p>
@@ -1439,14 +1471,14 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                           Submitted via public form
                                         </span>
                                       )}
-                                      <span className="inline-block px-2 py-0.5 rounded-md bg-white border border-[#E2ECF7] text-[#6B7A8C] text-xs font-mono">
+                                      <span className="inline-block px-2 py-0.5 rounded-md bg-white border border-[#E2ECF7] text-[#5B6B7E] text-xs font-mono">
                                         Ref: {job.id.slice(-8)}
                                       </span>
                                     </div>
                                     <p className="text-sm font-medium text-[#1F2A37]">
                                       {job.company}
                                     </p>
-                                    <p className="text-xs text-[#6B7A8C] tabular-nums">
+                                    <p className="text-xs text-[#5B6B7E] tabular-nums">
                                       {job.category} · {job.location} · {job.jobType} · Submitted:{' '}
                                       {formatSubmissionTimestamp(job)} · Deadline: {deadlineDual.ad}
                                       {deadlineDual.bs ? ` (${deadlineDual.bs})` : ''}
@@ -1550,7 +1582,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                     {/* Search + Filter + Add button */}
                     <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                       <div className="flex-1 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus-within:border-[#4A90D9] focus-within:bg-white">
-                        <Search className="w-4 h-4 text-[#6B7A8C] shrink-0" />
+                        <Search className="w-4 h-4 text-[#5B6B7E] shrink-0" />
                         <input
                           type="text"
                           value={jobSearch}
@@ -1581,7 +1613,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                           setEditingJob(null);
                           setJobFormMode('add');
                         }}
-                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
                       >
                         <Plus className="w-4 h-4" />
                         Add job
@@ -1610,11 +1642,11 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                     <p className="font-semibold text-[#1F2A37] truncate max-w-[260px]">
                                       {job.title}
                                     </p>
-                                    <p className="text-xs text-[#6B7A8C] truncate max-w-[260px]">
+                                    <p className="text-xs text-[#5B6B7E] truncate max-w-[260px]">
                                       {job.company} · {job.category}
                                     </p>
                                     {job.submittedVia === 'public-form' && (
-                                      <p className="text-[11px] font-semibold text-[#4A90D9]">
+                                      <p className="text-xs font-semibold text-[#2F73BF]">
                                         Submitted via public form
                                       </p>
                                     )}
@@ -1624,7 +1656,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                               <td className="py-3.5 px-3 text-xs text-[#1F2A37] whitespace-nowrap">
                                 {job.location}
                               </td>
-                              <td className="py-3.5 px-3 text-xs text-[#6B7A8C] tabular-nums whitespace-nowrap">
+                              <td className="py-3.5 px-3 text-xs text-[#5B6B7E] tabular-nums whitespace-nowrap">
                                 {job.deadline}
                               </td>
                               <td className="py-3.5 px-3 whitespace-nowrap">
@@ -1671,7 +1703,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                     className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
                                       job.featured
                                         ? 'bg-[#FEF3DC] text-[#9A5B00]'
-                                        : 'bg-slate-100 text-[#6B7A8C] hover:text-[#1F2A37]'
+                                        : 'bg-slate-100 text-[#5B6B7E] hover:text-[#1F2A37]'
                                     }`}
                                   >
                                     {job.featured ? 'Featured' : 'Feature'}
@@ -1703,7 +1735,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                             Unable to load jobs: {jobsError.reason}
                           </p>
                         ) : (
-                          <p className="p-8 text-center text-sm text-[#6B7A8C]">
+                          <p className="p-8 text-center text-sm text-[#5B6B7E]">
                             No jobs match your search or status filter.
                           </p>
                         )
@@ -1721,14 +1753,14 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                             <CompanyLogo company={job.company} logoUrl={job.logoUrl} />
                             <div className="min-w-0 flex-1">
                               <p className="text-sm font-semibold text-[#1F2A37]">{job.title}</p>
-                              <p className="text-xs text-[#6B7A8C]">
+                              <p className="text-xs text-[#5B6B7E]">
                                 {job.company} · {job.location}
                               </p>
-                              <p className="text-xs text-[#6B7A8C] tabular-nums mt-0.5">
+                              <p className="text-xs text-[#5B6B7E] tabular-nums mt-0.5">
                                 Deadline: {job.deadline} · Status: <strong>{job.status}</strong>
                               </p>
                               {job.submittedVia === 'public-form' && (
-                                <p className="text-[11px] font-semibold text-[#4A90D9] mt-0.5">
+                                <p className="text-xs font-semibold text-[#2F73BF] mt-0.5">
                                   Submitted via public form
                                 </p>
                               )}
@@ -1770,7 +1802,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                               className={`inline-flex items-center gap-1 px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${
                                 job.featured
                                   ? 'bg-[#FEF3DC] border-[#F5A623] text-[#9A5B00]'
-                                  : 'bg-white border-[#DCE8F6] text-[#6B7A8C]'
+                                  : 'bg-white border-[#DCE8F6] text-[#5B6B7E]'
                               }`}
                             >
                               <Star className="w-3.5 h-3.5" />
@@ -1799,7 +1831,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                             Unable to load jobs: {jobsError.reason}
                           </p>
                         ) : (
-                          <p className="p-6 text-center text-sm text-[#6B7A8C]">
+                          <p className="p-6 text-center text-sm text-[#5B6B7E]">
                             No jobs match your search or status filter.
                           </p>
                         )
@@ -1833,7 +1865,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   <div className="space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                       <div className="flex-1 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus-within:border-[#4A90D9] focus-within:bg-white">
-                        <Search className="w-4 h-4 text-[#6B7A8C] shrink-0" />
+                        <Search className="w-4 h-4 text-[#5B6B7E] shrink-0" />
                         <input
                           type="text"
                           value={tenderSearch}
@@ -1864,7 +1896,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                           setEditingTender(null);
                           setTenderFormMode('add');
                         }}
-                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
                       >
                         <Plus className="w-4 h-4" />
                         Add tender
@@ -1892,7 +1924,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                   <p className="font-semibold text-[#1F2A37] max-w-[300px] truncate">
                                     {t.title}
                                   </p>
-                                  <p className="text-xs text-[#6B7A8C] max-w-[300px] truncate">
+                                  <p className="text-xs text-[#5B6B7E] max-w-[300px] truncate">
                                     {t.organization} · {t.sector}
                                   </p>
                                 </td>
@@ -1902,7 +1934,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                 <td className="py-3.5 px-3 text-xs tabular-nums whitespace-nowrap">
                                   <p className="font-medium text-[#1F2A37]">{closeDual.ad}</p>
                                   {closeDual.bs && (
-                                    <p className="text-[#4A90D9]">{closeDual.bs}</p>
+                                    <p className="text-[#2F73BF]">{closeDual.bs}</p>
                                   )}
                                 </td>
                                 <td className="py-3.5 px-3 whitespace-nowrap">
@@ -1950,7 +1982,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                       className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
                                         t.featured
                                           ? 'bg-[#FEF3DC] text-[#9A5B00]'
-                                          : 'bg-slate-100 text-[#6B7A8C] hover:text-[#1F2A37]'
+                                          : 'bg-slate-100 text-[#5B6B7E] hover:text-[#1F2A37]'
                                       }`}
                                     >
                                       {t.featured ? 'Featured' : 'Feature'}
@@ -1983,7 +2015,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                             Unable to load tenders: {tendersError.reason}
                           </p>
                         ) : (
-                          <p className="p-8 text-center text-sm text-[#6B7A8C]">
+                          <p className="p-8 text-center text-sm text-[#5B6B7E]">
                             No tenders match your search or status filter.
                           </p>
                         )
@@ -2001,10 +2033,10 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                           >
                             <div>
                               <p className="text-sm font-semibold text-[#1F2A37]">{t.title}</p>
-                              <p className="text-xs text-[#6B7A8C] mt-0.5">
+                              <p className="text-xs text-[#5B6B7E] mt-0.5">
                                 {t.organization} · {t.location}
                               </p>
-                              <p className="text-xs text-[#4A90D9] tabular-nums mt-1">
+                              <p className="text-xs text-[#2F73BF] tabular-nums mt-1">
                                 Closing: {closeDual.ad}
                                 {closeDual.bs ? ` (${closeDual.bs})` : ''} ·{' '}
                                 <span className="text-[#1F2A37] font-semibold">{t.status}</span>
@@ -2048,7 +2080,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                 className={`inline-flex items-center gap-1 px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${
                                   t.featured
                                     ? 'bg-[#FEF3DC] border-[#F5A623] text-[#9A5B00]'
-                                    : 'bg-white border-[#DCE8F6] text-[#6B7A8C]'
+                                    : 'bg-white border-[#DCE8F6] text-[#5B6B7E]'
                                 }`}
                               >
                                 <Star className="w-3.5 h-3.5" />
@@ -2078,7 +2110,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                             Unable to load tenders: {tendersError.reason}
                           </p>
                         ) : (
-                          <p className="p-6 text-center text-sm text-[#6B7A8C]">
+                          <p className="p-6 text-center text-sm text-[#5B6B7E]">
                             No tenders match your search or status filter.
                           </p>
                         )
@@ -2112,7 +2144,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   <div className="space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                       <div className="flex-1 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus-within:border-[#4A90D9] focus-within:bg-white">
-                        <Search className="w-4 h-4 text-[#6B7A8C] shrink-0" />
+                        <Search className="w-4 h-4 text-[#5B6B7E] shrink-0" />
                         <input
                           type="text"
                           value={blogSearch}
@@ -2154,7 +2186,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                           setEditingPost(null);
                           setBlogFormMode('add');
                         }}
-                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
                       >
                         <Plus className="w-4 h-4" />
                         Add article
@@ -2180,14 +2212,14 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                 <p className="font-semibold text-[#1F2A37] max-w-[320px] truncate">
                                   {post.title}
                                 </p>
-                                <p className="text-xs text-[#6B7A8C] max-w-[320px] truncate tabular-nums">
+                                <p className="text-xs text-[#5B6B7E] max-w-[320px] truncate tabular-nums">
                                   /blog/{post.slug} · {calculateReadingTimeMinutes(post.body)} min read
                                 </p>
                               </td>
                               <td className="py-3.5 px-3 text-xs text-[#1F2A37] whitespace-nowrap">
                                 {post.category}
                               </td>
-                              <td className="py-3.5 px-3 text-xs text-[#6B7A8C] tabular-nums whitespace-nowrap">
+                              <td className="py-3.5 px-3 text-xs text-[#5B6B7E] tabular-nums whitespace-nowrap">
                                 {post.publishedAt}
                               </td>
                               <td className="py-3.5 px-3 whitespace-nowrap">
@@ -2249,7 +2281,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                             Unable to load blog articles: {postsError.reason}
                           </p>
                         ) : (
-                          <p className="p-8 text-center text-sm text-[#6B7A8C]">
+                          <p className="p-8 text-center text-sm text-[#5B6B7E]">
                             No blog articles match your filter yet. Click &ldquo;Load Starter Drafts&rdquo; or &ldquo;Add article&rdquo;.
                           </p>
                         )
@@ -2265,7 +2297,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         >
                           <div>
                             <p className="text-sm font-semibold text-[#1F2A37]">{post.title}</p>
-                            <p className="text-xs text-[#6B7A8C] mt-0.5">
+                            <p className="text-xs text-[#5B6B7E] mt-0.5">
                               {post.category} · {post.publishedAt} ·{' '}
                               <strong className="text-[#1F2A37]">{post.status}</strong>
                             </p>
@@ -2322,7 +2354,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                             Unable to load blog articles: {postsError.reason}
                           </p>
                         ) : (
-                          <p className="p-6 text-center text-sm text-[#6B7A8C]">
+                          <p className="p-6 text-center text-sm text-[#5B6B7E]">
                             No blog articles match your filter.
                           </p>
                         )
@@ -2364,7 +2396,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
           <button
             type="button"
             onClick={() => setDevOpen((prev) => !prev)}
-            className="w-full flex items-center justify-between text-xs font-semibold text-[#6B7A8C] hover:text-[#1E4E8C] cursor-pointer"
+            className="w-full flex items-center justify-between text-xs font-semibold text-[#5B6B7E] hover:text-[#1E4E8C] cursor-pointer"
           >
             <span>Developer tools</span>
             {devOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -2372,14 +2404,16 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
 
           {devOpen && (
             <div className="pt-3 mt-3 border-t border-[#E2ECF7] flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                disabled={busy}
-                onClick={handleSeed}
-                className="px-4 py-2 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-[#1F2A37] text-xs font-semibold disabled:opacity-50 cursor-pointer"
-              >
-                Seed 8 Sample Jobs &amp; 5 Tenders to Firestore
-              </button>
+              {import.meta.env.DEV && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={handleSeed}
+                  className="px-4 py-2 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-[#1F2A37] text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                >
+                  Seed 8 Sample Jobs &amp; 5 Tenders to Firestore
+                </button>
+              )}
               <button
                 type="button"
                 disabled={busy}
@@ -2414,7 +2448,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
               <div className="flex items-start gap-3.5 min-w-0">
                 <CompanyLogo company={previewJob.company} logoUrl={previewJob.logoUrl} />
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-[#4A90D9]">
+                  <p className="text-xs font-semibold text-[#2F73BF]">
                     {previewJob.category} · {previewJob.jobType} · {previewJob.experienceLevel}
                   </p>
                   <h3
@@ -2430,13 +2464,13 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 type="button"
                 onClick={() => setPreviewJob(null)}
                 aria-label="Close preview"
-                className="p-2 rounded-xl text-[#6B7A8C] hover:bg-slate-100 cursor-pointer shrink-0"
+                className="p-2 rounded-xl text-[#5B6B7E] hover:bg-slate-100 cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-[#6B7A8C]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-[#5B6B7E]">
               <div>
                 <strong className="text-[#1F2A37]">District:</strong> {previewJob.location}, Nepal
               </div>
@@ -2567,7 +2601,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
           <div className="w-full max-w-md bg-white rounded-2xl border border-[#E2ECF7] shadow-xl p-6 space-y-5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold text-[#4A90D9]">
+                <p className="text-xs font-semibold text-[#2F73BF]">
                   PRIVATE VERIFICATION CONTACT
                 </p>
                 <h3
@@ -2576,33 +2610,33 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 >
                   {contactModalJob.company}
                 </h3>
-                <p className="text-xs text-[#6B7A8C]">{contactModalJob.title}</p>
+                <p className="text-xs text-[#5B6B7E]">{contactModalJob.title}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setContactModalJob(null)}
                 aria-label="Close contact dialog"
-                className="p-1.5 rounded-lg text-[#6B7A8C] hover:bg-slate-100 cursor-pointer"
+                className="p-1.5 rounded-lg text-[#5B6B7E] hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {contactLoading ? (
-              <p className="text-sm text-[#6B7A8C]">Loading employer contact details...</p>
+              <p className="text-sm text-[#5B6B7E]">Loading employer contact details...</p>
             ) : contactError ? (
               <p className="text-xs sm:text-sm text-rose-800 bg-rose-50 border border-rose-200 rounded-xl p-3">
                 {contactError}
               </p>
             ) : !contactDetails ? (
-              <p className="text-sm text-[#6B7A8C] bg-[#F8FBFF] border border-[#E2ECF7] rounded-xl p-4">
+              <p className="text-sm text-[#5B6B7E] bg-[#F8FBFF] border border-[#E2ECF7] rounded-xl p-4">
                 No private submission contact was recorded for this job (it may have been created
                 directly in Admin).
               </p>
             ) : (
               <div className="space-y-3 bg-[#F8FBFF] border border-[#E2ECF7] rounded-2xl p-4 text-sm">
                 <div className="flex items-center gap-2.5">
-                  <Mail className="w-4 h-4 text-[#4A90D9] shrink-0" />
+                  <Mail className="w-4 h-4 text-[#2F73BF] shrink-0" />
                   <a
                     href={`mailto:${contactDetails.contactEmail}`}
                     className="font-medium text-[#1E4E8C] hover:underline break-all"
@@ -2611,7 +2645,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   </a>
                 </div>
                 <div className="flex items-center gap-2.5">
-                  <PhoneCall className="w-4 h-4 text-[#4A90D9] shrink-0" />
+                  <PhoneCall className="w-4 h-4 text-[#2F73BF] shrink-0" />
                   <a
                     href={`tel:${contactDetails.contactPhone}`}
                     className="font-medium text-[#1F2A37] hover:underline tabular-nums"
@@ -2620,7 +2654,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   </a>
                 </div>
                 {contactDetails.submittedAt && (
-                  <p className="text-xs text-[#6B7A8C] pt-1 border-t border-[#E2ECF7] tabular-nums">
+                  <p className="text-xs text-[#5B6B7E] pt-1 border-t border-[#E2ECF7] tabular-nums">
                     Submitted: {new Date(contactDetails.submittedAt).toLocaleString()}
                   </p>
                 )}

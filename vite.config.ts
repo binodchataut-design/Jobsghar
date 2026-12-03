@@ -2,9 +2,12 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import { fileURLToPath } from 'url';
+import { defineConfig } from 'vite';
 
-export default defineConfig(() => {
+const rootDir = path.dirname(fileURLToPath(import.meta.url));
+
+export default defineConfig(({ isSsrBuild }) => {
   return {
     plugins: [
       react(),
@@ -16,22 +19,51 @@ export default defineConfig(() => {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
         closeBundle(error?: Error): void {
-          if (error) {
+          if (error || isSsrBuild) {
             return;
           }
-          const clientDir = path.resolve(__dirname, 'dist/client');
-          const distDir = fs.existsSync(clientDir) ? clientDir : path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const clientDir = path.resolve(rootDir, 'dist/client');
+          const distDir = fs.existsSync(clientDir) ? clientDir : path.resolve(rootDir, 'dist');
+          const srcAssets = path.resolve(rootDir, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+            fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
           }
         },
       },
     ],
+    build: isSsrBuild
+      ? {
+          rolldownOptions: {
+            output: {
+              codeSplitting: false,
+            },
+          },
+        }
+      : {
+          rolldownOptions: {
+            output: {
+              manualChunks(id) {
+                if (id.includes('/node_modules/@firebase/firestore')) {
+                  return 'firebase-firestore';
+                }
+                if (id.includes('/node_modules/@firebase/auth')) {
+                  return 'firebase-auth';
+                }
+                if (id.includes('/node_modules/firebase/') || id.includes('/node_modules/@firebase/')) {
+                  return 'firebase-core';
+                }
+                if (id.includes('/node_modules/react/') || id.includes('/node_modules/react-dom/')) {
+                  return 'react-vendor';
+                }
+                return undefined;
+              },
+            },
+          },
+        },
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(rootDir, '.'),
       },
     },
     server: {

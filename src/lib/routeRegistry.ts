@@ -1,0 +1,90 @@
+import type { ComponentType } from 'react';
+import type { BlogPost, FacetCounts, Job, PaginationMeta, Tender } from '../types/portal';
+
+export interface SplitRouteComponents {
+  AdminPage?: ComponentType<{ onDataChanged: () => void }>;
+  ResumeBuilderPage?: ComponentType;
+  ResumePrintPage?: ComponentType;
+  BlogListPage?: ComponentType<{
+    posts: BlogPost[];
+    categorySlug?: string;
+    facetCounts?: FacetCounts;
+    currentPage: number;
+    ssrPagination?: PaginationMeta;
+    hydratedFullData: boolean;
+  }>;
+  BlogDetailPage?: ComponentType<{
+    slug: string;
+    posts: BlogPost[];
+    origin: string;
+  }>;
+  PostJobPage?: ComponentType<{ todayAd: string }>;
+  AdminQuickEdit?: ComponentType<{
+    pathname: string;
+    jobs: Job[];
+    tenders: Tender[];
+    posts: BlogPost[];
+    isVerifiedAdmin: boolean;
+  }>;
+}
+
+export type SplitRouteKey = keyof SplitRouteComponents;
+type RouteLoader<K extends SplitRouteKey> = () => Promise<SplitRouteComponents[K]>;
+
+const registry: SplitRouteComponents = {};
+const loaders: Partial<Record<SplitRouteKey, RouteLoader<SplitRouteKey>>> = {};
+const inflight: Partial<Record<SplitRouteKey, Promise<void>>> = {};
+
+export function registerSsrRoutes(components: SplitRouteComponents): void {
+  Object.assign(registry, components);
+}
+
+export function registerRouteLoader<K extends SplitRouteKey>(
+  key: K,
+  loader: RouteLoader<K>
+): void {
+  loaders[key] = loader as RouteLoader<SplitRouteKey>;
+}
+
+export function getRegisteredComponent<K extends SplitRouteKey>(
+  key: K
+): SplitRouteComponents[K] {
+  return registry[key];
+}
+
+export function resolveSplitKeyForPath(cleanPath: string): SplitRouteKey | null {
+  if (cleanPath === '/admin') return 'AdminPage';
+  if (cleanPath === '/resume-builder/print') return 'ResumePrintPage';
+  if (cleanPath === '/resume-builder') return 'ResumeBuilderPage';
+  if (cleanPath === '/post-job') return 'PostJobPage';
+  if (cleanPath === '/blog' || cleanPath.startsWith('/blog/category/')) return 'BlogListPage';
+  if (cleanPath.startsWith('/blog/')) return 'BlogDetailPage';
+  return null;
+}
+
+export function loadRouteChunk(key: SplitRouteKey): Promise<void> {
+  if (registry[key]) return Promise.resolve();
+  const existing = inflight[key];
+  if (existing) return existing;
+
+  const loader = loaders[key];
+  if (!loader) return Promise.resolve();
+
+  const promise = loader()
+    .then((comp) => {
+      if (comp) {
+        (registry as Record<SplitRouteKey, unknown>)[key] = comp;
+      }
+    })
+    .finally(() => {
+      delete inflight[key];
+    });
+
+  inflight[key] = promise;
+  return promise;
+}
+
+export function preloadRouteForPath(cleanPath: string): Promise<void> {
+  const key = resolveSplitKeyForPath(cleanPath);
+  return key ? loadRouteChunk(key) : Promise.resolve();
+}

@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { onAuthStateChanged } from 'firebase/auth';
 import type {
   BlogPost,
   FacetCounts,
@@ -15,21 +14,26 @@ import { resolvePageMeta } from './lib/seo';
 import { computeFacetCounts } from './lib/landingData';
 import { mergeSitePage, mergeSiteSettings } from './lib/siteDefaults';
 import { useCookieConsent } from './lib/consent';
-import { scheduleLazyAnalytics, trackPageView } from './lib/analytics';
 import {
-  auth,
-  checkIsAdminUser,
-  testConnection,
-  fetchPublishedJobsClient,
-  fetchPublishedTendersClient,
-  fetchPublishedPostsClient,
-  fetchSiteSettingsClient,
-  fetchSitePagesClient,
-} from './lib/firebase';
+  isAnalyticsExcludedPath,
+  scheduleLazyAnalytics,
+  trackPageView,
+} from './lib/analytics';
+import {
+  fetchPublishedJobsPublicRest,
+  fetchPublishedPostsPublicRest,
+  fetchPublishedTendersPublicRest,
+  fetchSitePagesPublicRest,
+  fetchSiteSettingsPublicRest,
+} from './lib/firestorePublicRest';
+import {
+  getRegisteredComponent,
+  loadRouteChunk,
+  resolveSplitKeyForPath,
+} from './lib/routeRegistry';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
-import { AdminQuickEdit } from './components/AdminQuickEdit';
 import { AdConfigProvider } from './components/AdSlot';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { HomePage } from './pages/HomePage';
@@ -39,13 +43,18 @@ import { JobDetailPage } from './pages/JobDetailPage';
 import { TendersPage } from './pages/TendersPage';
 import { TendersSectorPage } from './pages/TendersSectorPage';
 import { TenderDetailPage } from './pages/TenderDetailPage';
-import { BlogListPage } from './pages/BlogListPage';
-import { BlogDetailPage } from './pages/BlogDetailPage';
-import { ResumeBuilderPage } from './pages/ResumeBuilderPage';
-import { ResumePrintPage } from './pages/ResumePrintPage';
-import { PostJobPage } from './pages/PostJobPage';
 import { AboutPage, ContactPage, PrivacyPage, TermsPage } from './pages/StaticPages';
-import { AdminPage } from './pages/AdminPage';
+
+const ADMIN_HINT_KEY = 'jobsghar_admin_hint';
+
+function readAdminHint(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(ADMIN_HINT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string | undefined) {
   let el = document.head.querySelector(`meta[${attr}="${key}"]`) as HTMLMetaElement | null;
@@ -107,6 +116,16 @@ function normalizePath(path: string): string {
   return path === '/' ? '/' : path.replace(/\/+$/, '');
 }
 
+function RouteChunkFallback() {
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 text-center">
+      <div className="inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm font-medium text-[#1E4E8C]">
+        Loading page...
+      </div>
+    </div>
+  );
+}
+
 function AppShell({
   initialData,
   initialCleanPath,
@@ -115,6 +134,8 @@ function AppShell({
   initialCleanPath: string;
 }) {
   const { pathname, search } = useRouter();
+  const cleanPath = normalizePath(pathname);
+
   const [jobs, setJobs] = useState<Job[]>(initialData.jobs);
   const [tenders, setTenders] = useState<Tender[]>(initialData.tenders);
   const [posts, setPosts] = useState<BlogPost[]>(initialData.posts || []);
@@ -128,7 +149,10 @@ function AppShell({
     terms: mergeSitePage('terms', initialData.sitePages?.terms),
   }));
   const [hydratedFullData, setHydratedFullData] = useState(false);
+  const [adminHint, setAdminHint] = useState<boolean>(() => readAdminHint());
   const [isVerifiedAdmin, setIsVerifiedAdmin] = useState(false);
+  const [, setChunkTick] = useState(0);
+
   const { consent, hydrated: consentHydrated, acceptConsent, declineConsent } = useCookieConsent();
 
   const todayAd = initialData.todayAd;
@@ -145,28 +169,27 @@ function AppShell({
   const refreshFromFirestore = useCallback(async () => {
     try {
       const [liveJobs, liveTenders, livePosts, liveSettings, livePages] = await Promise.all([
-        fetchPublishedJobsClient().catch(() => [] as Job[]),
-        fetchPublishedTendersClient().catch(() => [] as Tender[]),
-        fetchPublishedPostsClient().catch(() => [] as BlogPost[]),
-        fetchSiteSettingsClient().catch(() => null),
-        fetchSitePagesClient().catch(() => null),
+        fetchPublishedJobsPublicRest().catch(() => null),
+        fetchPublishedTendersPublicRest().catch(() => null),
+        fetchPublishedPostsPublicRest().catch(() => null),
+        fetchSiteSettingsPublicRest().catch(() => null),
+        fetchSitePagesPublicRest().catch(() => null),
       ]);
 
       let nextJobs = liveJobs;
       let nextTenders = liveTenders;
 
-      if (
-        (nextJobs.length === 0 || nextTenders.length === 0) &&
-        initialData.source === 'sample'
-      ) {
-        const sample = await import('./lib/sampleData');
-        if (nextJobs.length === 0) nextJobs = sample.SAMPLE_JOBS;
-        if (nextTenders.length === 0) nextTenders = sample.SAMPLE_TENDERS;
+      if (import.meta.env.DEV && initialData.source === 'sample') {
+        if ((nextJobs && nextJobs.length === 0) || (nextTenders && nextTenders.length === 0)) {
+          const sample = await import('./lib/sampleData');
+          if (nextJobs && nextJobs.length === 0) nextJobs = sample.SAMPLE_JOBS;
+          if (nextTenders && nextTenders.length === 0) nextTenders = sample.SAMPLE_TENDERS;
+        }
       }
 
-      if (nextJobs.length > 0) setJobs(nextJobs);
-      if (nextTenders.length > 0) setTenders(nextTenders);
-      setPosts(livePosts);
+      if (nextJobs !== null) setJobs(nextJobs);
+      if (nextTenders !== null) setTenders(nextTenders);
+      if (livePosts !== null) setPosts(livePosts);
       if (liveSettings) setSiteSettings(liveSettings);
       if (livePages) {
         setSitePages({
@@ -177,39 +200,113 @@ function AppShell({
         });
       }
     } catch {
-      // Keep SSR-rendered data if Firestore client read encounters transient error
+      // Keep SSR-rendered data if Firestore REST read encounters a transient error
     } finally {
       setHydratedFullData(true);
     }
   }, [initialData.source]);
 
   useEffect(() => {
-    testConnection();
     void refreshFromFirestore();
   }, [refreshFromFirestore]);
 
   useEffect(() => {
-    let active = true;
-    const unsub = onAuthStateChanged(auth, (u) => {
-      if (!u) {
-        if (active) setIsVerifiedAdmin(false);
-        return;
-      }
-      checkIsAdminUser(u)
-        .then((ok) => {
-          if (active) setIsVerifiedAdmin(ok);
-        })
-        .catch(() => {
-          if (active) setIsVerifiedAdmin(false);
-        });
-    });
+    if (typeof window === 'undefined') return;
+    const syncHint = () => setAdminHint(readAdminHint());
+    window.addEventListener('jobsghar-admin-auth-changed', syncHint);
+    window.addEventListener('storage', syncHint);
     return () => {
-      active = false;
-      unsub();
+      window.removeEventListener('jobsghar-admin-auth-changed', syncHint);
+      window.removeEventListener('storage', syncHint);
     };
   }, []);
 
-  const cleanPath = normalizePath(pathname);
+  // Load Firebase Auth SDK only when an admin session hint exists (or on /admin)
+  useEffect(() => {
+    if (!adminHint && cleanPath !== '/admin') {
+      setIsVerifiedAdmin(false);
+      return;
+    }
+
+    let active = true;
+    let unsub: (() => void) | undefined;
+
+    Promise.all([import('firebase/auth'), import('./lib/firebase')])
+      .then(([{ onAuthStateChanged }, { auth, checkIsAdminUser, testConnection }]) => {
+        if (!active) return;
+        void testConnection();
+        unsub = onAuthStateChanged(auth, (u) => {
+          if (!u) {
+            if (active) setIsVerifiedAdmin(false);
+            try {
+              window.localStorage.removeItem(ADMIN_HINT_KEY);
+              setAdminHint(false);
+            } catch {
+              // ignore
+            }
+            return;
+          }
+          checkIsAdminUser(u)
+            .then((ok) => {
+              if (!active) return;
+              setIsVerifiedAdmin(ok);
+              try {
+                if (ok) {
+                  window.localStorage.setItem(ADMIN_HINT_KEY, '1');
+                  setAdminHint(true);
+                } else {
+                  window.localStorage.removeItem(ADMIN_HINT_KEY);
+                  setAdminHint(false);
+                }
+              } catch {
+                // ignore
+              }
+            })
+            .catch(() => {
+              if (active) setIsVerifiedAdmin(false);
+            });
+        });
+      })
+      .catch(() => {
+        if (active) setIsVerifiedAdmin(false);
+      });
+
+    return () => {
+      active = false;
+      if (unsub) unsub();
+    };
+  }, [adminHint, cleanPath]);
+
+  // Lazy-load floating AdminQuickEdit only for verified admins
+  useEffect(() => {
+    if (!isVerifiedAdmin || cleanPath === '/admin' || cleanPath === '/resume-builder/print') {
+      return;
+    }
+    if (getRegisteredComponent('AdminQuickEdit')) return;
+    let active = true;
+    void loadRouteChunk('AdminQuickEdit').then(() => {
+      if (active) setChunkTick((t) => t + 1);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isVerifiedAdmin, cleanPath]);
+
+  // Lazy-load split route chunk during SPA navigation
+  const neededSplitKey = resolveSplitKeyForPath(cleanPath);
+  const splitLoaded = !neededSplitKey || Boolean(getRegisteredComponent(neededSplitKey));
+
+  useEffect(() => {
+    if (!neededSplitKey || getRegisteredComponent(neededSplitKey)) return;
+    let active = true;
+    void loadRouteChunk(neededSplitKey).then(() => {
+      if (active) setChunkTick((t) => t + 1);
+    });
+    return () => {
+      active = false;
+    };
+  }, [neededSplitKey, splitLoaded]);
+
   const rawPage = Number(new URLSearchParams(search).get('page') || '1');
   const currentPage = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
   const activeSsrPagination =
@@ -245,6 +342,8 @@ function AppShell({
     ]
   );
 
+  const analyticsExcluded = isAnalyticsExcludedPath(cleanPath);
+
   useEffect(() => {
     document.title = currentMeta.title;
     upsertMeta('name', 'description', currentMeta.description);
@@ -264,16 +363,21 @@ function AppShell({
     upsertLinkRel('prev', currentMeta.prevUrl);
     upsertLinkRel('next', currentMeta.nextUrl);
     upsertJsonLd(currentMeta.jsonLd);
-    trackPageView(`${cleanPath}${search}`, currentMeta.title);
-  }, [currentMeta, siteSettings.siteName, cleanPath, search]);
+    if (!analyticsExcluded) {
+      trackPageView(`${cleanPath}${search}`, currentMeta.title);
+    }
+  }, [currentMeta, siteSettings.siteName, cleanPath, search, analyticsExcluded]);
 
   useEffect(() => {
+    if (analyticsExcluded) {
+      return undefined;
+    }
     return scheduleLazyAnalytics({
       enabled: siteSettings.analyticsEnabled,
       measurementId: siteSettings.gaMeasurementId,
       consent,
     });
-  }, [siteSettings.analyticsEnabled, siteSettings.gaMeasurementId, consent]);
+  }, [siteSettings.analyticsEnabled, siteSettings.gaMeasurementId, consent, analyticsExcluded]);
 
   const adConfigValue = useMemo(
     () => ({
@@ -287,9 +391,10 @@ function AppShell({
   );
 
   if (cleanPath === '/resume-builder/print') {
+    const PrintComp = getRegisteredComponent('ResumePrintPage');
     return (
       <AdConfigProvider value={adConfigValue}>
-        <ResumePrintPage />
+        {PrintComp ? <PrintComp /> : <RouteChunkFallback />}
       </AdConfigProvider>
     );
   }
@@ -376,36 +481,51 @@ function AppShell({
       <TenderDetailPage slug={slug} tenders={tenders} todayAd={todayAd} origin={origin} />
     ) : null;
   } else if (cleanPath === '/blog') {
-    pageContent = (
-      <BlogListPage
+    const BlogListComp = getRegisteredComponent('BlogListPage');
+    pageContent = BlogListComp ? (
+      <BlogListComp
         posts={posts}
         facetCounts={facetCounts}
         currentPage={currentPage}
         ssrPagination={activeSsrPagination}
         hydratedFullData={hydratedFullData}
       />
+    ) : (
+      <RouteChunkFallback />
     );
   } else if (cleanPath.startsWith('/blog/category/')) {
     const slug = decodeURIComponent(cleanPath.slice('/blog/category/'.length));
+    const BlogListComp = getRegisteredComponent('BlogListPage');
     pageContent = !slug.includes('/') ? (
-      <BlogListPage
-        posts={posts}
-        categorySlug={slug}
-        facetCounts={facetCounts}
-        currentPage={currentPage}
-        ssrPagination={activeSsrPagination}
-        hydratedFullData={hydratedFullData}
-      />
+      BlogListComp ? (
+        <BlogListComp
+          posts={posts}
+          categorySlug={slug}
+          facetCounts={facetCounts}
+          currentPage={currentPage}
+          ssrPagination={activeSsrPagination}
+          hydratedFullData={hydratedFullData}
+        />
+      ) : (
+        <RouteChunkFallback />
+      )
     ) : null;
   } else if (cleanPath.startsWith('/blog/')) {
     const slug = decodeURIComponent(cleanPath.slice('/blog/'.length));
+    const BlogDetailComp = getRegisteredComponent('BlogDetailPage');
     pageContent = !slug.includes('/') ? (
-      <BlogDetailPage slug={slug} posts={posts} origin={origin} />
+      BlogDetailComp ? (
+        <BlogDetailComp slug={slug} posts={posts} origin={origin} />
+      ) : (
+        <RouteChunkFallback />
+      )
     ) : null;
   } else if (cleanPath === '/resume-builder') {
-    pageContent = <ResumeBuilderPage />;
+    const ResumeComp = getRegisteredComponent('ResumeBuilderPage');
+    pageContent = ResumeComp ? <ResumeComp /> : <RouteChunkFallback />;
   } else if (cleanPath === '/post-job') {
-    pageContent = <PostJobPage todayAd={todayAd} />;
+    const PostJobComp = getRegisteredComponent('PostJobPage');
+    pageContent = PostJobComp ? <PostJobComp todayAd={todayAd} /> : <RouteChunkFallback />;
   } else if (cleanPath === '/about') {
     pageContent = <AboutPage page={sitePages.about} />;
   } else if (cleanPath === '/contact') {
@@ -415,20 +535,21 @@ function AppShell({
   } else if (cleanPath === '/terms') {
     pageContent = <TermsPage page={sitePages.terms} />;
   } else if (cleanPath === '/admin') {
-    pageContent = <AdminPage onDataChanged={refreshFromFirestore} />;
+    const AdminComp = getRegisteredComponent('AdminPage');
+    pageContent = AdminComp ? <AdminComp onDataChanged={refreshFromFirestore} /> : <RouteChunkFallback />;
   }
 
   if (!pageContent) {
     pageContent = (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-20 text-center space-y-4">
         <h1 className="font-heading text-3xl font-bold text-[#1E4E8C]">Page Not Found</h1>
-        <p className="text-sm text-[#6B7A8C]">
+        <p className="text-sm text-[#5B6B7E]">
           The page you are looking for does not exist on {siteSettings.siteName}.
         </p>
         <div className="pt-2 flex justify-center gap-3">
           <Link
             to="/"
-            className="px-5 py-2.5 rounded-xl bg-[#4A90D9] text-white text-sm font-semibold hover:bg-[#1E4E8C] transition-colors"
+            className="px-5 py-2.5 rounded-xl bg-[#2F73BF] text-white text-sm font-semibold hover:bg-[#1E4E8C] transition-colors"
           >
             Go Home
           </Link>
@@ -443,14 +564,22 @@ function AppShell({
     );
   }
 
+  const QuickEditComp = isVerifiedAdmin ? getRegisteredComponent('AdminQuickEdit') : undefined;
+
   return (
     <AdConfigProvider value={adConfigValue}>
       <div className="min-h-screen flex flex-col bg-white text-[#1F2A37]">
         <Navbar siteSettings={siteSettings} />
         <main className="flex-1">{pageContent}</main>
         <Footer facetCounts={facetCounts} siteSettings={siteSettings} />
-        {cleanPath !== '/admin' && (
-          <AdminQuickEdit pathname={cleanPath} jobs={jobs} tenders={tenders} posts={posts} />
+        {isVerifiedAdmin && QuickEditComp && cleanPath !== '/admin' && (
+          <QuickEditComp
+            pathname={cleanPath}
+            jobs={jobs}
+            tenders={tenders}
+            posts={posts}
+            isVerifiedAdmin={isVerifiedAdmin}
+          />
         )}
         <CookieConsentBanner
           cleanPath={cleanPath}

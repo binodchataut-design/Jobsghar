@@ -158,7 +158,7 @@ export function TenderFormPanel({
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#4A90D9] hover:text-[#1E4E8C] cursor-pointer self-start"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C] cursor-pointer self-start"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Tenders list</span>
@@ -215,7 +215,7 @@ export function TenderFormPanel({
           Web Link Slug {isEditing ? '(locked for existing URLs)' : '(auto-generated)'}
         </label>
         <div className="flex items-center rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] overflow-hidden focus-within:border-[#4A90D9] focus-within:bg-white">
-          <span className="px-3 py-2.5 text-xs text-[#6B7A8C] bg-[#F2F7FD] border-r border-[#E2ECF7] shrink-0">
+          <span className="px-3 py-2.5 text-xs text-[#5B6B7E] bg-[#F2F7FD] border-r border-[#E2ECF7] shrink-0">
             /tenders/
           </span>
           <input
@@ -287,7 +287,7 @@ export function TenderFormPanel({
               className="px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
             />
             {publishedBs && (
-              <span className="text-xs font-medium text-[#4A90D9] tabular-nums">
+              <span className="text-xs font-medium text-[#2F73BF] tabular-nums">
                 {publishedBs.formattedEn} ({publishedBs.formattedNe})
               </span>
             )}

@@ -44,13 +44,13 @@ export function JobsLandingPage({
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-20 text-center space-y-4">
         <h1 className="font-heading text-3xl font-bold text-[#1E4E8C]">Page Not Found</h1>
-        <p className="text-sm text-[#6B7A8C]">
+        <p className="text-sm text-[#5B6B7E]">
           The job category or Nepal district page you requested could not be found.
         </p>
         <div className="pt-2 flex flex-wrap justify-center gap-3">
           <Link
             to="/jobs"
-            className="px-5 py-2.5 rounded-xl bg-[#4A90D9] text-white text-sm font-semibold hover:bg-[#1E4E8C] transition-colors"
+            className="px-5 py-2.5 rounded-xl bg-[#2F73BF] text-white text-sm font-semibold hover:bg-[#1E4E8C] transition-colors"
           >
             Browse All Jobs
           </Link>
@@ -136,7 +136,7 @@ export function JobsLandingPage({
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
       {/* Breadcrumbs */}
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#6B7A8C]">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E]">
         <Link to="/" className="hover:text-[#1E4E8C] transition-colors">
           Home
         </Link>
@@ -153,9 +153,9 @@ export function JobsLandingPage({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E4E8C] bg-white px-3 py-1 rounded-lg border border-[#DCE8F6] tabular-nums">
             {mode === 'location' ? (
-              <MapPin className="w-3.5 h-3.5 text-[#4A90D9]" />
+              <MapPin className="w-3.5 h-3.5 text-[#2F73BF]" />
             ) : (
-              <Briefcase className="w-3.5 h-3.5 text-[#4A90D9]" />
+              <Briefcase className="w-3.5 h-3.5 text-[#2F73BF]" />
             )}
             <span>
               {totalOpenCount} open {totalOpenCount === 1 ? 'job' : 'jobs'}
@@ -164,7 +164,7 @@ export function JobsLandingPage({
 
           <Link
             to="/post-job"
-            className="text-xs font-semibold text-[#1E4E8C] hover:text-[#4A90D9] underline underline-offset-2"
+            className="text-xs font-semibold text-[#1E4E8C] hover:text-[#2F73BF] underline underline-offset-2"
           >
             Hiring? Post a job for free
           </Link>
@@ -186,7 +186,7 @@ export function JobsLandingPage({
             <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#1F2A37]">
               No open {mode === 'category' ? category : district} vacancies right now
             </h2>
-            <p className="text-sm sm:text-base text-[#6B7A8C] leading-relaxed">
+            <p className="text-sm sm:text-base text-[#5B6B7E] leading-relaxed">
               Every listing on JobsGhar stays active only until its application deadline passes.
               Try exploring nearby districts, related categories, or prepare your CV so you are
               ready to apply as soon as new positions open.
@@ -196,7 +196,7 @@ export function JobsLandingPage({
           <div className="flex flex-wrap gap-3">
             <Link
               to="/jobs"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
             >
               <span>Browse all open jobs</span>
               <ArrowRight className="w-4 h-4" />
@@ -218,7 +218,7 @@ export function JobsLandingPage({
         </section>
       ) : (
         <section className="space-y-5">
-          <div className="flex items-center justify-between text-xs sm:text-sm text-[#6B7A8C]">
+          <div className="flex items-center justify-between text-xs sm:text-sm text-[#5B6B7E]">
             <p className="tabular-nums">
               Showing page <span className="font-semibold text-[#1F2A37]">{safePage}</span> of{' '}
               <span className="font-semibold text-[#1F2A37]">{totalPages}</span> ({totalOpenCount}{' '}
@@ -230,7 +230,7 @@ export function JobsLandingPage({
                   ? `/jobs?category=${encodeURIComponent(category!)}`
                   : `/jobs?location=${encodeURIComponent(district!)}`
               }
-              className="text-xs font-semibold text-[#4A90D9] hover:text-[#1E4E8C]"
+              className="text-xs font-semibold text-[#2F73BF] hover:text-[#1E4E8C]"
             >
               Filter with search &rarr;
             </Link>
@@ -278,7 +278,7 @@ export function JobsLandingPage({
                 >
                   <span>{cat}</span>
                   {typeof count === 'number' && count > 0 && (
-                    <span className="text-xs text-[#4A90D9] tabular-nums">({count})</span>
+                    <span className="text-xs text-[#2F73BF] tabular-nums">({count})</span>
                   )}
                 </Link>
               );
@@ -299,10 +299,10 @@ export function JobsLandingPage({
                   to={`/jobs/location/${districtToSlug(dist)}`}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F4F8FD] hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs sm:text-sm font-medium text-[#1E4E8C] transition-colors"
                 >
-                  <MapPin className="w-3.5 h-3.5 text-[#4A90D9]" />
+                  <MapPin className="w-3.5 h-3.5 text-[#2F73BF]" />
                   <span>{dist}</span>
                   {typeof count === 'number' && count > 0 && (
-                    <span className="text-xs text-[#4A90D9] tabular-nums">({count})</span>
+                    <span className="text-xs text-[#2F73BF] tabular-nums">({count})</span>
                   )}
                 </Link>
               );

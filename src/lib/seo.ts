@@ -177,6 +177,23 @@ function resolvePageMetaInner(
   }
 
   if (cleanPath === '/jobs') {
+    const qs = new URLSearchParams(
+      search ? (search.startsWith('?') ? search.slice(1) : search) : ''
+    );
+    const hasFilterParams = ['q', 'category', 'location', 'type', 'level'].some((k) =>
+      qs.has(k)
+    );
+    if (hasFilterParams) {
+      return {
+        title: 'Search Jobs in Nepal | JobsGhar',
+        description:
+          'Search verified full-time, part-time, contract, and remote jobs in Nepal by category, district, job type, and experience level on JobsGhar.',
+        canonicalUrl: `${base}/jobs`,
+        robots: 'noindex, follow',
+        ogType: 'website',
+      };
+    }
+
     const totalJobs =
       pagination?.totalItems ??
       facetCounts?.totalOpenJobs ??
@@ -391,6 +408,28 @@ function resolvePageMetaInner(
   }
 
   if (cleanPath === '/tenders') {
+    const qs = new URLSearchParams(
+      search ? (search.startsWith('?') ? search.slice(1) : search) : ''
+    );
+    const hasFilterParams = [
+      'q',
+      'sector',
+      'location',
+      'closing',
+      'closingSoon',
+      'closing_soon',
+    ].some((k) => qs.has(k));
+    if (hasFilterParams) {
+      return {
+        title: 'Search Nepal Tenders & Procurement Notices | JobsGhar',
+        description:
+          'Browse active public and institutional tenders across Nepal with published and closing dates in both AD and Bikram Sambat (BS) on JobsGhar.',
+        canonicalUrl: `${base}/tenders`,
+        robots: 'noindex, follow',
+        ogType: 'website',
+      };
+    }
+
     const totalTenders =
       pagination?.totalItems ??
       facetCounts?.totalOpenTenders ??

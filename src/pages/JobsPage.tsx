@@ -7,7 +7,7 @@ import {
   EXPERIENCE_LEVELS,
   NEPAL_DISTRICTS,
 } from '../types/portal';
-import { useRouter } from '../lib/router';
+import { Link, useRouter } from '../lib/router';
 import { isJobExpired } from '../lib/bsDate';
 import { JobCard } from '../components/JobCard';
 import { PaginationNav } from '../components/PaginationNav';
@@ -121,7 +121,7 @@ export function JobsPage({
         <h1 className="font-heading text-3xl sm:text-4xl font-bold text-[#1E4E8C]">
           Jobs in Nepal
         </h1>
-        <p className="text-sm sm:text-base text-[#6B7A8C]">
+        <p className="text-sm sm:text-base text-[#5B6B7E]">
           Search and filter openings by category, Nepal district, job type, and experience level.
         </p>
       </div>
@@ -130,7 +130,7 @@ export function JobsPage({
       <div className="bg-white rounded-2xl border border-[#E2ECF7] shadow-[0_2px_14px_rgba(30,78,140,0.05)] p-5 mb-8 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div className="md:col-span-4 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus-within:border-[#4A90D9] focus-within:bg-white">
-            <Search className="w-4 h-4 text-[#6B7A8C] shrink-0" />
+            <Search className="w-4 h-4 text-[#5B6B7E] shrink-0" />
             <input
               type="text"
               value={q}
@@ -141,7 +141,7 @@ export function JobsPage({
               }}
               placeholder="Search title, company, skills..."
               aria-label="Search jobs"
-              className="w-full bg-transparent text-sm text-[#1F2A37] placeholder:text-[#6B7A8C] focus:outline-none"
+              className="w-full bg-transparent text-sm text-[#1F2A37] placeholder:text-[#5B6B7E] focus:outline-none"
             />
           </div>
 
@@ -227,7 +227,7 @@ export function JobsPage({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs sm:text-sm">
-          <p className="text-[#6B7A8C] tabular-nums">
+          <p className="text-[#5B6B7E] tabular-nums">
             Showing <span className="font-semibold text-[#1F2A37]">{totalCount}</span>{' '}
             {totalCount === 1 ? 'job' : 'jobs'}
             {totalPages > 1 ? ` (page ${safePage} of ${totalPages})` : ''}
@@ -236,7 +236,7 @@ export function JobsPage({
             <button
               type="button"
               onClick={handleClear}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4A90D9] hover:text-[#1E4E8C] cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2F73BF] hover:text-[#1E4E8C] cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset filters
@@ -247,21 +247,38 @@ export function JobsPage({
 
       {/* Results Grid */}
       {visibleJobs.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#E2ECF7] p-12 text-center space-y-4">
-          <p className="font-heading text-lg font-semibold text-[#1F2A37]">
-            No matching jobs found
-          </p>
-          <p className="text-sm text-[#6B7A8C]">
-            Try adjusting your keyword, district, or filter selections.
-          </p>
-          <button
-            type="button"
-            onClick={handleClear}
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-sm font-semibold cursor-pointer transition-colors"
-          >
-            Show all jobs
-          </button>
-        </div>
+        hasFilters ? (
+          <div className="bg-white rounded-2xl border border-[#E2ECF7] p-12 text-center space-y-4">
+            <p className="font-heading text-lg font-semibold text-[#1F2A37]">
+              No matching jobs found
+            </p>
+            <p className="text-sm text-[#5B6B7E]">
+              Try adjusting your keyword, district, or filter selections.
+            </p>
+            <button
+              type="button"
+              onClick={handleClear}
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold cursor-pointer transition-colors"
+            >
+              Show all jobs
+            </button>
+          </div>
+        ) : (
+          <div className="bg-white rounded-2xl border border-[#E2ECF7] p-12 text-center space-y-4">
+            <p className="font-heading text-lg font-semibold text-[#1F2A37]">
+              No open jobs right now
+            </p>
+            <p className="text-sm text-[#5B6B7E]">
+              No open jobs right now. Check back soon or post a job for free.
+            </p>
+            <Link
+              to="/post-job"
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
+            >
+              Post a job for free
+            </Link>
+          </div>
+        )
       ) : (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">

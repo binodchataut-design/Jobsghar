@@ -36,7 +36,7 @@ function renderInlineBoldAndLinks(text: string): React.ReactNode[] {
           <Link
             key={idx}
             to={href}
-            className="text-[#1E4E8C] font-medium underline decoration-[#4A90D9]/60 hover:text-[#4A90D9]"
+            className="text-[#1E4E8C] font-medium underline decoration-[#4A90D9]/60 hover:text-[#2F73BF]"
           >
             {label}
           </Link>
@@ -49,7 +49,7 @@ function renderInlineBoldAndLinks(text: string): React.ReactNode[] {
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[#1E4E8C] font-medium underline decoration-[#4A90D9]/60 hover:text-[#4A90D9]"
+            className="text-[#1E4E8C] font-medium underline decoration-[#4A90D9]/60 hover:text-[#2F73BF]"
           >
             {label}
           </a>

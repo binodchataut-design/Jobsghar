@@ -64,7 +64,7 @@ export function PaginationNav({
         return (
           <span key={p} className="inline-flex items-center gap-2">
             {showEllipsis && (
-              <span className="px-1 text-sm text-[#6B7A8C]" aria-hidden="true">
+              <span className="px-1 text-sm text-[#5B6B7E]" aria-hidden="true">
                 …
               </span>
             )}

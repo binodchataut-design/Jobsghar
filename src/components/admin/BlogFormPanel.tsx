@@ -274,7 +274,7 @@ export function BlogFormPanel({
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#4A90D9] hover:text-[#1E4E8C] cursor-pointer self-start"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C] cursor-pointer self-start"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Blog articles</span>
@@ -316,7 +316,7 @@ export function BlogFormPanel({
             URL Slug {isEditing ? '(locked for existing URLs)' : '(auto-generated)'}
           </label>
           <div className="flex items-center rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] overflow-hidden focus-within:border-[#4A90D9] focus-within:bg-white">
-            <span className="px-3 py-2.5 text-xs text-[#6B7A8C] bg-[#F2F7FD] border-r border-[#E2ECF7] shrink-0">
+            <span className="px-3 py-2.5 text-xs text-[#5B6B7E] bg-[#F2F7FD] border-r border-[#E2ECF7] shrink-0">
               /blog/
             </span>
             <input
@@ -382,7 +382,7 @@ export function BlogFormPanel({
             className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
           />
           {publishedBs && (
-            <p className="text-[11px] font-medium text-[#4A90D9] tabular-nums">
+            <p className="text-xs font-medium text-[#2F73BF] tabular-nums">
               BS: {publishedBs.formattedEn}
             </p>
           )}
@@ -410,7 +410,7 @@ export function BlogFormPanel({
           <label htmlFor="blog-excerpt" className="block text-sm font-medium text-[#1F2A37]">
             Short Excerpt / Meta Summary <span className="text-rose-600">*</span>
           </label>
-          <span className="text-xs text-[#6B7A8C] tabular-nums">{excerpt.length} / 400</span>
+          <span className="text-xs text-[#5B6B7E] tabular-nums">{excerpt.length} / 400</span>
         </div>
         <textarea
           id="blog-excerpt"
@@ -434,13 +434,13 @@ export function BlogFormPanel({
                 className="w-24 h-14 rounded-xl object-cover border border-[#DCE8F6] bg-white shrink-0"
               />
             ) : (
-              <div className="w-24 h-14 rounded-xl border border-dashed border-[#DCE8F6] bg-white flex items-center justify-center text-[#6B7A8C] shrink-0">
+              <div className="w-24 h-14 rounded-xl border border-dashed border-[#DCE8F6] bg-white flex items-center justify-center text-[#5B6B7E] shrink-0">
                 <BookOpen className="w-5 h-5" />
               </div>
             )}
             <div>
               <p className="text-sm font-semibold text-[#1F2A37]">Cover Image (Optional)</p>
-              <p className="text-xs text-[#6B7A8C]">
+              <p className="text-xs text-[#5B6B7E]">
                 Upload PNG/JPG/WebP (resized automatically to 1200px wide WebP under 150 KB) or
                 paste an https:// URL.
               </p>
@@ -506,7 +506,7 @@ export function BlogFormPanel({
           </div>
         ) : (
           <div className="space-y-1.5">
-            <label htmlFor="blog-cover-url" className="block text-xs font-medium text-[#6B7A8C]">
+            <label htmlFor="blog-cover-url" className="block text-xs font-medium text-[#5B6B7E]">
               Cover Image URL (https://... or /img/...)
             </label>
             <input
@@ -528,7 +528,7 @@ export function BlogFormPanel({
           <label htmlFor="blog-body" className="block text-sm font-medium text-[#1F2A37]">
             Article Body <span className="text-rose-600">*</span>
           </label>
-          <div className="flex items-center gap-3 text-xs text-[#6B7A8C] tabular-nums">
+          <div className="flex items-center gap-3 text-xs text-[#5B6B7E] tabular-nums">
             <span>{readingMin} min read</span>
             <span>{body.length.toLocaleString()} / 30,000</span>
           </div>
@@ -582,7 +582,7 @@ export function BlogFormPanel({
               <button
                 type="button"
                 onClick={() => insertBodySnippet('paragraph')}
-                className="px-2.5 py-1 rounded-lg bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-xs font-medium text-[#6B7A8C] cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-xs font-medium text-[#5B6B7E] cursor-pointer"
               >
                 Paragraph
               </button>
@@ -593,7 +593,7 @@ export function BlogFormPanel({
                 type="button"
                 onClick={() => setBodyMode('edit')}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
-                  bodyMode === 'edit' ? 'bg-[#1E4E8C] text-white' : 'text-[#6B7A8C]'
+                  bodyMode === 'edit' ? 'bg-[#1E4E8C] text-white' : 'text-[#5B6B7E]'
                 }`}
               >
                 <Edit3 className="w-3 h-3" /> Edit
@@ -602,7 +602,7 @@ export function BlogFormPanel({
                 type="button"
                 onClick={() => setBodyMode('preview')}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
-                  bodyMode === 'preview' ? 'bg-[#1E4E8C] text-white' : 'text-[#6B7A8C]'
+                  bodyMode === 'preview' ? 'bg-[#1E4E8C] text-white' : 'text-[#5B6B7E]'
                 }`}
               >
                 <Eye className="w-3 h-3" /> Preview
@@ -626,7 +626,7 @@ export function BlogFormPanel({
               {body.trim() ? (
                 <BlogArticleBody body={body} />
               ) : (
-                <p className="text-sm text-[#6B7A8C]">Nothing written yet to preview.</p>
+                <p className="text-sm text-[#5B6B7E]">Nothing written yet to preview.</p>
               )}
             </div>
           )}

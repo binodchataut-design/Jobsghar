@@ -8,6 +8,24 @@ import {
   slugToJobCategory,
   slugToTenderSector,
 } from './lib/landingData';
+import { registerSsrRoutes } from './lib/routeRegistry';
+import { AdminQuickEdit } from './components/AdminQuickEdit';
+import { BlogListPage } from './pages/BlogListPage';
+import { BlogDetailPage } from './pages/BlogDetailPage';
+import { ResumeBuilderPage } from './pages/ResumeBuilderPage';
+import { ResumePrintPage } from './pages/ResumePrintPage';
+import { PostJobPage } from './pages/PostJobPage';
+import { AdminPage } from './pages/AdminPage';
+
+registerSsrRoutes({
+  AdminPage,
+  ResumeBuilderPage,
+  ResumePrintPage,
+  BlogListPage,
+  BlogDetailPage,
+  PostJobPage,
+  AdminQuickEdit,
+});
 
 function escapeHtmlAttr(value: string): string {
   return value

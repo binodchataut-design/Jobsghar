@@ -15,7 +15,6 @@ import type {
   SitePageSlug,
   SiteSettings,
 } from '../types/portal.ts';
-import { SAMPLE_JOBS, SAMPLE_TENDERS } from './sampleData.ts';
 import {
   DEFAULT_SITE_PAGES,
   SITE_PAGE_SLUGS,
@@ -23,6 +22,8 @@ import {
   mergeSiteSettings,
   normalizeHomeSectionOrder,
 } from './siteDefaults.ts';
+
+const IS_DEV = process.env.NODE_ENV === 'development';
 
 interface FirebaseAppletConfig {
   projectId: string;
@@ -331,75 +332,73 @@ export async function getPublishedPortalDataSSR(): Promise<{
         .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
     : [];
 
-  if (hasFirestoreJobs || hasFirestoreTenders || hasFirestorePosts) {
-    const jobs: Job[] = hasFirestoreJobs
-      ? jobDocs.map((doc) => {
-          const f = doc.fields;
-          const id = docIdFromName(doc.name);
-          const legacyReqs = getStrArray(f, 'requirements');
-          return {
-            id,
-            slug: getStr(f, 'slug') || id,
-            title: getStr(f, 'title'),
-            company: getStr(f, 'company'),
-            logoUrl: getOptStr(f, 'logoUrl'),
-            category: (getStr(f, 'category') || 'IT') as JobCategory,
-            location: getStr(f, 'location'),
-            jobType: (getStr(f, 'jobType') || 'Full-time') as JobType,
-            experienceLevel: (getStr(f, 'experienceLevel') || 'Mid Level') as ExperienceLevel,
-            salary: getOptStr(f, 'salary'),
-            description: getStr(f, 'description'),
-            requirementsText: getOptStr(f, 'requirementsText'),
-            requirements: legacyReqs.length > 0 ? legacyReqs : undefined,
-            howToApply: getOptStr(f, 'howToApply'),
-            applyUrl: getOptStr(f, 'applyUrl'),
-            aboutCompany: getOptStr(f, 'aboutCompany'),
-            companyWebsite: getOptStr(f, 'companyWebsite'),
-            deadline: getStr(f, 'deadline'),
-            publishedAt: getStr(f, 'publishedAt'),
-            status: (getStr(f, 'status') || 'published') as RecordStatus,
-            featured: getBool(f, 'featured'),
-            authorId: getOptStr(f, 'authorId'),
-          };
-        })
-      : SAMPLE_JOBS;
+  let jobs: Job[] = hasFirestoreJobs
+    ? jobDocs.map((doc) => {
+        const f = doc.fields;
+        const id = docIdFromName(doc.name);
+        const legacyReqs = getStrArray(f, 'requirements');
+        return {
+          id,
+          slug: getStr(f, 'slug') || id,
+          title: getStr(f, 'title'),
+          company: getStr(f, 'company'),
+          logoUrl: getOptStr(f, 'logoUrl'),
+          category: (getStr(f, 'category') || 'IT') as JobCategory,
+          location: getStr(f, 'location'),
+          jobType: (getStr(f, 'jobType') || 'Full-time') as JobType,
+          experienceLevel: (getStr(f, 'experienceLevel') || 'Mid Level') as ExperienceLevel,
+          salary: getOptStr(f, 'salary'),
+          description: getStr(f, 'description'),
+          requirementsText: getOptStr(f, 'requirementsText'),
+          requirements: legacyReqs.length > 0 ? legacyReqs : undefined,
+          howToApply: getOptStr(f, 'howToApply'),
+          applyUrl: getOptStr(f, 'applyUrl'),
+          aboutCompany: getOptStr(f, 'aboutCompany'),
+          companyWebsite: getOptStr(f, 'companyWebsite'),
+          deadline: getStr(f, 'deadline'),
+          publishedAt: getStr(f, 'publishedAt'),
+          status: (getStr(f, 'status') || 'published') as RecordStatus,
+          featured: getBool(f, 'featured'),
+          authorId: getOptStr(f, 'authorId'),
+        };
+      })
+    : [];
 
-    const tenders: Tender[] = hasFirestoreTenders
-      ? tenderDocs.map((doc) => {
-          const f = doc.fields;
-          const id = docIdFromName(doc.name);
-          return {
-            id,
-            slug: getStr(f, 'slug') || id,
-            title: getStr(f, 'title'),
-            organization: getStr(f, 'organization'),
-            sector: (getStr(f, 'sector') || 'Construction & Infrastructure') as TenderSector,
-            location: getStr(f, 'location'),
-            publishedDate: getStr(f, 'publishedDate'),
-            closingDate: getStr(f, 'closingDate'),
-            noticeNumber: getOptStr(f, 'noticeNumber'),
-            estimatedBudget: getOptStr(f, 'estimatedBudget'),
-            description: getStr(f, 'description'),
-            eligibility: getStrArray(f, 'eligibility'),
-            noticeUrl: getStr(f, 'noticeUrl'),
-            status: (getStr(f, 'status') || 'published') as RecordStatus,
-            featured: getBool(f, 'featured'),
-            authorId: getOptStr(f, 'authorId'),
-          };
-        })
-      : SAMPLE_TENDERS;
+  let tenders: Tender[] = hasFirestoreTenders
+    ? tenderDocs.map((doc) => {
+        const f = doc.fields;
+        const id = docIdFromName(doc.name);
+        return {
+          id,
+          slug: getStr(f, 'slug') || id,
+          title: getStr(f, 'title'),
+          organization: getStr(f, 'organization'),
+          sector: (getStr(f, 'sector') || 'Construction & Infrastructure') as TenderSector,
+          location: getStr(f, 'location'),
+          publishedDate: getStr(f, 'publishedDate'),
+          closingDate: getStr(f, 'closingDate'),
+          noticeNumber: getOptStr(f, 'noticeNumber'),
+          estimatedBudget: getOptStr(f, 'estimatedBudget'),
+          description: getStr(f, 'description'),
+          eligibility: getStrArray(f, 'eligibility'),
+          noticeUrl: getStr(f, 'noticeUrl'),
+          status: (getStr(f, 'status') || 'published') as RecordStatus,
+          featured: getBool(f, 'featured'),
+          authorId: getOptStr(f, 'authorId'),
+        };
+      })
+    : [];
 
-    return { jobs, tenders, posts, siteSettings, sitePages, source: 'firestore' };
+  if (IS_DEV && (!hasFirestoreJobs || !hasFirestoreTenders)) {
+    const sample = await import('./sampleData.ts');
+    if (!hasFirestoreJobs) jobs = sample.SAMPLE_JOBS;
+    if (!hasFirestoreTenders) tenders = sample.SAMPLE_TENDERS;
+    if (!hasFirestoreJobs && !hasFirestoreTenders && !hasFirestorePosts) {
+      return { jobs, tenders, posts: [], siteSettings, sitePages, source: 'sample' };
+    }
   }
 
-  return {
-    jobs: SAMPLE_JOBS,
-    tenders: SAMPLE_TENDERS,
-    posts: [],
-    siteSettings,
-    sitePages,
-    source: 'sample',
-  };
+  return { jobs, tenders, posts, siteSettings, sitePages, source: 'firestore' };
 }
 
 async function getStoredBinaryAssetByIdSSR(

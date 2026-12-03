@@ -32,7 +32,7 @@ export function CookieConsentBanner({
           We use cookies for analytics and ads.{' '}
           <Link
             to="/privacy"
-            className="font-semibold text-[#1E4E8C] underline underline-offset-2 hover:text-[#4A90D9]"
+            className="font-semibold text-[#1E4E8C] underline underline-offset-2 hover:text-[#2F73BF]"
           >
             Learn more
           </Link>

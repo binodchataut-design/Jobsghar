@@ -62,13 +62,13 @@ export function BlogDetailPage({
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
         <div className="bg-white rounded-2xl border border-[#E2ECF7] p-10 text-center space-y-4">
           <h1 className="font-heading text-2xl font-bold text-[#1E4E8C]">Article Not Found</h1>
-          <p className="text-sm text-[#6B7A8C]">
+          <p className="text-sm text-[#5B6B7E]">
             This blog article could not be found or is not published yet.
           </p>
           <div className="pt-2 flex flex-wrap justify-center gap-3">
             <Link
               to="/blog"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
             >
               <ArrowLeft className="w-4 h-4" /> Browse all articles
             </Link>
@@ -119,7 +119,7 @@ export function BlogDetailPage({
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#6B7A8C]">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E]">
         <Link to="/" className="hover:text-[#1E4E8C] transition-colors">
           Home
         </Link>
@@ -164,19 +164,19 @@ export function BlogDetailPage({
               {post.title}
             </h1>
 
-            <p className="text-base text-[#6B7A8C] leading-relaxed">{post.excerpt}</p>
+            <p className="text-base text-[#5B6B7E] leading-relaxed">{post.excerpt}</p>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-[#6B7A8C] pt-1">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-[#5B6B7E] pt-1">
               <span className="inline-flex items-center gap-1.5 font-medium text-[#1F2A37]">
-                <UserIcon className="w-4 h-4 text-[#4A90D9]" />
+                <UserIcon className="w-4 h-4 text-[#2F73BF]" />
                 <span>{post.authorName || 'JobsGhar Team'}</span>
               </span>
               <span className="inline-flex items-center gap-1.5 tabular-nums">
-                <Calendar className="w-4 h-4 text-[#4A90D9]" />
+                <Calendar className="w-4 h-4 text-[#2F73BF]" />
                 <span>Published {formatAdDate(post.publishedAt)}</span>
               </span>
               <span className="inline-flex items-center gap-1.5 tabular-nums">
-                <Clock className="w-4 h-4 text-[#4A90D9]" />
+                <Clock className="w-4 h-4 text-[#2F73BF]" />
                 <span>{readingMin} min read</span>
               </span>
             </div>
@@ -219,8 +219,8 @@ export function BlogDetailPage({
 
           {/* Share Buttons */}
           <footer className="pt-4 border-t border-[#E2ECF7] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex items-center gap-2 text-sm font-medium text-[#6B7A8C]">
-              <Share2 className="w-4 h-4 text-[#4A90D9]" />
+            <div className="flex items-center gap-2 text-sm font-medium text-[#5B6B7E]">
+              <Share2 className="w-4 h-4 text-[#2F73BF]" />
               <span>Share this guide</span>
             </div>
 
@@ -274,14 +274,14 @@ export function BlogDetailPage({
                 className="bg-white rounded-2xl border border-[#E2ECF7] p-5 hover:border-[#4A90D9]/60 hover:shadow-sm transition-all flex flex-col justify-between space-y-3"
               >
                 <div className="space-y-2">
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#4A90D9]">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#2F73BF]">
                     <BookOpen className="w-3.5 h-3.5" />
                     <span>{rel.category}</span>
                   </span>
                   <h3 className="font-heading text-base font-bold text-[#1F2A37] leading-snug">
                     {rel.title}
                   </h3>
-                  <p className="text-xs text-[#6B7A8C] line-clamp-2 leading-relaxed">
+                  <p className="text-xs text-[#5B6B7E] line-clamp-2 leading-relaxed">
                     {rel.excerpt}
                   </p>
                 </div>

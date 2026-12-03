@@ -252,11 +252,11 @@ export function ResumeBuilderPage() {
             <h1 className="font-heading text-2xl sm:text-4xl font-bold text-[#1E4E8C] leading-tight text-balance">
               Free Resume &amp; CV Builder for Nepal
             </h1>
-            <p className="font-nepali text-sm sm:text-base text-[#4A90D9] font-medium">
+            <p className="font-nepali text-sm sm:text-base text-[#2F73BF] font-medium">
               नेपाली तथा अंग्रेजी दुवैमा निःशुल्क र ATS-अनुकूल सीभी बनाउनुहोस्
             </p>
             <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#1F2A37] bg-white border border-[#D4E6FA] rounded-xl px-3.5 py-2">
-              <Lock className="w-4 h-4 text-[#4A90D9] shrink-0" />
+              <Lock className="w-4 h-4 text-[#2F73BF] shrink-0" />
               <span>Your CV data never leaves your device.</span>
             </p>
           </div>
@@ -273,7 +273,7 @@ export function ResumeBuilderPage() {
             <button
               type="button"
               onClick={handleLoadSample}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors"
             >
               <Sparkles className="w-4 h-4" />
               <span>Load sample CV</span>
@@ -301,7 +301,7 @@ export function ResumeBuilderPage() {
         <div className="pt-4 border-t border-[#DCE8F6] flex flex-col xl:flex-row xl:items-center justify-between gap-4">
           {/* Template Selector */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold text-[#6B7A8C] mr-1">Template:</span>
+            <span className="text-xs font-semibold text-[#5B6B7E] mr-1">Template:</span>
             {TEMPLATE_OPTIONS.map((tpl) => {
               const active = cv.template === tpl.id;
               return (
@@ -319,7 +319,7 @@ export function ResumeBuilderPage() {
                   <span>{tpl.label}</span>
                   {tpl.badge && (
                     <span
-                      className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                      className={`px-1.5 py-0.5 rounded text-xs font-bold ${
                         active ? 'bg-[#F5A623] text-[#1F2A37]' : 'bg-[#EAF3FC] text-[#1E4E8C]'
                       }`}
                     >
@@ -333,12 +333,12 @@ export function ResumeBuilderPage() {
 
           <div className="flex flex-wrap items-center gap-5">
             {cv.template === 'loksewa' ? (
-              <span className="text-xs font-medium text-[#6B7A8C]">
+              <span className="text-xs font-medium text-[#5B6B7E]">
                 Formal black &amp; white A4 layout
               </span>
             ) : (
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-[#6B7A8C]">Color:</span>
+                <span className="text-xs font-semibold text-[#5B6B7E]">Color:</span>
                 <div className="flex items-center gap-1.5" role="radiogroup" aria-label="CV accent color">
                   {CV_ACCENT_OPTIONS.map((opt) => {
                     const selected = cv.accentColor === opt.id;
@@ -346,7 +346,7 @@ export function ResumeBuilderPage() {
                       opt.id === 'deep-blue'
                         ? 'bg-[#1E4E8C]'
                         : opt.id === 'mild-blue'
-                          ? 'bg-[#4A90D9]'
+                          ? 'bg-[#2F73BF]'
                           : opt.id === 'steel-blue'
                             ? 'bg-[#2B5B84]'
                             : opt.id === 'slate-gray'
@@ -375,7 +375,7 @@ export function ResumeBuilderPage() {
 
             {/* Font Size Toggle */}
             <div className="flex items-center gap-1.5">
-              <span className="text-xs font-semibold text-[#6B7A8C]">Font size:</span>
+              <span className="text-xs font-semibold text-[#5B6B7E]">Font size:</span>
               <div className="inline-flex p-1 rounded-xl bg-white border border-[#DCE8F6]">
                 {(['small', 'normal'] as CvFontSize[]).map((size) => (
                   <button
@@ -385,7 +385,7 @@ export function ResumeBuilderPage() {
                     className={`px-3 py-1 rounded-lg text-xs font-semibold capitalize cursor-pointer transition-colors ${
                       cv.fontSize === size
                         ? 'bg-[#EAF3FC] text-[#1E4E8C]'
-                        : 'text-[#6B7A8C] hover:text-[#1F2A37]'
+                        : 'text-[#5B6B7E] hover:text-[#1F2A37]'
                     }`}
                   >
                     {size}
@@ -472,7 +472,7 @@ export function ResumeBuilderPage() {
                 type="button"
                 onClick={handleDownloadPdf}
                 disabled={pdfBusy}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] disabled:opacity-75 text-white text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] disabled:opacity-75 text-white text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors"
               >
                 {pdfBusy ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -528,7 +528,7 @@ export function ResumeBuilderPage() {
               </button>
             </div>
 
-            <p className="text-xs text-[#6B7A8C] leading-relaxed">
+            <p className="text-xs text-[#5B6B7E] leading-relaxed">
               Use Print / Save as PDF (sharpest) for selectable text, Download PDF to save a file directly, Download Word (.docx) to edit, or Print CV for paper copies.
             </p>
 
@@ -582,7 +582,7 @@ export function ResumeBuilderPage() {
           <div className="bg-[#EAF3FC] rounded-2xl border border-[#D4E6FA] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">
             <div>
               <p className="text-sm font-semibold text-[#1E4E8C]">Ready to apply with your CV?</p>
-              <p className="text-xs text-[#6B7A8C]">
+              <p className="text-xs text-[#5B6B7E]">
                 Explore verified openings across Kathmandu, Pokhara, and all 77 districts.
               </p>
             </div>
@@ -628,7 +628,7 @@ export function ResumeBuilderPage() {
             <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#1E4E8C]">
               How to write a CV in Nepal
             </h2>
-            <p className="text-sm sm:text-base text-[#6B7A8C] max-w-2xl">
+            <p className="text-sm sm:text-base text-[#5B6B7E] max-w-2xl">
               Practical formatting advice tailored for banks, IT companies, INGOs, hospitality, and
               corporate employers across Nepal.
             </p>
@@ -641,7 +641,7 @@ export function ResumeBuilderPage() {
                 className="bg-white rounded-2xl border border-[#E2ECF7] p-5 space-y-2"
               >
                 <h3 className="font-heading text-base font-bold text-[#1F2A37]">{tip.title}</h3>
-                <p className="text-sm text-[#6B7A8C] leading-relaxed">{tip.body}</p>
+                <p className="text-sm text-[#5B6B7E] leading-relaxed">{tip.body}</p>
               </article>
             ))}
           </div>
@@ -670,7 +670,7 @@ export function ResumeBuilderPage() {
                 className="bg-white rounded-2xl border border-[#E2ECF7] p-5 space-y-2"
               >
                 <h3 className="font-heading text-base font-bold text-[#1E4E8C]">{tip.title}</h3>
-                <p className="text-sm text-[#6B7A8C] leading-relaxed">{tip.body}</p>
+                <p className="text-sm text-[#5B6B7E] leading-relaxed">{tip.body}</p>
               </article>
             ))}
           </div>
@@ -690,7 +690,7 @@ export function ResumeBuilderPage() {
                 <h3 className="font-heading text-base font-bold text-[#1F2A37]">
                   {faq.question}
                 </h3>
-                <p className="text-sm text-[#6B7A8C] leading-relaxed">{faq.answer}</p>
+                <p className="text-sm text-[#5B6B7E] leading-relaxed">{faq.answer}</p>
               </article>
             ))}
           </div>
@@ -702,14 +702,14 @@ export function ResumeBuilderPage() {
             <h2 className="font-heading text-xl font-bold text-[#1E4E8C]">
               Looking for jobs or procurement notices in Nepal?
             </h2>
-            <p className="text-sm text-[#6B7A8C]">
+            <p className="text-sm text-[#5B6B7E]">
               Browse active openings by district and category, or check latest AD/BS tender notices.
             </p>
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">
             <Link
               to="/jobs"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
             >
               <span>Browse Jobs</span>
               <ArrowRight className="w-4 h-4" />

@@ -703,7 +703,7 @@ export function PagesSettingsPanel({
               <h2 className="font-heading text-lg font-bold text-[#1E4E8C]">
                 Global Site Settings
               </h2>
-              <p className="text-xs sm:text-sm text-[#6B7A8C]">
+              <p className="text-xs sm:text-sm text-[#5B6B7E]">
                 Edit branding, Kathmandu contact details, social links, footer text, and the top announcement banner.
               </p>
             </div>
@@ -871,7 +871,7 @@ export function PagesSettingsPanel({
           <div className="rounded-2xl border border-[#DCE8F6] bg-[#F8FBFF] p-4 sm:p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Megaphone className="w-4 h-4 text-[#4A90D9]" />
+                <Megaphone className="w-4 h-4 text-[#2F73BF]" />
                 <h3 className="font-heading text-sm font-bold text-[#1E4E8C]">
                   Top Announcement Banner
                 </h3>
@@ -939,7 +939,7 @@ export function PagesSettingsPanel({
                       className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${
                         active
                           ? 'border-[#1E4E8C] bg-white ring-2 ring-[#4A90D9]/30 text-[#1E4E8C]'
-                          : 'border-[#DCE8F6] bg-white text-[#6B7A8C]'
+                          : 'border-[#DCE8F6] bg-white text-[#5B6B7E]'
                       }`}
                     >
                       <span className={`w-3 h-3 rounded-full ${cfg.swatchClass}`} />
@@ -952,7 +952,7 @@ export function PagesSettingsPanel({
 
             {settingsDraft.announcementEnabled && settingsDraft.announcementText?.trim() && (
               <div className="space-y-1">
-                <span className="text-[11px] font-semibold text-[#6B7A8C]">Live Banner Preview</span>
+                <span className="text-xs font-semibold text-[#5B6B7E]">Live Banner Preview</span>
                 <div className={`rounded-xl border px-4 py-2 text-xs sm:text-sm font-medium text-center ${previewBarStyle.barClass}`}>
                   {settingsDraft.announcementText}
                   {settingsDraft.announcementLink?.trim() ? (
@@ -984,7 +984,7 @@ export function PagesSettingsPanel({
               <h2 className="font-heading text-lg font-bold text-[#1E4E8C]">
                 Home Page Content &amp; Sections
               </h2>
-              <p className="text-xs sm:text-sm text-[#6B7A8C]">
+              <p className="text-xs sm:text-sm text-[#5B6B7E]">
                 Edit the Home hero text, search hint, banners, and choose which sections appear and in what order.
               </p>
             </div>
@@ -1173,7 +1173,7 @@ export function PagesSettingsPanel({
               <h3 className="font-heading text-sm font-bold text-[#1E4E8C]">
                 Home Page Section Order &amp; Visibility
               </h3>
-              <p className="text-xs text-[#6B7A8C]">
+              <p className="text-xs text-[#5B6B7E]">
                 Move sections up or down and turn individual blocks on or off.
               </p>
             </div>
@@ -1196,7 +1196,7 @@ export function PagesSettingsPanel({
                       </span>
                       <div>
                         <p className="text-sm font-semibold text-[#1F2A37]">{info.title}</p>
-                        <p className="text-xs text-[#6B7A8C]">{info.description}</p>
+                        <p className="text-xs text-[#5B6B7E]">{info.description}</p>
                       </div>
                     </div>
 
@@ -1274,7 +1274,7 @@ export function PagesSettingsPanel({
                 <h2 className="font-heading text-lg font-bold text-[#1E4E8C]">
                   Ads, Analytics &amp; Verification
                 </h2>
-                <p className="text-xs sm:text-sm text-[#6B7A8C]">
+                <p className="text-xs sm:text-sm text-[#5B6B7E]">
                   Everything stays OFF until you enable it here. Preview boxes are visible only to you when signed in as admin.
                 </p>
               </div>
@@ -1296,7 +1296,7 @@ export function PagesSettingsPanel({
                   <h3 className="font-heading text-base font-bold text-[#1E4E8C]">
                     Google AdSense
                   </h3>
-                  <p className="text-xs text-[#6B7A8C]">
+                  <p className="text-xs text-[#5B6B7E]">
                     Ads never appear on /admin, /post-job, printable CVs, 404s, empty searches, or expired jobs.
                   </p>
                 </div>
@@ -1345,7 +1345,7 @@ export function PagesSettingsPanel({
                     onChange={(e) => updateSettingsField('adsensePublisherId', e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE8F6] font-mono text-sm focus:outline-none focus:border-[#4A90D9]"
                   />
-                  <p className="text-xs text-[#6B7A8C]">
+                  <p className="text-xs text-[#5B6B7E]">
                     Format: <code className="font-mono">ca-pub-</code> followed by 16 digits.
                   </p>
                 </div>
@@ -1357,7 +1357,7 @@ export function PagesSettingsPanel({
                       google.com, pub-{pubMatch[1]}, DIRECT, f08c47fec0942fa0
                     </code>
                   ) : (
-                    <p className="text-xs text-[#6B7A8C]">
+                    <p className="text-xs text-[#5B6B7E]">
                       Not published yet (/ads.txt returns 404 until a valid Publisher ID is saved).
                     </p>
                   )}
@@ -1370,7 +1370,7 @@ export function PagesSettingsPanel({
                   <h4 className="font-heading text-sm font-bold text-[#1E4E8C]">
                     Placement Slot IDs (optional)
                   </h4>
-                  <p className="text-xs text-[#6B7A8C]">
+                  <p className="text-xs text-[#5B6B7E]">
                     Leave any slot blank to keep that individual placement hidden even when AdSense is ON. Slot IDs are numbers from your AdSense Ad Units screen (6–20 digits).
                   </p>
                 </div>
@@ -1410,7 +1410,7 @@ export function PagesSettingsPanel({
                                   }
                                   className="w-full px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] font-mono text-xs focus:outline-none focus:border-[#4A90D9] focus:bg-white"
                                 />
-                                <p className="text-[11px] text-[#6B7A8C]">{item.description}</p>
+                                <p className="text-xs text-[#5B6B7E]">{item.description}</p>
                               </div>
                             );
                           })}
@@ -1429,7 +1429,7 @@ export function PagesSettingsPanel({
                   <h3 className="font-heading text-base font-bold text-[#1E4E8C]">
                     Google Analytics 4 (GA4)
                   </h3>
-                  <p className="text-xs text-[#6B7A8C]">
+                  <p className="text-xs text-[#5B6B7E]">
                     Loads lazily only after a visitor clicks Accept on the cookie notice, with anonymized IP and zero personal data.
                   </p>
                 </div>
@@ -1458,7 +1458,7 @@ export function PagesSettingsPanel({
                   onChange={(e) => updateSettingsField('gaMeasurementId', e.target.value.toUpperCase())}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] font-mono text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
                 />
-                <p className="text-xs text-[#6B7A8C]">
+                <p className="text-xs text-[#5B6B7E]">
                   Tracks safe aggregate events only: job Apply clicks, Share clicks, Resume downloads, job submissions, and 75% blog reads.
                 </p>
               </div>
@@ -1467,12 +1467,12 @@ export function PagesSettingsPanel({
             {/* Search Console & Bing Webmaster Verification */}
             <div className="rounded-2xl border border-[#E2ECF7] bg-white p-4 sm:p-5 space-y-4">
               <div className="flex items-start gap-2.5">
-                <ShieldCheck className="w-5 h-5 text-[#4A90D9] shrink-0 mt-0.5" />
+                <ShieldCheck className="w-5 h-5 text-[#2F73BF] shrink-0 mt-0.5" />
                 <div>
                   <h3 className="font-heading text-base font-bold text-[#1E4E8C]">
                     Search Console &amp; Bing Webmaster Verification
                   </h3>
-                  <p className="text-xs text-[#6B7A8C]">
+                  <p className="text-xs text-[#5B6B7E]">
                     Paste only the <code className="font-mono">content</code> token value (not the full &lt;meta&gt; HTML tag). It is added automatically to every page.
                   </p>
                 </div>
@@ -1492,7 +1492,7 @@ export function PagesSettingsPanel({
                     onChange={(e) => updateSettingsField('googleSiteVerification', e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] font-mono text-xs sm:text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
                   />
-                  <p className="text-[11px] text-[#6B7A8C]">
+                  <p className="text-xs text-[#5B6B7E]">
                     Renders <code className="font-mono">&lt;meta name=&quot;google-site-verification&quot; ... /&gt;</code>
                   </p>
                 </div>
@@ -1510,7 +1510,7 @@ export function PagesSettingsPanel({
                     onChange={(e) => updateSettingsField('bingSiteVerification', e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] font-mono text-xs sm:text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
                   />
-                  <p className="text-[11px] text-[#6B7A8C]">
+                  <p className="text-xs text-[#5B6B7E]">
                     Renders <code className="font-mono">&lt;meta name=&quot;msvalidate.01&quot; ... /&gt;</code>
                   </p>
                 </div>
@@ -1545,7 +1545,7 @@ export function PagesSettingsPanel({
                 <h2 className="font-heading text-lg font-bold text-[#1E4E8C]">
                   Edit {SITE_PAGE_LABELS[activePageSlug]}
                 </h2>
-                <p className="text-xs text-[#6B7A8C] tabular-nums">
+                <p className="text-xs text-[#5B6B7E] tabular-nums">
                   Public URL: /{activePageSlug} · Last updated: {dualUpdated.ad}
                   {dualUpdated.bs ? ` (${dualUpdated.bs})` : ''}
                 </p>
@@ -1610,7 +1610,7 @@ export function PagesSettingsPanel({
                 <label htmlFor="cms-page-meta" className="block text-sm font-medium text-[#1F2A37]">
                   SEO Meta Description <span className="text-rose-600">*</span>
                 </label>
-                <span className="text-xs text-[#6B7A8C] tabular-nums">
+                <span className="text-xs text-[#5B6B7E] tabular-nums">
                   {draft.metaDescription.length} / 320
                 </span>
               </div>
@@ -1632,7 +1632,7 @@ export function PagesSettingsPanel({
                 <label htmlFor="cms-page-body" className="block text-sm font-medium text-[#1F2A37]">
                   Page Body <span className="text-rose-600">*</span>
                 </label>
-                <span className="text-xs text-[#6B7A8C] tabular-nums">
+                <span className="text-xs text-[#5B6B7E] tabular-nums">
                   {draft.body.length.toLocaleString()} / 30,000
                 </span>
               </div>
@@ -1689,7 +1689,7 @@ export function PagesSettingsPanel({
                       type="button"
                       onClick={() => setPageViewMode('edit')}
                       className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
-                        pageViewMode === 'edit' ? 'bg-[#1E4E8C] text-white' : 'text-[#6B7A8C]'
+                        pageViewMode === 'edit' ? 'bg-[#1E4E8C] text-white' : 'text-[#5B6B7E]'
                       }`}
                     >
                       <Edit3 className="w-3 h-3" /> Edit
@@ -1698,7 +1698,7 @@ export function PagesSettingsPanel({
                       type="button"
                       onClick={() => setPageViewMode('preview')}
                       className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
-                        pageViewMode === 'preview' ? 'bg-[#1E4E8C] text-white' : 'text-[#6B7A8C]'
+                        pageViewMode === 'preview' ? 'bg-[#1E4E8C] text-white' : 'text-[#5B6B7E]'
                       }`}
                     >
                       <Eye className="w-3 h-3" /> Preview
@@ -1724,9 +1724,9 @@ export function PagesSettingsPanel({
                         {draft.title || DEFAULT_SITE_PAGES[activePageSlug].title}
                       </h3>
                       {draft.subtitle && (
-                        <p className="text-sm text-[#4A90D9]">{draft.subtitle}</p>
+                        <p className="text-sm text-[#2F73BF]">{draft.subtitle}</p>
                       )}
-                      <p className="text-xs text-[#6B7A8C] tabular-nums">
+                      <p className="text-xs text-[#5B6B7E] tabular-nums">
                         Last updated: {dualUpdated.ad}
                         {dualUpdated.bs ? ` (${dualUpdated.bs})` : ''}
                       </p>

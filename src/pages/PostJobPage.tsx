@@ -18,7 +18,7 @@ import {
 } from '../types/portal';
 import { addDaysAd, adToBs, daysBetweenAd, formatDualDate } from '../lib/bsDate';
 import { processCompanyLogoFile, type ProcessedLogo } from '../lib/imageProcessor';
-import { describeFirestoreFailure, submitPublicJobToFirestore } from '../lib/firebase';
+import { describeFirestoreFailure } from '../lib/firestoreErrors';
 import { Link } from '../lib/router';
 import { CompanyLogo } from '../components/CompanyLogo';
 import { FormattingTextarea } from '../components/admin/FormattingTextarea';
@@ -316,6 +316,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
     setSubmitting(true);
 
     try {
+      const { submitPublicJobToFirestore } = await import('../lib/firebase');
       const saved = await submitPublicJobToFirestore({
         title,
         company,
@@ -374,7 +375,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
             <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#1E4E8C]">
               Thank you! Your job is pending review
             </h1>
-            <p className="font-nepali text-sm sm:text-base text-[#4A90D9]">
+            <p className="font-nepali text-sm sm:text-base text-[#2F73BF]">
               तपाईंको रोजगारी सूचना प्राप्त भयो। समीक्षा पछि २४ घण्टाभित्र प्रकाशित गरिनेछ।
             </p>
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#EAF3FC] border border-[#D4E6FA] text-sm font-semibold text-[#1E4E8C]">
@@ -383,7 +384,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                 {submittedJob.referenceNumber}
               </span>
             </div>
-            <p className="text-sm sm:text-base text-[#6B7A8C] max-w-xl mx-auto leading-relaxed">
+            <p className="text-sm sm:text-base text-[#5B6B7E] max-w-xl mx-auto leading-relaxed">
               We have received{' '}
               <span className="font-semibold text-[#1F2A37]">{submittedJob.title}</span> at{' '}
               <span className="font-semibold text-[#1F2A37]">{submittedJob.company}</span>
@@ -395,7 +396,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
             <Link
               to="/jobs"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
             >
               <span>Browse Live Jobs</span>
               <ArrowRight className="w-4 h-4" />
@@ -419,7 +420,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-6">
       {/* Header & Free Note */}
       <div className="bg-gradient-to-br from-[#EAF3FC] via-white to-[#F4F9FE] rounded-3xl border border-[#DCE8F6] p-6 sm:p-8 space-y-3">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#4A90D9]">
+        <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#2F73BF]">
           <Briefcase className="w-4 h-4" />
           <span>EMPLOYERS IN NEPAL</span>
         </div>
@@ -525,7 +526,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                   <p className="text-sm font-semibold text-[#1F2A37]">
                     Company Logo (Optional)
                   </p>
-                  <p className="text-xs text-[#6B7A8C]">
+                  <p className="text-xs text-[#5B6B7E]">
                     Upload PNG, JPG, or WebP (max 2 MB). Resized automatically to a crisp small
                     WebP badge.
                   </p>
@@ -662,7 +663,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
             <div className="space-y-1.5">
               <label htmlFor="post-job-deadline" className="block text-sm font-medium text-[#1F2A37]">
                 Application Deadline <span className="text-rose-600">*</span>{' '}
-                <span className="text-xs font-normal text-[#6B7A8C]">(within 90 days)</span>
+                <span className="text-xs font-normal text-[#5B6B7E]">(within 90 days)</span>
               </label>
               <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                 <input
@@ -675,7 +676,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                   className="px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
                 />
                 {deadlineBs && (
-                  <span className="text-xs font-medium text-[#4A90D9] tabular-nums">
+                  <span className="text-xs font-medium text-[#2F73BF] tabular-nums">
                     BS: {deadlineBs.formattedEn}
                   </span>
                 )}
@@ -720,7 +721,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
 
           <div className="space-y-1.5">
             <label htmlFor="post-job-url" className="block text-sm font-medium text-[#1F2A37]">
-              Apply Link <span className="text-xs font-normal text-[#4A90D9]">(Recommended, optional)</span>
+              Apply Link <span className="text-xs font-normal text-[#2F73BF]">(Recommended, optional)</span>
             </label>
             <input
               id="post-job-url"
@@ -731,7 +732,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
               placeholder="https://company.com.np/careers/apply"
               className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
             />
-            <p className="text-xs text-[#6B7A8C]">
+            <p className="text-xs text-[#5B6B7E]">
               Paste the link to your online application page. You can also add instructions below.
             </p>
           </div>
@@ -739,7 +740,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
           <div className="space-y-1.5">
             <label htmlFor="post-job-apply" className="block text-sm font-medium text-[#1F2A37]">
               How to Apply{' '}
-              <span className="text-xs font-normal text-[#6B7A8C]">
+              <span className="text-xs font-normal text-[#5B6B7E]">
                 (Optional if Apply Link is given)
               </span>
             </label>
@@ -795,7 +796,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
               <h2 className="font-heading text-base font-bold text-[#1E4E8C]">
                 5. Employer Verification Contact (Private)
               </h2>
-              <p className="text-xs text-[#6B7A8C]">
+              <p className="text-xs text-[#5B6B7E]">
                 These details are never shown publicly on the website or search engines. Our team
                 only uses them if we need to verify your posting before publishing.
               </p>
@@ -844,7 +845,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
         {/* Section 6: Simple Robot Verification */}
         <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-2.5">
-            <ShieldCheck className="w-5 h-5 text-[#4A90D9] shrink-0 mt-0.5" />
+            <ShieldCheck className="w-5 h-5 text-[#2F73BF] shrink-0 mt-0.5" />
             <div className="space-y-1">
               <label
                 htmlFor="post-math-answer"
@@ -852,7 +853,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
               >
                 Quick check (I am not a robot) <span className="text-rose-600">*</span>
               </label>
-              <p className="text-xs text-[#6B7A8C]">
+              <p className="text-xs text-[#5B6B7E]">
                 {mathChallenge
                   ? `What is ${mathChallenge.a} + ${mathChallenge.b}?`
                   : 'Preparing verification check...'}
@@ -879,7 +880,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
               }}
               aria-label="New math question"
               title="New question"
-              className="p-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-[#6B7A8C] hover:text-[#1E4E8C] cursor-pointer"
+              className="p-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-[#5B6B7E] hover:text-[#1E4E8C] cursor-pointer"
             >
               <RefreshCw className="w-4 h-4" />
             </button>
@@ -888,9 +889,9 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
 
         {/* Submit */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-[#E2ECF7]">
-          <p className="text-xs text-[#6B7A8C]">
+          <p className="text-xs text-[#5B6B7E]">
             By submitting, you confirm this is a real job opening in Nepal and agree to our{' '}
-            <Link to="/terms" className="text-[#4A90D9] hover:underline font-medium">
+            <Link to="/terms" className="text-[#2F73BF] hover:underline font-medium">
               Terms
             </Link>
             .

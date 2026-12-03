@@ -1,8 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged } from 'firebase/auth';
+import { useMemo } from 'react';
 import { Edit3 } from 'lucide-react';
 import type { BlogPost, Job, Tender } from '../types/portal';
-import { auth, checkIsAdminUser } from '../lib/firebase';
 import { Link } from '../lib/router';
 
 interface QuickEditTarget {
@@ -99,33 +97,14 @@ export function AdminQuickEdit({
   jobs,
   tenders,
   posts,
+  isVerifiedAdmin,
 }: {
   pathname: string;
   jobs: Job[];
   tenders: Tender[];
   posts: BlogPost[];
+  isVerifiedAdmin: boolean;
 }) {
-  // Always starts false so SSR HTML and unauthenticated visitors never render this control
-  const [isVerifiedAdmin, setIsVerifiedAdmin] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    const unsub = onAuthStateChanged(auth, async (u) => {
-      if (!u) {
-        if (!cancelled) setIsVerifiedAdmin(false);
-        return;
-      }
-      const ok = await checkIsAdminUser(u);
-      if (!cancelled) {
-        setIsVerifiedAdmin(ok);
-      }
-    });
-    return () => {
-      cancelled = true;
-      unsub();
-    };
-  }, []);
-
   const target = useMemo(
     () => resolveQuickEditTarget(pathname, jobs, tenders, posts),
     [pathname, jobs, tenders, posts]

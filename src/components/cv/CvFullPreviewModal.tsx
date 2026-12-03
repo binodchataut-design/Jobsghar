@@ -172,7 +172,7 @@ export function CvFullPreviewModal({
             <span className="font-heading text-sm sm:text-base font-bold text-[#1E4E8C]">
               A4 Print Preview
             </span>
-            <span className="text-xs font-semibold text-[#6B7A8C] tabular-nums">
+            <span className="text-xs font-semibold text-[#5B6B7E] tabular-nums">
               {totalPages} {totalPages === 1 ? 'page' : 'pages'}
             </span>
           </div>
@@ -268,7 +268,7 @@ export function CvFullPreviewModal({
               type="button"
               onClick={onDownloadPdf}
               disabled={pdfBusy}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] disabled:opacity-75 text-white text-xs font-semibold whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] disabled:opacity-75 text-white text-xs font-semibold whitespace-nowrap cursor-pointer"
             >
               {pdfBusy ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -385,7 +385,7 @@ export function CvFullPreviewModal({
               <button
                 type="button"
                 onClick={() => setShowCheckPanel(false)}
-                className="text-xs font-semibold text-[#6B7A8C] hover:text-[#1E4E8C] cursor-pointer"
+                className="text-xs font-semibold text-[#5B6B7E] hover:text-[#1E4E8C] cursor-pointer"
               >
                 Hide
               </button>
@@ -404,7 +404,7 @@ export function CvFullPreviewModal({
               </div>
             ) : (
               <div className="space-y-2.5">
-                <p className="text-xs text-[#6B7A8C]">
+                <p className="text-xs text-[#5B6B7E]">
                   {checks.length} {checks.length === 1 ? 'thing' : 'things'} to review before downloading:
                 </p>
                 {checks.map((item) => {
@@ -511,7 +511,7 @@ export function CvFullPreviewModal({
           type="button"
           onClick={onDownloadPdf}
           disabled={pdfBusy}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#4A90D9] text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#2F73BF] text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
         >
           {pdfBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
           <span>{pdfBusy ? 'PDF...' : 'Download PDF'}</span>

@@ -64,12 +64,12 @@ function SectionAccordion({
       >
         <div className="min-w-0 flex items-baseline gap-2.5 flex-wrap">
           <h2 className="font-heading text-base font-bold text-[#1E4E8C]">{title}</h2>
-          {meta && <span className="text-xs text-[#6B7A8C] tabular-nums">{meta}</span>}
+          {meta && <span className="text-xs text-[#5B6B7E] tabular-nums">{meta}</span>}
         </div>
         {open ? (
-          <ChevronUp className="w-4 h-4 text-[#4A90D9] shrink-0" />
+          <ChevronUp className="w-4 h-4 text-[#2F73BF] shrink-0" />
         ) : (
-          <ChevronDown className="w-4 h-4 text-[#6B7A8C] shrink-0" />
+          <ChevronDown className="w-4 h-4 text-[#5B6B7E] shrink-0" />
         )}
       </button>
       {open && <div className="px-5 pb-5 pt-2 border-t border-[#F0F5FB] space-y-4">{children}</div>}
@@ -99,7 +99,7 @@ function ReorderDeleteControls({
         disabled={index === 0}
         onClick={onMoveUp}
         aria-label={`Move ${label} up`}
-        className="p-1.5 rounded-lg text-[#6B7A8C] hover:text-[#1E4E8C] hover:bg-[#EAF3FC] disabled:opacity-35 cursor-pointer disabled:cursor-default"
+        className="p-1.5 rounded-lg text-[#5B6B7E] hover:text-[#1E4E8C] hover:bg-[#EAF3FC] disabled:opacity-35 cursor-pointer disabled:cursor-default"
       >
         <ArrowUp className="w-3.5 h-3.5" />
       </button>
@@ -108,7 +108,7 @@ function ReorderDeleteControls({
         disabled={index === total - 1}
         onClick={onMoveDown}
         aria-label={`Move ${label} down`}
-        className="p-1.5 rounded-lg text-[#6B7A8C] hover:text-[#1E4E8C] hover:bg-[#EAF3FC] disabled:opacity-35 cursor-pointer disabled:cursor-default"
+        className="p-1.5 rounded-lg text-[#5B6B7E] hover:text-[#1E4E8C] hover:bg-[#EAF3FC] disabled:opacity-35 cursor-pointer disabled:cursor-default"
       >
         <ArrowDown className="w-3.5 h-3.5" />
       </button>
@@ -546,7 +546,7 @@ export function CvFormEditor({
                   ? 'text-emerald-700 font-semibold'
                   : summaryQuality.status === 'long'
                     ? 'text-amber-700 font-semibold'
-                    : 'text-[#6B7A8C]'
+                    : 'text-[#5B6B7E]'
               }`}
             >
               {summaryQuality.chars} chars
@@ -566,7 +566,7 @@ export function CvFormEditor({
                     <span>{summaryQuality.label}:</span>
                   </span>
                 ) : null}
-                <span className="text-[#6B7A8C]">{summaryQuality.hint}</span>
+                <span className="text-[#5B6B7E]">{summaryQuality.hint}</span>
               </div>
 
               {summaryQuality.hasAllCapsWarning && (
@@ -870,7 +870,7 @@ export function CvFormEditor({
               <button
                 type="button"
                 onClick={handleAddSkill}
-                className="px-4 py-2 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Add
               </button>
@@ -893,7 +893,7 @@ export function CvFormEditor({
                         }))
                       }
                       aria-label={`Remove skill ${skill}`}
-                      className="text-[#4A90D9] hover:text-rose-600 cursor-pointer"
+                      className="text-[#2F73BF] hover:text-rose-600 cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>

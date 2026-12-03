@@ -10,7 +10,12 @@ import {
   getImageByIdSSR,
   fetchSiteSettingsSSR,
 } from './src/lib/firestoreRest.ts';
-import { getTodayNepalAd, isJobExpired, isTenderClosed } from './src/lib/bsDate.ts';
+import {
+  getTodayNepalAd,
+  isJobExpired,
+  isTenderClosed,
+  isTenderClosingSoon,
+} from './src/lib/bsDate.ts';
 import {
   blogCategoryToSlug,
   computeFacetCounts,
@@ -67,6 +72,70 @@ function escapeXml(str: string): string {
     .replace(/'/g, '&apos;');
 }
 
+function buildCspReportOnlyPolicy(): string {
+  const scriptSrc = [
+    "'self'",
+    ...(!isProd ? ["'unsafe-inline'"] : []),
+    'https://pagead2.googlesyndication.com',
+    'https://googleads.g.doubleclick.net',
+    'https://tpc.googlesyndication.com',
+    'https://*.googlesyndication.com',
+    'https://*.adtrafficquality.google',
+    'https://adservice.google.com',
+    'https://www.googletagmanager.com',
+    'https://*.google-analytics.com',
+    'https://www.google.com',
+    'https://www.gstatic.com',
+    'https://apis.google.com',
+  ].join(' ');
+
+  const connectSrc = [
+    "'self'",
+    ...(!isProd ? ['ws:', 'wss:'] : []),
+    'https://firestore.googleapis.com',
+    'https://identitytoolkit.googleapis.com',
+    'https://securetoken.googleapis.com',
+    'https://www.googleapis.com',
+    'https://*.firebaseio.com',
+    'wss://*.firebaseio.com',
+    'https://www.google-analytics.com',
+    'https://*.google-analytics.com',
+    'https://*.analytics.google.com',
+    'https://www.googletagmanager.com',
+    'https://pagead2.googlesyndication.com',
+    'https://googleads.g.doubleclick.net',
+    'https://*.adtrafficquality.google',
+    'https://csi.gstatic.com',
+  ].join(' ');
+
+  const frameSrc = [
+    "'self'",
+    'https://*.firebaseapp.com',
+    'https://accounts.google.com',
+    'https://googleads.g.doubleclick.net',
+    'https://tpc.googlesyndication.com',
+    'https://*.googlesyndication.com',
+    'https://*.adtrafficquality.google',
+    'https://www.google.com',
+  ].join(' ');
+
+  return [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "object-src 'none'",
+    `script-src ${scriptSrc}`,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com data:",
+    "img-src 'self' data: blob: https:",
+    `connect-src ${connectSrc}`,
+    `frame-src ${frameSrc}`,
+    'report-uri /api/csp-report',
+  ].join('; ');
+}
+
+const CSP_REPORT_ONLY_POLICY = buildCspReportOnlyPolicy();
+
 function securityHeadersMiddleware(
   req: express.Request,
   res: express.Response,
@@ -74,11 +143,43 @@ function securityHeadersMiddleware(
 ) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  res.setHeader(
+    'Permissions-Policy',
+    'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()'
+  );
+  res.setHeader('Content-Security-Policy-Report-Only', CSP_REPORT_ONLY_POLICY);
+
   const reqPath = req.path.toLowerCase();
   if (reqPath === '/admin' || reqPath.startsWith('/admin/')) {
-    res.setHeader('Content-Security-Policy', "frame-ancestors 'self' https://aistudio.google.com");
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Content-Security-Policy', "frame-ancestors 'none'");
   }
   next();
+}
+
+interface CspViolationEntry {
+  directive: string;
+  blockedUri: string;
+  documentPath: string;
+  count: number;
+  lastSeenAt: string;
+}
+
+const cspViolationBuffer = new Map<string, CspViolationEntry>();
+
+function sanitizeCspUri(raw: unknown): string {
+  if (typeof raw !== 'string' || !raw.trim()) return '';
+  const trimmed = raw.trim().slice(0, 300);
+  if (/^(inline|eval|self|data|blob|about|wasm-eval|unsafe-inline)$/i.test(trimmed)) {
+    return trimmed.toLowerCase();
+  }
+  try {
+    const u = new URL(trimmed);
+    return `${u.origin}${u.pathname}`;
+  } catch {
+    return trimmed.split('?')[0].slice(0, 160);
+  }
 }
 
 function compressionMiddleware(
@@ -518,23 +619,42 @@ function buildScopedInitialData(params: {
   }
 
   if (cleanPath === '/tenders') {
-    const sortedTenders = [...tenders].sort((a, b) => {
-      const aClosed = isTenderClosed(a.closingDate, todayAd) ? 1 : 0;
-      const bClosed = isTenderClosed(b.closingDate, todayAd) ? 1 : 0;
-      if (aClosed !== bClosed) return aClosed - bClosed;
-      return a.closingDate.localeCompare(b.closingDate);
-    });
+    const q = (searchParams.get('q') || '').trim().toLowerCase();
+    const sectorFilter = searchParams.get('sector') || '';
+    const locFilter = searchParams.get('location') || '';
+    const closingOnly =
+      searchParams.get('closing') === 'soon' || searchParams.get('closingSoon') === '1';
+    const hasFilter = Boolean(q || sectorFilter || locFilter || closingOnly);
+
+    const sortedTenders = tenders
+      .filter((t) => {
+        if (!hasFilter) return true;
+        if (q) {
+          const hay = `${t.title} ${t.organization} ${t.sector} ${t.location} ${t.noticeNumber || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (sectorFilter && t.sector !== sectorFilter) return false;
+        if (locFilter && t.location.toLowerCase() !== locFilter.toLowerCase()) return false;
+        if (closingOnly && !isTenderClosingSoon(t.closingDate, todayAd)) return false;
+        return true;
+      })
+      .sort((a, b) => {
+        const aClosed = isTenderClosed(a.closingDate, todayAd) ? 1 : 0;
+        const bClosed = isTenderClosed(b.closingDate, todayAd) ? 1 : 0;
+        if (aClosed !== bClosed) return aClosed - bClosed;
+        return a.closingDate.localeCompare(b.closingDate);
+      });
     const { sliced, pagination } = paginateSlice(sortedTenders, pageNum, 20);
     return {
       jobs: [],
-      tenders: sliced,
+      tenders: hasFilter ? sortedTenders.slice(0, 40) : sliced,
       posts: [],
       todayAd,
       origin,
       source,
       facetCounts,
       siteSettings,
-      pagination,
+      pagination: hasFilter ? undefined : pagination,
       scope: 'list',
     };
   }
@@ -739,9 +859,9 @@ function buildLandingSitemapEntries(params: {
 
   const staticPaths = [
     '/',
-    '/jobs',
-    '/tenders',
-    '/blog',
+    ...(counts.totalOpenJobs > 0 ? ['/jobs'] : []),
+    ...(counts.totalOpenTenders > 0 ? ['/tenders'] : []),
+    ...(counts.totalPublishedPosts > 0 ? ['/blog'] : []),
     '/resume-builder',
     '/post-job',
     '/about',
@@ -999,6 +1119,65 @@ async function startServer() {
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, service: 'jobsghar' });
   });
+
+  // CSP Report-Only collector endpoint (bounded in-memory ring buffer, no PII stored)
+  app.post(
+    '/api/csp-report',
+    express.json({
+      type: ['application/csp-report', 'application/json', 'application/reports+json'],
+      limit: '16kb',
+    }),
+    (req, res) => {
+      const body = req.body as Record<string, unknown> | unknown[] | undefined;
+      const reports: Array<Record<string, unknown>> = [];
+      if (Array.isArray(body)) {
+        for (const item of body.slice(0, 10)) {
+          if (item && typeof item === 'object') {
+            const nested = (item as Record<string, unknown>).body;
+            reports.push(
+              nested && typeof nested === 'object'
+                ? (nested as Record<string, unknown>)
+                : (item as Record<string, unknown>)
+            );
+          }
+        }
+      } else if (body && typeof body === 'object') {
+        const nested = body['csp-report'];
+        reports.push(
+          nested && typeof nested === 'object' ? (nested as Record<string, unknown>) : body
+        );
+      }
+
+      for (const r of reports) {
+        const directive = String(
+          r['effective-directive'] || r['effectiveDirective'] || r['violated-directive'] || 'unknown'
+        ).slice(0, 80);
+        const blockedUri = sanitizeCspUri(r['blocked-uri'] || r['blockedURL']);
+        const documentPath = sanitizeCspUri(r['document-uri'] || r['documentURL']);
+        const key = `${directive}|${blockedUri}`;
+        const existing = cspViolationBuffer.get(key);
+        if (existing) {
+          existing.count += 1;
+          existing.lastSeenAt = new Date().toISOString();
+        } else {
+          if (cspViolationBuffer.size >= 100) {
+            const oldestKey = cspViolationBuffer.keys().next().value;
+            if (oldestKey) cspViolationBuffer.delete(oldestKey);
+          }
+          cspViolationBuffer.set(key, {
+            directive,
+            blockedUri,
+            documentPath,
+            count: 1,
+            lastSeenAt: new Date().toISOString(),
+          });
+        }
+        console.warn(`[CSP-Report-Only] ${directive} blocked: ${blockedUri || '(empty)'} on ${documentPath || '/'}`);
+      }
+
+      res.status(204).end();
+    }
+  );
 
   // Public company logo endpoint backed by Firestore "logos" collection
   app.get('/logo/:id', async (req, res) => {

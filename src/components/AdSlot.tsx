@@ -222,7 +222,7 @@ export function AdSlot({
         data-ad-placement={placement}
         className={`print:hidden rounded-2xl border border-[#E2ECF7] bg-[#F9FBFE] px-3 py-3 text-center ${meta.minHeightClass} ${className}`}
       >
-        <p className="text-[11px] font-medium uppercase tracking-wider text-[#6B7A8C] mb-2">
+        <p className="text-[13px] font-medium uppercase tracking-wider text-[#5B6B7E] mb-2">
           Advertisement
         </p>
         <div className="w-full overflow-hidden flex items-center justify-center">
@@ -248,7 +248,7 @@ export function AdSlot({
         className={`print:hidden rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-5 flex flex-col items-center justify-center text-center gap-1 ${meta.minHeightClass} ${className}`}
       >
         <span className="text-xs font-semibold text-slate-700">Ad placement (preview)</span>
-        <span className="text-[11px] text-slate-500">
+        <span className="text-[13px] text-slate-600">
           {meta.label} · {slotId ? `Slot ${slotId}` : meta.sizeHint}
         </span>
       </div>

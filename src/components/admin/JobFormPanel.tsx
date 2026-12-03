@@ -273,7 +273,7 @@ export function JobFormPanel({
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#4A90D9] hover:text-[#1E4E8C] cursor-pointer self-start"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C] cursor-pointer self-start"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Jobs list</span>
@@ -333,7 +333,7 @@ export function JobFormPanel({
           Web Link Slug {isEditing ? '(locked for existing URLs)' : '(auto-generated)'}
         </label>
         <div className="flex items-center rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] overflow-hidden focus-within:border-[#4A90D9] focus-within:bg-white">
-          <span className="px-3 py-2.5 text-xs text-[#6B7A8C] bg-[#F2F7FD] border-r border-[#E2ECF7] shrink-0">
+          <span className="px-3 py-2.5 text-xs text-[#5B6B7E] bg-[#F2F7FD] border-r border-[#E2ECF7] shrink-0">
             /jobs/
           </span>
           <input
@@ -358,7 +358,7 @@ export function JobFormPanel({
             <CompanyLogo company={company || 'JobsGhar'} logoUrl={logoUrl || undefined} />
             <div>
               <p className="text-sm font-semibold text-[#1F2A37]">Company Logo (Optional)</p>
-              <p className="text-xs text-[#6B7A8C]">
+              <p className="text-xs text-[#5B6B7E]">
                 Upload PNG/JPG/WebP (resized to 160x160 WebP under 30 KB) or paste a link. If left
                 blank, a colored first-letter circle is shown automatically.
               </p>
@@ -424,7 +424,7 @@ export function JobFormPanel({
           </div>
         ) : (
           <div className="space-y-1.5">
-            <label htmlFor="logo-url-input" className="block text-xs font-medium text-[#6B7A8C]">
+            <label htmlFor="logo-url-input" className="block text-xs font-medium text-[#5B6B7E]">
               Image URL (https://... or /logo/...)
             </label>
             <input
@@ -589,7 +589,7 @@ export function JobFormPanel({
               className="px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
             />
             {deadlineBs && (
-              <span className="text-xs font-medium text-[#4A90D9] tabular-nums">
+              <span className="text-xs font-medium text-[#2F73BF] tabular-nums">
                 BS: {deadlineBs.formattedEn}
               </span>
             )}
@@ -624,7 +624,7 @@ export function JobFormPanel({
       <div className="space-y-4 pt-2 border-t border-[#E2ECF7]">
         <div className="space-y-1.5">
           <label htmlFor="job-url" className="block text-sm font-medium text-[#1F2A37]">
-            Apply Link <span className="text-xs font-normal text-[#4A90D9]">(Recommended, optional)</span>
+            Apply Link <span className="text-xs font-normal text-[#2F73BF]">(Recommended, optional)</span>
           </label>
           <input
             id="job-url"
@@ -635,7 +635,7 @@ export function JobFormPanel({
             placeholder="https://company.com.np/careers/apply"
             className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
           />
-          <p className="text-xs text-[#6B7A8C]">
+          <p className="text-xs text-[#5B6B7E]">
             Paste the link to your online application page. You can also add instructions below.
           </p>
         </div>
@@ -643,7 +643,7 @@ export function JobFormPanel({
         <div className="space-y-1.5">
           <label htmlFor="job-apply" className="block text-sm font-medium text-[#1F2A37]">
             How to Apply{' '}
-            <span className="text-xs font-normal text-[#6B7A8C]">
+            <span className="text-xs font-normal text-[#5B6B7E]">
               (Optional if Apply Link is given)
             </span>
           </label>

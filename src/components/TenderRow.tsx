@@ -16,11 +16,11 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
     >
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-2 min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#6B7A8C]">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#5B6B7E]">
             <span>{tender.sector}</span>
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5 text-[#4A90D9]" />
+              <MapPin className="w-3.5 h-3.5 text-[#2F73BF]" />
               {tender.location}
             </span>
             {tender.noticeNumber && (
@@ -35,7 +35,7 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
             {tender.title}
           </h3>
 
-          <p className="inline-flex items-center gap-1.5 text-sm text-[#4A90D9] font-medium">
+          <p className="inline-flex items-center gap-1.5 text-sm text-[#2F73BF] font-medium">
             <Building2 className="w-4 h-4 shrink-0" />
             <span>{tender.organization}</span>
           </p>
@@ -55,13 +55,13 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
           </div>
 
           <div className="text-xs sm:text-right space-y-1 tabular-nums">
-            <p className="text-[#6B7A8C]">
+            <p className="text-[#5B6B7E]">
               Published: <span className="text-[#1F2A37] font-medium">{pub.ad}</span>
-              {pub.bs ? <span className="text-[#6B7A8C]"> ({pub.bs})</span> : null}
+              {pub.bs ? <span className="text-[#5B6B7E]"> ({pub.bs})</span> : null}
             </p>
-            <p className="text-[#6B7A8C]">
+            <p className="text-[#5B6B7E]">
               Closing: <span className="text-[#1E4E8C] font-semibold">{close.ad}</span>
-              {close.bs ? <span className="text-[#4A90D9] font-medium"> ({close.bs})</span> : null}
+              {close.bs ? <span className="text-[#2F73BF] font-medium"> ({close.bs})</span> : null}
             </p>
           </div>
 

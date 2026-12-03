@@ -1,0 +1,25 @@
+import { registerRouteLoader } from './routeRegistry';
+
+export function registerClientRouteLoaders(): void {
+  registerRouteLoader('AdminPage', () =>
+    import('../pages/AdminPage').then((m) => m.AdminPage)
+  );
+  registerRouteLoader('ResumeBuilderPage', () =>
+    import('../pages/ResumeBuilderPage').then((m) => m.ResumeBuilderPage)
+  );
+  registerRouteLoader('ResumePrintPage', () =>
+    import('../pages/ResumePrintPage').then((m) => m.ResumePrintPage)
+  );
+  registerRouteLoader('BlogListPage', () =>
+    import('../pages/BlogListPage').then((m) => m.BlogListPage)
+  );
+  registerRouteLoader('BlogDetailPage', () =>
+    import('../pages/BlogDetailPage').then((m) => m.BlogDetailPage)
+  );
+  registerRouteLoader('PostJobPage', () =>
+    import('../pages/PostJobPage').then((m) => m.PostJobPage)
+  );
+  registerRouteLoader('AdminQuickEdit', () =>
+    import('../components/AdminQuickEdit').then((m) => m.AdminQuickEdit)
+  );
+}

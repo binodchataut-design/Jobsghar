@@ -33,12 +33,12 @@ export function TenderDetailPage({
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
         <div className="bg-white rounded-2xl border border-[#E2ECF7] p-10 text-center space-y-4">
           <h1 className="font-heading text-2xl font-bold text-[#1E4E8C]">Tender notice not found</h1>
-          <p className="text-sm text-[#6B7A8C]">
+          <p className="text-sm text-[#5B6B7E]">
             This procurement notice could not be found or is no longer available.
           </p>
           <Link
             to="/tenders"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
           >
             <ArrowLeft className="w-4 h-4" /> Browse all tenders
           </Link>
@@ -73,7 +73,7 @@ export function TenderDetailPage({
       <div className="mb-6">
         <Link
           to="/tenders"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4A90D9] hover:text-[#1E4E8C] transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#2F73BF] hover:text-[#1E4E8C] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" /> Back to Tenders
         </Link>
@@ -82,8 +82,8 @@ export function TenderDetailPage({
       <article className="bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_4px_20px_rgba(30,78,140,0.06)] p-6 sm:p-10 space-y-8">
         <header className="space-y-4 pb-6 border-b border-[#E2ECF7]">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#6B7A8C]">
-              <span className="font-semibold text-[#4A90D9]">{tender.sector}</span>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#5B6B7E]">
+              <span className="font-semibold text-[#2F73BF]">{tender.sector}</span>
               {tender.noticeNumber && (
                 <>
                   <span aria-hidden="true">·</span>
@@ -109,11 +109,11 @@ export function TenderDetailPage({
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[#1F2A37]">
             <span className="inline-flex items-center gap-2 font-medium">
-              <Building2 className="w-4 h-4 text-[#4A90D9]" />
+              <Building2 className="w-4 h-4 text-[#2F73BF]" />
               {tender.organization}
             </span>
-            <span className="inline-flex items-center gap-1.5 text-[#6B7A8C]">
-              <MapPin className="w-4 h-4 text-[#4A90D9]" />
+            <span className="inline-flex items-center gap-1.5 text-[#5B6B7E]">
+              <MapPin className="w-4 h-4 text-[#2F73BF]" />
               {tender.location}, Nepal
             </span>
           </div>
@@ -121,14 +121,14 @@ export function TenderDetailPage({
           {/* AD & BS Dates Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
             <div className="rounded-2xl bg-[#F8FBFF] border border-[#E2ECF7] p-4 space-y-1 tabular-nums">
-              <p className="text-xs font-medium text-[#6B7A8C] flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-[#4A90D9]" />
+              <p className="text-xs font-medium text-[#5B6B7E] flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-[#2F73BF]" />
                 Published Date
               </p>
               <p className="text-sm font-semibold text-[#1F2A37]">{pub.ad}</p>
               {pub.bs && (
-                <p className="text-xs text-[#4A90D9]">
-                  {pub.bs} <span className="font-nepali text-[#6B7A8C]">({pub.bsNe})</span>
+                <p className="text-xs text-[#2F73BF]">
+                  {pub.bs} <span className="font-nepali text-[#5B6B7E]">({pub.bsNe})</span>
                 </p>
               )}
             </div>
@@ -148,7 +148,7 @@ export function TenderDetailPage({
           </div>
 
           {tender.estimatedBudget && (
-            <p className="text-sm text-[#6B7A8C] tabular-nums">
+            <p className="text-sm text-[#5B6B7E] tabular-nums">
               Estimated Contract Value:{' '}
               <span className="font-semibold text-[#1F2A37]">{tender.estimatedBudget}</span>
             </p>
@@ -192,8 +192,8 @@ export function TenderDetailPage({
         </section>
 
         <footer className="pt-4 border-t border-[#E2ECF7] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="flex items-center gap-2 text-sm font-medium text-[#6B7A8C]">
-            <Share2 className="w-4 h-4 text-[#4A90D9]" />
+          <div className="flex items-center gap-2 text-sm font-medium text-[#5B6B7E]">
+            <Share2 className="w-4 h-4 text-[#2F73BF]" />
             <span>Share this notice</span>
           </div>
 

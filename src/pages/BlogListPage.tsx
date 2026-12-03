@@ -34,13 +34,13 @@ export function BlogListPage({
         <h1 className="font-heading text-3xl font-bold text-[#1E4E8C]">
           Blog Category Not Found
         </h1>
-        <p className="text-sm text-[#6B7A8C]">
+        <p className="text-sm text-[#5B6B7E]">
           The article category you are looking for does not exist on JobsGhar.
         </p>
         <div className="pt-2 flex flex-wrap justify-center gap-3">
           <Link
             to="/blog"
-            className="px-5 py-2.5 rounded-xl bg-[#4A90D9] text-white text-sm font-semibold hover:bg-[#1E4E8C] transition-colors"
+            className="px-5 py-2.5 rounded-xl bg-[#2F73BF] text-white text-sm font-semibold hover:bg-[#1E4E8C] transition-colors"
           >
             All Career Guides
           </Link>
@@ -87,7 +87,7 @@ export function BlogListPage({
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#6B7A8C]">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E]">
         <Link to="/" className="hover:text-[#1E4E8C] transition-colors">
           Home
         </Link>
@@ -157,7 +157,7 @@ export function BlogListPage({
               ? `No published articles in "${activeCategory}" yet`
               : 'New career guides coming soon'}
           </h2>
-          <p className="text-sm text-[#6B7A8C] max-w-lg mx-auto">
+          <p className="text-sm text-[#5B6B7E] max-w-lg mx-auto">
             Our editorial team is reviewing guides for Nepali job seekers and tender bidders.
             Meanwhile, browse open roles or build your CV for free.
           </p>
@@ -172,7 +172,7 @@ export function BlogListPage({
             )}
             <Link
               to="/jobs"
-              className="px-5 py-2.5 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
+              className="px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
             >
               Browse Jobs
             </Link>
@@ -214,15 +214,15 @@ export function BlogListPage({
 
                   <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
                     <div className="space-y-2.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B7A8C]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5B6B7E]">
                         <Link
                           to={`/blog/category/${blogCategoryToSlug(post.category)}`}
-                          className="font-semibold text-[#4A90D9] hover:text-[#1E4E8C]"
+                          className="font-semibold text-[#2F73BF] hover:text-[#1E4E8C]"
                         >
                           {post.category}
                         </Link>
                         <span className="inline-flex items-center gap-1 tabular-nums">
-                          <Clock className="w-3.5 h-3.5 text-[#4A90D9]" />
+                          <Clock className="w-3.5 h-3.5 text-[#2F73BF]" />
                           {readingMin} min read
                         </span>
                       </div>
@@ -236,19 +236,19 @@ export function BlogListPage({
                         </Link>
                       </h2>
 
-                      <p className="text-sm text-[#6B7A8C] leading-relaxed line-clamp-3">
+                      <p className="text-sm text-[#5B6B7E] leading-relaxed line-clamp-3">
                         {post.excerpt}
                       </p>
                     </div>
 
-                    <div className="pt-3 border-t border-[#F0F4F9] flex items-center justify-between text-xs text-[#6B7A8C]">
+                    <div className="pt-3 border-t border-[#F0F4F9] flex items-center justify-between text-xs text-[#5B6B7E]">
                       <span className="inline-flex items-center gap-1.5 tabular-nums">
-                        <Calendar className="w-3.5 h-3.5 text-[#4A90D9]" />
+                        <Calendar className="w-3.5 h-3.5 text-[#2F73BF]" />
                         {formatAdDate(post.publishedAt)}
                       </span>
                       <Link
                         to={`/blog/${post.slug}`}
-                        className="inline-flex items-center gap-1 font-semibold text-[#1E4E8C] hover:text-[#4A90D9]"
+                        className="inline-flex items-center gap-1 font-semibold text-[#1E4E8C] hover:text-[#2F73BF]"
                       >
                         <span>Read guide</span>
                         <ArrowRight className="w-3.5 h-3.5" />

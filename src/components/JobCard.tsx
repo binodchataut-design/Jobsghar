@@ -17,7 +17,7 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
         <div className="flex items-start gap-3.5 min-w-0">
           <CompanyLogo company={job.company} logoUrl={job.logoUrl} />
           <div className="min-w-0">
-            <p className="text-sm font-medium text-[#4A90D9] truncate">{job.company}</p>
+            <p className="text-sm font-medium text-[#2F73BF] truncate">{job.company}</p>
             <h3 className="font-heading text-lg font-semibold text-[#1F2A37] group-hover:text-[#1E4E8C] transition-colors mt-0.5 leading-snug">
               {job.title}
             </h3>
@@ -34,7 +34,7 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
         ) : null}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#6B7A8C]">
+      <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#5B6B7E]">
         <span>{job.category}</span>
         <span aria-hidden="true">·</span>
         <span>{job.jobType}</span>
@@ -43,14 +43,14 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
       </div>
 
       <div className="mt-5 pt-4 border-t border-[#F0F4F9] flex flex-wrap items-center justify-between gap-3 text-sm text-[#1F2A37]">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-sm text-[#6B7A8C]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-sm text-[#5B6B7E]">
           <span className="inline-flex items-center gap-1.5">
-            <MapPin className="w-4 h-4 text-[#4A90D9] shrink-0" />
+            <MapPin className="w-4 h-4 text-[#2F73BF] shrink-0" />
             <span>{job.location}, Nepal</span>
           </span>
           {job.salary && (
             <span className="inline-flex items-center gap-1.5 text-[#1F2A37] font-medium tabular-nums">
-              <Banknote className="w-4 h-4 text-[#4A90D9] shrink-0" />
+              <Banknote className="w-4 h-4 text-[#2F73BF] shrink-0" />
               <span>{job.salary}</span>
             </span>
           )}
@@ -58,7 +58,7 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
 
         <span
           className={`inline-flex items-center gap-1.5 text-xs font-medium tabular-nums ${
-            expired ? 'text-rose-600' : 'text-[#6B7A8C]'
+            expired ? 'text-rose-600' : 'text-[#5B6B7E]'
           }`}
         >
           <Calendar className="w-3.5 h-3.5 shrink-0" />

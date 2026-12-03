@@ -71,7 +71,7 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
           <span className="font-heading text-xl font-bold tracking-tight text-[#1E4E8C]">
             {settings.logoText === 'JobsGhar' ? (
               <>
-                Jobs<span className="text-[#4A90D9]">Ghar</span>
+                Jobs<span className="text-[#2F73BF]">Ghar</span>
               </>
             ) : (
               settings.logoText
@@ -91,7 +91,7 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
                 className={`text-sm font-medium whitespace-nowrap shrink-0 transition-colors py-1 border-b-2 ${
                   active
                     ? 'text-[#1E4E8C] border-[#4A90D9]'
-                    : 'text-[#6B7A8C] border-transparent hover:text-[#1E4E8C] hover:border-[#4A90D9]/40'
+                    : 'text-[#5B6B7E] border-transparent hover:text-[#1E4E8C] hover:border-[#4A90D9]/40'
                 }`}
               >
                 {item.label}

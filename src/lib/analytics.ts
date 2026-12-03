@@ -27,9 +27,21 @@ export function isValidGaMeasurementId(id?: string): boolean {
   return Boolean(id && GA_MEASUREMENT_REGEX.test(id.trim()));
 }
 
+export function isAnalyticsExcludedPath(pathname: string): boolean {
+  const rawPath = pathname.split('?')[0] || '/';
+  const clean = (rawPath === '/' ? '/' : rawPath.replace(/\/+$/, '')).toLowerCase();
+  return (
+    clean === '/admin' ||
+    clean.startsWith('/admin/') ||
+    clean === '/resume-builder/print' ||
+    clean.startsWith('/resume-builder/print/')
+  );
+}
+
 function isAnalyticsAllowedNow(): boolean {
   return (
     typeof window !== 'undefined' &&
+    !isAnalyticsExcludedPath(window.location.pathname) &&
     activeConfig.enabled &&
     activeConfig.consent === 'accepted' &&
     isValidGaMeasurementId(activeConfig.measurementId)
@@ -141,6 +153,10 @@ export function scheduleLazyAnalytics(params: {
 
 export function trackPageView(pagePath: string, pageTitle: string): void {
   if (typeof window === 'undefined') return;
+  if (isAnalyticsExcludedPath(pagePath) || isAnalyticsExcludedPath(window.location.pathname)) {
+    pendingPageView = null;
+    return;
+  }
   pendingPageView = { path: pagePath, title: pageTitle };
   if (!isAnalyticsAllowedNow()) return;
   if (initializedMeasurementId === activeConfig.measurementId && typeof window.gtag === 'function') {

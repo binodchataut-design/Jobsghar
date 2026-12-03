@@ -37,13 +37,13 @@ export function TendersSectorPage({
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-20 text-center space-y-4">
         <h1 className="font-heading text-3xl font-bold text-[#1E4E8C]">Tender Sector Not Found</h1>
-        <p className="text-sm text-[#6B7A8C]">
+        <p className="text-sm text-[#5B6B7E]">
           The procurement sector you are looking for does not exist on JobsGhar.
         </p>
         <div className="pt-2 flex flex-wrap justify-center gap-3">
           <Link
             to="/tenders"
-            className="px-5 py-2.5 rounded-xl bg-[#4A90D9] text-white text-sm font-semibold hover:bg-[#1E4E8C] transition-colors"
+            className="px-5 py-2.5 rounded-xl bg-[#2F73BF] text-white text-sm font-semibold hover:bg-[#1E4E8C] transition-colors"
           >
             Browse All Tenders
           </Link>
@@ -88,7 +88,7 @@ export function TendersSectorPage({
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#6B7A8C]">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E]">
         <Link to="/" className="hover:text-[#1E4E8C] transition-colors">
           Home
         </Link>
@@ -103,7 +103,7 @@ export function TendersSectorPage({
       <header className="bg-gradient-to-b from-[#EAF3FC] to-[#F7FBFF] rounded-3xl border border-[#DCE8F6] p-6 sm:p-8 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E4E8C] bg-white px-3 py-1 rounded-lg border border-[#DCE8F6] tabular-nums">
-            <FileSpreadsheet className="w-3.5 h-3.5 text-[#4A90D9]" />
+            <FileSpreadsheet className="w-3.5 h-3.5 text-[#2F73BF]" />
             <span>
               {totalOpenCount} open {totalOpenCount === 1 ? 'tender' : 'tenders'}
             </span>
@@ -111,7 +111,7 @@ export function TendersSectorPage({
 
           <Link
             to="/blog/how-to-find-and-read-tender-notices-in-nepal-egp-basics"
-            className="text-xs font-semibold text-[#1E4E8C] hover:text-[#4A90D9] underline underline-offset-2"
+            className="text-xs font-semibold text-[#1E4E8C] hover:text-[#2F73BF] underline underline-offset-2"
           >
             Guide: How to read Nepal e-GP tenders
           </Link>
@@ -132,7 +132,7 @@ export function TendersSectorPage({
             <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#1F2A37]">
               No active {sector} tender notices right now
             </h2>
-            <p className="text-sm sm:text-base text-[#6B7A8C] leading-relaxed">
+            <p className="text-sm sm:text-base text-[#5B6B7E] leading-relaxed">
               Notices automatically close once their submission cutoff passes. Browse other active
               procurement sectors below or check all current Nepal tenders.
             </p>
@@ -141,7 +141,7 @@ export function TendersSectorPage({
           <div className="flex flex-wrap gap-3">
             <Link
               to="/tenders"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#4A90D9] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
             >
               <span>Browse all tenders</span>
               <ArrowRight className="w-4 h-4" />
@@ -157,7 +157,7 @@ export function TendersSectorPage({
         </section>
       ) : (
         <section className="space-y-4">
-          <div className="flex items-center justify-between text-xs sm:text-sm text-[#6B7A8C]">
+          <div className="flex items-center justify-between text-xs sm:text-sm text-[#5B6B7E]">
             <p className="tabular-nums">
               Showing page <span className="font-semibold text-[#1F2A37]">{safePage}</span> of{' '}
               <span className="font-semibold text-[#1F2A37]">{totalPages}</span> ({totalOpenCount}{' '}
@@ -207,7 +207,7 @@ export function TendersSectorPage({
                 >
                   <span>{sec}</span>
                   {typeof count === 'number' && count > 0 && (
-                    <span className="text-xs text-[#4A90D9] tabular-nums">({count})</span>
+                    <span className="text-xs text-[#2F73BF] tabular-nums">({count})</span>
                   )}
                 </Link>
               );
@@ -228,7 +228,7 @@ export function TendersSectorPage({
               >
                 <span>{d.district}</span>
                 {d.count > 0 && (
-                  <span className="text-xs text-[#4A90D9] tabular-nums">({d.count})</span>
+                  <span className="text-xs text-[#2F73BF] tabular-nums">({d.count})</span>
                 )}
               </Link>
             ))}
