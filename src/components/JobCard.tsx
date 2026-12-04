@@ -1,4 +1,3 @@
-import { MapPin, Calendar, Banknote } from 'lucide-react';
 import type { Job } from '../types/portal';
 import { Link } from '../lib/router';
 import { daysBetweenAd, formatAdDate, isJobNew } from '../lib/bsDate';
@@ -8,78 +7,79 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
   const daysLeft = daysBetweenAd(todayAd, job.deadline);
   const expired = daysLeft < 0;
   const closingSoon = !expired && daysLeft <= 7;
-  const fresh = isJobNew(job.publishedAt, job.deadline, todayAd);
+  const fresh = !expired && !closingSoon && isJobNew(job.publishedAt, job.deadline, todayAd);
 
-  const salaryText = job.salary?.trim();
-  const deadlineLabel = expired
-    ? `Closed · ${formatAdDate(job.deadline)}`
-    : daysLeft === 0
-      ? `Closing today · ${formatAdDate(job.deadline)}`
+  const urgentLabel =
+    daysLeft === 0
+      ? 'Closing today'
       : daysLeft === 1
-        ? `1 day left · ${formatAdDate(job.deadline)}`
-        : `${daysLeft} days left · ${formatAdDate(job.deadline)}`;
+        ? '1 day left'
+        : `${daysLeft} days left`;
+
+  const subtitle = job.location?.trim()
+    ? `${job.company} • ${job.location}`
+    : job.company;
+
+  const metaTags = [job.category, job.jobType, job.experienceLevel].filter((item) =>
+    Boolean(item && item.trim())
+  );
+
+  const deadlineText = expired ? 'Closed' : `Closes ${formatAdDate(job.deadline)}`;
 
   return (
     <Link
       to={`/jobs/${job.slug}`}
-      className="group block bg-white rounded-2xl p-5 sm:p-6 border border-[#E2ECF7] shadow-[0_1px_4px_rgba(30,78,140,0.04)] hover:shadow-[0_6px_20px_rgba(30,78,140,0.09)] hover:border-[#2F73BF]/50 transition-all duration-200"
+      className="group flex h-full flex-col justify-between gap-4 bg-white rounded-2xl p-5 sm:p-6 border border-[#E2ECF7] shadow-[0_1px_4px_rgba(30,78,140,0.04)] hover:shadow-[0_6px_20px_rgba(30,78,140,0.09)] hover:border-[#2F73BF] hover:-translate-y-0.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] focus-visible:ring-offset-2"
     >
+      {/* Top Row: Logo, Title + Subtitle, Single Status Badge */}
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-start gap-3.5 min-w-0">
-          <CompanyLogo company={job.company} logoUrl={job.logoUrl} />
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-[#2F73BF] truncate">{job.company}</p>
-            <h3 className="font-heading text-lg font-semibold text-[#1F2A37] group-hover:text-[#1E4E8C] transition-colors mt-0.5 leading-snug">
+        <div className="flex items-start gap-3.5 min-w-0 flex-1">
+          <CompanyLogo
+            company={job.company}
+            logoUrl={job.logoUrl}
+            className="rounded-xl!"
+          />
+          <div className="min-w-0 flex-1">
+            <h3 className="font-heading text-lg font-semibold text-[#1F2A37] group-hover:text-[#1E4E8C] transition-colors leading-snug">
               {job.title}
             </h3>
+            <p className="mt-1 text-sm text-[#5B6B7E] truncate">{subtitle}</p>
           </div>
         </div>
+
         {expired ? (
-          <span className="shrink-0 px-2.5 py-1 rounded-md text-[13px] font-semibold bg-rose-50 text-rose-700">
+          <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold bg-rose-50 text-rose-700">
             Expired
           </span>
         ) : closingSoon ? (
-          <span className="shrink-0 px-2.5 py-1 rounded-md text-[13px] font-semibold bg-[#FEF3DC] text-[#9A5B00]">
-            Closing soon
+          <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums bg-[#FEF3DC] text-[#9A5B00]">
+            {urgentLabel}
           </span>
         ) : fresh ? (
-          <span className="shrink-0 px-2.5 py-1 rounded-md text-[13px] font-semibold bg-[#EAF3FC] text-[#1E4E8C]">
+          <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[#EAF3FC] text-[#1E4E8C]">
             New
           </span>
         ) : null}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-[#5B6B7E]">
-        <span>{job.category}</span>
-        <span aria-hidden="true">·</span>
-        <span>{job.jobType}</span>
-        <span aria-hidden="true">·</span>
-        <span>{job.experienceLevel}</span>
-      </div>
-
-      <div className="mt-4 pt-4 border-t border-[#E2ECF7] flex flex-wrap items-center justify-between gap-3 text-sm text-[#1F2A37]">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] sm:text-sm text-[#5B6B7E]">
-          <span className="inline-flex items-center gap-1.5">
-            <MapPin className="w-4 h-4 text-[#2F73BF] shrink-0" />
-            <span>{job.location}, Nepal</span>
-          </span>
-          {salaryText && (
-            <span className="inline-flex items-center gap-1.5 text-[#1F2A37] font-medium tabular-nums">
-              <Banknote className="w-4 h-4 text-[#2F73BF] shrink-0" />
-              <span>{salaryText}</span>
+      {/* Bottom Row: Soft Pill Tags + Subtle Deadline Date */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+          {metaTags.map((tag) => (
+            <span
+              key={tag}
+              className="bg-[#F4F8FD] border border-[#E2ECF7] text-[#5B6B7E] rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap"
+            >
+              {tag}
             </span>
-          )}
+          ))}
         </div>
 
-        <span
-          className={`inline-flex items-center gap-1.5 text-[13px] font-medium tabular-nums ${
-            expired ? 'text-rose-700' : closingSoon ? 'text-[#9A5B00]' : 'text-[#5B6B7E]'
-          }`}
-        >
-          <Calendar className="w-3.5 h-3.5 shrink-0" />
-          <span>{deadlineLabel}</span>
+        <span className="text-xs text-[#5B6B7E] whitespace-nowrap tabular-nums ml-auto">
+          {deadlineText}
         </span>
       </div>
     </Link>
   );
 }
+

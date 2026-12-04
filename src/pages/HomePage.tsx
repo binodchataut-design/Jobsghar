@@ -402,7 +402,7 @@ export function HomePage({
                 langClass={neClass}
               />
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-stretch">
                 {latestJobs.map((job) => (
                   <JobCard key={job.id} job={job} todayAd={todayAd} />
                 ))}
