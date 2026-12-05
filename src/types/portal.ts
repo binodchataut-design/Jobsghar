@@ -144,8 +144,8 @@ export type AnnouncementColor = 'blue' | 'amber' | 'emerald' | 'rose';
 
 export type HomeSectionKey =
   | 'categories'
+  | 'why'
   | 'latestJobs'
-  | 'locations'
   | 'latestTenders'
   | 'blogHighlights'
   | 'resumeBanner'
@@ -197,8 +197,10 @@ export interface SiteSettings {
   homeResumeCtaText: string;
   homeSectionOrder: HomeSectionKey[];
   homeShowCategories: boolean;
+  homeShowWhy: boolean;
   homeShowLatestJobs: boolean;
-  homeShowLocations: boolean;
+  /** Legacy flag retained optionally so existing Firestore documents remain valid */
+  homeShowLocations?: boolean;
   homeShowLatestTenders: boolean;
   homeShowBlogHighlights: boolean;
   homeShowResumeBanner: boolean;

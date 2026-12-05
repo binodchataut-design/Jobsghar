@@ -1071,10 +1071,9 @@ function mapSiteSettingsDoc(d: Record<string, unknown>): SiteSettings {
     homeSectionOrder: normalizeHomeSectionOrder(d.homeSectionOrder) as HomeSectionKey[],
     homeShowCategories:
       typeof d.homeShowCategories === 'boolean' ? d.homeShowCategories : undefined,
+    homeShowWhy: typeof d.homeShowWhy === 'boolean' ? d.homeShowWhy : undefined,
     homeShowLatestJobs:
       typeof d.homeShowLatestJobs === 'boolean' ? d.homeShowLatestJobs : undefined,
-    homeShowLocations:
-      typeof d.homeShowLocations === 'boolean' ? d.homeShowLocations : undefined,
     homeShowLatestTenders:
       typeof d.homeShowLatestTenders === 'boolean' ? d.homeShowLatestTenders : undefined,
     homeShowBlogHighlights:
@@ -1200,8 +1199,8 @@ export async function saveSiteSettingsAdmin(
         DEFAULT_SITE_SETTINGS.homeResumeCtaText,
       homeSectionOrder: normalizeHomeSectionOrder(settings.homeSectionOrder),
       homeShowCategories: Boolean(settings.homeShowCategories),
+      homeShowWhy: Boolean(settings.homeShowWhy),
       homeShowLatestJobs: Boolean(settings.homeShowLatestJobs),
-      homeShowLocations: Boolean(settings.homeShowLocations),
       homeShowLatestTenders: Boolean(settings.homeShowLatestTenders),
       homeShowBlogHighlights: Boolean(settings.homeShowBlogHighlights),
       homeShowResumeBanner: Boolean(settings.homeShowResumeBanner),

@@ -30,8 +30,6 @@ import { DEFAULT_SITE_SETTINGS, mergeSiteSettings } from '../lib/siteDefaults';
 import { Link, useRouter } from '../lib/router';
 import { formatAdDate, isJobExpired, isTenderClosed } from '../lib/bsDate';
 import {
-  districtToSlug,
-  getTopLocationDistricts,
   jobCategoryToSlug,
   tenderSectorToSlug,
 } from '../lib/landingData';
@@ -40,7 +38,7 @@ import { formatStatNumber, SITE_COPY, useSiteLanguage } from '../lib/i18n';
 import { JobCard } from '../components/JobCard';
 import { TenderRow } from '../components/TenderRow';
 import { AdSlot } from '../components/AdSlot';
-import { SectionHeading } from '../components/SectionHeading';
+import { SECTION_H2_CLASS, SectionHeading } from '../components/SectionHeading';
 import { EmptyState } from '../components/EmptyState';
 
 const CATEGORY_ICONS: Record<JobCategory, React.ReactNode> = {
@@ -181,6 +179,125 @@ function PostJobIllustration() {
   );
 }
 
+function WhyCardIcon({ id }: { id: string }) {
+  if (id === 'free-everyone') {
+    return (
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+        className="w-6 h-6 text-[#2F73BF]"
+      >
+        <path
+          d="M12 3L5 6v5.5c0 4.6 3 8.5 7 9.5 4-1 7-4.9 7-9.5V6l-7-3Z"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M9 12.2l2.1 2.1L15.3 10"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+  if (id === 'no-login') {
+    return (
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+        className="w-6 h-6 text-[#2F73BF]"
+      >
+        <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.9" />
+        <path
+          d="M16 16l4.5 4.5"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+        />
+        <path
+          d="M8.5 11h5M11 8.5v5"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+  if (id === 'free-cv') {
+    return (
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+        className="w-6 h-6 text-[#2F73BF]"
+      >
+        <path
+          d="M7 3.5h7l4.5 4.5V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5Z"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M14 3.5V8h4.5"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M9 12.5h6M9 16h4"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className="w-6 h-6 text-[#2F73BF]"
+    >
+      <rect
+        x="3.5"
+        y="7.5"
+        width="17"
+        height="12.5"
+        rx="2.5"
+        stroke="currentColor"
+        strokeWidth="1.9"
+      />
+      <path
+        d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+      <path
+        d="M12 11.2v5M9.5 13.7h5"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function HomePage({
   jobs,
   tenders,
@@ -241,15 +358,15 @@ export function HomePage({
   const totalOpenTenders = facetCounts?.totalOpenTenders ?? openTendersList.length;
   const activeDistrictCount = Object.values(districtCountsMap).filter((n) => n > 0).length;
 
-  const latestJobs = [...jobs]
-    .sort((a, b) => {
-      const aExp = isJobExpired(a.deadline, todayAd) ? 1 : 0;
-      const bExp = isJobExpired(b.deadline, todayAd) ? 1 : 0;
-      if (aExp !== bExp) return aExp - bExp;
-      if (a.featured !== b.featured) return a.featured ? -1 : 1;
-      return b.publishedAt.localeCompare(a.publishedAt);
-    })
-    .slice(0, 6);
+  const sortedOpenJobs = [...openJobsList].sort((a, b) => {
+    if (a.featured !== b.featured) return a.featured ? -1 : 1;
+    return b.publishedAt.localeCompare(a.publishedAt);
+  });
+  const topOpenJobs = sortedOpenJobs.slice(0, 6);
+  const latestJobs =
+    topOpenJobs.length > 1 && topOpenJobs.length % 2 === 1
+      ? topOpenJobs.slice(0, topOpenJobs.length - 1)
+      : topOpenJobs;
 
   const latestTenders = [...tenders]
     .sort((a, b) => {
@@ -266,17 +383,17 @@ export function HomePage({
   const totalPublishedPostsCount = facetCounts?.totalPublishedPosts ?? publishedPosts.length;
   const latestPosts = publishedPosts.slice(0, 3);
 
-  const sortedCategories = JOB_CATEGORIES.map((cat, idx) => ({
+  const visibleCategories = JOB_CATEGORIES.map((cat, idx) => ({
     cat,
     idx,
     count: categoryCountsMap[cat] ?? 0,
-  })).sort((a, b) => {
-    if (b.count !== a.count) return b.count - a.count;
-    return a.idx - b.idx;
-  });
-  const activeCategories = sortedCategories.filter((c) => c.count > 0);
-  const visibleCategories =
-    activeCategories.length >= 4 ? activeCategories : sortedCategories;
+  }))
+    .filter((c) => c.count > 0)
+    .sort((a, b) => {
+      if (b.count !== a.count) return b.count - a.count;
+      return a.idx - b.idx;
+    })
+    .slice(0, 6);
 
   const sortedTenderSectors = TENDER_SECTORS.map((sector, idx) => ({
     sector,
@@ -289,12 +406,6 @@ export function HomePage({
   const activeTenderSectors = sortedTenderSectors.filter((s) => s.count > 0);
   const visibleTenderSectors =
     activeTenderSectors.length >= 4 ? activeTenderSectors : sortedTenderSectors;
-
-  const activeLocations = getTopLocationDistricts(districtCountsMap, 12, false);
-  const topLocations =
-    activeLocations.length >= 4
-      ? activeLocations
-      : getTopLocationDistricts(districtCountsMap, 12, true);
 
   const isDefaultHeroHeadline =
     settings.homeHeroHeadline === DEFAULT_SITE_SETTINGS.homeHeroHeadline ||
@@ -331,10 +442,11 @@ export function HomePage({
       : settings.homePostJobCtaText;
 
   const quickSearches = [
+    { label: copy.quickNgoIngo, to: '/jobs/category/ngo-ingo' },
     { label: copy.quickBanking, to: '/jobs/category/banking-finance' },
     { label: copy.quickIt, to: '/jobs/category/it' },
-    { label: copy.quickNgo, to: '/jobs/category/ngo-ingo' },
-    { label: copy.quickKathmandu, to: '/jobs/location/kathmandu' },
+    { label: copy.quickGovernment, to: '/jobs/category/government' },
+    { label: copy.quickFullTime, to: '/jobs?type=Full-time' },
   ];
 
   const neClass = lang === 'ne' ? 'font-nepali' : '';
@@ -345,33 +457,39 @@ export function HomePage({
         if (!settings.homeShowCategories) return null;
         return (
           <section key="categories" className="max-w-6xl mx-auto px-4 sm:px-6 py-9 sm:py-12">
-            <SectionHeading
-              title={copy.categoriesTitle}
-              viewAllTo="/jobs"
-              viewAllLabel={copy.allJobsLink}
-              langClass={neClass}
-              className="mb-5"
-            />
+            {visibleCategories.length > 0 && (
+              <>
+                <SectionHeading
+                  title={copy.categoriesTitle}
+                  viewAllTo="/jobs"
+                  viewAllLabel={copy.allJobsLink}
+                  langClass={neClass}
+                  className="mb-5"
+                />
 
-            <div className="flex flex-wrap gap-2.5">
-              {visibleCategories.map(({ cat, count }) => (
-                <Link
-                  key={cat}
-                  to={`/jobs/category/${jobCategoryToSlug(cat)}`}
-                  className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#2F73BF] text-[#1E4E8C] hover:text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0 group"
-                >
-                  <span className="transition-colors group-hover:[&>svg]:text-white">
-                    {CATEGORY_ICONS[cat]}
-                  </span>
-                  <span>{cat}</span>
-                  {count > 0 && (
-                    <span className="text-[13px] text-[#5B6B7E] group-hover:text-white tabular-nums">
-                      ({count})
-                    </span>
-                  )}
-                </Link>
-              ))}
-            </div>
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
+                  {visibleCategories.map(({ cat, count }) => (
+                    <Link
+                      key={cat}
+                      to={`/jobs/category/${jobCategoryToSlug(cat)}`}
+                      className="group bg-white border border-[#E2ECF7] hover:border-[#2F73BF] hover:-translate-y-0.5 rounded-[16px] p-3 sm:p-5 flex items-center gap-2.5 sm:gap-3.5 min-w-0 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] focus-visible:ring-offset-2"
+                    >
+                      <span className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-[#EAF3FC] flex items-center justify-center shrink-0">
+                        {CATEGORY_ICONS[cat]}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium text-[13px] sm:text-[15px] text-[#1F2A37] group-hover:text-[#1E4E8C] leading-snug truncate transition-colors">
+                          {cat}
+                        </p>
+                        <p className={`text-[12px] sm:text-[13px] text-[#5B6B7E] mt-0.5 tabular-nums truncate ${neClass}`}>
+                          {`${formatStatNumber(count, lang)} ${count === 1 ? copy.openJobSingular : copy.openJobsPlural}`}
+                        </p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </>
+            )}
 
             <AdSlot placement="home_banner" className="mt-6" />
           </section>
@@ -470,39 +588,66 @@ export function HomePage({
           </section>
         );
 
-      case 'locations':
-        if (!settings.homeShowLocations) return null;
+      case 'why':
+        if (!settings.homeShowWhy) return null;
         return (
           <section
-            key="locations"
-            className="max-w-6xl mx-auto px-4 sm:px-6 py-9 sm:py-14 border-t border-[#E2ECF7]"
+            key="why"
+            className="bg-white border-t border-[#E2ECF7]"
           >
-            <SectionHeading
-              title={copy.locationsTitle}
-              subtitle={copy.locationsSubtitle}
-              viewAllTo="/jobs"
-              viewAllLabel={copy.allDistrictsLink}
-              langClass={neClass}
-            />
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+              <div className="text-center max-w-[680px] mx-auto">
+                <h2 className={`${SECTION_H2_CLASS} text-balance ${neClass}`}>
+                  {copy.whyTitle}
+                </h2>
+                <p className={`mt-3 text-[16px] leading-relaxed text-[#5B6B7E] ${neClass}`}>
+                  {copy.whyIntro}
+                </p>
+              </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-              {topLocations.map((item) => (
-                <Link
-                  key={item.district}
-                  to={`/jobs/location/${districtToSlug(item.district)}`}
-                  className="flex items-center justify-between gap-2 px-4 py-3 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] hover:border-[#2F73BF] hover:bg-[#EAF3FC] text-sm font-medium text-[#1F2A37] transition-colors"
-                >
-                  <span className="inline-flex items-center gap-2 min-w-0 truncate">
-                    <MapPin className="w-4 h-4 text-[#2F73BF] shrink-0" />
-                    <span className="truncate">{item.district}</span>
-                  </span>
-                  {item.count > 0 && (
-                    <span className="text-[13px] font-semibold text-[#1E4E8C] tabular-nums shrink-0">
-                      {item.count}
+              <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {copy.whyCards.map((card) => (
+                  <div
+                    key={card.id}
+                    className="bg-white border border-[#E2ECF7] rounded-[16px] p-6 flex flex-col items-start"
+                  >
+                    <span className="w-11 h-11 rounded-xl bg-[#EAF3FC] flex items-center justify-center shrink-0 mb-4">
+                      <WhyCardIcon id={card.id} />
                     </span>
-                  )}
+                    <h3
+                      className={`font-heading font-semibold text-[17px] leading-snug text-[#1F2A37] ${neClass}`}
+                    >
+                      {card.title}
+                    </h3>
+                    <p
+                      className={`mt-2 text-[15px] leading-[1.6] text-[#5B6B7E] ${neClass}`}
+                    >
+                      {card.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-8 sm:mt-10 flex flex-wrap items-center justify-center gap-3">
+                <Link
+                  to="/jobs"
+                  className={`inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-[15px] font-semibold transition-colors whitespace-nowrap ${neClass}`}
+                >
+                  {copy.whyBrowseJobsCta}
                 </Link>
-              ))}
+                <Link
+                  to="/resume-builder"
+                  className={`inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-xl bg-white border border-[#2F73BF] hover:bg-[#EAF3FC] text-[#1E4E8C] text-[15px] font-semibold transition-colors whitespace-nowrap ${neClass}`}
+                >
+                  {copy.whyBuildCvCta}
+                </Link>
+                <Link
+                  to="/post-job"
+                  className={`inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-xl bg-white border border-[#2F73BF] hover:bg-[#EAF3FC] text-[#1E4E8C] text-[15px] font-semibold transition-colors whitespace-nowrap ${neClass}`}
+                >
+                  {copy.whyPostJobCta}
+                </Link>
+              </div>
             </div>
           </section>
         );
@@ -690,108 +835,6 @@ export function HomePage({
     },
   ];
 
-  const renderFeatureIcon = (id: string) => {
-    if (id === 'post-jobs') {
-      return (
-        <svg
-          width="28"
-          height="28"
-          viewBox="0 0 28 28"
-          fill="none"
-          aria-hidden="true"
-          className="w-7 h-7 text-[#2F73BF] shrink-0"
-        >
-          <rect
-            x="3.5"
-            y="8"
-            width="21"
-            height="15.5"
-            rx="3"
-            stroke="currentColor"
-            strokeWidth="1.9"
-          />
-          <path
-            d="M10 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-          />
-          <path
-            d="M14 12.5v6M11 15.5h6"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-          />
-        </svg>
-      );
-    }
-    if (id === 'tenders-bs-ad') {
-      return (
-        <svg
-          width="28"
-          height="28"
-          viewBox="0 0 28 28"
-          fill="none"
-          aria-hidden="true"
-          className="w-7 h-7 text-[#2F73BF] shrink-0"
-        >
-          <rect
-            x="3.5"
-            y="5.5"
-            width="21"
-            height="19"
-            rx="3"
-            stroke="currentColor"
-            strokeWidth="1.9"
-          />
-          <path
-            d="M9 3.5v4M19 3.5v4M3.5 11h21"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-          />
-          <path
-            d="M10 17.5l2.8 2.8L18.5 14.5"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      );
-    }
-    return (
-      <svg
-        width="28"
-        height="28"
-        viewBox="0 0 28 28"
-        fill="none"
-        aria-hidden="true"
-        className="w-7 h-7 text-[#2F73BF] shrink-0"
-      >
-        <path
-          d="M7.5 3.5h9.5l5 5v16a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 6 24.5V5A1.5 1.5 0 0 1 7.5 3.5Z"
-          stroke="currentColor"
-          strokeWidth="1.9"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M17 3.5V9h5"
-          stroke="currentColor"
-          strokeWidth="1.9"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M10 14h8M10 18h8M10 21.5h5"
-          stroke="currentColor"
-          strokeWidth="1.9"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
-  };
-
   return (
     <div>
       {/* Hero Section */}
@@ -907,29 +950,6 @@ export function HomePage({
               </div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Three Feature Cards Directly Below Hero */}
-      <section className="max-w-[1100px] mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-2">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-[20px]">
-          {copy.featureCards.map((card) => (
-            <Link
-              key={card.id}
-              to={card.to}
-              className="bg-white border border-[#E2ECF7] hover:border-[#2F73BF] rounded-[16px] p-3.5 md:p-[22px] flex flex-row md:flex-col items-start gap-3.5 md:gap-3 transition-colors"
-            >
-              <span className="mt-0.5 md:mt-0 shrink-0">{renderFeatureIcon(card.id)}</span>
-              <div className="min-w-0 flex-1 space-y-0.5 md:space-y-1">
-                <h2 className={`font-heading font-semibold text-[16px] md:text-[17px] text-[#1F2A37] leading-snug ${neClass}`}>
-                  {card.title}
-                </h2>
-                <p className={`text-[14px] md:text-[15px] leading-[1.5] md:leading-[1.55] text-[#5B6B7E] ${neClass}`}>
-                  {card.description}
-                </p>
-              </div>
-            </Link>
-          ))}
         </div>
       </section>
 

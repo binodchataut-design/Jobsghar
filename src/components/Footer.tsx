@@ -1,4 +1,3 @@
-import { ExternalLink } from 'lucide-react';
 import type { FacetCounts, SiteSettings } from '../types/portal';
 import { JOB_CATEGORIES, TENDER_SECTORS } from '../types/portal';
 import { mergeSiteSettings } from '../lib/siteDefaults';
@@ -11,6 +10,47 @@ import {
 } from '../lib/landingData';
 import { JobsGharLogoIcon } from './Icons';
 
+type SocialId = 'facebook' | 'instagram' | 'tiktok' | 'linkedin' | 'whatsapp';
+
+function SocialIcon({ id }: { id: SocialId }) {
+  if (id === 'facebook') {
+    return (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.6c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.4H7.5v3.2h2.7V21h3.3Z" />
+      </svg>
+    );
+  }
+  if (id === 'instagram') {
+    return (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+        <rect x="3.5" y="3.5" width="17" height="17" rx="4.5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  }
+  if (id === 'tiktok') {
+    return (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M16.6 5.8A4.7 4.7 0 0 1 15 2.5h-2.9v12.8a2.5 2.5 0 1 1-1.8-2.4V9.9a5.4 5.4 0 1 0 4.7 5.4V9a7.4 7.4 0 0 0 4.3 1.4V7.5a4.6 4.6 0 0 1-2.7-1.7Z" />
+      </svg>
+    );
+  }
+  if (id === 'linkedin') {
+    return (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M6.5 8.5A1.75 1.75 0 1 1 6.5 5a1.75 1.75 0 0 1 0 3.5ZM5 10h3v9.5H5V10Zm5 0h2.9v1.3h.1c.4-.8 1.4-1.6 2.9-1.6 3.1 0 3.7 2 3.7 4.7v5.1h-3v-4.5c0-1.1 0-2.5-1.5-2.5s-1.8 1.2-1.8 2.4v4.6H10V10Z" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20 11.6a8 8 0 0 1-11.8 7l-4.2 1.1 1.2-4A8 8 0 1 1 20 11.6Z" />
+      <path d="M9.4 9.2c.2-.5.4-.5.7-.5h.5c.2 0 .4.1.5.4l.7 1.7c.1.2.1.4-.1.6l-.5.6c-.1.1-.1.3 0 .5.4.7 1.1 1.4 1.9 1.8.2.1.4.1.5 0l.6-.6c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5 0 .7-.4 1.4-1.1 1.6-.6.2-1.6.1-3-.5-1.5-.7-2.8-2-3.4-3.4-.6-1.3-.6-2.3-.2-3Z" />
+    </svg>
+  );
+}
+
 export function Footer({
   facetCounts,
   siteSettings,
@@ -21,21 +61,22 @@ export function Footer({
   const settings = mergeSiteSettings(siteSettings);
   const topLocations = getTopLocationDistricts(facetCounts?.jobDistricts || {}, 12);
 
-  const socialLinks = [
-    { label: 'Facebook', url: settings.facebookUrl },
-    { label: 'Instagram', url: settings.instagramUrl },
-    { label: 'TikTok', url: settings.tiktokUrl },
-    { label: 'LinkedIn', url: settings.linkedinUrl },
-    { label: 'WhatsApp', url: settings.whatsappUrl },
-  ].filter((item): item is { label: string; url: string } =>
+  const socialLinks: Array<{ id: SocialId; label: string; url: string }> = [
+    { id: 'facebook' as const, label: 'Facebook', url: settings.facebookUrl },
+    { id: 'instagram' as const, label: 'Instagram', url: settings.instagramUrl },
+    { id: 'tiktok' as const, label: 'TikTok', url: settings.tiktokUrl },
+    { id: 'linkedin' as const, label: 'LinkedIn', url: settings.linkedinUrl },
+    { id: 'whatsapp' as const, label: 'WhatsApp', url: settings.whatsappUrl },
+  ].filter((item): item is { id: SocialId; label: string; url: string } =>
     Boolean(item.url && /^https:\/\//i.test(item.url.trim()))
   );
 
   return (
     <footer className="bg-[#1E4E8C] text-white mt-20 print:hidden">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-10">
-        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-8 pb-8 border-b border-white/15">
-          <div className="space-y-2 max-w-md">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+        {/* Main Minimal Row: Brand Left + 3 Short Link Columns Right */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/15">
+          <div className="md:col-span-5 space-y-3.5 max-w-sm">
             <Link to="/" className="inline-flex items-center gap-2.5">
               <div className="bg-white rounded-xl p-1">
                 <JobsGharLogoIcon className="w-7 h-7" />
@@ -44,147 +85,146 @@ export function Footer({
                 {settings.siteName}
               </span>
             </Link>
-            {settings.tagline && (
-              <p className="text-sm text-[#EAF3FC]">{settings.tagline}</p>
-            )}
-            {settings.footerText && (
-              <p className="font-nepali text-xs text-[#EAF3FC]/85 leading-relaxed">
-                {settings.footerText}
-              </p>
-            )}
+            <p className="text-sm text-[#EAF3FC]/90 leading-relaxed">
+              Nepal&apos;s free job and tender portal.
+            </p>
 
             {socialLinks.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 pt-2">
+              <div className="flex flex-wrap items-center gap-2 pt-1">
                 {socialLinks.map((social) => (
                   <a
-                    key={social.label}
+                    key={social.id}
                     href={social.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-[#EAF3FC] hover:text-white transition-colors"
+                    aria-label={social.label}
+                    title={social.label}
+                    className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-[#EAF3FC] hover:text-white transition-colors"
                   >
-                    <span>{social.label}</span>
-                    <ExternalLink className="w-3 h-3 opacity-80" />
+                    <SocialIcon id={social.id} />
                   </a>
                 ))}
               </div>
             )}
           </div>
 
-          <nav
-            aria-label="Footer navigation"
-            className="flex flex-wrap items-center gap-x-7 gap-y-3 text-sm text-[#EAF3FC] md:pt-1"
-          >
-            <Link to="/jobs" className="hover:text-white transition-colors whitespace-nowrap">
-              Jobs
-            </Link>
-            <Link to="/tenders" className="hover:text-white transition-colors whitespace-nowrap">
-              Tenders
-            </Link>
-            <Link to="/blog" className="hover:text-white transition-colors whitespace-nowrap">
-              Blog
-            </Link>
-            <Link
-              to="/resume-builder"
-              className="hover:text-white transition-colors whitespace-nowrap"
-            >
-              Resume Builder
-            </Link>
-            <Link to="/post-job" className="hover:text-white transition-colors whitespace-nowrap">
-              Post a Job
-            </Link>
-            <Link to="/about" className="hover:text-white transition-colors whitespace-nowrap">
-              About
-            </Link>
-            <Link to="/contact" className="hover:text-white transition-colors whitespace-nowrap">
-              Contact
-            </Link>
-            <Link to="/privacy" className="hover:text-white transition-colors whitespace-nowrap">
-              Privacy
-            </Link>
-            <Link to="/terms" className="hover:text-white transition-colors whitespace-nowrap">
-              Terms
-            </Link>
-          </nav>
-        </div>
-
-        {/* SEO Directory Link Blocks */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-white/15">
-          <div className="space-y-3">
-            <h2 className="font-heading text-sm font-semibold text-white">
-              Browse by category
-            </h2>
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-[#EAF3FC]/90">
-              {JOB_CATEGORIES.map((cat) => (
-                <li key={cat}>
-                  <Link
-                    to={`/jobs/category/${jobCategoryToSlug(cat)}`}
-                    className="hover:text-white hover:underline transition-colors"
-                  >
-                    {cat}
+          <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
+            <div className="space-y-3">
+              <p className="font-heading text-sm font-semibold text-white">Explore</p>
+              <ul className="space-y-2.5 text-sm text-[#EAF3FC]/90">
+                <li>
+                  <Link to="/jobs" className="hover:text-white transition-colors">
+                    Jobs
                   </Link>
                 </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="space-y-3">
-            <h2 className="font-heading text-sm font-semibold text-white">
-              Browse by location
-            </h2>
-            <ul className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 text-xs text-[#EAF3FC]/90">
-              {topLocations.map((item) => (
-                <li key={item.district}>
-                  <Link
-                    to={`/jobs/location/${districtToSlug(item.district)}`}
-                    className="hover:text-white hover:underline transition-colors"
-                  >
-                    {item.district}
+                <li>
+                  <Link to="/tenders" className="hover:text-white transition-colors">
+                    Tenders
                   </Link>
                 </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="space-y-3">
-            <h2 className="font-heading text-sm font-semibold text-white">
-              Browse tenders by sector
-            </h2>
-            <ul className="space-y-2 text-xs text-[#EAF3FC]/90">
-              {TENDER_SECTORS.map((sec) => (
-                <li key={sec}>
-                  <Link
-                    to={`/tenders/sector/${tenderSectorToSlug(sec)}`}
-                    className="hover:text-white hover:underline transition-colors"
-                  >
-                    {sec}
+                <li>
+                  <Link to="/resume-builder" className="hover:text-white transition-colors">
+                    Resume Builder
                   </Link>
                 </li>
-              ))}
-            </ul>
+                <li>
+                  <Link to="/blog" className="hover:text-white transition-colors">
+                    Blog
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-3">
+              <p className="font-heading text-sm font-semibold text-white">For employers</p>
+              <ul className="space-y-2.5 text-sm text-[#EAF3FC]/90">
+                <li>
+                  <Link to="/post-job" className="hover:text-white transition-colors">
+                    Post a job
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/contact" className="hover:text-white transition-colors">
+                    Contact
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-3">
+              <p className="font-heading text-sm font-semibold text-white">Company</p>
+              <ul className="space-y-2.5 text-sm text-[#EAF3FC]/90">
+                <li>
+                  <Link to="/about" className="hover:text-white transition-colors">
+                    About
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/privacy" className="hover:text-white transition-colors">
+                    Privacy
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/terms" className="hover:text-white transition-colors">
+                    Terms
+                  </Link>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-[#EAF3FC]/80">
+        {/* Compact SEO Directory Links */}
+        <div
+          aria-label="Browse jobs and tenders directory"
+          className="py-6 border-b border-white/15 space-y-2.5 text-[13px] leading-relaxed text-[#EAF3FC]/80"
+        >
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <span className="text-white/75 font-medium">Jobs by category:</span>
+            {JOB_CATEGORIES.map((cat) => (
+              <Link
+                key={cat}
+                to={`/jobs/category/${jobCategoryToSlug(cat)}`}
+                className="hover:text-white hover:underline transition-colors"
+              >
+                {cat}
+              </Link>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <span className="text-white/75 font-medium">Jobs by location:</span>
+            {topLocations.map((item) => (
+              <Link
+                key={item.district}
+                to={`/jobs/location/${districtToSlug(item.district)}`}
+                className="hover:text-white hover:underline transition-colors"
+              >
+                {item.district}
+              </Link>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <span className="text-white/75 font-medium">Tenders by sector:</span>
+            {TENDER_SECTORS.map((sec) => (
+              <Link
+                key={sec}
+                to={`/tenders/sector/${tenderSectorToSlug(sec)}`}
+                className="hover:text-white hover:underline transition-colors"
+              >
+                {sec}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        {/* Bottom Copyright Bar */}
+        <div className="pt-6 text-[13px] text-[#EAF3FC]/80">
           <p>{settings.copyrightText}</p>
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span>{settings.contactAddress}</span>
-            <span>·</span>
-            <a
-              href={`mailto:${settings.contactEmail}`}
-              className="hover:text-white hover:underline"
-            >
-              {settings.contactEmail}
-            </a>
-            {settings.contactPhone && (
-              <>
-                <span>·</span>
-                <span>{settings.contactPhone}</span>
-              </>
-            )}
-          </p>
         </div>
       </div>
     </footer>
   );
 }
+

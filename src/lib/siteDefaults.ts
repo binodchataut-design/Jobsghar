@@ -11,7 +11,7 @@ export const DEFAULT_HOME_SECTION_ORDER: HomeSectionKey[] = [
   'categories',
   'latestJobs',
   'latestTenders',
-  'locations',
+  'why',
   'resumeBanner',
   'postJobBanner',
   'blogHighlights',
@@ -23,15 +23,15 @@ export const HOME_SECTION_LABELS: Record<
 > = {
   categories: {
     title: 'Browse by category',
-    description: 'Category quick links (IT, Banking & Finance, NGO/INGO, etc.)',
+    description: 'Top active job categories with live open vacancy counts',
+  },
+  why: {
+    title: 'Why choose JobsGhar',
+    description: 'Four key benefits of using JobsGhar with quick links to browse jobs, build a CV, and post jobs',
   },
   latestJobs: {
     title: 'Latest Jobs',
     description: 'Grid of the newest active job openings across Nepal',
-  },
-  locations: {
-    title: 'Browse by location',
-    description: 'Top 12 active hiring districts with open vacancy counts',
   },
   latestTenders: {
     title: 'Latest Tenders & Sectors',
@@ -113,8 +113,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   homeResumeCtaText: 'Build my CV free',
   homeSectionOrder: [...DEFAULT_HOME_SECTION_ORDER],
   homeShowCategories: true,
+  homeShowWhy: true,
   homeShowLatestJobs: true,
-  homeShowLocations: true,
   homeShowLatestTenders: true,
   homeShowBlogHighlights: true,
   homeShowResumeBanner: true,
@@ -371,7 +371,19 @@ export function normalizeHomeSectionOrder(order?: unknown): HomeSectionKey[] {
   for (const key of DEFAULT_HOME_SECTION_ORDER) {
     if (!seen.has(key)) {
       seen.add(key);
-      normalized.push(key);
+      if (key === 'why') {
+        const resumeIdx = normalized.indexOf('resumeBanner');
+        const catIdx = normalized.indexOf('categories');
+        if (resumeIdx !== -1 && (catIdx === -1 || resumeIdx > catIdx)) {
+          normalized.splice(resumeIdx, 0, 'why');
+        } else if (catIdx !== -1) {
+          normalized.splice(catIdx + 1, 0, 'why');
+        } else {
+          normalized.push('why');
+        }
+      } else {
+        normalized.push(key);
+      }
     }
   }
 
@@ -434,10 +446,9 @@ export function mergeSiteSettings(partial?: Partial<SiteSettings> | null): SiteS
     homeSectionOrder: normalizeHomeSectionOrder(partial.homeSectionOrder),
     homeShowCategories:
       partial.homeShowCategories === undefined ? true : Boolean(partial.homeShowCategories),
+    homeShowWhy: partial.homeShowWhy === undefined ? true : Boolean(partial.homeShowWhy),
     homeShowLatestJobs:
       partial.homeShowLatestJobs === undefined ? true : Boolean(partial.homeShowLatestJobs),
-    homeShowLocations:
-      partial.homeShowLocations === undefined ? true : Boolean(partial.homeShowLocations),
     homeShowLatestTenders:
       partial.homeShowLatestTenders === undefined ? true : Boolean(partial.homeShowLatestTenders),
     homeShowBlogHighlights:

@@ -128,9 +128,9 @@ export function JobsPage({
       </div>
 
       {/* Search & Filters Card */}
-      <div className="bg-white rounded-2xl border border-[#E2ECF7] shadow-[0_2px_14px_rgba(30,78,140,0.05)] p-5 mb-8 space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div className="md:col-span-4 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] focus-within:border-[#4A90D9] focus-within:bg-white">
+      <div className="bg-white rounded-2xl border border-[#E2ECF7] p-5 sm:p-6 mb-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+          <div className="lg:col-span-4 flex items-center gap-2.5 px-3.5 min-h-[44px] rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] focus-within:border-[#2F73BF] focus-within:bg-white transition-colors">
             <Search className="w-4 h-4 text-[#5B6B7E] shrink-0" />
             <input
               type="text"
@@ -142,11 +142,11 @@ export function JobsPage({
               }}
               placeholder="Search title, company, skills..."
               aria-label="Search jobs"
-              className="w-full bg-transparent text-sm text-[#1F2A37] placeholder:text-[#5B6B7E] focus:outline-none"
+              className="w-full min-w-0 bg-transparent text-sm text-[#1F2A37] placeholder:text-[#5B6B7E] focus:outline-none"
             />
           </div>
 
-          <div className="md:col-span-2">
+          <div className="lg:col-span-2">
             <select
               value={category}
               onChange={(e) => {
@@ -155,7 +155,7 @@ export function JobsPage({
                 syncUrl({ q, category: val, location, type: jobType, level: experienceLevel });
               }}
               aria-label="Filter by category"
-              className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#4A90D9]"
+              className="w-full min-h-[44px] px-3 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#2F73BF] cursor-pointer"
             >
               <option value="">All Categories</option>
               {JOB_CATEGORIES.map((c) => (
@@ -166,7 +166,7 @@ export function JobsPage({
             </select>
           </div>
 
-          <div className="md:col-span-2">
+          <div className="lg:col-span-2">
             <select
               value={location}
               onChange={(e) => {
@@ -175,7 +175,7 @@ export function JobsPage({
                 syncUrl({ q, category, location: val, type: jobType, level: experienceLevel });
               }}
               aria-label="Filter by Nepal district"
-              className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#4A90D9]"
+              className="w-full min-h-[44px] px-3 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#2F73BF] cursor-pointer"
             >
               <option value="">All Districts</option>
               {NEPAL_DISTRICTS.map((d) => (
@@ -186,7 +186,7 @@ export function JobsPage({
             </select>
           </div>
 
-          <div className="md:col-span-2">
+          <div className="lg:col-span-2">
             <select
               value={jobType}
               onChange={(e) => {
@@ -195,7 +195,7 @@ export function JobsPage({
                 syncUrl({ q, category, location, type: val, level: experienceLevel });
               }}
               aria-label="Filter by job type"
-              className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#4A90D9]"
+              className="w-full min-h-[44px] px-3 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#2F73BF] cursor-pointer"
             >
               <option value="">All Job Types</option>
               {JOB_TYPES.map((t) => (
@@ -206,7 +206,7 @@ export function JobsPage({
             </select>
           </div>
 
-          <div className="md:col-span-2">
+          <div className="lg:col-span-2">
             <select
               value={experienceLevel}
               onChange={(e) => {
@@ -215,7 +215,7 @@ export function JobsPage({
                 syncUrl({ q, category, location, type: jobType, level: val });
               }}
               aria-label="Filter by experience level"
-              className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#4A90D9]"
+              className="w-full min-h-[44px] px-3 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#2F73BF] cursor-pointer"
             >
               <option value="">All Experience</option>
               {EXPERIENCE_LEVELS.map((lvl) => (
@@ -226,24 +226,25 @@ export function JobsPage({
             </select>
           </div>
         </div>
+      </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs sm:text-sm">
-          <p className="text-[#5B6B7E] tabular-nums">
-            Showing <span className="font-semibold text-[#1F2A37]">{totalCount}</span>{' '}
-            {totalCount === 1 ? 'job' : 'jobs'}
-            {totalPages > 1 ? ` (page ${safePage} of ${totalPages})` : ''}
-          </p>
-          {hasFilters && (
-            <button
-              type="button"
-              onClick={handleClear}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2F73BF] hover:text-[#1E4E8C] cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Reset filters
-            </button>
-          )}
-        </div>
+      {/* Result Count Above Grid */}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 text-sm">
+        <p className="text-[#5B6B7E] tabular-nums">
+          {totalCount === 0
+            ? 'Showing 0 jobs'
+            : `Showing ${visibleJobs.length} of ${totalCount} ${totalCount === 1 ? 'job' : 'jobs'}`}
+        </p>
+        {hasFilters && (
+          <button
+            type="button"
+            onClick={handleClear}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C] cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Reset filters
+          </button>
+        )}
       </div>
 
       {/* Results Grid */}

@@ -259,6 +259,17 @@ export function formatAdDate(isoDate: string): string {
   });
 }
 
+export function formatShortAdDate(isoDate: string): string {
+  const utc = parseAdDateUtc(isoDate);
+  if (utc === null) return isoDate;
+  const d = new Date(utc);
+  return d.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
 export function formatDualDate(isoDate: string): { ad: string; bs: string; bsNe: string } {
   const ad = formatAdDate(isoDate);
   const bsObj = adToBs(isoDate);

@@ -310,7 +310,7 @@ service cloud.firestore {
           'homeSearchHelperText', 'homePostJobHeadline', 'homePostJobBody',
           'homePostJobCtaText', 'homeResumeEyebrow', 'homeResumeHeadline',
           'homeResumeBody', 'homeResumeCtaText', 'homeSectionOrder',
-          'homeShowCategories', 'homeShowLatestJobs', 'homeShowLocations',
+          'homeShowCategories', 'homeShowLatestJobs',
           'homeShowLatestTenders', 'homeShowBlogHighlights',
           'homeShowResumeBanner', 'homeShowPostJobBanner',
           'authorId', 'createdAt', 'updatedAt'
@@ -324,7 +324,7 @@ service cloud.firestore {
           'homeHeroDescription', 'homeSearchHelperText', 'homePostJobHeadline',
           'homePostJobBody', 'homePostJobCtaText', 'homeResumeEyebrow',
           'homeResumeHeadline', 'homeResumeBody', 'homeResumeCtaText',
-          'homeSectionOrder', 'homeShowCategories', 'homeShowLatestJobs',
+          'homeSectionOrder', 'homeShowCategories', 'homeShowWhy', 'homeShowLatestJobs',
           'homeShowLocations', 'homeShowLatestTenders', 'homeShowBlogHighlights',
           'homeShowResumeBanner', 'homeShowPostJobBanner',
           'adsEnabled', 'adPreviewMode', 'adsensePublisherId',
@@ -367,12 +367,13 @@ service cloud.firestore {
         && data.homeSectionOrder.size() >= 1
         && data.homeSectionOrder.size() <= 7
         && data.homeSectionOrder.hasOnly([
-          'categories', 'latestJobs', 'locations', 'latestTenders',
+          'categories', 'why', 'latestJobs', 'latestTenders',
           'blogHighlights', 'resumeBanner', 'postJobBanner'
         ])
         && data.homeShowCategories is bool
+        && (!('homeShowWhy' in data) || data.homeShowWhy is bool)
         && data.homeShowLatestJobs is bool
-        && data.homeShowLocations is bool
+        && (!('homeShowLocations' in data) || data.homeShowLocations is bool)
         && data.homeShowLatestTenders is bool
         && data.homeShowBlogHighlights is bool
         && data.homeShowResumeBanner is bool
@@ -621,7 +622,7 @@ service cloud.firestore {
           'homeHeroDescription', 'homeSearchHelperText', 'homePostJobHeadline',
           'homePostJobBody', 'homePostJobCtaText', 'homeResumeEyebrow',
           'homeResumeHeadline', 'homeResumeBody', 'homeResumeCtaText',
-          'homeSectionOrder', 'homeShowCategories', 'homeShowLatestJobs',
+          'homeSectionOrder', 'homeShowCategories', 'homeShowWhy', 'homeShowLatestJobs',
           'homeShowLocations', 'homeShowLatestTenders', 'homeShowBlogHighlights',
           'homeShowResumeBanner', 'homeShowPostJobBanner',
           'adsEnabled', 'adPreviewMode', 'adsensePublisherId',

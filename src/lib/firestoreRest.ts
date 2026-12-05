@@ -223,8 +223,8 @@ function parseSiteSettingsSSR(doc: FirestoreDocument | null): SiteSettings {
     homeSectionOrder:
       orderArr.length > 0 ? normalizeHomeSectionOrder(orderArr) : undefined,
     homeShowCategories: getOptBool(f, 'homeShowCategories'),
+    homeShowWhy: getOptBool(f, 'homeShowWhy'),
     homeShowLatestJobs: getOptBool(f, 'homeShowLatestJobs'),
-    homeShowLocations: getOptBool(f, 'homeShowLocations'),
     homeShowLatestTenders: getOptBool(f, 'homeShowLatestTenders'),
     homeShowBlogHighlights: getOptBool(f, 'homeShowBlogHighlights'),
     homeShowResumeBanner: getOptBool(f, 'homeShowResumeBanner'),

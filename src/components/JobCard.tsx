@@ -1,6 +1,6 @@
 import type { Job } from '../types/portal';
 import { Link } from '../lib/router';
-import { daysBetweenAd, formatAdDate, isJobNew } from '../lib/bsDate';
+import { daysBetweenAd, formatShortAdDate, isJobNew } from '../lib/bsDate';
 import { CompanyLogo } from './CompanyLogo';
 
 export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
@@ -24,7 +24,8 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
     Boolean(item && item.trim())
   );
 
-  const deadlineText = expired ? 'Closed' : `Closes ${formatAdDate(job.deadline)}`;
+  const shortDate = formatShortAdDate(job.deadline);
+  const deadlineText = expired ? `Closed ${shortDate}` : `Closes ${shortDate}`;
 
   return (
     <Link

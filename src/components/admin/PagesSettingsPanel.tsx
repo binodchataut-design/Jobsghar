@@ -83,8 +83,8 @@ const SOCIAL_FIELDS: Array<{
 
 const HOME_SECTION_TOGGLE_KEY: Record<HomeSectionKey, keyof SiteSettings> = {
   categories: 'homeShowCategories',
+  why: 'homeShowWhy',
   latestJobs: 'homeShowLatestJobs',
-  locations: 'homeShowLocations',
   latestTenders: 'homeShowLatestTenders',
   blogHighlights: 'homeShowBlogHighlights',
   resumeBanner: 'homeShowResumeBanner',
@@ -454,8 +454,8 @@ export function PagesSettingsPanel({
           homeResumeCtaText: DEFAULT_SITE_SETTINGS.homeResumeCtaText,
           homeSectionOrder: [...DEFAULT_HOME_SECTION_ORDER],
           homeShowCategories: true,
+          homeShowWhy: true,
           homeShowLatestJobs: true,
-          homeShowLocations: true,
           homeShowLatestTenders: true,
           homeShowBlogHighlights: true,
           homeShowResumeBanner: true,
