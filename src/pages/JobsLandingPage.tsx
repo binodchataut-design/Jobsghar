@@ -14,9 +14,20 @@ import {
   slugToDistrict,
   slugToJobCategory,
 } from '../lib/landingData.ts';
+import {
+  SITE_COPY,
+  formatStatNumber,
+  translateJobCategory,
+  translateLocation,
+  useSiteLanguage,
+} from '../lib/i18n';
+import { JobCategoryIcon } from '../lib/domainIcons';
 import { JobCard } from '../components/JobCard.tsx';
 import { PaginationNav } from '../components/PaginationNav.tsx';
 import { AdSlot } from '../components/AdSlot.tsx';
+import { PageHeader } from '../components/PageHeader';
+import { RevealGridItem, RevealSection } from '../components/MotionPrimitives';
+import { LazyIllustration } from '../components/LazyIllustration';
 
 export function JobsLandingPage({
   mode,
@@ -37,28 +48,26 @@ export function JobsLandingPage({
   ssrPagination?: PaginationMeta;
   hydratedFullData: boolean;
 }) {
+  const { lang } = useSiteLanguage();
+  const copy = SITE_COPY[lang].jobsLanding;
+  const common = SITE_COPY[lang].common;
+  const notFoundCopy = SITE_COPY[lang].notFound;
+
   const category = mode === 'category' ? slugToJobCategory(slug) : null;
   const district = mode === 'location' ? slugToDistrict(slug) : null;
 
   if ((mode === 'category' && !category) || (mode === 'location' && !district)) {
     return (
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-20 text-center space-y-4">
-        <h1 className="font-heading text-3xl font-bold text-[#1E4E8C]">Page Not Found</h1>
-        <p className="text-sm text-[#5B6B7E]">
-          The job category or Nepal district page you requested could not be found.
-        </p>
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16 sm:py-20 text-center space-y-4">
+        <LazyIllustration name="notFound" eager />
+        <h1 className="page-title">{copy.notFoundTitle}</h1>
+        <p className="muted-text">{copy.notFoundBody}</p>
         <div className="pt-2 flex flex-wrap justify-center gap-3">
-          <Link
-            to="/jobs"
-            className="px-5 py-2.5 rounded-xl bg-[#2F73BF] text-white text-sm font-semibold hover:bg-[#1E4E8C] transition-colors"
-          >
-            Browse All Jobs
+          <Link to="/jobs" className="btn-primary">
+            {notFoundCopy.browseAllJobs}
           </Link>
-          <Link
-            to="/"
-            className="px-5 py-2.5 rounded-xl bg-[#EAF3FC] text-[#1E4E8C] text-sm font-semibold hover:bg-[#DCEBFA] transition-colors"
-          >
-            Go Home
+          <Link to="/" className="btn-secondary">
+            {notFoundCopy.goHome}
           </Link>
         </div>
       </div>
@@ -100,8 +109,6 @@ export function JobsLandingPage({
 
   const safePage = Math.min(Math.max(1, currentPage), totalPages);
 
-  // If data was already sliced on SSR for this exact route, render matchingOpenJobs directly;
-  // once client hydrates full list, slice by safePage.
   const visibleJobs = hydratedFullData
     ? matchingOpenJobs.slice((safePage - 1) * pageSize, safePage * pageSize)
     : matchingOpenJobs.slice(0, pageSize);
@@ -111,15 +118,22 @@ export function JobsLandingPage({
       ? `/jobs/category/${jobCategoryToSlug(category)}`
       : `/jobs/location/${districtToSlug(district!)}`;
 
+  const displayCategory = category ? translateJobCategory(category, lang) : '';
+  const displayDistrict = district ? translateLocation(district, lang) : '';
+
   const pageHeading =
     mode === 'category' && category
-      ? `${category} jobs in Nepal`
-      : `Jobs in ${district}, Nepal`;
+      ? `${displayCategory} ${copy.categoryHeadingSuffix}`
+      : `${copy.locationHeadingPrefix ? `${copy.locationHeadingPrefix} ` : ''}${displayDistrict}${copy.locationHeadingSuffix}`;
 
   const introParagraph =
     mode === 'category' && category
-      ? JOB_CATEGORY_INTROS[category]
-      : getDistrictIntro(district!, totalOpenCount);
+      ? lang === 'ne'
+        ? copy.categoryIntroFallback
+        : JOB_CATEGORY_INTROS[category]
+      : lang === 'ne'
+        ? copy.districtIntroTemplate(displayDistrict, totalOpenCount)
+        : getDistrictIntro(district!, totalOpenCount);
 
   const relatedCategories =
     mode === 'category' && category
@@ -131,98 +145,102 @@ export function JobsLandingPage({
       ? getNearbyDistricts(district)
       : getTopLocationDistricts(facetCounts?.jobDistricts || {}, 8).map((d) => d.district);
 
-  const currentCatOrLocLabel = mode === 'category' ? category! : district!;
+  const currentCatOrLocLabel = mode === 'category' ? displayCategory : displayDistrict;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+    <div className="page-container py-8 sm:py-10 space-y-8">
       {/* Breadcrumbs */}
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E]">
+      <nav
+        aria-label={common.breadcrumbAria}
+        className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E]"
+      >
         <Link to="/" className="hover:text-[#1E4E8C] transition-colors">
-          Home
+          {common.home}
         </Link>
-        <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         <Link to="/jobs" className="hover:text-[#1E4E8C] transition-colors">
-          Jobs
+          {common.jobs}
         </Link>
-        <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         <span className="font-medium text-[#1E4E8C]">{currentCatOrLocLabel}</span>
       </nav>
 
       {/* Landing Header + Unique Intro */}
-      <header className="bg-gradient-to-b from-[#EAF3FC] to-[#F8FBFF] rounded-3xl border border-[#E2ECF7] p-6 sm:p-8 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E4E8C] bg-white px-3 py-1 rounded-lg border border-[#E2ECF7] tabular-nums">
-            {mode === 'location' ? (
-              <MapPin className="w-3.5 h-3.5 text-[#2F73BF]" />
-            ) : (
-              <Briefcase className="w-3.5 h-3.5 text-[#2F73BF]" />
-            )}
-            <span>
-              {totalOpenCount} open {totalOpenCount === 1 ? 'job' : 'jobs'}
+      <PageHeader
+        icon={
+          mode === 'category' && category ? (
+            <JobCategoryIcon category={category} size={24} />
+          ) : (
+            <MapPin className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+          )
+        }
+        topBar={
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E4E8C] bg-white px-3 py-1 rounded-lg border border-[#E2ECF7] tabular-nums">
+              {mode === 'location' ? (
+                <MapPin className="w-4 h-4 text-[#2F73BF]" strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Briefcase className="w-4 h-4 text-[#2F73BF]" strokeWidth={1.75} aria-hidden="true" />
+              )}
+              <span>
+                {formatStatNumber(totalOpenCount, lang)}{' '}
+                {totalOpenCount === 1 ? copy.openJobSingular : copy.openJobsPlural}
+              </span>
             </span>
-          </span>
 
-          <Link
-            to="/post-job"
-            className="text-xs font-semibold text-[#1E4E8C] hover:text-[#2F73BF] underline underline-offset-2"
-          >
-            Hiring? Post a job for free
-          </Link>
-        </div>
-
-        <h1 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1E4E8C] leading-tight">
-          {pageHeading}
-        </h1>
-
-        <p className="text-sm sm:text-base text-[#1F2A37] leading-relaxed max-w-4xl">
-          {introParagraph}
-        </p>
-      </header>
+            <Link
+              to="/post-job"
+              className="text-xs font-semibold text-[#1E4E8C] hover:text-[#2F73BF] link-underline"
+            >
+              {copy.hiringCta}
+            </Link>
+          </div>
+        }
+        title={pageHeading}
+        subtitle={introParagraph}
+      />
 
       {/* Open Jobs or Thin-Page Helpful Suggestions */}
       {totalOpenCount === 0 || visibleJobs.length === 0 ? (
-        <section className="bg-white rounded-3xl border border-[#E2ECF7] p-8 sm:p-10 space-y-6">
+        <section className="ui-card p-8 sm:p-10 space-y-6">
           <div className="space-y-2 max-w-2xl">
-            <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#1F2A37]">
-              No open {mode === 'category' ? category : district} vacancies right now
+            <h2 className="section-title">
+              {`${copy.noOpenPrefix} ${currentCatOrLocLabel} ${copy.noOpenSuffix}`}
             </h2>
-            <p className="text-sm sm:text-base text-[#5B6B7E] leading-relaxed">
-              Every listing on JobsGhar stays active only until its application deadline passes.
-              Try exploring nearby districts, related categories, or prepare your CV so you are
-              ready to apply as soon as new positions open.
-            </p>
+            <p className="muted-text leading-relaxed">{copy.noOpenBody}</p>
           </div>
 
           <div className="flex flex-wrap gap-3">
-            <Link
-              to="/jobs"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
-            >
-              <span>Browse all open jobs</span>
-              <ArrowRight className="w-4 h-4" />
+            <Link to="/jobs" className="btn-primary">
+              <span>{copy.browseAllOpenJobs}</span>
+              <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             </Link>
-            <Link
-              to="/resume-builder"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-sm font-semibold transition-colors"
-            >
-              <FileText className="w-4 h-4" />
-              <span>Build your CV</span>
+            <Link to="/resume-builder" className="btn-secondary">
+              <FileText className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              <span>{copy.buildYourCv}</span>
             </Link>
             <Link
               to="/post-job"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 text-[#1F2A37] text-sm font-semibold transition-opacity"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 active:scale-[0.98] text-[#1F2A37] text-sm font-semibold whitespace-nowrap transition-all"
             >
-              <span>Post a job for free</span>
+              <span>{copy.postJobFree}</span>
             </Link>
           </div>
         </section>
       ) : (
         <section className="space-y-5">
-          <div className="flex items-center justify-between text-xs sm:text-sm text-[#5B6B7E]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#5B6B7E]">
             <p className="tabular-nums">
-              Showing page <span className="font-semibold text-[#1F2A37]">{safePage}</span> of{' '}
-              <span className="font-semibold text-[#1F2A37]">{totalPages}</span> ({totalOpenCount}{' '}
-              open {totalOpenCount === 1 ? 'listing' : 'listings'})
+              {copy.showingPage}{' '}
+              <span className="font-semibold text-[#1F2A37]">
+                {formatStatNumber(safePage, lang)}
+              </span>{' '}
+              {lang === 'ne' ? '/' : copy.of}{' '}
+              <span className="font-semibold text-[#1F2A37]">
+                {formatStatNumber(totalPages, lang)}
+              </span>{' '}
+              ({formatStatNumber(totalOpenCount, lang)}{' '}
+              {totalOpenCount === 1 ? copy.openListingSingular : copy.openListingsPlural})
             </p>
             <Link
               to={
@@ -230,13 +248,13 @@ export function JobsLandingPage({
                   ? `/jobs?category=${encodeURIComponent(category!)}`
                   : `/jobs?location=${encodeURIComponent(district!)}`
               }
-              className="text-xs font-semibold text-[#2F73BF] hover:text-[#1E4E8C]"
+              className="text-xs font-semibold text-[#2F73BF] hover:text-[#1E4E8C] link-underline"
             >
-              Filter with search &rarr;
+              {copy.filterWithSearch} &rarr;
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
             {visibleJobs.map((job, idx) => {
               const slotNum = (idx + 1) / 6;
               const showFeedAd =
@@ -246,7 +264,9 @@ export function JobsLandingPage({
                 slotNum <= 3;
               return (
                 <div key={job.id} className="contents">
-                  <JobCard job={job} todayAd={todayAd} />
+                  <RevealGridItem index={idx} className="h-full">
+                    <JobCard job={job} todayAd={todayAd} />
+                  </RevealGridItem>
                   {showFeedAd && <AdSlot placement="jobs_feed" className="col-span-full" />}
                 </div>
               );
@@ -262,54 +282,67 @@ export function JobsLandingPage({
       )}
 
       {/* Related Categories & Nearby Districts */}
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-        <div className="bg-white rounded-2xl border border-[#E2ECF7] p-6 space-y-4">
-          <h2 className="font-heading text-lg font-bold text-[#1E4E8C]">
-            {mode === 'category' ? 'Related job categories' : 'Explore jobs by category'}
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            {relatedCategories.map((cat) => {
-              const count = facetCounts?.jobCategories[cat];
-              return (
-                <Link
-                  key={cat}
-                  to={`/jobs/category/${jobCategoryToSlug(cat)}`}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#E2ECF7] text-xs sm:text-sm font-medium text-[#1E4E8C] transition-colors"
-                >
-                  <span>{cat}</span>
-                  {typeof count === 'number' && count > 0 && (
-                    <span className="text-xs text-[#2F73BF] tabular-nums">({count})</span>
-                  )}
-                </Link>
-              );
-            })}
+      <RevealSection>
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+          <div className="ui-card p-6 space-y-4">
+            <h2 className="card-title text-[#1E4E8C]">
+              {mode === 'category' ? copy.relatedCategoriesTitle : copy.exploreCategoriesTitle}
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {relatedCategories.map((cat) => {
+                const count = facetCounts?.jobCategories[cat];
+                return (
+                  <Link
+                    key={cat}
+                    to={`/jobs/category/${jobCategoryToSlug(cat)}`}
+                    className="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#E2ECF7] hover:border-[#2F73BF]/60 text-xs sm:text-sm font-medium text-[#1E4E8C] transition-all"
+                  >
+                    <JobCategoryIcon
+                      category={cat}
+                      size={16}
+                      className="transition-transform duration-200 group-hover:translate-x-0.5"
+                    />
+                    <span>{translateJobCategory(cat, lang)}</span>
+                    {typeof count === 'number' && count > 0 && (
+                      <span className="text-xs text-[#2F73BF] tabular-nums">
+                        ({formatStatNumber(count, lang)})
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
           </div>
-        </div>
 
-        <div className="bg-white rounded-2xl border border-[#E2ECF7] p-6 space-y-4">
-          <h2 className="font-heading text-lg font-bold text-[#1E4E8C]">
-            {mode === 'location' ? `Nearby districts to ${district}` : 'Popular districts in Nepal'}
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            {relatedDistricts.map((dist) => {
-              const count = facetCounts?.jobDistricts[dist];
-              return (
-                <Link
-                  key={dist}
-                  to={`/jobs/location/${districtToSlug(dist)}`}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#E2ECF7] text-xs sm:text-sm font-medium text-[#1E4E8C] transition-colors"
-                >
-                  <MapPin className="w-3.5 h-3.5 text-[#2F73BF]" />
-                  <span>{dist}</span>
-                  {typeof count === 'number' && count > 0 && (
-                    <span className="text-xs text-[#2F73BF] tabular-nums">({count})</span>
-                  )}
-                </Link>
-              );
-            })}
+          <div className="ui-card p-6 space-y-4">
+            <h2 className="card-title text-[#1E4E8C]">
+              {mode === 'location'
+                ? `${copy.nearbyDistrictsPrefix} ${displayDistrict}`
+                : copy.popularDistrictsTitle}
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {relatedDistricts.map((dist) => {
+                const count = facetCounts?.jobDistricts[dist];
+                return (
+                  <Link
+                    key={dist}
+                    to={`/jobs/location/${districtToSlug(dist)}`}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#E2ECF7] hover:border-[#2F73BF]/60 text-xs sm:text-sm font-medium text-[#1E4E8C] transition-all"
+                  >
+                    <MapPin className="w-4 h-4 text-[#2F73BF]" strokeWidth={1.75} aria-hidden="true" />
+                    <span>{translateLocation(dist, lang)}</span>
+                    {typeof count === 'number' && count > 0 && (
+                      <span className="text-xs text-[#2F73BF] tabular-nums">
+                        ({formatStatNumber(count, lang)})
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </RevealSection>
     </div>
   );
 }

@@ -7,11 +7,17 @@ export type JobCategory =
   | 'Engineering'
   | 'Sales & Marketing'
   | 'Hospitality'
-  | 'Government';
+  | 'Government'
+  | 'Other';
 
 export type JobType = 'Full-time' | 'Part-time' | 'Contract' | 'Internship' | 'Remote';
 
-export type ExperienceLevel = 'Entry Level' | 'Mid Level' | 'Senior Level' | 'Executive';
+export type ExperienceLevel =
+  | 'Entry Level'
+  | 'Mid Level'
+  | 'Senior Level'
+  | 'Executive'
+  | 'Not specified';
 
 export type TenderSector =
   | 'Construction & Infrastructure'
@@ -44,6 +50,7 @@ export interface Job {
   aboutCompany?: string;
   companyWebsite?: string;
   deadline: string; // YYYY-MM-DD (AD)
+  deadlineAuto?: boolean;
   publishedAt: string; // YYYY-MM-DD (AD)
   createdAt?: string;
   updatedAt?: string;
@@ -51,6 +58,23 @@ export interface Job {
   featured: boolean;
   submittedVia?: 'public-form' | 'admin';
   authorId?: string;
+}
+
+export function formatJobLocation(location?: string): string {
+  const trimmed = (location || '').trim();
+  if (!trimmed || trimmed.toLowerCase() === 'nepal') {
+    return 'Nationwide';
+  }
+  return trimmed;
+}
+
+export function isJobIncomplete(
+  job: Pick<Job, 'description' | 'applyUrl' | 'howToApply'>
+): boolean {
+  const missingDescription = !job.description || !job.description.trim();
+  const missingApply =
+    (!job.applyUrl || !job.applyUrl.trim()) && (!job.howToApply || !job.howToApply.trim());
+  return missingDescription || missingApply;
 }
 
 export function getJobRequirementsText(job: Pick<Job, 'requirementsText' | 'requirements'>): string {
@@ -71,8 +95,8 @@ export interface SubmissionContact {
   id: string;
   jobId: string;
   company: string;
-  contactEmail: string;
-  contactPhone: string;
+  contactEmail?: string;
+  contactPhone?: string;
   submittedAt?: string;
   authorId?: string;
 }
@@ -280,6 +304,7 @@ export const JOB_CATEGORIES: JobCategory[] = [
   'Sales & Marketing',
   'Hospitality',
   'Government',
+  'Other',
 ];
 
 export const JOB_TYPES: JobType[] = [

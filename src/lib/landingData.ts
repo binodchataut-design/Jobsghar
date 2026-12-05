@@ -91,6 +91,8 @@ export const JOB_CATEGORY_INTROS: Record<JobCategory, string> = {
     'From boutique Kathmandu heritage hotels and Pokhara lakeside resorts to Chitwan safari lodges, trekking operators, and fine-dining kitchens, hospitality remains one of Nepal’s signature service industries. Employers hire front-office executives, guest relations specialists, culinary staff, housekeeping supervisors, F&B service managers, and travel coordinators. Warm professionalism, multilingual communication, shift flexibility, and reservation software familiarity go a long way in this sector.',
   Government:
     'Public institutions, autonomous boards, local municipalities, provincial ministries, and state-owned enterprises publish contract, technical, and project-based openings alongside formal civil service calls. Positions frequently include municipal engineers, IT officers, legal advisors, agriculture technicians, and administrative assistants. Pay close attention to submission deadlines in Bikram Sambat and AD, required notarized academic documents, citizenship copies, and official portal application formats.',
+  Other:
+    'Employers across Nepal regularly hire for specialized, multi-disciplinary, administrative, logistics, operations, creative, and emerging roles that sit outside traditional industry tracks. Browse open vacancies listed under Other categories nationwide, review any role details provided by the hiring organization, and prepare a clean CV to apply quickly.',
 };
 
 export const TENDER_SECTOR_INTROS: Record<TenderSector, string> = {
@@ -614,6 +616,7 @@ export function getRelatedJobCategories(category: JobCategory): JobCategory[] {
     'Sales & Marketing': ['Banking & Finance', 'Hospitality', 'IT', 'NGO/INGO'],
     Hospitality: ['Sales & Marketing', 'Health', 'Education', 'Banking & Finance'],
     Government: ['Engineering', 'Health', 'Education', 'Banking & Finance'],
+    Other: ['Sales & Marketing', 'IT', 'NGO/INGO', 'Education'],
   };
   return pairs[category] || JOB_CATEGORIES.filter((c) => c !== category).slice(0, 4);
 }
@@ -638,7 +641,9 @@ export function computeFacetCounts(
     if (job.status !== 'published' || isJobExpired(job.deadline, todayAd)) continue;
     totalOpenJobs++;
     jobCategories[job.category] = (jobCategories[job.category] || 0) + 1;
-    jobDistricts[job.location] = (jobDistricts[job.location] || 0) + 1;
+    if (job.location && job.location !== 'Nepal') {
+      jobDistricts[job.location] = (jobDistricts[job.location] || 0) + 1;
+    }
   }
 
   let totalOpenTenders = 0;

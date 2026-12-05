@@ -8,7 +8,7 @@ import type {
   SiteSettings,
   Tender,
 } from '../types/portal.ts';
-import { getJobRequirementsText } from '../types/portal.ts';
+import { formatJobLocation, getJobRequirementsText } from '../types/portal.ts';
 import { isJobExpired, isTenderClosed, formatAdDate, adToBs } from './bsDate.ts';
 import { CV_FAQS } from './cvGuide.ts';
 import {
@@ -352,13 +352,20 @@ function resolvePageMetaInner(
     }
 
     const expired = isJobExpired(job.deadline, todayAd);
+    const trimmedTitle = job.title?.trim() || '';
+    const trimmedCompany = job.company?.trim() || '';
+    const trimmedDescription = job.description?.trim() || '';
+    const displayLocation = formatJobLocation(job.location);
+    const isNationwide = !job.location?.trim() || job.location.trim().toLowerCase() === 'nepal';
+    const locationPhrase = isNationwide ? 'Nepal (Nationwide)' : `${displayLocation}, Nepal`;
+
     const reqText = getJobRequirementsText(job);
-    const schemaDescParts = [job.description.trim()];
+    const schemaDescParts = [trimmedDescription];
     if (reqText) {
       schemaDescParts.push(`Requirements:\n${reqText}`);
     }
     if (job.aboutCompany && job.aboutCompany.trim()) {
-      schemaDescParts.push(`About ${job.company}:\n${job.aboutCompany.trim()}`);
+      schemaDescParts.push(`About ${trimmedCompany}:\n${job.aboutCompany.trim()}`);
     }
     const schemaDescription = schemaDescParts.filter(Boolean).join('\n\n');
 
@@ -367,27 +374,40 @@ function resolvePageMetaInner(
         ? job.companyWebsite.trim()
         : undefined;
 
+    const expMetaPart =
+      job.experienceLevel && job.experienceLevel !== 'Not specified'
+        ? ` · ${job.experienceLevel}`
+        : '';
+    const deadlineMetaPart = job.deadlineAuto
+      ? 'Open until filled.'
+      : `Apply before ${formatAdDate(job.deadline)}.`;
+
+    const canEmitJobPostingJsonLd =
+      !expired &&
+      trimmedTitle.length > 0 &&
+      trimmedCompany.length > 0 &&
+      trimmedDescription.length >= 20;
+
     return {
-      title: `${job.title} at ${job.company} (${job.location}) | JobsGhar`,
+      title: `${trimmedTitle} at ${trimmedCompany} (${displayLocation}) | JobsGhar`,
       description: expired
-        ? `This job posting for ${job.title} at ${job.company} in ${job.location}, Nepal has expired.`
-        : `${job.title} at ${job.company} in ${job.location}, Nepal. ${job.jobType} · ${job.experienceLevel}. Apply before ${formatAdDate(job.deadline)}.`,
+        ? `This job posting for ${trimmedTitle} at ${trimmedCompany} in ${locationPhrase} has expired.`
+        : `${trimmedTitle} at ${trimmedCompany} in ${locationPhrase}. ${job.jobType}${expMetaPart}. ${deadlineMetaPart}`,
       canonicalUrl,
       robots: expired ? 'noindex, nofollow' : 'index, follow',
       ogType: 'article',
-      jsonLd: expired
-        ? null
-        : {
+      jsonLd: canEmitJobPostingJsonLd
+        ? {
             '@context': 'https://schema.org',
             '@type': 'JobPosting',
-            title: job.title,
+            title: trimmedTitle,
             description: schemaDescription,
             datePosted: job.publishedAt,
             validThrough: `${job.deadline}T23:59:59+05:45`,
             employmentType: job.jobType.toUpperCase().replace('-', '_'),
             hiringOrganization: {
               '@type': 'Organization',
-              name: job.company,
+              name: trimmedCompany,
               ...(safeWebsite ? { sameAs: safeWebsite } : {}),
               ...(job.logoUrl
                 ? {
@@ -399,11 +419,12 @@ function resolvePageMetaInner(
               '@type': 'Place',
               address: {
                 '@type': 'PostalAddress',
-                addressLocality: job.location,
+                ...(isNationwide ? {} : { addressLocality: displayLocation }),
                 addressCountry: 'NP',
               },
             },
-          },
+          }
+        : null,
     };
   }
 

@@ -21,6 +21,7 @@ import {
   mergeSiteSettings,
   normalizeHomeSectionOrder,
 } from './siteDefaults';
+import { addDaysAd, getTodayNepalAd } from './bsDate';
 
 interface FirestoreFieldValue {
   stringValue?: string;
@@ -146,16 +147,24 @@ export async function fetchPublishedJobsPublicRest(): Promise<Job[]> {
     const f = doc.fields;
     const id = docIdFromName(doc.name);
     const legacyReqs = getStrArray(f, 'requirements');
+    const publishedAt =
+      getStr(f, 'publishedAt') ||
+      (doc.createTime ? doc.createTime.slice(0, 10) : getTodayNepalAd());
+    const rawDeadline = getStr(f, 'deadline');
+    const deadline = rawDeadline || addDaysAd(publishedAt, 30);
+    const rawDeadlineAuto = getOptBool(f, 'deadlineAuto');
+    const deadlineAuto =
+      typeof rawDeadlineAuto === 'boolean' ? rawDeadlineAuto : !rawDeadline ? true : undefined;
     return {
       id,
       slug: getStr(f, 'slug') || id,
       title: getStr(f, 'title'),
       company: getStr(f, 'company'),
       logoUrl: getOptStr(f, 'logoUrl'),
-      category: (getStr(f, 'category') || 'IT') as JobCategory,
-      location: getStr(f, 'location'),
+      category: (getStr(f, 'category') || 'Other') as JobCategory,
+      location: getStr(f, 'location') || 'Nepal',
       jobType: (getStr(f, 'jobType') || 'Full-time') as JobType,
-      experienceLevel: (getStr(f, 'experienceLevel') || 'Mid Level') as ExperienceLevel,
+      experienceLevel: (getStr(f, 'experienceLevel') || 'Not specified') as ExperienceLevel,
       salary: getOptStr(f, 'salary'),
       description: getStr(f, 'description'),
       requirementsText: getOptStr(f, 'requirementsText'),
@@ -164,8 +173,9 @@ export async function fetchPublishedJobsPublicRest(): Promise<Job[]> {
       applyUrl: getOptStr(f, 'applyUrl'),
       aboutCompany: getOptStr(f, 'aboutCompany'),
       companyWebsite: getOptStr(f, 'companyWebsite'),
-      deadline: getStr(f, 'deadline'),
-      publishedAt: getStr(f, 'publishedAt'),
+      deadline,
+      deadlineAuto,
+      publishedAt,
       status: (getStr(f, 'status') || 'published') as RecordStatus,
       featured: getBool(f, 'featured'),
       authorId: getOptStr(f, 'authorId'),

@@ -1,7 +1,14 @@
 /**
- * Phase 0 Security Test Specification for JobsGhar Firestore Rules.
- * Verifies that all adversarial payloads are rejected with PERMISSION_DENIED.
+ * Phase 0 Security Test Specification & Verification Runner for JobsGhar Firestore Rules.
+ * Verifies optional-first job creation rules as well as all adversarial payloads rejected with PERMISSION_DENIED.
+ *
+ * Run directly with: npx tsx firestore.rules.test.ts
  */
+
+import fs from 'fs';
+import path from 'path';
+import assert from 'assert';
+import { fileURLToPath } from 'url';
 
 export interface DirtyDozenCase {
   id: number;
@@ -28,7 +35,7 @@ export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
     collection: 'jobs',
     operation: 'create',
     expected: 'PERMISSION_DENIED',
-    description: 'Public visitors can only create jobs with status == "pending" and featured == false.',
+    description: 'Public visitors can only create jobs with status == "pending" and featured == false (or omitted).',
   },
   {
     id: 2,
@@ -84,7 +91,7 @@ export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
     collection: 'jobs',
     operation: 'create',
     expected: 'PERMISSION_DENIED',
-    description: 'description (>5000), requirementsText (>5000), and aboutCompany (>3000) limits are enforced.',
+    description: 'When present, description (>5000), requirementsText (>5000), and aboutCompany (>3000) limits are enforced.',
   },
   {
     id: 9,
@@ -96,35 +103,35 @@ export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
   },
   {
     id: 10,
-    name: 'Missing Both applyUrl and howToApply',
+    name: 'Missing Required Title or Company',
     collection: 'jobs',
     operation: 'create',
     expected: 'PERMISSION_DENIED',
-    description: 'At least one of applyUrl (https://) or howToApply text must be present.',
+    description: 'Job title (3-140 chars) and company (2-120 chars) remain strictly required on create.',
   },
   {
     id: 11,
-    name: 'Disallowed District or Category',
+    name: 'Disallowed District or Category When Provided',
     collection: 'jobs',
     operation: 'create',
     expected: 'PERMISSION_DENIED',
-    description: 'Job category must be in the 9 allowed categories and location must be one of Nepal 77 districts.',
+    description: 'When provided, category must be in the 10 allowed categories (including Other) and location must be Nepal or one of Nepal 77 districts.',
   },
   {
     id: 12,
-    name: 'Invalid or Over-90-Day Deadline',
+    name: 'Invalid or Over-90-Day Deadline When Provided',
     collection: 'jobs',
     operation: 'create',
     expected: 'PERMISSION_DENIED',
-    description: 'Public job deadlines must be strictly in the future and at most 90 days ahead.',
+    description: 'When provided on public create, deadlines must be strictly in the future and at most 90 days ahead.',
   },
   {
     id: 13,
-    name: 'Orphan Job Without Submission Contact',
-    collection: 'jobs',
+    name: 'Invalid Optional Contact Email or Phone Format',
+    collection: 'submissionContacts',
     operation: 'create',
     expected: 'PERMISSION_DENIED',
-    description: 'Public job create requires an atomic matching submissionContacts/{jobId} via existsAfter().',
+    description: 'contactEmail and contactPhone are optional on submissionContacts, but when provided must match email/phone rules.',
   },
   {
     id: 14,
@@ -287,3 +294,149 @@ export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
     description: 'Visitors and unverified users cannot toggle adsEnabled, adPreviewMode, or analyticsEnabled.',
   },
 ];
+
+function extractFunctionBody(source: string, fnName: string): string {
+  const start = source.indexOf(`function ${fnName}(`);
+  assert.ok(start >= 0, `Expected function ${fnName} in firestore.rules`);
+  const braceOpen = source.indexOf('{', start);
+  let depth = 0;
+  for (let i = braceOpen; i < source.length; i++) {
+    if (source[i] === '{') depth++;
+    else if (source[i] === '}') {
+      depth--;
+      if (depth === 0) {
+        return source.slice(braceOpen + 1, i);
+      }
+    }
+  }
+  throw new Error(`Unclosed function body for ${fnName}`);
+}
+
+function extractMatchBlock(source: string, matchPath: string): string {
+  const header = `match ${matchPath}`;
+  const start = source.indexOf(header);
+  assert.ok(start >= 0, `Expected ${header} in firestore.rules`);
+  const braceOpen = source.indexOf('{', start + header.length);
+  let depth = 0;
+  for (let i = braceOpen; i < source.length; i++) {
+    if (source[i] === '{') depth++;
+    else if (source[i] === '}') {
+      depth--;
+      if (depth === 0) {
+        return source.slice(braceOpen + 1, i);
+      }
+    }
+  }
+  throw new Error(`Unclosed match block for ${matchPath}`);
+}
+
+export function runRulesSuite(): void {
+  const rulesPath = path.resolve(process.cwd(), 'firestore.rules');
+  const rules = fs.readFileSync(rulesPath, 'utf-8');
+
+  const validJobBody = extractFunctionBody(rules, 'isValidJob');
+  const validPublicJobBody = extractFunctionBody(rules, 'isValidPublicJobCreate');
+  const validContactBody = extractFunctionBody(rules, 'isValidSubmissionContact');
+  const jobsMatch = extractMatchBlock(rules, '/jobs/{jobId}');
+  const contactsMatch = extractMatchBlock(rules, '/submissionContacts/{contactId}');
+
+  // 1. Only slug, title, company, status, authorId, createdAt, updatedAt are required on Job
+  const hasAllMatch = validJobBody.match(/data\.keys\(\)\.hasAll\(\[([\s\S]*?)\]\)/);
+  assert.ok(hasAllMatch, 'isValidJob must declare data.keys().hasAll(...)');
+  const requiredJobKeys = Array.from(hasAllMatch[1].matchAll(/'([^']+)'/g)).map((m) => m[1]);
+  assert.deepStrictEqual(
+    requiredJobKeys.sort(),
+    ['authorId', 'company', 'createdAt', 'slug', 'status', 'title', 'updatedAt'],
+    'isValidJob required keys must be ONLY slug, title, company, status, authorId, createdAt, updatedAt'
+  );
+
+  // 2. Optional job fields are accepted in hasOnly and guarded when absent
+  for (const optKey of [
+    'category',
+    'location',
+    'jobType',
+    'experienceLevel',
+    'salary',
+    'description',
+    'requirementsText',
+    'howToApply',
+    'applyUrl',
+    'aboutCompany',
+    'companyWebsite',
+    'deadline',
+    'deadlineAuto',
+    'publishedAt',
+    'featured',
+    'logoUrl',
+  ]) {
+    assert.ok(validJobBody.includes(`'${optKey}'`), `isValidJob must allow optional key ${optKey}`);
+    assert.ok(
+      validJobBody.includes(`!('${optKey}' in data)`),
+      `isValidJob must guard optional key ${optKey} with !('${optKey}' in data)`
+    );
+  }
+
+  // 3. Category allows 'Other', location allows 'Nepal', experienceLevel allows 'Not specified'
+  assert.ok(validJobBody.includes("'Other'"), 'isValidJob must allow category Other');
+  assert.ok(validJobBody.includes("data.location == 'Nepal'"), 'isValidJob must allow location Nepal');
+  assert.ok(
+    validJobBody.includes("'Not specified'"),
+    'isValidJob must allow experienceLevel Not specified'
+  );
+
+  // 4. Size limits remain enforced when optional fields are present
+  assert.ok(validJobBody.includes('data.title.size() >= 3 && data.title.size() <= 140'));
+  assert.ok(validJobBody.includes('data.company.size() >= 2 && data.company.size() <= 120'));
+  assert.ok(validJobBody.includes('data.description.size() <= 5000'));
+  assert.ok(validJobBody.includes('data.requirementsText.size() <= 5000'));
+  assert.ok(validJobBody.includes('data.aboutCompany.size() <= 3000'));
+  assert.ok(validJobBody.includes('data.howToApply.size() <= 1500'));
+  assert.ok(validJobBody.includes('data.salary.size() <= 80'));
+  assert.ok(validJobBody.includes('isValidHttpsUrl(data.applyUrl)'));
+  assert.ok(validJobBody.includes('isValidHttpsUrl(data.companyWebsite)'));
+
+  // 5. Public job create: pending-only, non-featured, authorId == 'public', no forced submissionContacts or requirementsText
+  assert.ok(validPublicJobBody.includes("data.status == 'pending'"));
+  assert.ok(validPublicJobBody.includes("data.authorId == 'public'"));
+  assert.ok(validPublicJobBody.includes("!('featured' in data) || data.featured == false"));
+  assert.ok(!validPublicJobBody.includes('submissionContacts'), 'Public job create must NOT require submissionContacts');
+  assert.ok(!validPublicJobBody.includes('requirementsText'), 'Public job create must NOT require requirementsText');
+  assert.ok(
+    validPublicJobBody.includes("!('deadline' in data) || isValidFutureDeadline90d(data.deadline)"),
+    'Public job create must validate future deadline only when deadline is present'
+  );
+
+  // 6. Jobs match block: public cannot update or delete; admin approval only; requirementsText not forced
+  assert.ok(jobsMatch.includes('allow update: if isAdmin()'));
+  assert.ok(jobsMatch.includes('allow delete: if isAdmin()'));
+  assert.ok(jobsMatch.includes("'deadlineAuto'"));
+  assert.ok(!jobsMatch.includes("('requirementsText' in incoming())"));
+
+  // 7. SubmissionContact: email & phone optional, still validated when present, linked to pending job, non-updatable
+  const contactHasAllMatch = validContactBody.match(/data\.keys\(\)\.hasAll\(\[([\s\S]*?)\]\)/);
+  assert.ok(contactHasAllMatch, 'isValidSubmissionContact must declare data.keys().hasAll(...)');
+  const requiredContactKeys = Array.from(contactHasAllMatch[1].matchAll(/'([^']+)'/g)).map((m) => m[1]);
+  assert.deepStrictEqual(
+    requiredContactKeys.sort(),
+    ['authorId', 'company', 'jobId', 'submittedAt'],
+    'isValidSubmissionContact must not require contactEmail or contactPhone'
+  );
+  assert.ok(validContactBody.includes("!('contactEmail' in data) || isValidEmail(data.contactEmail)"));
+  assert.ok(validContactBody.includes("!('contactPhone' in data) || isValidPhone(data.contactPhone)"));
+  assert.ok(contactsMatch.includes('allow update: if false;'));
+  assert.ok(contactsMatch.includes('allow get: if isAdmin()'));
+  assert.ok(contactsMatch.includes("data.status == 'pending'"));
+
+  console.log(
+    `[firestore.rules.test.ts] All optional-first and security rule assertions passed (${DIRTY_DOZEN_CASES.length} threat cases documented).`
+  );
+}
+
+const isDirectRun =
+  typeof process !== 'undefined' &&
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isDirectRun) {
+  runRulesSuite();
+}

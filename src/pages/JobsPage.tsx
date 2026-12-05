@@ -1,18 +1,31 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Search, RotateCcw } from 'lucide-react';
+import { Briefcase, Search, RotateCcw } from 'lucide-react';
 import type { Job, PaginationMeta } from '../types/portal';
 import {
   JOB_CATEGORIES,
   JOB_TYPES,
   EXPERIENCE_LEVELS,
   NEPAL_DISTRICTS,
+  formatJobLocation,
 } from '../types/portal';
 import { useRouter } from '../lib/router';
 import { isJobExpired } from '../lib/bsDate';
+import {
+  SITE_COPY,
+  formatStatNumber,
+  translateExperienceLevel,
+  translateJobCategory,
+  translateJobType,
+  translateLocation,
+  useSiteLanguage,
+} from '../lib/i18n';
 import { JobCard } from '../components/JobCard';
 import { PaginationNav } from '../components/PaginationNav';
 import { AdSlot } from '../components/AdSlot';
 import { EmptyState } from '../components/EmptyState';
+import { PageHeader } from '../components/PageHeader';
+import { JobCardSkeletonGrid } from '../components/ListSkeletons';
+import { RevealGridItem } from '../components/MotionPrimitives';
 
 export function JobsPage({
   jobs,
@@ -26,6 +39,10 @@ export function JobsPage({
   hydratedFullData?: boolean;
 }) {
   const { search, navigate } = useRouter();
+  const { lang } = useSiteLanguage();
+  const copy = SITE_COPY[lang].jobs;
+  const common = SITE_COPY[lang].common;
+
   const params = useMemo(() => new URLSearchParams(search), [search]);
 
   const [q, setQ] = useState(params.get('q') || '');
@@ -76,7 +93,8 @@ export function JobsPage({
     return jobs
       .filter((job) => {
         if (queryLower) {
-          const hay = `${job.title} ${job.company} ${job.category} ${job.location} ${job.description}`.toLowerCase();
+          const hay =
+            `${job.title} ${job.company} ${job.category} ${job.location} ${formatJobLocation(job.location)} ${job.description || ''}`.toLowerCase();
           if (!hay.includes(queryLower)) return false;
         }
         if (category && job.category !== category) return false;
@@ -96,7 +114,9 @@ export function JobsPage({
   const hasFilters = Boolean(q || category || location || jobType || experienceLevel);
   const pageSize = 20;
   const usingServerSlice = !hydratedFullData && !hasFilters && Boolean(ssrPagination);
-  const totalCount = usingServerSlice ? (ssrPagination?.totalItems ?? filteredJobs.length) : filteredJobs.length;
+  const totalCount = usingServerSlice
+    ? (ssrPagination?.totalItems ?? filteredJobs.length)
+    : filteredJobs.length;
   const totalPages = usingServerSlice
     ? Math.max(1, ssrPagination?.totalPages ?? 1)
     : Math.max(1, Math.ceil(totalCount / pageSize));
@@ -105,6 +125,8 @@ export function JobsPage({
   const visibleJobs = usingServerSlice
     ? filteredJobs.slice(0, pageSize)
     : filteredJobs.slice((safePage - 1) * pageSize, safePage * pageSize);
+
+  const showSkeletons = !hydratedFullData && jobs.length === 0 && !ssrPagination;
 
   const extraQuery = useMemo(() => {
     const p = new URLSearchParams();
@@ -116,22 +138,31 @@ export function JobsPage({
     return p;
   }, [q, category, location, jobType, experienceLevel]);
 
+  const resultCountLabel =
+    totalCount === 0
+      ? copy.showingZero
+      : lang === 'ne'
+        ? `${formatStatNumber(totalCount, lang)} ${copy.ofWord} ${formatStatNumber(visibleJobs.length, lang)} ${
+            totalCount === 1 ? copy.jobSingular : copy.jobsPlural
+          } ${copy.showingPrefix}`
+        : `${copy.showingPrefix} ${formatStatNumber(visibleJobs.length, lang)} ${copy.ofWord} ${formatStatNumber(totalCount, lang)} ${
+            totalCount === 1 ? copy.jobSingular : copy.jobsPlural
+          }`;
+
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
-      <div className="mb-8 space-y-2">
-        <h1 className="font-heading text-3xl sm:text-4xl font-bold text-[#1E4E8C]">
-          Jobs in Nepal
-        </h1>
-        <p className="text-sm sm:text-base text-[#5B6B7E]">
-          Search and filter openings by category, Nepal district, job type, and experience level.
-        </p>
-      </div>
+    <div className="page-container py-8 sm:py-10">
+      <PageHeader
+        icon={<Briefcase className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
+        title={copy.title}
+        subtitle={copy.subtitle}
+        className="mb-7"
+      />
 
       {/* Search & Filters Card */}
-      <div className="bg-white rounded-2xl border border-[#E2ECF7] p-5 sm:p-6 mb-6">
+      <div className="ui-card p-5 sm:p-6 mb-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
           <div className="lg:col-span-4 flex items-center gap-2.5 px-3.5 min-h-[44px] rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] focus-within:border-[#2F73BF] focus-within:bg-white transition-colors">
-            <Search className="w-4 h-4 text-[#5B6B7E] shrink-0" />
+            <Search className="w-4 h-4 text-[#5B6B7E] shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <input
               type="text"
               value={q}
@@ -140,8 +171,8 @@ export function JobsPage({
                 setQ(val);
                 syncUrl({ q: val, category, location, type: jobType, level: experienceLevel });
               }}
-              placeholder="Search title, company, skills..."
-              aria-label="Search jobs"
+              placeholder={copy.searchPlaceholder}
+              aria-label={copy.searchAria}
               className="w-full min-w-0 bg-transparent text-sm text-[#1F2A37] placeholder:text-[#5B6B7E] focus:outline-none"
             />
           </div>
@@ -154,13 +185,13 @@ export function JobsPage({
                 setCategory(val);
                 syncUrl({ q, category: val, location, type: jobType, level: experienceLevel });
               }}
-              aria-label="Filter by category"
+              aria-label={copy.categoryAria}
               className="w-full min-h-[44px] px-3 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#2F73BF] cursor-pointer"
             >
-              <option value="">All Categories</option>
+              <option value="">{copy.allCategories}</option>
               {JOB_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
-                  {c}
+                  {translateJobCategory(c, lang)}
                 </option>
               ))}
             </select>
@@ -174,13 +205,14 @@ export function JobsPage({
                 setLocation(val);
                 syncUrl({ q, category, location: val, type: jobType, level: experienceLevel });
               }}
-              aria-label="Filter by Nepal district"
+              aria-label={copy.districtAria}
               className="w-full min-h-[44px] px-3 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#2F73BF] cursor-pointer"
             >
-              <option value="">All Districts</option>
+              <option value="">{copy.allDistricts}</option>
+              <option value="Nepal">{common.nationwide}</option>
               {NEPAL_DISTRICTS.map((d) => (
                 <option key={d} value={d}>
-                  {d}
+                  {translateLocation(d, lang)}
                 </option>
               ))}
             </select>
@@ -194,13 +226,13 @@ export function JobsPage({
                 setJobType(val);
                 syncUrl({ q, category, location, type: val, level: experienceLevel });
               }}
-              aria-label="Filter by job type"
+              aria-label={copy.jobTypeAria}
               className="w-full min-h-[44px] px-3 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#2F73BF] cursor-pointer"
             >
-              <option value="">All Job Types</option>
+              <option value="">{copy.allJobTypes}</option>
               {JOB_TYPES.map((t) => (
                 <option key={t} value={t}>
-                  {t}
+                  {translateJobType(t, lang)}
                 </option>
               ))}
             </select>
@@ -214,13 +246,13 @@ export function JobsPage({
                 setExperienceLevel(val);
                 syncUrl({ q, category, location, type: jobType, level: val });
               }}
-              aria-label="Filter by experience level"
+              aria-label={copy.experienceAria}
               className="w-full min-h-[44px] px-3 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#2F73BF] cursor-pointer"
             >
-              <option value="">All Experience</option>
+              <option value="">{copy.allExperience}</option>
               {EXPERIENCE_LEVELS.map((lvl) => (
                 <option key={lvl} value={lvl}>
-                  {lvl}
+                  {translateExperienceLevel(lvl, lang)}
                 </option>
               ))}
             </select>
@@ -230,39 +262,37 @@ export function JobsPage({
 
       {/* Result Count Above Grid */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4 text-sm">
-        <p className="text-[#5B6B7E] tabular-nums">
-          {totalCount === 0
-            ? 'Showing 0 jobs'
-            : `Showing ${visibleJobs.length} of ${totalCount} ${totalCount === 1 ? 'job' : 'jobs'}`}
-        </p>
+        <p className="text-[#5B6B7E] tabular-nums">{resultCountLabel}</p>
         {hasFilters && (
           <button
             type="button"
             onClick={handleClear}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C] cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C] active:scale-[0.98] transition-all cursor-pointer"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
-            Reset filters
+            <RotateCcw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+            <span className="link-underline">{copy.resetFilters}</span>
           </button>
         )}
       </div>
 
       {/* Results Grid */}
-      {visibleJobs.length === 0 ? (
+      {showSkeletons ? (
+        <JobCardSkeletonGrid count={6} />
+      ) : visibleJobs.length === 0 ? (
         hasFilters ? (
           <EmptyState
             variant="search"
-            title="No results found"
-            description="Try a different keyword or district."
-            actionLabel="Clear filters"
+            title={copy.noResultsTitle}
+            description={copy.noResultsBody}
+            actionLabel={copy.clearFilters}
             onAction={handleClear}
           />
         ) : (
           <EmptyState
             variant="jobs"
-            title="No open jobs right now"
-            description="Check back soon or post a job for free."
-            actionLabel="Post a job for free"
+            title={copy.noOpenJobsTitle}
+            description={copy.noOpenJobsBody}
+            actionLabel={copy.postJobFree}
             actionTo="/post-job"
           />
         )
@@ -275,7 +305,9 @@ export function JobsPage({
                 visibleJobs.length >= 3 && (idx + 1) % 6 === 0 && slotNum <= 3;
               return (
                 <div key={job.id} className="contents">
-                  <JobCard job={job} todayAd={todayAd} />
+                  <RevealGridItem index={idx} className="h-full">
+                    <JobCard job={job} todayAd={todayAd} />
+                  </RevealGridItem>
                   {showFeedAd && <AdSlot placement="jobs_feed" className="col-span-full" />}
                 </div>
               );

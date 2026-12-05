@@ -1,6 +1,6 @@
 import type { FacetCounts, SiteSettings } from '../types/portal';
 import { JOB_CATEGORIES, TENDER_SECTORS } from '../types/portal';
-import { mergeSiteSettings } from '../lib/siteDefaults';
+import { DEFAULT_SITE_SETTINGS, mergeSiteSettings } from '../lib/siteDefaults';
 import { Link } from '../lib/router';
 import {
   districtToSlug,
@@ -8,7 +8,15 @@ import {
   jobCategoryToSlug,
   tenderSectorToSlug,
 } from '../lib/landingData';
+import {
+  SITE_COPY,
+  translateJobCategory,
+  translateLocation,
+  translateTenderSector,
+  useSiteLanguage,
+} from '../lib/i18n';
 import { JobsGharLogoIcon } from './Icons';
+import { LanguageSwitch } from './LanguageSwitch';
 
 type SocialId = 'facebook' | 'instagram' | 'tiktok' | 'linkedin' | 'whatsapp';
 
@@ -58,6 +66,8 @@ export function Footer({
   facetCounts?: FacetCounts;
   siteSettings?: SiteSettings;
 }) {
+  const { lang } = useSiteLanguage();
+  const copy = SITE_COPY[lang].footer;
   const settings = mergeSiteSettings(siteSettings);
   const topLocations = getTopLocationDistricts(facetCounts?.jobDistricts || {}, 12);
 
@@ -71,9 +81,15 @@ export function Footer({
     Boolean(item.url && /^https:\/\//i.test(item.url.trim()))
   );
 
+  const copyrightDisplay =
+    !settings.copyrightText?.trim() ||
+    settings.copyrightText.trim() === DEFAULT_SITE_SETTINGS.copyrightText
+      ? copy.copyrightDefault
+      : settings.copyrightText;
+
   return (
     <footer className="bg-[#1E4E8C] text-white mt-20 print:hidden">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+      <div className="page-container py-12">
         {/* Main Minimal Row: Brand Left + 3 Short Link Columns Right */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/15">
           <div className="md:col-span-5 space-y-3.5 max-w-sm">
@@ -81,13 +97,11 @@ export function Footer({
               <div className="bg-white rounded-xl p-1">
                 <JobsGharLogoIcon className="w-7 h-7" />
               </div>
-              <span className="font-heading text-xl font-bold tracking-tight text-white">
+              <span lang="en" className="font-heading text-xl font-bold tracking-tight text-white">
                 {settings.siteName}
               </span>
             </Link>
-            <p className="text-sm text-[#EAF3FC]/90 leading-relaxed">
-              Nepal&apos;s free job and tender portal.
-            </p>
+            <p className="text-sm text-[#EAF3FC]/90 leading-relaxed">{copy.tagline}</p>
 
             {socialLinks.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -110,63 +124,65 @@ export function Footer({
 
           <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
             <div className="space-y-3">
-              <p className="font-heading text-sm font-semibold text-white">Explore</p>
+              <p className="font-heading text-sm font-semibold text-white">{copy.exploreHeading}</p>
               <ul className="space-y-2.5 text-sm text-[#EAF3FC]/90">
                 <li>
                   <Link to="/jobs" className="hover:text-white transition-colors">
-                    Jobs
+                    {copy.jobs}
                   </Link>
                 </li>
                 <li>
                   <Link to="/tenders" className="hover:text-white transition-colors">
-                    Tenders
+                    {copy.tenders}
                   </Link>
                 </li>
                 <li>
                   <Link to="/resume-builder" className="hover:text-white transition-colors">
-                    Resume Builder
+                    {copy.resumeBuilder}
                   </Link>
                 </li>
                 <li>
                   <Link to="/blog" className="hover:text-white transition-colors">
-                    Blog
+                    {copy.blog}
                   </Link>
                 </li>
               </ul>
             </div>
 
             <div className="space-y-3">
-              <p className="font-heading text-sm font-semibold text-white">For employers</p>
+              <p className="font-heading text-sm font-semibold text-white">
+                {copy.employersHeading}
+              </p>
               <ul className="space-y-2.5 text-sm text-[#EAF3FC]/90">
                 <li>
                   <Link to="/post-job" className="hover:text-white transition-colors">
-                    Post a job
+                    {copy.postJob}
                   </Link>
                 </li>
                 <li>
                   <Link to="/contact" className="hover:text-white transition-colors">
-                    Contact
+                    {copy.contact}
                   </Link>
                 </li>
               </ul>
             </div>
 
             <div className="space-y-3">
-              <p className="font-heading text-sm font-semibold text-white">Company</p>
+              <p className="font-heading text-sm font-semibold text-white">{copy.companyHeading}</p>
               <ul className="space-y-2.5 text-sm text-[#EAF3FC]/90">
                 <li>
                   <Link to="/about" className="hover:text-white transition-colors">
-                    About
+                    {copy.about}
                   </Link>
                 </li>
                 <li>
                   <Link to="/privacy" className="hover:text-white transition-colors">
-                    Privacy
+                    {copy.privacy}
                   </Link>
                 </li>
                 <li>
                   <Link to="/terms" className="hover:text-white transition-colors">
-                    Terms
+                    {copy.terms}
                   </Link>
                 </li>
               </ul>
@@ -176,55 +192,58 @@ export function Footer({
 
         {/* Compact SEO Directory Links */}
         <div
-          aria-label="Browse jobs and tenders directory"
+          aria-label={copy.directoryAria}
           className="py-6 border-b border-white/15 space-y-2.5 text-[13px] leading-relaxed text-[#EAF3FC]/80"
         >
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <span className="text-white/75 font-medium">Jobs by category:</span>
+            <span className="text-white/80 font-medium">{copy.jobsByCategory}</span>
             {JOB_CATEGORIES.map((cat) => (
               <Link
                 key={cat}
                 to={`/jobs/category/${jobCategoryToSlug(cat)}`}
                 className="hover:text-white hover:underline transition-colors"
               >
-                {cat}
+                {translateJobCategory(cat, lang)}
               </Link>
             ))}
           </div>
 
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <span className="text-white/75 font-medium">Jobs by location:</span>
+            <span className="text-white/80 font-medium">{copy.jobsByLocation}</span>
             {topLocations.map((item) => (
               <Link
                 key={item.district}
                 to={`/jobs/location/${districtToSlug(item.district)}`}
                 className="hover:text-white hover:underline transition-colors"
               >
-                {item.district}
+                {translateLocation(item.district, lang)}
               </Link>
             ))}
           </div>
 
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <span className="text-white/75 font-medium">Tenders by sector:</span>
+            <span className="text-white/80 font-medium">{copy.tendersBySector}</span>
             {TENDER_SECTORS.map((sec) => (
               <Link
                 key={sec}
                 to={`/tenders/sector/${tenderSectorToSlug(sec)}`}
                 className="hover:text-white hover:underline transition-colors"
               >
-                {sec}
+                {translateTenderSector(sec, lang)}
               </Link>
             ))}
           </div>
         </div>
 
-        {/* Bottom Copyright Bar */}
-        <div className="pt-6 text-[13px] text-[#EAF3FC]/80">
-          <p>{settings.copyrightText}</p>
+        {/* Bottom Copyright Bar + Language Switch */}
+        <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[13px] text-[#EAF3FC]/80">
+          <p>{copyrightDisplay}</p>
+          <div className="flex items-center gap-2.5">
+            <span className="text-[#EAF3FC]/80">{copy.languageLabel}:</span>
+            <LanguageSwitch variant="dark" />
+          </div>
         </div>
       </div>
     </footer>
   );
 }
-

@@ -5,14 +5,16 @@ import { ANNOUNCEMENT_COLOR_STYLES, mergeSiteSettings } from '../lib/siteDefault
 import { Link, useRouter } from '../lib/router';
 import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
 import { JobsGharLogoIcon } from './Icons';
+import { LanguageSwitch } from './LanguageSwitch';
 
 export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
   const { pathname } = useRouter();
-  const { lang, setLang } = useSiteLanguage();
+  const { lang } = useSiteLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const settings = mergeSiteSettings(siteSettings);
   const copy = SITE_COPY[lang].nav;
+  const common = SITE_COPY[lang].common;
 
   const navLinks = [
     { label: copy.home, to: '/' },
@@ -73,7 +75,10 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
           className="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#2F73BF] rounded-lg"
         >
           <JobsGharLogoIcon className="w-8 h-8 shrink-0" />
-          <span className="font-heading text-xl font-bold tracking-tight text-[#1E4E8C]">
+          <span
+            lang="en"
+            className="font-heading text-xl font-bold tracking-tight text-[#1E4E8C]"
+          >
             {settings.logoText === 'JobsGhar' ? (
               <>
                 Jobs<span className="text-[#2F73BF]">Ghar</span>
@@ -87,7 +92,7 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
         {/* Zone 2: Clean single-line text nav links */}
         <nav
           className="hidden md:flex items-center gap-5 lg:gap-7"
-          aria-label="Primary navigation"
+          aria-label={common.primaryNavAria}
         >
           {navLinks.map((item) => {
             const active = isActive(item.to);
@@ -97,8 +102,6 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
                 to={item.to}
                 ariaCurrent={active ? 'page' : undefined}
                 className={`text-sm font-medium whitespace-nowrap shrink-0 transition-colors py-1 border-b-2 ${
-                  lang === 'ne' ? 'font-nepali' : ''
-                } ${
                   active
                     ? 'text-[#1E4E8C] border-[#2F73BF]'
                     : 'text-[#5B6B7E] border-transparent hover:text-[#1E4E8C] hover:border-[#2F73BF]/40'
@@ -112,43 +115,11 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
 
         {/* Zone 3: EN/NE Language Switch + Primary CTA + Mobile menu toggle */}
         <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-          <div
-            role="group"
-            aria-label="Language switch"
-            className="inline-flex items-center rounded-lg border border-[#E2ECF7] bg-[#F8FBFF] p-0.5 shrink-0"
-          >
-            <button
-              type="button"
-              onClick={() => setLang('en')}
-              aria-pressed={lang === 'en'}
-              className={`px-2 py-1 rounded-md text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                lang === 'en'
-                  ? 'bg-[#2F73BF] text-white'
-                  : 'text-[#5B6B7E] hover:text-[#1E4E8C]'
-              }`}
-            >
-              EN
-            </button>
-            <button
-              type="button"
-              onClick={() => setLang('ne')}
-              aria-pressed={lang === 'ne'}
-              lang="ne"
-              className={`font-nepali px-2 py-1 rounded-md text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                lang === 'ne'
-                  ? 'bg-[#2F73BF] text-white'
-                  : 'text-[#5B6B7E] hover:text-[#1E4E8C]'
-              }`}
-            >
-              नेपाली
-            </button>
-          </div>
+          <LanguageSwitch variant="light" />
 
           <Link
             to="/post-job"
-            className={`hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#F5A623] hover:opacity-90 text-[#1F2A37] text-sm font-semibold whitespace-nowrap shrink-0 transition-opacity ${
-              lang === 'ne' ? 'font-nepali' : ''
-            }`}
+            className="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#F5A623] hover:opacity-90 text-[#1F2A37] text-sm font-semibold whitespace-nowrap shrink-0 transition-opacity"
           >
             {copy.postJob}
           </Link>
@@ -156,7 +127,7 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={mobileOpen ? common.closeMenuAria : common.openMenuAria}
             aria-expanded={mobileOpen}
             className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl text-[#1E4E8C] hover:bg-[#EAF3FC] transition-colors"
           >
@@ -168,7 +139,7 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
       {/* Mobile Menu Drawer */}
       {mobileOpen && (
         <div className="md:hidden border-t border-[#E2ECF7] bg-white px-4 py-4 space-y-2">
-          <nav className="flex flex-col space-y-1" aria-label="Mobile navigation">
+          <nav className="flex flex-col space-y-1" aria-label={common.mobileNavAria}>
             {navLinks.map((item) => {
               const active = isActive(item.to);
               return (
@@ -178,8 +149,6 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
                   ariaCurrent={active ? 'page' : undefined}
                   onClick={() => setMobileOpen(false)}
                   className={`px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                    lang === 'ne' ? 'font-nepali' : ''
-                  } ${
                     active
                       ? 'bg-[#EAF3FC] text-[#1E4E8C] font-semibold'
                       : 'text-[#1F2A37] hover:bg-[#EAF3FC]/60'
@@ -190,13 +159,19 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
               );
             })}
           </nav>
+
+          <div className="pt-2 flex items-center justify-between gap-3 border-t border-[#E2ECF7]">
+            <span className="text-xs font-medium text-[#5B6B7E]">
+              {SITE_COPY[lang].footer.languageLabel}
+            </span>
+            <LanguageSwitch variant="light" />
+          </div>
+
           <div className="pt-2">
             <Link
               to="/post-job"
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center justify-center w-full px-4 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 text-[#1F2A37] text-sm font-semibold transition-opacity ${
-                lang === 'ne' ? 'font-nepali' : ''
-              }`}
+              className="flex items-center justify-center w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 text-[#1F2A37] text-sm font-semibold transition-opacity"
             >
               {copy.postJob}
             </Link>

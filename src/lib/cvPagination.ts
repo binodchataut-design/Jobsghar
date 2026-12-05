@@ -1,5 +1,6 @@
 import type { CvDocumentData } from '../types/cv';
 import { hasExcessiveAllCaps } from './cvTextCleanup';
+import { toLocalizedDigits } from './i18n';
 
 export const A4_WIDTH_MM = 210;
 export const A4_HEIGHT_MM = 297;
@@ -140,8 +141,10 @@ export interface CvCheckWarning {
  */
 export function runCvQualityChecks(
   cv: CvDocumentData,
-  measuredSheet?: HTMLElement | null
+  measuredSheet?: HTMLElement | null,
+  lang: 'en' | 'ne' = 'en'
 ): CvCheckWarning[] {
+  const ne = lang === 'ne';
   const issues: CvCheckWarning[] = [];
   const p = cv.personal;
   const gov = cv.government;
@@ -155,10 +158,14 @@ export function runCvQualityChecks(
     issues.push({
       id: 'missing-name',
       severity: 'error',
-      title: 'Full name is missing',
+      title: ne ? 'पूरा नाम खाली छ' : 'Full name is missing',
       tip: isLoksewa
-        ? 'Add your full name in English and Nepali (Devanagari) under Personal & Citizenship Details.'
-        : 'Add your full name under Personal Details so employers immediately know whose CV this is.',
+        ? ne
+          ? 'व्यक्तिगत तथा नागरिकता विवरण अन्तर्गत अंग्रेजी र नेपाली (देवनागरी) मा पूरा नाम लेख्नुहोस्।'
+          : 'Add your full name in English and Nepali (Devanagari) under Personal & Citizenship Details.'
+        : ne
+          ? 'व्यक्तिगत विवरणमा आफ्नो पूरा नाम लेख्नुहोस् ताकि रोजगारदाताले सीभी कसको हो तुरुन्तै चिनून्।'
+          : 'Add your full name under Personal Details so employers immediately know whose CV this is.',
     });
   }
 
@@ -166,8 +173,10 @@ export function runCvQualityChecks(
     issues.push({
       id: 'missing-phone',
       severity: 'error',
-      title: 'Phone number is missing',
-      tip: 'Add an active Nepal mobile number (e.g., +977 98...) so HR teams can reach you.',
+      title: ne ? 'फोन नम्बर खाली छ' : 'Phone number is missing',
+      tip: ne
+        ? 'सक्रिय नेपाली मोबाइल नम्बर (जस्तै +977 98...) राख्नुहोस् ताकि रोजगारदाताले सम्पर्क गर्न सकून्।'
+        : 'Add an active Nepal mobile number (e.g., +977 98...) so HR teams can reach you.',
     });
   }
 
@@ -175,8 +184,10 @@ export function runCvQualityChecks(
     issues.push({
       id: 'missing-email',
       severity: 'warning',
-      title: 'Email address is empty',
-      tip: 'Most Nepal employers send interview invitations by email. Add a clean email address.',
+      title: ne ? 'इमेल ठेगाना खाली छ' : 'Email address is empty',
+      tip: ne
+        ? 'नेपालका धेरै रोजगारदाताले अन्तर्वार्ताको सूचना इमेलबाट पठाउँछन्। सफा इमेल ठेगाना थप्नुहोस्।'
+        : 'Most Nepal employers send interview invitations by email. Add a clean email address.',
     });
   }
 
@@ -191,24 +202,32 @@ export function runCvQualityChecks(
     issues.push({
       id: 'empty-core-sections',
       severity: 'warning',
-      title: 'Work Experience and Education are both empty',
-      tip: 'Add your latest education (SEE, +2, Bachelor, Master) or work experience/internship so your CV is complete.',
+      title: ne
+        ? 'कार्य अनुभव र शिक्षा दुवै खाली छन्'
+        : 'Work Experience and Education are both empty',
+      tip: ne
+        ? 'आफ्नो पछिल्लो शिक्षा (SEE, +2, स्नातक, स्नातकोत्तर) वा कार्य अनुभव/इन्टर्नशिप थप्नुहोस्।'
+        : 'Add your latest education (SEE, +2, Bachelor, Master) or work experience/internship so your CV is complete.',
     });
   } else {
     if (validEdu.length === 0) {
       issues.push({
         id: 'empty-education',
         severity: 'warning',
-        title: 'Education section is empty',
-        tip: 'Include at least your highest completed or ongoing qualification and board/university.',
+        title: ne ? 'शैक्षिक विवरण खाली छ' : 'Education section is empty',
+        tip: ne
+          ? 'कम्तीमा आफ्नो उच्चतम शैक्षिक योग्यता र बोर्ड/विश्वविद्यालय उल्लेख गर्नुहोस्।'
+          : 'Include at least your highest completed or ongoing qualification and board/university.',
       });
     }
     if (!isLoksewa && validSkills.length === 0) {
       issues.push({
         id: 'empty-skills',
         severity: 'info',
-        title: 'Skills section has no items',
-        tip: 'Add 5 to 10 job-relevant skills (for example Tally, MS Excel, React, Field Survey).',
+        title: ne ? 'सीप खण्डमा कुनै बुँदा छैन' : 'Skills section has no items',
+        tip: ne
+          ? 'पदसँग मिल्ने ५ देखि १० वटा सीप थप्नुहोस् (जस्तै Tally, MS Excel, React, Field Survey)।'
+          : 'Add 5 to 10 job-relevant skills (for example Tally, MS Excel, React, Field Survey).',
       });
     }
   }
@@ -222,8 +241,10 @@ export function runCvQualityChecks(
     issues.push({
       id: 'blank-rows',
       severity: 'warning',
-      title: 'You have an unfinished empty row',
-      tip: 'Fill in or delete blank Work Experience / Education entries so your form stays tidy.',
+      title: ne ? 'अधुरो खाली पंक्ति बाँकी छ' : 'You have an unfinished empty row',
+      tip: ne
+        ? 'खाली रहेको कार्य अनुभव वा शिक्षा पंक्ति भर्नुहोस् वा हटाउनुहोस्।'
+        : 'Fill in or delete blank Work Experience / Education entries so your form stays tidy.',
     });
   }
 
@@ -234,16 +255,22 @@ export function runCvQualityChecks(
       issues.push({
         id: 'summary-too-long',
         severity: 'warning',
-        title: `Professional summary is long (${sumLen} characters)`,
-        tip: 'Keep your summary between 300 and 600 characters (3 to 4 crisp sentences) so recruiters can scan it quickly.',
+        title: ne
+          ? `व्यावसायिक सारांश अलि लामो छ (${toLocalizedDigits(sumLen, lang)} अक्षर)`
+          : `Professional summary is long (${sumLen} characters)`,
+        tip: ne
+          ? 'सारांशलाई ३०० देखि ६०० अक्षरभित्र (३–४ वाक्य) राख्नुहोस् ताकि रोजगारदाताले छिटो पढ्न सकून्।'
+          : 'Keep your summary between 300 and 600 characters (3 to 4 crisp sentences) so recruiters can scan it quickly.',
       });
     }
     if (hasExcessiveAllCaps(cv.summary)) {
       issues.push({
         id: 'summary-allcaps',
         severity: 'warning',
-        title: 'Summary uses mostly ALL CAPS letters',
-        tip: 'Use normal sentence case instead of ALL CAPS so your CV looks natural and easy to read.',
+        title: ne ? 'सारांशमा धेरैजसो ठूलो अक्षर (ALL CAPS) प्रयोग भएको छ' : 'Summary uses mostly ALL CAPS letters',
+        tip: ne
+          ? 'पढ्न सहज बनाउन सामान्य वाक्य शैली प्रयोग गर्नुहोस्।'
+          : 'Use normal sentence case instead of ALL CAPS so your CV looks natural and easy to read.',
       });
     }
   } else {
@@ -252,22 +279,26 @@ export function runCvQualityChecks(
       issues.push({
         id: 'loksewa-statement-long',
         severity: 'warning',
-        title: 'Key experience statement may exceed 1 page',
-        tip: 'Keep your Key Experience & Qualifications statement concise so the document remains easy to review.',
+        title: ne ? 'मुख्य अनुभव विवरण १ पृष्ठभन्दा लामो हुन सक्छ' : 'Key experience statement may exceed 1 page',
+        tip: ne
+          ? 'कागजात सजिलै हेर्न मिल्ने बनाउन मुख्य अनुभव तथा योग्यता विवरण संक्षिप्त राख्नुहोस्।'
+          : 'Keep your Key Experience & Qualifications statement concise so the document remains easy to review.',
       });
     }
     if (!gov.citizenshipNumber.trim() || !gov.fatherName.trim() || !gov.motherName.trim()) {
       issues.push({
         id: 'loksewa-incomplete-ids',
         severity: 'info',
-        title: 'Government details have blank fields',
-        tip: 'Fill in Citizenship Number, Father’s Name, Mother’s Name, and Grandfather’s Name if required by the notice.',
+        title: ne ? 'सरकारी विवरणका केही फिल्ड खाली छन्' : 'Government details have blank fields',
+        tip: ne
+          ? 'सूचनामा आवश्यक भए नागरिकता नम्बर, बुबाको नाम, आमाको नाम र बाजेको नाम भर्नुहोस्।'
+          : 'Fill in Citizenship Number, Father’s Name, Mother’s Name, and Grandfather’s Name if required by the notice.',
       });
     }
   }
 
   // 4. Very long prose paragraphs (> 420 chars without breaks/bullets)
-  const checkLongParagraphs = (text: string, label: string) => {
+  const checkLongParagraphs = (text: string) => {
     if (!text.trim()) return false;
     const chunks = text.split(/\n+/);
     return chunks.some((chunk) => {
@@ -276,22 +307,28 @@ export function runCvQualityChecks(
     });
   };
 
-  if (!isLoksewa && checkLongParagraphs(cv.summary, 'Summary')) {
+  if (!isLoksewa && checkLongParagraphs(cv.summary)) {
     issues.push({
       id: 'long-para-summary',
       severity: 'info',
-      title: 'Summary is one dense block of text',
-      tip: 'Split long summary text into two short paragraphs or trim filler words for faster reading.',
+      title: ne ? 'सारांश एउटै लामो अनुच्छेदमा छ' : 'Summary is one dense block of text',
+      tip: ne
+        ? 'छिटो पढ्न मिल्ने बनाउन लामो सारांशलाई दुई छोटा अनुच्छेदमा बाँड्नुहोस् वा अनावश्यक शब्द घटाउनुहोस्।'
+        : 'Split long summary text into two short paragraphs or trim filler words for faster reading.',
     });
   }
 
-  const hasLongExpPara = validExp.some((e) => checkLongParagraphs(e.description, 'Experience'));
+  const hasLongExpPara = validExp.some((e) => checkLongParagraphs(e.description));
   if (hasLongExpPara) {
     issues.push({
       id: 'long-para-exp',
       severity: 'warning',
-      title: 'A work experience description has a very long paragraph',
-      tip: 'Break paragraphs over 400 characters into 3 to 5 bullet points starting with "- " so key duties stand out.',
+      title: ne
+        ? 'कार्य अनुभवको विवरणमा धेरै लामो अनुच्छेद छ'
+        : 'A work experience description has a very long paragraph',
+      tip: ne
+        ? '४०० अक्षरभन्दा लामा अनुच्छेदलाई "- " बाट सुरु हुने ३ देखि ५ बुँदामा बाँड्नुहोस्।'
+        : 'Break paragraphs over 400 characters into 3 to 5 bullet points starting with "- " so key duties stand out.',
     });
   }
 
@@ -344,8 +381,12 @@ export function runCvQualityChecks(
       issues.push({
         id: 'font-too-small',
         severity: 'warning',
-        title: `Some text is smaller than 10 pt (${smallestFontPx.toFixed(1)} px)`,
-        tip: 'Switch Font size to "Normal" or use "Print / Save as PDF (sharpest)" for maximum readability.',
+        title: ne
+          ? `केही अक्षर १० pt भन्दा सानो छन् (${toLocalizedDigits(smallestFontPx.toFixed(1), lang)} px)`
+          : `Some text is smaller than 10 pt (${smallestFontPx.toFixed(1)} px)`,
+        tip: ne
+          ? 'अक्षर आकार "सामान्य" छान्नुहोस् वा स्पष्ट पढाइका लागि "प्रिन्ट / PDF सेभ (सबैभन्दा स्पष्ट)" प्रयोग गर्नुहोस्।'
+          : 'Switch Font size to "Normal" or use "Print / Save as PDF (sharpest)" for maximum readability.',
       });
     }
 
@@ -353,8 +394,12 @@ export function runCvQualityChecks(
       issues.push({
         id: 'cutoff-detected',
         severity: 'error',
-        title: 'Long word or table column may clip horizontally',
-        tip: 'Shorten very long unspaced URLs/words or switch to Classic / Modern Blue template if a table is too wide.',
+        title: ne
+          ? 'लामो शब्द वा तालिकाको स्तम्भ काटिन सक्छ'
+          : 'Long word or table column may clip horizontally',
+        tip: ne
+          ? 'धेरै लामो लिङ्क वा शब्द छोट्याउनुहोस्, वा तालिका चौडा भए क्लासिक / मोडर्न ब्लू टेम्प्लेट प्रयोग गर्नुहोस्।'
+          : 'Shorten very long unspaced URLs/words or switch to Classic / Modern Blue template if a table is too wide.',
       });
     }
 
@@ -362,8 +407,12 @@ export function runCvQualityChecks(
       issues.push({
         id: 'tall-block',
         severity: 'info',
-        title: 'One entry is taller than a full A4 page',
-        tip: 'Break a very long single role description into smaller bullet lines so pages paginate evenly.',
+        title: ne
+          ? 'एउटा विवरण पूरै A4 पृष्ठभन्दा लामो छ'
+          : 'One entry is taller than a full A4 page',
+        tip: ne
+          ? 'पृष्ठ विभाजन मिलाउन धेरै लामो कार्य विवरणलाई छोटा बुँदाहरूमा बाँड्नुहोस्।'
+          : 'Break a very long single role description into smaller bullet lines so pages paginate evenly.',
       });
     }
   }

@@ -149,27 +149,20 @@ export function EmptyState({
         <p className={`font-heading text-xl font-bold text-[#1F2A37] ${langClass}`}>
           {title}
         </p>
-        <p className={`text-sm sm:text-base text-[#5B6B7E] max-w-md mx-auto leading-relaxed ${langClass}`}>
+        <p className={`muted-text max-w-md mx-auto leading-relaxed ${langClass}`}>
           {description}
         </p>
       </div>
 
       {actionLabel && onAction ? (
         <div className="pt-1">
-          <button
-            type="button"
-            onClick={onAction}
-            className={`inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors cursor-pointer ${langClass}`}
-          >
+          <button type="button" onClick={onAction} className={`btn-primary ${langClass}`}>
             {actionLabel}
           </button>
         </div>
       ) : actionLabel && actionTo ? (
         <div className="pt-1">
-          <Link
-            to={actionTo}
-            className={`inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors ${langClass}`}
-          >
+          <Link to={actionTo} className={`btn-primary ${langClass}`}>
             {actionLabel}
           </Link>
         </div>

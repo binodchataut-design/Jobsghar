@@ -40,7 +40,7 @@ import type {
   SubmissionContact,
 } from '../types/portal';
 import { STARTER_BLOG_DRAFTS } from './blogStarterPosts';
-import { getTodayNepalAd } from './bsDate';
+import { addDaysAd, getTodayNepalAd } from './bsDate';
 import { describeFirestoreFailure } from './firestoreErrors';
 export { describeFirestoreFailure };
 import {
@@ -160,30 +160,53 @@ function mapJobDoc(id: string, d: Record<string, unknown>): Job {
         ? d.updatedAt
         : undefined;
 
+  const publishedAt =
+    typeof d.publishedAt === 'string' && d.publishedAt.trim()
+      ? d.publishedAt
+      : createdAt
+        ? createdAt.slice(0, 10)
+        : getTodayNepalAd();
+  const rawDeadline = typeof d.deadline === 'string' && d.deadline.trim() ? d.deadline.trim() : '';
+  const deadline = rawDeadline || addDaysAd(publishedAt, 30);
+  const deadlineAuto =
+    typeof d.deadlineAuto === 'boolean' ? d.deadlineAuto : !rawDeadline ? true : undefined;
+
   return {
     id,
     slug: String(d.slug || id),
     title: String(d.title || ''),
     company: String(d.company || ''),
     logoUrl: d.logoUrl ? String(d.logoUrl) : undefined,
-    category: d.category as Job['category'],
-    location: String(d.location || ''),
-    jobType: d.jobType as Job['jobType'],
-    experienceLevel: d.experienceLevel as Job['experienceLevel'],
-    salary: d.salary ? String(d.salary) : undefined,
-    description: String(d.description || ''),
+    category: (
+      typeof d.category === 'string' && d.category.trim() ? d.category : 'Other'
+    ) as Job['category'],
+    location: typeof d.location === 'string' && d.location.trim() ? d.location : 'Nepal',
+    jobType: (
+      typeof d.jobType === 'string' && d.jobType.trim() ? d.jobType : 'Full-time'
+    ) as Job['jobType'],
+    experienceLevel: (
+      typeof d.experienceLevel === 'string' && d.experienceLevel.trim()
+        ? d.experienceLevel
+        : 'Not specified'
+    ) as Job['experienceLevel'],
+    salary: typeof d.salary === 'string' && d.salary.trim() ? d.salary : undefined,
+    description: typeof d.description === 'string' ? d.description : '',
     requirementsText: reqText,
     requirements: legacyReqs.length > 0 ? legacyReqs : undefined,
     howToApply:
       typeof d.howToApply === 'string' && d.howToApply.trim() ? d.howToApply : undefined,
-    applyUrl: d.applyUrl ? String(d.applyUrl) : undefined,
+    applyUrl: typeof d.applyUrl === 'string' && d.applyUrl.trim() ? d.applyUrl : undefined,
     aboutCompany:
       typeof d.aboutCompany === 'string' && d.aboutCompany.trim()
         ? d.aboutCompany
         : undefined,
-    companyWebsite: d.companyWebsite ? String(d.companyWebsite) : undefined,
-    deadline: String(d.deadline || ''),
-    publishedAt: String(d.publishedAt || ''),
+    companyWebsite:
+      typeof d.companyWebsite === 'string' && d.companyWebsite.trim()
+        ? d.companyWebsite
+        : undefined,
+    deadline,
+    deadlineAuto,
+    publishedAt,
     createdAt,
     updatedAt,
     status: d.status as RecordStatus,
@@ -499,24 +522,32 @@ export async function deleteRecordAdmin(
 export async function createJobAdmin(job: Job, user: User): Promise<void> {
   const path = `jobs/${job.slug}`;
   try {
+    const publishedAt = job.publishedAt?.trim() || getTodayNepalAd();
+    const rawDeadline = job.deadline?.trim() || '';
+    const deadlineAuto = Boolean(job.deadlineAuto || !rawDeadline);
+    const deadline = rawDeadline || addDaysAd(publishedAt, 30);
+
     const payload: Record<string, unknown> = {
       slug: job.slug,
       title: job.title.trim().slice(0, 140),
       company: job.company.trim().slice(0, 120),
-      category: job.category,
-      location: job.location.trim().slice(0, 80),
-      jobType: job.jobType,
-      experienceLevel: job.experienceLevel,
-      description: job.description.trim().slice(0, 5000),
-      requirementsText: (job.requirementsText || '').trim().slice(0, 5000),
-      deadline: job.deadline,
-      publishedAt: job.publishedAt,
+      category: job.category || 'Other',
+      location: (job.location?.trim() || 'Nepal').slice(0, 80),
+      jobType: job.jobType || 'Full-time',
+      experienceLevel: job.experienceLevel || 'Not specified',
+      deadline,
+      publishedAt,
       status: job.status,
-      featured: job.featured,
+      featured: Boolean(job.featured),
       authorId: user.uid,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     };
+    if (deadlineAuto) payload.deadlineAuto = true;
+    if (job.description?.trim()) payload.description = job.description.trim().slice(0, 5000);
+    if (job.requirementsText?.trim()) {
+      payload.requirementsText = job.requirementsText.trim().slice(0, 5000);
+    }
     if (job.logoUrl?.trim()) payload.logoUrl = job.logoUrl.trim().slice(0, 500);
     if (job.salary?.trim()) payload.salary = job.salary.trim().slice(0, 80);
     if (job.howToApply?.trim()) payload.howToApply = job.howToApply.trim().slice(0, 1500);
@@ -533,17 +564,24 @@ export async function updateJobAdmin(job: Job): Promise<void> {
   const docId = job.id || job.slug;
   const path = `jobs/${docId}`;
   try {
+    const publishedAt = job.publishedAt?.trim() || getTodayNepalAd();
+    const rawDeadline = job.deadline?.trim() || '';
+    const deadlineAuto = Boolean(job.deadlineAuto || !rawDeadline);
+    const deadline = rawDeadline || addDaysAd(publishedAt, 30);
+
     const payload: Record<string, unknown> = {
       title: job.title.trim().slice(0, 140),
       company: job.company.trim().slice(0, 120),
       logoUrl: job.logoUrl?.trim() ? job.logoUrl.trim().slice(0, 500) : deleteField(),
-      category: job.category,
-      location: job.location.trim().slice(0, 80),
-      jobType: job.jobType,
-      experienceLevel: job.experienceLevel,
+      category: job.category || 'Other',
+      location: (job.location?.trim() || 'Nepal').slice(0, 80),
+      jobType: job.jobType || 'Full-time',
+      experienceLevel: job.experienceLevel || 'Not specified',
       salary: job.salary?.trim() ? job.salary.trim().slice(0, 80) : deleteField(),
-      description: job.description.trim().slice(0, 5000),
-      requirementsText: (job.requirementsText || '').trim().slice(0, 5000),
+      description: job.description?.trim() ? job.description.trim().slice(0, 5000) : deleteField(),
+      requirementsText: job.requirementsText?.trim()
+        ? job.requirementsText.trim().slice(0, 5000)
+        : deleteField(),
       requirements: deleteField(),
       howToApply: job.howToApply?.trim() ? job.howToApply.trim().slice(0, 1500) : deleteField(),
       applyEmail: deleteField(),
@@ -554,10 +592,11 @@ export async function updateJobAdmin(job: Job): Promise<void> {
       companyWebsite: job.companyWebsite?.trim()
         ? job.companyWebsite.trim().slice(0, 300)
         : deleteField(),
-      deadline: job.deadline,
-      publishedAt: job.publishedAt,
+      deadline,
+      deadlineAuto: deadlineAuto ? true : deleteField(),
+      publishedAt,
       status: job.status,
-      featured: job.featured,
+      featured: Boolean(job.featured),
       updatedAt: serverTimestamp(),
     };
     await updateDoc(doc(db, 'jobs', docId), payload);
@@ -615,21 +654,22 @@ function generatePublicRandomId(prefix: string): string {
 export async function submitPublicJobToFirestore(params: {
   title: string;
   company: string;
-  category: Job['category'];
-  location: string;
-  jobType: Job['jobType'];
-  experienceLevel: Job['experienceLevel'];
+  category?: Job['category'];
+  location?: string;
+  jobType?: Job['jobType'];
+  experienceLevel?: Job['experienceLevel'];
   salary?: string;
-  description: string;
-  requirementsText: string;
+  description?: string;
+  requirementsText?: string;
   howToApply?: string;
   applyUrl?: string;
   aboutCompany?: string;
   companyWebsite?: string;
-  deadline: string;
+  deadline?: string;
+  deadlineAuto?: boolean;
   todayAd: string;
-  contactEmail: string;
-  contactPhone: string;
+  contactEmail?: string;
+  contactPhone?: string;
   logo?: {
     base64: string;
     contentType: 'image/webp';
@@ -668,17 +708,19 @@ export async function submitPublicJobToFirestore(params: {
     });
   }
 
+  const rawDeadline = params.deadline?.trim() || '';
+  const isAutoDeadline = Boolean(params.deadlineAuto || !rawDeadline);
+  const resolvedDeadline = rawDeadline || addDaysAd(params.todayAd, 30);
+
   const jobPayload: Record<string, unknown> = {
     slug,
     title: params.title.trim().slice(0, 140),
     company: params.company.trim().slice(0, 120),
-    category: params.category,
-    location: params.location.trim().slice(0, 80),
-    jobType: params.jobType,
-    experienceLevel: params.experienceLevel,
-    description: params.description.trim().slice(0, 5000),
-    requirementsText: params.requirementsText.trim().slice(0, 5000),
-    deadline: params.deadline,
+    category: params.category || 'Other',
+    location: (params.location?.trim() || 'Nepal').slice(0, 80),
+    jobType: params.jobType || 'Full-time',
+    experienceLevel: params.experienceLevel || 'Not specified',
+    deadline: resolvedDeadline,
     publishedAt: params.todayAd,
     status: 'pending',
     featured: false,
@@ -687,7 +729,12 @@ export async function submitPublicJobToFirestore(params: {
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };
+  if (isAutoDeadline) jobPayload.deadlineAuto = true;
   if (logoUrl) jobPayload.logoUrl = logoUrl;
+  if (params.description?.trim()) jobPayload.description = params.description.trim().slice(0, 5000);
+  if (params.requirementsText?.trim()) {
+    jobPayload.requirementsText = params.requirementsText.trim().slice(0, 5000);
+  }
   if (params.salary?.trim()) jobPayload.salary = params.salary.trim().slice(0, 80);
   if (params.howToApply?.trim()) jobPayload.howToApply = params.howToApply.trim().slice(0, 1500);
   if (params.applyUrl?.trim()) jobPayload.applyUrl = params.applyUrl.trim().slice(0, 300);
@@ -696,14 +743,19 @@ export async function submitPublicJobToFirestore(params: {
 
   batch.set(doc(db, 'jobs', jobId), jobPayload);
 
-  batch.set(doc(db, 'submissionContacts', jobId), {
-    jobId,
-    company: params.company.trim().slice(0, 120),
-    contactEmail: params.contactEmail.trim().slice(0, 120),
-    contactPhone: params.contactPhone.trim().slice(0, 30),
-    authorId: 'public',
-    submittedAt: serverTimestamp(),
-  });
+  const trimmedEmail = params.contactEmail?.trim().slice(0, 120) || '';
+  const trimmedPhone = params.contactPhone?.trim().slice(0, 30) || '';
+  if (trimmedEmail || trimmedPhone) {
+    const contactPayload: Record<string, unknown> = {
+      jobId,
+      company: params.company.trim().slice(0, 120),
+      authorId: 'public',
+      submittedAt: serverTimestamp(),
+    };
+    if (trimmedEmail) contactPayload.contactEmail = trimmedEmail;
+    if (trimmedPhone) contactPayload.contactPhone = trimmedPhone;
+    batch.set(doc(db, 'submissionContacts', jobId), contactPayload);
+  }
 
   try {
     await batch.commit();
@@ -742,8 +794,14 @@ export async function fetchSubmissionContactAdmin(
       id: snap.id,
       jobId: String(d.jobId || snap.id),
       company: String(d.company || ''),
-      contactEmail: String(d.contactEmail || ''),
-      contactPhone: String(d.contactPhone || ''),
+      contactEmail:
+        typeof d.contactEmail === 'string' && d.contactEmail.trim()
+          ? d.contactEmail.trim()
+          : undefined,
+      contactPhone:
+        typeof d.contactPhone === 'string' && d.contactPhone.trim()
+          ? d.contactPhone.trim()
+          : undefined,
       submittedAt,
       authorId: d.authorId ? String(d.authorId) : undefined,
     };

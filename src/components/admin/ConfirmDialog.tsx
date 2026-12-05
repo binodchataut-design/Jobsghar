@@ -5,6 +5,7 @@ export function ConfirmDialog({
   title,
   message,
   confirmLabel = 'Delete',
+  cancelLabel = 'Cancel',
   busyLabel,
   variant = 'danger',
   busy = false,
@@ -15,6 +16,7 @@ export function ConfirmDialog({
   title: string;
   message: string;
   confirmLabel?: string;
+  cancelLabel?: string;
   busyLabel?: string;
   variant?: 'danger' | 'warning' | 'primary';
   busy?: boolean;
@@ -64,7 +66,7 @@ export function ConfirmDialog({
             onClick={onCancel}
             className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-[#1F2A37] cursor-pointer disabled:opacity-50"
           >
-            Cancel
+            {cancelLabel}
           </button>
           <button
             type="button"

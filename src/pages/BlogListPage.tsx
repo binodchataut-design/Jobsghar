@@ -3,11 +3,20 @@ import { BookOpen, Calendar, Clock, ArrowRight, ChevronRight } from 'lucide-reac
 import type { BlogCategory, BlogPost, FacetCounts, PaginationMeta } from '../types/portal.ts';
 import { BLOG_CATEGORIES } from '../types/portal.ts';
 import { Link } from '../lib/router.tsx';
-import { formatAdDate } from '../lib/bsDate.ts';
 import { calculateReadingTimeMinutes, getGuideCategoryPillClass } from '../lib/blogRenderer.tsx';
 import { blogCategoryToSlug, slugToBlogCategory } from '../lib/landingData.ts';
+import {
+  SITE_COPY,
+  formatLocalizedDate,
+  formatStatNumber,
+  translateBlogCategory,
+  useSiteLanguage,
+} from '../lib/i18n';
 import { PaginationNav } from '../components/PaginationNav.tsx';
 import { AdSlot } from '../components/AdSlot.tsx';
+import { PageHeader } from '../components/PageHeader.tsx';
+import { LazyIllustration } from '../components/LazyIllustration.tsx';
+import { RevealGridItem } from '../components/MotionPrimitives.tsx';
 
 export function BlogListPage({
   posts,
@@ -24,31 +33,29 @@ export function BlogListPage({
   ssrPagination?: PaginationMeta;
   hydratedFullData: boolean;
 }) {
+  const { lang } = useSiteLanguage();
+  const copy = SITE_COPY[lang].blog;
+  const common = SITE_COPY[lang].common;
+  const notFoundCopy = SITE_COPY[lang].notFound;
+
   const activeCategory: BlogCategory | null = categorySlug
     ? slugToBlogCategory(categorySlug)
     : null;
 
   if (categorySlug && !activeCategory) {
     return (
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-20 text-center space-y-4">
-        <h1 className="font-heading text-3xl font-bold text-[#1E4E8C]">
-          Blog Category Not Found
-        </h1>
-        <p className="text-sm text-[#5B6B7E]">
-          The article category you are looking for does not exist on JobsGhar.
-        </p>
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-20 text-center space-y-5">
+        <div className="flex justify-center">
+          <LazyIllustration name="notFound" eager />
+        </div>
+        <h1 className="page-title">{copy.notFoundCategoryTitle}</h1>
+        <p className="muted-text">{copy.notFoundCategoryBody}</p>
         <div className="pt-2 flex flex-wrap justify-center gap-3">
-          <Link
-            to="/blog"
-            className="px-5 py-2.5 rounded-xl bg-[#2F73BF] text-white text-sm font-semibold hover:bg-[#1E4E8C] transition-colors"
-          >
-            All Career Guides
+          <Link to="/blog" className="btn-primary">
+            {notFoundCopy.allCareerGuides}
           </Link>
-          <Link
-            to="/jobs"
-            className="px-5 py-2.5 rounded-xl bg-[#EAF3FC] text-[#1E4E8C] text-sm font-semibold hover:bg-[#DCEBFA] transition-colors"
-          >
-            Browse Jobs
+          <Link to="/jobs" className="btn-secondary">
+            {notFoundCopy.browseJobs}
           </Link>
         </div>
       </div>
@@ -84,48 +91,52 @@ export function BlogListPage({
   const basePath = activeCategory
     ? `/blog/category/${blogCategoryToSlug(activeCategory)}`
     : '/blog';
+  const activeCategoryLabel = activeCategory ? translateBlogCategory(activeCategory, lang) : '';
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E]">
+    <div className="page-container py-8 sm:py-10 space-y-8">
+      <nav
+        aria-label={common.breadcrumbAria}
+        className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E]"
+      >
         <Link to="/" className="hover:text-[#1E4E8C] transition-colors">
-          Home
+          {common.home}
         </Link>
-        <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         {activeCategory ? (
           <>
             <Link to="/blog" className="hover:text-[#1E4E8C] transition-colors">
-              Blog
+              {common.blog}
             </Link>
-            <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span className="font-medium text-[#1E4E8C]">{activeCategory}</span>
+            <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span className="font-medium text-[#1E4E8C]">{activeCategoryLabel}</span>
           </>
         ) : (
-          <span className="font-medium text-[#1E4E8C]">Blog</span>
+          <span className="font-medium text-[#1E4E8C]">{common.blog}</span>
         )}
       </nav>
 
-      <header className="bg-gradient-to-b from-[#EAF3FC] to-[#F8FBFF] rounded-3xl border border-[#E2ECF7] p-6 sm:p-8 space-y-4">
-        <h1 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1E4E8C]">
-          {activeCategory ? `${activeCategory} Articles` : 'JobsGhar Career & Tender Guides'}
-        </h1>
-        <p className="text-sm sm:text-base text-[#1F2A37] max-w-3xl leading-relaxed">
-          Practical guides on writing clean CVs in Nepal, preparing for interviews, reading e-GP
-          tender notices, and staying safe from fake job offers.
-        </p>
-
+      <PageHeader
+        icon={<BookOpen className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
+        title={
+          activeCategory
+            ? `${activeCategoryLabel} ${copy.categoryHeadingSuffix}`
+            : copy.headingDefault
+        }
+        subtitle={copy.subtitle}
+      >
         {/* Category Filter Links */}
-        <div className="flex flex-wrap gap-2 pt-1">
+        <div className="flex flex-wrap gap-2">
           <Link
             to="/blog"
             ariaCurrent={!activeCategory ? 'page' : undefined}
-            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
+            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold active:scale-[0.98] transition-all ${
               !activeCategory
                 ? 'bg-[#1E4E8C] text-white'
                 : 'bg-white border border-[#E2ECF7] text-[#1E4E8C] hover:bg-[#EAF3FC]'
             }`}
           >
-            All Articles
+            {copy.allArticles}
           </Link>
           {BLOG_CATEGORIES.map((cat) => {
             const selected = activeCategory === cat;
@@ -134,53 +145,42 @@ export function BlogListPage({
                 key={cat}
                 to={`/blog/category/${blogCategoryToSlug(cat)}`}
                 ariaCurrent={selected ? 'page' : undefined}
-                className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
+                className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold active:scale-[0.98] transition-all ${
                   selected
                     ? 'bg-[#1E4E8C] text-white'
                     : 'bg-white border border-[#E2ECF7] text-[#1E4E8C] hover:bg-[#EAF3FC]'
                 }`}
               >
-                {cat}
+                {translateBlogCategory(cat, lang)}
               </Link>
             );
           })}
         </div>
-      </header>
+      </PageHeader>
 
       {visiblePosts.length === 0 ? (
-        <section className="bg-white rounded-3xl border border-[#E2ECF7] p-8 sm:p-12 text-center space-y-4">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#EAF3FC] text-[#1E4E8C]">
-            <BookOpen className="w-6 h-6" />
+        <section className="ui-card p-8 sm:p-12 text-center space-y-4">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#EAF3FC] text-[#2F73BF]">
+            <BookOpen className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
           </div>
-          <h2 className="font-heading text-xl font-bold text-[#1F2A37]">
-            {activeCategory
-              ? `No published articles in "${activeCategory}" yet`
-              : 'New career guides coming soon'}
+          <h2 className="section-title text-xl sm:text-2xl">
+            {activeCategory ? copy.noCategoryArticles(activeCategoryLabel) : copy.comingSoonTitle}
           </h2>
-          <p className="text-sm text-[#5B6B7E] max-w-lg mx-auto">
-            Our editorial team is reviewing guides for Nepali job seekers and tender bidders.
-            Meanwhile, browse open roles or build your CV for free.
-          </p>
+          <p className="muted-text max-w-lg mx-auto">{copy.comingSoonBody}</p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             {activeCategory && (
-              <Link
-                to="/blog"
-                className="px-5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-sm font-semibold transition-colors"
-              >
-                View all blog topics
+              <Link to="/blog" className="btn-secondary">
+                {copy.viewAllTopics}
               </Link>
             )}
-            <Link
-              to="/jobs"
-              className="px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
-            >
-              Browse Jobs
+            <Link to="/jobs" className="btn-primary">
+              {copy.browseJobs}
             </Link>
             <Link
               to="/resume-builder"
-              className="px-5 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 text-[#1F2A37] text-sm font-semibold transition-opacity"
+              className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 text-[#1F2A37] text-sm font-semibold transition-opacity"
             >
-              Build your CV
+              {copy.buildYourCv}
             </Link>
           </div>
         </section>
@@ -189,80 +189,104 @@ export function BlogListPage({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {visiblePosts.map((post, idx) => {
               const readingMin = calculateReadingTimeMinutes(post.body);
+              const catLabel = translateBlogCategory(post.category, lang);
               const showFeedAd =
                 visiblePosts.length >= 3 && (idx + 1) % 4 === 0 && (idx + 1) / 4 <= 2;
               return (
                 <Fragment key={post.id}>
-                <article
-                  className="bg-white rounded-2xl border border-[#E2ECF7] shadow-[0_2px_14px_rgba(30,78,140,0.05)] hover:shadow-[0_8px_24px_rgba(30,78,140,0.10)] hover:border-[#4A90D9]/50 transition-all overflow-hidden flex flex-col"
-                >
-                  <Link to={`/blog/${post.slug}`} className="block aspect-[16/9] bg-[#EAF3FC] overflow-hidden">
-                    {post.coverImageUrl ? (
-                      <img
-                        src={post.coverImageUrl}
-                        alt={post.title}
-                        width={800}
-                        height={450}
-                        loading={idx >= 3 ? 'lazy' : undefined}
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#EAF3FC] to-[#D3E4F6] p-6 text-center">
-                        <BookOpen className="w-9 h-9 text-[#1E4E8C] mb-2" />
-                        <span className="text-[13px] font-semibold text-[#1E4E8C]">{post.category}</span>
-                      </div>
-                    )}
-                  </Link>
-
-                  <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
-                    <div className="space-y-2.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#5B6B7E]">
-                        <Link
-                          to={`/blog/category/${blogCategoryToSlug(post.category)}`}
-                          className={`inline-flex items-center px-3 py-1 rounded-full text-[13px] font-semibold ${getGuideCategoryPillClass(
-                            post.category
-                          )}`}
-                        >
-                          {post.category}
-                        </Link>
-                        <span className="inline-flex items-center gap-1 tabular-nums">
-                          <Clock className="w-3.5 h-3.5 text-[#2F73BF]" />
-                          {readingMin} min read
-                        </span>
-                      </div>
-
-                      <h2 className="font-heading text-lg font-bold text-[#1F2A37] leading-snug">
-                        <Link
-                          to={`/blog/${post.slug}`}
-                          className="hover:text-[#1E4E8C] transition-colors"
-                        >
-                          {post.title}
-                        </Link>
-                      </h2>
-
-                      <p className="text-sm text-[#5B6B7E] leading-relaxed line-clamp-3">
-                        {post.excerpt}
-                      </p>
-                    </div>
-
-                    <div className="pt-3 border-t border-[#E2ECF7] flex items-center justify-between text-[13px] text-[#5B6B7E]">
-                      <span className="inline-flex items-center gap-1.5 tabular-nums">
-                        <Calendar className="w-3.5 h-3.5 text-[#2F73BF]" />
-                        {formatAdDate(post.publishedAt)}
-                      </span>
+                  <RevealGridItem index={idx} className="h-full">
+                    <article className="group ui-card-interactive overflow-hidden flex flex-col h-full">
                       <Link
                         to={`/blog/${post.slug}`}
-                        className="inline-flex items-center gap-1 font-semibold text-[#1E4E8C] hover:text-[#2F73BF]"
+                        className="block aspect-[16/9] bg-[#EAF3FC] overflow-hidden"
                       >
-                        <span>Read guide</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
+                        {post.coverImageUrl ? (
+                          <img
+                            src={post.coverImageUrl}
+                            alt={post.title}
+                            width={800}
+                            height={450}
+                            loading={idx >= 3 ? 'lazy' : undefined}
+                            decoding="async"
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#EAF3FC] to-[#D3E4F6] p-6 text-center">
+                            <span className="w-12 h-12 rounded-xl bg-white/80 flex items-center justify-center mb-2">
+                              <BookOpen
+                                className="w-6 h-6 text-[#2F73BF]"
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                              />
+                            </span>
+                            <span className="text-[13px] font-semibold text-[#1E4E8C]">
+                              {catLabel}
+                            </span>
+                          </div>
+                        )}
                       </Link>
-                    </div>
-                  </div>
-                </article>
-                {showFeedAd && <AdSlot placement="blog_feed" className="col-span-full" />}
+
+                      <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
+                        <div className="space-y-2.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#5B6B7E]">
+                            <Link
+                              to={`/blog/category/${blogCategoryToSlug(post.category)}`}
+                              className={`inline-flex items-center px-3 py-1 rounded-full text-[13px] font-semibold ${getGuideCategoryPillClass(
+                                post.category
+                              )}`}
+                            >
+                              {catLabel}
+                            </Link>
+                            <span className="inline-flex items-center gap-1 tabular-nums">
+                              <Clock
+                                className="w-4 h-4 text-[#2F73BF]"
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                              />
+                              {formatStatNumber(readingMin, lang)} {common.minRead}
+                            </span>
+                          </div>
+
+                          <h2 className="card-title">
+                            <Link
+                              to={`/blog/${post.slug}`}
+                              className="group-hover:text-[#1E4E8C] transition-colors"
+                            >
+                              {post.title}
+                            </Link>
+                          </h2>
+
+                          <p className="text-sm text-[#5B6B7E] leading-relaxed line-clamp-3">
+                            {post.excerpt}
+                          </p>
+                        </div>
+
+                        <div className="pt-3 border-t border-[#E2ECF7] flex items-center justify-between text-[13px] text-[#5B6B7E]">
+                          <span className="inline-flex items-center gap-1.5 tabular-nums">
+                            <Calendar
+                              className="w-4 h-4 text-[#2F73BF]"
+                              strokeWidth={1.75}
+                              aria-hidden="true"
+                            />
+                            {formatLocalizedDate(post.publishedAt, lang)}
+                          </span>
+                          <Link
+                            to={`/blog/${post.slug}`}
+                            className="inline-flex items-center gap-1 font-semibold text-[#1E4E8C] hover:text-[#2F73BF]"
+                          >
+                            <span className="link-underline">{copy.readGuide}</span>
+                            <ArrowRight
+                              className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                              strokeWidth={1.75}
+                              aria-hidden="true"
+                            />
+                          </Link>
+                        </div>
+                      </div>
+                    </article>
+                  </RevealGridItem>
+                  {showFeedAd && <AdSlot placement="blog_feed" className="col-span-full" />}
                 </Fragment>
               );
             })}

@@ -1,8 +1,23 @@
 import React from 'react';
+import { SITE_COPY, type SiteLanguage } from '../lib/i18n';
 
 interface ErrorBoundaryState {
   hasError: boolean;
   message: string;
+}
+
+function getCurrentLanguage(): SiteLanguage {
+  if (typeof document !== 'undefined' && document.documentElement.lang === 'ne') {
+    return 'ne';
+  }
+  try {
+    if (typeof window !== 'undefined' && window.localStorage.getItem('jobsghar_lang') === 'ne') {
+      return 'ne';
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 'en';
 }
 
 export class ErrorBoundary extends React.Component<
@@ -23,19 +38,14 @@ export class ErrorBoundary extends React.Component<
 
   render() {
     if (this.state.hasError) {
+      const lang = getCurrentLanguage();
+      const copy = SITE_COPY[lang].errorBoundary;
       return (
         <div className="max-w-2xl mx-auto my-16 p-8 bg-white rounded-2xl border border-[#E2ECF7] shadow-sm text-center space-y-4">
-          <h1 className="font-heading text-2xl font-bold text-[#1E4E8C]">
-            Something went wrong
-          </h1>
-          <p className="text-sm text-[#5B6B7E]">
-            We encountered an error loading this view. Please refresh the page or return home.
-          </p>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#2F73BF] text-white text-sm font-semibold hover:bg-[#1E4E8C] transition-colors"
-          >
-            Back to JobsGhar Home
+          <h1 className="section-title text-[#1E4E8C]">{copy.title}</h1>
+          <p className="muted-text">{copy.description}</p>
+          <a href="/" className="btn-primary">
+            {copy.backHome}
           </a>
         </div>
       );

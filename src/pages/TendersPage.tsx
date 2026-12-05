@@ -1,13 +1,24 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Search, RotateCcw } from 'lucide-react';
+import { FileSpreadsheet, Search, RotateCcw } from 'lucide-react';
 import type { PaginationMeta, Tender } from '../types/portal';
 import { TENDER_SECTORS, NEPAL_DISTRICTS } from '../types/portal';
 import { useRouter } from '../lib/router';
 import { isTenderClosingSoon, isTenderClosed } from '../lib/bsDate';
+import {
+  SITE_COPY,
+  formatStatNumber,
+  translateLocation,
+  translateTenderSector,
+  useSiteLanguage,
+} from '../lib/i18n';
 import { TenderRow } from '../components/TenderRow';
 import { PaginationNav } from '../components/PaginationNav';
 import { AdSlot } from '../components/AdSlot';
 import { EmptyState } from '../components/EmptyState';
+import { PageHeader } from '../components/PageHeader';
+import { TenderRowSkeletonList } from '../components/ListSkeletons';
+import { RevealGridItem } from '../components/MotionPrimitives';
+import { LazyIllustration } from '../components/LazyIllustration';
 
 export function TendersPage({
   tenders,
@@ -21,6 +32,9 @@ export function TendersPage({
   hydratedFullData?: boolean;
 }) {
   const { search, navigate } = useRouter();
+  const { lang } = useSiteLanguage();
+  const copy = SITE_COPY[lang].tenders;
+
   const params = useMemo(() => new URLSearchParams(search), [search]);
   const rawPage = Number(params.get('page') || '1');
   const currentPage = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
@@ -61,7 +75,8 @@ export function TendersPage({
     return tenders
       .filter((t) => {
         if (queryLower) {
-          const hay = `${t.title} ${t.organization} ${t.sector} ${t.location} ${t.noticeNumber || ''}`.toLowerCase();
+          const hay =
+            `${t.title} ${t.organization} ${t.sector} ${t.location} ${t.noticeNumber || ''}`.toLowerCase();
           if (!hay.includes(queryLower)) return false;
         }
         if (sector && t.sector !== sector) return false;
@@ -80,7 +95,9 @@ export function TendersPage({
   const hasFilters = Boolean(q || sector || location || onlyClosingSoon);
   const pageSize = 20;
   const usingServerSlice = !hydratedFullData && !hasFilters && Boolean(ssrPagination);
-  const totalCount = usingServerSlice ? (ssrPagination?.totalItems ?? filteredTenders.length) : filteredTenders.length;
+  const totalCount = usingServerSlice
+    ? (ssrPagination?.totalItems ?? filteredTenders.length)
+    : filteredTenders.length;
   const totalPages = usingServerSlice
     ? Math.max(1, ssrPagination?.totalPages ?? 1)
     : Math.max(1, Math.ceil(totalCount / pageSize));
@@ -89,6 +106,8 @@ export function TendersPage({
   const visibleTenders = usingServerSlice
     ? filteredTenders.slice(0, pageSize)
     : filteredTenders.slice((safePage - 1) * pageSize, safePage * pageSize);
+
+  const showSkeletons = !hydratedFullData && tenders.length === 0 && !ssrPagination;
 
   const handleReset = () => {
     setQ('');
@@ -99,21 +118,20 @@ export function TendersPage({
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
-      <div className="mb-8 space-y-2">
-        <h1 className="font-heading text-3xl sm:text-4xl font-bold text-[#1E4E8C]">
-          Tenders in Nepal
-        </h1>
-        <p className="text-sm sm:text-base text-[#5B6B7E]">
-          Procurement notices with published and closing dates in both AD and Bikram Sambat (BS).
-        </p>
-      </div>
+    <div className="page-container py-8 sm:py-10">
+      <PageHeader
+        icon={<FileSpreadsheet className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
+        title={copy.title}
+        subtitle={copy.subtitle}
+        illustration={<LazyIllustration name="tendersHeader" eager />}
+        className="mb-7"
+      />
 
       {/* Filters */}
-      <div className="bg-white rounded-2xl border border-[#E2ECF7] shadow-[0_2px_14px_rgba(30,78,140,0.05)] p-5 mb-8 space-y-4">
+      <div className="ui-card shadow-[0_2px_14px_rgba(30,78,140,0.05)] p-5 mb-8 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div className="md:col-span-5 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] focus-within:border-[#4A90D9] focus-within:bg-white">
-            <Search className="w-4 h-4 text-[#5B6B7E] shrink-0" />
+          <div className="md:col-span-5 flex items-center gap-2.5 px-3.5 min-h-[44px] rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] focus-within:border-[#4A90D9] focus-within:bg-white transition-colors">
+            <Search className="w-4 h-4 text-[#5B6B7E] shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <input
               type="text"
               value={q}
@@ -122,9 +140,9 @@ export function TendersPage({
                 setQ(val);
                 syncUrl({ q: val, sector, location, closingSoon: onlyClosingSoon });
               }}
-              placeholder="Search tender title, organization, or notice no..."
-              aria-label="Search tenders"
-              className="w-full bg-transparent text-sm text-[#1F2A37] placeholder:text-[#5B6B7E] focus:outline-none"
+              placeholder={copy.searchPlaceholder}
+              aria-label={copy.searchAria}
+              className="w-full min-w-0 bg-transparent text-sm text-[#1F2A37] placeholder:text-[#5B6B7E] focus:outline-none"
             />
           </div>
 
@@ -136,13 +154,13 @@ export function TendersPage({
                 setSector(val);
                 syncUrl({ q, sector: val, location, closingSoon: onlyClosingSoon });
               }}
-              aria-label="Filter by sector"
-              className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#4A90D9]"
+              aria-label={copy.sectorAria}
+              className="w-full min-h-[44px] px-3 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#4A90D9] cursor-pointer"
             >
-              <option value="">All Sectors</option>
+              <option value="">{copy.allSectors}</option>
               {TENDER_SECTORS.map((s) => (
                 <option key={s} value={s}>
-                  {s}
+                  {translateTenderSector(s, lang)}
                 </option>
               ))}
             </select>
@@ -156,13 +174,13 @@ export function TendersPage({
                 setLocation(val);
                 syncUrl({ q, sector, location: val, closingSoon: onlyClosingSoon });
               }}
-              aria-label="Filter by district"
-              className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#4A90D9]"
+              aria-label={copy.districtAria}
+              className="w-full min-h-[44px] px-3 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#4A90D9] cursor-pointer"
             >
-              <option value="">All Districts</option>
+              <option value="">{copy.allDistricts}</option>
               {NEPAL_DISTRICTS.map((d) => (
                 <option key={d} value={d}>
-                  {d}
+                  {translateLocation(d, lang)}
                 </option>
               ))}
             </select>
@@ -177,51 +195,72 @@ export function TendersPage({
                 syncUrl({ q, sector, location, closingSoon: next });
               }}
               aria-pressed={onlyClosingSoon}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer border ${
+              className={`w-full min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer border ${
                 onlyClosingSoon
                   ? 'bg-[#FEF3DC] border-[#F5A623] text-[#9A5B00]'
                   : 'bg-[#F8FBFF] border-[#E2ECF7] text-[#1F2A37] hover:bg-[#EAF3FC]'
               }`}
             >
-              Closing Soon Only
+              {copy.closingSoonOnly}
             </button>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs sm:text-sm">
           <p className="text-[#5B6B7E] tabular-nums">
-            Showing <span className="font-semibold text-[#1F2A37]">{totalCount}</span>{' '}
-            {totalCount === 1 ? 'tender notice' : 'tender notices'}
-            {totalPages > 1 ? ` (page ${safePage} of ${totalPages})` : ''}
+            {lang === 'ne' ? (
+              <>
+                <span className="font-semibold text-[#1F2A37]">
+                  {formatStatNumber(totalCount, lang)}
+                </span>{' '}
+                {totalCount === 1 ? copy.noticeSingular : copy.noticesPlural} {copy.showingPrefix}
+                {totalPages > 1
+                  ? ` (${copy.pageLabel} ${formatStatNumber(safePage, lang)} / ${formatStatNumber(totalPages, lang)})`
+                  : ''}
+              </>
+            ) : (
+              <>
+                {copy.showingPrefix}{' '}
+                <span className="font-semibold text-[#1F2A37]">
+                  {formatStatNumber(totalCount, lang)}
+                </span>{' '}
+                {totalCount === 1 ? copy.noticeSingular : copy.noticesPlural}
+                {totalPages > 1
+                  ? ` (${copy.pageLabel} ${formatStatNumber(safePage, lang)} ${copy.ofWord} ${formatStatNumber(totalPages, lang)})`
+                  : ''}
+              </>
+            )}
           </p>
           {hasFilters && (
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2F73BF] hover:text-[#1E4E8C] cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2F73BF] hover:text-[#1E4E8C] active:scale-[0.98] transition-all cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Reset filters
+              <RotateCcw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              <span className="link-underline">{copy.resetFilters}</span>
             </button>
           )}
         </div>
       </div>
 
-      {visibleTenders.length === 0 ? (
+      {showSkeletons ? (
+        <TenderRowSkeletonList count={5} />
+      ) : visibleTenders.length === 0 ? (
         hasFilters ? (
           <EmptyState
             variant="search"
-            title="No results found"
-            description="Try a different keyword or district."
-            actionLabel="Clear filters"
+            title={copy.noResultsTitle}
+            description={copy.noResultsBody}
+            actionLabel={copy.clearFilters}
             onAction={handleReset}
           />
         ) : (
           <EmptyState
             variant="tenders"
-            title="No open tenders right now"
-            description="New procurement notices are added regularly."
-            actionLabel="Browse all jobs"
+            title={copy.noOpenTendersTitle}
+            description={copy.noOpenTendersBody}
+            actionLabel={copy.browseAllJobs}
             actionTo="/jobs"
           />
         )
@@ -234,7 +273,9 @@ export function TendersPage({
                 visibleTenders.length >= 3 && (idx + 1) % 8 === 0 && slotNum <= 3;
               return (
                 <div key={tender.id} className="space-y-4">
-                  <TenderRow tender={tender} todayAd={todayAd} />
+                  <RevealGridItem index={idx}>
+                    <TenderRow tender={tender} todayAd={todayAd} />
+                  </RevealGridItem>
                   {showFeedAd && <AdSlot placement="tenders_feed" />}
                 </div>
               );

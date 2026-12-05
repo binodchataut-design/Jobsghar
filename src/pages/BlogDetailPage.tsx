@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, Fragment } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   ArrowLeft,
   Calendar,
@@ -13,7 +13,6 @@ import {
 } from 'lucide-react';
 import type { BlogPost } from '../types/portal.ts';
 import { Link } from '../lib/router.tsx';
-import { formatAdDate } from '../lib/bsDate.ts';
 import {
   BlogArticleBody,
   calculateReadingTimeMinutes,
@@ -21,8 +20,17 @@ import {
   getGuideCategoryPillClass,
 } from '../lib/blogRenderer.tsx';
 import { blogCategoryToSlug } from '../lib/landingData.ts';
+import {
+  SITE_COPY,
+  formatLocalizedDate,
+  formatStatNumber,
+  translateBlogCategory,
+  useSiteLanguage,
+} from '../lib/i18n';
 import { AdSlot } from '../components/AdSlot.tsx';
 import { trackBlogRead75, trackJobShareClick } from '../lib/analytics.ts';
+import { LazyIllustration } from '../components/LazyIllustration.tsx';
+import { RevealGridItem, RevealSection } from '../components/MotionPrimitives.tsx';
 
 export function BlogDetailPage({
   slug,
@@ -33,6 +41,10 @@ export function BlogDetailPage({
   posts: BlogPost[];
   origin: string;
 }) {
+  const { lang } = useSiteLanguage();
+  const copy = SITE_COPY[lang].blog;
+  const common = SITE_COPY[lang].common;
+
   const [copied, setCopied] = useState(false);
   const articleRef = useRef<HTMLElement | null>(null);
   const trackedSlugRef = useRef<string>('');
@@ -64,23 +76,19 @@ export function BlogDetailPage({
   if (!post) {
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
-        <div className="bg-white rounded-2xl border border-[#E2ECF7] p-10 text-center space-y-4">
-          <h1 className="font-heading text-2xl font-bold text-[#1E4E8C]">Article Not Found</h1>
-          <p className="text-sm text-[#5B6B7E]">
-            This blog article could not be found or is not published yet.
-          </p>
+        <div className="ui-card p-10 text-center space-y-5">
+          <div className="flex justify-center">
+            <LazyIllustration name="notFound" eager />
+          </div>
+          <h1 className="section-title text-[#1E4E8C]">{copy.notFoundArticleTitle}</h1>
+          <p className="muted-text">{copy.notFoundArticleBody}</p>
           <div className="pt-2 flex flex-wrap justify-center gap-3">
-            <Link
-              to="/blog"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" /> Browse all articles
+            <Link to="/blog" className="btn-primary">
+              <ArrowLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />{' '}
+              {copy.browseAllArticles}
             </Link>
-            <Link
-              to="/jobs"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-sm font-semibold transition-colors"
-            >
-              Browse Jobs
+            <Link to="/jobs" className="btn-secondary">
+              {copy.browseJobs}
             </Link>
           </div>
         </div>
@@ -91,6 +99,8 @@ export function BlogDetailPage({
   const wordCount = countWords(post.body);
   const longEnoughForAds = wordCount >= 300;
   const readingMin = calculateReadingTimeMinutes(post.body);
+  const catLabel = translateBlogCategory(post.category, lang);
+
   const shareUrl =
     typeof window !== 'undefined' ? window.location.href : `${origin}/blog/${post.slug}`;
   const shareText = `${post.title} — JobsGhar Career Guide`;
@@ -122,189 +132,206 @@ export function BlogDetailPage({
     .slice(0, 3);
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E]">
-        <Link to="/" className="hover:text-[#1E4E8C] transition-colors">
-          Home
-        </Link>
-        <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-        <Link to="/blog" className="hover:text-[#1E4E8C] transition-colors">
-          Blog
-        </Link>
-        <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-        <Link
-          to={`/blog/category/${blogCategoryToSlug(post.category)}`}
-          className="hover:text-[#1E4E8C] transition-colors"
+    <div className="page-container py-8 sm:py-10">
+      <div className="max-w-4xl mx-auto space-y-8">
+        <nav
+          aria-label={common.breadcrumbAria}
+          className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E]"
         >
-          {post.category}
-        </Link>
-      </nav>
+          <Link to="/" className="hover:text-[#1E4E8C] transition-colors">
+            {common.home}
+          </Link>
+          <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <Link to="/blog" className="hover:text-[#1E4E8C] transition-colors">
+            {common.blog}
+          </Link>
+          <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <Link
+            to={`/blog/category/${blogCategoryToSlug(post.category)}`}
+            className="hover:text-[#1E4E8C] transition-colors"
+          >
+            {catLabel}
+          </Link>
+        </nav>
 
-      <article
-        ref={articleRef}
-        className="bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_4px_20px_rgba(30,78,140,0.06)] overflow-hidden"
-      >
-        {post.coverImageUrl && (
-          <div className="aspect-[16/8] w-full bg-[#EAF3FC] overflow-hidden border-b border-[#E2ECF7]">
-            <img
-              src={post.coverImageUrl}
-              alt={post.title}
-              width={1200}
-              height={600}
-              decoding="async"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover"
+        <article
+          ref={articleRef}
+          className="ui-card shadow-[0_4px_20px_rgba(30,78,140,0.06)] overflow-hidden"
+        >
+          {post.coverImageUrl && (
+            <div className="aspect-[16/8] w-full bg-[#EAF3FC] overflow-hidden border-b border-[#E2ECF7]">
+              <img
+                src={post.coverImageUrl}
+                alt={post.title}
+                width={1200}
+                height={600}
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
+            </div>
+          )}
+
+          <div className="p-6 sm:p-10 space-y-7">
+            <header className="space-y-4 pb-6 border-b border-[#E2ECF7]">
+              <Link
+                to={`/blog/category/${blogCategoryToSlug(post.category)}`}
+                className={`inline-block px-3 py-1 rounded-full text-[13px] font-semibold transition-opacity hover:opacity-90 ${getGuideCategoryPillClass(
+                  post.category
+                )}`}
+              >
+                {catLabel}
+              </Link>
+
+              <h1 className="page-title">{post.title}</h1>
+
+              <p className="text-base text-[#5B6B7E] leading-relaxed">{post.excerpt}</p>
+
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-[#5B6B7E] pt-1">
+                <span className="inline-flex items-center gap-1.5 font-medium text-[#1F2A37]">
+                  <UserIcon className="w-4 h-4 text-[#2F73BF]" strokeWidth={1.75} aria-hidden="true" />
+                  <span>{post.authorName || copy.authorFallback}</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 tabular-nums">
+                  <Calendar className="w-4 h-4 text-[#2F73BF]" strokeWidth={1.75} aria-hidden="true" />
+                  <span>
+                    {copy.publishedPrefix} {formatLocalizedDate(post.publishedAt, lang)}
+                  </span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 tabular-nums">
+                  <Clock className="w-4 h-4 text-[#2F73BF]" strokeWidth={1.75} aria-hidden="true" />
+                  <span>
+                    {formatStatNumber(readingMin, lang)} {common.minRead}
+                  </span>
+                </span>
+              </div>
+            </header>
+
+            <BlogArticleBody
+              body={post.body}
+              afterThirdParagraph={
+                longEnoughForAds ? <AdSlot placement="blog_middle" className="my-6" /> : undefined
+              }
             />
+
+            {/* End CTAs */}
+            <section className="rounded-2xl bg-[#EAF3FC] border border-[#D3E4F6] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <h2 className="card-title text-[#1E4E8C]">{copy.endCtaHeading}</h2>
+                <p className="text-sm text-[#1F2A37]">{copy.endCtaBody}</p>
+              </div>
+              <div className="flex flex-wrap gap-3 shrink-0">
+                <Link
+                  to="/resume-builder"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-95 active:scale-[0.98] text-[#1F2A37] text-sm font-semibold transition-all"
+                >
+                  <FileText className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  <span>{copy.buildYourCv}</span>
+                </Link>
+                <Link to="/jobs" className="btn-primary bg-[#1E4E8C] hover:bg-[#2F73BF]">
+                  <Briefcase className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  <span>{copy.browseJobsLower}</span>
+                </Link>
+              </div>
+            </section>
+
+            {/* Share Buttons */}
+            <footer className="pt-4 border-t border-[#E2ECF7] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="flex items-center gap-2 text-sm font-medium text-[#5B6B7E]">
+                <Share2 className="w-4 h-4 text-[#2F73BF]" strokeWidth={1.75} aria-hidden="true" />
+                <span>{copy.shareThisGuide}</span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackJobShareClick({
+                      method: 'whatsapp',
+                      contentType: 'blog',
+                      itemSlug: post.slug,
+                    })
+                  }
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.98] text-emerald-700 text-xs font-semibold transition-all"
+                >
+                  {common.whatsapp}
+                </a>
+                <a
+                  href={facebookHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackJobShareClick({
+                      method: 'facebook',
+                      contentType: 'blog',
+                      itemSlug: post.slug,
+                    })
+                  }
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] active:scale-[0.98] text-[#1E4E8C] text-xs font-semibold transition-all"
+                >
+                  {common.facebook}
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] active:scale-[0.98] text-[#1E4E8C] text-xs font-semibold transition-all cursor-pointer"
+                >
+                  {copied ? (
+                    <Check className="w-4 h-4 text-emerald-700" strokeWidth={1.75} aria-hidden="true" />
+                  ) : (
+                    <Copy className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  )}
+                  <span>{copied ? common.linkCopied : common.copyLink}</span>
+                </button>
+              </div>
+            </footer>
           </div>
-        )}
+        </article>
 
-        <div className="p-6 sm:p-10 space-y-7">
-          <header className="space-y-4 pb-6 border-b border-[#E2ECF7]">
-            <Link
-              to={`/blog/category/${blogCategoryToSlug(post.category)}`}
-              className={`inline-block px-3 py-1 rounded-full text-[13px] font-semibold transition-opacity hover:opacity-90 ${getGuideCategoryPillClass(
-                post.category
-              )}`}
-            >
-              {post.category}
-            </Link>
+        {longEnoughForAds && <AdSlot placement="blog_end" />}
 
-            <h1 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1E4E8C] leading-tight">
-              {post.title}
-            </h1>
-
-            <p className="text-base text-[#5B6B7E] leading-relaxed">{post.excerpt}</p>
-
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-[#5B6B7E] pt-1">
-              <span className="inline-flex items-center gap-1.5 font-medium text-[#1F2A37]">
-                <UserIcon className="w-4 h-4 text-[#2F73BF]" />
-                <span>{post.authorName || 'JobsGhar Team'}</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 tabular-nums">
-                <Calendar className="w-4 h-4 text-[#2F73BF]" />
-                <span>Published {formatAdDate(post.publishedAt)}</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 tabular-nums">
-                <Clock className="w-4 h-4 text-[#2F73BF]" />
-                <span>{readingMin} min read</span>
-              </span>
-            </div>
-          </header>
-
-          <BlogArticleBody
-            body={post.body}
-            afterThirdParagraph={
-              longEnoughForAds ? <AdSlot placement="blog_middle" className="my-6" /> : undefined
-            }
-          />
-
-          {/* End CTAs */}
-          <section className="rounded-2xl bg-[#EAF3FC] border border-[#D3E4F6] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <h2 className="font-heading text-lg font-bold text-[#1E4E8C]">
-                Ready for your next opportunity in Nepal?
+        {/* Related Articles */}
+        {relatedPosts.length > 0 && (
+          <section className="space-y-4">
+            <RevealSection>
+              <h2 className="section-title text-xl sm:text-2xl text-[#1E4E8C]">
+                {copy.relatedArticles}
               </h2>
-              <p className="text-sm text-[#1F2A37]">
-                Create a clean CV for free or explore verified vacancies across all 77 districts.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3 shrink-0">
-              <Link
-                to="/resume-builder"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 text-[#1F2A37] text-sm font-semibold transition-opacity"
-              >
-                <FileText className="w-4 h-4" />
-                <span>Build your CV</span>
-              </Link>
-              <Link
-                to="/jobs"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] text-white text-sm font-semibold transition-colors"
-              >
-                <Briefcase className="w-4 h-4" />
-                <span>Browse jobs</span>
-              </Link>
+            </RevealSection>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {relatedPosts.map((rel, idx) => (
+                <RevealGridItem key={rel.id} index={idx} className="h-full">
+                  <Link
+                    to={`/blog/${rel.slug}`}
+                    className="group ui-card-interactive p-5 flex flex-col justify-between space-y-3 h-full"
+                  >
+                    <div className="space-y-2 flex flex-col">
+                      <span
+                        className={`inline-flex items-center self-start px-3 py-1 rounded-full text-[13px] font-semibold ${getGuideCategoryPillClass(
+                          rel.category
+                        )}`}
+                      >
+                        {translateBlogCategory(rel.category, lang)}
+                      </span>
+                      <h3 className="card-title text-base group-hover:text-[#1E4E8C] transition-colors">
+                        {rel.title}
+                      </h3>
+                      <p className="text-[13px] text-[#5B6B7E] line-clamp-2 leading-relaxed">
+                        {rel.excerpt}
+                      </p>
+                    </div>
+                    <span className="text-[13px] font-semibold text-[#1E4E8C] tabular-nums">
+                      {formatLocalizedDate(rel.publishedAt, lang)}
+                    </span>
+                  </Link>
+                </RevealGridItem>
+              ))}
             </div>
           </section>
-
-          {/* Share Buttons */}
-          <footer className="pt-4 border-t border-[#E2ECF7] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex items-center gap-2 text-sm font-medium text-[#5B6B7E]">
-              <Share2 className="w-4 h-4 text-[#2F73BF]" />
-              <span>Share this guide</span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              <a
-                href={whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() =>
-                  trackJobShareClick({ method: 'whatsapp', contentType: 'blog', itemSlug: post.slug })
-                }
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition-colors"
-              >
-                WhatsApp
-              </a>
-              <a
-                href={facebookHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() =>
-                  trackJobShareClick({ method: 'facebook', contentType: 'blog', itemSlug: post.slug })
-                }
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-xs font-semibold transition-colors"
-              >
-                Facebook
-              </a>
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-xs font-semibold transition-colors cursor-pointer"
-              >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copied ? 'Link copied' : 'Copy link'}</span>
-              </button>
-            </div>
-          </footer>
-        </div>
-      </article>
-
-      {longEnoughForAds && <AdSlot placement="blog_end" />}
-
-      {/* Related Articles */}
-      {relatedPosts.length > 0 && (
-        <section className="space-y-4">
-          <h2 className="font-heading text-xl font-bold text-[#1E4E8C]">Related articles</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {relatedPosts.map((rel) => (
-              <Link
-                key={rel.id}
-                to={`/blog/${rel.slug}`}
-                className="bg-white rounded-2xl border border-[#E2ECF7] p-5 hover:border-[#4A90D9]/60 hover:shadow-sm transition-all flex flex-col justify-between space-y-3"
-              >
-                <div className="space-y-2 flex flex-col">
-                  <span
-                    className={`inline-flex items-center self-start px-3 py-1 rounded-full text-[13px] font-semibold ${getGuideCategoryPillClass(
-                      rel.category
-                    )}`}
-                  >
-                    {rel.category}
-                  </span>
-                  <h3 className="font-heading text-base font-bold text-[#1F2A37] leading-snug">
-                    {rel.title}
-                  </h3>
-                  <p className="text-[13px] text-[#5B6B7E] line-clamp-2 leading-relaxed">
-                    {rel.excerpt}
-                  </p>
-                </div>
-                <span className="text-[13px] font-semibold text-[#1E4E8C] tabular-nums">
-                  {formatAdDate(rel.publishedAt)}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+        )}
+      </div>
     </div>
   );
 }

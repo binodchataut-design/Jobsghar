@@ -75,6 +75,7 @@ import type {
   SiteSettings,
   SubmissionContact,
 } from '../types/portal';
+import { formatJobLocation, isJobIncomplete } from '../types/portal';
 import { CompanyLogo } from '../components/CompanyLogo';
 import { FormattedText } from '../lib/richText';
 import { ConfirmDialog } from '../components/admin/ConfirmDialog';
@@ -384,7 +385,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
     const publishedJobs = jobs.filter((j) => j.status === 'published').length;
     const publishedTenders = tenders.filter((t) => t.status === 'published').length;
     const closingSoonJobsList = jobs.filter((j) => {
-      if (j.status !== 'published') return false;
+      if (j.status !== 'published' || j.deadlineAuto) return false;
       const diff = daysBetweenAd(todayAd, j.deadline);
       return diff >= 0 && diff <= 7;
     });
@@ -1471,6 +1472,11 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                           Submitted via public form
                                         </span>
                                       )}
+                                      {isJobIncomplete(job) && (
+                                        <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#FEF3DC] border border-[#F5A623]/40 text-[#9A5B00] text-xs font-semibold">
+                                          Incomplete listing
+                                        </span>
+                                      )}
                                       <span className="inline-block px-2 py-0.5 rounded-md bg-white border border-[#E2ECF7] text-[#5B6B7E] text-xs font-mono">
                                         Ref: {job.id.slice(-8)}
                                       </span>
@@ -1479,9 +1485,11 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                       {job.company}
                                     </p>
                                     <p className="text-xs text-[#5B6B7E] tabular-nums">
-                                      {job.category} · {job.location} · {job.jobType} · Submitted:{' '}
-                                      {formatSubmissionTimestamp(job)} · Deadline: {deadlineDual.ad}
-                                      {deadlineDual.bs ? ` (${deadlineDual.bs})` : ''}
+                                      {job.category} · {formatJobLocation(job.location)} · {job.jobType} · Submitted:{' '}
+                                      {formatSubmissionTimestamp(job)} · Deadline:{' '}
+                                      {job.deadlineAuto && daysBetweenAd(todayAd, job.deadline) >= 0
+                                        ? 'Open until filled'
+                                        : `${deadlineDual.ad}${deadlineDual.bs ? ` (${deadlineDual.bs})` : ''}`}
                                     </p>
                                   </div>
                                 </div>
@@ -1645,19 +1653,28 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                     <p className="text-xs text-[#5B6B7E] truncate max-w-[260px]">
                                       {job.company} · {job.category}
                                     </p>
-                                    {job.submittedVia === 'public-form' && (
-                                      <p className="text-xs font-semibold text-[#2F73BF]">
-                                        Submitted via public form
-                                      </p>
-                                    )}
+                                    <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                                      {job.submittedVia === 'public-form' && (
+                                        <span className="text-xs font-semibold text-[#2F73BF]">
+                                          Submitted via public form
+                                        </span>
+                                      )}
+                                      {isJobIncomplete(job) && (
+                                        <span className="inline-block px-2 py-0.5 rounded-md bg-[#FEF3DC] text-[#9A5B00] text-xs font-semibold">
+                                          Incomplete listing
+                                        </span>
+                                      )}
+                                    </div>
                                   </div>
                                 </div>
                               </td>
                               <td className="py-3.5 px-3 text-xs text-[#1F2A37] whitespace-nowrap">
-                                {job.location}
+                                {formatJobLocation(job.location)}
                               </td>
                               <td className="py-3.5 px-3 text-xs text-[#5B6B7E] tabular-nums whitespace-nowrap">
-                                {job.deadline}
+                                {job.deadlineAuto && daysBetweenAd(todayAd, job.deadline) >= 0
+                                  ? 'Open until filled'
+                                  : job.deadline}
                               </td>
                               <td className="py-3.5 px-3 whitespace-nowrap">
                                 <span
@@ -1754,16 +1771,27 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                             <div className="min-w-0 flex-1">
                               <p className="text-sm font-semibold text-[#1F2A37]">{job.title}</p>
                               <p className="text-xs text-[#5B6B7E]">
-                                {job.company} · {job.location}
+                                {job.company} · {formatJobLocation(job.location)}
                               </p>
                               <p className="text-xs text-[#5B6B7E] tabular-nums mt-0.5">
-                                Deadline: {job.deadline} · Status: <strong>{job.status}</strong>
+                                Deadline:{' '}
+                                {job.deadlineAuto && daysBetweenAd(todayAd, job.deadline) >= 0
+                                  ? 'Open until filled'
+                                  : job.deadline}{' '}
+                                · Status: <strong>{job.status}</strong>
                               </p>
-                              {job.submittedVia === 'public-form' && (
-                                <p className="text-xs font-semibold text-[#2F73BF] mt-0.5">
-                                  Submitted via public form
-                                </p>
-                              )}
+                              <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                                {job.submittedVia === 'public-form' && (
+                                  <span className="text-xs font-semibold text-[#2F73BF]">
+                                    Submitted via public form
+                                  </span>
+                                )}
+                                {isJobIncomplete(job) && (
+                                  <span className="inline-block px-2 py-0.5 rounded-md bg-[#FEF3DC] text-[#9A5B00] text-xs font-semibold">
+                                    Incomplete listing
+                                  </span>
+                                )}
+                              </div>
                             </div>
                           </div>
 
@@ -2448,9 +2476,19 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
               <div className="flex items-start gap-3.5 min-w-0">
                 <CompanyLogo company={previewJob.company} logoUrl={previewJob.logoUrl} />
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-[#2F73BF]">
-                    {previewJob.category} · {previewJob.jobType} · {previewJob.experienceLevel}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-xs font-semibold text-[#2F73BF]">
+                      {previewJob.category} · {previewJob.jobType}
+                      {previewJob.experienceLevel && previewJob.experienceLevel !== 'Not specified'
+                        ? ` · ${previewJob.experienceLevel}`
+                        : ''}
+                    </p>
+                    {isJobIncomplete(previewJob) && (
+                      <span className="inline-block px-2 py-0.5 rounded-md bg-[#FEF3DC] text-[#9A5B00] text-xs font-semibold">
+                        Incomplete listing
+                      </span>
+                    )}
+                  </div>
                   <h3
                     id="preview-job-title"
                     className="font-heading text-xl font-bold text-[#1E4E8C] mt-0.5"
@@ -2472,16 +2510,22 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-[#5B6B7E]">
               <div>
-                <strong className="text-[#1F2A37]">District:</strong> {previewJob.location}, Nepal
+                <strong className="text-[#1F2A37]">District:</strong>{' '}
+                {!previewJob.location?.trim() || previewJob.location.trim().toLowerCase() === 'nepal'
+                  ? 'Nationwide'
+                  : `${formatJobLocation(previewJob.location)}, Nepal`}
               </div>
               <div>
                 <strong className="text-[#1F2A37]">Deadline:</strong>{' '}
-                {formatDualDate(previewJob.deadline).ad}
-                {formatDualDate(previewJob.deadline).bs
-                  ? ` (${formatDualDate(previewJob.deadline).bs})`
-                  : ''}
+                {previewJob.deadlineAuto && daysBetweenAd(todayAd, previewJob.deadline) >= 0
+                  ? `Open until filled (auto-expires ${previewJob.deadline})`
+                  : `${formatDualDate(previewJob.deadline).ad}${
+                      formatDualDate(previewJob.deadline).bs
+                        ? ` (${formatDualDate(previewJob.deadline).bs})`
+                        : ''
+                    }`}
               </div>
-              {previewJob.salary && (
+              {previewJob.salary?.trim() && (
                 <div>
                   <strong className="text-[#1F2A37]">Salary:</strong> {previewJob.salary}
                 </div>
@@ -2491,25 +2535,42 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
               </div>
             </div>
 
-            <div className="space-y-2">
-              <h4 className="font-heading text-base font-semibold text-[#1F2A37]">
-                Job Description
-              </h4>
-              <FormattedText text={previewJob.description} />
-            </div>
+            {!previewJob.description?.trim() &&
+            !(previewJob.requirementsText && previewJob.requirementsText.trim()) &&
+            !(previewJob.requirements && previewJob.requirements.length > 0) ? (
+              <p className="text-sm text-[#5B6B7E] rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4">
+                Full details not provided. Please contact the employer.
+              </p>
+            ) : (
+              <>
+                {previewJob.description?.trim() && (
+                  <div className="space-y-2">
+                    <h4 className="font-heading text-base font-semibold text-[#1F2A37]">
+                      Job Description
+                    </h4>
+                    <FormattedText text={previewJob.description} />
+                  </div>
+                )}
 
-            <div className="space-y-2">
-              <h4 className="font-heading text-base font-semibold text-[#1F2A37]">Requirements</h4>
-              {previewJob.requirementsText && previewJob.requirementsText.trim() ? (
-                <FormattedText text={previewJob.requirementsText} />
-              ) : previewJob.requirements && previewJob.requirements.length > 0 ? (
-                <ul className="list-disc pl-5 text-sm text-[#1F2A37]/90 space-y-1.5">
-                  {previewJob.requirements.map((req, idx) => (
-                    <li key={idx}>{req}</li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
+                {((previewJob.requirementsText && previewJob.requirementsText.trim()) ||
+                  (previewJob.requirements && previewJob.requirements.length > 0)) && (
+                  <div className="space-y-2">
+                    <h4 className="font-heading text-base font-semibold text-[#1F2A37]">
+                      Requirements
+                    </h4>
+                    {previewJob.requirementsText && previewJob.requirementsText.trim() ? (
+                      <FormattedText text={previewJob.requirementsText} />
+                    ) : previewJob.requirements && previewJob.requirements.length > 0 ? (
+                      <ul className="list-disc pl-5 text-sm text-[#1F2A37]/90 space-y-1.5">
+                        {previewJob.requirements.map((req, idx) => (
+                          <li key={idx}>{req}</li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </div>
+                )}
+              </>
+            )}
 
             {(previewJob.aboutCompany?.trim() ||
               (previewJob.companyWebsite &&
@@ -2539,30 +2600,37 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
               </div>
             )}
 
-            <div className="rounded-2xl bg-[#EAF3FC] p-4 space-y-2">
-              <h4 className="font-heading text-sm font-bold text-[#1E4E8C]">How to Apply</h4>
-              {previewJob.howToApply?.trim() ? (
-                <p className="text-sm text-[#1F2A37] whitespace-pre-line">
-                  {previewJob.howToApply}
-                </p>
-              ) : previewJob.applyUrl ? (
-                <p className="text-sm text-[#1F2A37]">
-                  Apply online via the employer&apos;s application link below.
-                </p>
-              ) : null}
-              {previewJob.applyUrl && /^https?:\/\//i.test(previewJob.applyUrl) && (
-                <div className="flex flex-wrap gap-3 text-xs font-medium text-[#1E4E8C] pt-1">
-                  <a
-                    href={previewJob.applyUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 underline"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" /> {previewJob.applyUrl}
-                  </a>
-                </div>
-              )}
-            </div>
+            {previewJob.howToApply?.trim() ||
+            (previewJob.applyUrl && /^https?:\/\//i.test(previewJob.applyUrl)) ? (
+              <div className="rounded-2xl bg-[#EAF3FC] p-4 space-y-2">
+                <h4 className="font-heading text-sm font-bold text-[#1E4E8C]">How to Apply</h4>
+                {previewJob.howToApply?.trim() ? (
+                  <p className="text-sm text-[#1F2A37] whitespace-pre-line">
+                    {previewJob.howToApply}
+                  </p>
+                ) : previewJob.applyUrl ? (
+                  <p className="text-sm text-[#1F2A37]">
+                    Apply online via the employer&apos;s application link below.
+                  </p>
+                ) : null}
+                {previewJob.applyUrl && /^https?:\/\//i.test(previewJob.applyUrl) && (
+                  <div className="flex flex-wrap gap-3 text-xs font-medium text-[#1E4E8C] pt-1">
+                    <a
+                      href={previewJob.applyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 underline"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" /> {previewJob.applyUrl}
+                    </a>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <p className="text-sm text-[#5B6B7E] rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4">
+                How to apply: not provided by the employer.
+              </p>
+            )}
 
             <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-[#E2ECF7]">
               <button
@@ -2628,31 +2696,35 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
               <p className="text-xs sm:text-sm text-rose-800 bg-rose-50 border border-rose-200 rounded-xl p-3">
                 {contactError}
               </p>
-            ) : !contactDetails ? (
+            ) : !contactDetails || (!contactDetails.contactEmail && !contactDetails.contactPhone) ? (
               <p className="text-sm text-[#5B6B7E] bg-[#F8FBFF] border border-[#E2ECF7] rounded-xl p-4">
-                No private submission contact was recorded for this job (it may have been created
-                directly in Admin).
+                No private submission contact was recorded for this job (contact fields are optional
+                on the public form, or it may have been created in Admin).
               </p>
             ) : (
               <div className="space-y-3 bg-[#F8FBFF] border border-[#E2ECF7] rounded-2xl p-4 text-sm">
-                <div className="flex items-center gap-2.5">
-                  <Mail className="w-4 h-4 text-[#2F73BF] shrink-0" />
-                  <a
-                    href={`mailto:${contactDetails.contactEmail}`}
-                    className="font-medium text-[#1E4E8C] hover:underline break-all"
-                  >
-                    {contactDetails.contactEmail}
-                  </a>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <PhoneCall className="w-4 h-4 text-[#2F73BF] shrink-0" />
-                  <a
-                    href={`tel:${contactDetails.contactPhone}`}
-                    className="font-medium text-[#1F2A37] hover:underline tabular-nums"
-                  >
-                    {contactDetails.contactPhone}
-                  </a>
-                </div>
+                {contactDetails.contactEmail && (
+                  <div className="flex items-center gap-2.5">
+                    <Mail className="w-4 h-4 text-[#2F73BF] shrink-0" />
+                    <a
+                      href={`mailto:${contactDetails.contactEmail}`}
+                      className="font-medium text-[#1E4E8C] hover:underline break-all"
+                    >
+                      {contactDetails.contactEmail}
+                    </a>
+                  </div>
+                )}
+                {contactDetails.contactPhone && (
+                  <div className="flex items-center gap-2.5">
+                    <PhoneCall className="w-4 h-4 text-[#2F73BF] shrink-0" />
+                    <a
+                      href={`tel:${contactDetails.contactPhone}`}
+                      className="font-medium text-[#1F2A37] hover:underline tabular-nums"
+                    >
+                      {contactDetails.contactPhone}
+                    </a>
+                  </div>
+                )}
                 {contactDetails.submittedAt && (
                   <p className="text-xs text-[#5B6B7E] pt-1 border-t border-[#E2ECF7] tabular-nums">
                     Submitted: {new Date(contactDetails.submittedAt).toLocaleString()}

@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Briefcase,
-  CheckCircle2,
   Upload,
   Trash2,
   ShieldCheck,
@@ -16,13 +15,30 @@ import {
   EXPERIENCE_LEVELS,
   NEPAL_DISTRICTS,
 } from '../types/portal';
-import { addDaysAd, adToBs, daysBetweenAd, formatDualDate } from '../lib/bsDate';
+import { addDaysAd, adToBs, daysBetweenAd } from '../lib/bsDate';
 import { processCompanyLogoFile, type ProcessedLogo } from '../lib/imageProcessor';
 import { describeFirestoreFailure } from '../lib/firestoreErrors';
 import { Link } from '../lib/router';
+import {
+  SITE_COPY,
+  formatLocalizedDate,
+  formatStatNumber,
+  toLocalizedDigits,
+  translateExperienceLevel,
+  translateJobCategory,
+  translateJobType,
+  translateLocation,
+  useSiteLanguage,
+} from '../lib/i18n';
 import { CompanyLogo } from '../components/CompanyLogo';
-import { FormattingTextarea } from '../components/admin/FormattingTextarea';
+import {
+  FormattingTextarea,
+  type FormattingTextareaLabels,
+} from '../components/admin/FormattingTextarea';
 import { trackPostJobSubmitted } from '../lib/analytics';
+import { PageHeader } from '../components/PageHeader';
+import { AnimatedCheckBadge, SlideInBlock } from '../components/MotionPrimitives';
+import { LazyIllustration } from '../components/LazyIllustration';
 
 const SUBMISSION_HISTORY_KEY = 'jobsghar_public_job_submissions_v1';
 const ONE_HOUR_MS = 60 * 60 * 1000;
@@ -34,6 +50,47 @@ interface MathChallenge {
   a: number;
   b: number;
 }
+
+type FieldKey =
+  | 'title'
+  | 'company'
+  | 'logo'
+  | 'category'
+  | 'location'
+  | 'jobType'
+  | 'experienceLevel'
+  | 'salary'
+  | 'deadline'
+  | 'description'
+  | 'requirementsText'
+  | 'applyUrl'
+  | 'howToApply'
+  | 'companyWebsite'
+  | 'aboutCompany'
+  | 'contactEmail'
+  | 'contactPhone'
+  | 'mathAnswer';
+
+const FIELD_ELEMENT_IDS: Record<FieldKey, string> = {
+  title: 'post-job-title',
+  company: 'post-job-company',
+  logo: 'post-job-logo',
+  category: 'post-job-category',
+  location: 'post-job-location',
+  jobType: 'post-job-type',
+  experienceLevel: 'post-job-exp',
+  salary: 'post-job-salary',
+  deadline: 'post-job-deadline',
+  description: 'post-job-desc',
+  requirementsText: 'post-job-requirements',
+  applyUrl: 'post-job-url',
+  howToApply: 'post-job-apply',
+  companyWebsite: 'post-company-website',
+  aboutCompany: 'post-about-company',
+  contactEmail: 'post-contact-email',
+  contactPhone: 'post-contact-phone',
+  mathAnswer: 'post-math-answer',
+};
 
 function makeMathChallenge(): MathChallenge {
   const a = 2 + Math.floor(Math.random() * 8);
@@ -66,10 +123,21 @@ function recordSubmissionTimestamp(): number[] {
   return next;
 }
 
+function inputBorderClass(hasError: boolean, bgClass = 'bg-[#F8FBFF] focus:bg-white'): string {
+  return `w-full px-3.5 py-2.5 rounded-xl ${bgClass} border text-sm focus:outline-none ${
+    hasError
+      ? 'border-rose-400 focus:border-rose-500'
+      : 'border-[#E2ECF7] focus:border-[#4A90D9]'
+  }`;
+}
+
 export function PostJobPage({ todayAd }: { todayAd: string }) {
+  const { lang } = useSiteLanguage();
+  const copy = SITE_COPY[lang].postJob;
+  const common = SITE_COPY[lang].common;
+
   const minDeadline = useMemo(() => addDaysAd(todayAd, 1), [todayAd]);
   const maxDeadline = useMemo(() => addDaysAd(todayAd, 90), [todayAd]);
-  const defaultDeadline = useMemo(() => addDaysAd(todayAd, 14), [todayAd]);
 
   const formLoadedAtRef = useRef<number>(Date.now());
 
@@ -77,12 +145,13 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
   const [company, setCompany] = useState('');
   const [logo, setLogo] = useState<ProcessedLogo | null>(null);
   const [processingLogo, setProcessingLogo] = useState(false);
-  const [logoMessage, setLogoMessage] = useState('');
+  const [logoSizeKb, setLogoSizeKb] = useState<number | null>(null);
 
-  const [category, setCategory] = useState<JobCategory>('IT');
-  const [location, setLocation] = useState('Kathmandu');
-  const [jobType, setJobType] = useState<JobType>('Full-time');
-  const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel>('Mid Level');
+  // Optional fields start blank; sensible defaults are applied on submit
+  const [category, setCategory] = useState<JobCategory | ''>('');
+  const [location, setLocation] = useState('');
+  const [jobType, setJobType] = useState<JobType | ''>('');
+  const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel | ''>('');
   const [salary, setSalary] = useState('');
   const [description, setDescription] = useState('');
   const [requirementsText, setRequirementsText] = useState('');
@@ -90,9 +159,9 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
   const [howToApply, setHowToApply] = useState('');
   const [companyWebsite, setCompanyWebsite] = useState('');
   const [aboutCompany, setAboutCompany] = useState('');
-  const [deadline, setDeadline] = useState(defaultDeadline);
+  const [deadline, setDeadline] = useState('');
 
-  // Private employer verification fields (stored only in submissionContacts)
+  // Optional private employer verification fields (stored only in submissionContacts if provided)
   const [contactEmail, setContactEmail] = useState('');
   const [contactPhone, setContactPhone] = useState('');
 
@@ -103,12 +172,15 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
   const [recentCount, setRecentCount] = useState(0);
 
   const [submitting, setSubmitting] = useState(false);
-  const [errors, setErrors] = useState<string[]>([]);
+  const [formErrors, setFormErrors] = useState<string[]>([]);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldKey, string>>>({});
   const [technicalError, setTechnicalError] = useState('');
   const [submittedJob, setSubmittedJob] = useState<{
     title: string;
     company: string;
     referenceNumber: string;
+    isAutoDeadline: boolean;
+    deadlineIso: string;
   } | null>(null);
 
   useEffect(() => {
@@ -119,12 +191,36 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
 
   const deadlineBs = useMemo(() => (deadline ? adToBs(deadline) : null), [deadline]);
 
+  const textareaLabels = useMemo<FormattingTextareaLabels>(
+    () => ({
+      optionalTag: common.optionalTag,
+      bold: common.toolbarBold,
+      bullet: common.toolbarBullet,
+      paragraph: common.toolbarParagraph,
+      boldTitle: common.toolbarBoldTitle,
+      bulletTitle: common.toolbarBulletTitle,
+      paragraphTitle: common.toolbarParagraphTitle,
+      formatCount: (len, max) => `${formatStatNumber(len, lang)} / ${formatStatNumber(max, lang)}`,
+    }),
+    [common, lang]
+  );
+
+  const clearFieldError = (key: FieldKey) => {
+    setFieldErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
+
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    setErrors([]);
-    setLogoMessage('');
+    clearFieldError('logo');
+    setFormErrors([]);
+    setLogoSizeKb(null);
     setProcessingLogo(true);
     try {
       const processed = await processCompanyLogoFile(file, {
@@ -132,13 +228,12 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
       });
       setLogo(processed);
       const kb = Math.round((processed.sizeBytes / 1024) * 10) / 10;
-      setLogoMessage(`Logo ready (${kb} KB WebP)`);
+      setLogoSizeKb(kb);
     } catch (err) {
-      setErrors([
-        err instanceof Error
-          ? err.message
-          : 'Could not prepare that logo image. Please choose a PNG, JPG, or WebP file under 2 MB.',
-      ]);
+      setFieldErrors((prev) => ({
+        ...prev,
+        logo: err instanceof Error && lang === 'en' ? err.message : copy.errors.logoFallback,
+      }));
     } finally {
       setProcessingLogo(false);
       e.target.value = '';
@@ -149,11 +244,11 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
     setTitle('');
     setCompany('');
     setLogo(null);
-    setLogoMessage('');
-    setCategory('IT');
-    setLocation('Kathmandu');
-    setJobType('Full-time');
-    setExperienceLevel('Mid Level');
+    setLogoSizeKb(null);
+    setCategory('');
+    setLocation('');
+    setJobType('');
+    setExperienceLevel('');
     setSalary('');
     setDescription('');
     setRequirementsText('');
@@ -161,24 +256,29 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
     setHowToApply('');
     setCompanyWebsite('');
     setAboutCompany('');
-    setDeadline(defaultDeadline);
+    setDeadline('');
     setContactEmail('');
     setContactPhone('');
     setHoneypot('');
     setMathAnswer('');
     setMathChallenge(makeMathChallenge());
-    setErrors([]);
+    setFormErrors([]);
+    setFieldErrors({});
     setTechnicalError('');
     setSubmittedJob(null);
     formLoadedAtRef.current = Date.now();
     setRecentCount(getRecentSubmissions().length);
   };
 
-  const validate = (): string[] => {
-    const errs: string[] = [];
+  const validate = (): {
+    formErrs: string[];
+    fieldErrs: Partial<Record<FieldKey, string>>;
+  } => {
+    const formErrs: string[] = [];
+    const fieldErrs: Partial<Record<FieldKey, string>> = {};
 
     if (Date.now() - formLoadedAtRef.current < MIN_FILL_MS) {
-      errs.push('Please take a few seconds to review your job details before submitting.');
+      formErrs.push(copy.errors.tooFast);
     }
 
     const recent = getRecentSubmissions();
@@ -186,144 +286,188 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
     if (recent.length >= MAX_SUBMISSIONS_PER_HOUR) {
       const oldest = Math.min(...recent);
       const waitMinutes = Math.max(1, Math.ceil((oldest + ONE_HOUR_MS - Date.now()) / 60000));
-      errs.push(
-        `You have reached the limit of ${MAX_SUBMISSIONS_PER_HOUR} job submissions per hour from this browser. Please try again in about ${waitMinutes} minute${waitMinutes === 1 ? '' : 's'}.`
+      formErrs.push(
+        copy.errors.rateLimit(
+          formatStatNumber(MAX_SUBMISSIONS_PER_HOUR, lang),
+          formatStatNumber(waitMinutes, lang),
+          waitMinutes !== 1
+        )
       );
     }
 
+    // Required: Job title (3–140 chars) & Company name (2–120 chars)
     const cleanTitle = title.trim();
     if (cleanTitle.length < 3 || cleanTitle.length > 140) {
-      errs.push('Please enter a job title between 3 and 140 characters.');
+      fieldErrs.title = copy.errors.title;
     }
 
     const cleanCompany = company.trim();
     if (cleanCompany.length < 2 || cleanCompany.length > 120) {
-      errs.push('Please enter your company or organization name (2 to 120 characters).');
+      fieldErrs.company = copy.errors.company;
     }
 
-    if (!JOB_CATEGORIES.includes(category)) {
-      errs.push('Please select a valid job category.');
+    // Optional fields: validate ONLY when filled
+    if (category && !JOB_CATEGORIES.includes(category)) {
+      fieldErrs.category = copy.errors.category;
     }
 
-    if (!NEPAL_DISTRICTS.includes(location)) {
-      errs.push('Please select a Nepal district from the list.');
+    if (location && location !== 'Nepal' && !NEPAL_DISTRICTS.includes(location)) {
+      fieldErrs.location = copy.errors.location;
+    }
+
+    if (jobType && !JOB_TYPES.includes(jobType)) {
+      fieldErrs.jobType = copy.errors.jobType;
+    }
+
+    if (
+      experienceLevel &&
+      experienceLevel !== 'Not specified' &&
+      !EXPERIENCE_LEVELS.includes(experienceLevel)
+    ) {
+      fieldErrs.experienceLevel = copy.errors.experienceLevel;
     }
 
     if (salary.trim().length > 80) {
-      errs.push('Salary text should be 80 characters or shorter.');
+      fieldErrs.salary = copy.errors.salary;
     }
 
-    const cleanDesc = description.trim();
-    if (cleanDesc.length < 20) {
-      errs.push('Please write a clear job description (at least 20 characters).');
-    } else if (cleanDesc.length > 5000) {
-      errs.push('Job description must be 5,000 characters or shorter.');
-    }
-
-    const cleanReqs = requirementsText.trim();
-    if (cleanReqs.length < 10) {
-      errs.push('Please enter job requirements (at least 10 characters).');
-    } else if (cleanReqs.length > 5000) {
-      errs.push('Requirements must be 5,000 characters or shorter.');
-    }
-
-    const cleanApplyUrl = applyUrl.trim();
-    if (cleanApplyUrl && (!/^https:\/\/.+/.test(cleanApplyUrl) || cleanApplyUrl.length > 300)) {
-      errs.push('Apply Link must start with https:// (up to 300 characters), or leave it blank.');
-    }
-
-    const cleanHowToApply = howToApply.trim();
-    if (cleanHowToApply && (cleanHowToApply.length < 5 || cleanHowToApply.length > 1500)) {
-      errs.push('How to Apply instructions must be between 5 and 1,500 characters.');
-    }
-
-    if (!cleanApplyUrl && !cleanHowToApply) {
-      errs.push('Please provide either an Apply Link (https://...) or How to Apply instructions.');
-    }
-
-    const cleanWebsite = companyWebsite.trim();
-    if (cleanWebsite && (!/^https:\/\/.+/.test(cleanWebsite) || cleanWebsite.length > 300)) {
-      errs.push('Company Website must start with https:// (up to 300 characters), or leave it blank.');
-    }
-
-    const cleanAboutCompany = aboutCompany.trim();
-    if (cleanAboutCompany.length > 3000) {
-      errs.push('About the Company must be 3,000 characters or shorter.');
-    }
-
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(deadline)) {
-      errs.push('Please select a valid application deadline date.');
-    } else {
-      const diff = daysBetweenAd(todayAd, deadline);
-      if (diff < 1) {
-        errs.push('Application deadline must be a future date (at least tomorrow).');
-      } else if (diff > 90) {
-        errs.push('Application deadline can be at most 90 days ahead.');
+    const cleanDeadline = deadline.trim();
+    if (cleanDeadline) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(cleanDeadline)) {
+        fieldErrs.deadline = copy.errors.deadlineFormat;
+      } else {
+        const diff = daysBetweenAd(todayAd, cleanDeadline);
+        if (diff < 1) {
+          fieldErrs.deadline = copy.errors.deadlinePast;
+        } else if (diff > 90) {
+          fieldErrs.deadline = copy.errors.deadlineTooFar;
+        }
       }
     }
 
+    if (description.trim().length > 5000) {
+      fieldErrs.description = copy.errors.description;
+    }
+
+    if (requirementsText.trim().length > 5000) {
+      fieldErrs.requirementsText = copy.errors.requirementsText;
+    }
+
+    const cleanApplyUrl = applyUrl.trim();
+    if (
+      cleanApplyUrl &&
+      (!/^https:\/\/.+/.test(cleanApplyUrl) ||
+        cleanApplyUrl.length < 10 ||
+        cleanApplyUrl.length > 300)
+    ) {
+      fieldErrs.applyUrl = copy.errors.applyUrl;
+    }
+
+    if (howToApply.trim().length > 1500) {
+      fieldErrs.howToApply = copy.errors.howToApply;
+    }
+
+    const cleanWebsite = companyWebsite.trim();
+    if (
+      cleanWebsite &&
+      (!/^https:\/\/.+/.test(cleanWebsite) ||
+        cleanWebsite.length < 10 ||
+        cleanWebsite.length > 300)
+    ) {
+      fieldErrs.companyWebsite = copy.errors.companyWebsite;
+    }
+
+    if (aboutCompany.trim().length > 3000) {
+      fieldErrs.aboutCompany = copy.errors.aboutCompany;
+    }
+
     const cleanContactEmail = contactEmail.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanContactEmail) || cleanContactEmail.length > 120) {
-      errs.push('Please enter a valid private contact email for our review team.');
+    if (
+      cleanContactEmail &&
+      (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanContactEmail) ||
+        cleanContactEmail.length < 5 ||
+        cleanContactEmail.length > 120)
+    ) {
+      fieldErrs.contactEmail = copy.errors.contactEmail;
     }
 
     const cleanContactPhone = contactPhone.trim();
-    const digitsOnly = cleanContactPhone.replace(/\D/g, '');
-    if (!/^[0-9+()\-\s]{7,30}$/.test(cleanContactPhone) || digitsOnly.length < 7) {
-      errs.push('Please enter a valid contact phone number (at least 7 digits).');
+    if (cleanContactPhone) {
+      const digitsOnly = cleanContactPhone.replace(/\D/g, '');
+      if (!/^[0-9+()\-\s]{7,30}$/.test(cleanContactPhone) || digitsOnly.length < 7) {
+        fieldErrs.contactPhone = copy.errors.contactPhone;
+      }
     }
 
+    // Anti-spam math check
     if (!mathChallenge) {
-      errs.push('Verification check is loading. Please try submitting again.');
+      fieldErrs.mathAnswer = copy.errors.mathLoading;
     } else {
       const expected = mathChallenge.a + mathChallenge.b;
       const parsedAnswer = Number(mathAnswer.trim());
       if (!mathAnswer.trim() || Number.isNaN(parsedAnswer) || parsedAnswer !== expected) {
-        errs.push(
-          `Please answer the verification check correctly (${mathChallenge.a} + ${mathChallenge.b}).`
+        fieldErrs.mathAnswer = copy.errors.mathWrong(
+          formatStatNumber(mathChallenge.a, lang),
+          formatStatNumber(mathChallenge.b, lang)
         );
       }
     }
 
-    return errs;
+    return { formErrs, fieldErrs };
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Never show a fake success screen if the trap input was filled
     if (honeypot.trim().length > 0) {
       setTechnicalError('');
-      setErrors(['We could not submit your job. Please reload the page and try again.']);
+      setFieldErrors({});
+      setFormErrors([copy.errors.honeypot]);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
-    const validationErrors = validate();
-    if (validationErrors.length > 0) {
+    const { formErrs, fieldErrs } = validate();
+    const fieldErrorKeys = Object.keys(fieldErrs) as FieldKey[];
+    if (formErrs.length > 0 || fieldErrorKeys.length > 0) {
       setTechnicalError('');
-      setErrors(validationErrors);
-      if (mathChallenge && Number(mathAnswer.trim()) !== mathChallenge.a + mathChallenge.b) {
+      setFormErrors(formErrs);
+      setFieldErrors(fieldErrs);
+      if (fieldErrs.mathAnswer) {
         setMathChallenge(makeMathChallenge());
         setMathAnswer('');
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (formErrs.length > 0) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        const firstEl = document.getElementById(FIELD_ELEMENT_IDS[fieldErrorKeys[0]]);
+        firstEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstEl?.focus();
+      }
       return;
     }
 
-    setErrors([]);
+    setFormErrors([]);
+    setFieldErrors({});
     setTechnicalError('');
     setSubmitting(true);
+
+    const resolvedCategory: JobCategory = category || 'Other';
+    const resolvedLocation = location || 'Nepal';
+    const resolvedJobType: JobType = jobType || 'Full-time';
+    const resolvedExperienceLevel: ExperienceLevel = experienceLevel || 'Not specified';
+    const isAutoDeadline = !deadline.trim();
+    const resolvedDeadline = deadline.trim() || addDaysAd(todayAd, 30);
 
     try {
       const { submitPublicJobToFirestore } = await import('../lib/firebase');
       const saved = await submitPublicJobToFirestore({
         title,
         company,
-        category,
-        location,
-        jobType,
-        experienceLevel,
+        category: resolvedCategory,
+        location: resolvedLocation,
+        jobType: resolvedJobType,
+        experienceLevel: resolvedExperienceLevel,
         salary,
         description,
         requirementsText,
@@ -331,7 +475,8 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
         applyUrl,
         aboutCompany,
         companyWebsite,
-        deadline,
+        deadline: resolvedDeadline,
+        deadlineAuto: isAutoDeadline,
         todayAd,
         contactEmail,
         contactPhone,
@@ -344,17 +489,23 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
 
       const updated = recordSubmissionTimestamp();
       setRecentCount(updated.length);
-      trackPostJobSubmitted({ category, location, jobType });
+      trackPostJobSubmitted({
+        category: resolvedCategory,
+        location: resolvedLocation,
+        jobType: resolvedJobType,
+      });
       setSubmittedJob({
         title: title.trim(),
         company: company.trim(),
         referenceNumber: saved.jobId.slice(-8),
+        isAutoDeadline,
+        deadlineIso: resolvedDeadline,
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       console.error('[JobsGhar] Failed to save public job submission:', err);
       const { reason, technicalLine } = describeFirestoreFailure(err, 'public');
-      setErrors([reason]);
+      setFormErrors([reason]);
       setTechnicalError(technicalLine);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
@@ -363,549 +514,749 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
   };
 
   if (submittedJob) {
-    const deadlineInfo = formatDualDate(deadline);
+    const deadlineText = submittedJob.isAutoDeadline
+      ? copy.deadlineSummaryOpen
+      : `${copy.deadlineSummaryPrefix}${formatLocalizedDate(submittedJob.deadlineIso, lang)})`;
+
     return (
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-        <div className="bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_6px_28px_rgba(30,78,140,0.06)] p-7 sm:p-11 text-center space-y-6">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-700">
-            <CheckCircle2 className="w-9 h-9" />
+      <div className="page-container py-12 sm:py-16">
+        <div className="max-w-3xl mx-auto ui-card shadow-[0_6px_28px_rgba(30,78,140,0.06)] p-7 sm:p-11 text-center space-y-6">
+          <div className="flex flex-col items-center gap-4">
+            <AnimatedCheckBadge />
+            <div className="hidden sm:flex justify-center">
+              <LazyIllustration name="jobPosted" eager />
+            </div>
           </div>
 
-          <div className="space-y-3">
-            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#1E4E8C]">
-              Thank you! Your job is pending review
-            </h1>
-            <p className="font-nepali text-sm sm:text-base text-[#2F73BF]">
-              तपाईंको रोजगारी सूचना प्राप्त भयो। समीक्षा पछि २४ घण्टाभित्र प्रकाशित गरिनेछ।
-            </p>
+          <SlideInBlock className="space-y-3">
+            <h1 className="page-title text-2xl sm:text-3xl">{copy.successTitle}</h1>
+            <p className="text-sm sm:text-base text-[#2F73BF]">{copy.successSubtitle}</p>
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#EAF3FC] border border-[#D3E4F6] text-sm font-semibold text-[#1E4E8C]">
-              <span>Reference number:</span>
+              <span>{copy.referenceNumberLabel}</span>
               <span className="font-mono tracking-wider font-bold text-[#1F2A37]">
                 {submittedJob.referenceNumber}
               </span>
             </div>
-            <p className="text-sm sm:text-base text-[#5B6B7E] max-w-xl mx-auto leading-relaxed">
-              We have received{' '}
-              <span className="font-semibold text-[#1F2A37]">{submittedJob.title}</span> at{' '}
-              <span className="font-semibold text-[#1F2A37]">{submittedJob.company}</span>
-              {deadlineInfo.ad ? ` (deadline ${deadlineInfo.ad})` : ''}. Our team reviews every
-              listing to keep JobsGhar spam-free, and approved jobs usually go live within 24 hours.
+            <p className="muted-text max-w-xl mx-auto leading-relaxed">
+              {copy.successBody(submittedJob.title, submittedJob.company, deadlineText)}
             </p>
-          </div>
+          </SlideInBlock>
 
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              to="/jobs"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
-            >
-              <span>Browse Live Jobs</span>
-              <ArrowRight className="w-4 h-4" />
+          <SlideInBlock delay={0.16} className="pt-2 flex flex-wrap items-center justify-center gap-3">
+            <Link to="/jobs" className="btn-primary">
+              <span>{copy.browseLiveJobs}</span>
+              <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             </Link>
             {recentCount < MAX_SUBMISSIONS_PER_HOUR && (
-              <button
-                type="button"
-                onClick={resetForAnother}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-sm font-semibold transition-colors cursor-pointer"
-              >
-                Post Another Job
+              <button type="button" onClick={resetForAnother} className="btn-secondary">
+                {copy.postAnotherJob}
               </button>
             )}
-          </div>
+          </SlideInBlock>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-6">
-      {/* Header & Free Note */}
-      <div className="bg-gradient-to-br from-[#EAF3FC] via-white to-[#F8FBFF] rounded-3xl border border-[#E2ECF7] p-6 sm:p-8 space-y-3">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#2F73BF]">
-          <Briefcase className="w-4 h-4" />
-          <span>EMPLOYERS IN NEPAL</span>
-        </div>
-        <h1 className="font-heading text-2xl sm:text-4xl font-bold text-[#1E4E8C] leading-tight">
-          Post a Job for Free
-        </h1>
-        <p className="text-sm sm:text-base font-medium text-[#1F2A37] bg-white/90 border border-[#D3E4F6] rounded-2xl px-4 py-3">
-          Posting is free. Jobs are reviewed by our team and usually go live within 24 hours.
-        </p>
-      </div>
-
-      {/* Main Submission Form */}
-      <form
-        onSubmit={handleSubmit}
-        noValidate
-        className="bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_4px_20px_rgba(30,78,140,0.05)] p-5 sm:p-8 space-y-6"
-      >
-        {/* Anti-bot trap hidden offscreen via CSS without autofill-triggering keywords */}
-        <div
-          aria-hidden="true"
-          className="absolute -left-[9999px] opacity-0 pointer-events-none"
+    <div className="page-container py-10 sm:py-12">
+      <div className="max-w-4xl mx-auto space-y-6">
+        {/* Header & Free Note */}
+        <PageHeader
+          icon={<Briefcase className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
+          title={copy.title}
+          subtitle={copy.helperLine}
+          topBar={
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#2F73BF] uppercase tracking-wide">
+              <span>{copy.eyebrow}</span>
+            </div>
+          }
         >
-          <label htmlFor="hp_trap_x7">Leave blank</label>
-          <input
-            id="hp_trap_x7"
-            name="hp_trap_x7"
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            value={honeypot}
-            onChange={(e) => setHoneypot(e.target.value)}
-          />
-        </div>
+          <p className="text-sm sm:text-base font-medium text-[#1F2A37] bg-white/95 border border-[#D3E4F6] rounded-xl px-4 py-3">
+            {copy.freeNote}
+          </p>
+        </PageHeader>
 
-        {errors.length > 0 && (
+        {/* Main Submission Form */}
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="ui-card shadow-[0_4px_20px_rgba(30,78,140,0.05)] p-5 sm:p-8 space-y-6"
+        >
+          {/* Anti-bot trap hidden offscreen via CSS without autofill-triggering keywords */}
           <div
-            role="alert"
-            className="bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-1.5"
+            aria-hidden="true"
+            className="absolute -left-[9999px] opacity-0 pointer-events-none"
           >
-            <p className="text-sm font-semibold text-rose-900">
-              Please check the following before submitting:
-            </p>
-            <ul className="list-disc pl-5 text-xs sm:text-sm text-rose-800 space-y-1">
-              {errors.map((err, idx) => (
-                <li key={idx}>{err}</li>
-              ))}
-            </ul>
-            {technicalError && (
-              <p className="text-xs font-mono text-rose-700 pt-1.5 mt-1.5 border-t border-rose-200 break-words">
-                Technical code: {technicalError}
-              </p>
-            )}
-          </div>
-        )}
-
-        {/* Section 1: Basic Job Details */}
-        <div className="space-y-4">
-          <h2 className="font-heading text-lg font-bold text-[#1E4E8C] border-b border-[#E2ECF7] pb-2">
-            1. Job Details
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label htmlFor="post-job-title" className="block text-sm font-medium text-[#1F2A37]">
-                Job Title <span className="text-rose-600">*</span>
-              </label>
-              <input
-                id="post-job-title"
-                type="text"
-                maxLength={140}
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g., Accounts Officer"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label htmlFor="post-job-company" className="block text-sm font-medium text-[#1F2A37]">
-                Company Name <span className="text-rose-600">*</span>
-              </label>
-              <input
-                id="post-job-company"
-                type="text"
-                maxLength={120}
-                value={company}
-                onChange={(e) => setCompany(e.target.value)}
-                placeholder="e.g., Lumbini Traders Pvt. Ltd."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
-              />
-            </div>
+            <label htmlFor="hp_trap_x7">Leave blank</label>
+            <input
+              id="hp_trap_x7"
+              name="hp_trap_x7"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+            />
           </div>
 
-          {/* Optional Company Logo Upload */}
-          <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 sm:p-5 space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3.5">
-                <CompanyLogo
-                  company={company || 'JobsGhar'}
-                  logoUrl={logo?.previewDataUrl}
+          {formErrors.length > 0 && (
+            <div
+              role="alert"
+              className="bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-1.5"
+            >
+              <p className="text-sm font-semibold text-rose-900">{copy.checkErrorsHeading}</p>
+              <ul className="list-disc pl-5 text-xs sm:text-sm text-rose-800 space-y-1">
+                {formErrors.map((err, idx) => (
+                  <li key={idx}>{err}</li>
+                ))}
+              </ul>
+              {technicalError && (
+                <p className="text-xs font-mono text-rose-700 pt-1.5 mt-1.5 border-t border-rose-200 break-words">
+                  {copy.technicalCode} {technicalError}
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Section 1: Basic Job Details */}
+          <div className="space-y-4">
+            <h2 className="card-title text-[#1E4E8C] border-b border-[#E2ECF7] pb-2">
+              {copy.sec1Heading}
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="post-job-title"
+                  className="block text-sm font-medium text-[#1F2A37]"
+                >
+                  {copy.jobTitleLabel} <span className="text-rose-600">*</span>
+                </label>
+                <input
+                  id="post-job-title"
+                  type="text"
+                  maxLength={140}
+                  value={title}
+                  aria-invalid={Boolean(fieldErrors.title)}
+                  onChange={(e) => {
+                    setTitle(e.target.value);
+                    clearFieldError('title');
+                  }}
+                  placeholder={copy.jobTitlePlaceholder}
+                  className={inputBorderClass(Boolean(fieldErrors.title))}
                 />
-                <div>
-                  <p className="text-sm font-semibold text-[#1F2A37]">
-                    Company Logo (Optional)
+                {fieldErrors.title && (
+                  <p role="alert" className="text-xs text-rose-600">
+                    {fieldErrors.title}
                   </p>
-                  <p className="text-xs text-[#5B6B7E]">
-                    Upload PNG, JPG, or WebP (max 2 MB). Resized automatically to a crisp small
-                    WebP badge.
-                  </p>
-                </div>
+                )}
               </div>
 
-              {logo && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLogo(null);
-                    setLogoMessage('');
-                  }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E2ECF7] text-xs font-medium text-rose-600 hover:bg-rose-50 cursor-pointer self-start sm:self-center shrink-0"
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="post-job-company"
+                  className="block text-sm font-medium text-[#1F2A37]"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  Remove logo
-                </button>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E2ECF7] hover:border-[#4A90D9] text-sm font-medium text-[#1E4E8C] cursor-pointer">
-                <Upload className="w-4 h-4" />
-                <span>
-                  {processingLogo ? 'Resizing image...' : 'Choose logo image (PNG/JPG/WebP)'}
-                </span>
+                  {copy.companyLabel} <span className="text-rose-600">*</span>
+                </label>
                 <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  disabled={processingLogo}
-                  onChange={handleLogoUpload}
-                  className="sr-only"
+                  id="post-job-company"
+                  type="text"
+                  maxLength={120}
+                  value={company}
+                  aria-invalid={Boolean(fieldErrors.company)}
+                  onChange={(e) => {
+                    setCompany(e.target.value);
+                    clearFieldError('company');
+                  }}
+                  placeholder={copy.companyPlaceholder}
+                  className={inputBorderClass(Boolean(fieldErrors.company))}
                 />
-              </label>
-              {logoMessage && (
-                <span className="text-xs font-medium text-emerald-700">{logoMessage}</span>
-              )}
-            </div>
-          </div>
-
-          {/* Category, District, Job Type, Experience Level */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="space-y-1.5">
-              <label htmlFor="post-job-category" className="block text-sm font-medium text-[#1F2A37]">
-                Category <span className="text-rose-600">*</span>
-              </label>
-              <select
-                id="post-job-category"
-                value={category}
-                onChange={(e) => setCategory(e.target.value as JobCategory)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9]"
-              >
-                {JOB_CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
+                {fieldErrors.company && (
+                  <p role="alert" className="text-xs text-rose-600">
+                    {fieldErrors.company}
+                  </p>
+                )}
+              </div>
             </div>
 
-            <div className="space-y-1.5">
-              <label htmlFor="post-job-location" className="block text-sm font-medium text-[#1F2A37]">
-                District <span className="text-rose-600">*</span>
-              </label>
-              <select
-                id="post-job-location"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9]"
-              >
-                {NEPAL_DISTRICTS.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {/* Optional Company Logo Upload */}
+            <div
+              id="post-job-logo"
+              className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 sm:p-5 space-y-3"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3.5">
+                  <CompanyLogo
+                    company={company || 'JobsGhar'}
+                    logoUrl={logo?.previewDataUrl}
+                  />
+                  <div>
+                    <p className="text-sm font-semibold text-[#1F2A37]">
+                      {copy.logoLabel}{' '}
+                      <span className="text-xs font-normal text-[#5B6B7E]">
+                        {common.optionalTag}
+                      </span>
+                    </p>
+                    <p className="text-xs text-[#5B6B7E]">{copy.logoHint}</p>
+                  </div>
+                </div>
 
-            <div className="space-y-1.5">
-              <label htmlFor="post-job-type" className="block text-sm font-medium text-[#1F2A37]">
-                Job Type <span className="text-rose-600">*</span>
-              </label>
-              <select
-                id="post-job-type"
-                value={jobType}
-                onChange={(e) => setJobType(e.target.value as JobType)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9]"
-              >
-                {JOB_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
-            </div>
+                {logo && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLogo(null);
+                      setLogoSizeKb(null);
+                      clearFieldError('logo');
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E2ECF7] text-xs font-medium text-rose-600 hover:bg-rose-50 cursor-pointer self-start sm:self-center shrink-0"
+                  >
+                    <Trash2 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                    {copy.removeLogo}
+                  </button>
+                )}
+              </div>
 
-            <div className="space-y-1.5">
-              <label htmlFor="post-job-exp" className="block text-sm font-medium text-[#1F2A37]">
-                Experience Level <span className="text-rose-600">*</span>
-              </label>
-              <select
-                id="post-job-exp"
-                value={experienceLevel}
-                onChange={(e) => setExperienceLevel(e.target.value as ExperienceLevel)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9]"
-              >
-                {EXPERIENCE_LEVELS.map((lvl) => (
-                  <option key={lvl} value={lvl}>
-                    {lvl}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* Salary & Deadline */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label htmlFor="post-job-salary" className="block text-sm font-medium text-[#1F2A37]">
-                Salary (Optional)
-              </label>
-              <input
-                id="post-job-salary"
-                type="text"
-                maxLength={80}
-                value={salary}
-                onChange={(e) => setSalary(e.target.value)}
-                placeholder="e.g., NPR 40,000 – 55,000 / month"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label htmlFor="post-job-deadline" className="block text-sm font-medium text-[#1F2A37]">
-                Application Deadline <span className="text-rose-600">*</span>{' '}
-                <span className="text-xs font-normal text-[#5B6B7E]">(within 90 days)</span>
-              </label>
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                <input
-                  id="post-job-deadline"
-                  type="date"
-                  min={minDeadline}
-                  max={maxDeadline}
-                  value={deadline}
-                  onChange={(e) => setDeadline(e.target.value)}
-                  className="px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
-                />
-                {deadlineBs && (
-                  <span className="text-xs font-medium text-[#2F73BF] tabular-nums">
-                    BS: {deadlineBs.formattedEn}
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E2ECF7] hover:border-[#4A90D9] text-sm font-medium text-[#1E4E8C] cursor-pointer active:scale-[0.98] transition-all">
+                  <Upload className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  <span>{processingLogo ? copy.resizingLogo : copy.chooseLogo}</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    disabled={processingLogo}
+                    onChange={handleLogoUpload}
+                    className="sr-only"
+                  />
+                </label>
+                {logoSizeKb !== null && (
+                  <span className="text-xs font-medium text-emerald-700">
+                    {copy.logoReady(toLocalizedDigits(logoSizeKb, lang))}
                   </span>
+                )}
+              </div>
+              {fieldErrors.logo && (
+                <p role="alert" className="text-xs text-rose-600">
+                  {fieldErrors.logo}
+                </p>
+              )}
+            </div>
+
+            {/* Category, District, Job Type, Experience Level */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="post-job-category"
+                  className="block text-sm font-medium text-[#1F2A37]"
+                >
+                  {copy.categoryLabel}{' '}
+                  <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+                </label>
+                <select
+                  id="post-job-category"
+                  value={category}
+                  aria-invalid={Boolean(fieldErrors.category)}
+                  onChange={(e) => {
+                    setCategory(e.target.value as JobCategory | '');
+                    clearFieldError('category');
+                  }}
+                  className={inputBorderClass(Boolean(fieldErrors.category), 'bg-[#F8FBFF]')}
+                >
+                  <option value="">{copy.categoryDefault}</option>
+                  {JOB_CATEGORIES.filter((c) => c !== 'Other').map((c) => (
+                    <option key={c} value={c}>
+                      {translateJobCategory(c, lang)}
+                    </option>
+                  ))}
+                </select>
+                {fieldErrors.category && (
+                  <p role="alert" className="text-xs text-rose-600">
+                    {fieldErrors.category}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="post-job-location"
+                  className="block text-sm font-medium text-[#1F2A37]"
+                >
+                  {copy.districtLabel}{' '}
+                  <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+                </label>
+                <select
+                  id="post-job-location"
+                  value={location}
+                  aria-invalid={Boolean(fieldErrors.location)}
+                  onChange={(e) => {
+                    setLocation(e.target.value);
+                    clearFieldError('location');
+                  }}
+                  className={inputBorderClass(Boolean(fieldErrors.location), 'bg-[#F8FBFF]')}
+                >
+                  <option value="">{copy.districtDefault}</option>
+                  {NEPAL_DISTRICTS.map((d) => (
+                    <option key={d} value={d}>
+                      {translateLocation(d, lang)}
+                    </option>
+                  ))}
+                </select>
+                {fieldErrors.location && (
+                  <p role="alert" className="text-xs text-rose-600">
+                    {fieldErrors.location}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="post-job-type"
+                  className="block text-sm font-medium text-[#1F2A37]"
+                >
+                  {copy.jobTypeLabel}{' '}
+                  <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+                </label>
+                <select
+                  id="post-job-type"
+                  value={jobType}
+                  aria-invalid={Boolean(fieldErrors.jobType)}
+                  onChange={(e) => {
+                    setJobType(e.target.value as JobType | '');
+                    clearFieldError('jobType');
+                  }}
+                  className={inputBorderClass(Boolean(fieldErrors.jobType), 'bg-[#F8FBFF]')}
+                >
+                  <option value="">{copy.jobTypeDefault}</option>
+                  {JOB_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {translateJobType(t, lang)}
+                    </option>
+                  ))}
+                </select>
+                {fieldErrors.jobType && (
+                  <p role="alert" className="text-xs text-rose-600">
+                    {fieldErrors.jobType}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="post-job-exp"
+                  className="block text-sm font-medium text-[#1F2A37]"
+                >
+                  {copy.experienceLabel}{' '}
+                  <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+                </label>
+                <select
+                  id="post-job-exp"
+                  value={experienceLevel}
+                  aria-invalid={Boolean(fieldErrors.experienceLevel)}
+                  onChange={(e) => {
+                    setExperienceLevel(e.target.value as ExperienceLevel | '');
+                    clearFieldError('experienceLevel');
+                  }}
+                  className={inputBorderClass(Boolean(fieldErrors.experienceLevel), 'bg-[#F8FBFF]')}
+                >
+                  <option value="">{copy.experienceDefault}</option>
+                  {EXPERIENCE_LEVELS.map((lvl) => (
+                    <option key={lvl} value={lvl}>
+                      {translateExperienceLevel(lvl, lang)}
+                    </option>
+                  ))}
+                </select>
+                {fieldErrors.experienceLevel && (
+                  <p role="alert" className="text-xs text-rose-600">
+                    {fieldErrors.experienceLevel}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Salary & Deadline */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="post-job-salary"
+                  className="block text-sm font-medium text-[#1F2A37]"
+                >
+                  {copy.salaryLabel}{' '}
+                  <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+                </label>
+                <input
+                  id="post-job-salary"
+                  type="text"
+                  maxLength={80}
+                  value={salary}
+                  aria-invalid={Boolean(fieldErrors.salary)}
+                  onChange={(e) => {
+                    setSalary(e.target.value);
+                    clearFieldError('salary');
+                  }}
+                  placeholder={copy.salaryPlaceholder}
+                  className={inputBorderClass(Boolean(fieldErrors.salary))}
+                />
+                {fieldErrors.salary && (
+                  <p role="alert" className="text-xs text-rose-600">
+                    {fieldErrors.salary}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="post-job-deadline"
+                  className="block text-sm font-medium text-[#1F2A37]"
+                >
+                  {copy.deadlineLabel}{' '}
+                  <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+                </label>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                  <input
+                    id="post-job-deadline"
+                    type="date"
+                    min={minDeadline}
+                    max={maxDeadline}
+                    value={deadline}
+                    aria-invalid={Boolean(fieldErrors.deadline)}
+                    onChange={(e) => {
+                      setDeadline(e.target.value);
+                      clearFieldError('deadline');
+                    }}
+                    className={`px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border text-sm focus:outline-none focus:bg-white ${
+                      fieldErrors.deadline
+                        ? 'border-rose-400 focus:border-rose-500'
+                        : 'border-[#E2ECF7] focus:border-[#4A90D9]'
+                    }`}
+                  />
+                  {deadlineBs ? (
+                    <span className="text-xs font-medium text-[#2F73BF] tabular-nums">
+                      {copy.bsDatePrefix}{' '}
+                      {lang === 'ne' ? deadlineBs.formattedNe : deadlineBs.formattedEn}
+                    </span>
+                  ) : (
+                    <span className="text-xs text-[#5B6B7E]">{copy.deadlineBlankHint}</span>
+                  )}
+                </div>
+                {fieldErrors.deadline && (
+                  <p role="alert" className="text-xs text-rose-600">
+                    {fieldErrors.deadline}
+                  </p>
                 )}
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Section 2: Role Description & Requirements */}
-        <div className="space-y-5 pt-2">
-          <h2 className="font-heading text-lg font-bold text-[#1E4E8C] border-b border-[#E2ECF7] pb-2">
-            2. Role Description &amp; Requirements
-          </h2>
+          {/* Section 2: Role Description & Requirements */}
+          <div className="space-y-5 pt-2">
+            <h2 className="card-title text-[#1E4E8C] border-b border-[#E2ECF7] pb-2">
+              {copy.sec2Heading}{' '}
+              <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+            </h2>
 
-          <FormattingTextarea
-            id="post-job-desc"
-            label="Job Description"
-            required
-            maxLength={5000}
-            value={description}
-            onChange={setDescription}
-            placeholder="Describe key responsibilities, work location details, and team expectations..."
-          />
-
-          <FormattingTextarea
-            id="post-job-requirements"
-            label="Requirements"
-            required
-            maxLength={5000}
-            rows={7}
-            value={requirementsText}
-            onChange={setRequirementsText}
-            placeholder="Paste or type required education, experience, skills, or bullet points..."
-          />
-        </div>
-
-        {/* Section 3: How Candidates Apply */}
-        <div className="space-y-4 pt-2">
-          <h2 className="font-heading text-lg font-bold text-[#1E4E8C] border-b border-[#E2ECF7] pb-2">
-            3. How Candidates Should Apply
-          </h2>
-
-          <div className="space-y-1.5">
-            <label htmlFor="post-job-url" className="block text-sm font-medium text-[#1F2A37]">
-              Apply Link <span className="text-xs font-normal text-[#2F73BF]">(Recommended, optional)</span>
-            </label>
-            <input
-              id="post-job-url"
-              type="url"
-              maxLength={300}
-              value={applyUrl}
-              onChange={(e) => setApplyUrl(e.target.value)}
-              placeholder="https://company.com.np/careers/apply"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
-            />
-            <p className="text-xs text-[#5B6B7E]">
-              Paste the link to your online application page. You can also add instructions below.
-            </p>
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="post-job-apply" className="block text-sm font-medium text-[#1F2A37]">
-              How to Apply{' '}
-              <span className="text-xs font-normal text-[#5B6B7E]">
-                (Optional if Apply Link is given)
-              </span>
-            </label>
-            <textarea
-              id="post-job-apply"
-              rows={3}
-              maxLength={1500}
-              value={howToApply}
-              onChange={(e) => setHowToApply(e.target.value)}
-              placeholder="Explain what documents candidates should prepare or how to apply..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
-            />
-          </div>
-        </div>
-
-        {/* Section 4: About the Company */}
-        <div className="space-y-4 pt-2">
-          <h2 className="font-heading text-lg font-bold text-[#1E4E8C] border-b border-[#E2ECF7] pb-2">
-            4. About the Company (Optional)
-          </h2>
-
-          <div className="space-y-1.5">
-            <label htmlFor="post-company-website" className="block text-sm font-medium text-[#1F2A37]">
-              Company Website (Optional)
-            </label>
-            <input
-              id="post-company-website"
-              type="url"
-              maxLength={300}
-              value={companyWebsite}
-              onChange={(e) => setCompanyWebsite(e.target.value)}
-              placeholder="https://company.com.np"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
-            />
-          </div>
-
-          <FormattingTextarea
-            id="post-about-company"
-            label="About the Company (Optional)"
-            maxLength={3000}
-            rows={4}
-            value={aboutCompany}
-            onChange={setAboutCompany}
-            placeholder="Share a brief overview of your organization, culture, or mission..."
-          />
-        </div>
-
-        {/* Section 5: Private Verification Contact */}
-        <div className="rounded-2xl border border-[#D3E4F6] bg-[#EAF3FC]/55 p-4 sm:p-5 space-y-4">
-          <div className="flex items-start gap-2.5">
-            <Lock className="w-4 h-4 text-[#1E4E8C] shrink-0 mt-0.5" />
-            <div>
-              <h2 className="font-heading text-base font-bold text-[#1E4E8C]">
-                5. Employer Verification Contact (Private)
-              </h2>
-              <p className="text-xs text-[#5B6B7E]">
-                These details are never shown publicly on the website or search engines. Our team
-                only uses them if we need to verify your posting before publishing.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label
-                htmlFor="post-contact-email"
-                className="block text-sm font-medium text-[#1F2A37]"
-              >
-                Your Contact Email <span className="text-rose-600">*</span>
-              </label>
-              <input
-                id="post-contact-email"
-                type="email"
-                maxLength={120}
-                value={contactEmail}
-                onChange={(e) => setContactEmail(e.target.value)}
-                placeholder="hr.manager@company.com.np"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9]"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label
-                htmlFor="post-contact-phone"
-                className="block text-sm font-medium text-[#1F2A37]"
-              >
-                Your Phone Number <span className="text-rose-600">*</span>
-              </label>
-              <input
-                id="post-contact-phone"
-                type="tel"
-                maxLength={30}
-                value={contactPhone}
-                onChange={(e) => setContactPhone(e.target.value)}
-                placeholder="e.g., +977 9800000000"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9]"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Section 6: Simple Robot Verification */}
-        <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-2.5">
-            <ShieldCheck className="w-5 h-5 text-[#2F73BF] shrink-0 mt-0.5" />
-            <div className="space-y-1">
-              <label
-                htmlFor="post-math-answer"
-                className="block text-sm font-semibold text-[#1F2A37]"
-              >
-                Quick check (I am not a robot) <span className="text-rose-600">*</span>
-              </label>
-              <p className="text-xs text-[#5B6B7E]">
-                {mathChallenge
-                  ? `What is ${mathChallenge.a} + ${mathChallenge.b}?`
-                  : 'Preparing verification check...'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <input
-              id="post-math-answer"
-              type="text"
-              inputMode="numeric"
-              maxLength={4}
-              value={mathAnswer}
-              onChange={(e) => setMathAnswer(e.target.value.replace(/[^0-9]/g, ''))}
-              placeholder="Answer"
-              className="w-24 px-3.5 py-2.5 rounded-xl bg-white border border-[#E2ECF7] text-sm font-semibold text-center tabular-nums focus:outline-none focus:border-[#4A90D9]"
-            />
-            <button
-              type="button"
-              onClick={() => {
-                setMathChallenge(makeMathChallenge());
-                setMathAnswer('');
+            <FormattingTextarea
+              id="post-job-desc"
+              label={copy.descriptionLabel}
+              optional
+              labels={textareaLabels}
+              maxLength={5000}
+              value={description}
+              error={fieldErrors.description}
+              onChange={(val) => {
+                setDescription(val);
+                clearFieldError('description');
               }}
-              aria-label="New math question"
-              title="New question"
-              className="p-2.5 rounded-xl bg-white border border-[#E2ECF7] hover:border-[#4A90D9] text-[#5B6B7E] hover:text-[#1E4E8C] cursor-pointer"
-            >
-              <RefreshCw className="w-4 h-4" />
+              placeholder={copy.descriptionPlaceholder}
+            />
+
+            <FormattingTextarea
+              id="post-job-requirements"
+              label={copy.requirementsLabel}
+              optional
+              labels={textareaLabels}
+              maxLength={5000}
+              rows={7}
+              value={requirementsText}
+              error={fieldErrors.requirementsText}
+              onChange={(val) => {
+                setRequirementsText(val);
+                clearFieldError('requirementsText');
+              }}
+              placeholder={copy.requirementsPlaceholder}
+            />
+          </div>
+
+          {/* Section 3: How Candidates Apply */}
+          <div className="space-y-4 pt-2">
+            <h2 className="card-title text-[#1E4E8C] border-b border-[#E2ECF7] pb-2">
+              {copy.sec3Heading}{' '}
+              <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+            </h2>
+
+            <div className="space-y-1.5">
+              <label htmlFor="post-job-url" className="block text-sm font-medium text-[#1F2A37]">
+                {copy.applyUrlLabel}{' '}
+                <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+              </label>
+              <input
+                id="post-job-url"
+                type="url"
+                maxLength={300}
+                value={applyUrl}
+                aria-invalid={Boolean(fieldErrors.applyUrl)}
+                onChange={(e) => {
+                  setApplyUrl(e.target.value);
+                  clearFieldError('applyUrl');
+                }}
+                placeholder={copy.applyUrlPlaceholder}
+                className={inputBorderClass(Boolean(fieldErrors.applyUrl))}
+              />
+              {fieldErrors.applyUrl ? (
+                <p role="alert" className="text-xs text-rose-600">
+                  {fieldErrors.applyUrl}
+                </p>
+              ) : (
+                <p className="text-xs text-[#5B6B7E]">{copy.applyUrlHint}</p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="post-job-apply" className="block text-sm font-medium text-[#1F2A37]">
+                {copy.howToApplyLabel}{' '}
+                <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+              </label>
+              <textarea
+                id="post-job-apply"
+                rows={3}
+                maxLength={1500}
+                value={howToApply}
+                aria-invalid={Boolean(fieldErrors.howToApply)}
+                onChange={(e) => {
+                  setHowToApply(e.target.value);
+                  clearFieldError('howToApply');
+                }}
+                placeholder={copy.howToApplyPlaceholder}
+                className={inputBorderClass(Boolean(fieldErrors.howToApply))}
+              />
+              {fieldErrors.howToApply && (
+                <p role="alert" className="text-xs text-rose-600">
+                  {fieldErrors.howToApply}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Section 4: About the Company */}
+          <div className="space-y-4 pt-2">
+            <h2 className="card-title text-[#1E4E8C] border-b border-[#E2ECF7] pb-2">
+              {copy.sec4Heading}{' '}
+              <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+            </h2>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="post-company-website"
+                className="block text-sm font-medium text-[#1F2A37]"
+              >
+                {copy.companyWebsiteLabel}{' '}
+                <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+              </label>
+              <input
+                id="post-company-website"
+                type="url"
+                maxLength={300}
+                value={companyWebsite}
+                aria-invalid={Boolean(fieldErrors.companyWebsite)}
+                onChange={(e) => {
+                  setCompanyWebsite(e.target.value);
+                  clearFieldError('companyWebsite');
+                }}
+                placeholder={copy.companyWebsitePlaceholder}
+                className={inputBorderClass(Boolean(fieldErrors.companyWebsite))}
+              />
+              {fieldErrors.companyWebsite && (
+                <p role="alert" className="text-xs text-rose-600">
+                  {fieldErrors.companyWebsite}
+                </p>
+              )}
+            </div>
+
+            <FormattingTextarea
+              id="post-about-company"
+              label={copy.aboutCompanyLabel}
+              optional
+              labels={textareaLabels}
+              maxLength={3000}
+              rows={4}
+              value={aboutCompany}
+              error={fieldErrors.aboutCompany}
+              onChange={(val) => {
+                setAboutCompany(val);
+                clearFieldError('aboutCompany');
+              }}
+              placeholder={copy.aboutCompanyPlaceholder}
+            />
+          </div>
+
+          {/* Section 5: Private Verification Contact */}
+          <div className="rounded-2xl border border-[#D3E4F6] bg-[#EAF3FC]/55 p-4 sm:p-5 space-y-4">
+            <div className="flex items-start gap-2.5">
+              <Lock className="w-4 h-4 text-[#1E4E8C] shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
+              <div>
+                <h2 className="font-heading text-base font-bold text-[#1E4E8C]">
+                  {copy.sec5Heading}{' '}
+                  <span className="text-xs font-normal text-[#5B6B7E]">
+                    {copy.privateOptionalTag}
+                  </span>
+                </h2>
+                <p className="text-xs text-[#5B6B7E]">{copy.sec5Note}</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="post-contact-email"
+                  className="block text-sm font-medium text-[#1F2A37]"
+                >
+                  {copy.contactEmailLabel}{' '}
+                  <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+                </label>
+                <input
+                  id="post-contact-email"
+                  type="email"
+                  maxLength={120}
+                  value={contactEmail}
+                  aria-invalid={Boolean(fieldErrors.contactEmail)}
+                  onChange={(e) => {
+                    setContactEmail(e.target.value);
+                    clearFieldError('contactEmail');
+                  }}
+                  placeholder={copy.contactEmailPlaceholder}
+                  className={inputBorderClass(Boolean(fieldErrors.contactEmail), 'bg-white')}
+                />
+                {fieldErrors.contactEmail && (
+                  <p role="alert" className="text-xs text-rose-600">
+                    {fieldErrors.contactEmail}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="post-contact-phone"
+                  className="block text-sm font-medium text-[#1F2A37]"
+                >
+                  {copy.contactPhoneLabel}{' '}
+                  <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+                </label>
+                <input
+                  id="post-contact-phone"
+                  type="tel"
+                  maxLength={30}
+                  value={contactPhone}
+                  aria-invalid={Boolean(fieldErrors.contactPhone)}
+                  onChange={(e) => {
+                    setContactPhone(e.target.value);
+                    clearFieldError('contactPhone');
+                  }}
+                  placeholder={copy.contactPhonePlaceholder}
+                  className={inputBorderClass(Boolean(fieldErrors.contactPhone), 'bg-white')}
+                />
+                {fieldErrors.contactPhone && (
+                  <p role="alert" className="text-xs text-rose-600">
+                    {fieldErrors.contactPhone}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Section 6: Simple Robot Verification */}
+          <div
+            className={`rounded-2xl border bg-[#F8FBFF] p-4 sm:p-5 space-y-2 ${
+              fieldErrors.mathAnswer ? 'border-rose-400' : 'border-[#E2ECF7]'
+            }`}
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-start gap-2.5">
+                <ShieldCheck className="w-5 h-5 text-[#2F73BF] shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
+                <div className="space-y-1">
+                  <label
+                    htmlFor="post-math-answer"
+                    className="block text-sm font-semibold text-[#1F2A37]"
+                  >
+                    {copy.robotCheckLabel} <span className="text-rose-600">*</span>
+                  </label>
+                  <p className="text-xs text-[#5B6B7E]">
+                    {mathChallenge
+                      ? copy.mathQuestion(
+                          formatStatNumber(mathChallenge.a, lang),
+                          formatStatNumber(mathChallenge.b, lang)
+                        )
+                      : copy.mathLoading}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <input
+                  id="post-math-answer"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={4}
+                  value={mathAnswer}
+                  aria-invalid={Boolean(fieldErrors.mathAnswer)}
+                  onChange={(e) => {
+                    setMathAnswer(e.target.value.replace(/[^0-9]/g, ''));
+                    clearFieldError('mathAnswer');
+                  }}
+                  placeholder={copy.mathAnswerPlaceholder}
+                  className={`w-24 px-3.5 py-2.5 rounded-xl bg-white border text-sm font-semibold text-center tabular-nums focus:outline-none ${
+                    fieldErrors.mathAnswer
+                      ? 'border-rose-400 focus:border-rose-500'
+                      : 'border-[#E2ECF7] focus:border-[#4A90D9]'
+                  }`}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMathChallenge(makeMathChallenge());
+                    setMathAnswer('');
+                    clearFieldError('mathAnswer');
+                  }}
+                  aria-label={copy.newMathQuestionAria}
+                  title={copy.newMathQuestionTitle}
+                  className="p-2.5 rounded-xl bg-white border border-[#E2ECF7] hover:border-[#4A90D9] text-[#5B6B7E] hover:text-[#1E4E8C] active:scale-[0.98] transition-all cursor-pointer"
+                >
+                  <RefreshCw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+            {fieldErrors.mathAnswer && (
+              <p role="alert" className="text-xs text-rose-600">
+                {fieldErrors.mathAnswer}
+              </p>
+            )}
+          </div>
+
+          {/* Submit */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-[#E2ECF7]">
+            <p className="text-xs text-[#5B6B7E]">
+              {copy.termsPrefix}{' '}
+              <Link to="/terms" className="text-[#2F73BF] hover:underline font-medium">
+                {copy.termsLink}
+              </Link>
+              {copy.termsSuffix}
+            </p>
+            <button type="submit" disabled={submitting} className="btn-primary shrink-0">
+              {submitting ? copy.submittingBtn : copy.submitBtn}
             </button>
           </div>
-        </div>
-
-        {/* Submit */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-[#E2ECF7]">
-          <p className="text-xs text-[#5B6B7E]">
-            By submitting, you confirm this is a real job opening in Nepal and agree to our{' '}
-            <Link to="/terms" className="text-[#2F73BF] hover:underline font-medium">
-              Terms
-            </Link>
-            .
-          </p>
-
-          <button
-            type="submit"
-            disabled={submitting || processingLogo}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#F5A623] hover:opacity-90 text-[#1F2A37] text-sm font-semibold shadow-xs transition-opacity cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
-          >
-            {submitting ? 'Submitting job...' : 'Submit Job for Review'}
-          </button>
-        </div>
-      </form>
+        </form>
+      </div>
     </div>
   );
 }

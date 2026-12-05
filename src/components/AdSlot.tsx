@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useRef } from 'react';
 import type { AdPlacementKey, SiteSettings } from '../types/portal';
 import { AD_PLACEMENT_META, DEFAULT_SITE_SETTINGS } from '../lib/siteDefaults';
 import type { CookieConsentStatus } from '../lib/consent';
+import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
 
 declare global {
   interface Window {
@@ -214,16 +215,19 @@ export function AdSlot({
     };
   }, [shouldRenderRealAd, publisherId, slotId, consent]);
 
+  const { lang } = useSiteLanguage();
+  const commonCopy = SITE_COPY[lang].common;
+
   if (shouldRenderRealAd) {
     const isSidebar = placement === 'job_sidebar';
     return (
       <aside
-        aria-label="Advertisement"
+        aria-label={commonCopy.advertisement}
         data-ad-placement={placement}
         className={`print:hidden rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] px-3 py-3 text-center ${meta.minHeightClass} ${className}`}
       >
         <p className="text-[13px] font-medium uppercase tracking-wider text-[#5B6B7E] mb-2">
-          Advertisement
+          {commonCopy.advertisement}
         </p>
         <div className="w-full overflow-hidden flex items-center justify-center">
           <ins
@@ -247,7 +251,7 @@ export function AdSlot({
         data-ad-preview={placement}
         className={`print:hidden rounded-2xl border-2 border-dashed border-[#D3E4F6] bg-[#F8FBFF] px-4 py-5 flex flex-col items-center justify-center text-center gap-1 ${meta.minHeightClass} ${className}`}
       >
-        <span className="text-xs font-semibold text-[#1F2A37]">Ad placement (preview)</span>
+        <span className="text-xs font-semibold text-[#1F2A37]">{commonCopy.adPreviewTitle}</span>
         <span className="text-[13px] text-[#5B6B7E]">
           {meta.label} · {slotId ? `Slot ${slotId}` : meta.sizeHint}
         </span>

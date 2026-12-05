@@ -25,8 +25,43 @@ import type {
 import { CV_LANGUAGE_LEVELS, CV_MONTHS } from '../../types/cv';
 import { NEPAL_DISTRICTS } from '../../types/portal';
 import { analyzeSummaryQuality } from '../../lib/cvTextCleanup';
+import {
+  SITE_COPY,
+  formatStatNumber,
+  translateLocation,
+  useSiteLanguage,
+} from '../../lib/i18n';
 import { SmartCvTextarea } from './SmartCvTextarea';
 import { CvLoksewaSections } from './CvLoksewaSections';
+
+const MONTH_NE: Record<string, string> = {
+  Jan: 'जनवरी',
+  Feb: 'फेब्रुअरी',
+  Mar: 'मार्च',
+  Apr: 'अप्रिल',
+  May: 'मे',
+  Jun: 'जुन',
+  Jul: 'जुलाई',
+  Aug: 'अगस्ट',
+  Sep: 'सेप्टेम्बर',
+  Oct: 'अक्टोबर',
+  Nov: 'नोभेम्बर',
+  Dec: 'डिसेम्बर',
+};
+
+const LANG_LEVEL_NE: Record<CvLanguageLevel, string> = {
+  Native: 'मातृभाषा',
+  Fluent: 'धाराप्रवाह',
+  'Professional Working': 'व्यावसायिक दक्षता',
+  Conversational: 'संवाद योग्य',
+  Basic: 'आधारभूत',
+};
+
+const PRESET_LANG_NE: Record<string, string> = {
+  Nepali: 'नेपाली',
+  English: 'अंग्रेजी',
+  Hindi: 'हिन्दी',
+};
 
 function makeId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -84,6 +119,7 @@ function ReorderDeleteControls({
   onMoveUp,
   onMoveDown,
   onDelete,
+  lang,
 }: {
   index: number;
   total: number;
@@ -91,6 +127,7 @@ function ReorderDeleteControls({
   onMoveUp: () => void;
   onMoveDown: () => void;
   onDelete: () => void;
+  lang: 'en' | 'ne';
 }) {
   return (
     <div className="flex items-center gap-1 shrink-0">
@@ -98,7 +135,7 @@ function ReorderDeleteControls({
         type="button"
         disabled={index === 0}
         onClick={onMoveUp}
-        aria-label={`Move ${label} up`}
+        aria-label={lang === 'ne' ? `${label} माथि सार्नुहोस्` : `Move ${label} up`}
         className="p-1.5 rounded-lg text-[#5B6B7E] hover:text-[#1E4E8C] hover:bg-[#EAF3FC] disabled:opacity-35 cursor-pointer disabled:cursor-default"
       >
         <ArrowUp className="w-3.5 h-3.5" />
@@ -107,7 +144,7 @@ function ReorderDeleteControls({
         type="button"
         disabled={index === total - 1}
         onClick={onMoveDown}
-        aria-label={`Move ${label} down`}
+        aria-label={lang === 'ne' ? `${label} तल सार्नुहोस्` : `Move ${label} down`}
         className="p-1.5 rounded-lg text-[#5B6B7E] hover:text-[#1E4E8C] hover:bg-[#EAF3FC] disabled:opacity-35 cursor-pointer disabled:cursor-default"
       >
         <ArrowDown className="w-3.5 h-3.5" />
@@ -115,7 +152,7 @@ function ReorderDeleteControls({
       <button
         type="button"
         onClick={onDelete}
-        aria-label={`Remove ${label}`}
+        aria-label={lang === 'ne' ? `${label} हटाउनुहोस्` : `Remove ${label}`}
         className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
       >
         <Trash2 className="w-3.5 h-3.5" />
@@ -131,6 +168,10 @@ export function CvFormEditor({
   cv: CvDocumentData;
   onChange: React.Dispatch<React.SetStateAction<CvDocumentData>>;
 }) {
+  const { lang } = useSiteLanguage();
+  const ed = SITE_COPY[lang].resumeBuilder.editor;
+  const common = SITE_COPY[lang].common;
+
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
     personal: true,
     summary: true,
@@ -183,7 +224,13 @@ export function CvFormEditor({
         },
       }));
     } catch (err) {
-      setPhotoError(err instanceof Error ? err.message : 'Unable to process photo.');
+      setPhotoError(
+        err instanceof Error
+          ? err.message
+          : lang === 'ne'
+            ? 'फोटो तयार गर्न सकिएन।'
+            : 'Unable to process photo.'
+      );
     } finally {
       setPhotoBusy(false);
       e.target.value = '';
@@ -307,77 +354,78 @@ export function CvFormEditor({
     }));
   };
 
-  const summaryQuality = analyzeSummaryQuality(cv.summary);
+  const summaryQuality = analyzeSummaryQuality(cv.summary, lang);
+  const extrasTotal = cv.trainings.length + cv.projects.length + cv.volunteering.length;
 
   return (
     <div className="space-y-4">
       {/* 1. Personal Details */}
       <SectionAccordion
-        title="1. Personal Details"
-        meta={cv.personal.fullName.trim() || 'Name, contact & photo'}
+        title={ed.sec1Title}
+        meta={cv.personal.fullName.trim() || ed.sec1MetaFallback}
         open={openSections.personal}
         onToggle={() => toggleSection('personal')}
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div className="space-y-1">
             <label htmlFor="cv-full-name" className="block text-xs font-medium text-[#1F2A37]">
-              Full Name
+              {ed.fullName}
             </label>
             <input
               id="cv-full-name"
               type="text"
               value={cv.personal.fullName}
               onChange={(e) => updatePersonal('fullName', e.target.value)}
-              placeholder="e.g., Sita Sharma / सीता शर्मा"
+              placeholder={ed.fullNamePh}
               className="w-full px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
             />
           </div>
 
           <div className="space-y-1">
             <label htmlFor="cv-headline" className="block text-xs font-medium text-[#1F2A37]">
-              Job Title / Headline
+              {ed.headline}
             </label>
             <input
               id="cv-headline"
               type="text"
               value={cv.personal.headline}
               onChange={(e) => updatePersonal('headline', e.target.value)}
-              placeholder="e.g., Accounts Officer / Software Engineer"
+              placeholder={ed.headlinePh}
               className="w-full px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
             />
           </div>
 
           <div className="space-y-1">
             <label htmlFor="cv-phone" className="block text-xs font-medium text-[#1F2A37]">
-              Phone Number
+              {ed.phone}
             </label>
             <input
               id="cv-phone"
               type="tel"
               value={cv.personal.phone}
               onChange={(e) => updatePersonal('phone', e.target.value)}
-              placeholder="e.g., +977 9841000000"
+              placeholder={ed.phonePh}
               className="w-full px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
             />
           </div>
 
           <div className="space-y-1">
             <label htmlFor="cv-email" className="block text-xs font-medium text-[#1F2A37]">
-              Email Address
+              {ed.email}
             </label>
             <input
               id="cv-email"
               type="email"
               value={cv.personal.email}
               onChange={(e) => updatePersonal('email', e.target.value)}
-              placeholder="e.g., name@example.com"
+              placeholder={ed.emailPh}
               className="w-full px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
             />
           </div>
 
           <div className="space-y-1">
             <label htmlFor="cv-district" className="block text-xs font-medium text-[#1F2A37]">
-              District (Nepal)
+              {ed.district}
             </label>
             <select
               id="cv-district"
@@ -385,10 +433,10 @@ export function CvFormEditor({
               onChange={(e) => updatePersonal('district', e.target.value)}
               className="w-full px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
             >
-              <option value="">Select district (optional)</option>
+              <option value="">{ed.selectDistrict}</option>
               {NEPAL_DISTRICTS.map((d) => (
                 <option key={d} value={d}>
-                  {d}
+                  {translateLocation(d, lang)}
                 </option>
               ))}
             </select>
@@ -396,14 +444,14 @@ export function CvFormEditor({
 
           <div className="space-y-1">
             <label htmlFor="cv-address" className="block text-xs font-medium text-[#1F2A37]">
-              Street / Tole / Municipality
+              {ed.address}
             </label>
             <input
               id="cv-address"
               type="text"
               value={cv.personal.addressText}
               onChange={(e) => updatePersonal('addressText', e.target.value)}
-              placeholder="e.g., New Baneshwor-10"
+              placeholder={ed.addressPh}
               className="w-full px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
             />
           </div>
@@ -411,14 +459,14 @@ export function CvFormEditor({
 
         <div className="space-y-1">
           <label htmlFor="cv-portfolio" className="block text-xs font-medium text-[#1F2A37]">
-            LinkedIn or Portfolio Link (Optional)
+            {ed.portfolio}
           </label>
           <input
             id="cv-portfolio"
             type="url"
             value={cv.personal.portfolioUrl}
             onChange={(e) => updatePersonal('portfolioUrl', e.target.value)}
-            placeholder="https://linkedin.com/in/your-name"
+            placeholder={ed.portfolioPh}
             className="w-full px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
           />
         </div>
@@ -426,9 +474,7 @@ export function CvFormEditor({
         {/* Optional Photo */}
         <div className="pt-3 border-t border-[#F0F5FB] space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-[#1E4E8C]">
-              Profile Photo (Optional, resized to 300×300 max)
-            </span>
+            <span className="text-xs font-semibold text-[#1E4E8C]">{ed.photoLabel}</span>
             {cv.personal.photoDataUrl && (
               <label className="inline-flex items-center gap-2 text-xs text-[#1F2A37] cursor-pointer">
                 <input
@@ -437,7 +483,7 @@ export function CvFormEditor({
                   onChange={(e) => updatePersonal('showPhoto', e.target.checked)}
                   className="rounded border-[#DCE8F6] text-[#1E4E8C]"
                 />
-                <span>Show photo on CV</span>
+                <span>{ed.showPhoto}</span>
               </label>
             )}
           </div>
@@ -446,13 +492,13 @@ export function CvFormEditor({
             {cv.personal.photoDataUrl && (
               <img
                 src={cv.personal.photoDataUrl}
-                alt="Uploaded CV portrait preview"
+                alt={ed.photoLabel}
                 className="w-12 h-12 rounded-xl object-cover border border-[#DCE8F6]"
               />
             )}
             <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] hover:border-[#4A90D9] text-xs font-semibold text-[#1E4E8C] cursor-pointer">
               <Upload className="w-3.5 h-3.5" />
-              <span>{photoBusy ? 'Resizing photo...' : 'Upload Photo'}</span>
+              <span>{photoBusy ? ed.resizingPhoto : ed.uploadPhoto}</span>
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
@@ -468,7 +514,7 @@ export function CvFormEditor({
                 className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-medium text-rose-700 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                Remove
+                {common.remove}
               </button>
             )}
           </div>
@@ -484,21 +530,21 @@ export function CvFormEditor({
               onChange={(e) => updatePersonal('showPersonalExtras', e.target.checked)}
               className="rounded border-[#DCE8F6] text-[#1E4E8C]"
             />
-            <span>Show Date of Birth &amp; Nationality on CV (hidden by default)</span>
+            <span>{ed.showExtras}</span>
           </label>
 
           {cv.personal.showPersonalExtras && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
                 <label htmlFor="cv-dob" className="block text-xs font-medium text-[#1F2A37]">
-                  Date of Birth
+                  {ed.dob}
                 </label>
                 <input
                   id="cv-dob"
                   type="text"
                   value={cv.personal.dateOfBirth}
                   onChange={(e) => updatePersonal('dateOfBirth', e.target.value)}
-                  placeholder="e.g., 1997-04-18 / २०५४-०१-०५"
+                  placeholder={ed.dobPh}
                   className="w-full px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
                 />
               </div>
@@ -507,14 +553,14 @@ export function CvFormEditor({
                   htmlFor="cv-nationality"
                   className="block text-xs font-medium text-[#1F2A37]"
                 >
-                  Nationality
+                  {ed.nationality}
                 </label>
                 <input
                   id="cv-nationality"
                   type="text"
                   value={cv.personal.nationality}
                   onChange={(e) => updatePersonal('nationality', e.target.value)}
-                  placeholder="e.g., Nepali"
+                  placeholder={ed.nationalityPh}
                   className="w-full px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
                 />
               </div>
@@ -525,20 +571,20 @@ export function CvFormEditor({
 
       {/* 2. Professional Summary */}
       <SectionAccordion
-        title="2. Professional Summary"
-        meta={`${summaryQuality.chars} chars · ${summaryQuality.label}`}
+        title={ed.sec2Title}
+        meta={`${formatStatNumber(summaryQuality.chars, lang)} ${ed.charsWord} · ${summaryQuality.label}`}
         open={openSections.summary}
         onToggle={() => toggleSection('summary')}
       >
         <SmartCvTextarea
           id="cv-summary"
-          label="Career Overview (English or नेपाली)"
+          label={ed.careerOverview}
           value={cv.summary}
           onChangeValue={(next) => onChange((prev) => ({ ...prev, summary: next }))}
           rows={4}
           allowBullets={false}
           singleParagraph={false}
-          placeholder="Summarize your years of experience, core strengths, and the type of role you are targeting in Nepal..."
+          placeholder={ed.summaryPh}
           headerRight={
             <span
               className={`text-xs tabular-nums ${
@@ -549,7 +595,7 @@ export function CvFormEditor({
                     : 'text-[#5B6B7E]'
               }`}
             >
-              {summaryQuality.chars} chars
+              {formatStatNumber(summaryQuality.chars, lang)} {ed.charsWord}
             </span>
           }
           footerHint={
@@ -572,10 +618,7 @@ export function CvFormEditor({
               {summaryQuality.hasAllCapsWarning && (
                 <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                  <span>
-                    Avoid ALL-CAPS text in your summary — use normal sentence case for better
-                    readability.
-                  </span>
+                  <span>{ed.allCapsWarning}</span>
                 </p>
               )}
             </div>
@@ -585,8 +628,10 @@ export function CvFormEditor({
 
       {/* 3. Work Experience */}
       <SectionAccordion
-        title="3. Work Experience"
-        meta={`${cv.experiences.length} ${cv.experiences.length === 1 ? 'role' : 'roles'}`}
+        title={ed.sec3Title}
+        meta={`${formatStatNumber(cv.experiences.length, lang)} ${
+          cv.experiences.length === 1 ? ed.roleSingular : ed.rolesPlural
+        }`}
         open={openSections.experience}
         onToggle={() => toggleSection('experience')}
       >
@@ -598,13 +643,15 @@ export function CvFormEditor({
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-[#1E4E8C]">
-                  Experience #{idx + 1}
+                  {ed.experienceNum}
+                  {formatStatNumber(idx + 1, lang)}
                   {exp.jobTitle.trim() ? ` — ${exp.jobTitle.trim()}` : ''}
                 </span>
                 <ReorderDeleteControls
                   index={idx}
                   total={cv.experiences.length}
-                  label={`experience ${idx + 1}`}
+                  label={`${ed.experienceNum}${idx + 1}`}
+                  lang={lang}
                   onMoveUp={() =>
                     onChange((prev) => ({
                       ...prev,
@@ -631,24 +678,24 @@ export function CvFormEditor({
                   type="text"
                   value={exp.jobTitle}
                   onChange={(e) => updateExperience(exp.id, { jobTitle: e.target.value })}
-                  placeholder="Job Title (e.g., Accounts Officer)"
-                  aria-label="Job Title"
+                  placeholder={ed.jobTitlePh}
+                  aria-label={ed.jobTitlePh}
                   className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
                 />
                 <input
                   type="text"
                   value={exp.organization}
                   onChange={(e) => updateExperience(exp.id, { organization: e.target.value })}
-                  placeholder="Organization / Company"
-                  aria-label="Organization"
+                  placeholder={ed.orgPh}
+                  aria-label={ed.orgPh}
                   className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
                 />
                 <input
                   type="text"
                   value={exp.location}
                   onChange={(e) => updateExperience(exp.id, { location: e.target.value })}
-                  placeholder="Location (e.g., Kathmandu)"
-                  aria-label="Location"
+                  placeholder={ed.locationPh}
+                  aria-label={ed.locationPh}
                   className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
                 />
                 <label className="inline-flex items-center gap-2 text-xs font-medium text-[#1F2A37] cursor-pointer px-1">
@@ -658,7 +705,7 @@ export function CvFormEditor({
                     onChange={(e) => updateExperience(exp.id, { isCurrent: e.target.checked })}
                     className="rounded border-[#DCE8F6] text-[#1E4E8C]"
                   />
-                  <span>Currently working here (Present)</span>
+                  <span>{ed.currentlyWorking}</span>
                 </label>
               </div>
 
@@ -666,13 +713,13 @@ export function CvFormEditor({
                 <select
                   value={exp.startMonth}
                   onChange={(e) => updateExperience(exp.id, { startMonth: e.target.value })}
-                  aria-label="Start month"
+                  aria-label={ed.startMonth}
                   className="px-2.5 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                 >
-                  <option value="">Start month</option>
+                  <option value="">{ed.startMonth}</option>
                   {CV_MONTHS.map((m) => (
                     <option key={m} value={m}>
-                      {m}
+                      {lang === 'ne' ? MONTH_NE[m] || m : m}
                     </option>
                   ))}
                 </select>
@@ -680,8 +727,8 @@ export function CvFormEditor({
                   type="text"
                   value={exp.startYear}
                   onChange={(e) => updateExperience(exp.id, { startYear: e.target.value })}
-                  placeholder="Start year"
-                  aria-label="Start year"
+                  placeholder={ed.startYearPh}
+                  aria-label={ed.startYearPh}
                   className="px-2.5 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                 />
                 {!exp.isCurrent ? (
@@ -689,13 +736,13 @@ export function CvFormEditor({
                     <select
                       value={exp.endMonth}
                       onChange={(e) => updateExperience(exp.id, { endMonth: e.target.value })}
-                      aria-label="End month"
+                      aria-label={ed.endMonth}
                       className="px-2.5 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                     >
-                      <option value="">End month</option>
+                      <option value="">{ed.endMonth}</option>
                       {CV_MONTHS.map((m) => (
                         <option key={m} value={m}>
-                          {m}
+                          {lang === 'ne' ? MONTH_NE[m] || m : m}
                         </option>
                       ))}
                     </select>
@@ -703,24 +750,24 @@ export function CvFormEditor({
                       type="text"
                       value={exp.endYear}
                       onChange={(e) => updateExperience(exp.id, { endYear: e.target.value })}
-                      placeholder="End year"
-                      aria-label="End year"
+                      placeholder={ed.endYearPh}
+                      aria-label={ed.endYearPh}
                       className="px-2.5 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                     />
                   </>
                 ) : (
                   <div className="col-span-2 flex items-center px-3 py-2 rounded-xl bg-[#EAF3FC] text-xs font-semibold text-[#1E4E8C]">
-                    To: Present
+                    {ed.toPresent}
                   </div>
                 )}
               </div>
 
               <SmartCvTextarea
-                label="Key responsibilities & achievements (paragraphs or bullet points)"
+                label={ed.expDescLabel}
                 value={exp.description}
                 onChangeValue={(next) => updateExperience(exp.id, { description: next })}
                 rows={4}
-                placeholder={'• Managed daily operations...\n• Improved turnaround time by 20%...'}
+                placeholder={ed.expDescPh}
                 className="bg-white"
               />
             </div>
@@ -732,15 +779,17 @@ export function CvFormEditor({
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-xs font-semibold text-[#1E4E8C] cursor-pointer transition-colors"
           >
             <Plus className="w-4 h-4" />
-            Add Work Experience
+            {ed.addExperience}
           </button>
         </div>
       </SectionAccordion>
 
       {/* 4. Education */}
       <SectionAccordion
-        title="4. Education"
-        meta={`${cv.education.length} ${cv.education.length === 1 ? 'entry' : 'entries'}`}
+        title={ed.sec4Title}
+        meta={`${formatStatNumber(cv.education.length, lang)} ${
+          cv.education.length === 1 ? ed.entrySingular : ed.entriesPlural
+        }`}
         open={openSections.education}
         onToggle={() => toggleSection('education')}
       >
@@ -752,13 +801,15 @@ export function CvFormEditor({
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-[#1E4E8C]">
-                  Education #{idx + 1}
+                  {ed.educationNum}
+                  {formatStatNumber(idx + 1, lang)}
                   {edu.degree.trim() ? ` — ${edu.degree.trim()}` : ''}
                 </span>
                 <ReorderDeleteControls
                   index={idx}
                   total={cv.education.length}
-                  label={`education ${idx + 1}`}
+                  label={`${ed.educationNum}${idx + 1}`}
+                  lang={lang}
                   onMoveUp={() =>
                     onChange((prev) => ({
                       ...prev,
@@ -785,16 +836,16 @@ export function CvFormEditor({
                   type="text"
                   value={edu.degree}
                   onChange={(e) => updateEducation(edu.id, { degree: e.target.value })}
-                  placeholder="Degree (e.g., Bachelor of Business Studies / +2 Science / SEE)"
-                  aria-label="Degree"
+                  placeholder={ed.degreePh}
+                  aria-label={ed.degreePh}
                   className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
                 />
                 <input
                   type="text"
                   value={edu.institution}
                   onChange={(e) => updateEducation(edu.id, { institution: e.target.value })}
-                  placeholder="Institution / Board (e.g., TU, KU, PU, NEB)"
-                  aria-label="Institution or Board"
+                  placeholder={ed.institutionPh}
+                  aria-label={ed.institutionPh}
                   className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
                 />
               </div>
@@ -804,24 +855,24 @@ export function CvFormEditor({
                   type="text"
                   value={edu.startYear}
                   onChange={(e) => updateEducation(edu.id, { startYear: e.target.value })}
-                  placeholder="Start year (e.g., 2019)"
-                  aria-label="Education start year"
+                  placeholder={ed.eduStartPh}
+                  aria-label={ed.eduStartPh}
                   className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                 />
                 <input
                   type="text"
                   value={edu.endYear}
                   onChange={(e) => updateEducation(edu.id, { endYear: e.target.value })}
-                  placeholder="End year (e.g., 2023 or Running)"
-                  aria-label="Education end year"
+                  placeholder={ed.eduEndPh}
+                  aria-label={ed.eduEndPh}
                   className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                 />
                 <input
                   type="text"
                   value={edu.grade}
                   onChange={(e) => updateEducation(edu.id, { grade: e.target.value })}
-                  placeholder="GPA / Division (Optional)"
-                  aria-label="Grade or GPA"
+                  placeholder={ed.gradePh}
+                  aria-label={ed.gradePh}
                   className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                 />
               </div>
@@ -834,15 +885,18 @@ export function CvFormEditor({
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-xs font-semibold text-[#1E4E8C] cursor-pointer transition-colors"
           >
             <Plus className="w-4 h-4" />
-            Add Education
+            {ed.addEducation}
           </button>
         </div>
       </SectionAccordion>
 
       {/* 5. Skills & Languages */}
       <SectionAccordion
-        title="5. Skills & Languages"
-        meta={`${cv.skills.length} skills · ${cv.languages.length} languages`}
+        title={ed.sec5Title}
+        meta={ed.skillsMeta(
+          formatStatNumber(cv.skills.length, lang),
+          formatStatNumber(cv.languages.length, lang)
+        )}
         open={openSections.skills}
         onToggle={() => toggleSection('skills')}
       >
@@ -850,7 +904,7 @@ export function CvFormEditor({
           {/* Skills Tag Input */}
           <div className="space-y-2.5">
             <label htmlFor="cv-skill-input" className="block text-xs font-semibold text-[#1E4E8C]">
-              Skills
+              {ed.skillsLabel}
             </label>
             <div className="flex gap-2">
               <input
@@ -864,7 +918,7 @@ export function CvFormEditor({
                     handleAddSkill();
                   }
                 }}
-                placeholder="Type a skill (or comma-separated list) and press Add"
+                placeholder={ed.skillPh}
                 className="flex-1 px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
               />
               <button
@@ -872,7 +926,7 @@ export function CvFormEditor({
                 onClick={handleAddSkill}
                 className="px-4 py-2 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
               >
-                Add
+                {common.add}
               </button>
             </div>
 
@@ -892,7 +946,7 @@ export function CvFormEditor({
                           skills: prev.skills.filter((_, i) => i !== idx),
                         }))
                       }
-                      aria-label={`Remove skill ${skill}`}
+                      aria-label={`${common.remove} ${skill}`}
                       className="text-[#2F73BF] hover:text-rose-600 cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -906,7 +960,7 @@ export function CvFormEditor({
           {/* Languages */}
           <div className="space-y-3 pt-3 border-t border-[#F0F5FB]">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#1E4E8C]">Languages</span>
+              <span className="text-xs font-semibold text-[#1E4E8C]">{ed.languagesLabel}</span>
               <div className="flex flex-wrap gap-1.5">
                 {['Nepali', 'English', 'Hindi'].map((preset) => (
                   <button
@@ -915,55 +969,56 @@ export function CvFormEditor({
                     onClick={() => addLanguage(preset)}
                     className="px-2.5 py-1 rounded-lg bg-[#F8FBFF] border border-[#DCE8F6] hover:border-[#4A90D9] text-xs text-[#1E4E8C] cursor-pointer"
                   >
-                    + {preset}
+                    + {lang === 'ne' ? PRESET_LANG_NE[preset] || preset : preset}
                   </button>
                 ))}
               </div>
             </div>
 
             <div className="space-y-2">
-              {cv.languages.map((lang, idx) => (
-                <div key={lang.id} className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+              {cv.languages.map((langItem, idx) => (
+                <div key={langItem.id} className="flex flex-wrap sm:flex-nowrap items-center gap-2">
                   <input
                     type="text"
-                    value={lang.name}
+                    value={langItem.name}
                     onChange={(e) =>
                       onChange((prev) => ({
                         ...prev,
                         languages: prev.languages.map((l) =>
-                          l.id === lang.id ? { ...l, name: e.target.value } : l
+                          l.id === langItem.id ? { ...l, name: e.target.value } : l
                         ),
                       }))
                     }
-                    placeholder="Language (e.g., Nepali, Newari, Maithili)"
-                    aria-label="Language name"
+                    placeholder={ed.languagePh}
+                    aria-label={ed.languagesLabel}
                     className="flex-1 min-w-[140px] px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
                   />
                   <select
-                    value={lang.level}
+                    value={langItem.level}
                     onChange={(e) =>
                       onChange((prev) => ({
                         ...prev,
                         languages: prev.languages.map((l) =>
-                          l.id === lang.id
+                          l.id === langItem.id
                             ? { ...l, level: e.target.value as CvLanguageLevel }
                             : l
                         ),
                       }))
                     }
-                    aria-label="Proficiency level"
+                    aria-label={ed.languagesLabel}
                     className="px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                   >
                     {CV_LANGUAGE_LEVELS.map((lvl) => (
                       <option key={lvl} value={lvl}>
-                        {lvl}
+                        {lang === 'ne' ? LANG_LEVEL_NE[lvl] : lvl}
                       </option>
                     ))}
                   </select>
                   <ReorderDeleteControls
                     index={idx}
                     total={cv.languages.length}
-                    label={`language ${idx + 1}`}
+                    label={`${ed.languagesLabel} ${idx + 1}`}
+                    lang={lang}
                     onMoveUp={() =>
                       onChange((prev) => ({
                         ...prev,
@@ -979,7 +1034,7 @@ export function CvFormEditor({
                     onDelete={() =>
                       onChange((prev) => ({
                         ...prev,
-                        languages: prev.languages.filter((l) => l.id !== lang.id),
+                        languages: prev.languages.filter((l) => l.id !== langItem.id),
                       }))
                     }
                   />
@@ -993,7 +1048,7 @@ export function CvFormEditor({
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-xs font-semibold text-[#1E4E8C] cursor-pointer transition-colors"
             >
               <Plus className="w-4 h-4" />
-              Add Other Language
+              {ed.addOtherLanguage}
             </button>
           </div>
         </div>
@@ -1001,8 +1056,8 @@ export function CvFormEditor({
 
       {/* 6. Training, Projects & Volunteering */}
       <SectionAccordion
-        title="6. Training, Projects & Achievements"
-        meta={`${cv.trainings.length + cv.projects.length + cv.volunteering.length} optional items`}
+        title={ed.sec6Title}
+        meta={ed.optionalItemsMeta(formatStatNumber(extrasTotal, lang))}
         open={openSections.extras}
         onToggle={() => toggleSection('extras')}
       >
@@ -1011,14 +1066,14 @@ export function CvFormEditor({
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold text-[#1E4E8C] uppercase tracking-wide">
-                Training &amp; Certifications
+                {ed.trainingHeading}
               </h3>
               <button
                 type="button"
                 onClick={addTraining}
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#EAF3FC] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" /> Add Training
+                <Plus className="w-3.5 h-3.5" /> {ed.addTraining}
               </button>
             </div>
             {cv.trainings.map((trn, idx) => (
@@ -1027,11 +1082,15 @@ export function CvFormEditor({
                 className="rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] p-3.5 space-y-2.5"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#1E4E8C]">Training #{idx + 1}</span>
+                  <span className="text-xs font-semibold text-[#1E4E8C]">
+                    {ed.trainingNum}
+                    {formatStatNumber(idx + 1, lang)}
+                  </span>
                   <ReorderDeleteControls
                     index={idx}
                     total={cv.trainings.length}
-                    label={`training ${idx + 1}`}
+                    label={`${ed.trainingNum}${idx + 1}`}
+                    lang={lang}
                     onMoveUp={() =>
                       onChange((prev) => ({
                         ...prev,
@@ -1064,7 +1123,7 @@ export function CvFormEditor({
                         ),
                       }))
                     }
-                    placeholder="Course / Certificate Name"
+                    placeholder={ed.coursePh}
                     className="sm:col-span-2 px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                   />
                   <input
@@ -1078,7 +1137,7 @@ export function CvFormEditor({
                         ),
                       }))
                     }
-                    placeholder="Year (e.g., 2023)"
+                    placeholder={ed.yearPh}
                     className="px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                   />
                 </div>
@@ -1093,7 +1152,7 @@ export function CvFormEditor({
                       ),
                     }))
                   }
-                  placeholder="Training Institute / Platform"
+                  placeholder={ed.providerPh}
                   className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                 />
                 <input
@@ -1107,7 +1166,7 @@ export function CvFormEditor({
                       ),
                     }))
                   }
-                  placeholder="Optional details or duration"
+                  placeholder={ed.trainingNotesPh}
                   className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                 />
               </div>
@@ -1117,13 +1176,15 @@ export function CvFormEditor({
           {/* Projects */}
           <div className="space-y-3 pt-4 border-t border-[#F0F5FB]">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold text-[#1E4E8C] uppercase tracking-wide">Projects</h3>
+              <h3 className="text-xs font-bold text-[#1E4E8C] uppercase tracking-wide">
+                {ed.projectsHeading}
+              </h3>
               <button
                 type="button"
                 onClick={addProject}
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#EAF3FC] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" /> Add Project
+                <Plus className="w-3.5 h-3.5" /> {ed.addProject}
               </button>
             </div>
             {cv.projects.map((prj, idx) => (
@@ -1132,11 +1193,15 @@ export function CvFormEditor({
                 className="rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] p-3.5 space-y-2.5"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#1E4E8C]">Project #{idx + 1}</span>
+                  <span className="text-xs font-semibold text-[#1E4E8C]">
+                    {ed.projectNum}
+                    {formatStatNumber(idx + 1, lang)}
+                  </span>
                   <ReorderDeleteControls
                     index={idx}
                     total={cv.projects.length}
-                    label={`project ${idx + 1}`}
+                    label={`${ed.projectNum}${idx + 1}`}
+                    lang={lang}
                     onMoveUp={() =>
                       onChange((prev) => ({
                         ...prev,
@@ -1169,7 +1234,7 @@ export function CvFormEditor({
                         ),
                       }))
                     }
-                    placeholder="Project Title"
+                    placeholder={ed.projectTitlePh}
                     className="px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                   />
                   <input
@@ -1183,7 +1248,7 @@ export function CvFormEditor({
                         ),
                       }))
                     }
-                    placeholder="Role or Year (e.g., Lead / 2024)"
+                    placeholder={ed.roleOrYearPh}
                     className="px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                   />
                 </div>
@@ -1198,11 +1263,11 @@ export function CvFormEditor({
                       ),
                     }))
                   }
-                  placeholder="Optional link (https://...)"
+                  placeholder={ed.optionalLinkPh}
                   className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                 />
                 <SmartCvTextarea
-                  label="Project description"
+                  label={ed.projectDescLabel}
                   value={prj.description}
                   onChangeValue={(next) =>
                     onChange((prev) => ({
@@ -1213,7 +1278,7 @@ export function CvFormEditor({
                     }))
                   }
                   rows={2}
-                  placeholder="Brief description of what you built or achieved"
+                  placeholder={ed.projectDescPh}
                   className="bg-white text-xs"
                 />
               </div>
@@ -1224,14 +1289,14 @@ export function CvFormEditor({
           <div className="space-y-3 pt-4 border-t border-[#F0F5FB]">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold text-[#1E4E8C] uppercase tracking-wide">
-                Volunteering &amp; Achievements
+                {ed.volunteeringHeading}
               </h3>
               <button
                 type="button"
                 onClick={addVolunteering}
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#EAF3FC] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" /> Add Item
+                <Plus className="w-3.5 h-3.5" /> {ed.addItem}
               </button>
             </div>
             {cv.volunteering.map((vol, idx) => (
@@ -1240,11 +1305,15 @@ export function CvFormEditor({
                 className="rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] p-3.5 space-y-2.5"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#1E4E8C]">Item #{idx + 1}</span>
+                  <span className="text-xs font-semibold text-[#1E4E8C]">
+                    {ed.itemNum}
+                    {formatStatNumber(idx + 1, lang)}
+                  </span>
                   <ReorderDeleteControls
                     index={idx}
                     total={cv.volunteering.length}
-                    label={`item ${idx + 1}`}
+                    label={`${ed.itemNum}${idx + 1}`}
+                    lang={lang}
                     onMoveUp={() =>
                       onChange((prev) => ({
                         ...prev,
@@ -1277,7 +1346,7 @@ export function CvFormEditor({
                         ),
                       }))
                     }
-                    placeholder="Title / Award / Role"
+                    placeholder={ed.awardTitlePh}
                     className="sm:col-span-2 px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                   />
                   <input
@@ -1291,7 +1360,7 @@ export function CvFormEditor({
                         ),
                       }))
                     }
-                    placeholder="Year"
+                    placeholder={ed.yearSimplePh}
                     className="px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                   />
                 </div>
@@ -1306,11 +1375,11 @@ export function CvFormEditor({
                       ),
                     }))
                   }
-                  placeholder="Organization / Event"
+                  placeholder={ed.eventPh}
                   className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                 />
                 <SmartCvTextarea
-                  label="Short description"
+                  label={ed.shortDescLabel}
                   value={vol.description}
                   onChangeValue={(next) =>
                     onChange((prev) => ({
@@ -1321,7 +1390,7 @@ export function CvFormEditor({
                     }))
                   }
                   rows={2}
-                  placeholder="Short description"
+                  placeholder={ed.shortDescLabel}
                   className="bg-white text-xs"
                 />
               </div>
@@ -1332,11 +1401,11 @@ export function CvFormEditor({
 
       {/* 7. References */}
       <SectionAccordion
-        title="7. References (Optional)"
+        title={ed.sec7Title}
         meta={
           cv.referencesAvailableOnRequest
-            ? 'Available on request'
-            : `${cv.references.length} listed`
+            ? ed.availableOnRequestMeta
+            : ed.listedMeta(formatStatNumber(cv.references.length, lang))
         }
         open={openSections.references}
         onToggle={() => toggleSection('references')}
@@ -1354,7 +1423,7 @@ export function CvFormEditor({
               }
               className="rounded border-[#DCE8F6] text-[#1E4E8C]"
             />
-            <span>Show &quot;References available on request&quot;</span>
+            <span>{ed.showReferencesAvailable}</span>
           </label>
 
           {!cv.referencesAvailableOnRequest && (
@@ -1366,12 +1435,14 @@ export function CvFormEditor({
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-[#1E4E8C]">
-                      Reference #{idx + 1}
+                      {ed.referenceNum}
+                      {formatStatNumber(idx + 1, lang)}
                     </span>
                     <ReorderDeleteControls
                       index={idx}
                       total={cv.references.length}
-                      label={`reference ${idx + 1}`}
+                      label={`${ed.referenceNum}${idx + 1}`}
+                      lang={lang}
                       onMoveUp={() =>
                         onChange((prev) => ({
                           ...prev,
@@ -1404,7 +1475,7 @@ export function CvFormEditor({
                           ),
                         }))
                       }
-                      placeholder="Referee Full Name"
+                      placeholder={ed.refNamePh}
                       className="px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                     />
                     <input
@@ -1418,7 +1489,7 @@ export function CvFormEditor({
                           ),
                         }))
                       }
-                      placeholder="Position / Title"
+                      placeholder={ed.refTitlePh}
                       className="px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                     />
                     <input
@@ -1432,7 +1503,7 @@ export function CvFormEditor({
                           ),
                         }))
                       }
-                      placeholder="Organization"
+                      placeholder={ed.refOrgPh}
                       className="px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                     />
                     <input
@@ -1446,7 +1517,7 @@ export function CvFormEditor({
                           ),
                         }))
                       }
-                      placeholder="Phone"
+                      placeholder={ed.refPhonePh}
                       className="px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                     />
                   </div>
@@ -1461,7 +1532,7 @@ export function CvFormEditor({
                         ),
                       }))
                     }
-                    placeholder="Email"
+                    placeholder={ed.refEmailPh}
                     className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
                   />
                 </div>
@@ -1473,7 +1544,7 @@ export function CvFormEditor({
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-xs font-semibold text-[#1E4E8C] cursor-pointer transition-colors"
               >
                 <Plus className="w-4 h-4" />
-                Add Reference
+                {ed.addReference}
               </button>
             </div>
           )}

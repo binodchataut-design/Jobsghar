@@ -25,6 +25,7 @@ import {
   runCvQualityChecks,
   type CvCheckWarning,
 } from '../../lib/cvPagination';
+import { SITE_COPY, formatStatNumber, useSiteLanguage } from '../../lib/i18n';
 import { CvPreviewSheet } from './CvPreviewSheet';
 
 interface CvFullPreviewModalProps {
@@ -45,13 +46,6 @@ interface CvFullPreviewModalProps {
   onPersistSnapshot: () => void;
 }
 
-const MODAL_TEMPLATES: Array<{ id: CvTemplateId; label: string }> = [
-  { id: 'classic', label: 'Classic' },
-  { id: 'modern-blue', label: 'Modern Blue' },
-  { id: 'compact', label: 'Compact' },
-  { id: 'loksewa', label: 'Nepal Gov (Loksewa)' },
-];
-
 export function CvFullPreviewModal({
   open,
   cv,
@@ -69,6 +63,18 @@ export function CvFullPreviewModal({
   popupBlocked,
   onPersistSnapshot,
 }: CvFullPreviewModalProps) {
+  const { lang } = useSiteLanguage();
+  const rb = SITE_COPY[lang].resumeBuilder;
+  const modal = rb.modal;
+  const common = SITE_COPY[lang].common;
+
+  const modalTemplates: Array<{ id: CvTemplateId; label: string }> = [
+    { id: 'classic', label: rb.templates.classic.label },
+    { id: 'modern-blue', label: rb.templates['modern-blue'].label },
+    { id: 'compact', label: rb.templates.compact.label },
+    { id: 'loksewa', label: rb.templates.loksewa.shortLabel },
+  ];
+
   const measureHostRef = useRef<HTMLDivElement | null>(null);
   const scrollStageRef = useRef<HTMLDivElement | null>(null);
 
@@ -95,10 +101,10 @@ export function CvFullPreviewModal({
     if (!hostEl) return;
     const sheetEl = (hostEl.querySelector('#cv-print-sheet') as HTMLElement | null) || hostEl;
     const nextSlices = computePageSlices(sheetEl);
-    const nextChecks = runCvQualityChecks(cv, sheetEl);
+    const nextChecks = runCvQualityChecks(cv, sheetEl, lang);
     setSlices(nextSlices);
     setChecks(nextChecks);
-  }, [open, cv]);
+  }, [open, cv, lang]);
 
   const computeFitScale = useCallback(() => {
     if (!scrollStageRef.current) return;
@@ -161,7 +167,7 @@ export function CvFullPreviewModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Full A4 CV Print Preview"
+      aria-label={modal.dialogAria}
       className="fixed inset-0 z-50 flex flex-col bg-[#E8EEF6] text-[#1F2A37]"
     >
       {/* Top Preview Control Bar */}
@@ -170,19 +176,20 @@ export function CvFullPreviewModal({
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <div className="flex items-center gap-2">
             <span className="font-heading text-sm sm:text-base font-bold text-[#1E4E8C]">
-              A4 Print Preview
+              {modal.title}
             </span>
             <span className="text-xs font-semibold text-[#5B6B7E] tabular-nums">
-              {totalPages} {totalPages === 1 ? 'page' : 'pages'}
+              {formatStatNumber(totalPages, lang)}{' '}
+              {totalPages === 1 ? modal.pageSingular : modal.pagesPlural}
             </span>
           </div>
 
           <div
             className="hidden md:inline-flex items-center gap-1 p-1 rounded-xl bg-[#F2F7FD] border border-[#DCE8F6]"
             role="group"
-            aria-label="Switch CV template in preview"
+            aria-label={modal.switchTemplateAria}
           >
-            {MODAL_TEMPLATES.map((t) => (
+            {modalTemplates.map((t) => (
               <button
                 key={t.id}
                 type="button"
@@ -205,18 +212,18 @@ export function CvFullPreviewModal({
             <button
               type="button"
               onClick={handleZoomOut}
-              aria-label="Zoom out"
+              aria-label={modal.zoomOutAria}
               className="p-1.5 rounded-lg hover:bg-[#EAF3FC] text-[#1E4E8C] cursor-pointer"
             >
               <ZoomOut className="w-4 h-4" />
             </button>
             <span className="px-2 text-xs font-semibold text-[#1F2A37] tabular-nums min-w-[44px] text-center">
-              {displayPct}%
+              {formatStatNumber(displayPct, lang)}%
             </span>
             <button
               type="button"
               onClick={handleZoomIn}
-              aria-label="Zoom in"
+              aria-label={modal.zoomInAria}
               className="p-1.5 rounded-lg hover:bg-[#EAF3FC] text-[#1E4E8C] cursor-pointer"
             >
               <ZoomIn className="w-4 h-4" />
@@ -231,8 +238,8 @@ export function CvFullPreviewModal({
               }`}
             >
               <Maximize2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Fit to width</span>
-              <span className="sm:hidden">Fit</span>
+              <span className="hidden sm:inline">{modal.fitToWidth}</span>
+              <span className="sm:hidden">{modal.fitShort}</span>
             </button>
           </div>
 
@@ -246,9 +253,9 @@ export function CvFullPreviewModal({
             }`}
           >
             <ShieldCheck className="w-4 h-4 shrink-0" />
-            <span>Check my CV</span>
+            <span>{modal.checkMyCv}</span>
             <span className="tabular-nums font-bold">
-              ({checks.length})
+              ({formatStatNumber(checks.length, lang)})
             </span>
           </button>
         </div>
@@ -262,7 +269,7 @@ export function CvFullPreviewModal({
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-xs font-semibold whitespace-nowrap cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
-              <span>Print / Save as PDF (sharpest)</span>
+              <span>{rb.printSavePdfSharpest}</span>
             </button>
             <button
               type="button"
@@ -275,7 +282,7 @@ export function CvFullPreviewModal({
               ) : (
                 <Download className="w-3.5 h-3.5" />
               )}
-              <span>{pdfBusy ? pdfProgress || 'PDF...' : 'Download PDF'}</span>
+              <span>{pdfBusy ? pdfProgress || 'PDF...' : rb.downloadPdf}</span>
             </button>
             <button
               type="button"
@@ -288,7 +295,7 @@ export function CvFullPreviewModal({
               ) : (
                 <FileText className="w-3.5 h-3.5" />
               )}
-              <span>{docxBusy ? 'Word...' : 'Word (.docx)'}</span>
+              <span>{docxBusy ? `${rb.wordMini}...` : rb.wordShort}</span>
             </button>
             <button
               type="button"
@@ -296,25 +303,25 @@ export function CvFullPreviewModal({
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-[#1E4E8C] text-xs font-semibold whitespace-nowrap cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
-              <span>Print CV</span>
+              <span>{rb.printCv}</span>
             </button>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close full preview"
+            aria-label={modal.closeAria}
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#1F2A37] text-xs font-semibold cursor-pointer"
           >
             <X className="w-4 h-4" />
-            <span className="hidden sm:inline">Close</span>
+            <span className="hidden sm:inline">{common.close}</span>
           </button>
         </div>
       </header>
 
       {/* Mobile Template Switcher Row */}
       <div className="md:hidden bg-white border-b border-[#DCE8F6] px-3 py-2 flex items-center gap-1.5 overflow-x-auto shrink-0">
-        {MODAL_TEMPLATES.map((t) => (
+        {modalTemplates.map((t) => (
           <button
             key={t.id}
             type="button"
@@ -336,7 +343,7 @@ export function CvFullPreviewModal({
           {popupBlocked && (
             <div className="max-w-5xl mx-auto rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
               <span>
-                <strong>Pop-up blocked:</strong> Allow pop-ups in your address bar or open the print view directly.
+                <strong>{modal.popupBlockedShort}</strong> {modal.popupBlockedHint}
               </span>
               <div className="flex flex-wrap gap-2">
                 <a
@@ -347,7 +354,7 @@ export function CvFullPreviewModal({
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1E4E8C] text-white font-semibold"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
-                  <span>Open print view</span>
+                  <span>{rb.openPrintView}</span>
                 </a>
                 <button
                   type="button"
@@ -355,7 +362,7 @@ export function CvFullPreviewModal({
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-amber-300 font-semibold cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" />
-                  <span>Print in this tab</span>
+                  <span>{rb.printInThisTab}</span>
                 </button>
               </div>
             </div>
@@ -380,14 +387,14 @@ export function CvFullPreviewModal({
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#EEF4FB]">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-[#1E4E8C]" />
-                <h2 className="font-heading text-sm font-bold text-[#1E4E8C]">Check my CV</h2>
+                <h2 className="font-heading text-sm font-bold text-[#1E4E8C]">{modal.checkMyCv}</h2>
               </div>
               <button
                 type="button"
                 onClick={() => setShowCheckPanel(false)}
                 className="text-xs font-semibold text-[#5B6B7E] hover:text-[#1E4E8C] cursor-pointer"
               >
-                Hide
+                {common.hide}
               </button>
             </div>
 
@@ -395,17 +402,16 @@ export function CvFullPreviewModal({
               <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs text-emerald-900 flex items-start gap-2.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <p className="font-semibold">Everything looks clean and ready!</p>
+                  <p className="font-semibold">{modal.allGoodTitle}</p>
                   <p className="text-emerald-800 leading-relaxed">
-                    No missing contact details, cramped fonts, or cut-off text found across your{' '}
-                    {totalPages} {totalPages === 1 ? 'A4 page' : 'A4 pages'}.
+                    {modal.allGoodBody(formatStatNumber(totalPages, lang), totalPages !== 1)}
                   </p>
                 </div>
               </div>
             ) : (
               <div className="space-y-2.5">
                 <p className="text-xs text-[#5B6B7E]">
-                  {checks.length} {checks.length === 1 ? 'thing' : 'things'} to review before downloading:
+                  {modal.reviewItemsHeader(formatStatNumber(checks.length, lang), checks.length !== 1)}
                 </p>
                 {checks.map((item) => {
                   const boxClass =
@@ -452,7 +458,10 @@ export function CvFullPreviewModal({
             return (
               <div key={`${pageIndex}-${startPx}-${endPx}`} className="flex flex-col items-center space-y-2 shrink-0">
                 <span className="text-xs font-semibold text-[#4B5563] tabular-nums">
-                  Page {pageIndex + 1} of {totalPages}
+                  {modal.pageOf(
+                    formatStatNumber(pageIndex + 1, lang),
+                    formatStatNumber(totalPages, lang)
+                  )}
                 </span>
 
                 {/* Scaled Page Outer Wrapper */}
@@ -505,7 +514,7 @@ export function CvFullPreviewModal({
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#1E4E8C] text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Printer className="w-3.5 h-3.5" />
-          <span>Save PDF (sharpest)</span>
+          <span>{rb.savePdfSharpestShort}</span>
         </button>
         <button
           type="button"
@@ -514,7 +523,7 @@ export function CvFullPreviewModal({
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#2F73BF] text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
         >
           {pdfBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
-          <span>{pdfBusy ? 'PDF...' : 'Download PDF'}</span>
+          <span>{pdfBusy ? 'PDF...' : rb.downloadPdf}</span>
         </button>
         <button
           type="button"
@@ -523,7 +532,7 @@ export function CvFullPreviewModal({
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
         >
           <FileText className="w-3.5 h-3.5" />
-          <span>{docxBusy ? 'Word...' : 'Word'}</span>
+          <span>{docxBusy ? `${rb.wordMini}...` : rb.wordMini}</span>
         </button>
         <button
           type="button"
@@ -531,7 +540,7 @@ export function CvFullPreviewModal({
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-[#1E4E8C] text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Printer className="w-3.5 h-3.5" />
-          <span>Print</span>
+          <span>{rb.printShort}</span>
         </button>
       </div>
 

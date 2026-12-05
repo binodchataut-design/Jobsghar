@@ -16,11 +16,48 @@ import {
   NEPAL_DISTRICTS,
   getJobRequirementsText,
 } from '../../types/portal';
-import { adToBs, getTodayNepalAd } from '../../lib/bsDate';
+import { addDaysAd, adToBs, getTodayNepalAd } from '../../lib/bsDate';
 import { processCompanyLogoFile, slugifyCompanyLogoId } from '../../lib/imageProcessor';
 import { uploadCompanyLogoAdmin, createJobAdmin, updateJobAdmin } from '../../lib/firebase';
 import { CompanyLogo } from '../CompanyLogo';
 import { FormattingTextarea } from './FormattingTextarea';
+
+type AdminJobFieldKey =
+  | 'title'
+  | 'company'
+  | 'slug'
+  | 'logoUrl'
+  | 'category'
+  | 'location'
+  | 'jobType'
+  | 'experienceLevel'
+  | 'salary'
+  | 'deadline'
+  | 'description'
+  | 'requirementsText'
+  | 'applyUrl'
+  | 'howToApply'
+  | 'companyWebsite'
+  | 'aboutCompany';
+
+const ADMIN_FIELD_IDS: Record<AdminJobFieldKey, string> = {
+  title: 'job-title',
+  company: 'job-company',
+  slug: 'job-slug',
+  logoUrl: 'logo-url-input',
+  category: 'job-category',
+  location: 'job-location',
+  jobType: 'job-type',
+  experienceLevel: 'job-exp',
+  salary: 'job-salary',
+  deadline: 'job-deadline',
+  description: 'job-desc',
+  requirementsText: 'job-requirements',
+  applyUrl: 'job-url',
+  howToApply: 'job-apply',
+  companyWebsite: 'job-company-website',
+  aboutCompany: 'job-about-company',
+};
 
 function generateJobSlug(title: string): string {
   const clean =
@@ -31,6 +68,14 @@ function generateJobSlug(title: string): string {
       .slice(0, 60) || 'job-opening';
   const num = Math.floor(1000 + Math.random() * 9000);
   return `${clean}-${num}`;
+}
+
+function fieldInputClass(hasError: boolean, bgClass = 'bg-[#F8FBFF] focus:bg-white'): string {
+  return `w-full px-3.5 py-2.5 rounded-xl ${bgClass} border text-sm focus:outline-none ${
+    hasError
+      ? 'border-rose-400 focus:border-rose-500'
+      : 'border-[#DCE8F6] focus:border-[#4A90D9]'
+  }`;
 }
 
 export function JobFormPanel({
@@ -64,11 +109,18 @@ export function JobFormPanel({
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [logoInfo, setLogoInfo] = useState('');
 
-  const [category, setCategory] = useState<JobCategory>(editingJob?.category || 'IT');
-  const [location, setLocation] = useState(editingJob?.location || 'Kathmandu');
-  const [jobType, setJobType] = useState<JobType>(editingJob?.jobType || 'Full-time');
-  const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel>(
-    editingJob?.experienceLevel || 'Mid Level'
+  // Optional fields start blank for new jobs; defaults applied on save
+  const [category, setCategory] = useState<JobCategory | ''>(
+    editingJob?.category && editingJob.category !== 'Other' ? editingJob.category : ''
+  );
+  const [location, setLocation] = useState(
+    editingJob?.location && editingJob.location !== 'Nepal' ? editingJob.location : ''
+  );
+  const [jobType, setJobType] = useState<JobType | ''>(editingJob?.jobType || '');
+  const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel | ''>(
+    editingJob?.experienceLevel && editingJob.experienceLevel !== 'Not specified'
+      ? editingJob.experienceLevel
+      : ''
   );
   const [salary, setSalary] = useState(editingJob?.salary || '');
   const [description, setDescription] = useState(editingJob?.description || '');
@@ -79,14 +131,26 @@ export function JobFormPanel({
   const [howToApply, setHowToApply] = useState(editingJob?.howToApply || '');
   const [companyWebsite, setCompanyWebsite] = useState(editingJob?.companyWebsite || '');
   const [aboutCompany, setAboutCompany] = useState(editingJob?.aboutCompany || '');
-  const [deadline, setDeadline] = useState(editingJob?.deadline || todayAd);
+  const [deadline, setDeadline] = useState(
+    editingJob && !editingJob.deadlineAuto ? editingJob.deadline || '' : ''
+  );
   const [status, setStatus] = useState<RecordStatus>(editingJob?.status || 'published');
   const [featured, setFeatured] = useState<boolean>(editingJob?.featured ?? false);
 
   const [saving, setSaving] = useState(false);
-  const [errors, setErrors] = useState<string[]>([]);
+  const [formError, setFormError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<AdminJobFieldKey, string>>>({});
 
   const deadlineBs = useMemo(() => (deadline ? adToBs(deadline) : null), [deadline]);
+
+  const clearFieldError = (key: AdminJobFieldKey) => {
+    setFieldErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
 
   // Remember logos per company name: matching logos first, then other saved logos
   const companyLogos = useMemo(() => {
@@ -102,8 +166,10 @@ export function JobFormPanel({
 
   const handleTitleChange = (val: string) => {
     setTitle(val);
+    clearFieldError('title');
     if (!isEditing && !slugTouched) {
       setSlug(val.trim() ? generateJobSlug(val) : '');
+      clearFieldError('slug');
     }
   };
 
@@ -112,14 +178,16 @@ export function JobFormPanel({
     if (!file) return;
 
     if (company.trim().length < 2) {
-      setErrors([
-        'Please type the Company Name first before uploading a logo so we can save it under that company.',
-      ]);
+      setFieldErrors((prev) => ({
+        ...prev,
+        company: 'Please enter the Company Name first before uploading a logo.',
+      }));
       e.target.value = '';
       return;
     }
 
-    setErrors([]);
+    clearFieldError('logoUrl');
+    setFormError('');
     setLogoInfo('');
     setUploadingLogo(true);
     try {
@@ -139,85 +207,131 @@ export function JobFormPanel({
       onLogoUploaded(record);
       setLogoInfo(`Uploaded WebP logo (${Math.round((processed.sizeBytes / 1024) * 10) / 10} KB)`);
     } catch (err) {
-      setErrors([
-        err instanceof Error
-          ? err.message
-          : 'Could not upload the logo image. Please try another file.',
-      ]);
+      setFieldErrors((prev) => ({
+        ...prev,
+        logoUrl:
+          err instanceof Error
+            ? err.message
+            : 'Could not upload the logo image. Please try another file.',
+      }));
     } finally {
       setUploadingLogo(false);
       e.target.value = '';
     }
   };
 
-  const validate = (): string[] => {
-    const errs: string[] = [];
+  const validate = (): Partial<Record<AdminJobFieldKey, string>> => {
+    const errs: Partial<Record<AdminJobFieldKey, string>> = {};
+
     if (title.trim().length < 3 || title.trim().length > 140) {
-      errs.push('Please enter a job title (3 to 140 characters).');
+      errs.title = 'Please enter a job title (3 to 140 characters).';
     }
     if (company.trim().length < 2 || company.trim().length > 120) {
-      errs.push('Please enter the company or organization name (2 to 120 characters).');
+      errs.company = 'Please enter the company or organization name (2 to 120 characters).';
     }
+
     const cleanSlug = (slug || generateJobSlug(title))
       .toLowerCase()
       .replace(/[^a-z0-9-]+/g, '-')
       .replace(/^-+|-+$/g, '');
-    if (cleanSlug.length < 3 || !/^[a-z0-9-]+$/.test(cleanSlug)) {
-      errs.push('The web link slug should only use lowercase letters, numbers, and hyphens.');
+    if (cleanSlug.length < 3 || cleanSlug.length > 160 || !/^[a-z0-9-]+$/.test(cleanSlug)) {
+      errs.slug = 'The web link slug must be 3 to 160 lowercase letters, numbers, or hyphens.';
     }
+
     if (logoUrl.trim()) {
       const l = logoUrl.trim();
       const validLocal = /^\/logo\/[a-zA-Z0-9_-]+$/.test(l);
       const validHttp = /^https?:\/\/.+/.test(l);
-      if (!validLocal && !validHttp) {
-        errs.push('The logo link must start with https:// or be an uploaded /logo/... image.');
+      if ((!validLocal && !validHttp) || l.length > 500) {
+        errs.logoUrl =
+          'The logo link must start with https:// or be an uploaded /logo/... image (up to 500 chars).';
       }
     }
-    const cleanDesc = description.trim();
-    if (cleanDesc.length < 20) {
-      errs.push('Please write a job description of at least 20 characters.');
-    } else if (cleanDesc.length > 5000) {
-      errs.push('Job description must be 5,000 characters or shorter.');
+
+    if (category && !JOB_CATEGORIES.includes(category)) {
+      errs.category = 'Please choose a valid job category.';
     }
-    const cleanReqs = requirementsText.trim();
-    if (cleanReqs.length < 10) {
-      errs.push('Please enter job requirements (at least 10 characters).');
-    } else if (cleanReqs.length > 5000) {
-      errs.push('Requirements must be 5,000 characters or shorter.');
+
+    if (location && location !== 'Nepal' && !NEPAL_DISTRICTS.includes(location)) {
+      errs.location = 'Please choose a valid Nepal district, or leave blank for Nationwide.';
     }
+
+    if (jobType && !JOB_TYPES.includes(jobType)) {
+      errs.jobType = 'Please choose a valid job type.';
+    }
+
+    if (
+      experienceLevel &&
+      experienceLevel !== 'Not specified' &&
+      !EXPERIENCE_LEVELS.includes(experienceLevel)
+    ) {
+      errs.experienceLevel = 'Please choose a valid experience level.';
+    }
+
+    if (salary.trim().length > 80) {
+      errs.salary = 'Salary text must be 80 characters or shorter.';
+    }
+
+    const cleanDeadline = deadline.trim();
+    if (cleanDeadline && !/^\d{4}-\d{2}-\d{2}$/.test(cleanDeadline)) {
+      errs.deadline = 'Please pick a valid application deadline date, or leave blank.';
+    }
+
+    if (description.trim().length > 5000) {
+      errs.description = 'Job description must be 5,000 characters or shorter.';
+    }
+
+    if (requirementsText.trim().length > 5000) {
+      errs.requirementsText = 'Requirements must be 5,000 characters or shorter.';
+    }
+
     const cleanApplyUrl = applyUrl.trim();
-    if (cleanApplyUrl && (!/^https:\/\/.+/.test(cleanApplyUrl) || cleanApplyUrl.length > 300)) {
-      errs.push('Apply Link must start with https:// (up to 300 characters), or leave it empty.');
+    if (
+      cleanApplyUrl &&
+      (!/^https:\/\/.+/.test(cleanApplyUrl) ||
+        cleanApplyUrl.length < 10 ||
+        cleanApplyUrl.length > 300)
+    ) {
+      errs.applyUrl = 'Apply Link must start with https:// (10 to 300 characters), or leave blank.';
     }
-    const cleanHowToApply = howToApply.trim();
-    if (cleanHowToApply && (cleanHowToApply.length < 5 || cleanHowToApply.length > 1500)) {
-      errs.push('How to Apply instructions must be between 5 and 1,500 characters.');
+
+    if (howToApply.trim().length > 1500) {
+      errs.howToApply = 'How to Apply instructions must be 1,500 characters or shorter.';
     }
-    if (!cleanApplyUrl && !cleanHowToApply) {
-      errs.push('Please provide either an Apply Link (https://...) or How to Apply instructions.');
-    }
+
     const cleanWebsite = companyWebsite.trim();
-    if (cleanWebsite && (!/^https:\/\/.+/.test(cleanWebsite) || cleanWebsite.length > 300)) {
-      errs.push('Company Website must start with https:// (up to 300 characters), or leave it empty.');
+    if (
+      cleanWebsite &&
+      (!/^https:\/\/.+/.test(cleanWebsite) ||
+        cleanWebsite.length < 10 ||
+        cleanWebsite.length > 300)
+    ) {
+      errs.companyWebsite =
+        'Company Website must start with https:// (10 to 300 characters), or leave blank.';
     }
+
     if (aboutCompany.trim().length > 3000) {
-      errs.push('About the Company must be 3,000 characters or shorter.');
+      errs.aboutCompany = 'About the Company must be 3,000 characters or shorter.';
     }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(deadline)) {
-      errs.push('Please pick a valid application deadline date.');
-    }
+
     return errs;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const validationErrors = validate();
-    if (validationErrors.length > 0) {
-      setErrors(validationErrors);
+    const errorKeys = Object.keys(validationErrors) as AdminJobFieldKey[];
+    if (errorKeys.length > 0) {
+      setFormError('');
+      setFieldErrors(validationErrors);
+      const firstEl = document.getElementById(ADMIN_FIELD_IDS[errorKeys[0]]);
+      firstEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      firstEl?.focus();
       return;
     }
 
-    setErrors([]);
+    setFormError('');
+    setFieldErrors({});
     setSaving(true);
 
     const finalSlug = (slug || generateJobSlug(title))
@@ -225,25 +339,34 @@ export function JobFormPanel({
       .replace(/[^a-z0-9-]+/g, '-')
       .replace(/^-+|-+$/g, '');
 
+    const publishedAt = editingJob?.publishedAt || todayAd;
+    const isAutoDeadline = !deadline.trim();
+    const resolvedDeadline =
+      deadline.trim() ||
+      (editingJob?.deadlineAuto && editingJob.deadline
+        ? editingJob.deadline
+        : addDaysAd(publishedAt, 30));
+
     const jobPayload: Job = {
       id: editingJob?.id || finalSlug,
       slug: editingJob?.slug || finalSlug,
       title: title.trim(),
       company: company.trim(),
       logoUrl: logoUrl.trim() || undefined,
-      category,
-      location,
-      jobType,
-      experienceLevel,
+      category: category || 'Other',
+      location: location || 'Nepal',
+      jobType: jobType || 'Full-time',
+      experienceLevel: experienceLevel || 'Not specified',
       salary: salary.trim() || undefined,
       description: description.trim(),
-      requirementsText: requirementsText.trim(),
+      requirementsText: requirementsText.trim() || undefined,
       howToApply: howToApply.trim() || undefined,
       applyUrl: applyUrl.trim() || undefined,
       aboutCompany: aboutCompany.trim() || undefined,
       companyWebsite: companyWebsite.trim() || undefined,
-      deadline,
-      publishedAt: editingJob?.publishedAt || todayAd,
+      deadline: resolvedDeadline,
+      deadlineAuto: isAutoDeadline,
+      publishedAt,
       status,
       featured,
     };
@@ -257,18 +380,18 @@ export function JobFormPanel({
         onSaved(`Created "${jobPayload.title}".`);
       }
     } catch (err) {
-      setErrors([
+      setFormError(
         err instanceof Error
           ? `Could not save job: ${err.message}`
-          : 'Could not save job. Please check your entries and try again.',
-      ]);
+          : 'Could not save job. Please check your entries and try again.'
+      );
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} noValidate className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#E2ECF7]">
         <button
           type="button"
@@ -283,14 +406,13 @@ export function JobFormPanel({
         </h2>
       </div>
 
-      {errors.length > 0 && (
-        <div role="alert" className="bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-1.5">
-          <p className="text-sm font-semibold text-rose-900">Please fix the following:</p>
-          <ul className="list-disc pl-5 text-xs sm:text-sm text-rose-800 space-y-1">
-            {errors.map((err, i) => (
-              <li key={i}>{err}</li>
-            ))}
-          </ul>
+      <p className="text-sm text-[#5B6B7E] bg-[#F8FBFF] border border-[#E2ECF7] rounded-2xl px-4 py-3">
+        Only the job title and company name are needed. Add more details to get more applications.
+      </p>
+
+      {formError && (
+        <div role="alert" className="bg-rose-50 border border-rose-200 rounded-2xl p-4">
+          <p className="text-sm font-semibold text-rose-900">{formError}</p>
         </div>
       )}
 
@@ -305,34 +427,58 @@ export function JobFormPanel({
             type="text"
             maxLength={140}
             value={title}
+            aria-invalid={Boolean(fieldErrors.title)}
             onChange={(e) => handleTitleChange(e.target.value)}
             placeholder="e.g., Branch Operations Officer"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+            className={fieldInputClass(Boolean(fieldErrors.title))}
           />
+          {fieldErrors.title && (
+            <p role="alert" className="text-xs text-rose-600">
+              {fieldErrors.title}
+            </p>
+          )}
         </div>
 
         <div className="space-y-1.5">
           <label htmlFor="job-company" className="block text-sm font-medium text-[#1F2A37]">
-            Company Name <span className="text-rose-600">*</span>
+            Company / Organization Name <span className="text-rose-600">*</span>
           </label>
           <input
             id="job-company"
             type="text"
             maxLength={120}
             value={company}
-            onChange={(e) => setCompany(e.target.value)}
+            aria-invalid={Boolean(fieldErrors.company)}
+            onChange={(e) => {
+              setCompany(e.target.value);
+              clearFieldError('company');
+            }}
             placeholder="e.g., Himalayan Sunrise Bank Ltd."
-            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+            className={fieldInputClass(Boolean(fieldErrors.company))}
           />
+          {fieldErrors.company && (
+            <p role="alert" className="text-xs text-rose-600">
+              {fieldErrors.company}
+            </p>
+          )}
         </div>
       </div>
 
       {/* Auto-generated Slug */}
       <div className="space-y-1.5">
         <label htmlFor="job-slug" className="block text-sm font-medium text-[#1F2A37]">
-          Web Link Slug {isEditing ? '(locked for existing URLs)' : '(auto-generated)'}
+          Web Link Slug{' '}
+          <span className="text-xs font-normal text-[#5B6B7E]">
+            {isEditing ? '(locked for existing URLs)' : '(auto-generated, optional)'}
+          </span>
         </label>
-        <div className="flex items-center rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] overflow-hidden focus-within:border-[#4A90D9] focus-within:bg-white">
+        <div
+          className={`flex items-center rounded-xl bg-[#F8FBFF] border overflow-hidden focus-within:bg-white ${
+            fieldErrors.slug
+              ? 'border-rose-400 focus-within:border-rose-500'
+              : 'border-[#DCE8F6] focus-within:border-[#4A90D9]'
+          }`}
+        >
           <span className="px-3 py-2.5 text-xs text-[#5B6B7E] bg-[#F2F7FD] border-r border-[#E2ECF7] shrink-0">
             /jobs/
           </span>
@@ -341,14 +487,21 @@ export function JobFormPanel({
             type="text"
             disabled={isEditing}
             value={slug}
+            aria-invalid={Boolean(fieldErrors.slug)}
             onChange={(e) => {
               setSlugTouched(true);
               setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-'));
+              clearFieldError('slug');
             }}
             placeholder="branch-operations-officer-4821"
             className="w-full px-3 py-2.5 bg-transparent text-sm text-[#1F2A37] focus:outline-none disabled:opacity-65"
           />
         </div>
+        {fieldErrors.slug && (
+          <p role="alert" className="text-xs text-rose-600">
+            {fieldErrors.slug}
+          </p>
+        )}
       </div>
 
       {/* Company Logo Section */}
@@ -357,7 +510,9 @@ export function JobFormPanel({
           <div className="flex items-center gap-3.5">
             <CompanyLogo company={company || 'JobsGhar'} logoUrl={logoUrl || undefined} />
             <div>
-              <p className="text-sm font-semibold text-[#1F2A37]">Company Logo (Optional)</p>
+              <p className="text-sm font-semibold text-[#1F2A37]">
+                Company Logo <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
+              </p>
               <p className="text-xs text-[#5B6B7E]">
                 Upload PNG/JPG/WebP (resized to 160x160 WebP under 30 KB) or paste a link. If left
                 blank, a colored first-letter circle is shown automatically.
@@ -371,6 +526,7 @@ export function JobFormPanel({
               onClick={() => {
                 setLogoUrl('');
                 setLogoInfo('');
+                clearFieldError('logoUrl');
               }}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#DCE8F6] text-xs font-medium text-rose-600 hover:bg-rose-50 cursor-pointer self-start sm:self-center shrink-0"
             >
@@ -431,11 +587,21 @@ export function JobFormPanel({
               id="logo-url-input"
               type="text"
               value={logoUrl}
-              onChange={(e) => setLogoUrl(e.target.value)}
+              aria-invalid={Boolean(fieldErrors.logoUrl)}
+              onChange={(e) => {
+                setLogoUrl(e.target.value);
+                clearFieldError('logoUrl');
+              }}
               placeholder="https://example.com/company-logo.png"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+              className={fieldInputClass(Boolean(fieldErrors.logoUrl), 'bg-white')}
             />
           </div>
+        )}
+
+        {fieldErrors.logoUrl && (
+          <p role="alert" className="text-xs text-rose-600">
+            {fieldErrors.logoUrl}
+          </p>
         )}
 
         {logosLoadWarning && (
@@ -462,7 +628,10 @@ export function JobFormPanel({
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => setLogoUrl(item.url)}
+                    onClick={() => {
+                      setLogoUrl(item.url);
+                      clearFieldError('logoUrl');
+                    }}
                     className={`inline-flex items-center gap-2 p-1.5 pr-3 rounded-xl border text-xs cursor-pointer transition-colors ${
                       selected
                         ? 'border-[#1E4E8C] bg-[#EAF3FC] text-[#1E4E8C] font-semibold'
@@ -488,74 +657,115 @@ export function JobFormPanel({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="space-y-1.5">
           <label htmlFor="job-category" className="block text-sm font-medium text-[#1F2A37]">
-            Category <span className="text-rose-600">*</span>
+            Category <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
           </label>
           <select
             id="job-category"
             value={category}
-            onChange={(e) => setCategory(e.target.value as JobCategory)}
-            className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+            aria-invalid={Boolean(fieldErrors.category)}
+            onChange={(e) => {
+              setCategory(e.target.value as JobCategory | '');
+              clearFieldError('category');
+            }}
+            className={fieldInputClass(Boolean(fieldErrors.category), 'bg-[#F8FBFF]')}
           >
-            {JOB_CATEGORIES.map((c) => (
+            <option value="">Other (default)</option>
+            {JOB_CATEGORIES.filter((c) => c !== 'Other').map((c) => (
               <option key={c} value={c}>
                 {c}
               </option>
             ))}
           </select>
+          {fieldErrors.category && (
+            <p role="alert" className="text-xs text-rose-600">
+              {fieldErrors.category}
+            </p>
+          )}
         </div>
 
         <div className="space-y-1.5">
           <label htmlFor="job-location" className="block text-sm font-medium text-[#1F2A37]">
-            District <span className="text-rose-600">*</span>
+            District <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
           </label>
           <select
             id="job-location"
             value={location}
-            onChange={(e) => setLocation(e.target.value)}
-            className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+            aria-invalid={Boolean(fieldErrors.location)}
+            onChange={(e) => {
+              setLocation(e.target.value);
+              clearFieldError('location');
+            }}
+            className={fieldInputClass(Boolean(fieldErrors.location), 'bg-[#F8FBFF]')}
           >
+            <option value="">Nationwide (default)</option>
             {NEPAL_DISTRICTS.map((d) => (
               <option key={d} value={d}>
                 {d}
               </option>
             ))}
           </select>
+          {fieldErrors.location && (
+            <p role="alert" className="text-xs text-rose-600">
+              {fieldErrors.location}
+            </p>
+          )}
         </div>
 
         <div className="space-y-1.5">
           <label htmlFor="job-type" className="block text-sm font-medium text-[#1F2A37]">
-            Job Type <span className="text-rose-600">*</span>
+            Job Type <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
           </label>
           <select
             id="job-type"
             value={jobType}
-            onChange={(e) => setJobType(e.target.value as JobType)}
-            className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+            aria-invalid={Boolean(fieldErrors.jobType)}
+            onChange={(e) => {
+              setJobType(e.target.value as JobType | '');
+              clearFieldError('jobType');
+            }}
+            className={fieldInputClass(Boolean(fieldErrors.jobType), 'bg-[#F8FBFF]')}
           >
+            <option value="">Full-time (default)</option>
             {JOB_TYPES.map((t) => (
               <option key={t} value={t}>
                 {t}
               </option>
             ))}
           </select>
+          {fieldErrors.jobType && (
+            <p role="alert" className="text-xs text-rose-600">
+              {fieldErrors.jobType}
+            </p>
+          )}
         </div>
 
         <div className="space-y-1.5">
           <label htmlFor="job-exp" className="block text-sm font-medium text-[#1F2A37]">
-            Experience Level <span className="text-rose-600">*</span>
+            Experience Level{' '}
+            <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
           </label>
           <select
             id="job-exp"
             value={experienceLevel}
-            onChange={(e) => setExperienceLevel(e.target.value as ExperienceLevel)}
-            className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+            aria-invalid={Boolean(fieldErrors.experienceLevel)}
+            onChange={(e) => {
+              setExperienceLevel(e.target.value as ExperienceLevel | '');
+              clearFieldError('experienceLevel');
+            }}
+            className={fieldInputClass(Boolean(fieldErrors.experienceLevel), 'bg-[#F8FBFF]')}
           >
+            <option value="">Not specified</option>
             {EXPERIENCE_LEVELS.map((lvl) => (
               <option key={lvl} value={lvl}>
                 {lvl}
               </option>
             ))}
           </select>
+          {fieldErrors.experienceLevel && (
+            <p role="alert" className="text-xs text-rose-600">
+              {fieldErrors.experienceLevel}
+            </p>
+          )}
         </div>
       </div>
 
@@ -563,37 +773,66 @@ export function JobFormPanel({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-1.5">
           <label htmlFor="job-salary" className="block text-sm font-medium text-[#1F2A37]">
-            Salary (Optional)
+            Salary <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
           </label>
           <input
             id="job-salary"
             type="text"
             maxLength={80}
             value={salary}
-            onChange={(e) => setSalary(e.target.value)}
+            aria-invalid={Boolean(fieldErrors.salary)}
+            onChange={(e) => {
+              setSalary(e.target.value);
+              clearFieldError('salary');
+            }}
             placeholder="e.g., NPR 55,000 – 75,000 / month"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+            className={fieldInputClass(Boolean(fieldErrors.salary))}
           />
+          {fieldErrors.salary && (
+            <p role="alert" className="text-xs text-rose-600">
+              {fieldErrors.salary}
+            </p>
+          )}
         </div>
 
         <div className="space-y-1.5">
           <label htmlFor="job-deadline" className="block text-sm font-medium text-[#1F2A37]">
-            Application Deadline <span className="text-rose-600">*</span>
+            Application Deadline{' '}
+            <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
           </label>
           <div className="flex flex-col sm:flex-row sm:items-center gap-2">
             <input
               id="job-deadline"
               type="date"
               value={deadline}
-              onChange={(e) => setDeadline(e.target.value)}
-              className="px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              aria-invalid={Boolean(fieldErrors.deadline)}
+              onChange={(e) => {
+                setDeadline(e.target.value);
+                clearFieldError('deadline');
+              }}
+              className={`px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border text-sm focus:outline-none focus:bg-white ${
+                fieldErrors.deadline
+                  ? 'border-rose-400 focus:border-rose-500'
+                  : 'border-[#DCE8F6] focus:border-[#4A90D9]'
+              }`}
             />
-            {deadlineBs && (
+            {deadlineBs ? (
               <span className="text-xs font-medium text-[#2F73BF] tabular-nums">
                 BS: {deadlineBs.formattedEn}
               </span>
+            ) : (
+              <span className="text-xs text-[#5B6B7E]">
+                {editingJob?.deadlineAuto && editingJob.deadline
+                  ? `Open until filled (auto-expires ${editingJob.deadline})`
+                  : 'Leave blank for "Open until filled" (30 days)'}
+              </span>
             )}
           </div>
+          {fieldErrors.deadline && (
+            <p role="alert" className="text-xs text-rose-600">
+              {fieldErrors.deadline}
+            </p>
+          )}
         </div>
       </div>
 
@@ -601,10 +840,14 @@ export function JobFormPanel({
       <FormattingTextarea
         id="job-desc"
         label="Job Description"
-        required
+        optional
         maxLength={5000}
         value={description}
-        onChange={setDescription}
+        error={fieldErrors.description}
+        onChange={(val) => {
+          setDescription(val);
+          clearFieldError('description');
+        }}
         placeholder="Describe the role, responsibilities, and team..."
       />
 
@@ -612,11 +855,15 @@ export function JobFormPanel({
       <FormattingTextarea
         id="job-requirements"
         label="Requirements"
-        required
+        optional
         maxLength={5000}
         rows={7}
         value={requirementsText}
-        onChange={setRequirementsText}
+        error={fieldErrors.requirementsText}
+        onChange={(val) => {
+          setRequirementsText(val);
+          clearFieldError('requirementsText');
+        }}
         placeholder="Paste or type qualifications, skills, experience, or bullet points..."
       />
 
@@ -624,38 +871,54 @@ export function JobFormPanel({
       <div className="space-y-4 pt-2 border-t border-[#E2ECF7]">
         <div className="space-y-1.5">
           <label htmlFor="job-url" className="block text-sm font-medium text-[#1F2A37]">
-            Apply Link <span className="text-xs font-normal text-[#2F73BF]">(Recommended, optional)</span>
+            Apply Link <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
           </label>
           <input
             id="job-url"
             type="url"
             maxLength={300}
             value={applyUrl}
-            onChange={(e) => setApplyUrl(e.target.value)}
+            aria-invalid={Boolean(fieldErrors.applyUrl)}
+            onChange={(e) => {
+              setApplyUrl(e.target.value);
+              clearFieldError('applyUrl');
+            }}
             placeholder="https://company.com.np/careers/apply"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+            className={fieldInputClass(Boolean(fieldErrors.applyUrl))}
           />
-          <p className="text-xs text-[#5B6B7E]">
-            Paste the link to your online application page. You can also add instructions below.
-          </p>
+          {fieldErrors.applyUrl ? (
+            <p role="alert" className="text-xs text-rose-600">
+              {fieldErrors.applyUrl}
+            </p>
+          ) : (
+            <p className="text-xs text-[#5B6B7E]">
+              Paste the link to your online application page, or add instructions below.
+            </p>
+          )}
         </div>
 
         <div className="space-y-1.5">
           <label htmlFor="job-apply" className="block text-sm font-medium text-[#1F2A37]">
-            How to Apply{' '}
-            <span className="text-xs font-normal text-[#5B6B7E]">
-              (Optional if Apply Link is given)
-            </span>
+            How to Apply <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
           </label>
           <textarea
             id="job-apply"
             rows={3}
             maxLength={1500}
             value={howToApply}
-            onChange={(e) => setHowToApply(e.target.value)}
+            aria-invalid={Boolean(fieldErrors.howToApply)}
+            onChange={(e) => {
+              setHowToApply(e.target.value);
+              clearFieldError('howToApply');
+            }}
             placeholder="Explain how candidates should apply or what documents are needed..."
-            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+            className={fieldInputClass(Boolean(fieldErrors.howToApply))}
           />
+          {fieldErrors.howToApply && (
+            <p role="alert" className="text-xs text-rose-600">
+              {fieldErrors.howToApply}
+            </p>
+          )}
         </div>
       </div>
 
@@ -663,26 +926,40 @@ export function JobFormPanel({
       <div className="space-y-4 pt-2 border-t border-[#E2ECF7]">
         <div className="space-y-1.5">
           <label htmlFor="job-company-website" className="block text-sm font-medium text-[#1F2A37]">
-            Company Website (Optional)
+            Company Website <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
           </label>
           <input
             id="job-company-website"
             type="url"
             maxLength={300}
             value={companyWebsite}
-            onChange={(e) => setCompanyWebsite(e.target.value)}
+            aria-invalid={Boolean(fieldErrors.companyWebsite)}
+            onChange={(e) => {
+              setCompanyWebsite(e.target.value);
+              clearFieldError('companyWebsite');
+            }}
             placeholder="https://company.com.np"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+            className={fieldInputClass(Boolean(fieldErrors.companyWebsite))}
           />
+          {fieldErrors.companyWebsite && (
+            <p role="alert" className="text-xs text-rose-600">
+              {fieldErrors.companyWebsite}
+            </p>
+          )}
         </div>
 
         <FormattingTextarea
           id="job-about-company"
-          label="About the Company (Optional)"
+          label="About the Company"
+          optional
           maxLength={3000}
           rows={4}
           value={aboutCompany}
-          onChange={setAboutCompany}
+          error={fieldErrors.aboutCompany}
+          onChange={(val) => {
+            setAboutCompany(val);
+            clearFieldError('aboutCompany');
+          }}
           placeholder="Short description of the company or organization..."
         />
       </div>

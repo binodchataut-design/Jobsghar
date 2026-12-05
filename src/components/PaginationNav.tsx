@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from '../lib/router.tsx';
+import { SITE_COPY, formatStatNumber, useSiteLanguage } from '../lib/i18n';
 
 export function buildPaginatedHref(
   basePath: string,
@@ -31,6 +32,9 @@ export function PaginationNav({
   totalPages: number;
   extraQuery?: URLSearchParams | string;
 }) {
+  const { lang } = useSiteLanguage();
+  const common = SITE_COPY[lang].common;
+
   if (totalPages <= 1) return null;
 
   const pages: number[] = [];
@@ -44,16 +48,16 @@ export function PaginationNav({
 
   return (
     <nav
-      aria-label="Pagination"
+      aria-label={common.paginationAria}
       className="pt-6 flex flex-wrap items-center justify-center gap-2"
     >
       {currentPage > 1 && (
         <Link
           to={buildPaginatedHref(basePath, currentPage - 1, extraQuery)}
-          className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl border border-[#E2ECF7] bg-white hover:bg-[#EAF3FC] text-xs sm:text-sm font-semibold text-[#1E4E8C] transition-colors"
+          className="inline-flex items-center gap-1 min-h-[40px] px-3.5 py-2 rounded-xl border border-[#E2ECF7] bg-white hover:bg-[#EAF3FC] text-xs sm:text-sm font-semibold text-[#1E4E8C] transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
-          <span>Previous</span>
+          <span>{common.previous}</span>
         </Link>
       )}
 
@@ -71,13 +75,13 @@ export function PaginationNav({
             <Link
               to={buildPaginatedHref(basePath, p, extraQuery)}
               ariaCurrent={active ? 'page' : undefined}
-              className={`min-w-[38px] h-9 px-3 inline-flex items-center justify-center rounded-xl text-xs sm:text-sm font-semibold tabular-nums transition-colors ${
+              className={`min-w-[40px] h-10 px-3 inline-flex items-center justify-center rounded-xl text-xs sm:text-sm font-semibold tabular-nums transition-colors ${
                 active
                   ? 'bg-[#1E4E8C] text-white'
                   : 'border border-[#E2ECF7] bg-white hover:bg-[#EAF3FC] text-[#1E4E8C]'
               }`}
             >
-              {p}
+              {formatStatNumber(p, lang)}
             </Link>
           </span>
         );
@@ -86,9 +90,9 @@ export function PaginationNav({
       {currentPage < totalPages && (
         <Link
           to={buildPaginatedHref(basePath, currentPage + 1, extraQuery)}
-          className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl border border-[#E2ECF7] bg-white hover:bg-[#EAF3FC] text-xs sm:text-sm font-semibold text-[#1E4E8C] transition-colors"
+          className="inline-flex items-center gap-1 min-h-[40px] px-3.5 py-2 rounded-xl border border-[#E2ECF7] bg-white hover:bg-[#EAF3FC] text-xs sm:text-sm font-semibold text-[#1E4E8C] transition-colors"
         >
-          <span>Next</span>
+          <span>{common.next}</span>
           <ChevronRight className="w-4 h-4" />
         </Link>
       )}

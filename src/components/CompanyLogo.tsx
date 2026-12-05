@@ -23,10 +23,12 @@ function hashCompanyColor(company: string): string {
 export function CompanyLogo({
   company,
   logoUrl,
+  size = 'md',
   className = '',
 }: {
   company: string;
   logoUrl?: string;
+  size?: 'md' | 'lg';
   className?: string;
 }) {
   const [failed, setFailed] = useState(false);
@@ -37,17 +39,22 @@ export function CompanyLogo({
 
   const initial = (company.trim().charAt(0) || 'J').toUpperCase();
   const bgColor = hashCompanyColor(company);
+  const isLarge = size === 'lg';
+  const boxSizeClass = isLarge ? 'w-16 h-16 sm:w-[72px] sm:h-[72px]' : 'w-12 h-12';
+  const imgPx = isLarge ? 72 : 48;
 
   if (logoUrl && !failed) {
     return (
       <div
-        className={`w-12 h-12 rounded-xl border border-[#E2ECF7] bg-white overflow-hidden flex items-center justify-center shrink-0 ${className}`}
+        className={`${boxSizeClass} ${
+          isLarge ? 'rounded-2xl p-1.5 shadow-[0_2px_10px_rgba(30,78,140,0.06)]' : 'rounded-xl'
+        } border border-[#E2ECF7] bg-white overflow-hidden flex items-center justify-center shrink-0 ${className}`}
       >
         <img
           src={logoUrl}
           alt={`${company} logo`}
-          width={48}
-          height={48}
+          width={imgPx}
+          height={imgPx}
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
@@ -62,7 +69,9 @@ export function CompanyLogo({
     <div
       aria-label={`${company} monogram`}
       style={{ backgroundColor: bgColor }}
-      className={`w-12 h-12 rounded-full border border-black/10 flex items-center justify-center shrink-0 text-white font-heading text-lg font-bold select-none ${className}`}
+      className={`${boxSizeClass} ${
+        isLarge ? 'rounded-2xl text-2xl' : 'rounded-full text-lg'
+      } border border-black/10 flex items-center justify-center shrink-0 text-white font-heading font-bold select-none ${className}`}
     >
       {initial}
     </div>

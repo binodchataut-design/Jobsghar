@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Sparkles, Undo2 } from 'lucide-react';
 import { cleanCvText, cleanPastedFragment } from '../../lib/cvTextCleanup';
+import { SITE_COPY, useSiteLanguage } from '../../lib/i18n';
 
 interface SmartCvTextareaProps {
   id?: string;
@@ -31,6 +32,10 @@ export function SmartCvTextarea({
   footerHint,
   className = '',
 }: SmartCvTextareaProps) {
+  const { lang } = useSiteLanguage();
+  const common = SITE_COPY[lang].common;
+  const rb = SITE_COPY[lang].resumeBuilder;
+
   const [undoSnapshot, setUndoSnapshot] = useState<string | null>(null);
   const [formattedNotice, setFormattedNotice] = useState(false);
 
@@ -101,7 +106,7 @@ export function SmartCvTextarea({
                 className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 text-xs font-semibold text-amber-900 whitespace-nowrap cursor-pointer transition-colors"
               >
                 <Undo2 className="w-3 h-3" />
-                <span>Undo</span>
+                <span>{common.undo}</span>
               </button>
             )}
 
@@ -109,11 +114,11 @@ export function SmartCvTextarea({
               type="button"
               onClick={() => runAutoFormat(value)}
               disabled={!value.trim()}
-              title="Clean extra spaces, fix broken line wraps, and format bullets"
+              title={rb.autoFormatTitle}
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EAF3FC] hover:bg-[#D7E9FA] disabled:opacity-40 text-xs font-semibold text-[#1E4E8C] whitespace-nowrap cursor-pointer disabled:cursor-default transition-colors"
             >
               <Sparkles className="w-3 h-3" />
-              <span>{formattedNotice ? 'Formatted' : 'Auto-format'}</span>
+              <span>{formattedNotice ? rb.formatted : rb.autoFormat}</span>
             </button>
           </div>
         </div>

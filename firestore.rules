@@ -115,10 +115,7 @@ service cloud.firestore {
 
     function isValidJob(data) {
       return data.keys().hasAll([
-          'slug', 'title', 'company', 'category', 'location',
-          'jobType', 'experienceLevel', 'description',
-          'deadline', 'publishedAt', 'status',
-          'featured', 'authorId', 'createdAt', 'updatedAt'
+          'slug', 'title', 'company', 'status', 'authorId', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
           'slug', 'title', 'company', 'logoUrl', 'category', 'location',
@@ -126,41 +123,40 @@ service cloud.firestore {
           'requirementsText', 'requirements',
           'howToApply', 'applyEmail', 'applyUrl',
           'aboutCompany', 'companyWebsite',
-          'deadline', 'publishedAt',
+          'deadline', 'deadlineAuto', 'publishedAt',
           'status', 'featured', 'submittedVia', 'authorId', 'createdAt', 'updatedAt'
         ])
         && data.slug is string && data.slug.size() >= 3 && data.slug.size() <= 160 && data.slug.matches('^[a-z0-9\\-]+$')
         && data.title is string && data.title.size() >= 3 && data.title.size() <= 140
         && data.company is string && data.company.size() >= 2 && data.company.size() <= 120
         && (!('logoUrl' in data) || isValidLogoUrl(data.logoUrl))
-        && data.category is string && data.category.size() >= 2 && data.category.size() <= 50
-        && data.category in ['IT', 'Banking & Finance', 'Education', 'Health', 'NGO/INGO', 'Engineering', 'Sales & Marketing', 'Hospitality', 'Government']
-        && isAllowedDistrict(data.location)
-        && data.jobType is string && data.jobType.size() >= 4 && data.jobType.size() <= 30
-        && data.jobType in ['Full-time', 'Part-time', 'Contract', 'Internship', 'Remote']
-        && data.experienceLevel is string && data.experienceLevel.size() >= 4 && data.experienceLevel.size() <= 30
-        && data.experienceLevel in ['Entry Level', 'Mid Level', 'Senior Level', 'Executive']
+        && (!('category' in data) || (
+          data.category is string && data.category.size() >= 2 && data.category.size() <= 50
+          && data.category in ['IT', 'Banking & Finance', 'Education', 'Health', 'NGO/INGO', 'Engineering', 'Sales & Marketing', 'Hospitality', 'Government', 'Other']
+        ))
+        && (!('location' in data) || (data.location == 'Nepal' || isAllowedDistrict(data.location)))
+        && (!('jobType' in data) || (
+          data.jobType is string && data.jobType.size() >= 4 && data.jobType.size() <= 30
+          && data.jobType in ['Full-time', 'Part-time', 'Contract', 'Internship', 'Remote']
+        ))
+        && (!('experienceLevel' in data) || (
+          data.experienceLevel is string && data.experienceLevel.size() >= 4 && data.experienceLevel.size() <= 30
+          && data.experienceLevel in ['Entry Level', 'Mid Level', 'Senior Level', 'Executive', 'Not specified']
+        ))
         && (!('salary' in data) || (data.salary is string && data.salary.size() <= 80))
-        && data.description is string && data.description.size() >= 20 && data.description.size() <= 5000
-        && (
-          ('requirementsText' in data && data.requirementsText is string && data.requirementsText.size() >= 10 && data.requirementsText.size() <= 5000)
-          || ('requirements' in data && data.requirements is list && data.requirements.size() >= 1 && data.requirements.size() <= 25 && data.requirements[0] is string)
-        )
-        && (!('requirementsText' in data) || (data.requirementsText is string && data.requirementsText.size() >= 10 && data.requirementsText.size() <= 5000))
+        && (!('description' in data) || (data.description is string && data.description.size() <= 5000))
+        && (!('requirementsText' in data) || (data.requirementsText is string && data.requirementsText.size() <= 5000))
         && (!('requirements' in data) || (data.requirements is list && data.requirements.size() >= 1 && data.requirements.size() <= 25 && data.requirements[0] is string))
         && (!('howToApply' in data) || (data.howToApply is string && data.howToApply.size() <= 1500))
         && (!('applyEmail' in data) || (data.applyEmail is string && data.applyEmail.size() <= 120))
         && (!('applyUrl' in data) || isValidHttpsUrl(data.applyUrl))
-        && (
-          ('applyUrl' in data && isValidHttpsUrl(data.applyUrl))
-          || ('howToApply' in data && data.howToApply is string && data.howToApply.size() >= 5 && data.howToApply.size() <= 1500)
-        )
         && (!('aboutCompany' in data) || (data.aboutCompany is string && data.aboutCompany.size() <= 3000))
         && (!('companyWebsite' in data) || isValidHttpsUrl(data.companyWebsite))
-        && isValidDateStr(data.deadline)
-        && isValidDateStr(data.publishedAt)
+        && (!('deadline' in data) || isValidDateStr(data.deadline))
+        && (!('deadlineAuto' in data) || data.deadlineAuto is bool)
+        && (!('publishedAt' in data) || isValidDateStr(data.publishedAt))
         && isValidStatus(data.status)
-        && data.featured is bool
+        && (!('featured' in data) || data.featured is bool)
         && (!('submittedVia' in data) || (data.submittedVia is string && data.submittedVia.size() >= 5 && data.submittedVia.size() <= 20 && data.submittedVia in ['public-form', 'admin']))
         && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128;
     }
@@ -168,13 +164,12 @@ service cloud.firestore {
     function isValidPublicJobCreate(data, jobId) {
       return isRandomPublicId(jobId)
         && data.status == 'pending'
-        && data.featured == false
+        && (!('featured' in data) || data.featured == false)
         && data.authorId == 'public'
-        && ('submittedVia' in data && data.submittedVia == 'public-form')
+        && (!('submittedVia' in data) || data.submittedVia == 'public-form')
         && !('applyEmail' in data)
         && !('requirements' in data)
-        && ('requirementsText' in data && data.requirementsText is string && data.requirementsText.size() >= 10 && data.requirementsText.size() <= 5000)
-        && isValidFutureDeadline90d(data.deadline)
+        && (!('deadline' in data) || isValidFutureDeadline90d(data.deadline))
         && data.createdAt == request.time
         && data.updatedAt == request.time
         && (
@@ -183,21 +178,20 @@ service cloud.firestore {
             data.logoUrl.matches('^/logo/[a-zA-Z0-9_\\-]{20,140}$')
             && existsAfter(/databases/$(database)/documents/logos/$(data.logoUrl.split('/')[2]))
           )
-        )
-        && existsAfter(/databases/$(database)/documents/submissionContacts/$(jobId));
+        );
     }
 
     function isValidSubmissionContact(data) {
       return data.keys().hasAll([
-          'jobId', 'company', 'contactEmail', 'contactPhone', 'authorId', 'submittedAt'
+          'jobId', 'company', 'authorId', 'submittedAt'
         ])
         && data.keys().hasOnly([
           'jobId', 'company', 'contactEmail', 'contactPhone', 'authorId', 'submittedAt'
         ])
         && isRandomPublicId(data.jobId)
         && data.company is string && data.company.size() >= 2 && data.company.size() <= 120
-        && isValidEmail(data.contactEmail)
-        && isValidPhone(data.contactPhone)
+        && (!('contactEmail' in data) || isValidEmail(data.contactEmail))
+        && (!('contactPhone' in data) || isValidPhone(data.contactPhone))
         && data.authorId is string && data.authorId == 'public';
     }
 
@@ -437,7 +431,6 @@ service cloud.firestore {
         && isValidJob(incoming())
         && !('applyEmail' in incoming())
         && !('requirements' in incoming())
-        && ('requirementsText' in incoming())
         && incoming().authorId == request.auth.uid
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time
@@ -460,14 +453,13 @@ service cloud.firestore {
           || (
             !('applyEmail' in incoming())
             && !('requirements' in incoming())
-            && ('requirementsText' in incoming())
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'title', 'company', 'logoUrl', 'category', 'location', 'jobType',
               'experienceLevel', 'salary', 'description',
               'requirementsText', 'requirements',
               'howToApply', 'applyEmail', 'applyUrl',
               'aboutCompany', 'companyWebsite',
-              'deadline', 'publishedAt', 'status', 'featured', 'updatedAt'
+              'deadline', 'deadlineAuto', 'publishedAt', 'status', 'featured', 'updatedAt'
             ])
           )
         );
@@ -483,7 +475,10 @@ service cloud.firestore {
         && incoming().submittedAt == request.time
         && existsAfter(/databases/$(database)/documents/jobs/$(contactId))
         && getAfter(/databases/$(database)/documents/jobs/$(contactId)).data.status == 'pending'
-        && getAfter(/databases/$(database)/documents/jobs/$(contactId)).data.featured == false;
+        && (
+          !('featured' in getAfter(/databases/$(database)/documents/jobs/$(contactId)).data)
+          || getAfter(/databases/$(database)/documents/jobs/$(contactId)).data.featured == false
+        );
       allow update: if false;
       allow delete: if isAdmin() && isValidId(contactId);
     }

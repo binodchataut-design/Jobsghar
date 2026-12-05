@@ -38,7 +38,8 @@
             "Engineering",
             "Sales & Marketing",
             "Hospitality",
-            "Government"
+            "Government",
+            "Other"
           ]
         },
         "location": {
@@ -52,7 +53,7 @@
         },
         "experienceLevel": {
           "type": "string",
-          "enum": ["Entry Level", "Mid Level", "Senior Level", "Executive"]
+          "enum": ["Entry Level", "Mid Level", "Senior Level", "Executive", "Not specified"]
         },
         "salary": {
           "type": "string",
@@ -60,14 +61,12 @@
         },
         "description": {
           "type": "string",
-          "minLength": 20,
           "maxLength": 5000
         },
         "requirementsText": {
           "type": "string",
-          "minLength": 10,
           "maxLength": 5000,
-          "description": "Free-text requirements supporting paragraphs, bullets, numbered lines, and bold formatting"
+          "description": "Optional free-text requirements supporting paragraphs, bullets, numbered lines, and bold formatting"
         },
         "requirements": {
           "type": "array",
@@ -104,6 +103,10 @@
           "maxLength": 10,
           "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
         },
+        "deadlineAuto": {
+          "type": "boolean",
+          "description": "True when deadline was auto-set to +30 days because employer left deadline blank (shown as Open until filled)"
+        },
         "publishedAt": {
           "type": "string",
           "minLength": 10,
@@ -139,15 +142,7 @@
         "slug",
         "title",
         "company",
-        "category",
-        "location",
-        "jobType",
-        "experienceLevel",
-        "description",
-        "deadline",
-        "publishedAt",
         "status",
-        "featured",
         "authorId",
         "createdAt",
         "updatedAt"
@@ -193,8 +188,6 @@
       "required": [
         "jobId",
         "company",
-        "contactEmail",
-        "contactPhone",
         "authorId",
         "submittedAt"
       ]

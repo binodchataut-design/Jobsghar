@@ -19,13 +19,14 @@ import {
 import type { CvAccentId, CvDocumentData, CvFontSize, CvTemplateId } from '../types/cv';
 import { CV_ACCENT_OPTIONS } from '../types/cv';
 import {
-  CV_FAQS,
-  CV_WRITING_TIPS,
-  GOVERNMENT_JOB_TIPS,
   createEmptyCvData,
   createSampleCvData,
+  getCvFaqs,
+  getCvWritingTips,
+  getGovernmentJobTips,
 } from '../lib/cvGuide';
 import { Link } from '../lib/router';
+import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
 import { CvFormEditor } from '../components/cv/CvFormEditor';
 import { CvPreviewSheet } from '../components/cv/CvPreviewSheet';
 import { CvFullPreviewModal } from '../components/cv/CvFullPreviewModal';
@@ -33,25 +34,15 @@ import { ConfirmDialog } from '../components/admin/ConfirmDialog';
 import { AdSlot } from '../components/AdSlot';
 import { trackResumeDownload } from '../lib/analytics';
 import { CV_STORAGE_KEY, hydrateSavedCv } from './ResumePrintPage';
-
-const TEMPLATE_OPTIONS: {
-  id: CvTemplateId;
-  label: string;
-  desc: string;
-  badge?: string;
-}[] = [
-  { id: 'classic', label: 'Classic', desc: 'Black & white single column' },
-  { id: 'modern-blue', label: 'Modern Blue', desc: 'Mild blue sidebar layout' },
-  { id: 'compact', label: 'Compact', desc: 'Dense one-page layout' },
-  {
-    id: 'loksewa',
-    label: 'Nepal Government (Loksewa style)',
-    desc: 'Formal bilingual B&W government CV',
-    badge: 'Government jobs',
-  },
-];
+import { PageHeader } from '../components/PageHeader';
+import { LazyIllustration } from '../components/LazyIllustration';
+import { RevealGridItem, RevealSection } from '../components/MotionPrimitives';
 
 export function ResumeBuilderPage() {
+  const { lang } = useSiteLanguage();
+  const copy = SITE_COPY[lang].resumeBuilder;
+  const common = SITE_COPY[lang].common;
+
   const [cv, setCv] = useState<CvDocumentData>(() => createEmptyCvData());
   const [hydrated, setHydrated] = useState(false);
   const [mobileTab, setMobileTab] = useState<'edit' | 'preview'>('edit');
@@ -65,6 +56,31 @@ export function ResumeBuilderPage() {
   const [exportError, setExportError] = useState('');
   const [popupBlocked, setPopupBlocked] = useState(false);
   const [fullPreviewOpen, setFullPreviewOpen] = useState(false);
+
+  const templateOptions: {
+    id: CvTemplateId;
+    label: string;
+    desc: string;
+    badge?: string;
+  }[] = [
+    { id: 'classic', label: copy.templates.classic.label, desc: copy.templates.classic.desc },
+    {
+      id: 'modern-blue',
+      label: copy.templates['modern-blue'].label,
+      desc: copy.templates['modern-blue'].desc,
+    },
+    { id: 'compact', label: copy.templates.compact.label, desc: copy.templates.compact.desc },
+    {
+      id: 'loksewa',
+      label: copy.templates.loksewa.label,
+      desc: copy.templates.loksewa.desc,
+      badge: copy.templates.loksewa.badge,
+    },
+  ];
+
+  const writingTips = getCvWritingTips(lang);
+  const govTips = getGovernmentJobTips(lang);
+  const faqs = getCvFaqs(lang);
 
   // Load saved browser CV draft after mount to preserve clean SSR hydration
   useEffect(() => {
@@ -110,17 +126,15 @@ export function ResumeBuilderPage() {
     setExportError('');
     setPopupBlocked(false);
     setPdfBusy(true);
-    setPdfProgress('Generating PDF...');
+    setPdfProgress(copy.generatingPdf);
     try {
       const { downloadCvPdf } = await import('../lib/cvExportPdf');
       await downloadCvPdf(cv, (stage) => setPdfProgress(stage));
       trackResumeDownload({ format: 'pdf', template: cv.template });
-      notify('Downloaded A4 PDF.');
+      notify(copy.statusPdfDownloaded);
     } catch (err) {
       setExportError(
-        err instanceof Error
-          ? `Could not create PDF file (${err.message}). Please use "Print / Save as PDF (sharpest)" instead for crisp, selectable text.`
-          : 'Could not create PDF file in this browser. Please use "Print / Save as PDF (sharpest)" instead.'
+        err instanceof Error ? `${copy.pdfErrorFallback} (${err.message})` : copy.pdfErrorFallback
       );
     } finally {
       setPdfBusy(false);
@@ -137,12 +151,10 @@ export function ResumeBuilderPage() {
       const { downloadCvDocx } = await import('../lib/cvExportDocx');
       await downloadCvDocx(cv);
       trackResumeDownload({ format: 'docx', template: cv.template });
-      notify('Downloaded editable Word (.docx) CV.');
+      notify(copy.statusDocxDownloaded);
     } catch (err) {
       setExportError(
-        err instanceof Error
-          ? `Could not create Word (.docx): ${err.message}`
-          : 'Could not create Word (.docx) file.'
+        err instanceof Error ? `${copy.docxErrorFallback} (${err.message})` : copy.docxErrorFallback
       );
     } finally {
       setDocxBusy(false);
@@ -170,11 +182,7 @@ export function ResumeBuilderPage() {
       await printViaHiddenIframe();
       trackResumeDownload({ format: 'print', template: cv.template });
     } catch (err) {
-      setExportError(
-        err instanceof Error
-          ? err.message
-          : 'Could not open print dialog here. Open the print page in a new tab instead.'
-      );
+      setExportError(err instanceof Error ? err.message : copy.printErrorFallback);
     }
   };
 
@@ -213,7 +221,7 @@ export function ResumeBuilderPage() {
       accentColor: prev.accentColor,
       fontSize: prev.fontSize,
     }));
-    notify('Loaded sample Nepal CV. Edit any field or switch templates.');
+    notify(copy.statusSampleLoaded);
   };
 
   const handleStartFresh = () => {
@@ -223,7 +231,7 @@ export function ResumeBuilderPage() {
       accentColor: prev.accentColor,
       fontSize: prev.fontSize,
     }));
-    notify('Started a fresh blank CV.');
+    notify(copy.statusFreshStarted);
   };
 
   const handleConfirmClearAll = () => {
@@ -236,7 +244,7 @@ export function ResumeBuilderPage() {
       }
     }
     setClearConfirmOpen(false);
-    notify('Cleared all saved CV data from this device.');
+    notify(copy.statusClearedAll);
   };
 
   const setTemplate = (template: CvTemplateId) => setCv((prev) => ({ ...prev, template }));
@@ -246,170 +254,167 @@ export function ResumeBuilderPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-12 print:max-w-none print:p-0 print:m-0 print:space-y-0">
       {/* Header & Top Action Bar */}
-      <section className="bg-gradient-to-br from-[#EAF3FC] via-white to-[#F4F9FE] rounded-3xl border border-[#DCE8F6] p-5 sm:p-8 space-y-5 print:hidden">
-        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
-          <div className="space-y-2 max-w-2xl">
-            <h1 className="font-heading text-2xl sm:text-4xl font-bold text-[#1E4E8C] leading-tight text-balance">
-              Free Resume &amp; CV Builder for Nepal
-            </h1>
-            <p className="font-nepali text-sm sm:text-base text-[#2F73BF] font-medium">
-              नेपाली तथा अंग्रेजी दुवैमा निःशुल्क र ATS-अनुकूल सीभी बनाउनुहोस्
-            </p>
-            <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#1F2A37] bg-white border border-[#D4E6FA] rounded-xl px-3.5 py-2">
-              <Lock className="w-4 h-4 text-[#2F73BF] shrink-0" />
-              <span>Your CV data never leaves your device.</span>
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+      <PageHeader
+        icon={<FileText className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
+        title={copy.title}
+        subtitle={copy.subtitle}
+        illustration={<LazyIllustration name="resumeHeader" eager />}
+        className="print:hidden"
+        actions={
+          <>
             <button
               type="button"
               onClick={() => setFullPreviewOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition-all"
             >
-              <Eye className="w-4 h-4" />
-              <span>Preview CV</span>
+              <Eye className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              <span>{copy.previewCvBtn}</span>
             </button>
             <button
               type="button"
               onClick={handleLoadSample}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition-all"
             >
-              <Sparkles className="w-4 h-4" />
-              <span>Load sample CV</span>
+              <Sparkles className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              <span>{copy.loadSampleBtn}</span>
             </button>
             <button
               type="button"
               onClick={handleStartFresh}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-[#1E4E8C] text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] active:scale-[0.98] text-[#1E4E8C] text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition-all"
             >
-              <RotateCcw className="w-4 h-4" />
-              <span>Start fresh</span>
+              <RotateCcw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              <span>{copy.startFreshBtn}</span>
             </button>
             <button
               type="button"
               onClick={() => setClearConfirmOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 active:scale-[0.98] text-rose-700 text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition-all"
             >
-              <Trash2 className="w-4 h-4" />
-              <span>Clear all data</span>
+              <Trash2 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              <span>{copy.clearAllBtn}</span>
             </button>
-          </div>
-        </div>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#1F2A37] bg-white border border-[#D4E6FA] rounded-xl px-3.5 py-2">
+            <Lock className="w-4 h-4 text-[#2F73BF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span>{copy.privacyBadge}</span>
+          </p>
 
-        {/* Template, Accent Color & Font Size Controls */}
-        <div className="pt-4 border-t border-[#DCE8F6] flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-          {/* Template Selector */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold text-[#5B6B7E] mr-1">Template:</span>
-            {TEMPLATE_OPTIONS.map((tpl) => {
-              const active = cv.template === tpl.id;
-              return (
-                <button
-                  key={tpl.id}
-                  type="button"
-                  onClick={() => setTemplate(tpl.id)}
-                  title={tpl.desc}
-                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                    active
-                      ? 'bg-[#1E4E8C] text-white shadow-xs'
-                      : 'bg-white border border-[#DCE8F6] text-[#1F2A37] hover:border-[#4A90D9]'
-                  }`}
-                >
-                  <span>{tpl.label}</span>
-                  {tpl.badge && (
-                    <span
-                      className={`px-1.5 py-0.5 rounded text-xs font-bold ${
-                        active ? 'bg-[#F5A623] text-[#1F2A37]' : 'bg-[#EAF3FC] text-[#1E4E8C]'
-                      }`}
-                    >
-                      {tpl.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-5">
-            {cv.template === 'loksewa' ? (
-              <span className="text-xs font-medium text-[#5B6B7E]">
-                Formal black &amp; white A4 layout
-              </span>
-            ) : (
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-[#5B6B7E]">Color:</span>
-                <div className="flex items-center gap-1.5" role="radiogroup" aria-label="CV accent color">
-                  {CV_ACCENT_OPTIONS.map((opt) => {
-                    const selected = cv.accentColor === opt.id;
-                    const swatchBg =
-                      opt.id === 'deep-blue'
-                        ? 'bg-[#1E4E8C]'
-                        : opt.id === 'mild-blue'
-                          ? 'bg-[#2F73BF]'
-                          : opt.id === 'steel-blue'
-                            ? 'bg-[#2B5B84]'
-                            : opt.id === 'slate-gray'
-                              ? 'bg-[#334155]'
-                              : 'bg-[#1F2A37]';
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={selected}
-                        aria-label={opt.label}
-                        title={opt.label}
-                        onClick={() => setAccent(opt.id)}
-                        className={`w-7 h-7 rounded-full ${swatchBg} cursor-pointer transition-transform ${
-                          selected
-                            ? 'ring-2 ring-offset-2 ring-[#4A90D9] scale-110'
-                            : 'opacity-80 hover:opacity-100'
-                        }`}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Font Size Toggle */}
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs font-semibold text-[#5B6B7E]">Font size:</span>
-              <div className="inline-flex p-1 rounded-xl bg-white border border-[#DCE8F6]">
-                {(['small', 'normal'] as CvFontSize[]).map((size) => (
+          {/* Template, Accent Color & Font Size Controls */}
+          <div className="pt-4 border-t border-[#DCE8F6] flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+            {/* Template Selector */}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-[#5B6B7E] mr-1">{copy.templateLabel}</span>
+              {templateOptions.map((tpl) => {
+                const active = cv.template === tpl.id;
+                return (
                   <button
-                    key={size}
+                    key={tpl.id}
                     type="button"
-                    onClick={() => setFontSize(size)}
-                    className={`px-3 py-1 rounded-lg text-xs font-semibold capitalize cursor-pointer transition-colors ${
-                      cv.fontSize === size
-                        ? 'bg-[#EAF3FC] text-[#1E4E8C]'
-                        : 'text-[#5B6B7E] hover:text-[#1F2A37]'
+                    onClick={() => setTemplate(tpl.id)}
+                    title={tpl.desc}
+                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer active:scale-[0.98] transition-all ${
+                      active
+                        ? 'bg-[#1E4E8C] text-white shadow-xs'
+                        : 'bg-white border border-[#DCE8F6] text-[#1F2A37] hover:border-[#4A90D9]'
                     }`}
                   >
-                    {size}
+                    <span>{tpl.label}</span>
+                    {tpl.badge && (
+                      <span
+                        className={`px-1.5 py-0.5 rounded text-xs font-bold ${
+                          active ? 'bg-[#F5A623] text-[#1F2A37]' : 'bg-[#EAF3FC] text-[#1E4E8C]'
+                        }`}
+                      >
+                        {tpl.badge}
+                      </span>
+                    )}
                   </button>
-                ))}
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-5">
+              {cv.template === 'loksewa' ? (
+                <span className="text-xs font-medium text-[#5B6B7E]">{copy.formalBwNote}</span>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-semibold text-[#5B6B7E]">{copy.colorLabel}</span>
+                  <div className="flex items-center gap-1.5" role="radiogroup" aria-label={copy.accentAria}>
+                    {CV_ACCENT_OPTIONS.map((opt) => {
+                      const selected = cv.accentColor === opt.id;
+                      const swatchBg =
+                        opt.id === 'deep-blue'
+                          ? 'bg-[#1E4E8C]'
+                          : opt.id === 'mild-blue'
+                            ? 'bg-[#2F73BF]'
+                            : opt.id === 'steel-blue'
+                              ? 'bg-[#2B5B84]'
+                              : opt.id === 'slate-gray'
+                                ? 'bg-[#334155]'
+                                : 'bg-[#1F2A37]';
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={selected}
+                          aria-label={opt.label}
+                          title={opt.label}
+                          onClick={() => setAccent(opt.id)}
+                          className={`w-7 h-7 rounded-full ${swatchBg} cursor-pointer transition-transform ${
+                            selected
+                              ? 'ring-2 ring-offset-2 ring-[#4A90D9] scale-110'
+                              : 'opacity-80 hover:opacity-100'
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Font Size Toggle */}
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-semibold text-[#5B6B7E]">{copy.fontSizeLabel}</span>
+                <div className="inline-flex p-1 rounded-xl bg-white border border-[#DCE8F6]">
+                  {(['small', 'normal'] as CvFontSize[]).map((size) => (
+                    <button
+                      key={size}
+                      type="button"
+                      onClick={() => setFontSize(size)}
+                      className={`px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                        cv.fontSize === size
+                          ? 'bg-[#EAF3FC] text-[#1E4E8C]'
+                          : 'text-[#5B6B7E] hover:text-[#1F2A37]'
+                      }`}
+                    >
+                      {size === 'small' ? copy.fontSmall : copy.fontNormal}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        {statusNote && (
-          <p
-            role="status"
-            className="text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2"
-          >
-            {statusNote}
-          </p>
-        )}
-      </section>
+          {statusNote && (
+            <p
+              role="status"
+              className="text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2"
+            >
+              {statusNote}
+            </p>
+          )}
+        </div>
+      </PageHeader>
 
       {/* Mobile Edit / Preview Tabs */}
       <div
         role="tablist"
-        aria-label="CV Builder view switch"
+        aria-label={copy.viewSwitchAria}
         className="lg:hidden grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-[#F2F7FD] border border-[#E2ECF7] print:hidden"
       >
         <button
@@ -422,7 +427,7 @@ export function ResumeBuilderPage() {
           }`}
         >
           <Edit3 className="w-4 h-4" />
-          <span>Edit</span>
+          <span>{copy.tabEdit}</span>
         </button>
         <button
           type="button"
@@ -434,7 +439,7 @@ export function ResumeBuilderPage() {
           }`}
         >
           <Eye className="w-4 h-4" />
-          <span>Preview</span>
+          <span>{copy.tabPreview}</span>
         </button>
       </div>
 
@@ -462,85 +467,78 @@ export function ResumeBuilderPage() {
               <button
                 type="button"
                 onClick={handlePrintSavePdf}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] active:scale-[0.98] text-white text-xs font-semibold whitespace-nowrap cursor-pointer transition-all"
               >
-                <Printer className="w-3.5 h-3.5" />
-                <span>Print / Save as PDF (sharpest)</span>
+                <Printer className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                <span>{copy.printSavePdfSharpest}</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleDownloadPdf}
                 disabled={pdfBusy}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] disabled:opacity-75 text-white text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] active:scale-[0.98] disabled:opacity-75 text-white text-xs font-semibold whitespace-nowrap cursor-pointer transition-all"
               >
                 {pdfBusy ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
                 ) : (
-                  <Download className="w-3.5 h-3.5" />
+                  <Download className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                 )}
-                <span>{pdfBusy ? pdfProgress || 'Generating PDF...' : 'Download PDF'}</span>
+                <span>{pdfBusy ? pdfProgress || copy.generatingPdf : copy.downloadPdf}</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleDownloadDocx}
                 disabled={docxBusy}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] disabled:opacity-75 text-[#1E4E8C] text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] active:scale-[0.98] disabled:opacity-75 text-[#1E4E8C] text-xs font-semibold whitespace-nowrap cursor-pointer transition-all"
               >
                 {docxBusy ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
                 ) : (
-                  <FileText className="w-3.5 h-3.5" />
+                  <FileText className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                 )}
-                <span>{docxBusy ? 'Creating Word...' : 'Download Word (.docx)'}</span>
+                <span>{docxBusy ? copy.creatingWord : copy.downloadDocx}</span>
               </button>
 
               <button
                 type="button"
                 onClick={handlePrintCv}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-[#1E4E8C] text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] active:scale-[0.98] text-[#1E4E8C] text-xs font-semibold whitespace-nowrap cursor-pointer transition-all"
               >
-                <Printer className="w-3.5 h-3.5" />
-                <span>Print CV</span>
+                <Printer className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                <span>{copy.printCv}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setFullPreviewOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#F2F7FD] border border-[#CFE0F5] hover:border-[#4A90D9] text-[#1E4E8C] text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#F2F7FD] border border-[#CFE0F5] hover:border-[#4A90D9] active:scale-[0.98] text-[#1E4E8C] text-xs font-semibold whitespace-nowrap cursor-pointer transition-all"
               >
-                <Eye className="w-3.5 h-3.5" />
-                <span>Preview CV</span>
+                <Eye className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                <span>{copy.previewCvBtn}</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleCopyText}
-                className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#1F2A37] text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] active:scale-[0.98] text-[#1F2A37] text-xs font-semibold whitespace-nowrap cursor-pointer transition-all"
               >
                 {copiedText ? (
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  <Check className="w-4 h-4 text-emerald-600" strokeWidth={1.75} aria-hidden="true" />
                 ) : (
-                  <Copy className="w-3.5 h-3.5" />
+                  <Copy className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                 )}
-                <span>{copiedText ? 'Copied text' : 'Copy CV text'}</span>
+                <span>{copiedText ? copy.copiedText : copy.copyCvText}</span>
               </button>
             </div>
 
-            <p className="text-xs text-[#5B6B7E] leading-relaxed">
-              Use Print / Save as PDF (sharpest) for selectable text, Download PDF to save a file directly, Download Word (.docx) to edit, or Print CV for paper copies.
-            </p>
+            <p className="text-xs text-[#5B6B7E] leading-relaxed">{copy.exportHint}</p>
 
             {popupBlocked && (
               <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-950 space-y-2">
-                <p className="font-semibold">
-                  Your browser blocked the print tab pop-up.
-                </p>
-                <p>
-                  Allow pop-ups for this site in your browser address bar icon and try again, or
-                  open the print view directly:
-                </p>
+                <p className="font-semibold">{copy.popupBlockedTitle}</p>
+                <p>{copy.popupBlockedBody}</p>
                 <div className="flex flex-wrap gap-2 pt-0.5">
                   <a
                     href="/resume-builder/print?autoprint=1"
@@ -550,7 +548,7 @@ export function ResumeBuilderPage() {
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1E4E8C] text-white font-semibold"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
-                    <span>Open print view in new tab</span>
+                    <span>{copy.openPrintViewNewTab}</span>
                   </a>
                   <button
                     type="button"
@@ -558,7 +556,7 @@ export function ResumeBuilderPage() {
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-950 font-semibold cursor-pointer"
                   >
                     <Printer className="w-3.5 h-3.5" />
-                    <span>Print in this tab</span>
+                    <span>{copy.printInThisTab}</span>
                   </button>
                 </div>
               </div>
@@ -581,16 +579,14 @@ export function ResumeBuilderPage() {
           {/* Browse Jobs Button */}
           <div className="bg-[#EAF3FC] rounded-2xl border border-[#D4E6FA] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">
             <div>
-              <p className="text-sm font-semibold text-[#1E4E8C]">Ready to apply with your CV?</p>
-              <p className="text-xs text-[#5B6B7E]">
-                Explore verified openings across Kathmandu, Pokhara, and all 77 districts.
-              </p>
+              <p className="text-sm font-semibold text-[#1E4E8C]">{copy.readyToApplyTitle}</p>
+              <p className="text-xs text-[#5B6B7E]">{copy.readyToApplyBody}</p>
             </div>
             <Link
               to="/jobs"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-[#1F2A37] text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-[#1F2A37] text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors"
             >
-              <span>Browse jobs</span>
+              <span>{copy.browseJobsBtn}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -607,7 +603,7 @@ export function ResumeBuilderPage() {
           className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-[#BBD4F0] hover:bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold shadow-lg cursor-pointer"
         >
           <Eye className="w-4 h-4" />
-          <span>Preview CV</span>
+          <span>{copy.previewCvBtn}</span>
         </button>
         <button
           type="button"
@@ -616,7 +612,7 @@ export function ResumeBuilderPage() {
           className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] disabled:opacity-75 text-white text-xs font-semibold shadow-lg cursor-pointer"
         >
           {pdfBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-          <span>{pdfBusy ? 'Creating PDF...' : 'Download PDF'}</span>
+          <span>{pdfBusy ? copy.creatingPdf : copy.downloadPdf}</span>
         </button>
       </div>
 
@@ -624,111 +620,85 @@ export function ResumeBuilderPage() {
       <section className="pt-6 border-t border-[#E2ECF7] space-y-12 print:hidden">
         {/* General CV Tips */}
         <div className="space-y-4">
-          <div className="space-y-1.5">
-            <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#1E4E8C]">
-              How to write a CV in Nepal
-            </h2>
-            <p className="text-sm sm:text-base text-[#5B6B7E] max-w-2xl">
-              Practical formatting advice tailored for banks, IT companies, INGOs, hospitality, and
-              corporate employers across Nepal.
-            </p>
-          </div>
+          <RevealSection className="space-y-1.5">
+            <h2 className="section-title text-[#1E4E8C]">{copy.guideTipsTitle}</h2>
+            <p className="muted-text max-w-2xl">{copy.guideTipsSubtitle}</p>
+          </RevealSection>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {CV_WRITING_TIPS.map((tip) => (
-              <article
-                key={tip.title}
-                className="bg-white rounded-2xl border border-[#E2ECF7] p-5 space-y-2"
-              >
-                <h3 className="font-heading text-base font-bold text-[#1F2A37]">{tip.title}</h3>
-                <p className="text-sm text-[#5B6B7E] leading-relaxed">{tip.body}</p>
-              </article>
+            {writingTips.map((tip, idx) => (
+              <RevealGridItem key={tip.title} index={idx} className="h-full">
+                <article className="ui-card-interactive p-5 space-y-2 h-full">
+                  <h3 className="card-title">{tip.title}</h3>
+                  <p className="text-sm text-[#5B6B7E] leading-relaxed">{tip.body}</p>
+                </article>
+              </RevealGridItem>
             ))}
           </div>
         </div>
 
         {/* Nepal Government Job Prep Guide */}
-        <div className="space-y-4 bg-[#F8FBFF] rounded-3xl border border-[#DCE8F6] p-5 sm:p-8">
+        <RevealSection className="space-y-4 bg-[#F8FBFF] rounded-2xl border border-[#DCE8F6] p-5 sm:p-8">
           <div className="space-y-2 max-w-3xl">
-            <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#1E4E8C]">
-              Applying for government jobs in Nepal: what to prepare
-            </h2>
-            <p className="text-sm sm:text-base text-[#1F2A37] leading-relaxed">
-              Note: Standard Lok Sewa Aayog (Public Service Commission) competitive exam
-              applications are filled in online directly through their official PSC portal. You can
-              use the <strong>Nepal Government (Loksewa style)</strong> template above as a complete
-              preparation sheet to keep every BS/AD date and table ready, and as an application CV
-              for ministries, municipalities, projects, and public offices that accept their own CV
-              format.
-            </p>
+            <h2 className="section-title text-[#1E4E8C]">{copy.govPrepTitle}</h2>
+            <p className="text-sm sm:text-base text-[#1F2A37] leading-relaxed">{copy.govPrepIntro}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-            {GOVERNMENT_JOB_TIPS.map((tip) => (
-              <article
-                key={tip.title}
-                className="bg-white rounded-2xl border border-[#E2ECF7] p-5 space-y-2"
-              >
-                <h3 className="font-heading text-base font-bold text-[#1E4E8C]">{tip.title}</h3>
-                <p className="text-sm text-[#5B6B7E] leading-relaxed">{tip.body}</p>
-              </article>
+            {govTips.map((tip, idx) => (
+              <RevealGridItem key={tip.title} index={idx} className="h-full">
+                <article className="ui-card-interactive p-5 space-y-2 h-full">
+                  <h3 className="card-title text-[#1E4E8C]">{tip.title}</h3>
+                  <p className="text-sm text-[#5B6B7E] leading-relaxed">{tip.body}</p>
+                </article>
+              </RevealGridItem>
             ))}
           </div>
-        </div>
+        </RevealSection>
 
         {/* Frequently Asked Questions */}
         <div className="space-y-4">
-          <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#1E4E8C]">
-            Frequently Asked Questions
-          </h2>
+          <RevealSection>
+            <h2 className="section-title text-[#1E4E8C]">{copy.faqTitle}</h2>
+          </RevealSection>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {CV_FAQS.map((faq) => (
-              <article
-                key={faq.question}
-                className="bg-[#F8FBFF] rounded-2xl border border-[#DCE8F6] p-5 space-y-2"
-              >
-                <h3 className="font-heading text-base font-bold text-[#1F2A37]">
-                  {faq.question}
-                </h3>
-                <p className="text-sm text-[#5B6B7E] leading-relaxed">{faq.answer}</p>
-              </article>
+            {faqs.map((faq, idx) => (
+              <RevealGridItem key={faq.question} index={idx} className="h-full">
+                <article className="bg-[#F8FBFF] rounded-2xl border border-[#DCE8F6] hover:border-[#2F73BF]/50 p-5 space-y-2 h-full transition-colors">
+                  <h3 className="card-title">{faq.question}</h3>
+                  <p className="text-sm text-[#5B6B7E] leading-relaxed">{faq.answer}</p>
+                </article>
+              </RevealGridItem>
             ))}
           </div>
         </div>
 
         {/* Helpful Internal Links */}
-        <div className="bg-[#EAF3FC] rounded-3xl border border-[#D4E6FA] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <h2 className="font-heading text-xl font-bold text-[#1E4E8C]">
-              Looking for jobs or procurement notices in Nepal?
-            </h2>
-            <p className="text-sm text-[#5B6B7E]">
-              Browse active openings by district and category, or check latest AD/BS tender notices.
-            </p>
+        <RevealSection>
+          <div className="bg-[#EAF3FC] rounded-2xl border border-[#D4E6FA] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <h2 className="font-heading text-xl font-bold text-[#1E4E8C]">{copy.bottomCtaTitle}</h2>
+              <p className="text-sm text-[#5B6B7E]">{copy.bottomCtaBody}</p>
+            </div>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <Link to="/jobs" className="btn-primary">
+                <span>{copy.browseJobsCap}</span>
+                <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              </Link>
+              <Link to="/tenders" className="btn-secondary bg-white">
+                <span>{copy.viewTendersBtn}</span>
+              </Link>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-3 shrink-0">
-            <Link
-              to="/jobs"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold transition-colors"
-            >
-              <span>Browse Jobs</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              to="/tenders"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-[#1E4E8C] text-sm font-semibold transition-colors"
-            >
-              <span>View Tenders</span>
-            </Link>
-          </div>
-        </div>
+        </RevealSection>
       </section>
 
       <ConfirmDialog
         open={clearConfirmOpen}
-        title="Clear all saved CV data?"
-        message="This removes your saved CV details, work history, government form entries, and photo from this browser. This cannot be undone."
-        confirmLabel="Yes, clear all data"
+        title={copy.clearConfirmTitle}
+        message={copy.clearConfirmMessage}
+        confirmLabel={copy.clearConfirmBtn}
+        cancelLabel={common.cancel}
         onCancel={() => setClearConfirmOpen(false)}
         onConfirm={handleConfirmClearAll}
       />

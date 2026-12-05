@@ -1,6 +1,17 @@
 import { useRef } from 'react';
 import { Bold, List, Pilcrow } from 'lucide-react';
 
+export interface FormattingTextareaLabels {
+  optionalTag?: string;
+  bold?: string;
+  bullet?: string;
+  paragraph?: string;
+  boldTitle?: string;
+  bulletTitle?: string;
+  paragraphTitle?: string;
+  formatCount?: (len: number, max: number) => string;
+}
+
 export function FormattingTextarea({
   id,
   label,
@@ -10,6 +21,9 @@ export function FormattingTextarea({
   maxLength = 5000,
   rows = 6,
   required = false,
+  optional = false,
+  error,
+  labels,
 }: {
   id: string;
   label: string;
@@ -19,6 +33,9 @@ export function FormattingTextarea({
   maxLength?: number;
   rows?: number;
   required?: boolean;
+  optional?: boolean;
+  error?: string;
+  labels?: FormattingTextareaLabels;
 }) {
   const ref = useRef<HTMLTextAreaElement | null>(null);
 
@@ -55,45 +72,59 @@ export function FormattingTextarea({
     });
   };
 
+  const countText = labels?.formatCount
+    ? labels.formatCount(value.length, maxLength)
+    : `${value.length} / ${maxLength}`;
+
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
         <label htmlFor={id} className="block text-sm font-medium text-[#1F2A37]">
-          {label} {required && <span className="text-rose-600">*</span>}
+          {label}
+          {required && <span className="ml-1 text-rose-600">*</span>}
+          {optional && !required && (
+            <span className="ml-1.5 text-xs font-normal text-[#5B6B7E]">
+              {labels?.optionalTag || '(optional)'}
+            </span>
+          )}
         </label>
-        <span className="text-xs text-[#5B6B7E] tabular-nums">
-          {value.length} / {maxLength}
-        </span>
+        <span className="text-xs text-[#5B6B7E] tabular-nums">{countText}</span>
       </div>
 
-      <div className="rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] overflow-hidden focus-within:border-[#4A90D9] focus-within:bg-white transition-colors">
+      <div
+        className={`rounded-xl border bg-[#F8FBFF] overflow-hidden focus-within:bg-white transition-colors ${
+          error
+            ? 'border-rose-400 focus-within:border-rose-500'
+            : 'border-[#DCE8F6] focus-within:border-[#4A90D9]'
+        }`}
+      >
         <div className="flex items-center gap-1 px-2.5 py-1.5 border-b border-[#E2ECF7] bg-[#F2F7FD]">
           <button
             type="button"
             onClick={() => applySnippet('bold')}
-            title="Bold selected text"
+            title={labels?.boldTitle || 'Bold selected text'}
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-[#1E4E8C] hover:bg-white transition-colors cursor-pointer"
           >
             <Bold className="w-3.5 h-3.5" />
-            <span>Bold</span>
+            <span>{labels?.bold || 'Bold'}</span>
           </button>
           <button
             type="button"
             onClick={() => applySnippet('bullet')}
-            title="Add bullet point"
+            title={labels?.bulletTitle || 'Add bullet point'}
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-[#1E4E8C] hover:bg-white transition-colors cursor-pointer"
           >
             <List className="w-3.5 h-3.5" />
-            <span>Bullet</span>
+            <span>{labels?.bullet || 'Bullet'}</span>
           </button>
           <button
             type="button"
             onClick={() => applySnippet('paragraph')}
-            title="Add new paragraph"
+            title={labels?.paragraphTitle || 'Add new paragraph'}
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-[#1E4E8C] hover:bg-white transition-colors cursor-pointer"
           >
             <Pilcrow className="w-3.5 h-3.5" />
-            <span>Paragraph</span>
+            <span>{labels?.paragraph || 'Paragraph'}</span>
           </button>
         </div>
 
@@ -103,11 +134,18 @@ export function FormattingTextarea({
           rows={rows}
           maxLength={maxLength}
           value={value}
+          aria-invalid={Boolean(error)}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           className="w-full px-3.5 py-2.5 bg-transparent text-sm text-[#1F2A37] placeholder:text-[#5B6B7E] focus:outline-none resize-y"
         />
       </div>
+
+      {error && (
+        <p role="alert" className="text-xs text-rose-600">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

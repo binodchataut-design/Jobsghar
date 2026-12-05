@@ -154,7 +154,10 @@ export interface SummaryQualityResult {
   hint: string;
 }
 
-export function analyzeSummaryQuality(text: string): SummaryQualityResult {
+export function analyzeSummaryQuality(
+  text: string,
+  lang: 'en' | 'ne' = 'en'
+): SummaryQualityResult {
   const trimmed = text.trim();
   const chars = trimmed.length;
   const words = trimmed ? trimmed.split(/\s+/).filter(Boolean).length : 0;
@@ -166,8 +169,11 @@ export function analyzeSummaryQuality(text: string): SummaryQualityResult {
       words: 0,
       hasAllCapsWarning: false,
       status: 'empty',
-      label: 'Ideal: 300–600 characters',
-      hint: 'Write 3 to 4 crisp sentences about your role, experience, and core skills.',
+      label: lang === 'ne' ? 'उपयुक्त: ३००–६०० अक्षर' : 'Ideal: 300–600 characters',
+      hint:
+        lang === 'ne'
+          ? 'आफ्नो पद, अनुभव र मुख्य सीपबारे ३ देखि ४ छोटो वाक्य लेख्नुहोस्।'
+          : 'Write 3 to 4 crisp sentences about your role, experience, and core skills.',
     };
   }
 
@@ -177,8 +183,11 @@ export function analyzeSummaryQuality(text: string): SummaryQualityResult {
       words,
       hasAllCapsWarning,
       status: 'short',
-      label: 'A bit short',
-      hint: 'Add a sentence on your years of experience or key tools (aim for 300–600 chars).',
+      label: lang === 'ne' ? 'अलि छोटो छ' : 'A bit short',
+      hint:
+        lang === 'ne'
+          ? 'आफ्नो अनुभव वर्ष वा मुख्य सीपबारे एक वाक्य थप्नुहोस् (३००–६०० अक्षर उपयुक्त)।'
+          : 'Add a sentence on your years of experience or key tools (aim for 300–600 chars).',
     };
   }
 
@@ -188,8 +197,11 @@ export function analyzeSummaryQuality(text: string): SummaryQualityResult {
       words,
       hasAllCapsWarning,
       status: 'ideal',
-      label: 'Looks good',
-      hint: 'Great length for a clean single-paragraph CV summary.',
+      label: lang === 'ne' ? 'राम्रो छ' : 'Looks good',
+      hint:
+        lang === 'ne'
+          ? 'सफा एक-अनुच्छेद सीभी सारांशका लागि उपयुक्त लम्बाइ।'
+          : 'Great length for a clean single-paragraph CV summary.',
     };
   }
 
@@ -199,8 +211,11 @@ export function analyzeSummaryQuality(text: string): SummaryQualityResult {
       words,
       hasAllCapsWarning,
       status: 'long',
-      label: 'Too long for one paragraph',
-      hint: 'Consider trimming to 300–600 characters so recruiters can scan it in seconds.',
+      label: lang === 'ne' ? 'एक अनुच्छेदका लागि अलि लामो' : 'Too long for one paragraph',
+      hint:
+        lang === 'ne'
+          ? 'रोजगारदाताले छिटो पढ्न सक्ने गरी ३००–६०० अक्षरमा छोट्याउने प्रयास गर्नुहोस्।'
+          : 'Consider trimming to 300–600 characters so recruiters can scan it in seconds.',
     };
   }
 
@@ -209,7 +224,10 @@ export function analyzeSummaryQuality(text: string): SummaryQualityResult {
     words,
     hasAllCapsWarning,
     status: 'acceptable',
-    label: 'Looks good',
-    hint: 'Good length — you can add 1 more sentence if helpful (ideal: 300–600 chars).',
+    label: lang === 'ne' ? 'राम्रो छ' : 'Looks good',
+    hint:
+      lang === 'ne'
+        ? 'उपयुक्त लम्बाइ छ — आवश्यक भए १ वाक्य अझै थप्न सकिन्छ (उपयुक्त: ३००–६०० अक्षर)।'
+        : 'Good length — you can add 1 more sentence if helpful (ideal: 300–600 chars).',
   };
 }

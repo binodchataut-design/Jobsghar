@@ -10,7 +10,7 @@ import type {
   Tender,
 } from './types/portal';
 import { RouterProvider, useRouter, Link } from './lib/router';
-import { LanguageProvider } from './lib/i18n';
+import { LanguageProvider, SITE_COPY, useSiteLanguage } from './lib/i18n';
 import { resolvePageMeta } from './lib/seo';
 import { computeFacetCounts } from './lib/landingData';
 import { mergeSitePage, mergeSiteSettings } from './lib/siteDefaults';
@@ -44,7 +44,8 @@ import { JobDetailPage } from './pages/JobDetailPage';
 import { TendersPage } from './pages/TendersPage';
 import { TendersSectorPage } from './pages/TendersSectorPage';
 import { TenderDetailPage } from './pages/TenderDetailPage';
-import { AboutPage, ContactPage, PrivacyPage, TermsPage } from './pages/StaticPages';
+import { AppMotionProvider, RouteFade } from './components/MotionPrimitives';
+import { LazyIllustration } from './components/LazyIllustration';
 
 const ADMIN_HINT_KEY = 'jobsghar_admin_hint';
 
@@ -118,10 +119,12 @@ function normalizePath(path: string): string {
 }
 
 function RouteChunkFallback() {
+  const { lang } = useSiteLanguage();
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 text-center">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 text-center space-y-4">
+      <div className="max-w-md mx-auto h-3 rounded-full skeleton-shimmer" aria-hidden="true" />
       <div className="inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm font-medium text-[#1E4E8C]">
-        Loading page...
+        {SITE_COPY[lang].common.loadingPage}
       </div>
     </div>
   );
@@ -134,6 +137,8 @@ function AppShell({
   initialData: InitialAppData;
   initialCleanPath: string;
 }) {
+  const { lang } = useSiteLanguage();
+  const notFoundCopy = SITE_COPY[lang].notFound;
   const { pathname, search } = useRouter();
   const cleanPath = normalizePath(pathname);
 
@@ -528,37 +533,48 @@ function AppShell({
     const PostJobComp = getRegisteredComponent('PostJobPage');
     pageContent = PostJobComp ? <PostJobComp todayAd={todayAd} /> : <RouteChunkFallback />;
   } else if (cleanPath === '/about') {
-    pageContent = <AboutPage page={sitePages.about} />;
+    const AboutComp = getRegisteredComponent('AboutPage');
+    pageContent = AboutComp ? <AboutComp page={sitePages.about} /> : <RouteChunkFallback />;
   } else if (cleanPath === '/contact') {
-    pageContent = <ContactPage page={sitePages.contact} settings={siteSettings} />;
+    const ContactComp = getRegisteredComponent('ContactPage');
+    pageContent = ContactComp ? (
+      <ContactComp page={sitePages.contact} settings={siteSettings} />
+    ) : (
+      <RouteChunkFallback />
+    );
   } else if (cleanPath === '/privacy') {
-    pageContent = <PrivacyPage page={sitePages.privacy} />;
+    const PrivacyComp = getRegisteredComponent('PrivacyPage');
+    pageContent = PrivacyComp ? <PrivacyComp page={sitePages.privacy} /> : <RouteChunkFallback />;
   } else if (cleanPath === '/terms') {
-    pageContent = <TermsPage page={sitePages.terms} />;
+    const TermsComp = getRegisteredComponent('TermsPage');
+    pageContent = TermsComp ? <TermsComp page={sitePages.terms} /> : <RouteChunkFallback />;
   } else if (cleanPath === '/admin') {
     const AdminComp = getRegisteredComponent('AdminPage');
-    pageContent = AdminComp ? <AdminComp onDataChanged={refreshFromFirestore} /> : <RouteChunkFallback />;
+    pageContent = AdminComp ? (
+      <div lang="en">
+        <AdminComp onDataChanged={refreshFromFirestore} />
+      </div>
+    ) : (
+      <RouteChunkFallback />
+    );
   }
 
   if (!pageContent) {
     pageContent = (
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-20 text-center space-y-4">
-        <h1 className="font-heading text-3xl font-bold text-[#1E4E8C]">Page Not Found</h1>
-        <p className="text-sm text-[#5B6B7E]">
-          The page you are looking for does not exist on {siteSettings.siteName}.
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-20 text-center space-y-5">
+        <div className="flex justify-center">
+          <LazyIllustration name="notFound" eager />
+        </div>
+        <h1 className="page-title">{notFoundCopy.title}</h1>
+        <p className="muted-text">
+          {notFoundCopy.descriptionPrefix} {siteSettings.siteName}.
         </p>
-        <div className="pt-2 flex justify-center gap-3">
-          <Link
-            to="/"
-            className="px-5 py-2.5 rounded-xl bg-[#2F73BF] text-white text-sm font-semibold hover:bg-[#1E4E8C] transition-colors"
-          >
-            Go Home
+        <div className="pt-2 flex flex-wrap justify-center gap-3">
+          <Link to="/" className="btn-primary">
+            {notFoundCopy.goHome}
           </Link>
-          <Link
-            to="/jobs"
-            className="px-5 py-2.5 rounded-xl bg-[#EAF3FC] text-[#1E4E8C] text-sm font-semibold hover:bg-[#DCEBFA] transition-colors"
-          >
-            Browse Jobs
+          <Link to="/jobs" className="btn-secondary">
+            {notFoundCopy.browseJobs}
           </Link>
         </div>
       </div>
@@ -571,7 +587,9 @@ function AppShell({
     <AdConfigProvider value={adConfigValue}>
       <div className="min-h-screen flex flex-col bg-white text-[#1F2A37]">
         <Navbar siteSettings={siteSettings} />
-        <main className="flex-1">{pageContent}</main>
+        <main className="flex-1">
+          <RouteFade routeKey={cleanPath}>{pageContent}</RouteFade>
+        </main>
         <Footer facetCounts={facetCounts} siteSettings={siteSettings} />
         {isVerifiedAdmin && QuickEditComp && cleanPath !== '/admin' && (
           <QuickEditComp
@@ -603,11 +621,13 @@ export default function App({
   const initialCleanPath = normalizePath(initialPathname);
   return (
     <ErrorBoundary>
-      <LanguageProvider>
-        <RouterProvider initialUrl={initialUrl}>
-          <AppShell initialData={initialData} initialCleanPath={initialCleanPath} />
-        </RouterProvider>
-      </LanguageProvider>
+      <AppMotionProvider>
+        <LanguageProvider>
+          <RouterProvider initialUrl={initialUrl}>
+            <AppShell initialData={initialData} initialCleanPath={initialCleanPath} />
+          </RouterProvider>
+        </LanguageProvider>
+      </AppMotionProvider>
     </ErrorBoundary>
   );
 }

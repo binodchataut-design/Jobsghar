@@ -1,5 +1,13 @@
 import type { ComponentType } from 'react';
-import type { BlogPost, FacetCounts, Job, PaginationMeta, Tender } from '../types/portal';
+import type {
+  BlogPost,
+  FacetCounts,
+  Job,
+  PaginationMeta,
+  SitePageContent,
+  SiteSettings,
+  Tender,
+} from '../types/portal';
 
 export interface SplitRouteComponents {
   AdminPage?: ComponentType<{ onDataChanged: () => void }>;
@@ -26,6 +34,10 @@ export interface SplitRouteComponents {
     posts: BlogPost[];
     isVerifiedAdmin: boolean;
   }>;
+  AboutPage?: ComponentType<{ page?: SitePageContent }>;
+  ContactPage?: ComponentType<{ page?: SitePageContent; settings?: SiteSettings }>;
+  PrivacyPage?: ComponentType<{ page?: SitePageContent }>;
+  TermsPage?: ComponentType<{ page?: SitePageContent }>;
 }
 
 export type SplitRouteKey = keyof SplitRouteComponents;
@@ -59,6 +71,10 @@ export function resolveSplitKeyForPath(cleanPath: string): SplitRouteKey | null 
   if (cleanPath === '/post-job') return 'PostJobPage';
   if (cleanPath === '/blog' || cleanPath.startsWith('/blog/category/')) return 'BlogListPage';
   if (cleanPath.startsWith('/blog/')) return 'BlogDetailPage';
+  if (cleanPath === '/about') return 'AboutPage';
+  if (cleanPath === '/contact') return 'ContactPage';
+  if (cleanPath === '/privacy') return 'PrivacyPage';
+  if (cleanPath === '/terms') return 'TermsPage';
   return null;
 }
 

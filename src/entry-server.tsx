@@ -16,6 +16,7 @@ import { ResumeBuilderPage } from './pages/ResumeBuilderPage';
 import { ResumePrintPage } from './pages/ResumePrintPage';
 import { PostJobPage } from './pages/PostJobPage';
 import { AdminPage } from './pages/AdminPage';
+import { AboutPage, ContactPage, PrivacyPage, TermsPage } from './pages/StaticPages';
 
 registerSsrRoutes({
   AdminPage,
@@ -25,6 +26,10 @@ registerSsrRoutes({
   BlogDetailPage,
   PostJobPage,
   AdminQuickEdit,
+  AboutPage,
+  ContactPage,
+  PrivacyPage,
+  TermsPage,
 });
 
 function escapeHtmlAttr(value: string): string {

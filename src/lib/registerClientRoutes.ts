@@ -22,4 +22,16 @@ export function registerClientRouteLoaders(): void {
   registerRouteLoader('AdminQuickEdit', () =>
     import('../components/AdminQuickEdit').then((m) => m.AdminQuickEdit)
   );
+  registerRouteLoader('AboutPage', () =>
+    import('../pages/StaticPages').then((m) => m.AboutPage)
+  );
+  registerRouteLoader('ContactPage', () =>
+    import('../pages/StaticPages').then((m) => m.ContactPage)
+  );
+  registerRouteLoader('PrivacyPage', () =>
+    import('../pages/StaticPages').then((m) => m.PrivacyPage)
+  );
+  registerRouteLoader('TermsPage', () =>
+    import('../pages/StaticPages').then((m) => m.TermsPage)
+  );
 }
