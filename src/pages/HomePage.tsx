@@ -325,14 +325,6 @@ export function HomePage({
       ? copy.postJobCtaDefault
       : settings.homePostJobCtaText;
 
-  const quickSearches = [
-    { label: copy.quickNgoIngo, to: '/jobs/category/ngo-ingo' },
-    { label: copy.quickBanking, to: '/jobs/category/banking-finance' },
-    { label: copy.quickIt, to: '/jobs/category/it' },
-    { label: copy.quickGovernment, to: '/jobs/category/government' },
-    { label: copy.quickFullTime, to: '/jobs?type=Full-time' },
-  ];
-
   const renderSection = (key: HomeSectionKey): React.ReactNode => {
     switch (key) {
       case 'categories':
@@ -822,23 +814,17 @@ export function HomePage({
       <section className="relative overflow-hidden bg-[linear-gradient(180deg,#EAF3FC_0%,#F7FBFF_70%,#FFFFFF_100%)]">
         <HeroScene />
 
-        <div className="relative z-10 max-w-[860px] mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-16 sm:pb-24 text-center">
+        <div className="relative z-10 max-w-[860px] mx-auto px-4 sm:px-6 pt-9 sm:pt-12 pb-14 sm:pb-20 text-center">
           <p
-            className={`min-h-[22px] sm:min-h-[24px] mb-2.5 text-[14px] text-[#5B6B7E] flex items-center justify-center ${
+            className={`min-h-[22px] sm:min-h-[24px] mb-2 text-[14px] text-[#5B6B7E] flex items-center justify-center ${
               lang === 'ne' ? 'leading-[1.5] tracking-normal' : 'leading-[1.4]'
             }`}
           >
             {namasteDateText || '\u00A0'}
           </p>
 
-          <div>
-            <span className="inline-block bg-white border border-[#D3E4F6] rounded-full px-4 py-[7px] text-[13px] font-medium text-[#1E4E8C] leading-none">
-              {copy.heroBadge}
-            </span>
-          </div>
-
           <h1
-            className={`mt-5 max-w-[860px] mx-auto font-[family-name:var(--font-hero)] font-extrabold text-[36px] sm:text-[48px] lg:text-[60px] text-[#1E4E8C] text-balance ${
+            className={`mt-2 max-w-[860px] mx-auto font-[family-name:var(--font-hero)] font-extrabold text-[36px] sm:text-[48px] lg:text-[60px] text-[#1E4E8C] text-balance ${
               lang === 'ne'
                 ? 'tracking-normal leading-[1.35]'
                 : 'tracking-[-0.5px] leading-[1.1]'
@@ -855,18 +841,18 @@ export function HomePage({
             {heroSubheadlineText}
           </p>
 
-          {/* Search Bar */}
+          {/* Compact Unique Search Bar */}
           <form
             onSubmit={handleSearch}
-            className="mx-auto mt-7 sm:mt-8 w-full max-w-[820px] bg-white border border-[#D3E4F6] shadow-[0_12px_32px_rgba(30,78,140,0.12)] rounded-[24px] sm:rounded-full p-3 sm:p-2 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-0 text-left"
+            className="mx-auto mt-6 sm:mt-7 w-full max-w-[660px] bg-white/95 backdrop-blur-sm border border-[#D3E4F6] ring-4 ring-[#2F73BF]/[0.06] focus-within:ring-[#2F73BF]/15 focus-within:border-[#2F73BF] shadow-[0_10px_28px_rgba(30,78,140,0.09)] rounded-2xl sm:rounded-full p-2 sm:p-1.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-1.5 text-left transition-all"
           >
-            <div className="flex-1 min-w-0 flex items-center gap-2.5 px-3 min-h-[44px]">
+            <div className="flex-1 min-w-0 flex items-center gap-2 px-3 min-h-[44px]">
               <label htmlFor="hero-job-keyword" className="sr-only">
                 {copy.searchSrLabel}
               </label>
               <Search
-                className="w-5 h-5 text-[#5B6B7E] shrink-0"
-                strokeWidth={1.75}
+                className="w-[18px] h-[18px] text-[#2F73BF] shrink-0"
+                strokeWidth={2}
                 aria-hidden="true"
               />
               <input
@@ -877,29 +863,24 @@ export function HomePage({
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => setSearchFocused(false)}
                 placeholder={typedPlaceholder}
-                className="w-full min-w-0 min-h-[44px] bg-transparent text-[16px] text-[#1F2A37] placeholder:text-[#5B6B7E] focus:outline-none"
+                className="w-full min-w-0 min-h-[44px] bg-transparent text-[16px] sm:text-[15px] text-[#1F2A37] placeholder:text-[#5B6B7E] focus:outline-none"
               />
             </div>
 
-            <div
-              className="h-px w-full bg-[#E2ECF7] sm:h-7 sm:w-px sm:bg-[#D3E4F6] sm:mx-2 shrink-0"
-              aria-hidden="true"
-            />
-
-            <div className="sm:w-48 min-w-0 flex items-center gap-2 px-3 min-h-[44px]">
+            <div className="sm:w-40 min-w-0 flex items-center gap-1.5 px-3 min-h-[44px] rounded-xl sm:rounded-full bg-[#F4F8FD] hover:bg-[#EAF3FC] transition-colors">
               <label htmlFor="hero-job-district" className="sr-only">
                 {copy.allNepal}
               </label>
               <MapPin
-                className="w-5 h-5 text-[#2F73BF] shrink-0"
-                strokeWidth={1.75}
+                className="w-4 h-4 text-[#2F73BF] shrink-0"
+                strokeWidth={2}
                 aria-hidden="true"
               />
               <select
                 id="hero-job-district"
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
-                className="w-full min-w-0 min-h-[44px] bg-transparent text-[16px] text-[#1F2A37] focus:outline-none cursor-pointer"
+                className="w-full min-w-0 min-h-[44px] bg-transparent text-[16px] sm:text-[14px] font-medium text-[#1E4E8C] focus:outline-none cursor-pointer"
               >
                 <option value="">{copy.allNepal}</option>
                 {NEPAL_DISTRICTS.map((d) => (
@@ -912,27 +893,16 @@ export function HomePage({
 
             <button
               type="submit"
-              className="w-full sm:w-auto h-[52px] px-[34px] rounded-full bg-[#2F73BF] hover:bg-[#1E4E8C] active:scale-[0.98] text-white text-[16px] font-semibold whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer"
+              className="group w-full sm:w-auto min-h-[44px] px-6 rounded-xl sm:rounded-full bg-[linear-gradient(135deg,#2F73BF_0%,#1E4E8C_100%)] hover:opacity-95 active:scale-[0.98] text-white text-[15px] font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer"
             >
-              {copy.searchButton}
+              <span>{copy.searchButton}</span>
+              <ArrowRight
+                className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
             </button>
           </form>
-
-          {/* Popular-search chips */}
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-            <span className="hidden sm:inline text-[13px] font-medium text-[#5B6B7E] mr-1">
-              {copy.popularLabel}
-            </span>
-            {quickSearches.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className="inline-flex items-center min-h-[44px] sm:min-h-0 px-[14px] py-[10px] sm:py-[8px] rounded-full bg-white border border-[#D3E4F6] hover:border-[#2F73BF] hover:bg-[#EAF3FC] active:scale-[0.98] text-[14px] font-medium text-[#1E4E8C] transition-all whitespace-nowrap"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
 
           {/* Live Stats Row */}
           <div className="mt-8 sm:mt-10 flex flex-wrap items-start justify-center gap-8 sm:gap-14">
