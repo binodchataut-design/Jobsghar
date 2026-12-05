@@ -50,7 +50,6 @@ import {
   RevealGridItem,
   RevealSection,
 } from '../components/MotionPrimitives';
-import { LazyIllustration } from '../components/LazyIllustration';
 import { HeroScene } from '../components/HeroScene';
 import { DhakaPatternOverlay } from '../components/DhakaPattern';
 import {
@@ -59,6 +58,7 @@ import {
   getTenderSectorBadgeTone,
 } from '../components/IconBadge';
 import { ModernResumePreviewCard } from '../components/ModernResumePreviewCard';
+import { EmployerPreviewCard } from '../components/EmployerPreviewCard';
 
 function WhyCardIcon({ id }: { id: string }) {
   const props = {
@@ -659,37 +659,49 @@ export function HomePage({
         return (
           <section key="postJobBanner" className="page-container py-9 sm:py-12">
             <RevealSection>
-              <div className="ui-card border-t-4 border-t-[#F5A623] p-6 sm:p-10 lg:p-12 flex flex-col md:flex-row md:items-center md:justify-between gap-8">
-                <div className="space-y-4 max-w-2xl">
-                  <SectionHeading title={postJobHeadlineText} className="mb-0" />
-                  {postJobBodyText && (
-                    <p className="muted-text leading-relaxed">{postJobBodyText}</p>
-                  )}
-                  <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-0.5">
-                    {copy.postJobBenefits.map((benefit) => (
-                      <li
-                        key={benefit}
-                        className="inline-flex items-center gap-2 text-sm font-medium text-[#1F2A37]"
-                      >
-                        <CheckCircle2
-                          className="w-4 h-4 text-[#2F73BF] shrink-0"
+              <div className="relative overflow-hidden rounded-2xl border border-[#D3E4F6] border-t-4 border-t-[#F5A623] bg-[linear-gradient(135deg,#FFFFFF_0%,#F8FBFF_65%,#EAF3FC_100%)] p-6 sm:p-10 lg:p-12 shadow-[0_8px_28px_rgba(30,78,140,0.06)]">
+                <DhakaPatternOverlay stroke="#2F73BF" className="opacity-[0.03]" />
+                <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                  <div className="lg:col-span-6 space-y-4">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF3DC] border border-[#F5A623]/30 px-3 py-1 text-xs font-semibold text-[#9A5B00]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#F5A623]" aria-hidden="true" />
+                      <span>{copy.postJobEyebrow}</span>
+                    </span>
+                    <SectionHeading title={postJobHeadlineText} className="mb-0" />
+                    {postJobBodyText && (
+                      <p className="muted-text leading-relaxed max-w-xl">{postJobBodyText}</p>
+                    )}
+                    <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-0.5">
+                      {copy.postJobBenefits.map((benefit) => (
+                        <li
+                          key={benefit}
+                          className="inline-flex items-center gap-2 text-sm font-medium text-[#1F2A37]"
+                        >
+                          <CheckCircle2
+                            className="w-4 h-4 text-[#2F73BF] shrink-0"
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
+                          <span>{benefit}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="pt-2">
+                      <Link to="/post-job" className="btn-primary group">
+                        <Briefcase className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                        <span>{postJobCtaText}</span>
+                        <ArrowRight
+                          className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
                           strokeWidth={1.75}
                           aria-hidden="true"
                         />
-                        <span>{benefit}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="pt-1">
-                    <Link to="/post-job" className="btn-primary">
-                      <span>{postJobCtaText}</span>
-                      <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                    </Link>
+                      </Link>
+                    </div>
                   </div>
-                </div>
 
-                <div className="hidden md:flex shrink-0 items-center justify-center">
-                  <LazyIllustration name="postJob" />
+                  <div className="lg:col-span-6">
+                    <EmployerPreviewCard />
+                  </div>
                 </div>
               </div>
             </RevealSection>
