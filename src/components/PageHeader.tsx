@@ -1,4 +1,5 @@
 import React from 'react';
+import { DhakaPatternOverlay } from './DhakaPattern';
 
 /**
  * Shared public-page header band:
@@ -35,6 +36,7 @@ export function PageHeader({
     <header
       className={`relative overflow-hidden rounded-2xl border border-[#E2ECF7] bg-[linear-gradient(180deg,#EAF3FC_0%,#F6FAFF_68%,#FFFFFF_100%)] p-5 sm:p-8 ${className}`}
     >
+      <DhakaPatternOverlay stroke="#2F73BF" className="opacity-[0.05]" />
       {/* Subtle decorative Himalayan ridge motif */}
       <svg
         aria-hidden="true"

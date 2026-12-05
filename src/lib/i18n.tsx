@@ -457,7 +457,18 @@ export const SITE_COPY = {
       heroHeadlineDefault: "Your Career's New Home in Nepal.",
       heroSubheadlineDefault:
         'Find jobs, NGO vacancies, Lok Sewa notices and tenders across Nepal, all in one place.',
+      searchSrLabel: 'Search jobs',
       searchPlaceholder: 'Job title, skill or company',
+      searchPlaceholders: [
+        'Job title, skill or company',
+        'Banking jobs in Kathmandu',
+        'NGO vacancies in Pokhara',
+        'Lok Sewa notices',
+        'Teaching jobs in Chitwan',
+      ],
+      weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+      namasteToday: (day: string, month: string, year: string, weekday: string) =>
+        `Namaste · Today is ${day} ${month} ${year} BS, ${weekday}`,
       allNepal: 'All Nepal',
       searchButton: 'Search',
       popularLabel: 'Popular:',
@@ -506,7 +517,7 @@ export const SITE_COPY = {
       openJobSingular: 'open job',
       openJobsPlural: 'open jobs',
       latestJobsTitle: 'Latest Jobs',
-      latestJobsSubtitle: 'Verified opportunities from organizations across Nepal',
+      latestJobsSubtitle: 'Reviewed opportunities from organizations across Nepal',
       viewAllJobs: 'View all jobs',
       noOpenJobsTitle: 'No open jobs right now.',
       noOpenJobsBody: 'Check back soon or post a job for free to reach candidates across Nepal.',
@@ -1225,7 +1236,18 @@ export const SITE_COPY = {
       heroHeadlineDefault: 'नेपालमा तपाईंको करियरको नयाँ घर।',
       heroSubheadlineDefault:
         'नेपालभरका जागिर, एनजीओ रिक्त पद, लोकसेवा सूचना र टेन्डर, सबै एकै ठाउँमा।',
+      searchSrLabel: 'रोजगारी खोज्नुहोस्',
       searchPlaceholder: 'पद, सीप वा संस्थाको नाम',
+      searchPlaceholders: [
+        'पद, सीप वा संस्थाको नाम',
+        'काठमाडौंमा बैंकिङ जागिर',
+        'पोखरामा एनजीओ रोजगारी',
+        'लोकसेवा सूचनाहरू',
+        'चितवनमा शिक्षण जागिर',
+      ],
+      weekdays: ['आइतबार', 'सोमबार', 'मंगलबार', 'बुधबार', 'बिहीबार', 'शुक्रबार', 'शनिबार'],
+      namasteToday: (day: string, month: string, year: string, weekday: string) =>
+        `नमस्ते · आज ${year} ${month} ${day}, ${weekday}`,
       allNepal: 'सम्पूर्ण नेपाल',
       searchButton: 'खोज्नुहोस्',
       popularLabel: 'लोकप्रिय:',
@@ -1274,7 +1296,7 @@ export const SITE_COPY = {
       openJobSingular: 'खुला रोजगारी',
       openJobsPlural: 'खुला रोजगारी',
       latestJobsTitle: 'नयाँ रोजगारीहरू',
-      latestJobsSubtitle: 'नेपालभरिका विभिन्न संस्थाहरूबाट प्रमाणित अवसरहरू',
+      latestJobsSubtitle: 'नेपालभरिका विभिन्न संस्थाहरूबाट समीक्षा गरिएका अवसरहरू',
       viewAllJobs: 'सबै रोजगारी हेर्नुहोस्',
       noOpenJobsTitle: 'अहिले कुनै खुला रोजगारी छैन।',
       noOpenJobsBody:

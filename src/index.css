@@ -140,6 +140,50 @@
   will-change: transform;
 }
 
+@keyframes jgCloudDrift {
+  0% {
+    transform: translateX(-18vw);
+  }
+  100% {
+    transform: translateX(118vw);
+  }
+}
+
+@keyframes jgPennantSway {
+  0% {
+    transform: rotate(-2.5deg);
+  }
+  100% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes jgChipFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.hero-cloud {
+  animation: jgCloudDrift var(--cloud-duration, 56s) linear var(--cloud-delay, 0s) infinite;
+  will-change: transform;
+}
+
+.hero-pennant {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: jgPennantSway var(--sway-duration, 4.8s) ease-in-out var(--sway-delay, 0s) infinite alternate;
+  will-change: transform;
+}
+
+.hero-float-chip {
+  animation: jgChipFloat var(--chip-duration, 7s) ease-in-out var(--chip-delay, 0s) infinite;
+  will-change: transform;
+}
+
 .skeleton-shimmer {
   background: linear-gradient(90deg, #EAF3FC 25%, #F6FAFF 50%, #EAF3FC 75%);
   background-size: 200% 100%;
@@ -176,6 +220,9 @@
 
   .hero-ridge-back,
   .hero-ridge-front,
+  .hero-cloud,
+  .hero-pennant,
+  .hero-float-chip,
   .skeleton-shimmer,
   .check-ring-draw,
   .check-tick-draw {

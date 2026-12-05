@@ -247,6 +247,12 @@ export function bsToAd(bsDateInput: string): string | null {
   return `${y}-${m}-${dt}`;
 }
 
+export function getWeekdayIndex(isoDate: string): number | null {
+  const utc = parseAdDateUtc(isoDate);
+  if (utc === null) return null;
+  return new Date(utc).getUTCDay();
+}
+
 export function formatAdDate(isoDate: string): string {
   const utc = parseAdDateUtc(isoDate);
   if (utc === null) return isoDate;

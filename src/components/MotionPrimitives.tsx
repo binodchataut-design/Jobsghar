@@ -176,13 +176,14 @@ export function CountUpNumber({
     let rafId = 0;
     const runAnimation = () => {
       hasAnimatedRef.current = true;
-      const durationMs = 750;
+      setDisplayValue(0);
+      const durationMs = 800;
       const start = performance.now();
 
       const step = (now: number) => {
         const progress = Math.min(1, (now - start) / durationMs);
         const eased = 1 - Math.pow(1 - progress, 3);
-        setDisplayValue(Math.max(1, Math.round(eased * target)));
+        setDisplayValue(Math.round(eased * target));
         if (progress < 1) {
           rafId = window.requestAnimationFrame(step);
         } else {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Search,
   MapPin,
@@ -19,7 +19,14 @@ import type {
 import { JOB_CATEGORIES, NEPAL_DISTRICTS, TENDER_SECTORS } from '../types/portal';
 import { DEFAULT_SITE_SETTINGS, mergeSiteSettings } from '../lib/siteDefaults';
 import { Link, useRouter } from '../lib/router';
-import { isJobExpired, isTenderClosed } from '../lib/bsDate';
+import {
+  adToBs,
+  getTodayNepalAd,
+  getWeekdayIndex,
+  isJobExpired,
+  isTenderClosed,
+  toNepaliDigits,
+} from '../lib/bsDate';
 import { jobCategoryToSlug, tenderSectorToSlug } from '../lib/landingData';
 import { calculateReadingTimeMinutes, getGuideCategoryPillClass } from '../lib/blogRenderer';
 import {
@@ -44,6 +51,8 @@ import {
   RevealSection,
 } from '../components/MotionPrimitives';
 import { LazyIllustration } from '../components/LazyIllustration';
+import { HeroScene } from '../components/HeroScene';
+import { DhakaPatternOverlay } from '../components/DhakaPattern';
 
 function WhyCardIcon({ id }: { id: string }) {
   const props = {
@@ -76,10 +85,80 @@ export function HomePage({
   const { lang } = useSiteLanguage();
   const [keyword, setKeyword] = useState('');
   const [district, setDistrict] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
 
   const settings = mergeSiteSettings(siteSettings);
   const copy = SITE_COPY[lang].home;
   const common = SITE_COPY[lang].common;
+
+  const [namasteDateText, setNamasteDateText] = useState('');
+  const [typedPlaceholder, setTypedPlaceholder] = useState<string>(copy.searchPlaceholders[0]);
+
+  useEffect(() => {
+    const nepalAd = getTodayNepalAd();
+    const bs = adToBs(nepalAd);
+    const wdIdx = getWeekdayIndex(nepalAd);
+    if (!bs || wdIdx === null) return;
+    const weekday = copy.weekdays[wdIdx] || '';
+    if (lang === 'ne') {
+      setNamasteDateText(
+        copy.namasteToday(
+          toNepaliDigits(bs.day),
+          bs.monthNameNe,
+          toNepaliDigits(bs.year),
+          weekday
+        )
+      );
+    } else {
+      setNamasteDateText(
+        copy.namasteToday(String(bs.day), bs.monthNameEn, String(bs.year), weekday)
+      );
+    }
+  }, [lang, copy]);
+
+  useEffect(() => {
+    const phrases = copy.searchPlaceholders;
+    const reduced =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (searchFocused || keyword.length > 0 || reduced) {
+      setTypedPlaceholder(phrases[0]);
+      return;
+    }
+
+    let phraseIdx = 0;
+    let charIdx = phrases[0].length;
+    let holdTimeout: number | undefined;
+    let typeInterval: number | undefined;
+
+    setTypedPlaceholder(phrases[0]);
+
+    const scheduleNext = () => {
+      holdTimeout = window.setTimeout(() => {
+        phraseIdx = (phraseIdx + 1) % phrases.length;
+        const target = phrases[phraseIdx];
+        charIdx = 0;
+        setTypedPlaceholder('');
+        typeInterval = window.setInterval(() => {
+          charIdx += 1;
+          setTypedPlaceholder(target.slice(0, charIdx));
+          if (charIdx >= target.length) {
+            if (typeInterval) window.clearInterval(typeInterval);
+            scheduleNext();
+          }
+        }, 28);
+      }, 3000);
+    };
+
+    scheduleNext();
+
+    return () => {
+      if (holdTimeout) window.clearTimeout(holdTimeout);
+      if (typeInterval) window.clearInterval(typeInterval);
+    };
+  }, [copy.searchPlaceholders, searchFocused, keyword.length]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -610,6 +689,7 @@ export function HomePage({
             key="closingCta"
             className="relative overflow-hidden bg-[linear-gradient(135deg,#1E4E8C_0%,#2F73BF_100%)] text-white"
           >
+            <DhakaPatternOverlay stroke="#FFFFFF" className="opacity-[0.06]" />
             <svg
               aria-hidden="true"
               viewBox="0 0 1440 120"
@@ -696,27 +776,19 @@ export function HomePage({
 
   return (
     <div>
-      {/* Hero Section — design preserved */}
+      {/* Hero Section — Himalaya Sunrise & Nepal identity */}
       <section className="relative overflow-hidden bg-[linear-gradient(180deg,#EAF3FC_0%,#F7FBFF_70%,#FFFFFF_100%)]">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1440 200"
-          preserveAspectRatio="none"
-          className="pointer-events-none select-none absolute inset-x-0 bottom-0 w-full h-[110px] sm:h-[200px]"
-        >
-          <path
-            className="hero-ridge-back"
-            d="M0 200V144L118 96L224 128L368 58L494 114L628 42L764 106L912 34L1044 98L1178 48L1308 102L1440 66V200H0Z"
-            fill="#DCEBFA"
-          />
-          <path
-            className="hero-ridge-front"
-            d="M0 200V168L148 128L286 154L432 98L566 142L708 86L846 138L992 92L1136 144L1286 106L1440 148V200H0Z"
-            fill="#C9E0F6"
-          />
-        </svg>
+        <HeroScene />
 
-        <div className="relative z-10 max-w-[860px] mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-16 sm:pb-24 text-center">
+        <div className="relative z-10 max-w-[860px] mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-[148px] sm:pb-[192px] text-center">
+          <p
+            className={`min-h-[22px] sm:min-h-[24px] mb-2.5 text-[14px] text-[#5B6B7E] flex items-center justify-center ${
+              lang === 'ne' ? 'leading-[1.5] tracking-normal' : 'leading-[1.4]'
+            }`}
+          >
+            {namasteDateText || '\u00A0'}
+          </p>
+
           <div>
             <span className="inline-block bg-white border border-[#D3E4F6] rounded-full px-4 py-[7px] text-[13px] font-medium text-[#1E4E8C] leading-none">
               {copy.heroBadge}
@@ -748,7 +820,7 @@ export function HomePage({
           >
             <div className="flex-1 min-w-0 flex items-center gap-2.5 px-3 min-h-[44px]">
               <label htmlFor="hero-job-keyword" className="sr-only">
-                {copy.searchPlaceholder}
+                {copy.searchSrLabel}
               </label>
               <Search
                 className="w-5 h-5 text-[#5B6B7E] shrink-0"
@@ -760,7 +832,9 @@ export function HomePage({
                 type="text"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
-                placeholder={copy.searchPlaceholder}
+                onFocus={() => setSearchFocused(true)}
+                onBlur={() => setSearchFocused(false)}
+                placeholder={typedPlaceholder}
                 className="w-full min-w-0 min-h-[44px] bg-transparent text-[16px] text-[#1F2A37] placeholder:text-[#5B6B7E] focus:outline-none"
               />
             </div>
