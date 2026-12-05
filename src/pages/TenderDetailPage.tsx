@@ -24,6 +24,7 @@ import {
 import { TenderSectorIcon } from '../lib/domainIcons';
 import { FormattedText } from '../lib/richText';
 import { LazyIllustration } from '../components/LazyIllustration';
+import { IconBadge } from '../components/IconBadge';
 
 export function TenderDetailPage({
   slug,
@@ -171,20 +172,20 @@ export function TenderDetailPage({
           </header>
 
           <section className="space-y-3.5">
-            <h2 className="flex items-center gap-2.5 font-heading text-xl font-semibold text-[#1F2A37]">
-              <span className="w-9 h-9 rounded-xl bg-[#EAF3FC] text-[#2F73BF] inline-flex items-center justify-center shrink-0">
-                <FileText className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-              </span>
+            <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-[#1F2A37]">
+              <IconBadge size="sm" tone="blue">
+                <FileText className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+              </IconBadge>
               <span>{copy.summaryHeading}</span>
             </h2>
             <FormattedText text={tender.description} />
           </section>
 
           <section className="space-y-3.5">
-            <h2 className="flex items-center gap-2.5 font-heading text-xl font-semibold text-[#1F2A37]">
-              <span className="w-9 h-9 rounded-xl bg-[#EAF3FC] text-[#2F73BF] inline-flex items-center justify-center shrink-0">
-                <ListChecks className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-              </span>
+            <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-[#1F2A37]">
+              <IconBadge size="sm" tone="teal">
+                <ListChecks className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+              </IconBadge>
               <span>{copy.eligibilityHeading}</span>
             </h2>
             <ul className="space-y-2.5 list-disc pl-5 text-base text-[#1F2A37]/90 leading-relaxed">

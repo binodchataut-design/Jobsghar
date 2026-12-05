@@ -1,11 +1,12 @@
 import React from 'react';
 import { DhakaPatternOverlay } from './DhakaPattern';
+import { IconBadge } from './IconBadge';
 
 /**
  * Shared public-page header band:
  * - Soft #EAF3FC to white vertical gradient
  * - Subtle inline Himalayan ridge motif (decorative, aria-hidden)
- * - Rounded #EAF3FC icon badge with #2F73BF Lucide icon
+ * - Rounded IconBadge with #2F73BF Lucide icon
  * - Consistent .page-title + one-line subtitle
  * - Optional right-side illustration (hidden on phones) & footer/controls children
  */
@@ -59,9 +60,9 @@ export function PageHeader({
 
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div className="flex items-start gap-3.5 sm:gap-4 min-w-0 flex-1">
-            <span className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#EAF3FC] border border-[#D3E4F6] text-[#2F73BF] flex items-center justify-center shrink-0 mt-0.5 shadow-[0_1px_2px_rgba(30,78,140,0.05)]">
+            <IconBadge size="md" tone="blue" className="mt-0.5">
               {icon}
-            </span>
+            </IconBadge>
 
             <div className="min-w-0 flex-1 space-y-1.5">
               {tagline && (

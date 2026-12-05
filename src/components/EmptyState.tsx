@@ -1,4 +1,6 @@
+import { Briefcase, FileSpreadsheet, Search } from 'lucide-react';
 import { Link } from '../lib/router';
+import { IconBadge } from './IconBadge';
 
 export type EmptyStateVariant = 'tenders' | 'search' | 'jobs';
 
@@ -139,11 +141,26 @@ export function EmptyState({
   langClass?: string;
   className?: string;
 }) {
+  const badgeIcon =
+    variant === 'tenders' ? (
+      <FileSpreadsheet className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+    ) : variant === 'jobs' ? (
+      <Briefcase className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+    ) : (
+      <Search className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+    );
+
   return (
     <div
-      className={`bg-white rounded-2xl border border-[#E2ECF7] px-6 py-10 sm:p-12 text-center space-y-4 ${className}`}
+      className={`group bg-white rounded-2xl border border-[#E2ECF7] px-6 py-10 sm:p-12 text-center space-y-4 ${className}`}
     >
       <EmptyStateIllustration variant={variant} />
+
+      <div className="flex justify-center">
+        <IconBadge size="md" tone={variant === 'tenders' ? 'amber' : 'blue'}>
+          {badgeIcon}
+        </IconBadge>
+      </div>
 
       <div className="space-y-1.5">
         <p className={`font-heading text-xl font-bold text-[#1F2A37] ${langClass}`}>

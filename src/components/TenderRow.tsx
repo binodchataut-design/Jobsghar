@@ -10,6 +10,7 @@ import {
   useSiteLanguage,
 } from '../lib/i18n';
 import { TenderSectorIcon } from '../lib/domainIcons';
+import { IconBadge, getTenderSectorBadgeTone } from './IconBadge';
 
 export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string }) {
   const { lang } = useSiteLanguage();
@@ -23,13 +24,17 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
   return (
     <Link
       to={`/tenders/${tender.slug}`}
-      className="group block bg-white rounded-2xl p-5 sm:p-6 border border-[#E2ECF7] shadow-[0_1px_4px_rgba(30,78,140,0.04)] hover:shadow-[0_8px_24px_rgba(30,78,140,0.09)] hover:border-[#2F73BF]/70 hover:-translate-y-0.5 active:scale-[0.995] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] focus-visible:ring-offset-2"
+      className="group block bg-white rounded-2xl p-5 sm:p-6 border border-[#E2ECF7] shadow-[0_1px_4px_rgba(30,78,140,0.04)] hover:shadow-[0_10px_28px_rgba(30,78,140,0.11)] hover:border-[#2F73BF] hover:-translate-y-[3px] active:scale-[0.995] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] focus-visible:ring-offset-2"
     >
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex items-start gap-3.5 min-w-0 flex-1">
-          <span className="hidden sm:flex w-10 h-10 rounded-xl bg-[#EAF3FC] items-center justify-center shrink-0 mt-0.5 transition-transform duration-200 group-hover:translate-x-0.5">
-            <TenderSectorIcon sector={tender.sector} size={20} />
-          </span>
+          <IconBadge
+            size="sm"
+            tone={getTenderSectorBadgeTone(tender.sector)}
+            className="hidden sm:inline-flex mt-0.5"
+          >
+            <TenderSectorIcon sector={tender.sector} size={24} />
+          </IconBadge>
 
           <div className="space-y-2 min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[#5B6B7E]">
@@ -70,8 +75,12 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
                 {copy.closed}
               </span>
             ) : closingSoon ? (
-              <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#FEF3DC] text-[#9A5B00]">
-                {copy.closingSoon}
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#FEF3DC] text-[#9A5B00]">
+                <span
+                  aria-hidden="true"
+                  className="closing-soon-dot w-1.5 h-1.5 rounded-full bg-[#9A5B00] shrink-0"
+                />
+                <span>{copy.closingSoon}</span>
               </span>
             ) : null}
           </div>
@@ -97,7 +106,7 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
           <span className="hidden lg:inline-flex items-center gap-1 text-xs font-semibold text-[#1E4E8C]">
             <span className="link-underline">{copy.viewNotice}</span>
             <ArrowRight
-              className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
+              className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
               strokeWidth={1.75}
               aria-hidden="true"
             />

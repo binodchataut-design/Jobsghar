@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '../lib/router';
 
@@ -25,20 +26,61 @@ export function SectionHeading({
   titleColorClass?: string;
   className?: string;
 }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [drawn, setDrawn] = useState(true);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      setDrawn(true);
+      return;
+    }
+    if (typeof IntersectionObserver === 'undefined') return;
+    const rect = el.getBoundingClientRect();
+    if (rect.top <= window.innerHeight * 0.96) {
+      setDrawn(true);
+      return;
+    }
+    setDrawn(false);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setDrawn(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div
+      ref={ref}
       className={`flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4 ${className}`}
     >
       <div>
         <h2 className={`section-title ${titleColorClass} ${langClass}`}>{title}</h2>
-        {subtitle && <p className={`${SECTION_SUBTITLE_CLASS} ${langClass}`}>{subtitle}</p>}
+        <span
+          aria-hidden="true"
+          className={`section-underline block mt-2 h-[3px] w-12 rounded-full bg-[#F5A623] origin-left transition-transform duration-500 ease-out ${
+            drawn ? 'scale-x-100' : 'scale-x-0'
+          }`}
+        />
+        {subtitle && <p className={`${SECTION_SUBTITLE_CLASS} mt-2 ${langClass}`}>{subtitle}</p>}
       </div>
 
       {viewAllTo && viewAllLabel && (
         <Link to={viewAllTo} className={`${SECTION_VIEW_ALL_CLASS} ${langClass}`}>
           <span className="link-underline">{viewAllLabel}</span>
           <ArrowRight
-            className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
+            className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
             strokeWidth={1.75}
             aria-hidden="true"
           />

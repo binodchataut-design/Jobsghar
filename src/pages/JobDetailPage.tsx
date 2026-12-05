@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   MapPin,
@@ -38,6 +38,7 @@ import { AdSlot } from '../components/AdSlot';
 import { trackJobApplyClick, trackJobShareClick } from '../lib/analytics';
 import { RevealSection } from '../components/MotionPrimitives';
 import { LazyIllustration } from '../components/LazyIllustration';
+import { IconBadge, getCategoryBadgeTone } from '../components/IconBadge';
 
 export function JobDetailPage({
   slug,
@@ -55,6 +56,27 @@ export function JobDetailPage({
   const common = SITE_COPY[lang].common;
 
   const [copied, setCopied] = useState(false);
+  const [footerVisible, setFooterVisible] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const checkFooter = () => {
+      const footerEl = document.querySelector('footer');
+      if (!footerEl) {
+        setFooterVisible(false);
+        return;
+      }
+      setFooterVisible(footerEl.getBoundingClientRect().top < window.innerHeight);
+    };
+    checkFooter();
+    window.addEventListener('scroll', checkFooter, { passive: true });
+    window.addEventListener('resize', checkFooter, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', checkFooter);
+      window.removeEventListener('resize', checkFooter);
+    };
+  }, [slug]);
+
   const job = jobs.find((j) => j.slug === slug);
 
   if (!job) {
@@ -227,10 +249,10 @@ export function JobDetailPage({
             <>
               {hasDescription && (
                 <section className="space-y-3.5">
-                  <h2 className="flex items-center gap-2.5 font-heading text-xl font-semibold text-[#1F2A37]">
-                    <span className="w-9 h-9 rounded-xl bg-[#EAF3FC] text-[#2F73BF] inline-flex items-center justify-center shrink-0">
-                      <FileText className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-                    </span>
+                  <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-[#1F2A37]">
+                    <IconBadge size="sm" tone="blue">
+                      <FileText className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+                    </IconBadge>
                     <span>{copy.jobDescriptionHeading}</span>
                   </h2>
                   <FormattedText text={job.description} />
@@ -241,10 +263,10 @@ export function JobDetailPage({
 
               {hasRequirements && (
                 <section className="space-y-3.5">
-                  <h2 className="flex items-center gap-2.5 font-heading text-xl font-semibold text-[#1F2A37]">
-                    <span className="w-9 h-9 rounded-xl bg-[#EAF3FC] text-[#2F73BF] inline-flex items-center justify-center shrink-0">
-                      <ListChecks className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-                    </span>
+                  <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-[#1F2A37]">
+                    <IconBadge size="sm" tone="teal">
+                      <ListChecks className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+                    </IconBadge>
                     <span>{copy.requirementsHeading}</span>
                   </h2>
                   {job.requirementsText && job.requirementsText.trim() ? (
@@ -269,10 +291,10 @@ export function JobDetailPage({
           {hasAboutCompany && (
             <RevealSection>
               <section className="space-y-4 pt-6 border-t border-[#E2ECF7]">
-                <h2 className="flex items-center gap-2.5 font-heading text-xl font-semibold text-[#1F2A37]">
-                  <span className="w-9 h-9 rounded-xl bg-[#EAF3FC] text-[#2F73BF] inline-flex items-center justify-center shrink-0">
-                    <Building2 className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-                  </span>
+                <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-[#1F2A37]">
+                  <IconBadge size="sm" tone="indigo">
+                    <Building2 className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+                  </IconBadge>
                   <span>{copy.aboutCompanyHeading}</span>
                 </h2>
                 <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-5 sm:p-6 space-y-4">
@@ -305,11 +327,11 @@ export function JobDetailPage({
           {/* How to Apply */}
           <RevealSection>
             {hasApplyInfo ? (
-              <section className="bg-[#EAF3FC] rounded-2xl p-6 space-y-4">
-                <h2 className="flex items-center gap-2.5 font-heading text-xl font-semibold text-[#1E4E8C]">
-                  <span className="w-9 h-9 rounded-xl bg-white border border-[#D3E4F6] text-[#2F73BF] inline-flex items-center justify-center shrink-0">
-                    <Send className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-                  </span>
+              <section id="how-to-apply" className="bg-[#EAF3FC] rounded-2xl p-6 space-y-4 scroll-mt-24">
+                <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-[#1E4E8C]">
+                  <IconBadge size="sm" tone="blue">
+                    <Send className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+                  </IconBadge>
                   <span>{copy.howToApplyHeading}</span>
                 </h2>
                 {job.howToApply?.trim() ? (
@@ -404,26 +426,32 @@ export function JobDetailPage({
             <h2 className="font-heading text-base font-bold text-[#1E4E8C]">
               {copy.snapshotHeading}
             </h2>
-            <dl className="space-y-2.5 text-sm">
-              <div className="flex items-center justify-between gap-2 border-b border-[#E2ECF7] pb-2">
-                <dt className="inline-flex items-center gap-2 text-[#5B6B7E]">
-                  <JobCategoryIcon category={job.category} size={16} />
+            <dl className="space-y-3 text-sm">
+              <div className="flex items-center justify-between gap-2 border-b border-[#E2ECF7] pb-2.5">
+                <dt className="inline-flex items-center gap-2.5 text-[#5B6B7E]">
+                  <IconBadge size="sm" tone={getCategoryBadgeTone(job.category)}>
+                    <JobCategoryIcon category={job.category} size={24} className="!text-current" />
+                  </IconBadge>
                   <span>{copy.categoryLabel}</span>
                 </dt>
                 <dd className="font-medium text-[#1F2A37] text-right">
                   {translateJobCategory(job.category, lang)}
                 </dd>
               </div>
-              <div className="flex items-center justify-between gap-2 border-b border-[#E2ECF7] pb-2">
-                <dt className="inline-flex items-center gap-2 text-[#5B6B7E]">
-                  <MapPin className="w-4 h-4 text-[#2F73BF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <div className="flex items-center justify-between gap-2 border-b border-[#E2ECF7] pb-2.5">
+                <dt className="inline-flex items-center gap-2.5 text-[#5B6B7E]">
+                  <IconBadge size="sm" tone="teal">
+                    <MapPin className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+                  </IconBadge>
                   <span>{copy.districtLabel}</span>
                 </dt>
                 <dd className="font-medium text-[#1F2A37] text-right">{translatedDistrict}</dd>
               </div>
-              <div className="flex items-center justify-between gap-2 border-b border-[#E2ECF7] pb-2">
-                <dt className="inline-flex items-center gap-2 text-[#5B6B7E]">
-                  <Clock className="w-4 h-4 text-[#2F73BF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <div className="flex items-center justify-between gap-2 border-b border-[#E2ECF7] pb-2.5">
+                <dt className="inline-flex items-center gap-2.5 text-[#5B6B7E]">
+                  <IconBadge size="sm" tone="indigo">
+                    <Clock className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+                  </IconBadge>
                   <span>{copy.typeLabel}</span>
                 </dt>
                 <dd className="font-medium text-[#1F2A37] text-right">
@@ -431,8 +459,10 @@ export function JobDetailPage({
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <dt className="inline-flex items-center gap-2 text-[#5B6B7E]">
-                  <Calendar className="w-4 h-4 text-[#2F73BF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <dt className="inline-flex items-center gap-2.5 text-[#5B6B7E]">
+                  <IconBadge size="sm" tone={expired ? 'rose' : 'amber'}>
+                    <Calendar className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+                  </IconBadge>
                   <span>{copy.deadlineShortLabel}</span>
                 </dt>
                 <dd
@@ -467,23 +497,85 @@ export function JobDetailPage({
 
           {/* Build Your CV Sidebar CTA */}
           <div className="bg-[#EAF3FC] rounded-2xl border border-[#D3E4F6] p-6 space-y-3.5">
-            <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white border border-[#D3E4F6] text-[#2F73BF]">
-              <FileText className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-            </div>
+            <IconBadge size="sm" tone="amber">
+              <FileText className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+            </IconBadge>
             <h2 className="card-title text-[#1E4E8C]">{copy.cvCtaHeading}</h2>
             <p className="text-sm text-[#1F2A37] leading-relaxed">{copy.cvCtaBody}</p>
             <Link
               to="/resume-builder"
-              className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 active:scale-[0.98] text-[#1F2A37] text-sm font-semibold transition-all"
+              className="group w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 active:scale-[0.98] text-[#1F2A37] text-sm font-semibold transition-all"
             >
               <span>{copy.buildYourCv}</span>
-              <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              <ArrowRight
+                className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
             </Link>
           </div>
 
           {!expired && <AdSlot placement="job_sidebar" className="hidden lg:block pt-2" />}
         </aside>
       </div>
+
+      {/* Sticky mobile bottom action bar (hidden on desktop and when footer is visible) */}
+      {!footerVisible && (
+        <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[#E2ECF7] px-4 py-1.5 min-h-[56px] pb-[max(0.375rem,env(safe-area-inset-bottom))] flex items-center gap-2.5 shadow-[0_-4px_16px_rgba(30,78,140,0.08)] print:hidden">
+          {!expired && safeApplyUrl ? (
+            <a
+              href={safeApplyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() =>
+                trackJobApplyClick({
+                  jobSlug: job.slug,
+                  category: job.category,
+                  location: job.location,
+                  placement: 'main',
+                })
+              }
+              className="btn-primary flex-1 bg-[#1E4E8C] hover:bg-[#2F73BF]"
+            >
+              <span>{copy.mobileApplyBtn}</span>
+              <ExternalLink className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+            </a>
+          ) : !expired && job.howToApply?.trim() ? (
+            <button
+              type="button"
+              onClick={() => {
+                const el = document.getElementById('how-to-apply');
+                el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              className="btn-primary flex-1 bg-[#1E4E8C] hover:bg-[#2F73BF]"
+            >
+              <span>{copy.mobileApplyBtn}</span>
+              <Send className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          ) : null}
+
+          <button
+            type="button"
+            onClick={() => {
+              if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+                navigator.share({ title: job.title, text: shareText, url: shareUrl }).catch(() => {
+                  void handleCopy();
+                });
+              } else {
+                void handleCopy();
+              }
+            }}
+            className={`btn-secondary ${!expired && hasApplyInfo ? 'shrink-0' : 'flex-1'}`}
+          >
+            {copied ? (
+              <Check className="w-4 h-4 text-emerald-700" strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <Share2 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+            )}
+            <span>{copied ? common.linkCopied : copy.mobileShareBtn}</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }

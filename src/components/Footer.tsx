@@ -15,9 +15,11 @@ import {
   translateTenderSector,
   useSiteLanguage,
 } from '../lib/i18n';
+import { Building2, Compass, Info } from 'lucide-react';
 import { JobsGharLogoIcon } from './Icons';
 import { LanguageSwitch } from './LanguageSwitch';
 import { DhakaZigzagBorder } from './DhakaPattern';
+import { IconBadge } from './IconBadge';
 
 type SocialId = 'facebook' | 'instagram' | 'tiktok' | 'linkedin' | 'whatsapp';
 
@@ -127,7 +129,12 @@ export function Footer({
 
           <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
             <div className="space-y-3">
-              <p className="font-heading text-sm font-semibold text-white">{copy.exploreHeading}</p>
+              <div className="flex items-center gap-2.5">
+                <IconBadge size="sm" tone="blue">
+                  <Compass className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+                </IconBadge>
+                <p className="font-heading text-sm font-semibold text-white">{copy.exploreHeading}</p>
+              </div>
               <ul className="space-y-2.5 text-sm text-[#EAF3FC]/90">
                 <li>
                   <Link to="/jobs" className="hover:text-white transition-colors">
@@ -153,9 +160,14 @@ export function Footer({
             </div>
 
             <div className="space-y-3">
-              <p className="font-heading text-sm font-semibold text-white">
-                {copy.employersHeading}
-              </p>
+              <div className="flex items-center gap-2.5">
+                <IconBadge size="sm" tone="amber">
+                  <Building2 className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+                </IconBadge>
+                <p className="font-heading text-sm font-semibold text-white">
+                  {copy.employersHeading}
+                </p>
+              </div>
               <ul className="space-y-2.5 text-sm text-[#EAF3FC]/90">
                 <li>
                   <Link to="/post-job" className="hover:text-white transition-colors">
@@ -171,7 +183,12 @@ export function Footer({
             </div>
 
             <div className="space-y-3">
-              <p className="font-heading text-sm font-semibold text-white">{copy.companyHeading}</p>
+              <div className="flex items-center gap-2.5">
+                <IconBadge size="sm" tone="teal">
+                  <Info className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+                </IconBadge>
+                <p className="font-heading text-sm font-semibold text-white">{copy.companyHeading}</p>
+              </div>
               <ul className="space-y-2.5 text-sm text-[#EAF3FC]/90">
                 <li>
                   <Link to="/about" className="hover:text-white transition-colors">

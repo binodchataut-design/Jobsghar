@@ -123,7 +123,7 @@ export function RevealSection({
 }
 
 /**
- * Grid/list item reveal with 60ms stagger capped at 7 steps so long lists stay snappy.
+ * Grid/list item reveal with 60ms stagger, spring easing, capped at 8 items per grid.
  */
 export function RevealGridItem({
   index,
@@ -134,7 +134,10 @@ export function RevealGridItem({
   children: React.ReactNode;
   className?: string;
 }) {
-  const staggerDelay = Math.min(index, 7) * 0.06;
+  if (index >= 8) {
+    return <div className={className}>{children}</div>;
+  }
+  const staggerDelay = index * 0.06;
   return (
     <RevealSection delay={staggerDelay} className={className}>
       {children}

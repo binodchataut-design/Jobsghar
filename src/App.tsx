@@ -46,6 +46,7 @@ import { TendersSectorPage } from './pages/TendersSectorPage';
 import { TenderDetailPage } from './pages/TenderDetailPage';
 import { AppMotionProvider, RouteFade } from './components/MotionPrimitives';
 import { LazyIllustration } from './components/LazyIllustration';
+import { ScrollChrome } from './components/ScrollChrome';
 
 const ADMIN_HINT_KEY = 'jobsghar_admin_hint';
 
@@ -586,6 +587,10 @@ function AppShell({
   return (
     <AdConfigProvider value={adConfigValue}>
       <div className="min-h-screen flex flex-col bg-white text-[#1F2A37]">
+        <ScrollChrome
+          hideProgress={cleanPath === '/resume-builder/print'}
+          backToTopLabel={SITE_COPY[lang].common.backToTop}
+        />
         <Navbar siteSettings={siteSettings} />
         <main className="flex-1">
           <RouteFade routeKey={cleanPath}>{pageContent}</RouteFade>

@@ -53,10 +53,15 @@ import {
 import { LazyIllustration } from '../components/LazyIllustration';
 import { HeroScene } from '../components/HeroScene';
 import { DhakaPatternOverlay } from '../components/DhakaPattern';
+import {
+  IconBadge,
+  getCategoryBadgeTone,
+  getTenderSectorBadgeTone,
+} from '../components/IconBadge';
 
 function WhyCardIcon({ id }: { id: string }) {
   const props = {
-    className: 'w-6 h-6 text-[#2F73BF]',
+    className: 'w-6 h-6',
     strokeWidth: 1.75,
     'aria-hidden': true as const,
   };
@@ -352,13 +357,9 @@ export function HomePage({
                         to={`/jobs/category/${jobCategoryToSlug(cat)}`}
                         className="group ui-card-interactive p-3 sm:p-5 flex items-center gap-2.5 sm:gap-3.5 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] focus-visible:ring-offset-2"
                       >
-                        <span className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#EAF3FC] flex items-center justify-center shrink-0">
-                          <JobCategoryIcon
-                            category={cat}
-                            size={20}
-                            className="transition-transform duration-200 group-hover:translate-x-0.5"
-                          />
-                        </span>
+                        <IconBadge size="md" tone={getCategoryBadgeTone(cat)}>
+                          <JobCategoryIcon category={cat} size={24} className="!text-current" />
+                        </IconBadge>
                         <div className="min-w-0 flex-1">
                           <p className="font-medium text-[13px] sm:text-[15px] text-[#1F2A37] group-hover:text-[#1E4E8C] leading-snug truncate transition-colors">
                             {translateJobCategory(cat, lang)}
@@ -407,13 +408,29 @@ export function HomePage({
                 />
               </RevealSection>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-stretch">
-                {latestJobs.map((job, idx) => (
-                  <RevealGridItem key={job.id} index={idx} className="h-full">
-                    <JobCard job={job} todayAd={todayAd} />
-                  </RevealGridItem>
-                ))}
-              </div>
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-stretch">
+                  {latestJobs.map((job, idx) => (
+                    <RevealGridItem
+                      key={job.id}
+                      index={idx}
+                      className={`h-full ${idx >= 4 ? 'hidden sm:block' : ''}`}
+                    >
+                      <JobCard job={job} todayAd={todayAd} />
+                    </RevealGridItem>
+                  ))}
+                </div>
+                <div className="sm:hidden mt-4">
+                  <Link to="/jobs" className="btn-secondary w-full group">
+                    <span>{copy.viewAllJobs}</span>
+                    <ArrowRight
+                      className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </div>
+              </>
             )}
           </section>
         );
@@ -445,13 +462,29 @@ export function HomePage({
                 />
               </RevealSection>
             ) : (
-              <div className="space-y-4">
-                {latestTenders.map((tender, idx) => (
-                  <RevealGridItem key={tender.id} index={idx}>
-                    <TenderRow tender={tender} todayAd={todayAd} />
-                  </RevealGridItem>
-                ))}
-              </div>
+              <>
+                <div className="space-y-4">
+                  {latestTenders.map((tender, idx) => (
+                    <RevealGridItem
+                      key={tender.id}
+                      index={idx}
+                      className={idx >= 3 ? 'hidden sm:block' : ''}
+                    >
+                      <TenderRow tender={tender} todayAd={todayAd} />
+                    </RevealGridItem>
+                  ))}
+                </div>
+                <div className="sm:hidden mt-4">
+                  <Link to="/tenders" className="btn-secondary w-full group">
+                    <span>{copy.viewAllTenders}</span>
+                    <ArrowRight
+                      className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </div>
+              </>
             )}
 
             <div className="mt-10 pt-8 border-t border-[#E2ECF7]">
@@ -467,13 +500,11 @@ export function HomePage({
                     <Link
                       key={sector}
                       to={`/tenders/sector/${tenderSectorToSlug(sector)}`}
-                      className="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#E2ECF7] hover:border-[#2F73BF] hover:-translate-y-0.5 text-[13px] sm:text-sm font-medium text-[#1E4E8C] transition-all duration-150"
+                      className="group inline-flex items-center gap-2.5 pr-3.5 pl-1.5 py-1.5 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#E2ECF7] hover:border-[#2F73BF] hover:-translate-y-[3px] text-[13px] sm:text-sm font-medium text-[#1E4E8C] transition-all duration-150"
                     >
-                      <TenderSectorIcon
-                        sector={sector}
-                        size={16}
-                        className="transition-transform duration-200 group-hover:translate-x-0.5"
-                      />
+                      <IconBadge size="sm" tone={getTenderSectorBadgeTone(sector)}>
+                        <TenderSectorIcon sector={sector} size={24} className="!text-current" />
+                      </IconBadge>
                       <span>{translateTenderSector(sector, lang)}</span>
                       {count > 0 && (
                         <span className="text-[13px] text-[#5B6B7E] tabular-nums">
@@ -498,20 +529,31 @@ export function HomePage({
                 <p className="mt-3 text-base leading-relaxed text-[#5B6B7E]">{copy.whyIntro}</p>
               </RevealSection>
 
-              <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                {copy.whyCards.map((card, idx) => (
-                  <RevealGridItem key={card.id} index={idx} className="h-full">
-                    <div className="ui-card-interactive p-6 flex flex-col items-start h-full">
-                      <span className="w-11 h-11 rounded-xl bg-[#EAF3FC] flex items-center justify-center shrink-0 mb-4">
-                        <WhyCardIcon id={card.id} />
-                      </span>
-                      <h3 className="card-title">{card.title}</h3>
-                      <p className="mt-2 text-sm sm:text-[15px] leading-relaxed text-[#5B6B7E]">
-                        {card.description}
-                      </p>
-                    </div>
-                  </RevealGridItem>
-                ))}
+              <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+                {copy.whyCards.map((card, idx) => {
+                  const tones = ['blue', 'teal', 'indigo', 'amber'] as const;
+                  const tone = tones[idx % tones.length];
+                  return (
+                    <RevealGridItem key={card.id} index={idx} className="h-full">
+                      <div className="group ui-card-interactive p-6 flex flex-col items-start h-full">
+                        <div className="flex items-center gap-3 w-full">
+                          <IconBadge size="sm" tone={tone}>
+                            <WhyCardIcon id={card.id} />
+                          </IconBadge>
+                          <h3 className="card-title">{card.title}</h3>
+                        </div>
+                        <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-[#5B6B7E] flex-1">
+                          {card.description}
+                        </p>
+                        <div className="mt-4 pt-1">
+                          <span className="inline-flex items-center rounded-full bg-[#F4F8FD] border border-[#E2ECF7] px-2.5 py-0.5 text-xs font-semibold text-[#1E4E8C]">
+                            {card.pill}
+                          </span>
+                        </div>
+                      </div>
+                    </RevealGridItem>
+                  );
+                })}
               </div>
 
               <RevealSection className="mt-8 sm:mt-10 flex flex-wrap items-center justify-center gap-3">

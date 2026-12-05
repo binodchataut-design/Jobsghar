@@ -51,7 +51,7 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
   return (
     <Link
       to={`/jobs/${job.slug}`}
-      className="group flex h-full flex-col justify-between gap-4 bg-white rounded-2xl p-5 sm:p-6 border border-[#E2ECF7] shadow-[0_1px_4px_rgba(30,78,140,0.04)] hover:shadow-[0_8px_24px_rgba(30,78,140,0.09)] hover:border-[#2F73BF] hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] focus-visible:ring-offset-2"
+      className="group flex h-full flex-col justify-between gap-4 bg-white rounded-2xl p-5 sm:p-6 border border-[#E2ECF7] shadow-[0_1px_4px_rgba(30,78,140,0.04)] hover:shadow-[0_10px_28px_rgba(30,78,140,0.11)] hover:border-[#2F73BF] hover:-translate-y-[3px] active:scale-[0.99] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] focus-visible:ring-offset-2"
     >
       {/* Top Row: Logo, Title + Subtitle, Single Status Badge */}
       <div className="flex items-start justify-between gap-3">
@@ -82,8 +82,12 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
             {copy.expiredBadge}
           </span>
         ) : closingSoon ? (
-          <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums bg-[#FEF3DC] text-[#9A5B00]">
-            {urgentLabel}
+          <span className="inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums bg-[#FEF3DC] text-[#9A5B00]">
+            <span
+              aria-hidden="true"
+              className="closing-soon-dot w-1.5 h-1.5 rounded-full bg-[#9A5B00] shrink-0"
+            />
+            <span>{urgentLabel}</span>
           </span>
         ) : fresh ? (
           <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[#EAF3FC] text-[#1E4E8C]">

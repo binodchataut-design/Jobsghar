@@ -68,7 +68,7 @@
   }
 
   .ui-card-interactive {
-    @apply bg-white rounded-2xl border border-[#E2ECF7] shadow-[0_1px_4px_rgba(30,78,140,0.04)] hover:shadow-[0_8px_24px_rgba(30,78,140,0.09)] hover:border-[#2F73BF]/70 hover:-translate-y-0.5 transition-all duration-200;
+    @apply bg-white rounded-2xl border border-[#E2ECF7] shadow-[0_1px_4px_rgba(30,78,140,0.04)] hover:shadow-[0_10px_28px_rgba(30,78,140,0.11)] hover:border-[#2F73BF] hover:-translate-y-[3px] transition-all duration-200;
   }
 
   .btn-primary {
@@ -184,6 +184,25 @@
   will-change: transform;
 }
 
+.icon-badge:hover .icon-badge-inner {
+  transform: rotate(6deg) scale(1.08);
+}
+
+@keyframes jgSlowPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+.closing-soon-dot {
+  animation: jgSlowPulse 6.5s ease-in-out infinite;
+}
+
 .skeleton-shimmer {
   background: linear-gradient(90deg, #EAF3FC 25%, #F6FAFF 50%, #EAF3FC 75%);
   background-size: 200% 100%;
@@ -223,14 +242,19 @@
   .hero-cloud,
   .hero-pennant,
   .hero-float-chip,
+  .closing-soon-dot,
   .skeleton-shimmer,
   .check-ring-draw,
   .check-tick-draw {
     animation: none !important;
   }
 
+  .icon-badge-inner,
+  .icon-badge:hover .icon-badge-inner,
+  .section-underline,
   .link-underline::after {
-    transition: none;
+    transition: none !important;
+    transform: none !important;
   }
 }
 

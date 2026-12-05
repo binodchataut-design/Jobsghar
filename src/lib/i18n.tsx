@@ -361,6 +361,7 @@ export const SITE_COPY = {
       nepal: 'Nepal',
       nationwide: 'Nationwide',
       loadingPage: 'Loading page...',
+      backToTop: 'Back to top',
       previous: 'Previous',
       next: 'Next',
       paginationAria: 'Pagination',
@@ -489,24 +490,28 @@ export const SITE_COPY = {
           title: '100% free for everyone',
           description:
             'Job seekers, employers and tender readers never pay. No hidden fees, no premium plans.',
+          pill: 'Free',
         },
         {
           id: 'no-login',
           title: 'No login to search jobs',
           description:
             'Browse jobs and tenders from any device without signing up. Open a vacancy and apply straight away.',
+          pill: 'No login',
         },
         {
           id: 'free-cv',
           title: 'Free CV builder, no account',
           description:
             'Create a clean CV in minutes, including the Nepal government (Lok Sewa) format, and download it as PDF or Word. Your data stays in your browser.',
+          pill: 'PDF + Word',
         },
         {
           id: 'employers-free',
           title: 'Employers post jobs free',
           description:
             'Post a vacancy without creating an account. Every job is reviewed before it goes live, usually within 24 hours.',
+          pill: '24h review',
         },
       ],
       whyBrowseJobsCta: 'Browse jobs',
@@ -619,6 +624,8 @@ export const SITE_COPY = {
           : `New verified vacancies in ${districtLabel}, Nepal are posted regularly. Explore nearby districts or prepare your CV for free while watching for openings.`,
     },
     jobDetail: {
+      mobileApplyBtn: 'Apply',
+      mobileShareBtn: 'Share',
       notFoundTitle: 'Job not found',
       notFoundBody:
         'The job listing you are looking for may have been removed or the URL is incorrect.',
@@ -1139,6 +1146,7 @@ export const SITE_COPY = {
       nepal: 'नेपाल',
       nationwide: 'देशव्यापी',
       loadingPage: 'पृष्ठ लोड हुँदैछ...',
+      backToTop: 'माथि जानुहोस्',
       previous: 'अघिल्लो',
       next: 'अर्को',
       paginationAria: 'पृष्ठ नेभिगेसन',
@@ -1268,24 +1276,28 @@ export const SITE_COPY = {
           title: 'सबैका लागि १००% निःशुल्क',
           description:
             'रोजगारी खोज्ने, रोजगारदाता र टेन्डर हेर्ने कसैले पनि शुल्क तिर्नुपर्दैन। न कुनै लुकेको शुल्क छ, न प्रिमियम योजना।',
+          pill: 'निःशुल्क',
         },
         {
           id: 'no-login',
           title: 'रोजगारी खोज्न लगइन नचाहिने',
           description:
             'खाता नखोली जुनसुकै डिभाइसबाट रोजगारी र टेन्डर हेर्नुहोस्। विज्ञापन खोलेर सीधै आवेदन दिनुहोस्।',
+          pill: 'लगइन बिना',
         },
         {
           id: 'free-cv',
           title: 'निःशुल्क बायोडाटा, खाता बिना',
           description:
             'नेपाल सरकार (लोक सेवा) ढाँचा सहित केही मिनेटमै सफा बायोडाटा बनाएर PDF वा Word मा डाउनलोड गर्नुहोस्। तपाईंको विवरण ब्राउजरमै सुरक्षित रहन्छ।',
+          pill: 'PDF + Word',
         },
         {
           id: 'employers-free',
           title: 'रोजगारदाताले निःशुल्क विज्ञापन राख्न सक्ने',
           description:
             'खाता नबनाई रोजगारी विज्ञापन पठाउनुहोस्। प्रत्येक विज्ञापन सामान्यतया २४ घण्टाभित्र समीक्षा गरेर प्रकाशन गरिन्छ।',
+          pill: '२४ घण्टामा समीक्षा',
         },
       ],
       whyBrowseJobsCta: 'रोजगारी हेर्नुहोस्',
@@ -1397,6 +1409,8 @@ export const SITE_COPY = {
           : `${districtLabel}, नेपालका नयाँ प्रमाणित रोजगारी विज्ञापनहरू नियमित रूपमा थपिन्छन्। नजिकका जिल्लाहरू हेर्नुहोस् वा हाम्रो निःशुल्क रेजुमे बिल्डरबाट बायोडाटा तयार पार्नुहोस्।`,
     },
     jobDetail: {
+      mobileApplyBtn: 'आवेदन दिनुहोस्',
+      mobileShareBtn: 'सेयर',
       notFoundTitle: 'रोजगारी भेटिएन',
       notFoundBody: 'तपाईंले खोज्नुभएको रोजगारी सूचना हटाइएको वा लिंक गलत हुन सक्छ।',
       browseAllJobs: 'सबै रोजगारी हेर्नुहोस्',
