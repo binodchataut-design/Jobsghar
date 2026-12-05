@@ -1,0 +1,36 @@
+# JobsGhar Project Rules (`AGENTS.md`)
+
+JobsGhar (`jobsghar.com`) is a Nepal-only job and tender portal.
+
+## Tech Stack & Architecture
+- **Frontend**: React 19 + TypeScript + Tailwind CSS 4 + Vite
+- **Server / SSR**: Express server with server-side rendering (`server.ts`, `src/entry-server.tsx`)
+- **Database**: Firebase Firestore (Starter tier: no `firebase-admin`; public job submissions go through strict Firestore rules with `pending` status until admin approves)
+
+## Core Rules
+1. **SSR & SEO**: Keep server-side rendering and SEO output working (titles, meta tags, canonical URLs, JSON-LD, sitemap, `robots.txt`).
+2. **Brand & Typography**:
+   - Primary colors: `#2F73BF` and `#1E4E8C`
+   - Tints: `#EAF3FC`, `#DCEBFA`, `#E2ECF7`
+   - Accent: amber `#F5A623`
+   - Text: `#1F2A37`, muted: `#5B6B7E`
+   - Fonts: `Poppins` (headings), `Inter` (body), `Plus Jakarta Sans` 800 (hero only), `Noto Sans Devanagari` (Nepali)
+3. **Localization (`src/lib/i18n.tsx`)**:
+   - All public UI text must exist in both English and Nepali in `src/lib/i18n.tsx`.
+   - Admin screens stay in English.
+   - Employer-entered content is never translated.
+   - Nepali text must have `line-height` of at least `1.4` and no negative `letter-spacing`.
+4. **Access & Scope**:
+   - No login for visitors, CV builder, or job posting.
+   - Do not add user profiles or job alerts.
+5. **Job Forms**:
+   - Only the job title and company name are required in the job forms.
+6. **Accessibility & Responsiveness**:
+   - Respect `prefers-reduced-motion`.
+   - No horizontal overflow at `360px` width.
+   - Tap targets must be at least `44px`.
+7. **Security & Dependencies**:
+   - Never commit secrets or `.env` files.
+   - Do not upgrade major dependencies without asking.
+8. **Task Completion Workflow**:
+   - After each task: run `npm install`, `npm run lint`, and `npm run build`, fix any errors, then summarise the files changed in plain language and commit with a clear message.
