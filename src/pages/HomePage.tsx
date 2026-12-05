@@ -58,6 +58,7 @@ import {
   getCategoryBadgeTone,
   getTenderSectorBadgeTone,
 } from '../components/IconBadge';
+import { ModernResumePreviewCard } from '../components/ModernResumePreviewCard';
 
 function WhyCardIcon({ id }: { id: string }) {
   const props = {
@@ -514,31 +515,48 @@ export function HomePage({
       case 'why':
         if (!settings.homeShowWhy) return null;
         return (
-          <section key="why" className="bg-white border-t border-[#E2ECF7]">
-            <div className="page-container py-10 sm:py-14">
-              <RevealSection className="text-center max-w-[680px] mx-auto">
-                <h2 className={`${SECTION_H2_CLASS} text-balance`}>{copy.whyTitle}</h2>
-                <p className="mt-3 text-base leading-relaxed text-[#5B6B7E]">{copy.whyIntro}</p>
+          <section
+            key="why"
+            className="relative overflow-hidden bg-[linear-gradient(180deg,#F8FBFF_0%,#FFFFFF_100%)] border-t border-[#E2ECF7]"
+          >
+            <DhakaPatternOverlay stroke="#2F73BF" className="opacity-[0.03]" />
+            <div className="relative z-10 page-container py-12 sm:py-16">
+              <RevealSection className="text-center max-w-[700px] mx-auto">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF3FC] border border-[#D3E4F6] px-3.5 py-1 text-xs font-semibold text-[#1E4E8C] tracking-wide">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#F5A623]" aria-hidden="true" />
+                  <span>{copy.whyEyebrow}</span>
+                </span>
+                <h2 className={`${SECTION_H2_CLASS} mt-3 text-balance`}>{copy.whyTitle}</h2>
+                <span
+                  aria-hidden="true"
+                  className="block mx-auto mt-2.5 h-[3px] w-12 rounded-full bg-[#F5A623]"
+                />
+                <p className="mt-3.5 text-base leading-relaxed text-[#5B6B7E]">{copy.whyIntro}</p>
               </RevealSection>
 
-              <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+              <div className="mt-9 sm:mt-11 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
                 {copy.whyCards.map((card, idx) => {
                   const tones = ['blue', 'teal', 'indigo', 'amber'] as const;
                   const tone = tones[idx % tones.length];
                   return (
                     <RevealGridItem key={card.id} index={idx} className="h-full">
-                      <div className="group ui-card-interactive p-6 flex flex-col items-start h-full">
-                        <div className="flex items-center gap-3 w-full">
-                          <IconBadge size="sm" tone={tone}>
+                      <div className="group ui-card-interactive border-t-2 border-t-[#D3E4F6] hover:border-t-[#F5A623] p-6 flex flex-col items-start h-full">
+                        <div className="flex items-center justify-between w-full">
+                          <IconBadge size="md" tone={tone}>
                             <WhyCardIcon id={card.id} />
                           </IconBadge>
-                          <h3 className="card-title">{card.title}</h3>
+                          <span className="font-heading text-xs font-bold text-[#2F73BF]/50 tabular-nums">
+                            {`0${idx + 1}`}
+                          </span>
                         </div>
-                        <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-[#5B6B7E] flex-1">
+                        <h3 className="card-title mt-4 group-hover:text-[#1E4E8C] transition-colors">
+                          {card.title}
+                        </h3>
+                        <p className="mt-2 text-sm sm:text-[15px] leading-relaxed text-[#5B6B7E] flex-1">
                           {card.description}
                         </p>
-                        <div className="mt-4 pt-1">
-                          <span className="inline-flex items-center rounded-full bg-[#F4F8FD] border border-[#E2ECF7] px-2.5 py-0.5 text-xs font-semibold text-[#1E4E8C]">
+                        <div className="mt-4 pt-3 w-full border-t border-[#F0F4F9] flex items-center justify-between">
+                          <span className="inline-flex items-center rounded-full bg-[#EAF3FC] border border-[#D3E4F6] px-2.5 py-0.5 text-xs font-semibold text-[#1E4E8C]">
                             {card.pill}
                           </span>
                         </div>
@@ -548,15 +566,30 @@ export function HomePage({
                 })}
               </div>
 
-              <RevealSection className="mt-8 sm:mt-10 flex flex-wrap items-center justify-center gap-3">
-                <Link to="/jobs" className="btn-primary">
-                  {copy.whyBrowseJobsCta}
+              <RevealSection className="mt-9 sm:mt-11 flex flex-wrap items-center justify-center gap-3">
+                <Link to="/jobs" className="btn-primary group">
+                  <span>{copy.whyBrowseJobsCta}</span>
+                  <ArrowRight
+                    className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                 </Link>
-                <Link to="/resume-builder" className="btn-secondary">
-                  {copy.whyBuildCvCta}
+                <Link to="/resume-builder" className="btn-secondary group">
+                  <span>{copy.whyBuildCvCta}</span>
+                  <ArrowRight
+                    className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                 </Link>
-                <Link to="/post-job" className="btn-secondary">
-                  {copy.whyPostJobCta}
+                <Link to="/post-job" className="btn-secondary group">
+                  <span>{copy.whyPostJobCta}</span>
+                  <ArrowRight
+                    className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                 </Link>
               </RevealSection>
             </div>
@@ -600,15 +633,20 @@ export function HomePage({
                       ))}
                     </ul>
                     <div className="pt-2">
-                      <Link to="/resume-builder" className="btn-primary">
+                      <Link to="/resume-builder" className="btn-primary group">
                         <FileText className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                         <span>{resumeCtaText}</span>
+                        <ArrowRight
+                          className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
                       </Link>
                     </div>
                   </div>
 
                   <div className="lg:col-span-5">
-                    <LazyIllustration name="miniCv" />
+                    <ModernResumePreviewCard />
                   </div>
                 </div>
               </div>
