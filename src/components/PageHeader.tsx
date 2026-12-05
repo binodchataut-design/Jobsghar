@@ -12,6 +12,7 @@ export function PageHeader({
   icon,
   title,
   subtitle,
+  nepaliSubtitle,
   topBar,
   actions,
   illustration,
@@ -21,6 +22,7 @@ export function PageHeader({
   icon: React.ReactNode;
   title: string;
   subtitle?: string;
+  nepaliSubtitle?: string;
   topBar?: React.ReactNode;
   actions?: React.ReactNode;
   illustration?: React.ReactNode;
@@ -61,6 +63,14 @@ export function PageHeader({
               <h1 className="page-title text-balance">{title}</h1>
               {subtitle && (
                 <p className="muted-text max-w-3xl leading-relaxed">{subtitle}</p>
+              )}
+              {nepaliSubtitle && (
+                <p
+                  lang="ne"
+                  className="text-sm text-[#5B6B7E] font-nepali max-w-3xl leading-relaxed"
+                >
+                  {nepaliSubtitle}
+                </p>
               )}
             </div>
           </div>

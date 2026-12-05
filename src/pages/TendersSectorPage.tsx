@@ -4,6 +4,7 @@ import { Link } from '../lib/router.tsx';
 import { isTenderClosed } from '../lib/bsDate.ts';
 import {
   TENDER_SECTOR_INTROS,
+  TENDER_SECTOR_NEPALI_INTROS,
   getRelatedTenderSectors,
   getTopLocationDistricts,
   districtToSlug,
@@ -134,7 +135,8 @@ export function TendersSectorPage({
           </div>
         }
         title={`${displaySector} ${copy.headingSuffix}`}
-        subtitle={lang === 'ne' ? copy.sectorIntroFallback : TENDER_SECTOR_INTROS[sector]}
+        subtitle={TENDER_SECTOR_INTROS[sector]}
+        nepaliSubtitle={TENDER_SECTOR_NEPALI_INTROS[sector]}
       />
 
       {totalOpenCount === 0 || visibleTenders.length === 0 ? (

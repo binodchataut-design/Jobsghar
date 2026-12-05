@@ -4,6 +4,7 @@ import type { PaginationMeta, Tender } from '../types/portal';
 import { TENDER_SECTORS, NEPAL_DISTRICTS } from '../types/portal';
 import { useRouter } from '../lib/router';
 import { isTenderClosingSoon, isTenderClosed } from '../lib/bsDate';
+import { TENDERS_PAGE_INTRO } from '../lib/landingData';
 import {
   SITE_COPY,
   formatStatNumber,
@@ -122,7 +123,8 @@ export function TendersPage({
       <PageHeader
         icon={<FileSpreadsheet className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
         title={copy.title}
-        subtitle={copy.subtitle}
+        subtitle={TENDERS_PAGE_INTRO.en}
+        nepaliSubtitle={TENDERS_PAGE_INTRO.ne}
         illustration={<LazyIllustration name="tendersHeader" eager />}
         className="mb-7"
       />

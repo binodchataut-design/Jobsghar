@@ -5,8 +5,9 @@ import { Link } from '../lib/router.tsx';
 import { isJobExpired } from '../lib/bsDate.ts';
 import {
   JOB_CATEGORY_INTROS,
+  JOB_CATEGORY_NEPALI_INTROS,
   districtToSlug,
-  getDistrictIntro,
+  getDistrictBilingualIntro,
   getNearbyDistricts,
   getRelatedJobCategories,
   getTopLocationDistricts,
@@ -126,14 +127,20 @@ export function JobsLandingPage({
       ? `${displayCategory} ${copy.categoryHeadingSuffix}`
       : `${copy.locationHeadingPrefix ? `${copy.locationHeadingPrefix} ` : ''}${displayDistrict}${copy.locationHeadingSuffix}`;
 
-  const introParagraph =
+  const districtIntro =
+    mode === 'location' && district
+      ? getDistrictBilingualIntro(district, totalOpenCount, translateLocation(district, 'ne'))
+      : null;
+
+  const introEnglish =
     mode === 'category' && category
-      ? lang === 'ne'
-        ? copy.categoryIntroFallback
-        : JOB_CATEGORY_INTROS[category]
-      : lang === 'ne'
-        ? copy.districtIntroTemplate(displayDistrict, totalOpenCount)
-        : getDistrictIntro(district!, totalOpenCount);
+      ? JOB_CATEGORY_INTROS[category]
+      : districtIntro?.en || '';
+
+  const introNepali =
+    mode === 'category' && category
+      ? JOB_CATEGORY_NEPALI_INTROS[category]
+      : districtIntro?.ne || '';
 
   const relatedCategories =
     mode === 'category' && category
@@ -197,7 +204,8 @@ export function JobsLandingPage({
           </div>
         }
         title={pageHeading}
-        subtitle={introParagraph}
+        subtitle={introEnglish}
+        nepaliSubtitle={introNepali}
       />
 
       {/* Open Jobs or Thin-Page Helpful Suggestions */}

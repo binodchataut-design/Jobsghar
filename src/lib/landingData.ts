@@ -72,44 +72,87 @@ export function slugToBlogCategory(slug: string): BlogCategory | null {
   return BLOG_CATEGORY_SLUG_MAP[slug.toLowerCase()] ?? null;
 }
 
+export interface BilingualIntro {
+  en: string;
+  ne: string;
+}
+
+export const JOBS_PAGE_INTRO: BilingualIntro = {
+  en: 'Browse verified job vacancies across all 77 districts of Nepal in banking, IT, NGOs, engineering, health, education, and public offices, with clear AD and Bikram Sambat deadlines and no login required.',
+  ne: 'नेपालका ७७ वटै जिल्लाका नयाँ जागिर र रिक्त पदहरू यहाँ सजिलै खोज्नुहोस्। निजी कम्पनी, बैंक, आईटी, एनजीओ तथा सरकारी जागिर र रोजगारका अवसरमा लगइन नगरी सिधै आवेदन दिन सकिन्छ।',
+};
+
+export const TENDERS_PAGE_INTRO: BilingualIntro = {
+  en: 'Track active public procurement notices, NCB bids, EOIs, and institutional tenders across Nepal with side-by-side AD and Bikram Sambat closing dates and direct links to official notices.',
+  ne: 'नेपालभरका सार्वजनिक निकाय, नगरपालिका र संस्थाहरूका नयाँ टेन्डर तथा बोलपत्र सूचनाहरू विक्रम संवत् र ईस्वी दुवै मितिसहित यहाँ हेर्न र आधिकारिक सूचनामा पुग्न सकिन्छ।',
+};
+
+export const RESUME_BUILDER_INTRO: BilingualIntro = {
+  en: 'Create a clean, employer-ready CV for private jobs, banks, NGOs, and Nepal Loksewa applications completely free in your browser—download as PDF or Word without creating an account.',
+  ne: 'जागिर र लोकसेवा तयारीका लागि सफा र पेशेवर सिभी आफ्नै ब्राउजरमा निःशुल्क बनाउनुहोस्। खाता नखोली नै पीडीएफ वा वर्ड फाइलमा सिभी डाउनलोड गर्न सकिन्छ।',
+};
+
 export const JOB_CATEGORY_INTROS: Record<JobCategory, string> = {
   IT:
-    'Nepal’s technology ecosystem spans Kathmandu Valley product studios, fintech pioneers, telecom integrators, and fast-growing outsourcing teams serving global clients. Software engineers, QA analysts, UI/UX designers, cloud administrators, and data specialists will find both on-site and hybrid roles listed here. Many IT employers evaluate GitHub repositories, live project portfolios, and practical problem-solving alongside formal degrees, making clean CVs and verified project links especially valuable when applying.',
+    'Explore software engineering, QA, UI/UX design, cloud, and data vacancies with Kathmandu Valley tech studios, fintech teams, and remote employers across Nepal. Each listing highlights clear role details and direct application steps.',
   'Banking & Finance':
-    'Commercial banks, development banks, microfinance institutions, insurance providers, and capital market firms recruit steadily across provincial branches and head offices in Nepal. Openings regularly cover teller operations, credit appraisal, branch management, internal audit, chartered accountancy, and compliance. Applicants who highlight knowledge of Nepal Rastra Bank guidelines, KYC procedures, customer service accuracy, and analytical spreadsheet fluency stand out strongly during shortlist screening.',
+    'Find current openings at commercial banks, development banks, microfinance institutions, insurance companies, and audit firms across Nepal. Compare district branches, eligibility, and application deadlines in AD and BS.',
   Education:
-    'Schools, Plus Two colleges, university departments, Montessori centers, and ed-tech academies across Nepal regularly hire dedicated subject teachers, academic coordinators, lab instructors, and administrative counselors. Whether you specialize in STEM subjects, English, management, or early childhood education, institutions look closely at teaching licenses, classroom communication clarity, and lesson planning experience. Check application instructions carefully, as many schools still accept in-person or direct form submissions.',
+    'Discover teaching, academic coordinator, lecturer, lab instructor, and school counselor vacancies at schools, Plus Two colleges, and academies nationwide. Review licensing notes and apply directly to hiring institutions.',
   Health:
-    'Hospitals, community clinics, diagnostic laboratories, and public health facilities nationwide depend on skilled medical officers, staff nurses, pharmacists, lab technicians, physiotherapists, and hospital administrators. Because clinical roles carry strict licensing standards, verify that your Nepal Medical Council, Nepal Nursing Council, or allied health registration is up to date and clearly visible on your CV before submitting applications to hiring institutions.',
+    'Browse verified hospital, clinic, pharmacy, laboratory, and public health roles for medical officers, staff nurses, and allied health professionals in Nepal. Check registration requirements and deadlines before applying.',
   'NGO/INGO':
-    'Development agencies, humanitarian partners, and local civil society organizations run vital programs across health, education, livelihoods, governance, and disaster resilience throughout Nepal’s seven provinces. Vacancies often seek program coordinators, monitoring and evaluation officers, social mobilizers, logistics leads, and grant accountants. Employers value field reporting discipline, coordination with local municipalities, fluency in Nepali and English, and structured experience documented clearly in your resume.',
+    'View field and office vacancies with development agencies, humanitarian organizations, and civil society projects across Nepal’s seven provinces. Filter program, M&E, finance, and logistics openings with clear timelines.',
   Engineering:
-    'Infrastructure expansion in hydropower, highways, municipal water supply, commercial buildings, and industrial plants drives steady demand for civil, electrical, mechanical, and geomatics engineers in Nepal. Consulting firms and contractors seek NEC-registered engineers, quantity surveyors, AutoCAD drafters, and site supervisors comfortable with field deployment outside major cities. Highlighting BOQ preparation, quality testing familiarity, and completed project scale helps technical recruiters assess fit quickly.',
+    'Search civil, electrical, mechanical, hydropower, and geomatics engineering openings with contractors, consultancies, and municipal projects across Nepal. Review NEC registration notes, site locations, and closing dates.',
   'Sales & Marketing':
-    'Fast-moving consumer goods distributors, digital brands, SaaS teams, banks, and retail networks compete actively across Nepal’s urban markets and highway corridors. Roles span territory sales executives, key account managers, brand strategists, digital performance marketers, and B2B business development leads. Strong candidates demonstrate regional market knowledge, distributor relationship experience, clear numeric targets achieved in prior territories, and confident bilingual negotiation skills.',
+    'Explore territory sales, brand management, digital marketing, distribution, and business development jobs across Nepal’s commercial hubs. Compare role types, districts, and direct employer application links.',
   Hospitality:
-    'From boutique Kathmandu heritage hotels and Pokhara lakeside resorts to Chitwan safari lodges, trekking operators, and fine-dining kitchens, hospitality remains one of Nepal’s signature service industries. Employers hire front-office executives, guest relations specialists, culinary staff, housekeeping supervisors, F&B service managers, and travel coordinators. Warm professionalism, multilingual communication, shift flexibility, and reservation software familiarity go a long way in this sector.',
+    'Find hotel, resort, trekking, culinary, front-office, and travel operations vacancies across Kathmandu, Pokhara, Chitwan, and Nepal’s tourism corridors. Check shift requirements and apply without creating an account.',
   Government:
-    'Public institutions, autonomous boards, local municipalities, provincial ministries, and state-owned enterprises publish contract, technical, and project-based openings alongside formal civil service calls. Positions frequently include municipal engineers, IT officers, legal advisors, agriculture technicians, and administrative assistants. Pay close attention to submission deadlines in Bikram Sambat and AD, required notarized academic documents, citizenship copies, and official portal application formats.',
+    'Track contract, technical, municipal, and public-institution vacancies alongside formal civil service calls across Nepal. Verify AD and Bikram Sambat deadlines and required documents before submitting your application.',
   Other:
-    'Employers across Nepal regularly hire for specialized, multi-disciplinary, administrative, logistics, operations, creative, and emerging roles that sit outside traditional industry tracks. Browse open vacancies listed under Other categories nationwide, review any role details provided by the hiring organization, and prepare a clean CV to apply quickly.',
+    'Browse administrative, logistics, operations, creative, and specialized job openings across Nepal that sit outside standard industry tracks. Review role details and prepare a clean CV to apply quickly.',
+};
+
+export const JOB_CATEGORY_NEPALI_INTROS: Record<JobCategory, string> = {
+  IT: 'नेपालका सफ्टवेयर कम्पनी र प्रविधि संस्थाहरूमा खुलेका आईटी जागिर तथा रिक्त पदहरू यहाँ हेर्नुहोस् र योग्य रोजगार अवसरमा आवेदन दिनुहोस्।',
+  'Banking & Finance': 'नेपालका वाणिज्य बैंक, विकास बैंक, लघुवित्त र बीमा कम्पनीहरूका ताजा जागिर तथा रिक्त पदहरू यहाँ एकै ठाउँमा उपलब्ध छन्।',
+  Education: 'देशभरका विद्यालय, कलेज र शैक्षिक संस्थाहरूमा शिक्षक तथा शैक्षिक रोजगारका लागि खुलेका रिक्त पदहरू यहाँ खोज्नुहोस्।',
+  Health: 'नेपालका अस्पताल, क्लिनिक र स्वास्थ्य संस्थाहरूमा चिकित्सक, नर्स तथा स्वास्थ्यकर्मीका लागि खुलेका जागिर र रिक्त पदहरू यहाँ हेर्नुहोस्।',
+  'NGO/INGO': 'नेपालका सातै प्रदेशमा कार्यरत राष्ट्रिय तथा अन्तर्राष्ट्रिय गैरसरकारी संस्था (एनजीओ/आईएनजीओ) का रोजगार अवसर र रिक्त पदहरू यहाँ उपलब्ध छन्।',
+  Engineering: 'जलविद्युत, सडक, निर्माण र परामर्श परियोजनाहरूमा सिभिल, इलेक्ट्रिकल र अन्य इन्जिनियरिङ जागिर तथा रिक्त पदहरू यहाँ खोज्नुहोस्।',
+  'Sales & Marketing': 'नेपालका प्रमुख सहर र बजार क्षेत्रका सेल्स, मार्केटिङ तथा व्यापार विस्तारसम्बन्धी जागिर र रोजगार अवसरहरू यहाँ हेर्नुहोस्।',
+  Hospitality: 'काठमाडौं, पोखरा, चितवन र पर्यटन क्षेत्रका होटल, रिसोर्ट तथा हस्पिटालिटी जागिर र रिक्त पदहरू यहाँ उपलब्ध छन्।',
+  Government: 'नगरपालिका, प्रदेश, संस्थान र सार्वजनिक निकायका सरकारी जागिर, लोकसेवा तथा करार रिक्त पदसम्बन्धी सूचनाहरू यहाँ हेर्नुहोस्।',
+  Other: 'प्रशासन, लजिस्टिक्स, सञ्चालन र अन्य विविध क्षेत्रका नेपालभरका नयाँ जागिर तथा रोजगार अवसरहरू यहाँ खोज्न सकिन्छ।',
 };
 
 export const TENDER_SECTOR_INTROS: Record<TenderSector, string> = {
   'Construction & Infrastructure':
-    'Road blacktopping, rural bridge trusses, municipal drainage, school buildings, and irrigation canals form the backbone of public works procurement across Nepal. Provincial infrastructure offices and rural municipalities publish National Competitive Bidding (NCB) and sealed quotation notices requiring valid contractor classification, tax clearance, and bid security guarantees. Review Bikram Sambat and Gregorian closing deadlines here before preparing documents on the official e-GP portal.',
+    'Track road blacktopping, rural bridge, drainage, school building, and irrigation public works tenders across Nepal. Review Bikram Sambat and Gregorian closing deadlines before submitting bids on the official e-GP portal.',
   'IT & Telecom':
-    'Digital governance initiatives, municipal tax portals, enterprise networking, data center upgrades, and CCTV or fiber expansions drive IT and telecommunications tenders in Nepal. Procuring entities typically request firm experience in comparable software or hardware deployments, qualified key technical personnel, and OEM authorization certificates. Tracking Expressions of Interest (EOI) and Request for Proposal (RFP) dates early gives your technical team time to craft compliant bids.',
+    'Follow digital governance, municipal portal, enterprise networking, data center, and telecom procurement notices across Nepal. Check EOI and RFP cutoffs early so your technical team can prepare compliant bids.',
   'Health & Medical':
-    'Provincial health logistics centers, referral hospitals, and local health posts regularly procure diagnostic analyzers, radiology machines, surgical consumables, ambulance fleets, and hospital furniture. Because patient safety standards are strict, notices commonly mandate Manufacturer Authorization Forms (MAF), ISO or CE/FDA quality certificates, and verified local biomedical maintenance capacity inside Nepal. Always confirm bid validity and sample submission rules inside the linked official notice.',
+    'Monitor hospital equipment, diagnostic analyzer, pharmaceutical, ambulance, and medical supply tenders from provincial health offices and hospitals. Confirm MAF and quality certificate rules inside the linked official notice.',
   'Consulting & Services':
-    'Feasibility studies, Detailed Project Reports (DPR), environmental assessments, third-party monitoring, financial audits, and capacity-building assignments are frequently procured under QCBS or least-cost selection across Nepal. Consulting firms and qualified individual experts should watch EOI shortlisting criteria closely, including firm registration age, relevant assignment turnover, and key expert CVs. Use our dual AD and BS closing date calendar to stay ahead of submission cutoffs.',
+    'Explore feasibility studies, DPRs, environmental assessments, monitoring, and audit assignments procured under QCBS or EOI across Nepal. Use dual AD and BS closing dates to plan proposal submissions accurately.',
   'Supply & Procurement':
-    'Government agencies, universities, security offices, and public corporations procure vehicles, office electronics, uniforms, laboratory consumables, printing materials, and agricultural inputs year-round. Successful suppliers keep PAN/VAT registration, annual tax clearance, and warehouse delivery capacity ready to meet strict delivery schedules. Compare notice numbers, estimated budgets, and location details right here before downloading the full bidding documents from the issuing portal.',
+    'Compare vehicle, office equipment, uniform, laboratory, and institutional supply notices issued by public bodies across Nepal. Verify notice numbers, budgets, and locations before downloading official bid documents.',
   'Energy & Hydropower':
-    'Substation equipment, transmission pole lines, distribution transformers, community solar micro-grids, and micro-hydro civil upgrades reflect Nepal’s ongoing investment in reliable clean power. Notices published by energy boards, rural cooperatives, and provincial ministries often allow joint ventures between licensed electrical and civil firms. Carefully verify kWp/kV capacity experience requirements, site visit schedules, and performance bond terms on the official bid notice.',
+    'View substation, transmission line, transformer, solar micro-grid, and hydropower civil procurement notices from energy boards and cooperatives. Confirm technical capacity requirements and closing deadlines before bidding.',
   Education:
-    'Universities, technical institutes, provincial education directorates, and community schools issue tenders for science laboratory kits, ICT computer labs, classroom furniture, textbook printing, and campus construction. Vendors and publishers must often present product samples alongside valid firm registration and tax clearance prior to evaluation. Check both the Bikram Sambat and English closing dates listed on each tender card so no deadline slips past.',
+    'Find university, technical institute, and school tenders for ICT labs, science kits, furniture, printing, and campus works across Nepal. Check both Bikram Sambat and English deadlines on every tender notice.',
+};
+
+export const TENDER_SECTOR_NEPALI_INTROS: Record<TenderSector, string> = {
+  'Construction & Infrastructure': 'सडक, पुल, भवन, ढल र सिँचाइसम्बन्धी निर्माण क्षेत्रका ताजा टेन्डर तथा बोलपत्र सूचनाहरू यहाँ विक्रम संवत् र ईस्वी मितिसहित हेर्नुहोस्।',
+  'IT & Telecom': 'सफ्टवेयर, नेटवर्क, डिजिटल पोर्टल तथा दूरसञ्चार उपकरण खरिदसम्बन्धी आईटी टेन्डर र बोलपत्र सूचनाहरू यहाँ उपलब्ध छन्।',
+  'Health & Medical': 'अस्पताल उपकरण, औषधि र स्वास्थ्य सामग्री आपूर्तिका लागि प्रकाशित स्वास्थ्य क्षेत्रका टेन्डर तथा बोलपत्र सूचनाहरू यहाँ खोज्नुहोस्।',
+  'Consulting & Services': 'डीपीआर, अध्ययन, अनुगमन, लेखापरीक्षण र परामर्श सेवाका लागि खुलेका टेन्डर, बोलपत्र र ईओआई सूचनाहरू यहाँ हेर्नुहोस्।',
+  'Supply & Procurement': 'सरकारी तथा सार्वजनिक निकायका सवारी, कार्यालय सामग्री र विविध वस्तु आपूर्तिका टेन्डर तथा बोलपत्र सूचनाहरू यहाँ उपलब्ध छन्।',
+  'Energy & Hydropower': 'जलविद्युत, प्रसारण लाइन, ट्रान्सफर्मर र सौर्य ऊर्जा परियोजनाका टेन्डर तथा बोलपत्र सूचनाहरू यहाँ मितिसहित हेर्नुहोस्।',
+  Education: 'विश्वविद्यालय, क्याम्पस र विद्यालयका प्रयोगशाला, फर्निचर, छपाइ तथा शैक्षिक सामग्रीका टेन्डर र बोलपत्र सूचनाहरू यहाँ खोज्नुहोस्।',
 };
 
 interface DistrictMeta {
@@ -587,14 +630,85 @@ const DISTRICT_META: Record<string, DistrictMeta> = {
 export function getDistrictIntro(district: string, openCount: number): string {
   const meta = DISTRICT_META[district];
   if (!meta) {
-    return `Explore verified job opportunities in ${district}, Nepal on JobsGhar. Employers across ${district} recruit in banking, education, healthcare, engineering, NGOs, and local commerce. Every listing includes clear qualification requirements, Bikram Sambat and AD application deadlines, and direct application links so you can review openings and apply with confidence.`;
+    return `Explore verified job opportunities in ${district}, Nepal on JobsGhar across banking, education, healthcare, engineering, NGOs, and local commerce. Every listing includes clear Bikram Sambat and AD deadlines so you can apply with confidence.`;
   }
   const availabilityNote =
     openCount > 0
-      ? `Currently ${openCount} open ${openCount === 1 ? 'vacancy is' : 'vacancies are'} active for candidates ready to work in ${district}, complete with Bikram Sambat and AD deadlines.`
-      : `New vacancies in ${district} are added after verification; check neighboring districts below or set your CV ready with our free Resume Builder while watching for upcoming openings.`;
+      ? `Currently ${openCount} open ${openCount === 1 ? 'vacancy is' : 'vacancies are'} active in ${district} with clear AD and Bikram Sambat deadlines.`
+      : `New vacancies in ${district} are published regularly after review; explore nearby districts below or prepare your CV with our free Resume Builder.`;
 
-  return `Located in ${meta.province} across the ${meta.belt}, ${district} offers diverse employment centered around ${meta.focus}. Employers hiring here prioritize dependable local experience, practical communication in Nepali and English, and clear documentation tailored to each role. ${availabilityNote}`;
+  return `Located in ${meta.province} across the ${meta.belt}, ${district} offers employment centered around ${meta.focus}. ${availabilityNote}`;
+}
+
+export function getDistrictBilingualIntro(
+  district: string,
+  openCount: number,
+  districtNepaliName?: string
+): BilingualIntro {
+  const nepaliLabel = districtNepaliName || district;
+  const meta = DISTRICT_META[district];
+  const en = getDistrictIntro(district, openCount);
+  const ne = meta
+    ? `${nepaliLabel} जिल्लामा उपलब्ध ताजा जागिर, रिक्त पद र रोजगारका अवसरहरू यहाँ हेर्नुहोस्। स्थानीय संस्था, बैंक, परियोजना तथा सरकारी कार्यालयका सूचनामा विक्रम संवत् र ईस्वी मितिसहित सिधै आवेदन दिन सकिन्छ।`
+    : `${nepaliLabel} जिल्लामा खुलेका नयाँ जागिर र रिक्त पदहरू यहाँ सजिलै खोज्नुहोस् र आवश्यक योग्यताअनुसार सिधै आवेदन दिनुहोस्।`;
+  return { en, ne };
+}
+
+export function getMatchingJobCategoryForBlog(
+  blogCategory: BlogCategory,
+  titleOrSlug = ''
+): { jobCategory: JobCategory; to: string; tenderTo?: string } {
+  const hay = titleOrSlug.toLowerCase();
+  if (/loksewa|government|sarkari|civil service|municipality/.test(hay)) {
+    return { jobCategory: 'Government', to: `/jobs/category/${jobCategoryToSlug('Government')}` };
+  }
+  if (/bank|finance|microfinance|audit|account/.test(hay)) {
+    return {
+      jobCategory: 'Banking & Finance',
+      to: `/jobs/category/${jobCategoryToSlug('Banking & Finance')}`,
+    };
+  }
+  if (/\bit\b|software|developer|tech|engineer/.test(hay)) {
+    const cat: JobCategory = /civil|hydro|mechanical|electrical|engineer/.test(hay)
+      ? 'Engineering'
+      : 'IT';
+    return { jobCategory: cat, to: `/jobs/category/${jobCategoryToSlug(cat)}` };
+  }
+  if (/ngo|ingo|development|humanitarian/.test(hay)) {
+    return { jobCategory: 'NGO/INGO', to: `/jobs/category/${jobCategoryToSlug('NGO/INGO')}` };
+  }
+  if (/hospital|nurse|doctor|health|medical|pharma/.test(hay)) {
+    return { jobCategory: 'Health', to: `/jobs/category/${jobCategoryToSlug('Health')}` };
+  }
+  if (/teacher|school|college|education/.test(hay)) {
+    return { jobCategory: 'Education', to: `/jobs/category/${jobCategoryToSlug('Education')}` };
+  }
+  if (/hotel|tourism|hospitality|trek/.test(hay)) {
+    return {
+      jobCategory: 'Hospitality',
+      to: `/jobs/category/${jobCategoryToSlug('Hospitality')}`,
+    };
+  }
+  if (/sales|marketing|brand/.test(hay)) {
+    return {
+      jobCategory: 'Sales & Marketing',
+      to: `/jobs/category/${jobCategoryToSlug('Sales & Marketing')}`,
+    };
+  }
+
+  const fallbackMap: Record<BlogCategory, { jobCategory: JobCategory; tenderTo?: string }> = {
+    'CV & Cover Letter': { jobCategory: 'IT' },
+    'Interview Tips': { jobCategory: 'Banking & Finance' },
+    'Job Search Safety': { jobCategory: 'NGO/INGO' },
+    'Tenders & e-GP': { jobCategory: 'Engineering', tenderTo: '/tenders' },
+    'Career Advice': { jobCategory: 'Government' },
+  };
+  const chosen = fallbackMap[blogCategory] || { jobCategory: 'IT' as JobCategory };
+  return {
+    jobCategory: chosen.jobCategory,
+    to: `/jobs/category/${jobCategoryToSlug(chosen.jobCategory)}`,
+    tenderTo: chosen.tenderTo,
+  };
 }
 
 export function getNearbyDistricts(district: string): string[] {

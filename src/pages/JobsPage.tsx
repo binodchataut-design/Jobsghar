@@ -10,6 +10,7 @@ import {
 } from '../types/portal';
 import { useRouter } from '../lib/router';
 import { isJobExpired } from '../lib/bsDate';
+import { JOBS_PAGE_INTRO } from '../lib/landingData';
 import {
   SITE_COPY,
   formatStatNumber,
@@ -154,7 +155,8 @@ export function JobsPage({
       <PageHeader
         icon={<Briefcase className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
         title={copy.title}
-        subtitle={copy.subtitle}
+        subtitle={JOBS_PAGE_INTRO.en}
+        nepaliSubtitle={JOBS_PAGE_INTRO.ne}
         className="mb-7"
       />
 

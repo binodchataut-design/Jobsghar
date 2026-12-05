@@ -27,6 +27,7 @@ import {
 } from '../lib/cvGuide';
 import { Link } from '../lib/router';
 import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
+import { RESUME_BUILDER_INTRO } from '../lib/landingData';
 import { CvFormEditor } from '../components/cv/CvFormEditor';
 import { CvPreviewSheet } from '../components/cv/CvPreviewSheet';
 import { CvFullPreviewModal } from '../components/cv/CvFullPreviewModal';
@@ -257,7 +258,8 @@ export function ResumeBuilderPage() {
       <PageHeader
         icon={<FileText className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
         title={copy.title}
-        subtitle={copy.subtitle}
+        subtitle={RESUME_BUILDER_INTRO.en}
+        nepaliSubtitle={RESUME_BUILDER_INTRO.ne}
         illustration={<LazyIllustration name="resumeHeader" eager />}
         className="print:hidden"
         actions={
