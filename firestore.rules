@@ -318,9 +318,10 @@ service cloud.firestore {
           'homeHeroDescription', 'homeSearchHelperText', 'homePostJobHeadline',
           'homePostJobBody', 'homePostJobCtaText', 'homeResumeEyebrow',
           'homeResumeHeadline', 'homeResumeBody', 'homeResumeCtaText',
+          'homeClosingCtaHeadline', 'homeClosingCtaSubtitle',
           'homeSectionOrder', 'homeShowCategories', 'homeShowWhy', 'homeShowLatestJobs',
           'homeShowLocations', 'homeShowLatestTenders', 'homeShowBlogHighlights',
-          'homeShowResumeBanner', 'homeShowPostJobBanner',
+          'homeShowResumeBanner', 'homeShowPostJobBanner', 'homeShowClosingCta',
           'adsEnabled', 'adPreviewMode', 'adsensePublisherId',
           'adSlotHomeBanner', 'adSlotJobsListFeed', 'adSlotJobDetailSidebar',
           'adSlotJobDetailAfterDesc', 'adSlotTendersFeed', 'adSlotResumeSidebar',
@@ -357,12 +358,14 @@ service cloud.firestore {
         && noScriptTag(data.homeResumeHeadline) && data.homeResumeHeadline.size() >= 2 && data.homeResumeHeadline.size() <= 140
         && noScriptTag(data.homeResumeBody) && data.homeResumeBody.size() <= 400
         && noScriptTag(data.homeResumeCtaText) && data.homeResumeCtaText.size() >= 2 && data.homeResumeCtaText.size() <= 60
+        && (!('homeClosingCtaHeadline' in data) || (noScriptTag(data.homeClosingCtaHeadline) && data.homeClosingCtaHeadline.size() <= 140))
+        && (!('homeClosingCtaSubtitle' in data) || (noScriptTag(data.homeClosingCtaSubtitle) && data.homeClosingCtaSubtitle.size() <= 300))
         && data.homeSectionOrder is list
         && data.homeSectionOrder.size() >= 1
-        && data.homeSectionOrder.size() <= 7
+        && data.homeSectionOrder.size() <= 8
         && data.homeSectionOrder.hasOnly([
           'categories', 'why', 'latestJobs', 'latestTenders',
-          'blogHighlights', 'resumeBanner', 'postJobBanner'
+          'blogHighlights', 'resumeBanner', 'postJobBanner', 'closingCta'
         ])
         && data.homeShowCategories is bool
         && (!('homeShowWhy' in data) || data.homeShowWhy is bool)
@@ -372,6 +375,7 @@ service cloud.firestore {
         && data.homeShowBlogHighlights is bool
         && data.homeShowResumeBanner is bool
         && data.homeShowPostJobBanner is bool
+        && (!('homeShowClosingCta' in data) || data.homeShowClosingCta is bool)
         && (!('adsEnabled' in data) || data.adsEnabled is bool)
         && (!('adPreviewMode' in data) || data.adPreviewMode is bool)
         && (!('adsensePublisherId' in data) || isValidAdsensePublisherId(data.adsensePublisherId))

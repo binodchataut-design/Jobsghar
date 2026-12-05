@@ -143,7 +143,7 @@ function resolvePageMetaInner(
       brand === DEFAULT_SITE_SETTINGS.siteName &&
       settings.tagline === DEFAULT_SITE_SETTINGS.tagline;
     const homeTitle = isDefaultBranding
-      ? 'Jobs in Nepal – Latest Vacancies & Tenders | JobsGhar'
+      ? 'Jobs in Nepal – Latest Vacancies, Tenders & Free CV Builder | JobsGhar'
       : settings.tagline
         ? `${brand} – ${settings.tagline}`
         : brand;

@@ -118,6 +118,7 @@ export function BlogListPage({
 
       <PageHeader
         icon={<BookOpen className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
+        tagline={copy.missionTaglineCareer}
         title={
           activeCategory
             ? `${activeCategoryLabel} ${copy.categoryHeadingSuffix}`

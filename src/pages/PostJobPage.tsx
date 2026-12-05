@@ -564,6 +564,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
         {/* Header & Free Note */}
         <PageHeader
           icon={<Briefcase className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
+          tagline={copy.missionTaglineTeam}
           title={copy.title}
           subtitle={copy.helperLine}
           topBar={

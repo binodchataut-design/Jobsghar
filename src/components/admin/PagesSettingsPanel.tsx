@@ -89,6 +89,7 @@ const HOME_SECTION_TOGGLE_KEY: Record<HomeSectionKey, keyof SiteSettings> = {
   blogHighlights: 'homeShowBlogHighlights',
   resumeBanner: 'homeShowResumeBanner',
   postJobBanner: 'homeShowPostJobBanner',
+  closingCta: 'homeShowClosingCta',
 };
 
 function isValidHttpsOrEmpty(val?: string): boolean {
@@ -452,6 +453,8 @@ export function PagesSettingsPanel({
           homeResumeHeadline: DEFAULT_SITE_SETTINGS.homeResumeHeadline,
           homeResumeBody: DEFAULT_SITE_SETTINGS.homeResumeBody,
           homeResumeCtaText: DEFAULT_SITE_SETTINGS.homeResumeCtaText,
+          homeClosingCtaHeadline: DEFAULT_SITE_SETTINGS.homeClosingCtaHeadline,
+          homeClosingCtaSubtitle: DEFAULT_SITE_SETTINGS.homeClosingCtaSubtitle,
           homeSectionOrder: [...DEFAULT_HOME_SECTION_ORDER],
           homeShowCategories: true,
           homeShowWhy: true,
@@ -460,6 +463,7 @@ export function PagesSettingsPanel({
           homeShowBlogHighlights: true,
           homeShowResumeBanner: true,
           homeShowPostJobBanner: true,
+          homeShowClosingCta: true,
         };
         await executeSaveSettings(next, 'Home Page content and layout reset to defaults.');
       },
@@ -1161,6 +1165,42 @@ export function PagesSettingsPanel({
                   maxLength={60}
                   value={settingsDraft.homePostJobCtaText}
                   onChange={(e) => updateSettingsField('homePostJobCtaText', e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Closing Call-to-Action Banner Copy */}
+          <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 sm:p-5 space-y-3.5">
+            <h3 className="font-heading text-sm font-bold text-[#1E4E8C]">
+              Closing Call-to-Action Banner Copy
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label htmlFor="home-closing-head" className="block text-xs font-medium text-[#1F2A37]">
+                  Closing Headline
+                </label>
+                <input
+                  id="home-closing-head"
+                  type="text"
+                  maxLength={140}
+                  value={settingsDraft.homeClosingCtaHeadline || ''}
+                  onChange={(e) => updateSettingsField('homeClosingCtaHeadline', e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label htmlFor="home-closing-sub" className="block text-xs font-medium text-[#1F2A37]">
+                  Closing Subtitle
+                </label>
+                <input
+                  id="home-closing-sub"
+                  type="text"
+                  maxLength={300}
+                  value={settingsDraft.homeClosingCtaSubtitle || ''}
+                  onChange={(e) => updateSettingsField('homeClosingCtaSubtitle', e.target.value)}
                   className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
                 />
               </div>

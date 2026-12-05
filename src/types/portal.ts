@@ -173,7 +173,8 @@ export type HomeSectionKey =
   | 'latestTenders'
   | 'blogHighlights'
   | 'resumeBanner'
-  | 'postJobBanner';
+  | 'postJobBanner'
+  | 'closingCta';
 
 export type SitePageSlug = 'about' | 'contact' | 'privacy' | 'terms';
 
@@ -219,6 +220,8 @@ export interface SiteSettings {
   homeResumeHeadline: string;
   homeResumeBody: string;
   homeResumeCtaText: string;
+  homeClosingCtaHeadline?: string;
+  homeClosingCtaSubtitle?: string;
   homeSectionOrder: HomeSectionKey[];
   homeShowCategories: boolean;
   homeShowWhy: boolean;
@@ -229,6 +232,7 @@ export interface SiteSettings {
   homeShowBlogHighlights: boolean;
   homeShowResumeBanner: boolean;
   homeShowPostJobBanner: boolean;
+  homeShowClosingCta: boolean;
   adsEnabled: boolean;
   adPreviewMode: boolean;
   adsensePublisherId?: string;

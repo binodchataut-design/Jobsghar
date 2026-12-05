@@ -72,6 +72,7 @@ export function AboutPage({ page }: { page?: SitePageContent }) {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-6">
       <PageHeader
         icon={<Info className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
+        tagline={copy.missionTaglineCareer}
         title={title}
         subtitle={subtitle || undefined}
       >

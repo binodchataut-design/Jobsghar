@@ -10,6 +10,7 @@ import React from 'react';
  */
 export function PageHeader({
   icon,
+  tagline,
   title,
   subtitle,
   nepaliSubtitle,
@@ -20,6 +21,7 @@ export function PageHeader({
   className = '',
 }: {
   icon: React.ReactNode;
+  tagline?: string;
   title: string;
   subtitle?: string;
   nepaliSubtitle?: string;
@@ -60,6 +62,11 @@ export function PageHeader({
             </span>
 
             <div className="min-w-0 flex-1 space-y-1.5">
+              {tagline && (
+                <p className="text-[13px] font-semibold text-[#2F73BF] tracking-normal leading-[1.5]">
+                  {tagline}
+                </p>
+              )}
               <h1 className="page-title text-balance">{title}</h1>
               {subtitle && (
                 <p className="muted-text max-w-3xl leading-relaxed">{subtitle}</p>

@@ -1126,6 +1126,10 @@ function mapSiteSettingsDoc(d: Record<string, unknown>): SiteSettings {
     homeResumeBody: typeof d.homeResumeBody === 'string' ? d.homeResumeBody : undefined,
     homeResumeCtaText:
       typeof d.homeResumeCtaText === 'string' ? d.homeResumeCtaText : undefined,
+    homeClosingCtaHeadline:
+      typeof d.homeClosingCtaHeadline === 'string' ? d.homeClosingCtaHeadline : undefined,
+    homeClosingCtaSubtitle:
+      typeof d.homeClosingCtaSubtitle === 'string' ? d.homeClosingCtaSubtitle : undefined,
     homeSectionOrder: normalizeHomeSectionOrder(d.homeSectionOrder) as HomeSectionKey[],
     homeShowCategories:
       typeof d.homeShowCategories === 'boolean' ? d.homeShowCategories : undefined,
@@ -1140,6 +1144,8 @@ function mapSiteSettingsDoc(d: Record<string, unknown>): SiteSettings {
       typeof d.homeShowResumeBanner === 'boolean' ? d.homeShowResumeBanner : undefined,
     homeShowPostJobBanner:
       typeof d.homeShowPostJobBanner === 'boolean' ? d.homeShowPostJobBanner : undefined,
+    homeShowClosingCta:
+      typeof d.homeShowClosingCta === 'boolean' ? d.homeShowClosingCta : undefined,
     adsEnabled: typeof d.adsEnabled === 'boolean' ? d.adsEnabled : undefined,
     adPreviewMode: typeof d.adPreviewMode === 'boolean' ? d.adPreviewMode : undefined,
     adsensePublisherId:
@@ -1255,6 +1261,10 @@ export async function saveSiteSettingsAdmin(
       homeResumeCtaText:
         settings.homeResumeCtaText.trim().slice(0, 60) ||
         DEFAULT_SITE_SETTINGS.homeResumeCtaText,
+      homeClosingCtaHeadline:
+        (settings.homeClosingCtaHeadline || '').trim().slice(0, 140) ||
+        DEFAULT_SITE_SETTINGS.homeClosingCtaHeadline,
+      homeClosingCtaSubtitle: (settings.homeClosingCtaSubtitle || '').trim().slice(0, 300),
       homeSectionOrder: normalizeHomeSectionOrder(settings.homeSectionOrder),
       homeShowCategories: Boolean(settings.homeShowCategories),
       homeShowWhy: Boolean(settings.homeShowWhy),
@@ -1263,6 +1273,7 @@ export async function saveSiteSettingsAdmin(
       homeShowBlogHighlights: Boolean(settings.homeShowBlogHighlights),
       homeShowResumeBanner: Boolean(settings.homeShowResumeBanner),
       homeShowPostJobBanner: Boolean(settings.homeShowPostJobBanner),
+      homeShowClosingCta: Boolean(settings.homeShowClosingCta),
       adsEnabled: Boolean(settings.adsEnabled),
       adPreviewMode: Boolean(settings.adPreviewMode),
       analyticsEnabled: Boolean(settings.analyticsEnabled),

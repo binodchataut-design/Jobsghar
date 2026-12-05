@@ -15,6 +15,7 @@ export const DEFAULT_HOME_SECTION_ORDER: HomeSectionKey[] = [
   'resumeBanner',
   'postJobBanner',
   'blogHighlights',
+  'closingCta',
 ];
 
 export const HOME_SECTION_LABELS: Record<
@@ -48,6 +49,10 @@ export const HOME_SECTION_LABELS: Record<
   postJobBanner: {
     title: 'Post a Job for Free Banner',
     description: 'Employer callout linking to the free /post-job submission form',
+  },
+  closingCta: {
+    title: 'Closing Call-to-Action',
+    description: 'Full-width closing banner above the footer with links to Jobs, Resume Builder, and Post a Job',
   },
 };
 
@@ -96,8 +101,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   announcementText: '',
   announcementLink: '',
   announcementColor: 'blue',
-  homeHeroHeadline: "Nepal's job portal",
-  homeHeroSubheadline: 'नेपालका उत्कृष्ट रोजगारी र टेन्डर सूचनाहरू एकै ठाउँमा',
+  homeHeroHeadline: "Your Career's New Home in Nepal.",
+  homeHeroSubheadline:
+    'Find jobs, NGO vacancies, Lok Sewa notices and tenders across Nepal, all in one place.',
   homeHeroDescription:
     'Explore verified vacancies and public tender notices across Kathmandu, Pokhara, Lalitpur, Biratnagar, and all 77 districts of Nepal.',
   homeSearchHelperText:
@@ -111,6 +117,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   homeResumeBody:
     'Create a clear, employer-ready resume formatted specifically for Nepali banks, tech companies, NGOs, and hospitality teams—completely free.',
   homeResumeCtaText: 'Build my CV free',
+  homeClosingCtaHeadline: 'Build Your Future, Right Here at Home.',
+  homeClosingCtaSubtitle:
+    'Search jobs, build your CV and post vacancies free, with no login needed.',
   homeSectionOrder: [...DEFAULT_HOME_SECTION_ORDER],
   homeShowCategories: true,
   homeShowWhy: true,
@@ -119,6 +128,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   homeShowBlogHighlights: true,
   homeShowResumeBanner: true,
   homeShowPostJobBanner: true,
+  homeShowClosingCta: true,
   adsEnabled: false,
   adPreviewMode: false,
   adsensePublisherId: '',
@@ -443,6 +453,10 @@ export function mergeSiteSettings(partial?: Partial<SiteSettings> | null): SiteS
     homeResumeBody: partial.homeResumeBody?.trim() ?? DEFAULT_SITE_SETTINGS.homeResumeBody,
     homeResumeCtaText:
       partial.homeResumeCtaText?.trim() || DEFAULT_SITE_SETTINGS.homeResumeCtaText,
+    homeClosingCtaHeadline:
+      partial.homeClosingCtaHeadline?.trim() || DEFAULT_SITE_SETTINGS.homeClosingCtaHeadline,
+    homeClosingCtaSubtitle:
+      partial.homeClosingCtaSubtitle?.trim() ?? DEFAULT_SITE_SETTINGS.homeClosingCtaSubtitle,
     homeSectionOrder: normalizeHomeSectionOrder(partial.homeSectionOrder),
     homeShowCategories:
       partial.homeShowCategories === undefined ? true : Boolean(partial.homeShowCategories),
@@ -459,6 +473,8 @@ export function mergeSiteSettings(partial?: Partial<SiteSettings> | null): SiteS
       partial.homeShowResumeBanner === undefined ? true : Boolean(partial.homeShowResumeBanner),
     homeShowPostJobBanner:
       partial.homeShowPostJobBanner === undefined ? true : Boolean(partial.homeShowPostJobBanner),
+    homeShowClosingCta:
+      partial.homeShowClosingCta === undefined ? true : Boolean(partial.homeShowClosingCta),
     adsEnabled: Boolean(partial.adsEnabled),
     adPreviewMode: Boolean(partial.adPreviewMode),
     adsensePublisherId: partial.adsensePublisherId?.trim() || '',

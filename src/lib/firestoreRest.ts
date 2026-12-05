@@ -221,6 +221,8 @@ function parseSiteSettingsSSR(doc: FirestoreDocument | null): SiteSettings {
     homeResumeHeadline: getOptStr(f, 'homeResumeHeadline'),
     homeResumeBody: f.homeResumeBody?.stringValue,
     homeResumeCtaText: getOptStr(f, 'homeResumeCtaText'),
+    homeClosingCtaHeadline: getOptStr(f, 'homeClosingCtaHeadline'),
+    homeClosingCtaSubtitle: f.homeClosingCtaSubtitle?.stringValue,
     homeSectionOrder:
       orderArr.length > 0 ? normalizeHomeSectionOrder(orderArr) : undefined,
     homeShowCategories: getOptBool(f, 'homeShowCategories'),
@@ -230,6 +232,7 @@ function parseSiteSettingsSSR(doc: FirestoreDocument | null): SiteSettings {
     homeShowBlogHighlights: getOptBool(f, 'homeShowBlogHighlights'),
     homeShowResumeBanner: getOptBool(f, 'homeShowResumeBanner'),
     homeShowPostJobBanner: getOptBool(f, 'homeShowPostJobBanner'),
+    homeShowClosingCta: getOptBool(f, 'homeShowClosingCta'),
     adsEnabled: getOptBool(f, 'adsEnabled'),
     adPreviewMode: getOptBool(f, 'adPreviewMode'),
     adsensePublisherId: getOptStr(f, 'adsensePublisherId'),

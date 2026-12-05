@@ -454,7 +454,9 @@ export const SITE_COPY = {
     },
     home: {
       heroBadge: 'Free for everyone',
-      heroHeadlineDefault: "Nepal's job portal",
+      heroHeadlineDefault: "Your Career's New Home in Nepal.",
+      heroSubheadlineDefault:
+        'Find jobs, NGO vacancies, Lok Sewa notices and tenders across Nepal, all in one place.',
       searchPlaceholder: 'Job title, skill or company',
       allNepal: 'All Nepal',
       searchButton: 'Search',
@@ -539,6 +541,12 @@ export const SITE_COPY = {
       guidesTitle: 'Career & Tender Guides',
       guidesSubtitle: 'Practical tips for job seekers and tender bidders across Nepal',
       readAllGuides: 'Read all guides',
+      closingCtaHeadlineDefault: 'Build Your Future, Right Here at Home.',
+      closingCtaSubtitleDefault:
+        'Search jobs, build your CV and post vacancies free, with no login needed.',
+      closingCtaBrowseJobs: 'Browse all jobs',
+      closingCtaBuildCv: 'Build my CV free',
+      closingCtaPostJob: 'Post a job free',
     },
     jobs: {
       title: 'Jobs in Nepal',
@@ -707,6 +715,7 @@ export const SITE_COPY = {
       shareThisNotice: 'Share this notice',
     },
     postJob: {
+      missionTaglineTeam: "Nepal's Next Chapter Starts With Your Team.",
       eyebrow: 'Employers in Nepal',
       title: 'Post a Job for Free',
       freeNote:
@@ -820,6 +829,7 @@ export const SITE_COPY = {
       },
     },
     blog: {
+      missionTaglineCareer: "Nepal's Next Chapter Starts With Your Career.",
       notFoundCategoryTitle: 'Blog Category Not Found',
       notFoundCategoryBody: 'The article category you are looking for does not exist on JobsGhar.',
       headingDefault: 'JobsGhar Career & Tender Guides',
@@ -848,6 +858,7 @@ export const SITE_COPY = {
       authorFallback: 'JobsGhar Team',
     },
     staticPages: {
+      missionTaglineCareer: "Nepal's Next Chapter Starts With Your Career.",
       aboutTitleDefault: 'About JobsGhar',
       aboutSubtitleDefault: "Nepal's simple job and tender portal",
       exploreOpenJobs: 'Explore Open Jobs',
@@ -1211,7 +1222,9 @@ export const SITE_COPY = {
     },
     home: {
       heroBadge: 'सबैका लागि निःशुल्क',
-      heroHeadlineDefault: 'नेपालको जागिर पोर्टल',
+      heroHeadlineDefault: 'नेपालमा तपाईंको करियरको नयाँ घर।',
+      heroSubheadlineDefault:
+        'नेपालभरका जागिर, एनजीओ रिक्त पद, लोकसेवा सूचना र टेन्डर, सबै एकै ठाउँमा।',
       searchPlaceholder: 'पद, सीप वा संस्थाको नाम',
       allNepal: 'सम्पूर्ण नेपाल',
       searchButton: 'खोज्नुहोस्',
@@ -1296,6 +1309,12 @@ export const SITE_COPY = {
       guidesTitle: 'करियर र टेन्डर गाइडहरू',
       guidesSubtitle: 'नेपालका रोजगारी खोज्ने र बोलपत्रदाताहरूका लागि उपयोगी टिप्स',
       readAllGuides: 'सबै गाइड पढ्नुहोस्',
+      closingCtaHeadlineDefault: 'आफ्नो भविष्य यहीँ, आफ्नै देशमा बनाउनुहोस्।',
+      closingCtaSubtitleDefault:
+        'जागिर खोज्नुहोस्, सिभी बनाउनुहोस् र रिक्त पद राख्नुहोस्, निःशुल्क र लगइन बिना।',
+      closingCtaBrowseJobs: 'सबै जागिर हेर्नुहोस्',
+      closingCtaBuildCv: 'निःशुल्क सिभी बनाउनुहोस्',
+      closingCtaPostJob: 'निःशुल्क जागिर राख्नुहोस्',
     },
     jobs: {
       title: 'नेपालका रोजगारीहरू',
@@ -1460,6 +1479,7 @@ export const SITE_COPY = {
       shareThisNotice: 'यो सूचना सेयर गर्नुहोस्',
     },
     postJob: {
+      missionTaglineTeam: 'नेपालको अर्को अध्याय तपाईंको टोलीबाट सुरु हुन्छ।',
       eyebrow: 'नेपालका रोजगारदाताहरूका लागि',
       title: 'निःशुल्क रोजगारी विज्ञापन राख्नुहोस्',
       freeNote:
@@ -1568,6 +1588,7 @@ export const SITE_COPY = {
       },
     },
     blog: {
+      missionTaglineCareer: 'नेपालको अर्को अध्याय तपाईंको करियरबाट सुरु हुन्छ।',
       notFoundCategoryTitle: 'ब्लग श्रेणी भेटिएन',
       notFoundCategoryBody: 'तपाईंले खोज्नुभएको लेख श्रेणी JobsGhar मा उपलब्ध छैन।',
       headingDefault: 'JobsGhar करियर र टेन्डर गाइडहरू',
@@ -1595,6 +1616,7 @@ export const SITE_COPY = {
       authorFallback: 'JobsGhar टोली',
     },
     staticPages: {
+      missionTaglineCareer: 'नेपालको अर्को अध्याय तपाईंको करियरबाट सुरु हुन्छ।',
       aboutTitleDefault: 'JobsGhar को बारेमा',
       aboutSubtitleDefault: 'नेपालको सरल रोजगारी र टेन्डर पोर्टल',
       exploreOpenJobs: 'खुला रोजगारी हेर्नुहोस्',

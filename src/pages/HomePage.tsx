@@ -170,10 +170,35 @@ export function HomePage({
     activeTenderSectors.length >= 4 ? activeTenderSectors : sortedTenderSectors;
 
   const isDefaultHeroHeadline =
+    !settings.homeHeroHeadline.trim() ||
     settings.homeHeroHeadline === DEFAULT_SITE_SETTINGS.homeHeroHeadline ||
+    settings.homeHeroHeadline === "Nepal's job portal" ||
     settings.homeHeroHeadline === 'Find your next job in Nepal';
-  const heroHeadlineText =
-    lang === 'ne' && isDefaultHeroHeadline ? copy.heroHeadlineDefault : settings.homeHeroHeadline;
+  const heroHeadlineText = isDefaultHeroHeadline
+    ? copy.heroHeadlineDefault
+    : settings.homeHeroHeadline;
+
+  const isDefaultHeroSubheadline =
+    !settings.homeHeroSubheadline.trim() ||
+    settings.homeHeroSubheadline === DEFAULT_SITE_SETTINGS.homeHeroSubheadline ||
+    settings.homeHeroSubheadline === 'नेपालका उत्कृष्ट रोजगारी र टेन्डर सूचनाहरू एकै ठाउँमा';
+  const heroSubheadlineText = isDefaultHeroSubheadline
+    ? copy.heroSubheadlineDefault
+    : settings.homeHeroSubheadline;
+
+  const isDefaultClosingHeadline =
+    !settings.homeClosingCtaHeadline?.trim() ||
+    settings.homeClosingCtaHeadline === DEFAULT_SITE_SETTINGS.homeClosingCtaHeadline;
+  const closingCtaHeadlineText = isDefaultClosingHeadline
+    ? copy.closingCtaHeadlineDefault
+    : settings.homeClosingCtaHeadline!;
+
+  const isDefaultClosingSubtitle =
+    !settings.homeClosingCtaSubtitle?.trim() ||
+    settings.homeClosingCtaSubtitle === DEFAULT_SITE_SETTINGS.homeClosingCtaSubtitle;
+  const closingCtaSubtitleText = isDefaultClosingSubtitle
+    ? copy.closingCtaSubtitleDefault
+    : settings.homeClosingCtaSubtitle!;
 
   const resumeEyebrowText =
     lang === 'ne' && settings.homeResumeEyebrow === DEFAULT_SITE_SETTINGS.homeResumeEyebrow
@@ -578,6 +603,65 @@ export function HomePage({
           </section>
         );
 
+      case 'closingCta':
+        if (!settings.homeShowClosingCta) return null;
+        return (
+          <section
+            key="closingCta"
+            className="relative overflow-hidden bg-[linear-gradient(135deg,#1E4E8C_0%,#2F73BF_100%)] text-white"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 1440 120"
+              preserveAspectRatio="none"
+              className="pointer-events-none select-none absolute inset-x-0 bottom-0 w-full h-14 sm:h-20 opacity-[0.08]"
+            >
+              <path
+                d="M0 120V84L135 46L270 76L425 28L575 68L735 18L890 62L1045 26L1195 68L1330 38L1440 60V120H0Z"
+                fill="#FFFFFF"
+              />
+            </svg>
+
+            <RevealSection className="relative z-10 max-w-[760px] mx-auto px-4 sm:px-6 py-[40px] sm:py-[56px] text-center">
+              <h2
+                className={`font-heading font-bold text-[28px] sm:text-[40px] text-white text-balance ${
+                  lang === 'ne' ? 'leading-[1.4] tracking-normal' : 'leading-[1.15]'
+                }`}
+              >
+                {closingCtaHeadlineText}
+              </h2>
+              <p
+                className={`mt-3 text-[16px] sm:text-[18px] text-white/85 max-w-[640px] mx-auto ${
+                  lang === 'ne' ? 'leading-[1.7] tracking-normal' : 'leading-[1.6]'
+                }`}
+              >
+                {closingCtaSubtitleText}
+              </p>
+
+              <div className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+                <Link
+                  to="/jobs"
+                  className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-xl bg-white text-[#1E4E8C] hover:bg-[#EAF3FC] active:scale-[0.98] font-semibold text-[15px] transition-all"
+                >
+                  {copy.closingCtaBrowseJobs}
+                </Link>
+                <Link
+                  to="/resume-builder"
+                  className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-xl border border-white/80 text-white hover:bg-white/10 active:scale-[0.98] font-semibold text-[15px] transition-all"
+                >
+                  {copy.closingCtaBuildCv}
+                </Link>
+                <Link
+                  to="/post-job"
+                  className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-xl border border-white/80 text-white hover:bg-white/10 active:scale-[0.98] font-semibold text-[15px] transition-all"
+                >
+                  {copy.closingCtaPostJob}
+                </Link>
+              </div>
+            </RevealSection>
+          </section>
+        );
+
       default:
         return null;
     }
@@ -639,9 +723,23 @@ export function HomePage({
             </span>
           </div>
 
-          <h1 className="mt-5 font-[family-name:var(--font-hero)] font-extrabold text-[40px] sm:text-[56px] lg:text-[72px] tracking-[-1.2px] lg:tracking-[-2px] leading-[1.06] text-[#1E4E8C] text-balance">
+          <h1
+            className={`mt-5 max-w-[860px] mx-auto font-[family-name:var(--font-hero)] font-extrabold text-[36px] sm:text-[48px] lg:text-[60px] text-[#1E4E8C] text-balance ${
+              lang === 'ne'
+                ? 'tracking-normal leading-[1.35]'
+                : 'tracking-[-0.5px] leading-[1.1]'
+            }`}
+          >
             {heroHeadlineText}
           </h1>
+
+          <p
+            className={`mt-3 max-w-[640px] mx-auto text-[16px] sm:text-[18px] text-[#5B6B7E] ${
+              lang === 'ne' ? 'leading-[1.8] tracking-normal' : 'leading-[1.6]'
+            }`}
+          >
+            {heroSubheadlineText}
+          </p>
 
           {/* Search Bar */}
           <form
