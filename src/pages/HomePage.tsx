@@ -822,7 +822,7 @@ export function HomePage({
       <section className="relative overflow-hidden bg-[linear-gradient(180deg,#EAF3FC_0%,#F7FBFF_70%,#FFFFFF_100%)]">
         <HeroScene />
 
-        <div className="relative z-10 max-w-[860px] mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-[148px] sm:pb-[192px] text-center">
+        <div className="relative z-10 max-w-[860px] mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-16 sm:pb-24 text-center">
           <p
             className={`min-h-[22px] sm:min-h-[24px] mb-2.5 text-[14px] text-[#5B6B7E] flex items-center justify-center ${
               lang === 'ne' ? 'leading-[1.5] tracking-normal' : 'leading-[1.4]'
