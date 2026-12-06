@@ -282,14 +282,6 @@ export function HomePage({
     ? copy.heroHeadlineDefault
     : settings.homeHeroHeadline;
 
-  const isDefaultHeroSubheadline =
-    !settings.homeHeroSubheadline.trim() ||
-    settings.homeHeroSubheadline === DEFAULT_SITE_SETTINGS.homeHeroSubheadline ||
-    settings.homeHeroSubheadline === 'नेपालका उत्कृष्ट रोजगारी र टेन्डर सूचनाहरू एकै ठाउँमा';
-  const heroSubheadlineText = isDefaultHeroSubheadline
-    ? copy.heroSubheadlineDefault
-    : settings.homeHeroSubheadline;
-
   const isDefaultClosingHeadline =
     !settings.homeClosingCtaHeadline?.trim() ||
     settings.homeClosingCtaHeadline === DEFAULT_SITE_SETTINGS.homeClosingCtaHeadline;
@@ -919,17 +911,6 @@ export function HomePage({
           >
             {heroHeadlineText}
           </h1>
-
-          {/* 3) Subtitle */}
-          <p
-            className={`mb-6 sm:mb-8 max-w-[620px] mx-auto text-balance font-normal text-[#475569] ${
-              lang === 'ne'
-                ? 'text-[17px] leading-[1.75]! tracking-normal!'
-                : 'text-[16px] sm:text-[18px] leading-[1.6]'
-            } ${shouldAnimateHero ? 'hero-stagger-item hero-delay-2' : ''}`}
-          >
-            {heroSubheadlineText}
-          </p>
 
           {/* 4) Search bar */}
           <form
