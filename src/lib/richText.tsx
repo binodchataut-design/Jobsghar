@@ -14,11 +14,24 @@ function renderInlineBold(text: string): React.ReactNode[] {
   });
 }
 
-export function FormattedText({ text }: { text: string }) {
+export function FormattedText({
+  text,
+  variant = 'default',
+}: {
+  text: string;
+  variant?: 'default' | 'article';
+}) {
   const lines = text.split(/\r?\n/);
   const blocks: React.ReactNode[] = [];
   let listType: 'ul' | 'ol' | null = null;
   let listItems: string[] = [];
+
+  const isArticle = variant === 'article';
+  const proseTextClass = isArticle
+    ? 'text-[16px] sm:text-[17px] leading-[1.75] [html[lang="ne"]_&]:leading-[1.9] text-[#1F2A37]/90'
+    : 'text-base leading-relaxed text-[#1F2A37]/90';
+  const listSpacingClass = isArticle ? 'space-y-2' : 'space-y-1.5';
+  const wrapperClass = isArticle ? 'space-y-4 max-w-[72ch]' : 'space-y-3';
 
   const flushList = (keyPrefix: number) => {
     if (listItems.length === 0 || !listType) return;
@@ -26,7 +39,7 @@ export function FormattedText({ text }: { text: string }) {
       blocks.push(
         <ol
           key={`ol-${keyPrefix}`}
-          className="list-decimal pl-5 space-y-1.5 text-base text-[#1F2A37]/90 leading-relaxed"
+          className={`list-decimal pl-5 ${listSpacingClass} ${proseTextClass}`}
         >
           {listItems.map((item, idx) => (
             <li key={idx}>{renderInlineBold(item)}</li>
@@ -37,7 +50,7 @@ export function FormattedText({ text }: { text: string }) {
       blocks.push(
         <ul
           key={`ul-${keyPrefix}`}
-          className="list-disc pl-5 space-y-1.5 text-base text-[#1F2A37]/90 leading-relaxed"
+          className={`list-disc pl-5 ${listSpacingClass} ${proseTextClass}`}
         >
           {listItems.map((item, idx) => (
             <li key={idx}>{renderInlineBold(item)}</li>
@@ -76,12 +89,12 @@ export function FormattedText({ text }: { text: string }) {
       return;
     }
     blocks.push(
-      <p key={`p-${idx}`} className="text-base text-[#1F2A37]/90 leading-relaxed">
+      <p key={`p-${idx}`} className={proseTextClass}>
         {renderInlineBold(trimmed)}
       </p>
     );
   });
   flushList(lines.length);
 
-  return <div className="space-y-3">{blocks}</div>;
+  return <div className={wrapperClass}>{blocks}</div>;
 }

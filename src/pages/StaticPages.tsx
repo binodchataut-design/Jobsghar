@@ -44,7 +44,10 @@ function resolveLocalizedHeader(
     resolved.title.trim() === def.title.trim() ? defaultTitles[slug] : resolved.title;
   const resolvedSub = (resolved.subtitle || '').trim();
   const defSub = (def.subtitle || '').trim();
-  const subtitle = resolvedSub === defSub ? defaultSubtitles[slug] : resolvedSub;
+  const isLegacyAboutNepaliDefault =
+    slug === 'about' && resolvedSub === 'नेपालको सरल र भरपर्दो रोजगारी तथा बोलपत्र पोर्टल';
+  const subtitle =
+    resolvedSub === defSub || isLegacyAboutNepaliDefault ? defaultSubtitles[slug] : resolvedSub;
   return { title, subtitle };
 }
 

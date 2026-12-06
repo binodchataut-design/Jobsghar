@@ -864,7 +864,7 @@ export function HomePage({
       <section className="relative overflow-hidden bg-[linear-gradient(180deg,#EAF3FC_0%,#F7FBFF_70%,#FFFFFF_100%)]">
         <HeroScene />
 
-        <div className="relative z-10 max-w-[860px] mx-auto px-4 sm:px-6 pt-9 sm:pt-12 pb-14 sm:pb-20 text-center">
+        <div className="relative z-10 max-w-[960px] mx-auto px-4 sm:px-6 pt-9 sm:pt-12 pb-14 sm:pb-20 text-center">
           <p
             className={`min-h-[22px] sm:min-h-[24px] mb-2 text-[14px] text-[#5B6B7E] flex items-center justify-center ${
               lang === 'ne' ? 'leading-[1.5] tracking-normal' : 'leading-[1.4]'
@@ -874,10 +874,10 @@ export function HomePage({
           </p>
 
           <h1
-            className={`mt-2 max-w-[860px] mx-auto font-[family-name:var(--font-hero)] font-extrabold text-[36px] sm:text-[48px] lg:text-[60px] text-[#1E4E8C] text-balance ${
+            className={`mt-2 mx-auto font-heading font-bold text-[28px] sm:text-[30px] md:text-[36px] lg:text-[44px] sm:whitespace-nowrap text-[#1E4E8C] ${
               lang === 'ne'
-                ? 'tracking-normal leading-[1.35]'
-                : 'tracking-[-0.5px] leading-[1.1]'
+                ? 'tracking-normal leading-[1.4]'
+                : 'tracking-[-0.02em] leading-[1.15]'
             }`}
           >
             {heroHeadlineText}

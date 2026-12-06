@@ -105,7 +105,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   homeHeroSubheadline:
     'Find jobs, NGO vacancies, Lok Sewa notices and tenders across Nepal, all in one place.',
   homeHeroDescription:
-    'Explore verified vacancies and public tender notices across Kathmandu, Pokhara, Lalitpur, Biratnagar, and all 77 districts of Nepal.',
+    'Explore reviewed vacancies and public tender notices across Kathmandu, Pokhara, Lalitpur, Biratnagar, and all 77 districts of Nepal.',
   homeSearchHelperText:
     'Search by job title, company, or select any of Nepal’s 77 districts to filter active openings.',
   homePostJobHeadline: 'Post a job for free',
@@ -256,10 +256,10 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, SitePageContent> = {
     id: 'about',
     slug: 'about',
     title: 'About JobsGhar',
-    subtitle: 'नेपालको सरल र भरपर्दो रोजगारी तथा बोलपत्र पोर्टल',
+    subtitle: "Nepal's simple job and tender portal",
     metaDescription:
       'Learn how JobsGhar connects job seekers, employers, and tender bidders across all 77 districts of Nepal with clarity and zero clutter.',
-    body: `JobsGhar (jobsghar.com) is built to make finding jobs and public tenders in Nepal simple, fast, and transparent. Many job portals clutter listings with confusing ads, hidden deadlines, and broken links. We focus on clear, verified information so candidates and organizations across all 77 districts can connect effortlessly.
+    body: `JobsGhar (jobsghar.com) is built to make finding jobs and public tenders in Nepal simple, fast, and transparent. Many job portals clutter listings with confusing ads, hidden deadlines, and broken links. We focus on clear, reviewed information so candidates and organizations across all 77 districts can connect effortlessly.
 
 ## Nepal-First
 

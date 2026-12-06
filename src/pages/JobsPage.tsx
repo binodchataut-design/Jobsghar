@@ -155,8 +155,7 @@ export function JobsPage({
       <PageHeader
         icon={<Briefcase className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
         title={copy.title}
-        subtitle={JOBS_PAGE_INTRO.en}
-        nepaliSubtitle={JOBS_PAGE_INTRO.ne}
+        subtitle={JOBS_PAGE_INTRO[lang]}
         className="mb-7"
       />
 

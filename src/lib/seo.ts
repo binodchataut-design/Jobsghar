@@ -433,10 +433,10 @@ function resolvePageMetaInner(
     const isDefaultHeroDesc =
       settings.homeHeroDescription === DEFAULT_SITE_SETTINGS.homeHeroDescription;
     const homeDescription = isDefaultHeroDesc
-      ? 'Find verified jobs in Nepal, government & private tenders with BS and AD dates, and build your CV with our free resume builder on JobsGhar across all 77 districts.'
+      ? 'Find reviewed jobs in Nepal, government & private tenders with BS and AD dates, and build your CV with our free resume builder on JobsGhar across all 77 districts.'
       : settings.homeHeroDescription ||
         settings.tagline ||
-        'Browse verified jobs, tenders, and resume tools in Nepal.';
+        'Browse reviewed jobs, tenders, and resume tools in Nepal.';
 
     return {
       title: homeTitle,
@@ -470,7 +470,7 @@ function resolvePageMetaInner(
       return {
         title: 'Search Jobs in Nepal | JobsGhar',
         description:
-          'Search verified full-time, part-time, contract, and remote jobs in Nepal by category, district, job type, and experience level on JobsGhar.',
+          'Search reviewed full-time, part-time, contract, and remote jobs in Nepal by category, district, job type, and experience level on JobsGhar.',
         canonicalUrl: `${base}/jobs`,
         robots: 'noindex, follow',
         ogType: 'website',
@@ -486,7 +486,7 @@ function resolvePageMetaInner(
     return {
       title: page > 1 ? `Browse Jobs in Nepal – Page ${page} | JobsGhar` : 'Browse Jobs in Nepal | JobsGhar',
       description:
-        'Search verified full-time, part-time, contract, and remote jobs in Nepal by category, district, job type, and experience level on JobsGhar.',
+        'Search reviewed full-time, part-time, contract, and remote jobs in Nepal by category, district, job type, and experience level on JobsGhar.',
       canonicalUrl: pager.canonicalUrl,
       prevUrl: pager.prevUrl,
       nextUrl: pager.nextUrl,
@@ -596,7 +596,7 @@ function resolvePageMetaInner(
       title: page > 1 ? `${countLabel} – Page ${page} | JobsGhar` : `${countLabel} | JobsGhar`,
       description:
         openCount > 0
-          ? `Explore ${openCount} verified open ${openCount === 1 ? 'job' : 'jobs'} in ${district}, Nepal across banking, IT, NGOs, engineering, education, and healthcare.`
+          ? `Explore ${openCount} reviewed open ${openCount === 1 ? 'job' : 'jobs'} in ${district}, Nepal across banking, IT, NGOs, engineering, education, and healthcare.`
           : `Currently 0 open jobs in ${district}, Nepal. Browse nearby districts or prepare your CV for free on JobsGhar.`,
       canonicalUrl: pager.canonicalUrl,
       prevUrl: pager.prevUrl,

@@ -258,8 +258,7 @@ export function ResumeBuilderPage() {
       <PageHeader
         icon={<FileText className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
         title={copy.title}
-        subtitle={RESUME_BUILDER_INTRO.en}
-        nepaliSubtitle={RESUME_BUILDER_INTRO.ne}
+        subtitle={RESUME_BUILDER_INTRO[lang]}
         illustration={<LazyIllustration name="resumeHeader" eager />}
         className="print:hidden"
         actions={

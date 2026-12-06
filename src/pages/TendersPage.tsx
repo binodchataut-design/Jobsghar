@@ -123,8 +123,7 @@ export function TendersPage({
       <PageHeader
         icon={<FileSpreadsheet className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
         title={copy.title}
-        subtitle={TENDERS_PAGE_INTRO.en}
-        nepaliSubtitle={TENDERS_PAGE_INTRO.ne}
+        subtitle={TENDERS_PAGE_INTRO[lang]}
         illustration={<LazyIllustration name="tendersHeader" eager />}
         className="mb-7"
       />

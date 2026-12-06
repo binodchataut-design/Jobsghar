@@ -135,8 +135,9 @@ export function TendersSectorPage({
           </div>
         }
         title={`${displaySector} ${copy.headingSuffix}`}
-        subtitle={TENDER_SECTOR_INTROS[sector]}
-        nepaliSubtitle={TENDER_SECTOR_NEPALI_INTROS[sector]}
+        subtitle={
+          lang === 'ne' ? TENDER_SECTOR_NEPALI_INTROS[sector] : TENDER_SECTOR_INTROS[sector]
+        }
       />
 
       {totalOpenCount === 0 || visibleTenders.length === 0 ? (

@@ -204,8 +204,7 @@ export function JobsLandingPage({
           </div>
         }
         title={pageHeading}
-        subtitle={introEnglish}
-        nepaliSubtitle={introNepali}
+        subtitle={lang === 'ne' ? introNepali : introEnglish}
       />
 
       {/* Open Jobs or Thin-Page Helpful Suggestions */}

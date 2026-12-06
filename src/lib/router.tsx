@@ -3,12 +3,14 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 interface RouterContextValue {
   pathname: string;
   search: string;
+  canGoBack: boolean;
   navigate: (to: string, options?: { replace?: boolean }) => void;
 }
 
 const RouterContext = createContext<RouterContextValue>({
   pathname: '/',
   search: '',
+  canGoBack: false,
   navigate: () => {},
 });
 
@@ -21,6 +23,12 @@ function splitUrl(url: string): { pathname: string; search: string } {
     pathname: url.slice(0, qIdx) || '/',
     search: url.slice(qIdx),
   };
+}
+
+function readHistoryIdx(): number {
+  if (typeof window === 'undefined') return 0;
+  const raw = (window.history.state as { jgIdx?: unknown } | null)?.jgIdx;
+  return typeof raw === 'number' && Number.isFinite(raw) && raw > 0 ? raw : 0;
 }
 
 export function RouterProvider({
@@ -39,13 +47,16 @@ export function RouterProvider({
     }
     return splitUrl(initialUrl);
   });
+  const [historyIdx, setHistoryIdx] = useState(() => readHistoryIdx());
 
   useEffect(() => {
-    const onPopState = () => {
+    const onPopState = (e: PopStateEvent) => {
       setLoc({
         pathname: window.location.pathname || '/',
         search: window.location.search || '',
       });
+      const raw = (e.state as { jgIdx?: unknown } | null)?.jgIdx;
+      setHistoryIdx(typeof raw === 'number' && Number.isFinite(raw) && raw > 0 ? raw : 0);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -54,17 +65,26 @@ export function RouterProvider({
   const navigate = useCallback((to: string, options?: { replace?: boolean }) => {
     if (typeof window === 'undefined') return;
     const next = splitUrl(to);
+    const currentIdx = readHistoryIdx();
     if (options?.replace) {
-      window.history.replaceState({}, '', to);
+      const existingState =
+        window.history.state && typeof window.history.state === 'object'
+          ? (window.history.state as Record<string, unknown>)
+          : {};
+      window.history.replaceState({ ...existingState, jgIdx: currentIdx }, '', to);
     } else {
-      window.history.pushState({}, '', to);
+      const nextIdx = currentIdx + 1;
+      window.history.pushState({ jgIdx: nextIdx }, '', to);
+      setHistoryIdx(nextIdx);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     setLoc(next);
   }, []);
 
   return (
-    <RouterContext.Provider value={{ pathname: loc.pathname, search: loc.search, navigate }}>
+    <RouterContext.Provider
+      value={{ pathname: loc.pathname, search: loc.search, canGoBack: historyIdx > 0, navigate }}
+    >
       {children}
     </RouterContext.Provider>
   );

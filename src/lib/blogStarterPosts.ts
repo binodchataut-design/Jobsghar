@@ -110,7 +110,7 @@ Sincerely,
 - **Writing more than one page:** Keep the letter concise—around 200 to 320 words is ideal.
 - **Repeating your entire CV word for word:** Highlight the top two or three connections to the job instead of copying every bullet point.
 
-Pair your letter with an organized CV using the [JobsGhar Resume Builder](/resume-builder), and explore verified openings across Nepal on our [Jobs page](/jobs).`,
+Pair your letter with an organized CV using the [JobsGhar Resume Builder](/resume-builder), and explore reviewed openings across Nepal on our [Jobs page](/jobs).`,
   },
   {
     slug: 'how-to-find-and-read-tender-notices-in-nepal-egp-basics',

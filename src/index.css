@@ -100,6 +100,15 @@
   .link-underline:focus-visible::after {
     transform: scaleX(1);
   }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* Subtle decorative hero ridge float & skeleton shimmer */
@@ -232,6 +241,20 @@
   animation: jgStrokeDraw 0.35s 0.2s ease-out both;
 }
 
+@keyframes jgBarFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.countdown-bar-fill {
+  transform-origin: left center;
+  animation: jgBarFill 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -245,7 +268,8 @@
   .closing-soon-dot,
   .skeleton-shimmer,
   .check-ring-draw,
-  .check-tick-draw {
+  .check-tick-draw,
+  .countdown-bar-fill {
     animation: none !important;
   }
 

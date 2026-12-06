@@ -78,8 +78,8 @@ export interface BilingualIntro {
 }
 
 export const JOBS_PAGE_INTRO: BilingualIntro = {
-  en: 'Browse verified job vacancies across all 77 districts of Nepal in banking, IT, NGOs, engineering, health, education, and public offices, with clear AD and Bikram Sambat deadlines and no login required.',
-  ne: 'नेपालका ७७ वटै जिल्लाका नयाँ जागिर र रिक्त पदहरू यहाँ सजिलै खोज्नुहोस्। निजी कम्पनी, बैंक, आईटी, एनजीओ तथा सरकारी जागिर र रोजगारका अवसरमा लगइन नगरी सिधै आवेदन दिन सकिन्छ।',
+  en: 'Browse reviewed job vacancies across all 77 districts of Nepal in banking, IT, NGOs, engineering, health, education, and public offices, with clear AD and Bikram Sambat deadlines and no login required.',
+  ne: 'नेपालका ७७ वटै जिल्लाका समीक्षा गरिएका र नयाँ जागिर तथा रिक्त पदहरू यहाँ सजिलै खोज्नुहोस्। निजी कम्पनी, बैंक, आईटी, एनजीओ तथा सरकारी जागिर र रोजगारका अवसरमा लगइन नगरी सिधै आवेदन दिन सकिन्छ।',
 };
 
 export const TENDERS_PAGE_INTRO: BilingualIntro = {
@@ -100,7 +100,7 @@ export const JOB_CATEGORY_INTROS: Record<JobCategory, string> = {
   Education:
     'Discover teaching, academic coordinator, lecturer, lab instructor, and school counselor vacancies at schools, Plus Two colleges, and academies nationwide. Review licensing notes and apply directly to hiring institutions.',
   Health:
-    'Browse verified hospital, clinic, pharmacy, laboratory, and public health roles for medical officers, staff nurses, and allied health professionals in Nepal. Check registration requirements and deadlines before applying.',
+    'Browse reviewed hospital, clinic, pharmacy, laboratory, and public health roles for medical officers, staff nurses, and allied health professionals in Nepal. Check registration requirements and deadlines before applying.',
   'NGO/INGO':
     'View field and office vacancies with development agencies, humanitarian organizations, and civil society projects across Nepal’s seven provinces. Filter program, M&E, finance, and logistics openings with clear timelines.',
   Engineering:
@@ -630,7 +630,7 @@ const DISTRICT_META: Record<string, DistrictMeta> = {
 export function getDistrictIntro(district: string, openCount: number): string {
   const meta = DISTRICT_META[district];
   if (!meta) {
-    return `Explore verified job opportunities in ${district}, Nepal on JobsGhar across banking, education, healthcare, engineering, NGOs, and local commerce. Every listing includes clear Bikram Sambat and AD deadlines so you can apply with confidence.`;
+    return `Explore reviewed job opportunities in ${district}, Nepal on JobsGhar across banking, education, healthcare, engineering, NGOs, and local commerce. Every listing includes clear Bikram Sambat and AD deadlines so you can apply with confidence.`;
   }
   const availabilityNote =
     openCount > 0
@@ -649,8 +649,8 @@ export function getDistrictBilingualIntro(
   const meta = DISTRICT_META[district];
   const en = getDistrictIntro(district, openCount);
   const ne = meta
-    ? `${nepaliLabel} जिल्लामा उपलब्ध ताजा जागिर, रिक्त पद र रोजगारका अवसरहरू यहाँ हेर्नुहोस्। स्थानीय संस्था, बैंक, परियोजना तथा सरकारी कार्यालयका सूचनामा विक्रम संवत् र ईस्वी मितिसहित सिधै आवेदन दिन सकिन्छ।`
-    : `${nepaliLabel} जिल्लामा खुलेका नयाँ जागिर र रिक्त पदहरू यहाँ सजिलै खोज्नुहोस् र आवश्यक योग्यताअनुसार सिधै आवेदन दिनुहोस्।`;
+    ? `${nepaliLabel} जिल्लामा उपलब्ध समीक्षा गरिएका र ताजा जागिर, रिक्त पद र रोजगारका अवसरहरू यहाँ हेर्नुहोस्। स्थानीय संस्था, बैंक, परियोजना तथा सरकारी कार्यालयका सूचनामा विक्रम संवत् र ईस्वी मितिसहित सिधै आवेदन दिन सकिन्छ।`
+    : `${nepaliLabel} जिल्लामा खुलेका समीक्षा गरिएका नयाँ जागिर र रिक्त पदहरू यहाँ सजिलै खोज्नुहोस् र आवश्यक योग्यताअनुसार सिधै आवेदन दिनुहोस्।`;
   return { en, ne };
 }
 
