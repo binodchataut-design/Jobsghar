@@ -7,6 +7,7 @@ import {
   FileText,
   CheckCircle2,
   ShieldCheck,
+  Calendar,
 } from 'lucide-react';
 import type {
   BlogPost,
@@ -72,6 +73,38 @@ function WhyCardIcon({ id }: { id: string }) {
   return <Briefcase {...props} />;
 }
 
+let heroEntrancePlayed = false;
+
+function formatHeroDateParts(
+  adDate: string,
+  lang: 'en' | 'ne',
+  copy: (typeof SITE_COPY)['en' | 'ne']['home']
+): { prefix: string; weekdaySuffix: string } {
+  const bs = adToBs(adDate);
+  const wdIdx = getWeekdayIndex(adDate);
+  if (!bs || wdIdx === null) {
+    return { prefix: '', weekdaySuffix: '' };
+  }
+  const weekday = copy.weekdays[wdIdx] || '';
+  const full =
+    lang === 'ne'
+      ? copy.namasteToday(
+          toNepaliDigits(bs.day),
+          bs.monthNameNe,
+          toNepaliDigits(bs.year),
+          weekday
+        )
+      : copy.namasteToday(String(bs.day), bs.monthNameEn, String(bs.year), weekday);
+  const commaIdx = full.lastIndexOf(',');
+  if (commaIdx === -1) {
+    return { prefix: full, weekdaySuffix: '' };
+  }
+  return {
+    prefix: full.slice(0, commaIdx),
+    weekdaySuffix: full.slice(commaIdx),
+  };
+}
+
 export function HomePage({
   jobs,
   tenders,
@@ -97,30 +130,16 @@ export function HomePage({
   const copy = SITE_COPY[lang].home;
   const common = SITE_COPY[lang].common;
 
-  const [namasteDateText, setNamasteDateText] = useState('');
+  const [shouldAnimateHero] = useState(() => !heroEntrancePlayed);
+  const [liveNepalAd, setLiveNepalAd] = useState(() => todayAd);
   const [typedPlaceholder, setTypedPlaceholder] = useState<string>(copy.searchPlaceholders[0]);
 
   useEffect(() => {
-    const nepalAd = getTodayNepalAd();
-    const bs = adToBs(nepalAd);
-    const wdIdx = getWeekdayIndex(nepalAd);
-    if (!bs || wdIdx === null) return;
-    const weekday = copy.weekdays[wdIdx] || '';
-    if (lang === 'ne') {
-      setNamasteDateText(
-        copy.namasteToday(
-          toNepaliDigits(bs.day),
-          bs.monthNameNe,
-          toNepaliDigits(bs.year),
-          weekday
-        )
-      );
-    } else {
-      setNamasteDateText(
-        copy.namasteToday(String(bs.day), bs.monthNameEn, String(bs.year), weekday)
-      );
-    }
-  }, [lang, copy]);
+    heroEntrancePlayed = true;
+    setLiveNepalAd(getTodayNepalAd());
+  }, []);
+
+  const heroDateParts = formatHeroDateParts(liveNepalAd || todayAd, lang, copy);
 
   useEffect(() => {
     const phrases = copy.searchPlaceholders;
@@ -864,39 +883,62 @@ export function HomePage({
       <section className="relative overflow-hidden bg-[linear-gradient(180deg,#EAF3FC_0%,#F7FBFF_70%,#FFFFFF_100%)]">
         <HeroScene />
 
-        <div className="relative z-10 max-w-[960px] mx-auto px-4 sm:px-6 pt-9 sm:pt-12 pb-14 sm:pb-20 text-center">
-          <p
-            className={`min-h-[22px] sm:min-h-[24px] mb-2 text-[14px] text-[#5B6B7E] flex items-center justify-center ${
-              lang === 'ne' ? 'leading-[1.5] tracking-normal' : 'leading-[1.4]'
+        <div className="relative z-10 max-w-[980px] mx-auto px-4 sm:px-6 pt-[28px] sm:pt-[40px] pb-[56px] sm:pb-[72px] text-center">
+          {/* 1) Date greeting pill */}
+          <div
+            className={`mb-3 sm:mb-4 flex justify-center ${
+              shouldAnimateHero ? 'hero-stagger-item hero-delay-0' : ''
             }`}
           >
-            {namasteDateText || '\u00A0'}
-          </p>
+            <p className="inline-flex items-center justify-center gap-1.5 h-8 px-[14px] rounded-full bg-white/80 border border-[#D3E4F6] text-[13px] sm:text-[14px] font-medium text-[#1E4E8C] leading-[1.4] tracking-normal whitespace-nowrap max-w-full">
+              <Calendar
+                className="w-4 h-4 text-[#2F73BF] shrink-0"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              {heroDateParts.prefix ? (
+                <span>
+                  {heroDateParts.prefix}
+                  {heroDateParts.weekdaySuffix && (
+                    <span className="hidden sm:inline">{heroDateParts.weekdaySuffix}</span>
+                  )}
+                </span>
+              ) : (
+                <span>{'\u00A0'}</span>
+              )}
+            </p>
+          </div>
 
+          {/* 2) Headline */}
           <h1
-            className={`mt-2 mx-auto font-heading font-bold text-[28px] sm:text-[30px] md:text-[36px] lg:text-[44px] sm:whitespace-nowrap text-[#1E4E8C] ${
+            className={`mb-4 mx-auto max-w-[900px] text-balance font-heading font-bold text-[clamp(2rem,4.6vw,3.5rem)] text-[#1E4E8C] ${
               lang === 'ne'
-                ? 'tracking-normal leading-[1.4]'
-                : 'tracking-[-0.02em] leading-[1.15]'
-            }`}
+                ? 'tracking-normal! leading-[1.35]!'
+                : 'tracking-[-0.01em] leading-[1.15]'
+            } ${shouldAnimateHero ? 'hero-stagger-item hero-delay-1' : ''}`}
           >
             {heroHeadlineText}
           </h1>
 
+          {/* 3) Subtitle */}
           <p
-            className={`mt-3 max-w-[640px] mx-auto text-[16px] sm:text-[18px] text-[#5B6B7E] ${
-              lang === 'ne' ? 'leading-[1.8] tracking-normal' : 'leading-[1.6]'
-            }`}
+            className={`mb-6 sm:mb-8 max-w-[620px] mx-auto text-balance font-normal text-[#475569] ${
+              lang === 'ne'
+                ? 'text-[17px] leading-[1.75]! tracking-normal!'
+                : 'text-[16px] sm:text-[18px] leading-[1.6]'
+            } ${shouldAnimateHero ? 'hero-stagger-item hero-delay-2' : ''}`}
           >
             {heroSubheadlineText}
           </p>
 
-          {/* Compact Unique Search Bar */}
+          {/* 4) Search bar */}
           <form
             onSubmit={handleSearch}
-            className="mx-auto mt-6 sm:mt-7 w-full max-w-[660px] bg-white/95 backdrop-blur-sm border border-[#D3E4F6] ring-4 ring-[#2F73BF]/[0.06] focus-within:ring-[#2F73BF]/15 focus-within:border-[#2F73BF] shadow-[0_10px_28px_rgba(30,78,140,0.09)] rounded-2xl sm:rounded-full p-2 sm:p-1.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-1.5 text-left transition-all"
+            className={`mx-auto mb-6 sm:mb-[28px] w-full max-w-[760px] sm:h-16 bg-white/95 backdrop-blur-sm border border-[#D3E4F6] ring-4 ring-[#2F73BF]/[0.06] focus-within:ring-[#2F73BF]/15 focus-within:border-[#2F73BF] shadow-[0_10px_28px_rgba(30,78,140,0.09)] rounded-2xl sm:rounded-full p-2 sm:px-2 sm:py-1.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-1.5 text-left transition-all ${
+              shouldAnimateHero ? 'hero-stagger-item hero-delay-3' : ''
+            }`}
           >
-            <div className="flex-1 min-w-0 flex items-center gap-2 px-3 min-h-[44px]">
+            <div className="flex-1 min-w-0 flex items-center gap-2 px-3 min-h-[44px] sm:h-[50px]">
               <label htmlFor="hero-job-keyword" className="sr-only">
                 {copy.searchSrLabel}
               </label>
@@ -913,11 +955,11 @@ export function HomePage({
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => setSearchFocused(false)}
                 placeholder={typedPlaceholder}
-                className="w-full min-w-0 min-h-[44px] bg-transparent text-[16px] sm:text-[15px] text-[#1F2A37] placeholder:text-[#5B6B7E] focus:outline-none"
+                className="w-full min-w-0 min-h-[44px] sm:h-[50px] bg-transparent text-[16px] text-[#1F2A37] placeholder:text-[#5B6B7E] focus:outline-none"
               />
             </div>
 
-            <div className="sm:w-40 min-w-0 flex items-center gap-1.5 px-3 min-h-[44px] rounded-xl sm:rounded-full bg-[#F4F8FD] hover:bg-[#EAF3FC] transition-colors">
+            <div className="sm:w-44 min-w-0 flex items-center gap-1.5 px-3 min-h-[44px] sm:h-[50px] rounded-xl sm:rounded-full bg-[#F4F8FD] hover:bg-[#EAF3FC] transition-colors">
               <label htmlFor="hero-job-district" className="sr-only">
                 {copy.allNepal}
               </label>
@@ -930,7 +972,7 @@ export function HomePage({
                 id="hero-job-district"
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
-                className="w-full min-w-0 min-h-[44px] bg-transparent text-[16px] sm:text-[14px] font-medium text-[#1E4E8C] focus:outline-none cursor-pointer"
+                className="w-full min-w-0 min-h-[44px] sm:h-[50px] bg-transparent text-[16px] sm:text-[14px] font-medium text-[#1E4E8C] focus:outline-none cursor-pointer"
               >
                 <option value="">{copy.allNepal}</option>
                 {NEPAL_DISTRICTS.map((d) => (
@@ -943,7 +985,7 @@ export function HomePage({
 
             <button
               type="submit"
-              className="group w-full sm:w-auto min-h-[44px] px-6 rounded-xl sm:rounded-full bg-[linear-gradient(135deg,#2F73BF_0%,#1E4E8C_100%)] hover:opacity-95 active:scale-[0.98] text-white text-[15px] font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer"
+              className="group w-full sm:w-auto min-h-[44px] sm:h-[50px] px-6 rounded-xl sm:rounded-full bg-[linear-gradient(135deg,#2F73BF_0%,#1E4E8C_100%)] hover:opacity-95 active:scale-[0.98] text-white text-[16px] font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer"
             >
               <span>{copy.searchButton}</span>
               <ArrowRight
@@ -954,15 +996,29 @@ export function HomePage({
             </button>
           </form>
 
-          {/* Live Stats Row */}
-          <div className="mt-8 sm:mt-10 flex flex-wrap items-start justify-center gap-8 sm:gap-14">
-            {heroStats.map((stat) => (
-              <div key={stat.key} className="text-center">
-                <div className="font-heading font-bold text-[22px] sm:text-[28px] leading-tight text-[#1E4E8C] tabular-nums">
-                  <CountUpNumber target={stat.numericValue} lang={lang} />
+          {/* 5) Live Stats Row */}
+          <div
+            className={`flex flex-wrap sm:flex-nowrap items-center justify-center gap-x-[14px] gap-y-4 sm:gap-x-[24px] ${
+              shouldAnimateHero ? 'hero-stagger-item hero-delay-4' : ''
+            }`}
+          >
+            {heroStats.map((stat, idx) => (
+              <React.Fragment key={stat.key}>
+                {idx > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="h-8 w-px bg-[#D3E4F6] shrink-0"
+                  />
+                )}
+                <div className="text-center">
+                  <div className="font-heading font-semibold text-[24px] sm:text-[28px] leading-tight text-[#1E4E8C] tabular-nums">
+                    <CountUpNumber target={stat.numericValue} lang={lang} />
+                  </div>
+                  <div className="text-[13px] sm:text-[14px] text-[#475569] mt-1 leading-[1.4] whitespace-nowrap">
+                    {stat.label}
+                  </div>
                 </div>
-                <div className="text-[14px] text-[#5B6B7E] mt-1">{stat.label}</div>
-              </div>
+              </React.Fragment>
             ))}
           </div>
         </div>

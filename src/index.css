@@ -255,6 +255,41 @@
   animation: jgBarFill 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+@keyframes jgHeroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-stagger-item {
+  animation: jgHeroFadeUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-delay-0 {
+  animation-delay: 0ms;
+}
+
+.hero-delay-1 {
+  animation-delay: 70ms;
+}
+
+.hero-delay-2 {
+  animation-delay: 140ms;
+}
+
+.hero-delay-3 {
+  animation-delay: 210ms;
+}
+
+.hero-delay-4 {
+  animation-delay: 280ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -269,7 +304,8 @@
   .skeleton-shimmer,
   .check-ring-draw,
   .check-tick-draw,
-  .countdown-bar-fill {
+  .countdown-bar-fill,
+  .hero-stagger-item {
     animation: none !important;
   }
 
