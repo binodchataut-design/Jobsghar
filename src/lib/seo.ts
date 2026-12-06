@@ -12,6 +12,7 @@ import { formatJobLocation, getJobRequirementsText } from '../types/portal.ts';
 import { isJobExpired, isTenderClosed, formatAdDate, adToBs } from './bsDate.ts';
 import { CV_FAQS } from './cvGuide.ts';
 import {
+  jobCategoryToSlug,
   slugToBlogCategory,
   slugToDistrict,
   slugToJobCategory,
@@ -24,6 +25,8 @@ import {
   mergeSiteSettings,
 } from './siteDefaults.ts';
 
+export type JsonLdPayload = Record<string, unknown> | Array<Record<string, unknown>> | null;
+
 export interface PageMeta {
   title: string;
   description: string;
@@ -33,9 +36,289 @@ export interface PageMeta {
   ogImage?: string;
   robots: string;
   ogType: 'website' | 'article';
-  jsonLd?: Record<string, unknown> | null;
+  jsonLd?: JsonLdPayload;
   googleSiteVerification?: string;
   bingSiteVerification?: string;
+}
+
+function truncateAtWordBoundary(text: string, maxLen: number): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLen) return clean;
+  if (maxLen <= 1) return clean.slice(0, maxLen);
+  const sliced = clean.slice(0, maxLen - 1);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const cut = lastSpace >= Math.floor(maxLen * 0.45) ? sliced.slice(0, lastSpace) : sliced;
+  return `${cut.replace(/[,.;:\-–—]+$/, '').trim()}…`;
+}
+
+function formatJobPageTitle(
+  title: string,
+  company: string,
+  displayLocation: string,
+  isNationwide: boolean
+): string {
+  const place = isNationwide ? 'Nepal' : displayLocation;
+  const fixedTail = `, ${place} | JobsGhar`;
+  const cleanTitle = title.replace(/\s+/g, ' ').trim();
+  let cleanCompany = company.replace(/\s+/g, ' ').trim();
+
+  const candidateFull = `${cleanTitle} – ${cleanCompany}${fixedTail}`;
+  if (candidateFull.length <= 60) {
+    return candidateFull;
+  }
+
+  // Ensure enough room for a readable title (>= 18 chars) before keeping full long company names
+  const maxCompanyForMinTitle = Math.max(12, 60 - fixedTail.length - 3 - 18);
+  if (cleanCompany.length > maxCompanyForMinTitle && 60 - (` – ${cleanCompany}${fixedTail}`).length < 18) {
+    cleanCompany = truncateAtWordBoundary(cleanCompany, maxCompanyForMinTitle);
+  }
+
+  const suffix = ` – ${cleanCompany}${fixedTail}`;
+  const availableTitleLen = 60 - suffix.length;
+  if (availableTitleLen >= 8) {
+    return `${truncateAtWordBoundary(cleanTitle, availableTitleLen)}${suffix}`;
+  }
+
+  return truncateAtWordBoundary(`${cleanTitle} | JobsGhar`, 60);
+}
+
+function formatJobMetaDescription(params: {
+  title: string;
+  company: string;
+  district: string;
+  jobType: string;
+  experienceLevel?: string;
+  salary?: string;
+  deadlineSentence: string;
+}): string {
+  const cleanTitle = params.title.replace(/\s+/g, ' ').trim();
+  const cleanCompany = params.company.replace(/\s+/g, ' ').trim();
+  const expPart =
+    params.experienceLevel && params.experienceLevel !== 'Not specified'
+      ? `${params.jobType}, ${params.experienceLevel}.`
+      : `${params.jobType}.`;
+  const salaryPart = params.salary?.trim()
+    ? `${params.salary.trim().replace(/\.+$/, '')}.`
+    : '';
+
+  const buildDesc = (
+    compText: string,
+    titleText: string,
+    salText: string,
+    ctaText: string
+  ) =>
+    [
+      `${compText} is hiring ${titleText} in ${params.district}.`,
+      expPart,
+      salText,
+      params.deadlineSentence,
+      ctaText,
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  const ctaOptions = [
+    'Apply free on JobsGhar.',
+    'Apply free on JobsGhar — no login required.',
+    'View full details and apply free on JobsGhar — no login needed.',
+    'View full job details, deadline and apply free on JobsGhar without login.',
+  ];
+
+  let desc = buildDesc(cleanCompany, cleanTitle, salaryPart, ctaOptions[0]);
+  if (desc.length < 140) {
+    for (const cta of ctaOptions.slice(1)) {
+      const candidate = buildDesc(cleanCompany, cleanTitle, salaryPart, cta);
+      if (candidate.length <= 155) {
+        desc = candidate;
+        if (desc.length >= 140) break;
+      }
+    }
+    return desc;
+  }
+
+  if (desc.length <= 155) {
+    return desc;
+  }
+
+  // Try dropping salary first if it keeps the rest within <= 155
+  if (salaryPart) {
+    const withoutSalary = buildDesc(cleanCompany, cleanTitle, '', ctaOptions[0]);
+    if (withoutSalary.length <= 155) {
+      if (withoutSalary.length < 140) {
+        const expanded = buildDesc(cleanCompany, cleanTitle, '', ctaOptions[1]);
+        if (expanded.length <= 155) return expanded;
+      }
+      return withoutSalary;
+    }
+  }
+
+  // Fit title and, if needed, cap very long company names so deadline & CTA stay intact
+  let comp = cleanCompany;
+  const overheadWithFullComp = buildDesc(comp, '', '', ctaOptions[0]).length;
+  if (155 - overheadWithFullComp < 20 && comp.length > 28) {
+    comp = truncateAtWordBoundary(comp, 28);
+  }
+  const overhead = buildDesc(comp, '', '', ctaOptions[0]).length;
+  const maxTitleLen = 155 - overhead;
+  if (maxTitleLen >= 12) {
+    let fitted = buildDesc(
+      comp,
+      truncateAtWordBoundary(cleanTitle, maxTitleLen),
+      '',
+      ctaOptions[0]
+    );
+    if (fitted.length < 140) {
+      for (const cta of [
+        ctaOptions[1],
+        'View details and apply free on JobsGhar.',
+        'Apply free without login on JobsGhar.',
+      ]) {
+        const expanded = buildDesc(
+          comp,
+          truncateAtWordBoundary(cleanTitle, maxTitleLen),
+          '',
+          cta
+        );
+        if (expanded.length <= 155 && expanded.length > fitted.length) {
+          fitted = expanded;
+          if (fitted.length >= 140) break;
+        }
+      }
+    }
+    if (fitted.length <= 155) {
+      return fitted;
+    }
+  }
+
+  return truncateAtWordBoundary(desc, 155);
+}
+
+function escapeSchemaHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function textToSimpleSchemaHtml(raw: string): string {
+  const lines = raw.replace(/\r\n?/g, '\n').split('\n');
+  const out: string[] = [];
+  let inUl = false;
+  let inOl = false;
+
+  const closeLists = () => {
+    if (inUl) {
+      out.push('</ul>');
+      inUl = false;
+    }
+    if (inOl) {
+      out.push('</ol>');
+      inOl = false;
+    }
+  };
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) {
+      closeLists();
+      continue;
+    }
+    const ulMatch = /^[-•*]\s+(.+)$/.exec(line);
+    if (ulMatch) {
+      if (inOl) {
+        out.push('</ol>');
+        inOl = false;
+      }
+      if (!inUl) {
+        out.push('<ul>');
+        inUl = true;
+      }
+      out.push(`<li>${escapeSchemaHtml(ulMatch[1])}</li>`);
+      continue;
+    }
+    const olMatch = /^\d+[.)]\s+(.+)$/.exec(line);
+    if (olMatch) {
+      if (inUl) {
+        out.push('</ul>');
+        inUl = false;
+      }
+      if (!inOl) {
+        out.push('<ol>');
+        inOl = true;
+      }
+      out.push(`<li>${escapeSchemaHtml(olMatch[1])}</li>`);
+      continue;
+    }
+    closeLists();
+    out.push(`<p>${escapeSchemaHtml(line)}</p>`);
+  }
+  closeLists();
+  return out.join('');
+}
+
+const JOB_EMPLOYMENT_TYPE_MAP: Record<string, string> = {
+  'Full-time': 'FULL_TIME',
+  'Part-time': 'PART_TIME',
+  Contract: 'CONTRACTOR',
+  Internship: 'INTERN',
+  Remote: 'FULL_TIME',
+};
+
+function parseBaseSalaryNpr(rawSalary?: string): Record<string, unknown> | undefined {
+  const input = (rawSalary || '').trim();
+  if (!input) return undefined;
+
+  // Avoid parsing ambiguous or incentive-mixed salary descriptions
+  if (/[+()]|negotiable|commensurate|company|rule|doe|depend|upto|up to/i.test(input)) {
+    return undefined;
+  }
+
+  let unitText: 'MONTH' | 'YEAR' | 'WEEK' | 'DAY' | 'HOUR' | null = null;
+  let core = input;
+  const periodMatch = /(?:\/|\bper\b|\bp\.?[ma]\.?|\b)\s*(month|months|mo|monthly|year|years|yr|yrs|annum|annual|annually|week|weeks|wk|weekly|day|days|daily|hour|hours|hr|hrs)\b\.?$/i.exec(
+    core
+  );
+  if (periodMatch) {
+    const token = periodMatch[1].toLowerCase();
+    if (/^(month|months|mo|monthly)$/.test(token)) unitText = 'MONTH';
+    else if (/^(year|years|yr|yrs|annum|annual|annually)$/.test(token)) unitText = 'YEAR';
+    else if (/^(week|weeks|wk|weekly)$/.test(token)) unitText = 'WEEK';
+    else if (/^(day|days|daily)$/.test(token)) unitText = 'DAY';
+    else if (/^(hour|hours|hr|hrs)$/.test(token)) unitText = 'HOUR';
+    core = core.slice(0, periodMatch.index).trim();
+  }
+
+  // Strip currency prefix (NPR, Rs, Rs., रु) and validate only numbers & separators remain
+  const cleaned = core
+    .replace(/\b(?:npr|rs\.?)\b/gi, '')
+    .replace(/रु\.?/g, '')
+    .replace(/\b(?:to|and)\b/gi, '-')
+    .trim();
+
+  const rangeMatch = /^(\d[\d,]*(?:\.\d+)?)\s*(?:[-–—]\s*(\d[\d,]*(?:\.\d+)?))?$/.exec(cleaned);
+  if (!rangeMatch) return undefined;
+
+  const minVal = Number(rangeMatch[1].replace(/,/g, ''));
+  const maxVal = rangeMatch[2] ? Number(rangeMatch[2].replace(/,/g, '')) : minVal;
+  if (!Number.isFinite(minVal) || !Number.isFinite(maxVal) || minVal <= 0 || maxVal <= 0) {
+    return undefined;
+  }
+  const low = Math.min(minVal, maxVal);
+  const high = Math.max(minVal, maxVal);
+  const resolvedUnit = unitText || (low >= 5000 ? 'MONTH' : null);
+  if (!resolvedUnit) return undefined;
+
+  return {
+    '@type': 'MonetaryAmount',
+    currency: 'NPR',
+    value: {
+      '@type': 'QuantitativeValue',
+      ...(low === high ? { value: low } : { minValue: low, maxValue: high }),
+      unitText: resolvedUnit,
+    },
+  };
 }
 
 function parsePageNumber(search?: string): number {
@@ -358,6 +641,7 @@ function resolvePageMetaInner(
     const displayLocation = formatJobLocation(job.location);
     const isNationwide = !job.location?.trim() || job.location.trim().toLowerCase() === 'nepal';
     const locationPhrase = isNationwide ? 'Nepal (Nationwide)' : `${displayLocation}, Nepal`;
+    const districtShort = isNationwide ? 'Nepal' : displayLocation;
 
     const reqText = getJobRequirementsText(job);
     const schemaDescParts = [trimmedDescription];
@@ -367,18 +651,15 @@ function resolvePageMetaInner(
     if (job.aboutCompany && job.aboutCompany.trim()) {
       schemaDescParts.push(`About ${trimmedCompany}:\n${job.aboutCompany.trim()}`);
     }
-    const schemaDescription = schemaDescParts.filter(Boolean).join('\n\n');
+    const schemaDescriptionHtml = textToSimpleSchemaHtml(schemaDescParts.filter(Boolean).join('\n\n'));
 
     const safeWebsite =
       job.companyWebsite && /^https:\/\//i.test(job.companyWebsite.trim())
         ? job.companyWebsite.trim()
         : undefined;
+    const directApplyHttps = Boolean(job.applyUrl && /^https:\/\//i.test(job.applyUrl.trim()));
 
-    const expMetaPart =
-      job.experienceLevel && job.experienceLevel !== 'Not specified'
-        ? ` · ${job.experienceLevel}`
-        : '';
-    const deadlineMetaPart = job.deadlineAuto
+    const deadlineSentence = job.deadlineAuto
       ? 'Open until filled.'
       : `Apply before ${formatAdDate(job.deadline)}.`;
 
@@ -388,43 +669,81 @@ function resolvePageMetaInner(
       trimmedCompany.length > 0 &&
       trimmedDescription.length >= 20;
 
+    const breadcrumbJsonLd = makeBreadcrumbJsonLd(base, [
+      { name: 'Home', path: '/' },
+      { name: 'Jobs', path: '/jobs' },
+      { name: job.category, path: `/jobs/category/${jobCategoryToSlug(job.category)}` },
+      { name: trimmedTitle || job.slug, path: `/jobs/${job.slug}` },
+    ]);
+
+    const parsedSalary = parseBaseSalaryNpr(job.salary);
+    const employmentType = JOB_EMPLOYMENT_TYPE_MAP[job.jobType] || 'FULL_TIME';
+    const isRemote = job.jobType === 'Remote';
+
+    const jobPostingJsonLd: Record<string, unknown> | null = canEmitJobPostingJsonLd
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'JobPosting',
+          title: trimmedTitle,
+          description: schemaDescriptionHtml,
+          url: canonicalUrl,
+          identifier: {
+            '@type': 'PropertyValue',
+            name: trimmedCompany,
+            value: job.slug,
+          },
+          datePosted: job.publishedAt,
+          validThrough: `${job.deadline}T23:59:59+05:45`,
+          employmentType,
+          ...(directApplyHttps ? { directApply: true } : {}),
+          hiringOrganization: {
+            '@type': 'Organization',
+            name: trimmedCompany,
+            ...(safeWebsite ? { sameAs: safeWebsite } : {}),
+            ...(job.logoUrl
+              ? {
+                  logo: job.logoUrl.startsWith('/') ? `${base}${job.logoUrl}` : job.logoUrl,
+                }
+              : {}),
+          },
+          jobLocation: {
+            '@type': 'Place',
+            address: {
+              '@type': 'PostalAddress',
+              ...(isNationwide ? {} : { addressLocality: displayLocation }),
+              addressCountry: 'NP',
+            },
+          },
+          ...(isRemote
+            ? {
+                jobLocationType: 'TELECOMMUTE',
+                applicantLocationRequirements: {
+                  '@type': 'Country',
+                  name: 'Nepal',
+                },
+              }
+            : {}),
+          ...(parsedSalary ? { baseSalary: parsedSalary } : {}),
+        }
+      : null;
+
     return {
-      title: `${trimmedTitle} at ${trimmedCompany} (${displayLocation}) | JobsGhar`,
+      title: formatJobPageTitle(trimmedTitle, trimmedCompany, displayLocation, isNationwide),
       description: expired
         ? `This job posting for ${trimmedTitle} at ${trimmedCompany} in ${locationPhrase} has expired.`
-        : `${trimmedTitle} at ${trimmedCompany} in ${locationPhrase}. ${job.jobType}${expMetaPart}. ${deadlineMetaPart}`,
+        : formatJobMetaDescription({
+            title: trimmedTitle,
+            company: trimmedCompany,
+            district: districtShort,
+            jobType: job.jobType,
+            experienceLevel: job.experienceLevel,
+            salary: job.salary,
+            deadlineSentence,
+          }),
       canonicalUrl,
       robots: expired ? 'noindex, nofollow' : 'index, follow',
       ogType: 'article',
-      jsonLd: canEmitJobPostingJsonLd
-        ? {
-            '@context': 'https://schema.org',
-            '@type': 'JobPosting',
-            title: trimmedTitle,
-            description: schemaDescription,
-            datePosted: job.publishedAt,
-            validThrough: `${job.deadline}T23:59:59+05:45`,
-            employmentType: job.jobType.toUpperCase().replace('-', '_'),
-            hiringOrganization: {
-              '@type': 'Organization',
-              name: trimmedCompany,
-              ...(safeWebsite ? { sameAs: safeWebsite } : {}),
-              ...(job.logoUrl
-                ? {
-                    logo: job.logoUrl.startsWith('/') ? `${base}${job.logoUrl}` : job.logoUrl,
-                  }
-                : {}),
-            },
-            jobLocation: {
-              '@type': 'Place',
-              address: {
-                '@type': 'PostalAddress',
-                ...(isNationwide ? {} : { addressLocality: displayLocation }),
-                addressCountry: 'NP',
-              },
-            },
-          }
-        : null,
+      jsonLd: jobPostingJsonLd ? [jobPostingJsonLd, breadcrumbJsonLd] : breadcrumbJsonLd,
     };
   }
 

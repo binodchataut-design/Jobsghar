@@ -87,32 +87,24 @@ function upsertLinkRel(rel: 'canonical' | 'prev' | 'next', href: string | undefi
   link.setAttribute('href', href);
 }
 
-function upsertJsonLd(data: Record<string, unknown> | null | undefined) {
+function upsertJsonLd(
+  data: Record<string, unknown> | Array<Record<string, unknown>> | null | undefined
+) {
   const existingScripts = Array.from(
     document.head.querySelectorAll('script[type="application/ld+json"]')
   ) as HTMLScriptElement[];
 
-  if (!data) {
-    existingScripts.forEach((s) => s.remove());
-    return;
-  }
+  existingScripts.forEach((s) => s.remove());
+  if (!data) return;
 
-  let script =
-    existingScripts.find((s) => s.getAttribute('data-jobsghar-ld') === 'true') ||
-    existingScripts[0] ||
-    null;
-
-  existingScripts.forEach((s) => {
-    if (s !== script) s.remove();
-  });
-
-  if (!script) {
-    script = document.createElement('script');
+  const items = Array.isArray(data) ? data : [data];
+  for (const item of items) {
+    const script = document.createElement('script');
     script.type = 'application/ld+json';
+    script.setAttribute('data-jobsghar-ld', 'true');
+    script.textContent = JSON.stringify(item);
     document.head.appendChild(script);
   }
-  script.setAttribute('data-jobsghar-ld', 'true');
-  script.textContent = JSON.stringify(data);
 }
 
 function normalizePath(path: string): string {

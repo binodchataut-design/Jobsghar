@@ -93,7 +93,7 @@ export function Footer({
   return (
     <div className="mt-20 print:hidden">
       <DhakaZigzagBorder />
-      <footer className="bg-[#1E4E8C] text-white">
+      <footer id="site-footer" className="bg-[#1E4E8C] text-white">
       <div className="page-container py-12">
         {/* Main Minimal Row: Brand Left + 3 Short Link Columns Right */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/15">

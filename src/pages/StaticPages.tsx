@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Calendar, FileText, Info, Mail, MapPin, Phone, Shield } from 'lucide-react';
 import type { SitePageContent, SitePageSlug, SiteSettings } from '../types/portal';
 import { DEFAULT_SITE_PAGES, mergeSitePage, mergeSiteSettings } from '../lib/siteDefaults';
 import { BlogArticleBody } from '../lib/blogRenderer';
-import { Link } from '../lib/router';
+import { Link, useRouter } from '../lib/router';
 import {
   SITE_COPY,
   formatLocalizedDualDate,
@@ -107,11 +107,25 @@ export function ContactPage({
   const resolvedSettings = mergeSiteSettings(settings);
   const updatedLabel = formatUpdatedDateLabel(resolvedPage.updatedAt, lang);
 
+  const { search } = useRouter();
+  const initialSubject = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search).get(
+    'subject'
+  ) || '';
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [subject, setSubject] = useState(initialSubject);
   const [message, setMessage] = useState('');
   const [hasError, setHasError] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    const querySubject =
+      new URLSearchParams(search.startsWith('?') ? search.slice(1) : search).get('subject') || '';
+    if (querySubject) {
+      setSubject(querySubject);
+    }
+  }, [search]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -181,6 +195,7 @@ export function ContactPage({
                     setSubmitted(false);
                     setName('');
                     setEmail('');
+                    setSubject('');
                     setMessage('');
                   }}
                   className="btn-secondary mt-2"
@@ -225,7 +240,23 @@ export function ContactPage({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={copy.emailPlaceholder}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+                />
+              </div>
+              <div>
+                <label
+                  className="block text-sm font-medium text-[#1F2A37] mb-1.5"
+                  htmlFor="contact-subject"
+                >
+                  {copy.subjectLabel} <span className="text-xs text-[#5B6B7E] font-normal">{common.optionalTag}</span>
+                </label>
+                <input
+                  id="contact-subject"
+                  type="text"
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  placeholder={copy.subjectPlaceholder}
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
                 />
               </div>
               <div>

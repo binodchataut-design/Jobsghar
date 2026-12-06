@@ -189,7 +189,7 @@ export function trackJobApplyClick(params: {
 }
 
 export function trackJobShareClick(params: {
-  method: 'whatsapp' | 'facebook' | 'copy';
+  method: 'whatsapp' | 'viber' | 'facebook' | 'copy' | 'native';
   itemSlug: string;
   contentType: 'job' | 'blog';
 }): void {

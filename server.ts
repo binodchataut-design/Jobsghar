@@ -594,17 +594,34 @@ function buildScopedInitialData(params: {
   if (cleanPath.startsWith('/jobs/')) {
     const slug = decodeURIComponent(cleanPath.slice('/jobs/'.length));
     const job = !slug.includes('/') ? jobs.find((j) => j.slug === slug) : undefined;
-    const related = job
-      ? jobs
-          .filter(
-            (j) =>
-              j.slug !== job.slug &&
-              j.status === 'published' &&
-              !isJobExpired(j.deadline, todayAd) &&
-              (j.category === job.category || j.location === job.location)
-          )
-          .slice(0, 4)
-      : [];
+    let related: Job[] = [];
+    if (job) {
+      const openPool = jobs
+        .filter(
+          (j) =>
+            j.slug !== job.slug &&
+            j.status === 'published' &&
+            !isJobExpired(j.deadline, todayAd)
+        )
+        .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+
+      const sameCategory = openPool.filter((j) => j.category === job.category).slice(0, 3);
+      const isNationwide =
+        !job.location?.trim() || job.location.trim().toLowerCase() === 'nepal';
+      const catSlugs = new Set(sameCategory.map((j) => j.slug));
+      const sameDistrict = isNationwide
+        ? []
+        : openPool
+            .filter(
+              (j) =>
+                !catSlugs.has(j.slug) &&
+                j.location.trim().toLowerCase() === job.location.trim().toLowerCase()
+            )
+            .slice(0, 3);
+      const pickedSlugs = new Set([...sameCategory, ...sameDistrict].map((j) => j.slug));
+      const latestFallback = openPool.filter((j) => !pickedSlugs.has(j.slug)).slice(0, 4);
+      related = [...sameCategory, ...sameDistrict, ...latestFallback];
+    }
     return {
       jobs: job ? [job, ...related] : [],
       tenders: [],

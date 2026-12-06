@@ -65,9 +65,17 @@ export function render(
 
   const html = renderToString(<App initialData={data} initialUrl={url} />);
 
-  const jsonLdScript = meta.jsonLd
-    ? `<script type="application/ld+json" data-jobsghar-ld="true">${JSON.stringify(meta.jsonLd).replace(/</g, '\\u003c')}</script>`
-    : '';
+  const jsonLdItems = meta.jsonLd
+    ? Array.isArray(meta.jsonLd)
+      ? meta.jsonLd
+      : [meta.jsonLd]
+    : [];
+  const jsonLdScript = jsonLdItems
+    .map(
+      (item) =>
+        `<script type="application/ld+json" data-jobsghar-ld="true">${JSON.stringify(item).replace(/</g, '\\u003c')}</script>`
+    )
+    .join('\n    ');
 
   const siteName = data.siteSettings?.siteName || 'JobsGhar';
   const headTags = [
