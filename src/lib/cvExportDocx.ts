@@ -923,7 +923,7 @@ function buildStandardDocxChildren(
               width: { size: 60, type: WidthType.PERCENTAGE },
               borders: NO_BORDERS,
               shading:
-                cv.template === 'modern-blue'
+                cv.template === 'modern-blue' || cv.template === 'modern-photo'
                   ? { type: ShadingType.CLEAR, color: 'auto', fill: softHex }
                   : undefined,
               margins: { top: 90, bottom: 110, left: 110, right: 110 },
@@ -933,7 +933,7 @@ function buildStandardDocxChildren(
               width: { size: 40, type: WidthType.PERCENTAGE },
               borders: NO_BORDERS,
               shading:
-                cv.template === 'modern-blue'
+                cv.template === 'modern-blue' || cv.template === 'modern-photo'
                   ? { type: ShadingType.CLEAR, color: 'auto', fill: softHex }
                   : undefined,
               margins: { top: 90, bottom: 110, left: 110, right: 110 },

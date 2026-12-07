@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   Download,
   FileText,
@@ -28,9 +28,15 @@ import {
 import { Link } from '../lib/router';
 import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
 import { RESUME_BUILDER_INTRO } from '../lib/landingData';
+import { buildSamplePreviewCv, isCvEditorEmpty } from '../lib/cvSamples';
 import { CvFormEditor } from '../components/cv/CvFormEditor';
 import { CvPreviewSheet } from '../components/cv/CvPreviewSheet';
 import { CvFullPreviewModal } from '../components/cv/CvFullPreviewModal';
+import {
+  CvTemplateGallery,
+  type CvGalleryPreviewPayload,
+  type CvGallerySelection,
+} from '../components/cv/CvTemplateGallery';
 import { ConfirmDialog } from '../components/admin/ConfirmDialog';
 import { AdSlot } from '../components/AdSlot';
 import { trackResumeDownload } from '../lib/analytics';
@@ -57,6 +63,10 @@ export function ResumeBuilderPage() {
   const [exportError, setExportError] = useState('');
   const [popupBlocked, setPopupBlocked] = useState(false);
   const [fullPreviewOpen, setFullPreviewOpen] = useState(false);
+  const [samplePreview, setSamplePreview] = useState<CvGalleryPreviewPayload | null>(null);
+  const editorWorkspaceRef = useRef<HTMLDivElement | null>(null);
+
+  const editorEmpty = useMemo(() => isCvEditorEmpty(cv), [cv]);
 
   const templateOptions: {
     id: CvTemplateId;
@@ -69,6 +79,11 @@ export function ResumeBuilderPage() {
       id: 'modern-blue',
       label: copy.templates['modern-blue'].label,
       desc: copy.templates['modern-blue'].desc,
+    },
+    {
+      id: 'modern-photo',
+      label: copy.templates['modern-photo'].label,
+      desc: copy.templates['modern-photo'].desc,
     },
     { id: 'compact', label: copy.templates.compact.label, desc: copy.templates.compact.desc },
     {
@@ -252,6 +267,62 @@ export function ResumeBuilderPage() {
   const setAccent = (accentColor: CvAccentId) => setCv((prev) => ({ ...prev, accentColor }));
   const setFontSize = (fontSize: CvFontSize) => setCv((prev) => ({ ...prev, fontSize }));
 
+  const scrollToEditor = useCallback(() => {
+    if (typeof window === 'undefined' || !editorWorkspaceRef.current) return;
+    const prefersReduced =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    editorWorkspaceRef.current.scrollIntoView({
+      behavior: prefersReduced ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  }, []);
+
+  const editorEmptyRef = useRef(editorEmpty);
+  editorEmptyRef.current = editorEmpty;
+
+  const handleGallerySelect = useCallback(
+    ({ template, showPhoto, sample, loadSampleContent }: CvGallerySelection) => {
+      const rbCopy = SITE_COPY[lang].resumeBuilder;
+      const tplLabel =
+        template === 'loksewa' ? rbCopy.templates.loksewa.shortLabel : rbCopy.templates[template].label;
+
+      const willLoadContent = loadSampleContent && editorEmptyRef.current;
+
+      setCv((prev) => {
+        if (loadSampleContent && isCvEditorEmpty(prev)) {
+          const loaded = buildSamplePreviewCv(sample, lang, template, showPhoto, true);
+          return {
+            ...loaded,
+            accentColor: prev.accentColor,
+            fontSize: prev.fontSize,
+          };
+        }
+        return {
+          ...prev,
+          template,
+          personal: {
+            ...prev.personal,
+            showPhoto,
+          },
+        };
+      });
+
+      setMobileTab('edit');
+      const message = willLoadContent
+        ? rbCopy.gallery.statusSampleApplied(sample.jobTitle[lang], tplLabel)
+        : rbCopy.gallery.statusTemplateApplied(tplLabel);
+      setStatusNote(message);
+      setTimeout(() => setStatusNote(''), 3200);
+      scrollToEditor();
+    },
+    [lang, scrollToEditor]
+  );
+
+  const handlePreviewSample = useCallback((payload: CvGalleryPreviewPayload) => {
+    setSamplePreview(payload);
+  }, []);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-12 print:max-w-none print:p-0 print:m-0 print:space-y-0">
       {/* Header & Top Action Bar */}
@@ -412,12 +483,26 @@ export function ResumeBuilderPage() {
         </div>
       </PageHeader>
 
-      {/* Mobile Edit / Preview Tabs */}
+      {/* Visual Resume Template Gallery with Sector Samples */}
+      <CvTemplateGallery
+        activeTemplate={cv.template}
+        lang={lang}
+        isEditorEmpty={editorEmpty}
+        onSelectTemplate={handleGallerySelect}
+        onPreviewSample={handlePreviewSample}
+      />
+
+      {/* Editor Anchor + Mobile Edit / Preview Tabs */}
       <div
-        role="tablist"
-        aria-label={copy.viewSwitchAria}
-        className="lg:hidden grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-[#F2F7FD] border border-[#E2ECF7] print:hidden"
+        id="cv-editor-workspace"
+        ref={editorWorkspaceRef}
+        className="scroll-mt-20 space-y-6 print:space-y-0"
       >
+        <div
+          role="tablist"
+          aria-label={copy.viewSwitchAria}
+          className="lg:hidden grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-[#F2F7FD] border border-[#E2ECF7] print:hidden"
+        >
         <button
           type="button"
           role="tab"
@@ -488,19 +573,30 @@ export function ResumeBuilderPage() {
                 <span>{pdfBusy ? pdfProgress || copy.generatingPdf : copy.downloadPdf}</span>
               </button>
 
-              <button
-                type="button"
-                onClick={handleDownloadDocx}
-                disabled={docxBusy}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] active:scale-[0.98] disabled:opacity-75 text-[#1E4E8C] text-xs font-semibold whitespace-nowrap cursor-pointer transition-all"
-              >
-                {docxBusy ? (
-                  <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
-                ) : (
-                  <FileText className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              <div className="inline-flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleDownloadDocx}
+                  disabled={docxBusy}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] active:scale-[0.98] disabled:opacity-75 text-[#1E4E8C] text-xs font-semibold whitespace-nowrap cursor-pointer transition-all"
+                >
+                  {docxBusy ? (
+                    <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
+                  ) : (
+                    <FileText className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  )}
+                  <span>{docxBusy ? copy.creatingWord : copy.downloadDocx}</span>
+                </button>
+                {cv.template === 'modern-photo' && (
+                  <span
+                    className={`text-xs text-[#5B6B7E] ${
+                      lang === 'ne' ? 'font-nepali leading-[1.45]' : ''
+                    }`}
+                  >
+                    {copy.docxSimplifiedNote}
+                  </span>
                 )}
-                <span>{docxBusy ? copy.creatingWord : copy.downloadDocx}</span>
-              </button>
+              </div>
 
               <button
                 type="button"
@@ -594,6 +690,7 @@ export function ResumeBuilderPage() {
 
           <AdSlot placement="resume_ready" className="mt-4" />
         </div>
+      </div>
       </div>
 
       {/* Mobile Floating Preview & Download PDF Action Area */}
@@ -721,6 +818,27 @@ export function ResumeBuilderPage() {
         popupBlocked={popupBlocked}
         onPersistSnapshot={persistSnapshotNow}
       />
+
+      {samplePreview && (
+        <CvFullPreviewModal
+          open={Boolean(samplePreview)}
+          cv={samplePreview.sampleCv}
+          onClose={() => setSamplePreview(null)}
+          readOnlySample
+          sampleHeaderTitle={samplePreview.title}
+          useTemplateLabel={copy.gallery.useTemplateBtn}
+          onUseSampleTemplate={() => {
+            const current = samplePreview;
+            setSamplePreview(null);
+            handleGallerySelect({
+              template: current.template,
+              showPhoto: current.showPhoto,
+              sample: current.sample,
+              loadSampleContent: current.loadSampleContent,
+            });
+          }}
+        />
+      )}
     </div>
   );
 }

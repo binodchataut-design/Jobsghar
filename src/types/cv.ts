@@ -1,4 +1,4 @@
-export type CvTemplateId = 'classic' | 'modern-blue' | 'compact' | 'loksewa';
+export type CvTemplateId = 'classic' | 'modern-blue' | 'modern-photo' | 'compact' | 'loksewa';
 
 export type CvFontSize = 'small' | 'normal';
 
