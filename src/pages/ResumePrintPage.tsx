@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Printer, ArrowLeft } from 'lucide-react';
 import type { CvDocumentData } from '../types/cv';
 import { createEmptyCvData } from '../lib/cvGuide';
+import { normalizeHex } from '../lib/cvColor';
+import { isKnownCvTemplateId } from '../lib/cvTemplates';
 import { CvPreviewSheet } from '../components/cv/CvPreviewSheet';
 import { Link } from '../lib/router';
 
@@ -12,9 +14,13 @@ export function hydrateSavedCv(raw: string): CvDocumentData | null {
     const parsed = JSON.parse(raw) as Partial<CvDocumentData> | null;
     if (!parsed || typeof parsed !== 'object') return null;
     const base = createEmptyCvData();
+    const validTemplate = isKnownCvTemplateId(parsed.template) ? parsed.template : 'classic';
+    const validAccentHex = normalizeHex(parsed.accentHex) ?? undefined;
     return {
       ...base,
       ...parsed,
+      template: validTemplate,
+      accentHex: validAccentHex,
       personal: {
         ...base.personal,
         ...(parsed.personal || {}),

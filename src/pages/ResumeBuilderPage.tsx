@@ -69,6 +69,9 @@ export function ResumeBuilderPage() {
     const params = new URLSearchParams();
     params.set('template', samplePreview.template);
     params.set('photo', samplePreview.showPhoto ? '1' : '0');
+    if (samplePreview.accentHex) {
+      params.set('color', samplePreview.accentHex.replace('#', ''));
+    }
     if (!savedDraft && samplePreview.loadSampleContent) {
       params.set('sample', samplePreview.sample.id);
     }

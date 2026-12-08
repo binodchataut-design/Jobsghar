@@ -20,6 +20,8 @@ import {
   type CvLanguageItem,
 } from '../types/cv';
 import { CV_ACCENT_OPTIONS } from '../types/cv';
+import { deriveCvColorTokens } from './cvColor';
+import { resolveCvAccentHex } from './cvTemplates';
 import { adToBs } from './bsDate';
 import { buildCvFilename } from './cvPrint';
 
@@ -825,11 +827,13 @@ function buildStandardDocxChildren(
   parsedPhoto: PreparedDocxPhoto | null
 ): Array<Paragraph | Table> {
   const p = cv.personal;
-  const accentObj = CV_ACCENT_OPTIONS.find((a) => a.id === cv.accentColor) || CV_ACCENT_OPTIONS[0];
   const isClassic = cv.template === 'classic';
   const isCompact = cv.template === 'compact';
-  const accentHex = isClassic ? '000000' : accentObj.hex.replace('#', '');
-  const softHex = isClassic ? 'F3F4F6' : accentObj.softHex.replace('#', '');
+  const hasCustomClassic = isClassic && Boolean(cv.accentHex);
+  const tokens = deriveCvColorTokens(resolveCvAccentHex(cv));
+  const accentHex =
+    isClassic && !hasCustomClassic ? '000000' : tokens.readableAccent.replace('#', '');
+  const softHex = isClassic && !hasCustomClassic ? 'F3F4F6' : tokens.softTint.replace('#', '');
 
   const children: Array<Paragraph | Table> = [];
   const fullAddress = [p.addressText.trim(), p.district ? `${p.district}, Nepal` : '']

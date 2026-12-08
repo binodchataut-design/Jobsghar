@@ -1,4 +1,12 @@
-export type CvTemplateId = 'classic' | 'modern-blue' | 'modern-photo' | 'compact' | 'loksewa';
+export const CV_TEMPLATE_IDS = [
+  'classic',
+  'modern-blue',
+  'modern-photo',
+  'compact',
+  'loksewa',
+] as const;
+
+export type CvTemplateId = (typeof CV_TEMPLATE_IDS)[number];
 
 export type CvFontSize = 'small' | 'normal';
 
@@ -229,6 +237,7 @@ export interface CvDocumentData {
   government: CvGovernmentDetails;
   template: CvTemplateId;
   accentColor: CvAccentId;
+  accentHex?: string;
   fontSize: CvFontSize;
   lineSpacing?: CvLineSpacing;
   title?: string;

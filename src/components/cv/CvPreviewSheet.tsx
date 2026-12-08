@@ -7,6 +7,8 @@ import {
   type CvGovernmentAddress,
   type CvLanguageItem,
 } from '../../types/cv';
+import { deriveCvColorTokens } from '../../lib/cvColor';
+import { resolveCvAccentHex } from '../../lib/cvTemplates';
 import { adToBs } from '../../lib/bsDate';
 
 interface AccentTheme {
@@ -222,6 +224,8 @@ export function CvPreviewSheet({
   const Heading2Tag = decorativePreview ? 'div' : 'h2';
   const Heading3Tag = decorativePreview ? 'div' : 'h3';
   const theme = ACCENT_THEMES[cv.accentColor] || ACCENT_THEMES['deep-blue'];
+  const tokens = deriveCvColorTokens(resolveCvAccentHex(cv));
+  const hasCustomClassicColor = cv.template === 'classic' && Boolean(cv.accentHex);
   const p = cv.personal;
   const gov = cv.government;
 
@@ -317,11 +321,15 @@ export function CvPreviewSheet({
   }) => {
     const isClassic = Boolean(options.classicBlack);
     const isCompact = Boolean(options.compact);
-    const headingClass = isClassic
+    const useClassicBlack = isClassic && !hasCustomClassicColor;
+    const headingClass = useClassicBlack
       ? 'font-heading text-[14px] leading-[1.4] font-bold uppercase tracking-wide text-[#000000] border-b border-[#000000] pb-1 mb-2.5 break-after-avoid'
       : `font-heading ${
           isCompact ? 'text-[13.5px] mb-2' : 'text-[14px] mb-2.5'
-        } leading-[1.4] font-bold uppercase tracking-wide ${theme.text} border-b ${theme.rule} pb-1 break-after-avoid`;
+        } leading-[1.4] font-bold uppercase tracking-wide border-b pb-1 break-after-avoid`;
+    const headingStyle: React.CSSProperties | undefined = useClassicBlack
+      ? undefined
+      : { color: tokens.readableAccent, borderColor: tokens.rule };
 
     const sectionSpacing = isCompact ? 'space-y-3.5' : 'space-y-4';
     const itemSpacing = isCompact ? 'space-y-2.5' : 'space-y-3';
@@ -339,7 +347,9 @@ export function CvPreviewSheet({
         case 'summary':
           return cv.summary.trim() ? (
             <section key="summary" className="overflow-visible">
-              <Heading2Tag className={headingClass}>Professional Summary</Heading2Tag>
+              <Heading2Tag className={headingClass} style={headingStyle}>
+                Professional Summary
+              </Heading2Tag>
               {renderSummaryBlocks(cv.summary.trim())}
             </section>
           ) : null;
@@ -347,7 +357,9 @@ export function CvPreviewSheet({
         case 'experience':
           return validExperiences.length > 0 ? (
             <section key="experience" className="overflow-visible">
-              <Heading2Tag className={headingClass}>Work Experience</Heading2Tag>
+              <Heading2Tag className={headingClass} style={headingStyle}>
+                Work Experience
+              </Heading2Tag>
               <div className={itemSpacing}>
                 {validExperiences.map((exp) => {
                   const dateRange =
@@ -382,7 +394,8 @@ export function CvPreviewSheet({
                         <p
                           className={`text-[13.5px] font-medium pb-[2px] ${getBodyFontAndLine(
                             orgLine
-                          )} ${isClassic ? 'text-[#374151]' : theme.text} mb-1`}
+                          )} ${useClassicBlack ? 'text-[#374151]' : ''} mb-1`}
+                          style={useClassicBlack ? undefined : { color: tokens.readableAccent }}
                         >
                           {orgLine}
                         </p>
@@ -400,7 +413,9 @@ export function CvPreviewSheet({
         case 'education':
           return validEducation.length > 0 ? (
             <section key="education" className="overflow-visible">
-              <Heading2Tag className={headingClass}>Education</Heading2Tag>
+              <Heading2Tag className={headingClass} style={headingStyle}>
+                Education
+              </Heading2Tag>
               <div className={isCompact ? 'space-y-2' : 'space-y-2.5'}>
                 {validEducation.map((edu) => {
                   const years = [edu.startYear.trim(), edu.endYear.trim()]
@@ -444,7 +459,9 @@ export function CvPreviewSheet({
         case 'skills':
           return !options.omitSidebarSections && validSkills.length > 0 ? (
             <section key="skills" className="break-inside-avoid overflow-visible">
-              <Heading2Tag className={headingClass}>Skills</Heading2Tag>
+              <Heading2Tag className={headingClass} style={headingStyle}>
+                Skills
+              </Heading2Tag>
               {isClassic || isCompact ? (
                 <p className={`pb-[2px] ${getBodyFontAndLine(validSkills.join(' · '))}`}>
                   {validSkills.join(' · ')}
@@ -456,7 +473,8 @@ export function CvPreviewSheet({
                       key={`${skill}-${i}`}
                       className={`inline-block px-2.5 py-[3px] pb-[4px] rounded text-[13.5px] font-medium ${getBodyFontAndLine(
                         skill
-                      )} ${theme.softBg} ${theme.text}`}
+                      )}`}
+                      style={{ backgroundColor: tokens.softTint, color: tokens.readableAccent }}
                     >
                       {skill}
                     </span>
@@ -469,7 +487,7 @@ export function CvPreviewSheet({
         case 'languages':
           return !options.omitSidebarSections && validLanguages.length > 0 ? (
             <section key="languages" className="break-inside-avoid overflow-visible">
-              <Heading2Tag className={headingClass}>Languages</Heading2Tag>
+              <Heading2Tag className={headingClass} style={headingStyle}>Languages</Heading2Tag>
               <p
                 className={`pb-[2px] ${getBodyFontAndLine(
                   validLanguages.map((l) => l.name).join(' ')
@@ -483,7 +501,7 @@ export function CvPreviewSheet({
         case 'trainings':
           return validTrainings.length > 0 ? (
             <section key="trainings" className="overflow-visible">
-              <Heading2Tag className={headingClass}>Training &amp; Certifications</Heading2Tag>
+              <Heading2Tag className={headingClass} style={headingStyle}>Training &amp; Certifications</Heading2Tag>
               <div className={isCompact ? 'space-y-1.5' : 'space-y-2'}>
                 {validTrainings.map((t) => {
                   const notesLine = [t.provider.trim(), t.notes.trim()]
@@ -524,7 +542,7 @@ export function CvPreviewSheet({
         case 'projects':
           return validProjects.length > 0 ? (
             <section key="projects" className="overflow-visible">
-              <Heading2Tag className={headingClass}>Projects</Heading2Tag>
+              <Heading2Tag className={headingClass} style={headingStyle}>Projects</Heading2Tag>
               <div className={isCompact ? 'space-y-2' : 'space-y-2.5'}>
                 {validProjects.map((pr) => (
                   <div key={pr.id} className="break-inside-avoid overflow-visible">
@@ -559,7 +577,7 @@ export function CvPreviewSheet({
         case 'volunteering':
           return validVolunteering.length > 0 ? (
             <section key="volunteering" className="overflow-visible">
-              <Heading2Tag className={headingClass}>Volunteering &amp; Achievements</Heading2Tag>
+              <Heading2Tag className={headingClass} style={headingStyle}>Volunteering &amp; Achievements</Heading2Tag>
               <div className={isCompact ? 'space-y-2' : 'space-y-2.5'}>
                 {validVolunteering.map((v) => (
                   <div key={v.id} className="break-inside-avoid overflow-visible">
@@ -598,7 +616,7 @@ export function CvPreviewSheet({
         case 'references':
           return showReferencesSection ? (
             <section key="references" className="break-inside-avoid overflow-visible">
-              <Heading2Tag className={headingClass}>References</Heading2Tag>
+              <Heading2Tag className={headingClass} style={headingStyle}>References</Heading2Tag>
               {cv.referencesAvailableOnRequest ? (
                 <p className="text-[#374151] leading-[1.5] pb-[2px]">
                   References available on request.
@@ -704,15 +722,19 @@ export function CvPreviewSheet({
       id={decorativePreview ? undefined : 'cv-print-sheet'}
       className={`cv-sheet-print font-nepali w-full min-h-[700px] sm:min-h-[900px] bg-[#FFFFFF] text-[#1F2A37] overflow-visible ${sheetBorderClass} ${baseSizeClass}`}
     >
-      {/* TEMPLATE 1: CLASSIC (Black & White Single Column) */}
+      {/* TEMPLATE 1: CLASSIC (Black & White Single Column, or custom accent if chosen) */}
       {cv.template === 'classic' && (
         <div className={forExport ? 'p-0 space-y-5 overflow-visible' : 'p-6 sm:p-9 print:p-0 space-y-5 overflow-visible'}>
-          <header className="border-b-2 border-[#000000] pb-4 flex items-start justify-between gap-4 overflow-visible">
+          <header
+            className="border-b-2 pb-4 flex items-start justify-between gap-4 overflow-visible"
+            style={{ borderColor: hasCustomClassicColor ? tokens.readableAccent : '#000000' }}
+          >
             <div className="space-y-1.5 min-w-0 pb-[2px] overflow-visible">
               <Heading1Tag
-                className={`text-[24px] font-bold text-[#000000] pb-[2px] ${getHeadingFontAndLine(
+                className={`text-[24px] font-bold pb-[2px] ${getHeadingFontAndLine(
                   p.fullName
                 )}`}
+                style={{ color: hasCustomClassicColor ? tokens.readableAccent : '#000000' }}
               >
                 {p.fullName.trim() || 'Your Full Name'}
               </Heading1Tag>
@@ -768,14 +790,16 @@ export function CvPreviewSheet({
               forExport
                 ? 'col-span-4 p-5 border-r'
                 : 'sm:col-span-4 print:col-span-4 p-5 sm:p-6 print:p-5 border-b sm:border-b-0 sm:border-r print:border-r'
-            } ${theme.softBg} space-y-5 ${theme.rule} overflow-visible`}
+            } space-y-5 overflow-visible`}
+            style={{ backgroundColor: tokens.softTint, borderColor: tokens.rule }}
           >
             {showPhoto && (
               <div className="flex justify-center sm:justify-start pb-[2px]">
                 <img
                   src={p.photoDataUrl}
                   alt={p.fullName || 'Candidate photo'}
-                  className={`w-24 h-24 rounded-xl object-cover border-2 ${theme.border} bg-[#FFFFFF]`}
+                  className="w-24 h-24 rounded-xl object-cover border-2 bg-[#FFFFFF]"
+                  style={{ borderColor: tokens.accent }}
                 />
               </div>
             )}
@@ -783,26 +807,36 @@ export function CvPreviewSheet({
             {contactItems.length > 0 && (
               <section className="space-y-2 break-inside-avoid overflow-visible">
                 <Heading2Tag
-                  className={`font-heading text-[13.5px] leading-[1.4] font-bold uppercase tracking-wide ${theme.text} border-b ${theme.rule} pb-1`}
+                  className="font-heading text-[13.5px] leading-[1.4] font-bold uppercase tracking-wide border-b pb-1"
+                  style={{ color: tokens.readableAccent, borderColor: tokens.rule }}
                 >
                   Contact
                 </Heading2Tag>
                 <div className="space-y-2 text-[13.5px] leading-[1.5] text-[#1F2A37] [overflow-wrap:anywhere] overflow-visible">
                   {p.phone.trim() && (
                     <div className="flex items-start gap-2 pb-[2px]">
-                      <Phone className={`w-3.5 h-3.5 ${theme.text} shrink-0 mt-1`} />
+                      <Phone
+                        className="w-3.5 h-3.5 shrink-0 mt-1"
+                        style={{ color: tokens.readableAccent }}
+                      />
                       <span className="pb-[2px]">{p.phone.trim()}</span>
                     </div>
                   )}
                   {p.email.trim() && (
                     <div className="flex items-start gap-2 pb-[2px]">
-                      <Mail className={`w-3.5 h-3.5 ${theme.text} shrink-0 mt-1`} />
+                      <Mail
+                        className="w-3.5 h-3.5 shrink-0 mt-1"
+                        style={{ color: tokens.readableAccent }}
+                      />
                       <span className="break-all pb-[2px]">{p.email.trim()}</span>
                     </div>
                   )}
                   {fullAddress && (
                     <div className="flex items-start gap-2 pb-[2px]">
-                      <MapPin className={`w-3.5 h-3.5 ${theme.text} shrink-0 mt-1`} />
+                      <MapPin
+                        className="w-3.5 h-3.5 shrink-0 mt-1"
+                        style={{ color: tokens.readableAccent }}
+                      />
                       <span className={`pb-[2px] ${getBodyFontAndLine(fullAddress)}`}>
                         {fullAddress}
                       </span>
@@ -810,7 +844,10 @@ export function CvPreviewSheet({
                   )}
                   {p.portfolioUrl.trim() && (
                     <div className="flex items-start gap-2 pb-[2px]">
-                      <Globe className={`w-3.5 h-3.5 ${theme.text} shrink-0 mt-1`} />
+                      <Globe
+                        className="w-3.5 h-3.5 shrink-0 mt-1"
+                        style={{ color: tokens.readableAccent }}
+                      />
                       <span className="break-all pb-[2px]">{p.portfolioUrl.trim()}</span>
                     </div>
                   )}
@@ -821,7 +858,8 @@ export function CvPreviewSheet({
             {showExtras && (
               <section className="space-y-1.5 break-inside-avoid overflow-visible">
                 <Heading2Tag
-                  className={`font-heading text-[13.5px] leading-[1.4] font-bold uppercase tracking-wide ${theme.text} border-b ${theme.rule} pb-1`}
+                  className="font-heading text-[13.5px] leading-[1.4] font-bold uppercase tracking-wide border-b pb-1"
+                  style={{ color: tokens.readableAccent, borderColor: tokens.rule }}
                 >
                   Personal
                 </Heading2Tag>
@@ -841,7 +879,8 @@ export function CvPreviewSheet({
             {validSkills.length > 0 && (
               <section className="space-y-2 break-inside-avoid overflow-visible">
                 <Heading2Tag
-                  className={`font-heading text-[13.5px] leading-[1.4] font-bold uppercase tracking-wide ${theme.text} border-b ${theme.rule} pb-1`}
+                  className="font-heading text-[13.5px] leading-[1.4] font-bold uppercase tracking-wide border-b pb-1"
+                  style={{ color: tokens.readableAccent, borderColor: tokens.rule }}
                 >
                   Skills
                 </Heading2Tag>
@@ -861,7 +900,8 @@ export function CvPreviewSheet({
             {validLanguages.length > 0 && (
               <section className="space-y-2 break-inside-avoid overflow-visible">
                 <Heading2Tag
-                  className={`font-heading text-[13.5px] leading-[1.4] font-bold uppercase tracking-wide ${theme.text} border-b ${theme.rule} pb-1`}
+                  className="font-heading text-[13.5px] leading-[1.4] font-bold uppercase tracking-wide border-b pb-1"
+                  style={{ color: tokens.readableAccent, borderColor: tokens.rule }}
                 >
                   Languages
                 </Heading2Tag>
@@ -884,11 +924,13 @@ export function CvPreviewSheet({
               forExport ? 'col-span-8 p-6' : 'sm:col-span-8 print:col-span-8 p-5 sm:p-7 print:p-6'
             } space-y-4 overflow-visible`}
           >
-            <header className={`border-b-2 ${theme.border} pb-3 overflow-visible`}>
+            <header
+              className="border-b-2 pb-3 overflow-visible"
+              style={{ borderColor: tokens.accent }}
+            >
               <Heading1Tag
-                className={`text-[24px] font-bold ${theme.text} pb-[2px] ${getHeadingFontAndLine(
-                  p.fullName
-                )}`}
+                className={`text-[24px] font-bold pb-[2px] ${getHeadingFontAndLine(p.fullName)}`}
+                style={{ color: tokens.readableAccent }}
               >
                 {p.fullName.trim() || 'Your Full Name'}
               </Heading1Tag>
@@ -922,7 +964,8 @@ export function CvPreviewSheet({
               forExport
                 ? 'col-span-4 p-5'
                 : 'sm:col-span-4 print:col-span-4 p-5 sm:p-6 print:p-5'
-            } ${theme.bg} text-white space-y-5 overflow-visible [print-color-adjust:exact] [-webkit-print-color-adjust:exact]`}
+            } space-y-5 overflow-visible [print-color-adjust:exact] [-webkit-print-color-adjust:exact]`}
+            style={{ backgroundColor: tokens.accent, color: tokens.textOnAccent }}
           >
             {/* Round photo when provided, or crisp typographic initials (never an empty circle) */}
             <div className="flex justify-center pb-1">
@@ -935,9 +978,10 @@ export function CvPreviewSheet({
               ) : (
                 <div
                   aria-hidden="true"
-                  className={`inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/15 border border-white/30 text-[20px] font-bold text-white ${getHeadingFontAndLine(
+                  className={`inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/15 border border-white/30 text-[20px] font-bold ${getHeadingFontAndLine(
                     p.fullName
                   )}`}
+                  style={{ color: tokens.textOnAccent }}
                 >
                   {getInitials(p.fullName)}
                 </div>
@@ -946,25 +990,37 @@ export function CvPreviewSheet({
 
             {contactItems.length > 0 && (
               <section className="space-y-2 break-inside-avoid overflow-visible">
-                <Heading2Tag className="font-heading text-[13px] leading-[1.4] font-bold uppercase tracking-wide text-white/95 border-b border-white/25 pb-1">
+                <Heading2Tag
+                  className="font-heading text-[13px] leading-[1.4] font-bold uppercase tracking-wide border-b pb-1"
+                  style={{
+                    color: tokens.textOnAccent,
+                    borderColor:
+                      tokens.textOnAccent === '#FFFFFF'
+                        ? 'rgba(255,255,255,0.28)'
+                        : 'rgba(31,42,55,0.2)',
+                  }}
+                >
                   Contact
                 </Heading2Tag>
-                <div className="space-y-2 text-[13px] leading-[1.52] text-white/90 [overflow-wrap:anywhere] overflow-visible">
+                <div
+                  className="space-y-2 text-[13px] leading-[1.52] [overflow-wrap:anywhere] overflow-visible"
+                  style={{ color: tokens.textOnAccent, opacity: 0.94 }}
+                >
                   {p.phone.trim() && (
                     <div className="flex items-start gap-2 pb-[2px]">
-                      <Phone className="w-3.5 h-3.5 text-white/80 shrink-0 mt-1" />
+                      <Phone className="w-3.5 h-3.5 shrink-0 mt-1" style={{ opacity: 0.85 }} />
                       <span className="pb-[2px]">{p.phone.trim()}</span>
                     </div>
                   )}
                   {p.email.trim() && (
                     <div className="flex items-start gap-2 pb-[2px]">
-                      <Mail className="w-3.5 h-3.5 text-white/80 shrink-0 mt-1" />
+                      <Mail className="w-3.5 h-3.5 shrink-0 mt-1" style={{ opacity: 0.85 }} />
                       <span className="break-all pb-[2px]">{p.email.trim()}</span>
                     </div>
                   )}
                   {fullAddress && (
                     <div className="flex items-start gap-2 pb-[2px]">
-                      <MapPin className="w-3.5 h-3.5 text-white/80 shrink-0 mt-1" />
+                      <MapPin className="w-3.5 h-3.5 shrink-0 mt-1" style={{ opacity: 0.85 }} />
                       <span className={`pb-[2px] ${getBodyFontAndLine(fullAddress)}`}>
                         {fullAddress}
                       </span>
@@ -972,7 +1028,7 @@ export function CvPreviewSheet({
                   )}
                   {p.portfolioUrl.trim() && (
                     <div className="flex items-start gap-2 pb-[2px]">
-                      <Globe className="w-3.5 h-3.5 text-white/80 shrink-0 mt-1" />
+                      <Globe className="w-3.5 h-3.5 shrink-0 mt-1" style={{ opacity: 0.85 }} />
                       <span className="break-all pb-[2px]">{p.portfolioUrl.trim()}</span>
                     </div>
                   )}
@@ -982,18 +1038,26 @@ export function CvPreviewSheet({
 
             {showExtras && (
               <section className="space-y-1.5 break-inside-avoid overflow-visible">
-                <Heading2Tag className="font-heading text-[13px] leading-[1.4] font-bold uppercase tracking-wide text-white/95 border-b border-white/25 pb-1">
+                <Heading2Tag
+                  className="font-heading text-[13px] leading-[1.4] font-bold uppercase tracking-wide border-b pb-1"
+                  style={{
+                    color: tokens.textOnAccent,
+                    borderColor:
+                      tokens.textOnAccent === '#FFFFFF'
+                        ? 'rgba(255,255,255,0.28)'
+                        : 'rgba(31,42,55,0.2)',
+                  }}
+                >
                   Personal
                 </Heading2Tag>
                 {p.dateOfBirth.trim() && (
-                  <p className="text-[13px] leading-[1.52] text-white/90 pb-[2px]">
-                    <span className="font-semibold text-white">DOB:</span> {p.dateOfBirth.trim()}
+                  <p className="text-[13px] leading-[1.52] pb-[2px]">
+                    <span className="font-semibold">DOB:</span> {p.dateOfBirth.trim()}
                   </p>
                 )}
                 {p.nationality.trim() && (
-                  <p className="text-[13px] leading-[1.52] text-white/90 pb-[2px]">
-                    <span className="font-semibold text-white">Nationality:</span>{' '}
-                    {p.nationality.trim()}
+                  <p className="text-[13px] leading-[1.52] pb-[2px]">
+                    <span className="font-semibold">Nationality:</span> {p.nationality.trim()}
                   </p>
                 )}
               </section>
@@ -1001,16 +1065,25 @@ export function CvPreviewSheet({
 
             {validSkills.length > 0 && (
               <section className="space-y-2 break-inside-avoid overflow-visible">
-                <Heading2Tag className="font-heading text-[13px] leading-[1.4] font-bold uppercase tracking-wide text-white/95 border-b border-white/25 pb-1">
+                <Heading2Tag
+                  className="font-heading text-[13px] leading-[1.4] font-bold uppercase tracking-wide border-b pb-1"
+                  style={{
+                    color: tokens.textOnAccent,
+                    borderColor:
+                      tokens.textOnAccent === '#FFFFFF'
+                        ? 'rgba(255,255,255,0.28)'
+                        : 'rgba(31,42,55,0.2)',
+                  }}
+                >
                   Skills
                 </Heading2Tag>
-                <ul className="space-y-1.5 text-[13px] text-white/95 text-left overflow-visible">
+                <ul className="space-y-1.5 text-[13px] text-left overflow-visible">
                   {validSkills.map((skill, idx) => (
                     <li
                       key={`${skill}-${idx}`}
                       className={`pb-[2px] flex items-start gap-1.5 ${getBodyFontAndLine(skill)}`}
                     >
-                      <span aria-hidden="true" className="text-white/70 shrink-0">
+                      <span aria-hidden="true" className="shrink-0" style={{ opacity: 0.75 }}>
                         •
                       </span>
                       <span>{skill}</span>
@@ -1022,16 +1095,27 @@ export function CvPreviewSheet({
 
             {validLanguages.length > 0 && (
               <section className="space-y-2 break-inside-avoid overflow-visible">
-                <Heading2Tag className="font-heading text-[13px] leading-[1.4] font-bold uppercase tracking-wide text-white/95 border-b border-white/25 pb-1">
+                <Heading2Tag
+                  className="font-heading text-[13px] leading-[1.4] font-bold uppercase tracking-wide border-b pb-1"
+                  style={{
+                    color: tokens.textOnAccent,
+                    borderColor:
+                      tokens.textOnAccent === '#FFFFFF'
+                        ? 'rgba(255,255,255,0.28)'
+                        : 'rgba(31,42,55,0.2)',
+                  }}
+                >
                   Languages
                 </Heading2Tag>
                 <div className="space-y-1.5 text-[13px] leading-[1.52] overflow-visible">
                   {validLanguages.map((lang) => (
                     <div key={lang.id} className="flex justify-between gap-2 pb-[2px]">
-                      <span className={`font-medium text-white ${getBodyFontAndLine(lang.name)}`}>
+                      <span className={`font-medium ${getBodyFontAndLine(lang.name)}`}>
                         {lang.name.trim()}
                       </span>
-                      <span className="text-white/80 text-[12.5px] shrink-0">{lang.level}</span>
+                      <span className="text-[12.5px] shrink-0" style={{ opacity: 0.85 }}>
+                        {lang.level}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -1044,11 +1128,13 @@ export function CvPreviewSheet({
               forExport ? 'col-span-8 p-6' : 'sm:col-span-8 print:col-span-8 p-5 sm:p-7 print:p-6'
             } bg-white space-y-4 overflow-visible`}
           >
-            <header className={`border-b-2 ${theme.rule} pb-3.5 overflow-visible`}>
+            <header
+              className="border-b-2 pb-3.5 overflow-visible"
+              style={{ borderColor: tokens.rule }}
+            >
               <Heading1Tag
-                className={`text-[24px] font-bold ${theme.text} pb-[2px] ${getHeadingFontAndLine(
-                  p.fullName
-                )}`}
+                className={`text-[24px] font-bold pb-[2px] ${getHeadingFontAndLine(p.fullName)}`}
+                style={{ color: tokens.readableAccent }}
               >
                 {p.fullName.trim() || 'Your Full Name'}
               </Heading1Tag>
@@ -1078,14 +1164,14 @@ export function CvPreviewSheet({
           }
         >
           <header
-            className={`border-b-2 ${theme.border} pb-3 flex items-center justify-between gap-4 overflow-visible`}
+            className="border-b-2 pb-3 flex items-center justify-between gap-4 overflow-visible"
+            style={{ borderColor: tokens.accent }}
           >
             <div className="space-y-1 min-w-0 pb-[2px] overflow-visible">
               <div className="flex flex-wrap items-baseline gap-x-2.5 pb-[2px]">
                 <Heading1Tag
-                  className={`text-[21px] font-bold ${theme.text} pb-[2px] ${getHeadingFontAndLine(
-                    p.fullName
-                  )}`}
+                  className={`text-[21px] font-bold pb-[2px] ${getHeadingFontAndLine(p.fullName)}`}
+                  style={{ color: tokens.readableAccent }}
                 >
                   {p.fullName.trim() || 'Your Full Name'}
                 </Heading1Tag>

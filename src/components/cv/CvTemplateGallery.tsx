@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Eye, Image, ImageOff, LayoutTemplate } from 'lucide-react';
 import type { CvDocumentData, CvTemplateId } from '../../types/cv';
+import { GALLERY_QUICK_COLOR_DOTS } from '../../lib/cvColor';
+import { getCvTemplateDef } from '../../lib/cvTemplates';
 import {
   CV_SECTORS,
   CV_SECTOR_SAMPLES,
@@ -31,6 +33,7 @@ export interface CvGalleryPreviewPayload {
   showPhoto: boolean;
   sample: CvSectorSample;
   loadSampleContent: boolean;
+  accentHex?: string;
 }
 
 interface GalleryCardItem {
@@ -61,11 +64,13 @@ const CvMiniA4Preview = React.memo(function CvMiniA4Preview({
   lang,
   template,
   withPhoto,
+  accentHex,
 }: {
   sample: CvSectorSample;
   lang: SiteLanguage;
   template: CvTemplateId;
   withPhoto: boolean;
+  accentHex?: string;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [shouldRenderSheet, setShouldRenderSheet] = useState(false);
@@ -114,11 +119,11 @@ const CvMiniA4Preview = React.memo(function CvMiniA4Preview({
     };
   }, []);
 
-  const previewCv = useMemo(
-    () =>
-      shouldRenderSheet ? buildSamplePreviewCv(sample, lang, template, withPhoto, false) : null,
-    [shouldRenderSheet, sample, lang, template, withPhoto]
-  );
+  const previewCv = useMemo(() => {
+    if (!shouldRenderSheet) return null;
+    const built = buildSamplePreviewCv(sample, lang, template, withPhoto, false);
+    return accentHex ? { ...built, accentHex } : built;
+  }, [shouldRenderSheet, sample, lang, template, withPhoto, accentHex]);
 
   const hasSidebar = template === 'modern-photo' || template === 'modern-blue';
 
@@ -223,6 +228,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
   const [photoMode, setPhotoMode] = useState<'with' | 'without'>('with');
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [loadContentByCard, setLoadContentByCard] = useState<Record<string, boolean>>({});
+  const [cardColorById, setCardColorById] = useState<Record<string, string>>({});
 
   const withPhoto = photoMode === 'with';
 
@@ -270,6 +276,10 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
     const params = new URLSearchParams();
     params.set('template', card.template);
     params.set('photo', withPhoto ? '1' : '0');
+    const chosenColor = cardColorById[card.id];
+    if (chosenColor && getCvTemplateDef(card.template).supportsColor) {
+      params.set('color', chosenColor.replace('#', ''));
+    }
     if (isEditorEmpty && loadContentByCard[card.id]) {
       params.set('sample', card.sample.id);
     }
@@ -288,7 +298,12 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
   };
 
   const handlePreviewCard = (card: GalleryCardItem) => {
-    const sampleCv = buildSamplePreviewCv(card.sample, lang, card.template, withPhoto, false);
+    const built = buildSamplePreviewCv(card.sample, lang, card.template, withPhoto, false);
+    const chosenColor = cardColorById[card.id];
+    const sampleCv =
+      chosenColor && getCvTemplateDef(card.template).supportsColor
+        ? { ...built, accentHex: chosenColor }
+        : built;
     const jobTitle = card.sample.jobTitle[lang];
     const tplLabel = getTemplateLabel(card.template);
     onPreviewSample({
@@ -298,6 +313,8 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
       showPhoto: withPhoto,
       sample: card.sample,
       loadSampleContent: isEditorEmpty && Boolean(loadContentByCard[card.id]),
+      accentHex:
+        chosenColor && getCvTemplateDef(card.template).supportsColor ? chosenColor : undefined,
     });
   };
 
@@ -470,8 +487,46 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
                       lang={lang}
                       template={card.template}
                       withPhoto={withPhoto}
+                      accentHex={cardColorById[card.id]}
                     />
                   </Link>
+
+                  {/* 5 Quick-Try Colour Dots (hidden on Government / non-color templates) */}
+                  {getCvTemplateDef(card.template).supportsColor && (
+                    <div
+                      className="flex items-center justify-center gap-1.5 mt-2.5"
+                      role="group"
+                      aria-label={rb.accentAria}
+                    >
+                      {GALLERY_QUICK_COLOR_DOTS.map((dot) => {
+                        const activeDot =
+                          (cardColorById[card.id] || getCvTemplateDef(card.template).defaultAccent)
+                            .toUpperCase() === dot.hex.toUpperCase();
+                        return (
+                          <button
+                            key={dot.id}
+                            type="button"
+                            onClick={() =>
+                              setCardColorById((prev) => ({ ...prev, [card.id]: dot.hex }))
+                            }
+                            aria-label={rb.workspace.quickColorAria(dot.label)}
+                            aria-pressed={activeDot}
+                            title={dot.label}
+                            className="p-1 rounded-full focus-visible:outline-2 focus-visible:outline-[#2F73BF] cursor-pointer"
+                          >
+                            <span
+                              className={`block w-3.5 h-3.5 rounded-full border border-black/15 transition-transform ${
+                                activeDot
+                                  ? 'ring-2 ring-offset-1 ring-[#2F73BF] scale-110'
+                                  : 'hover:scale-110'
+                              }`}
+                              style={{ backgroundColor: dot.hex }}
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
 
                   {/* Card Details */}
                   <div className="mt-3.5 flex-1 flex flex-col justify-between gap-3">

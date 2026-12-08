@@ -1070,6 +1070,13 @@ export const SITE_COPY = {
         summarySuggestedRange: 'Suggested: 150–400 chars',
         expDescCounter: (chars: string, words: string) =>
           `${chars} chars · ${words} words (suggested 80–350 chars)`,
+        colorBtn: 'Colour',
+        colorPaletteLabel: 'Ready palettes',
+        customColorLabel: 'Custom colour',
+        hexInputLabel: 'Hex code',
+        hexInvalidHint: 'Enter 3 or 6 hex digits like #2F73BF',
+        resetColorBtn: 'Reset to template default',
+        quickColorAria: (label: string) => `Preview in ${label}`,
       },
       gallery: {
         title: 'Choose your resume style',
@@ -2045,6 +2052,13 @@ export const SITE_COPY = {
         summarySuggestedRange: 'सुझाव: १५०–४०० अक्षर',
         expDescCounter: (chars: string, words: string) =>
           `${chars} अक्षर · ${words} शब्द (सुझाव ८०–३५० अक्षर)`,
+        colorBtn: 'रङ',
+        colorPaletteLabel: 'तयारी रङहरू',
+        customColorLabel: 'आफ्नै रङ',
+        hexInputLabel: 'हेक्स कोड',
+        hexInvalidHint: '#2F73BF जस्तो ३ वा ६ अंकको हेक्स कोड राख्नुहोस्',
+        resetColorBtn: 'ढाँचाको मूल रङमा फर्काउनुहोस्',
+        quickColorAria: (label: string) => `${label} रङमा हेर्नुहोस्`,
       },
       gallery: {
         title: 'आफ्नो रिजुमेको शैली छान्नुहोस्',
