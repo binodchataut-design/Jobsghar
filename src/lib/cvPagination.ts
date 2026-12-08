@@ -98,13 +98,18 @@ export function computePageSlices(container: HTMLElement): Array<[number, number
     }
 
     let safeEnd = idealEnd;
+    const minPageFill = Math.round(maxPagePx * 0.35);
     // Iterate to converge cleanly in case moving safeEnd up hits an earlier straddling line/block
     for (let pass = 0; pass < 6; pass++) {
       let adjusted = false;
       for (const blk of blocks) {
         if (blk.top < safeEnd && blk.bottom > safeEnd) {
           const blkHeight = blk.bottom - blk.top;
-          if (blkHeight <= maxPagePx * 0.88 && blk.top > cursor + 48) {
+          const isSmallLine = blkHeight <= 80;
+          const canMoveAbove = isSmallLine
+            ? blk.top > cursor + 48
+            : blkHeight <= maxPagePx * 0.55 && blk.top > cursor + minPageFill;
+          if (canMoveAbove) {
             const candidate = Math.max(cursor + 48, blk.top - 4);
             if (candidate < safeEnd) {
               safeEnd = candidate;
@@ -116,7 +121,7 @@ export function computePageSlices(container: HTMLElement): Array<[number, number
       if (!adjusted) break;
     }
 
-    if (safeEnd <= cursor + 48) {
+    if (safeEnd <= cursor + minPageFill) {
       safeEnd = Math.min(totalHeight, idealEnd);
     }
 

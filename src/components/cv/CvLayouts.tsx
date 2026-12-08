@@ -22,16 +22,16 @@ export interface CvLayoutProps {
 }
 
 function getHeadingFontClass(font: CvTemplateStyle['headingFont'], text: string): string {
-  if (/[\u0900-\u097F]/.test(text)) return 'font-nepali leading-[1.4]';
+  if (/[\u0900-\u097F]/.test(text)) return 'font-nepali cv-nepali-run leading-[1.4]';
   if (font === 'serif') return 'font-serif leading-[1.38]';
   if (font === 'inter') return 'font-sans leading-[1.4]';
   return 'font-heading leading-[1.4]';
 }
 
 function getNameSizeClass(size: CvTemplateStyle['nameSize']): string {
-  if (size === 'md') return 'text-[21px]';
-  if (size === 'lg') return 'text-[23px]';
-  return 'text-[25px]';
+  if (size === 'md') return 'text-[1.75em] [overflow-wrap:anywhere]';
+  if (size === 'lg') return 'text-[1.95em] [overflow-wrap:anywhere]';
+  return 'text-[2.1em] [overflow-wrap:anywhere]';
 }
 
 function getPhotoClass(shape: CvTemplateStyle['photoShape']): string {
@@ -103,7 +103,7 @@ function renderSidebarContent(
           ) : (
             <div
               aria-hidden="true"
-              className="inline-flex items-center justify-center w-14 h-14 rounded-2xl text-[20px] font-bold"
+              className="inline-flex items-center justify-center w-14 h-14 rounded-2xl text-[20px] leading-none font-bold"
               style={{
                 backgroundColor: isDarkBg ? 'rgba(255,255,255,0.16)' : tokens.accent,
                 border: isDarkBg ? '1px solid rgba(255,255,255,0.3)' : 'none',
@@ -119,7 +119,7 @@ function renderSidebarContent(
       {contactItems.length > 0 && (
         <section className="space-y-2 break-inside-avoid overflow-visible">
           <Heading2Tag
-            className={`text-[13px] leading-[1.4] font-bold uppercase tracking-wide pb-1 ${getHeadingFontClass(
+            className={`text-[0.9em] leading-[1.4] font-bold uppercase tracking-wide pb-1 ${getHeadingFontClass(
               style.headingFont,
               'Contact'
             )}`}
@@ -127,7 +127,7 @@ function renderSidebarContent(
           >
             Contact
           </Heading2Tag>
-          <div className="space-y-2 text-[13px] leading-[1.52] [overflow-wrap:anywhere] overflow-visible">
+          <div className="space-y-2 text-[0.9em] leading-[1.52] [overflow-wrap:anywhere] overflow-visible">
             {p.phone.trim() && (
               <div className="flex items-start gap-2 pb-[2px]">
                 <Phone className="w-3.5 h-3.5 shrink-0 mt-1" style={{ color: headingColor }} />
@@ -159,7 +159,7 @@ function renderSidebarContent(
       {showExtras && (
         <section className="space-y-1.5 break-inside-avoid overflow-visible">
           <Heading2Tag
-            className={`text-[13px] leading-[1.4] font-bold uppercase tracking-wide pb-1 ${getHeadingFontClass(
+            className={`text-[0.9em] leading-[1.4] font-bold uppercase tracking-wide pb-1 ${getHeadingFontClass(
               style.headingFont,
               'Personal'
             )}`}
@@ -168,12 +168,12 @@ function renderSidebarContent(
             Personal
           </Heading2Tag>
           {p.dateOfBirth.trim() && (
-            <p className="text-[13px] leading-[1.5] pb-[2px]">
+            <p className="text-[0.9em] leading-[1.5] pb-[2px]">
               <span className="font-semibold">DOB:</span> {p.dateOfBirth.trim()}
             </p>
           )}
           {p.nationality.trim() && (
-            <p className="text-[13px] leading-[1.5] pb-[2px]">
+            <p className="text-[0.9em] leading-[1.5] pb-[2px]">
               <span className="font-semibold">Nationality:</span> {p.nationality.trim()}
             </p>
           )}
@@ -183,7 +183,7 @@ function renderSidebarContent(
       {validSkills.length > 0 && (
         <section className="space-y-2 break-inside-avoid overflow-visible">
           <Heading2Tag
-            className={`text-[13px] leading-[1.4] font-bold uppercase tracking-wide pb-1 ${getHeadingFontClass(
+            className={`text-[0.9em] leading-[1.4] font-bold uppercase tracking-wide pb-1 ${getHeadingFontClass(
               style.headingFont,
               'Skills'
             )}`}
@@ -195,7 +195,7 @@ function renderSidebarContent(
             <div className="space-y-2">
               {validSkills.map((skill, idx) => (
                 <div key={`${skill}-${idx}`} className="space-y-1">
-                  <div className="text-[12.5px] font-medium leading-[1.4]">{skill}</div>
+                  <div className="text-[0.88em] font-medium leading-[1.4]">{skill}</div>
                   <div
                     className="h-1.5 w-full rounded-full overflow-hidden"
                     style={{
@@ -214,7 +214,7 @@ function renderSidebarContent(
               ))}
             </div>
           ) : (
-            <ul className="space-y-1 text-[13px] text-left overflow-visible">
+            <ul className="space-y-1 text-[0.9em] text-left overflow-visible">
               {validSkills.map((skill, idx) => (
                 <li key={`${skill}-${idx}`} className="pb-[2px] flex items-start gap-1.5">
                   <span aria-hidden="true" style={{ opacity: 0.75 }}>
@@ -231,7 +231,7 @@ function renderSidebarContent(
       {validLanguages.length > 0 && (
         <section className="space-y-2 break-inside-avoid overflow-visible">
           <Heading2Tag
-            className={`text-[13px] leading-[1.4] font-bold uppercase tracking-wide pb-1 ${getHeadingFontClass(
+            className={`text-[0.9em] leading-[1.4] font-bold uppercase tracking-wide pb-1 ${getHeadingFontClass(
               style.headingFont,
               'Languages'
             )}`}
@@ -239,11 +239,11 @@ function renderSidebarContent(
           >
             Languages
           </Heading2Tag>
-          <div className="space-y-1 text-[13px] leading-[1.5] overflow-visible">
+          <div className="space-y-1 text-[0.9em] leading-[1.5] overflow-visible">
             {validLanguages.map((langItem) => (
               <div key={langItem.id} className="flex justify-between gap-2 pb-[2px]">
                 <span className="font-medium">{langItem.name.trim()}</span>
-                <span className="text-[12.5px] shrink-0" style={{ color: mutedColor, opacity: 0.85 }}>
+                <span className="text-[0.88em] shrink-0" style={{ color: mutedColor, opacity: 0.85 }}>
                   {langItem.level}
                 </span>
               </div>
@@ -307,15 +307,15 @@ export function SingleColumn({
             {p.fullName.trim() || 'Your Full Name'}
           </Heading1Tag>
           {p.headline.trim() && (
-            <p className="text-[15px] font-medium text-[#374151] pb-[2px]">{p.headline.trim()}</p>
+            <p className="text-[1.08em] font-medium text-[#374151] pb-[2px]">{p.headline.trim()}</p>
           )}
           {contactItems.length > 0 && (
-            <p className="text-[13.5px] leading-[1.52] text-[#374151] pt-0.5 pb-[2px] [overflow-wrap:anywhere]">
+            <p className="text-[0.95em] leading-[1.52] text-[#374151] pt-0.5 pb-[2px] [overflow-wrap:anywhere]">
               {contactItems.join(' | ')}
             </p>
           )}
           {showExtras && (
-            <p className="text-[13.5px] leading-[1.5] text-[#4B5563] pb-[2px]">
+            <p className="text-[0.95em] leading-[1.5] text-[#4B5563] pb-[2px]">
               {[
                 p.dateOfBirth.trim() ? `Date of Birth: ${p.dateOfBirth.trim()}` : '',
                 p.nationality.trim() ? `Nationality: ${p.nationality.trim()}` : '',
@@ -367,7 +367,7 @@ export function SidebarLeft({
     >
       <aside
         className={`${
-          forExport ? 'col-span-4 p-5' : 'sm:col-span-4 print:col-span-4 p-5 sm:p-6 print:p-5'
+          forExport ? 'col-span-4 min-w-0 p-5' : 'sm:col-span-4 print:col-span-4 min-w-0 p-5 sm:p-6 print:p-5'
         } overflow-visible [print-color-adjust:exact] [-webkit-print-color-adjust:exact]`}
         style={{
           backgroundColor: isDarkSidebar ? tokens.accent : tokens.softTint,
@@ -379,7 +379,7 @@ export function SidebarLeft({
 
       <div
         className={`${
-          forExport ? 'col-span-8 p-6' : 'sm:col-span-8 print:col-span-8 p-5 sm:p-7 print:p-6'
+          forExport ? 'col-span-8 min-w-0 p-6' : 'sm:col-span-8 print:col-span-8 p-5 sm:p-7 print:p-6'
         } bg-white space-y-4 overflow-visible`}
       >
         <header
@@ -396,7 +396,7 @@ export function SidebarLeft({
             {p.fullName.trim() || 'Your Full Name'}
           </Heading1Tag>
           {p.headline.trim() && (
-            <p className="text-[15px] font-medium text-[#374151] mt-1 pb-[2px]">
+            <p className="text-[1.08em] font-medium text-[#374151] mt-1 pb-[2px]">
               {p.headline.trim()}
             </p>
           )}
@@ -434,7 +434,7 @@ export function SidebarRight({
     >
       <div
         className={`${
-          forExport ? 'col-span-8 p-6' : 'sm:col-span-8 print:col-span-8 p-5 sm:p-7 print:p-6'
+          forExport ? 'col-span-8 min-w-0 p-6' : 'sm:col-span-8 print:col-span-8 p-5 sm:p-7 print:p-6'
         } bg-white space-y-4 overflow-visible`}
       >
         <header
@@ -451,7 +451,7 @@ export function SidebarRight({
             {p.fullName.trim() || 'Your Full Name'}
           </Heading1Tag>
           {p.headline.trim() && (
-            <p className="text-[15px] font-medium text-[#374151] mt-1 pb-[2px]">
+            <p className="text-[1.08em] font-medium text-[#374151] mt-1 pb-[2px]">
               {p.headline.trim()}
             </p>
           )}
@@ -465,7 +465,7 @@ export function SidebarRight({
 
       <aside
         className={`${
-          forExport ? 'col-span-4 p-5' : 'sm:col-span-4 print:col-span-4 p-5 sm:p-6 print:p-5'
+          forExport ? 'col-span-4 min-w-0 p-5' : 'sm:col-span-4 print:col-span-4 min-w-0 p-5 sm:p-6 print:p-5'
         } overflow-visible [print-color-adjust:exact] [-webkit-print-color-adjust:exact]`}
         style={{
           backgroundColor: isDarkSidebar ? tokens.accent : tokens.softTint,
@@ -525,10 +525,10 @@ export function HeaderBand({
             {p.fullName.trim() || 'Your Full Name'}
           </Heading1Tag>
           {p.headline.trim() && (
-            <p className="text-[15px] font-medium opacity-90 pb-[2px]">{p.headline.trim()}</p>
+            <p className="text-[1.08em] font-medium opacity-90 pb-[2px]">{p.headline.trim()}</p>
           )}
           {!isBoldBand && contactItems.length > 0 && (
-            <p className="text-[13px] leading-[1.5] opacity-85 pt-1 [overflow-wrap:anywhere]">
+            <p className="text-[0.9em] leading-[1.5] opacity-85 pt-1 [overflow-wrap:anywhere]">
               {contactItems.join(' · ')}
             </p>
           )}
@@ -549,7 +549,7 @@ export function HeaderBand({
       {/* Bold Band Key Facts Strip */}
       {isBoldBand && contactItems.length > 0 && (
         <div
-          className="px-6 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-medium border-b"
+          className="px-6 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.9em] font-medium border-b"
           style={{
             backgroundColor: tokens.softTint,
             borderColor: tokens.rule,
@@ -609,10 +609,10 @@ export function Timeline({
             {p.fullName.trim() || 'Your Full Name'}
           </Heading1Tag>
           {p.headline.trim() && (
-            <p className="text-[15px] font-medium text-[#374151] pb-[2px]">{p.headline.trim()}</p>
+            <p className="text-[1.08em] font-medium text-[#374151] pb-[2px]">{p.headline.trim()}</p>
           )}
           {contactItems.length > 0 && (
-            <p className="text-[13.5px] leading-[1.52] text-[#4B5563] [overflow-wrap:anywhere]">
+            <p className="text-[0.95em] leading-[1.52] text-[#4B5563] [overflow-wrap:anywhere]">
               {contactItems.join(' · ')}
             </p>
           )}

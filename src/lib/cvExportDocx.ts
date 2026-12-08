@@ -22,23 +22,38 @@ import {
 import { CV_ACCENT_OPTIONS } from '../types/cv';
 import { deriveCvColorTokens } from './cvColor';
 import { getCvTemplateDef, resolveCvAccentHex } from './cvTemplates';
+import { getCvFontOption, resolveCvFontFamilyId, resolveCvFontSizePt } from './cvFonts';
 import { adToBs } from './bsDate';
 import { buildCvFilename } from './cvPrint';
 
-const DOCX_DEFAULT_FONT = {
-  name: 'Noto Sans Devanagari',
-  ascii: 'Calibri',
-  hAnsi: 'Calibri',
-  cs: 'Mangal',
-  eastAsia: 'Noto Sans Devanagari',
-};
+interface DocxFontConfig {
+  name: string;
+  ascii: string;
+  hAnsi: string;
+  cs: string;
+  eastAsia: string;
+}
 
-const DOCX_NEPALI_FONT = {
-  name: 'Noto Sans Devanagari',
-  ascii: 'Noto Sans Devanagari',
-  hAnsi: 'Noto Sans Devanagari',
+function makeDocxLatinFont(latinName: string): DocxFontConfig {
+  return {
+    name: 'Nirmala UI',
+    ascii: latinName,
+    hAnsi: latinName,
+    cs: 'Mangal',
+    eastAsia: 'Nirmala UI',
+  };
+}
+
+let activeDocxBodyFont: DocxFontConfig = makeDocxLatinFont('Calibri');
+let activeDocxHeadingFont: DocxFontConfig = makeDocxLatinFont('Calibri');
+let activeDocxScaleRatio = 1;
+
+const DOCX_NEPALI_FONT: DocxFontConfig = {
+  name: 'Nirmala UI',
+  ascii: 'Nirmala UI',
+  hAnsi: 'Nirmala UI',
   cs: 'Mangal',
-  eastAsia: 'Noto Sans Devanagari',
+  eastAsia: 'Nirmala UI',
 };
 
 function hasDevanagari(text: string): boolean {
@@ -131,17 +146,28 @@ async function prepareDocxPhoto(dataUrl: string): Promise<PreparedDocxPhoto | nu
 
 function makeTextRun(
   text: string,
-  options?: { bold?: boolean; italics?: boolean; sizeHalfPt?: number; colorHex?: string }
+  options?: {
+    bold?: boolean;
+    italics?: boolean;
+    sizeHalfPt?: number;
+    colorHex?: string;
+    isHeading?: boolean;
+  }
 ): TextRun {
-  // Minimum body size: 21 half-pt (10.5 pt)
-  const sizeHalfPt = Math.max(21, options?.sizeHalfPt ?? 22);
+  const rawHalfPt = options?.sizeHalfPt ?? 22;
+  const scaledHalfPt = Math.max(16, Math.round(rawHalfPt * activeDocxScaleRatio));
+  const useHeading = Boolean(options?.isHeading || (options?.bold && rawHalfPt >= 24));
   return new TextRun({
     text,
     bold: options?.bold,
     italics: options?.italics,
-    size: sizeHalfPt,
+    size: scaledHalfPt,
     color: options?.colorHex ?? '1F2A37',
-    font: hasDevanagari(text) ? DOCX_NEPALI_FONT : DOCX_DEFAULT_FONT,
+    font: hasDevanagari(text)
+      ? DOCX_NEPALI_FONT
+      : useHeading
+        ? activeDocxHeadingFont
+        : activeDocxBodyFont,
   });
 }
 
@@ -149,7 +175,7 @@ function buildDescriptionParagraphs(
   text: string,
   options?: { sizeHalfPt?: number; spacingAfter?: number; compactLine?: boolean }
 ): Paragraph[] {
-  const size = Math.max(21, options?.sizeHalfPt ?? 22);
+  const size = Math.max(16, options?.sizeHalfPt ?? 22);
   const lines = text.split(/\r?\n/);
   const out: Paragraph[] = [];
 
@@ -970,8 +996,8 @@ function buildStandardDocxChildren(
       ],
     });
 
-  // Always 10.5pt (21) or 11pt (22) for readable Word output
-  const bodySize = cv.fontSize === 'small' ? 21 : 22;
+  // Base 11pt (22 half-pt); makeTextRun scales proportionally via activeDocxScaleRatio
+  const bodySize = 22;
   const tplDef = getCvTemplateDef(cv.template);
   const isSingleColumn = tplDef.docxMode === 'full';
   const baseOrder: string[] = [...(tplDef.defaultSectionOrder || DEFAULT_CV_SECTION_ORDER)];
@@ -1232,6 +1258,19 @@ export async function downloadCvDocx(cv: CvDocumentData): Promise<void> {
   }
 
   const marginTwip = convertMillimetersToTwip(12);
+  const resolvedFontId = resolveCvFontFamilyId(cv);
+  const fontOpt = getCvFontOption(resolvedFontId);
+  const tplDef = getCvTemplateDef(cv.template);
+  const defaultBodyLatin = tplDef.style.headingFont === 'serif' ? 'Georgia' : 'Calibri';
+  const defaultHeadingLatin = tplDef.style.headingFont === 'serif' ? 'Georgia' : 'Calibri';
+  activeDocxBodyFont = makeDocxLatinFont(
+    resolvedFontId === 'template-default' ? defaultBodyLatin : fontOpt.docxBodyFont
+  );
+  activeDocxHeadingFont = makeDocxLatinFont(
+    resolvedFontId === 'template-default' ? defaultHeadingLatin : fontOpt.docxHeadingFont
+  );
+  activeDocxScaleRatio = resolveCvFontSizePt(cv) / 11;
+
   const parsedPhoto =
     cv.personal.showPhoto && cv.personal.photoDataUrl
       ? await prepareDocxPhoto(cv.personal.photoDataUrl)

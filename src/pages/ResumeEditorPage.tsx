@@ -18,6 +18,8 @@ import {
   Loader2,
   Lock,
   Maximize2,
+  Minus,
+  Plus,
   Printer,
   RotateCcw,
   Sparkles,
@@ -29,7 +31,7 @@ import {
 } from 'lucide-react';
 import type {
   CvDocumentData,
-  CvFontSize,
+  CvFontFamilyId,
   CvLineSpacing,
   CvTemplateId,
 } from '../types/cv';
@@ -40,6 +42,19 @@ import {
   isKnownCvTemplateId,
   resolveCvAccentHex,
 } from '../lib/cvTemplates';
+import {
+  CV_FONT_OPTIONS,
+  CV_FONT_SIZE_MAX,
+  CV_FONT_SIZE_MIN,
+  CV_FONT_SIZE_QUICK_CHIPS,
+  CV_FONT_SIZE_STEP,
+  clampCvFontSizePt,
+  ensureCvFontLoaded,
+  getCvFontOption,
+  loadAllPickerPreviewFonts,
+  resolveCvFontFamilyId,
+  resolveCvFontSizePt,
+} from '../lib/cvFonts';
 import { createEmptyCvData, createSampleCvData } from '../lib/cvGuide';
 import { CV_SECTOR_SAMPLES, buildSamplePreviewCv, isCvEditorEmpty } from '../lib/cvSamples';
 import {
@@ -173,6 +188,8 @@ export function ResumeEditorPage() {
   const [downloadMenuOpen, setDownloadMenuOpen] = useState(false);
   const [templatePopoverOpen, setTemplatePopoverOpen] = useState(false);
   const [colorPopoverOpen, setColorPopoverOpen] = useState(false);
+  const [fontPopoverOpen, setFontPopoverOpen] = useState(false);
+  const [sizePopoverOpen, setSizePopoverOpen] = useState(false);
   const [hexDraft, setHexDraft] = useState('#1E4E8C');
   const [hexInvalid, setHexInvalid] = useState(false);
 
@@ -187,6 +204,7 @@ export function ResumeEditorPage() {
   const [sheetFitScale, setSheetFitScale] = useState(0.46);
   const [currentPage, setCurrentPage] = useState(1);
   const [sheetCurrentPage, setSheetCurrentPage] = useState(1);
+  const [fontSizePageHint, setFontSizePageHint] = useState(false);
 
   const [previewSheetOpen, setPreviewSheetOpen] = useState(false);
   const [activeBottomSheet, setActiveBottomSheet] = useState<MobileDesignSheet>(null);
@@ -200,10 +218,13 @@ export function ResumeEditorPage() {
   const sheetDownloadMenuRef = useRef<HTMLDivElement | null>(null);
   const templatePopoverRef = useRef<HTMLDivElement | null>(null);
   const colorPopoverRef = useRef<HTMLDivElement | null>(null);
+  const fontPopoverRef = useRef<HTMLDivElement | null>(null);
+  const sizePopoverRef = useRef<HTMLDivElement | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
   const lastSavedJsonRef = useRef<string>('');
   const savedScrollYRef = useRef<number>(0);
   const savedFocusElRef = useRef<HTMLElement | null>(null);
+  const fontSizeBaselinePagesRef = useRef<number | null>(null);
 
   const templateOptions: {
     id: CvTemplateId;
@@ -473,6 +494,12 @@ export function ResumeEditorPage() {
       if (colorPopoverRef.current && !colorPopoverRef.current.contains(target)) {
         setColorPopoverOpen(false);
       }
+      if (fontPopoverRef.current && !fontPopoverRef.current.contains(target)) {
+        setFontPopoverOpen(false);
+      }
+      if (sizePopoverRef.current && !sizePopoverRef.current.contains(target)) {
+        setSizePopoverOpen(false);
+      }
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -486,6 +513,8 @@ export function ResumeEditorPage() {
         setDownloadMenuOpen(false);
         setTemplatePopoverOpen(false);
         setColorPopoverOpen(false);
+        setFontPopoverOpen(false);
+        setSizePopoverOpen(false);
       }
     };
     document.addEventListener('mousedown', onPointerDown);
@@ -504,6 +533,9 @@ export function ResumeEditorPage() {
     setSlices(nextSlices);
     setCurrentPage((p) => Math.min(p, nextSlices.length));
     setSheetCurrentPage((p) => Math.min(p, nextSlices.length));
+    if (fontSizeBaselinePagesRef.current !== null) {
+      setFontSizePageHint(nextSlices.length > fontSizeBaselinePagesRef.current);
+    }
   }, []);
 
   useEffect(() => {
@@ -515,6 +547,29 @@ export function ResumeEditorPage() {
       window.clearTimeout(timer);
     };
   }, [cv, lang, mobileTab, previewSheetOpen, measureSlices]);
+
+  // Lazy-load only the chosen CV web font (never all fonts on initial load)
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const fam = resolveCvFontFamilyId(cv);
+    if (fam === 'template-default') return;
+    let cancelled = false;
+    ensureCvFontLoaded(fam).then(() => {
+      if (!cancelled) {
+        window.requestAnimationFrame(measureSlices);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [cv.fontFamily, measureSlices]);
+
+  // Load picker preview fonts ONLY when the font picker popover or mobile Text sheet opens
+  useEffect(() => {
+    if (fontPopoverOpen || activeBottomSheet === 'text') {
+      loadAllPickerPreviewFonts();
+    }
+  }, [fontPopoverOpen, activeBottomSheet]);
 
   // Re-measure once web fonts finish loading so Devanagari / Poppins metrics are accurate
   useEffect(() => {
@@ -732,6 +787,8 @@ export function ResumeEditorPage() {
       template: prev.template,
       accentColor: prev.accentColor,
       fontSize: prev.fontSize,
+      fontSizePt: prev.fontSizePt,
+      fontFamily: prev.fontFamily,
       lineSpacing: prev.lineSpacing || 'normal',
       title: prev.title,
     }));
@@ -744,6 +801,8 @@ export function ResumeEditorPage() {
       template: prev.template,
       accentColor: prev.accentColor,
       fontSize: prev.fontSize,
+      fontSizePt: prev.fontSizePt,
+      fontFamily: prev.fontFamily,
       lineSpacing: prev.lineSpacing || 'normal',
     }));
     notify(copy.statusFreshStarted);
@@ -769,6 +828,156 @@ export function ResumeEditorPage() {
     templateOptions.find((t) => t.id === cv.template) || templateOptions[0];
   const currentTplDef = getCvTemplateDef(cv.template);
   const lineSpacing: CvLineSpacing = cv.lineSpacing || 'normal';
+  const activeFontSizePt = resolveCvFontSizePt(cv);
+  const activeFontFamilyId = resolveCvFontFamilyId(cv);
+  const activeFontOption = getCvFontOption(activeFontFamilyId);
+
+  const handleSetFontSizePt = (nextRaw: number) => {
+    const clamped = clampCvFontSizePt(nextRaw);
+    if (clamped === undefined) return;
+    if (fontSizeBaselinePagesRef.current === null) {
+      fontSizeBaselinePagesRef.current = slices.length;
+    }
+    setCv((prev) => ({
+      ...prev,
+      fontSizePt: clamped,
+      fontSize: clamped <= 10 ? 'small' : 'normal',
+    }));
+  };
+
+  const handleSelectFontFamily = (nextFamily: CvFontFamilyId) => {
+    setCv((prev) => ({
+      ...prev,
+      fontFamily: nextFamily,
+    }));
+    setFontPopoverOpen(false);
+  };
+
+  const renderFontSizeControls = () => (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="inline-flex items-center rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] p-0.5">
+          <button
+            type="button"
+            onClick={() => handleSetFontSizePt(activeFontSizePt - CV_FONT_SIZE_STEP)}
+            disabled={activeFontSizePt <= CV_FONT_SIZE_MIN}
+            aria-label={ed.decreaseFontSizeAria}
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-[#1E4E8C] hover:bg-white disabled:opacity-40 cursor-pointer transition-colors"
+          >
+            <Minus className="w-4 h-4" aria-hidden="true" />
+          </button>
+          <span className="min-w-[60px] text-center text-xs font-bold text-[#1F2A37] tabular-nums">
+            {activeFontSizePt} {ed.fontSizeUnitPt}
+          </span>
+          <button
+            type="button"
+            onClick={() => handleSetFontSizePt(activeFontSizePt + CV_FONT_SIZE_STEP)}
+            disabled={activeFontSizePt >= CV_FONT_SIZE_MAX}
+            aria-label={ed.increaseFontSizeAria}
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-[#1E4E8C] hover:bg-white disabled:opacity-40 cursor-pointer transition-colors"
+          >
+            <Plus className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="inline-flex items-center gap-1">
+          {CV_FONT_SIZE_QUICK_CHIPS.map((chipPt) => {
+            const active = Math.abs(activeFontSizePt - chipPt) < 0.01;
+            return (
+              <button
+                key={chipPt}
+                type="button"
+                onClick={() => handleSetFontSizePt(chipPt)}
+                className={`min-h-[44px] min-w-[40px] px-2 rounded-xl border text-xs font-semibold tabular-nums cursor-pointer transition-colors ${
+                  active
+                    ? 'bg-[#EAF3FC] border-[#2F73BF] text-[#1E4E8C]'
+                    : 'bg-white border-[#DCE8F6] text-[#5B6B7E] hover:border-[#4A90D9]'
+                }`}
+              >
+                {chipPt}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2.5">
+        <span className="text-[11px] font-semibold text-[#5B6B7E] tabular-nums">
+          {CV_FONT_SIZE_MIN}
+        </span>
+        <input
+          type="range"
+          min={CV_FONT_SIZE_MIN}
+          max={CV_FONT_SIZE_MAX}
+          step={CV_FONT_SIZE_STEP}
+          value={activeFontSizePt}
+          aria-label={ed.fontSizeSliderAria}
+          onChange={(e) => handleSetFontSizePt(parseFloat(e.target.value))}
+          className="flex-1 accent-[#2F73BF] h-2 cursor-pointer"
+        />
+        <span className="text-[11px] font-semibold text-[#5B6B7E] tabular-nums">
+          {CV_FONT_SIZE_MAX}
+        </span>
+      </div>
+
+      {fontSizePageHint && (
+        <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 leading-[1.45]">
+          {ed.largerTextPageHint}
+        </p>
+      )}
+    </div>
+  );
+
+  const renderFontFamilyList = (onPicked?: () => void) => (
+    <div
+      role="radiogroup"
+      aria-label={ed.fontPickerAria}
+      className="space-y-1.5"
+    >
+      {CV_FONT_OPTIONS.map((opt) => {
+        const selected = activeFontFamilyId === opt.id;
+        const displayLabel =
+          opt.id === 'template-default' ? ed.fontDefaultLabel : opt.label;
+        const bestFor = lang === 'ne' ? opt.bestForNe : opt.bestForEn;
+        const sampleText = lang === 'ne' ? opt.sampleNe : opt.sampleEn;
+        return (
+          <button
+            key={opt.id}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            onClick={() => {
+              handleSelectFontFamily(opt.id);
+              onPicked?.();
+            }}
+            className={`w-full min-h-[44px] px-3 py-2 rounded-xl border text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] ${
+              selected
+                ? 'border-[#2F73BF] bg-[#EAF3FC] ring-2 ring-[#2F73BF]/40'
+                : 'border-[#E2ECF7] bg-white hover:border-[#4A90D9]'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span
+                className="text-sm font-semibold text-[#1F2A37]"
+                style={{ fontFamily: opt.cssHeadingStack }}
+              >
+                {displayLabel}
+              </span>
+              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#F1F6FC] text-[#1E4E8C] shrink-0">
+                {bestFor}
+              </span>
+            </div>
+            <p
+              className="mt-0.5 text-xs text-[#5B6B7E] truncate"
+              style={{ fontFamily: opt.cssBodyStack }}
+            >
+              {sampleText}
+            </p>
+          </button>
+        );
+      })}
+    </div>
+  );
 
   const handlePreviewScroll = (
     e: React.UIEvent<HTMLDivElement>,
@@ -814,6 +1023,9 @@ export function ResumeEditorPage() {
               {copy.docxSimplifiedNote}
             </span>
           )}
+          <span className="block text-[11px] font-normal text-[#5B6B7E] leading-[1.4]">
+            {ed.docxFontNote}
+          </span>
         </span>
       </button>
       <button
@@ -1451,25 +1663,76 @@ export function ResumeEditorPage() {
                     )}
                   </div>
                 )}
+                {/* Font Family Picker Popover */}
+                <div className="relative" ref={fontPopoverRef}>
+                  <button
+                    type="button"
+                    onClick={() => setFontPopoverOpen((v) => !v)}
+                    aria-expanded={fontPopoverOpen}
+                    aria-label={ed.fontPickerAria}
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#2F73BF] text-xs font-semibold text-[#1E4E8C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] cursor-pointer transition-colors"
+                  >
+                    <Type className="w-3.5 h-3.5 text-[#2F73BF] shrink-0" aria-hidden="true" />
+                    <span className="max-w-[110px] truncate">
+                      {activeFontFamilyId === 'template-default'
+                        ? ed.fontFamilyBtn
+                        : activeFontOption.label}
+                    </span>
+                    <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  </button>
+
+                  {fontPopoverOpen && (
+                    <div className="absolute left-0 top-full mt-2 w-80 max-h-[68vh] overflow-y-auto rounded-2xl bg-white border border-[#DCE8F6] shadow-[0_14px_36px_rgba(30,78,140,0.18)] p-3 z-50 space-y-2">
+                      <p className="text-[11px] font-bold uppercase tracking-wide text-[#5B6B7E]">
+                        {ed.fontFamilyLabel}
+                      </p>
+                      {renderFontFamilyList()}
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                {/* Font Size */}
-                <div className="inline-flex p-0.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6]">
-                  {(['small', 'normal'] as CvFontSize[]).map((size) => (
+                {/* Font Size Stepper + Slider/Chips Popover */}
+                <div className="relative" ref={sizePopoverRef}>
+                  <div className="inline-flex items-center p-0.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6]">
                     <button
-                      key={size}
                       type="button"
-                      onClick={() => setCv((prev) => ({ ...prev, fontSize: size }))}
-                      className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] transition-colors ${
-                        cv.fontSize === size
-                          ? 'bg-white text-[#1E4E8C] shadow-xs'
-                          : 'text-[#5B6B7E] hover:text-[#1F2A37]'
-                      }`}
+                      onClick={() => handleSetFontSizePt(activeFontSizePt - CV_FONT_SIZE_STEP)}
+                      disabled={activeFontSizePt <= CV_FONT_SIZE_MIN}
+                      aria-label={ed.decreaseFontSizeAria}
+                      className="min-w-[36px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-[#1E4E8C] hover:bg-white disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] transition-colors"
                     >
-                      {size === 'small' ? copy.fontSmall : copy.fontNormal}
+                      <Minus className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
-                  ))}
+                    <button
+                      type="button"
+                      onClick={() => setSizePopoverOpen((v) => !v)}
+                      aria-expanded={sizePopoverOpen}
+                      aria-label={ed.fontSizeLabel}
+                      className="min-h-[44px] px-2 rounded-lg text-xs font-semibold text-[#1F2A37] hover:bg-white tabular-nums cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] transition-colors"
+                    >
+                      {activeFontSizePt} {ed.fontSizeUnitPt}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSetFontSizePt(activeFontSizePt + CV_FONT_SIZE_STEP)}
+                      disabled={activeFontSizePt >= CV_FONT_SIZE_MAX}
+                      aria-label={ed.increaseFontSizeAria}
+                      className="min-w-[36px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-[#1E4E8C] hover:bg-white disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] transition-colors"
+                    >
+                      <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  {sizePopoverOpen && (
+                    <div className="absolute right-0 top-full mt-2 w-72 rounded-2xl bg-white border border-[#DCE8F6] shadow-[0_14px_36px_rgba(30,78,140,0.18)] p-3.5 z-50 space-y-2.5">
+                      <p className="text-[11px] font-bold uppercase tracking-wide text-[#5B6B7E]">
+                        {ed.fontSizeLabel}
+                      </p>
+                      {renderFontSizeControls()}
+                    </div>
+                  )}
                 </div>
 
                 {/* Line Spacing */}
@@ -1880,30 +2143,15 @@ export function ResumeEditorPage() {
               )}
 
               {activeBottomSheet === 'text' && (
-                <div className="space-y-4">
+                <div className="space-y-5">
                   <div className="space-y-2">
                     <p className="text-xs font-bold uppercase tracking-wide text-[#5B6B7E]">
                       {ed.fontSizeLabel}
                     </p>
-                    <div className="grid grid-cols-2 gap-2">
-                      {(['small', 'normal'] as CvFontSize[]).map((size) => (
-                        <button
-                          key={size}
-                          type="button"
-                          onClick={() => setCv((prev) => ({ ...prev, fontSize: size }))}
-                          className={`min-h-[44px] px-3 py-2 rounded-xl border text-sm font-semibold cursor-pointer transition-colors ${
-                            cv.fontSize === size
-                              ? 'bg-[#EAF3FC] border-[#2F73BF] text-[#1E4E8C]'
-                              : 'bg-white border-[#DCE8F6] text-[#5B6B7E]'
-                          }`}
-                        >
-                          {size === 'small' ? copy.fontSmall : copy.fontNormal}
-                        </button>
-                      ))}
-                    </div>
+                    {renderFontSizeControls()}
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="space-y-2 pt-3 border-t border-[#EEF4FB]">
                     <p className="text-xs font-bold uppercase tracking-wide text-[#5B6B7E]">
                       {ed.lineSpacingSheetLabel}
                     </p>
@@ -1927,6 +2175,13 @@ export function ResumeEditorPage() {
                         </button>
                       ))}
                     </div>
+                  </div>
+
+                  <div className="space-y-2 pt-3 border-t border-[#EEF4FB]">
+                    <p className="text-xs font-bold uppercase tracking-wide text-[#5B6B7E]">
+                      {ed.fontFamilyLabel}
+                    </p>
+                    {renderFontFamilyList()}
                   </div>
                 </div>
               )}

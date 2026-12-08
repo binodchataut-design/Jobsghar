@@ -4,6 +4,11 @@ import type { CvDocumentData } from '../types/cv';
 import { createEmptyCvData } from '../lib/cvGuide';
 import { normalizeHex } from '../lib/cvColor';
 import { isKnownCvTemplateId } from '../lib/cvTemplates';
+import {
+  clampCvFontSizePt,
+  ensureCvFontLoaded,
+  isKnownCvFontFamilyId,
+} from '../lib/cvFonts';
 import { CvPreviewSheet } from '../components/cv/CvPreviewSheet';
 import { Link } from '../lib/router';
 
@@ -16,11 +21,17 @@ export function hydrateSavedCv(raw: string): CvDocumentData | null {
     const base = createEmptyCvData();
     const validTemplate = isKnownCvTemplateId(parsed.template) ? parsed.template : 'classic';
     const validAccentHex = normalizeHex(parsed.accentHex) ?? undefined;
+    const validFontSizePt = clampCvFontSizePt(parsed.fontSizePt);
+    const validFontFamily = isKnownCvFontFamilyId(parsed.fontFamily)
+      ? parsed.fontFamily
+      : undefined;
     return {
       ...base,
       ...parsed,
       template: validTemplate,
       accentHex: validAccentHex,
+      fontSizePt: validFontSizePt,
+      fontFamily: validFontFamily,
       personal: {
         ...base.personal,
         ...(parsed.personal || {}),
@@ -83,6 +94,7 @@ export function ResumePrintPage() {
     }
     if (loaded) {
       setCv(loaded);
+      void ensureCvFontLoaded(loaded.fontFamily);
       const cleanName = loaded.personal.fullName.trim();
       if (cleanName) {
         document.title = `${cleanName} - CV`;
@@ -92,13 +104,7 @@ export function ResumePrintPage() {
   }, []);
 
   const waitForAssetsAndPrint = async () => {
-    if ('fonts' in document) {
-      try {
-        await document.fonts.ready;
-      } catch {
-        // Ignore font check error
-      }
-    }
+    await ensureCvFontLoaded(cv.fontFamily);
     const imgs = Array.from(document.images || []);
     await Promise.all(
       imgs.map((img) =>
@@ -120,13 +126,7 @@ export function ResumePrintPage() {
 
     let cancelled = false;
     const runAutoPrint = async () => {
-      if ('fonts' in document) {
-        try {
-          await document.fonts.ready;
-        } catch {
-          // Ignore font readiness check failure
-        }
-      }
+      await ensureCvFontLoaded(cv.fontFamily);
       const imgs = Array.from(document.images || []);
       await Promise.all(
         imgs.map((img) =>
@@ -149,7 +149,7 @@ export function ResumePrintPage() {
     return () => {
       cancelled = true;
     };
-  }, [ready]);
+  }, [ready, cv.fontFamily]);
 
   return (
     <div className="min-h-screen bg-[#F3F7FC] print:bg-white py-6 px-4 print:p-0 print:m-0">

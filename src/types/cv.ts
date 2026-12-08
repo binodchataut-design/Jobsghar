@@ -235,6 +235,23 @@ export const DEFAULT_CV_SECTION_ORDER = [
   'references',
 ] as const;
 
+export const CV_FONT_FAMILY_IDS = [
+  'template-default',
+  'inter',
+  'lato',
+  'roboto',
+  'open-sans',
+  'source-sans-3',
+  'poppins',
+  'montserrat',
+  'merriweather',
+  'lora',
+  'playfair-display',
+  'system-ats',
+] as const;
+
+export type CvFontFamilyId = (typeof CV_FONT_FAMILY_IDS)[number];
+
 export interface CvDocumentData {
   personal: CvPersonalDetails;
   summary: string;
@@ -252,6 +269,8 @@ export interface CvDocumentData {
   accentColor: CvAccentId;
   accentHex?: string;
   fontSize: CvFontSize;
+  fontSizePt?: number;
+  fontFamily?: CvFontFamilyId;
   lineSpacing?: CvLineSpacing;
   title?: string;
   sectionOrder?: string[];

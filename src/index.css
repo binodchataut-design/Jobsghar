@@ -408,15 +408,31 @@ html[lang="ne"] [lang="en"] :is(h1, h2, h3, h4, .font-heading) {
     padding-bottom: 4px !important;
   }
 
-  .cv-print-size-small {
-    font-size: 10pt !important;
-    line-height: 1.55 !important;
+  .cv-sheet-print {
+    font-size: calc(var(--cv-base-pt, 11) * 1pt) !important;
   }
+}
 
-  .cv-print-size-normal {
-    font-size: 10.5pt !important;
-    line-height: 1.55 !important;
-  }
+.cv-sheet-print {
+  font-size: calc(var(--cv-base-pt, 11) * 1.3333px);
+}
+
+.cv-sheet-print[data-cv-custom-font='1'] {
+  font-family: var(--cv-font-body);
+}
+
+.cv-sheet-print[data-cv-custom-font='1'] .font-heading,
+.cv-sheet-print[data-cv-custom-font='1'] .font-serif,
+.cv-sheet-print[data-cv-custom-font='1'] .font-sans,
+.cv-sheet-print[data-cv-custom-font='1'] h1,
+.cv-sheet-print[data-cv-custom-font='1'] h2,
+.cv-sheet-print[data-cv-custom-font='1'] h3 {
+  font-family: var(--cv-font-heading) !important;
+}
+
+.cv-sheet-print .cv-nepali-run {
+  font-family: 'Noto Sans Devanagari', sans-serif !important;
+  letter-spacing: 0 !important;
 }
 
 .cv-spacing-compact,

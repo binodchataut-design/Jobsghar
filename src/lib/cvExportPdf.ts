@@ -9,6 +9,7 @@ import {
   PRINTABLE_WIDTH_MM,
   computePageSlices,
 } from './cvPagination';
+import { ensureCvFontLoaded, resolveCvFontSizePt } from './cvFonts';
 
 /**
  * Resolves any modern CSS color function (oklch, oklab, color-mix) to
@@ -78,7 +79,8 @@ function createCssColorNormalizer() {
 
 function sanitizeClonedDocumentColorsAndTypography(
   clonedDoc: Document,
-  clonedRoot: HTMLElement
+  clonedRoot: HTMLElement,
+  minAllowedPx: number
 ) {
   const normalize = createCssColorNormalizer();
 
@@ -136,16 +138,39 @@ function sanitizeClonedDocumentColorsAndTypography(
   clonedRoot.style.backgroundColor = '#FFFFFF';
   clonedRoot.style.boxShadow = 'none';
 
-  // Enforce >= 13.33px font size and bottom breathing padding on flex/inline text containers
+  // Enforce readable minimum font floor (respecting 9pt choice), resolved font families, and bottom breathing padding
   const clonedSheet = clonedDoc.getElementById('cv-print-sheet') || clonedRoot;
   const win = clonedDoc.defaultView;
   if (win) {
+    const rootStyle = win.getComputedStyle(clonedSheet);
+    const customHeadingFont = clonedSheet.style.getPropertyValue('--cv-font-heading').trim();
+    const customBodyFont = clonedSheet.style.getPropertyValue('--cv-font-body').trim();
+    if (customBodyFont) {
+      clonedSheet.style.fontFamily = customBodyFont;
+    }
+    const rootPx = parseFloat(rootStyle.fontSize);
+    if (!Number.isNaN(rootPx) && rootPx > 0) {
+      clonedSheet.style.fontSize = `${rootPx.toFixed(2)}px`;
+    }
+
     clonedSheet.querySelectorAll('*').forEach((node) => {
       const el = node as HTMLElement;
       const style = win.getComputedStyle(el);
       const px = parseFloat(style.fontSize);
-      if (!Number.isNaN(px) && px > 0 && px < 13.33) {
-        el.style.fontSize = '13.33px';
+      if (!Number.isNaN(px) && px > 0 && px < minAllowedPx) {
+        el.style.fontSize = `${minAllowedPx.toFixed(2)}px`;
+      }
+      if (
+        customHeadingFont &&
+        !el.classList.contains('cv-nepali-run') &&
+        (el.tagName === 'H1' ||
+          el.tagName === 'H2' ||
+          el.tagName === 'H3' ||
+          el.classList.contains('font-heading') ||
+          el.classList.contains('font-serif') ||
+          el.classList.contains('font-sans'))
+      ) {
+        el.style.fontFamily = customHeadingFont;
       }
       if (
         (style.display === 'flex' ||
@@ -176,10 +201,11 @@ export async function downloadCvPdf(
     import('jspdf'),
   ]);
 
-  // Wait for Noto Sans Devanagari & Poppins fonts before mounting and measuring
-  if ('fonts' in document) {
-    await document.fonts.ready;
-  }
+  // Wait for Noto Sans Devanagari, Poppins & any selected CV web font before mounting
+  await ensureCvFontLoaded(cv.fontFamily);
+
+  const basePt = resolveCvFontSizePt(cv);
+  const minAllowedPx = Math.min(13.33, Math.max(9.5, basePt * 1.3333 * 0.85));
 
   const host = document.createElement('div');
   host.setAttribute('aria-hidden', 'true');
@@ -202,9 +228,7 @@ export async function downloadCvPdf(
     await new Promise<void>((resolve) =>
       requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
     );
-    if ('fonts' in document) {
-      await document.fonts.ready;
-    }
+    await ensureCvFontLoaded(cv.fontFamily);
 
     const imgs = Array.from(host.querySelectorAll('img'));
     await Promise.all(
@@ -232,7 +256,7 @@ export async function downloadCvPdf(
       windowWidth: EXPORT_RENDER_WIDTH_PX,
       logging: false,
       onclone: (clonedDoc, clonedEl) => {
-        sanitizeClonedDocumentColorsAndTypography(clonedDoc, clonedEl);
+        sanitizeClonedDocumentColorsAndTypography(clonedDoc, clonedEl, minAllowedPx);
       },
     });
 
