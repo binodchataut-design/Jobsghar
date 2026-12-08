@@ -46,6 +46,13 @@ export function hydrateSavedCv(raw: string): CvDocumentData | null {
       projects: Array.isArray(parsed.projects) ? parsed.projects : base.projects,
       volunteering: Array.isArray(parsed.volunteering) ? parsed.volunteering : base.volunteering,
       references: Array.isArray(parsed.references) ? parsed.references : base.references,
+      lineSpacing:
+        parsed.lineSpacing === 'compact' ||
+        parsed.lineSpacing === 'normal' ||
+        parsed.lineSpacing === 'relaxed'
+          ? parsed.lineSpacing
+          : 'normal',
+      title: typeof parsed.title === 'string' ? parsed.title : '',
     };
   } catch {
     return null;

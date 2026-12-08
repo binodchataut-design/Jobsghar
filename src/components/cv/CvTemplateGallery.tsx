@@ -10,6 +10,7 @@ import {
 } from '../../lib/cvSamples';
 import { A4_HEIGHT_PX, A4_MARGIN_PX, A4_WIDTH_PX } from '../../lib/cvPagination';
 import { SITE_COPY, type SiteLanguage } from '../../lib/i18n';
+import { Link } from '../../lib/router';
 import { SectionHeading } from '../SectionHeading';
 import { IconBadge } from '../IconBadge';
 import { EmptyState } from '../EmptyState';
@@ -265,6 +266,16 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
     setLoadContentByCard((prev) => ({ ...prev, [cardId]: checked }));
   };
 
+  const buildEditorHref = (card: GalleryCardItem): string => {
+    const params = new URLSearchParams();
+    params.set('template', card.template);
+    params.set('photo', withPhoto ? '1' : '0');
+    if (isEditorEmpty && loadContentByCard[card.id]) {
+      params.set('sample', card.sample.id);
+    }
+    return `/resume-builder/editor?${params.toString()}`;
+  };
+
   const handleUseCard = (card: GalleryCardItem) => {
     setSelectedCardId(card.id);
     const shouldLoadContent = isEditorEmpty && Boolean(loadContentByCard[card.id]);
@@ -409,6 +420,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
             const isLoksewa = card.template === 'loksewa';
             const checkboxChecked = Boolean(loadContentByCard[card.id]);
             const checkboxId = `gallery-load-sample-${card.id}`;
+            const editorHref = buildEditorHref(card);
 
             return (
               <RevealSection
@@ -447,15 +459,19 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
                     </div>
                   )}
 
-                  {/* Scaled A4 Mini-Preview */}
-                  <div className="bg-[#F6FAFE] rounded-xl p-2.5 border border-[#EAF3FC]">
+                  {/* Scaled A4 Mini-Preview (clickable link to editor) */}
+                  <Link
+                    to={editorHref}
+                    aria-label={g.cardAriaLabel(jobTitle, tplLabel)}
+                    className="block bg-[#F6FAFE] rounded-xl p-2.5 border border-[#EAF3FC] hover:border-[#2F73BF] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF]"
+                  >
                     <CvMiniA4Preview
                       sample={card.sample}
                       lang={lang}
                       template={card.template}
                       withPhoto={withPhoto}
                     />
-                  </div>
+                  </Link>
 
                   {/* Card Details */}
                   <div className="mt-3.5 flex-1 flex flex-col justify-between gap-3">
@@ -518,13 +534,13 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
                       )}
 
                       <div className="flex items-center gap-2">
-                        <button
-                          type="button"
+                        <Link
+                          to={editorHref}
                           onClick={() => handleUseCard(card)}
-                          className={`flex-1 inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold cursor-pointer transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${nepaliClass}`}
+                          className={`flex-1 inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${nepaliClass}`}
                         >
                           {g.useTemplateBtn}
-                        </button>
+                        </Link>
                         <button
                           type="button"
                           onClick={() => handlePreviewCard(card)}

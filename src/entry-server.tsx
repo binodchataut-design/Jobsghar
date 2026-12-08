@@ -13,6 +13,7 @@ import { AdminQuickEdit } from './components/AdminQuickEdit';
 import { BlogListPage } from './pages/BlogListPage';
 import { BlogDetailPage } from './pages/BlogDetailPage';
 import { ResumeBuilderPage } from './pages/ResumeBuilderPage';
+import { ResumeEditorPage } from './pages/ResumeEditorPage';
 import { ResumePrintPage } from './pages/ResumePrintPage';
 import { PostJobPage } from './pages/PostJobPage';
 import { AdminPage } from './pages/AdminPage';
@@ -21,6 +22,7 @@ import { AboutPage, ContactPage, PrivacyPage, TermsPage } from './pages/StaticPa
 registerSsrRoutes({
   AdminPage,
   ResumeBuilderPage,
+  ResumeEditorPage,
   ResumePrintPage,
   BlogListPage,
   BlogDetailPage,
@@ -112,6 +114,7 @@ export function render(
     '/tenders',
     '/blog',
     '/resume-builder',
+    '/resume-builder/editor',
     '/resume-builder/print',
     '/post-job',
     '/about',

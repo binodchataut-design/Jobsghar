@@ -7,6 +7,9 @@ export function registerClientRouteLoaders(): void {
   registerRouteLoader('ResumeBuilderPage', () =>
     import('../pages/ResumeBuilderPage').then((m) => m.ResumeBuilderPage)
   );
+  registerRouteLoader('ResumeEditorPage', () =>
+    import('../pages/ResumeEditorPage').then((m) => m.ResumeEditorPage)
+  );
   registerRouteLoader('ResumePrintPage', () =>
     import('../pages/ResumePrintPage').then((m) => m.ResumePrintPage)
   );

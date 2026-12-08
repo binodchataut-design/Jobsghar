@@ -2,6 +2,8 @@ export type CvTemplateId = 'classic' | 'modern-blue' | 'modern-photo' | 'compact
 
 export type CvFontSize = 'small' | 'normal';
 
+export type CvLineSpacing = 'compact' | 'normal' | 'relaxed';
+
 export type CvAccentId =
   | 'deep-blue'
   | 'mild-blue'
@@ -216,4 +218,6 @@ export interface CvDocumentData {
   template: CvTemplateId;
   accentColor: CvAccentId;
   fontSize: CvFontSize;
+  lineSpacing?: CvLineSpacing;
+  title?: string;
 }

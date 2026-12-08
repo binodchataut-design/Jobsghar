@@ -12,6 +12,7 @@ import type {
 export interface SplitRouteComponents {
   AdminPage?: ComponentType<{ onDataChanged: () => void }>;
   ResumeBuilderPage?: ComponentType;
+  ResumeEditorPage?: ComponentType;
   ResumePrintPage?: ComponentType;
   BlogListPage?: ComponentType<{
     posts: BlogPost[];
@@ -67,6 +68,7 @@ export function getRegisteredComponent<K extends SplitRouteKey>(
 export function resolveSplitKeyForPath(cleanPath: string): SplitRouteKey | null {
   if (cleanPath === '/admin') return 'AdminPage';
   if (cleanPath === '/resume-builder/print') return 'ResumePrintPage';
+  if (cleanPath === '/resume-builder/editor') return 'ResumeEditorPage';
   if (cleanPath === '/resume-builder') return 'ResumeBuilderPage';
   if (cleanPath === '/post-job') return 'PostJobPage';
   if (cleanPath === '/blog' || cleanPath.startsWith('/blog/category/')) return 'BlogListPage';

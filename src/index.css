@@ -418,3 +418,15 @@ html[lang="ne"] [lang="en"] :is(h1, h2, h3, h4, .font-heading) {
     line-height: 1.55 !important;
   }
 }
+
+.cv-spacing-compact,
+.cv-spacing-compact p,
+.cv-spacing-compact li {
+  line-height: 1.42 !important;
+}
+
+.cv-spacing-relaxed,
+.cv-spacing-relaxed p,
+.cv-spacing-relaxed li {
+  line-height: 1.72 !important;
+}

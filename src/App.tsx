@@ -522,6 +522,9 @@ function AppShell({
   } else if (cleanPath === '/resume-builder') {
     const ResumeComp = getRegisteredComponent('ResumeBuilderPage');
     pageContent = ResumeComp ? <ResumeComp /> : <RouteChunkFallback />;
+  } else if (cleanPath === '/resume-builder/editor') {
+    const ResumeEditorComp = getRegisteredComponent('ResumeEditorPage');
+    pageContent = ResumeEditorComp ? <ResumeEditorComp /> : <RouteChunkFallback />;
   } else if (cleanPath === '/post-job') {
     const PostJobComp = getRegisteredComponent('PostJobPage');
     pageContent = PostJobComp ? <PostJobComp todayAd={todayAd} /> : <RouteChunkFallback />;

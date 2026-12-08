@@ -1039,6 +1039,17 @@ function resolvePageMetaInner(
     };
   }
 
+  if (cleanPath === '/resume-builder/editor') {
+    return {
+      title: 'Resume editor | JobsGhar',
+      description: 'Edit and export your CV locally in your browser on JobsGhar.',
+      canonicalUrl,
+      robots: 'noindex, follow',
+      ogType: 'website',
+      jsonLd: null,
+    };
+  }
+
   if (cleanPath === '/resume-builder/print') {
     return {
       title: 'Print CV | JobsGhar',

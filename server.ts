@@ -436,7 +436,7 @@ function buildScopedInitialData(params: {
 
   const facetCounts = computeFacetCounts(jobs, tenders, posts, todayAd);
 
-  if (cleanPath === '/resume-builder/print') {
+  if (cleanPath === '/resume-builder/print' || cleanPath === '/resume-builder/editor') {
     return {
       jobs: [],
       tenders: [],
@@ -1005,6 +1005,7 @@ async function startServer() {
         'User-agent: *',
         'Allow: /',
         'Disallow: /admin',
+        'Disallow: /resume-builder/editor',
         'Disallow: /resume-builder/print',
         `Sitemap: ${origin}/sitemap.xml`,
         '',

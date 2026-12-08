@@ -274,11 +274,17 @@ export function CvPreviewSheet({
       (cv.template === 'loksewa' && hasGovSpecificContent)
   );
 
-  // Enforce minimum 10pt (13.33px -> 13.5px small, 14.5px normal) and >= 1.55 line-height for Nepali
+  // Enforce minimum 10pt (13.33px -> 13.5px small, 14.5px normal) and >= 1.42 line-height for Nepali
+  const spacingClass =
+    cv.lineSpacing === 'compact'
+      ? 'leading-[1.42] cv-spacing-compact'
+      : cv.lineSpacing === 'relaxed'
+        ? 'leading-[1.72] cv-spacing-relaxed'
+        : 'leading-[1.55]';
   const baseSizeClass =
     cv.fontSize === 'small'
-      ? 'text-[13.5px] leading-[1.55] cv-print-size-small'
-      : 'text-[14.5px] leading-[1.55] cv-print-size-normal';
+      ? `text-[13.5px] ${spacingClass} cv-print-size-small`
+      : `text-[14.5px] ${spacingClass} cv-print-size-normal`;
 
   const contactItems = [p.phone.trim(), p.email.trim(), fullAddress, p.portfolioUrl.trim()].filter(
     Boolean
