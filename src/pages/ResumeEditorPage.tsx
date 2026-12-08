@@ -22,6 +22,8 @@ import {
   RotateCcw,
   Sparkles,
   Trash2,
+  Type,
+  X,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
@@ -50,11 +52,15 @@ import {
 import { Link } from '../lib/router';
 import { SITE_COPY, formatStatNumber, useSiteLanguage } from '../lib/i18n';
 import { trackResumeDownload } from '../lib/analytics';
+import { useCookieConsent } from '../lib/consent';
 import { CvFormEditor } from '../components/cv/CvFormEditor';
 import { CvPreviewSheet } from '../components/cv/CvPreviewSheet';
 import { ConfirmDialog } from '../components/admin/ConfirmDialog';
 import { AdSlot } from '../components/AdSlot';
 import { CV_STORAGE_KEY, hydrateSavedCv } from './ResumePrintPage';
+
+const ZOOM_SESSION_KEY = 'jobsghar_cv_zoom_v1';
+type MobileDesignSheet = 'template' | 'color' | 'text' | 'photo' | null;
 
 function parseEditorQuery(search: string): {
   template?: CvTemplateId;
@@ -170,18 +176,34 @@ export function ResumeEditorPage() {
   const [hexDraft, setHexDraft] = useState('#1E4E8C');
   const [hexInvalid, setHexInvalid] = useState(false);
 
+  const { consent, hydrated: consentHydrated } = useCookieConsent();
+  const isCookieBannerVisible = consentHydrated && consent === 'unset';
+
   const [slices, setSlices] = useState<Array<[number, number]>>([[0, 900]]);
   const [fitMode, setFitMode] = useState(true);
   const [zoomPct, setZoomPct] = useState(100);
+  const [zoomLoaded, setZoomLoaded] = useState(false);
   const [fitScale, setFitScale] = useState(0.65);
+  const [sheetFitScale, setSheetFitScale] = useState(0.46);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [sheetCurrentPage, setSheetCurrentPage] = useState(1);
+
+  const [previewSheetOpen, setPreviewSheetOpen] = useState(false);
+  const [activeBottomSheet, setActiveBottomSheet] = useState<MobileDesignSheet>(null);
+  const [sheetDownloadMenuOpen, setSheetDownloadMenuOpen] = useState(false);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
 
   const measureHostRef = useRef<HTMLDivElement | null>(null);
   const previewCanvasRef = useRef<HTMLDivElement | null>(null);
+  const sheetCanvasRef = useRef<HTMLDivElement | null>(null);
   const downloadMenuRef = useRef<HTMLDivElement | null>(null);
+  const sheetDownloadMenuRef = useRef<HTMLDivElement | null>(null);
   const templatePopoverRef = useRef<HTMLDivElement | null>(null);
   const colorPopoverRef = useRef<HTMLDivElement | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
   const lastSavedJsonRef = useRef<string>('');
+  const savedScrollYRef = useRef<number>(0);
+  const savedFocusElRef = useRef<HTMLElement | null>(null);
 
   const templateOptions: {
     id: CvTemplateId;
@@ -328,13 +350,122 @@ export function ResumeEditorPage() {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [hasUnsavedChanges]);
 
-  // Close popovers on outside click / Escape
+  // Restore zoom preference for this session (SSR-safe)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const raw = window.sessionStorage.getItem(ZOOM_SESSION_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { fitMode?: unknown; zoomPct?: unknown };
+        if (typeof parsed.fitMode === 'boolean') setFitMode(parsed.fitMode);
+        if (typeof parsed.zoomPct === 'number' && parsed.zoomPct >= 45 && parsed.zoomPct <= 150) {
+          setZoomPct(parsed.zoomPct);
+        }
+      }
+    } catch {
+      // Ignore sessionStorage errors
+    }
+    setZoomLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!zoomLoaded || typeof window === 'undefined') return;
+    try {
+      window.sessionStorage.setItem(ZOOM_SESSION_KEY, JSON.stringify({ fitMode, zoomPct }));
+    } catch {
+      // Ignore sessionStorage errors
+    }
+  }, [fitMode, zoomPct, zoomLoaded]);
+
+  // Detect virtual keyboard on mobile so the floating Preview button stays out of the way
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.visualViewport) return;
+    const vv = window.visualViewport;
+    const onResize = () => {
+      const diff = window.innerHeight - vv.height;
+      setKeyboardOpen(diff > 140);
+    };
+    onResize();
+    vv.addEventListener('resize', onResize);
+    return () => vv.removeEventListener('resize', onResize);
+  }, []);
+
+  // Track the last focused form field so closing the preview sheet restores exact focus
+  useEffect(() => {
+    if (typeof document === 'undefined' || previewSheetOpen) return;
+    const onFocusIn = (e: FocusEvent) => {
+      const target = e.target;
+      if (
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement
+      ) {
+        savedFocusElRef.current = target;
+      }
+    };
+    document.addEventListener('focusin', onFocusIn);
+    return () => document.removeEventListener('focusin', onFocusIn);
+  }, [previewSheetOpen]);
+
+  const openPreviewSheet = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      savedScrollYRef.current = window.scrollY;
+      const active = document.activeElement;
+      if (
+        active instanceof HTMLInputElement ||
+        active instanceof HTMLTextAreaElement ||
+        active instanceof HTMLSelectElement
+      ) {
+        savedFocusElRef.current = active;
+      }
+    }
+    setSheetCurrentPage(1);
+    setPreviewSheetOpen(true);
+  }, []);
+
+  const closePreviewSheet = useCallback(() => {
+    setActiveBottomSheet(null);
+    setSheetDownloadMenuOpen(false);
+    setPreviewSheetOpen(false);
+    if (typeof window !== 'undefined') {
+      const targetY = savedScrollYRef.current;
+      const targetEl = savedFocusElRef.current;
+      window.requestAnimationFrame(() => {
+        window.scrollTo({ top: targetY, behavior: 'auto' });
+        window.requestAnimationFrame(() => {
+          if (targetEl && document.contains(targetEl)) {
+            try {
+              targetEl.focus({ preventScroll: true });
+            } catch {
+              targetEl.focus();
+            }
+          }
+        });
+      });
+    }
+  }, []);
+
+  // Lock background scroll while full-screen preview or bottom design sheet is open
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (!previewSheetOpen && !activeBottomSheet) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [previewSheetOpen, activeBottomSheet]);
+
+  // Close popovers and sheets on outside click / Escape
   useEffect(() => {
     if (typeof document === 'undefined') return;
     const onPointerDown = (e: MouseEvent) => {
       const target = e.target as Node;
       if (downloadMenuRef.current && !downloadMenuRef.current.contains(target)) {
         setDownloadMenuOpen(false);
+      }
+      if (sheetDownloadMenuRef.current && !sheetDownloadMenuRef.current.contains(target)) {
+        setSheetDownloadMenuOpen(false);
       }
       if (templatePopoverRef.current && !templatePopoverRef.current.contains(target)) {
         setTemplatePopoverOpen(false);
@@ -345,6 +476,13 @@ export function ResumeEditorPage() {
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (activeBottomSheet) {
+          setActiveBottomSheet(null);
+        } else if (sheetDownloadMenuOpen) {
+          setSheetDownloadMenuOpen(false);
+        } else if (previewSheetOpen) {
+          closePreviewSheet();
+        }
         setDownloadMenuOpen(false);
         setTemplatePopoverOpen(false);
         setColorPopoverOpen(false);
@@ -356,30 +494,49 @@ export function ResumeEditorPage() {
       document.removeEventListener('mousedown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, []);
+  }, [activeBottomSheet, sheetDownloadMenuOpen, previewSheetOpen, closePreviewSheet]);
 
   // Measure A4 page slices for stacked multi-page preview
   const measureSlices = useCallback(() => {
     const host = measureHostRef.current;
     if (!host) return;
-    setSlices(computePageSlices(host));
+    const nextSlices = computePageSlices(host);
+    setSlices(nextSlices);
+    setCurrentPage((p) => Math.min(p, nextSlices.length));
+    setSheetCurrentPage((p) => Math.min(p, nextSlices.length));
   }, []);
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
     const raf = window.requestAnimationFrame(measureSlices);
     const timer = window.setTimeout(measureSlices, 120);
     return () => {
       window.cancelAnimationFrame(raf);
       window.clearTimeout(timer);
     };
-  }, [cv, lang, mobileTab, measureSlices]);
+  }, [cv, lang, mobileTab, previewSheetOpen, measureSlices]);
 
-  // Auto-scale A4 preview canvas to fit container width
+  // Re-measure once web fonts finish loading so Devanagari / Poppins metrics are accurate
+  useEffect(() => {
+    if (typeof document === 'undefined' || !('fonts' in document)) return;
+    let cancelled = false;
+    document.fonts.ready.then(() => {
+      if (!cancelled) {
+        window.requestAnimationFrame(measureSlices);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [measureSlices]);
+
+  // Auto-scale A4 preview canvas to fit container width (8px margin on phones/tablets, 12px on desktop)
   useEffect(() => {
     const el = previewCanvasRef.current;
     if (!el || typeof window === 'undefined') return;
     const updateFit = () => {
-      const available = el.clientWidth - 24;
+      const marginTotal = window.innerWidth < 1024 ? 16 : 24;
+      const available = el.clientWidth - marginTotal;
       if (available > 0) {
         setFitScale(Math.min(1, available / A4_WIDTH_PX));
       }
@@ -390,6 +547,30 @@ export function ResumeEditorPage() {
     ro.observe(el);
     return () => ro.disconnect();
   }, [mobileTab]);
+
+  // Auto-scale A4 preview inside the full-screen mobile preview sheet (8px margin each side)
+  useEffect(() => {
+    if (!previewSheetOpen || typeof window === 'undefined') return;
+    const el = sheetCanvasRef.current;
+    if (!el) return;
+    const updateFit = () => {
+      const available = el.clientWidth - 16;
+      if (available > 0) {
+        setSheetFitScale(Math.min(1, available / A4_WIDTH_PX));
+      }
+    };
+    updateFit();
+    const raf = window.requestAnimationFrame(updateFit);
+    if (typeof ResizeObserver === 'undefined') {
+      return () => window.cancelAnimationFrame(raf);
+    }
+    const ro = new ResizeObserver(updateFit);
+    ro.observe(el);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
+  }, [previewSheetOpen]);
 
   const notify = (msg: string) => {
     setStatusNote(msg);
@@ -582,24 +763,306 @@ export function ResumeEditorPage() {
   };
 
   const activeScale = fitMode ? fitScale : zoomPct / 100;
+  const sheetActiveScale = fitMode ? sheetFitScale : zoomPct / 100;
   const activeDisplayPct = Math.round(activeScale * 100);
   const currentTplMeta =
     templateOptions.find((t) => t.id === cv.template) || templateOptions[0];
+  const currentTplDef = getCvTemplateDef(cv.template);
   const lineSpacing: CvLineSpacing = cv.lineSpacing || 'normal';
 
+  const handlePreviewScroll = (
+    e: React.UIEvent<HTMLDivElement>,
+    scale: number,
+    setPageFn: React.Dispatch<React.SetStateAction<number>>
+  ) => {
+    if (slices.length <= 1) return;
+    const container = e.currentTarget;
+    const pageUnit = Math.round(A4_HEIGHT_PX * scale) + 20;
+    if (pageUnit <= 0) return;
+    const idx = Math.floor((container.scrollTop + pageUnit * 0.4) / pageUnit) + 1;
+    setPageFn(Math.max(1, Math.min(slices.length, idx)));
+  };
+
+  const renderDownloadMenuItems = (closeMenu: () => void) => (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          closeMenu();
+          handleDownloadPdf();
+        }}
+        disabled={pdfBusy}
+        className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-xl text-left text-xs font-semibold text-[#1F2A37] hover:bg-[#EAF3FC] cursor-pointer"
+      >
+        <Download className="w-4 h-4 text-[#2F73BF]" />
+        <span>{copy.downloadPdf}</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          closeMenu();
+          handleDownloadDocx();
+        }}
+        disabled={docxBusy}
+        className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-xl text-left text-xs font-semibold text-[#1F2A37] hover:bg-[#EAF3FC] cursor-pointer"
+      >
+        <FileText className="w-4 h-4 text-[#2F73BF] shrink-0" />
+        <span className="min-w-0">
+          <span className="block">{docxBusy ? copy.creatingWord : copy.downloadDocx}</span>
+          {currentTplDef.docxMode === 'simplified' && (
+            <span className="block text-[11px] font-normal text-[#5B6B7E]">
+              {copy.docxSimplifiedNote}
+            </span>
+          )}
+        </span>
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          closeMenu();
+          handlePrintSavePdf();
+        }}
+        className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-xl text-left text-xs font-semibold text-[#1F2A37] hover:bg-[#EAF3FC] cursor-pointer"
+      >
+        <Printer className="w-4 h-4 text-[#2F73BF]" />
+        <span>{copy.printSavePdfSharpest}</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          closeMenu();
+          handlePrintCv();
+        }}
+        className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-xl text-left text-xs font-semibold text-[#1F2A37] hover:bg-[#EAF3FC] cursor-pointer"
+      >
+        <Printer className="w-4 h-4 text-[#5B6B7E]" />
+        <span>{copy.printCv}</span>
+      </button>
+      <div className="border-t border-[#EEF4FB] my-1" />
+      <button
+        type="button"
+        onClick={() => {
+          closeMenu();
+          handleCopyText();
+        }}
+        className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-xl text-left text-xs font-semibold text-[#1F2A37] hover:bg-[#EAF3FC] cursor-pointer"
+      >
+        {copiedText ? (
+          <Check className="w-4 h-4 text-emerald-600" />
+        ) : (
+          <Copy className="w-4 h-4 text-[#5B6B7E]" />
+        )}
+        <span>{copiedText ? copy.copiedText : copy.copyCvText}</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          closeMenu();
+          handleExportDraftJson();
+        }}
+        className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-xl text-left text-xs font-semibold text-[#1F2A37] hover:bg-[#EAF3FC] cursor-pointer"
+      >
+        <FileDown className="w-4 h-4 text-[#5B6B7E]" />
+        <span>{ed.exportDraftBtn}</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          closeMenu();
+          importInputRef.current?.click();
+        }}
+        className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-xl text-left text-xs font-semibold text-[#1F2A37] hover:bg-[#EAF3FC] cursor-pointer"
+      >
+        <FileUp className="w-4 h-4 text-[#5B6B7E]" />
+        <span>{ed.importDraftBtn}</span>
+      </button>
+    </>
+  );
+
+  const renderCompactDesignBar = () => (
+    <div className="flex items-center gap-1 bg-white rounded-xl border border-[#DCE8F6] p-1 print:hidden">
+      <button
+        type="button"
+        onClick={() => setActiveBottomSheet('template')}
+        className="flex-auto inline-flex items-center justify-center gap-1 min-h-[44px] px-2 rounded-lg bg-[#EAF3FC] text-[#1E4E8C] text-[11px] sm:text-xs font-semibold cursor-pointer active:scale-[0.98] transition-colors whitespace-nowrap"
+      >
+        <LayoutTemplate className="w-3.5 h-3.5 shrink-0 text-[#2F73BF]" aria-hidden="true" />
+        <span>{ed.designTemplateBtn}</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => setActiveBottomSheet('color')}
+        disabled={!currentTplDef.supportsColor}
+        aria-disabled={!currentTplDef.supportsColor}
+        className={`flex-auto inline-flex items-center justify-center gap-1 min-h-[44px] px-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap ${
+          currentTplDef.supportsColor
+            ? 'bg-white hover:bg-[#EAF3FC] text-[#1E4E8C] cursor-pointer active:scale-[0.98]'
+            : 'bg-[#F8FBFF] text-[#5B6B7E]/60 cursor-not-allowed'
+        }`}
+      >
+        <span
+          className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
+          style={{
+            backgroundColor: currentTplDef.supportsColor ? activeAccentHex : '#1F2A37',
+          }}
+          aria-hidden="true"
+        />
+        <span>{ed.colorBtn}</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => setActiveBottomSheet('text')}
+        className="flex-auto inline-flex items-center justify-center gap-1 min-h-[44px] px-2 rounded-lg bg-white hover:bg-[#EAF3FC] text-[#1E4E8C] text-[11px] sm:text-xs font-semibold cursor-pointer active:scale-[0.98] transition-colors whitespace-nowrap"
+      >
+        <Type className="w-3.5 h-3.5 shrink-0 text-[#2F73BF]" aria-hidden="true" />
+        <span>{ed.textBtn}</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => setActiveBottomSheet('photo')}
+        className={`flex-auto inline-flex items-center justify-center gap-1 min-h-[44px] px-2 rounded-lg text-[11px] sm:text-xs font-semibold cursor-pointer active:scale-[0.98] transition-colors whitespace-nowrap ${
+          cv.personal.showPhoto
+            ? 'bg-[#EAF3FC] text-[#1E4E8C]'
+            : 'bg-white hover:bg-[#EAF3FC] text-[#5B6B7E]'
+        }`}
+      >
+        {cv.personal.showPhoto ? (
+          <ImageIcon className="w-3.5 h-3.5 shrink-0 text-[#2F73BF]" aria-hidden="true" />
+        ) : (
+          <ImageOff className="w-3.5 h-3.5 shrink-0 text-[#5B6B7E]" aria-hidden="true" />
+        )}
+        <span>{ed.photoBtn}</span>
+      </button>
+    </div>
+  );
+
+  const renderCompactZoomBar = (pageNum: number) => (
+    <div className="flex items-center justify-between gap-2 px-1 print:hidden">
+      <span className="text-xs font-semibold text-[#1E4E8C] tabular-nums whitespace-nowrap">
+        {ed.pageOfTotal(
+          formatStatNumber(pageNum, lang),
+          formatStatNumber(slices.length, lang)
+        )}
+      </span>
+
+      <div className="inline-flex items-center gap-0.5 bg-white/95 border border-[#D3E4F6] rounded-xl p-0.5">
+        <button
+          type="button"
+          onClick={() => setFitMode(true)}
+          className={`min-h-[44px] px-3 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+            fitMode ? 'bg-[#1E4E8C] text-white' : 'text-[#1E4E8C] hover:bg-[#EAF3FC]'
+          }`}
+        >
+          {ed.zoomFit}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setFitMode(false);
+            setZoomPct(100);
+          }}
+          className={`min-h-[44px] px-3 rounded-lg text-xs font-semibold tabular-nums cursor-pointer transition-colors ${
+            !fitMode && zoomPct === 100
+              ? 'bg-[#1E4E8C] text-white'
+              : 'text-[#1E4E8C] hover:bg-[#EAF3FC]'
+          }`}
+        >
+          {ed.zoom100}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setFitMode(false);
+            setZoomPct(150);
+          }}
+          className={`min-h-[44px] px-3 rounded-lg text-xs font-semibold tabular-nums cursor-pointer transition-colors ${
+            !fitMode && zoomPct === 150
+              ? 'bg-[#1E4E8C] text-white'
+              : 'text-[#1E4E8C] hover:bg-[#EAF3FC]'
+          }`}
+        >
+          {ed.zoom150}
+        </button>
+      </div>
+    </div>
+  );
+
+  const renderStackedA4Pages = (scale: number) => {
+    const isNative100 = Math.abs(scale - 1) < 0.001;
+    return (
+      <div
+        key={cv.template}
+        className="cv-preview-fade flex flex-col items-center gap-4 pb-3 print:hidden"
+      >
+        {slices.map(([sliceStart, sliceEnd], pageIdx) => {
+          const sliceHeight = Math.max(40, sliceEnd - sliceStart);
+          const scaledW = Math.round(A4_WIDTH_PX * scale);
+          const scaledH = Math.round(A4_HEIGHT_PX * scale);
+          return (
+            <div key={pageIdx} className="space-y-1.5 flex flex-col items-center">
+              <div
+                className="relative bg-white rounded-xl shadow-[0_10px_28px_rgba(30,78,140,0.14)] overflow-hidden"
+                style={{ width: scaledW, height: scaledH }}
+              >
+                <div
+                  style={{
+                    width: A4_WIDTH_PX,
+                    height: A4_HEIGHT_PX,
+                    transform: isNative100 ? 'none' : `scale(${scale})`,
+                    transformOrigin: 'top left',
+                    padding: `${A4_MARGIN_PX}px`,
+                    boxSizing: 'border-box',
+                    backgroundColor: '#FFFFFF',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: EXPORT_RENDER_WIDTH_PX,
+                      height: sliceHeight,
+                      overflow: 'hidden',
+                      position: 'relative',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: EXPORT_RENDER_WIDTH_PX,
+                        transform: `translateY(-${sliceStart}px)`,
+                      }}
+                    >
+                      <CvPreviewSheet cv={cv} forExport />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              {slices.length > 1 && (
+                <span className="text-[11px] font-medium text-[#5B6B7E] tabular-nums">
+                  {ed.pageOfTotal(
+                    formatStatNumber(pageIdx + 1, lang),
+                    formatStatNumber(slices.length, lang)
+                  )}
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
   return (
-    <div className="bg-[#F8FBFF] min-h-screen print:bg-white print:min-h-0">
+    <div className="relative overflow-x-clip bg-[#F8FBFF] min-h-screen print:bg-white print:min-h-0">
       {/* Slim Editor Top Bar */}
       <div className="bg-white border-b border-[#E2ECF7] sticky top-16 z-30 print:hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-[60px] py-2 flex flex-wrap items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 min-h-[56px] lg:min-h-[60px] py-1.5 lg:py-2 flex flex-nowrap lg:flex-wrap items-center justify-between gap-2 lg:gap-3">
           {/* Left: Back to Templates + Privacy Badge */}
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2 lg:gap-3 shrink-0 min-w-0">
             <Link
               to="/resume-builder"
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#1E4E8C] hover:bg-[#EAF3FC] transition-colors whitespace-nowrap"
+              aria-label={ed.allTemplates}
+              className="inline-flex items-center justify-center sm:justify-start gap-1.5 min-w-[44px] min-h-[44px] px-2 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#1E4E8C] hover:bg-[#EAF3FC] transition-colors whitespace-nowrap"
             >
               <ArrowLeft className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span>{ed.allTemplates}</span>
+              <span className="hidden sm:inline">{ed.allTemplates}</span>
             </Link>
 
             <span className="hidden xl:inline-flex items-center gap-1.5 text-xs text-[#5B6B7E] bg-[#F8FBFF] border border-[#E2ECF7] rounded-lg px-2.5 py-1.5">
@@ -609,7 +1072,7 @@ export function ResumeEditorPage() {
           </div>
 
           {/* Centre: Editable Resume Title */}
-          <div className="flex-1 min-w-[160px] max-w-xs mx-auto">
+          <div className="flex-1 min-w-0 lg:min-w-[160px] max-w-xs mx-auto">
             <input
               type="text"
               value={cv.title ?? ''}
@@ -617,14 +1080,14 @@ export function ResumeEditorPage() {
               placeholder={ed.defaultResumeTitle}
               aria-label={ed.resumeTitleAria}
               maxLength={80}
-              className="w-full min-h-[44px] px-3 py-1.5 rounded-xl border border-transparent hover:border-[#D3E4F6] focus:border-[#2F73BF] focus:bg-white bg-[#F8FBFF] text-center font-heading text-sm font-semibold text-[#1F2A37] focus:outline-none transition-colors"
+              className="w-full min-h-[44px] px-2.5 sm:px-3 py-1.5 rounded-xl border border-transparent hover:border-[#D3E4F6] focus:border-[#2F73BF] focus:bg-white bg-[#F8FBFF] text-center font-heading text-xs sm:text-sm font-semibold text-[#1F2A37] focus:outline-none transition-colors truncate"
             />
           </div>
 
           {/* Right: Saved Status + Download Split Menu */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 lg:gap-2.5 shrink-0">
             {(hasUnsavedChanges || savedLabel) && (
-              <span className="hidden sm:inline-flex items-center gap-1 text-xs text-[#5B6B7E]">
+              <span className="hidden lg:inline-flex items-center gap-1 text-xs text-[#5B6B7E]">
                 {hasUnsavedChanges ? (
                   <>
                     <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2F73BF]" aria-hidden="true" />
@@ -644,7 +1107,7 @@ export function ResumeEditorPage() {
                 type="button"
                 onClick={handleDownloadPdf}
                 disabled={pdfBusy}
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-l-xl bg-[#2F73BF] hover:bg-[#1E4E8C] active:scale-[0.98] disabled:opacity-75 text-white text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition-all"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 sm:px-4 py-2 rounded-l-xl bg-[#2F73BF] hover:bg-[#1E4E8C] active:scale-[0.98] disabled:opacity-75 text-white text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition-all"
               >
                 {pdfBusy ? (
                   <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -658,86 +1121,14 @@ export function ResumeEditorPage() {
                 aria-label={copy.exportHint}
                 aria-expanded={downloadMenuOpen}
                 onClick={() => setDownloadMenuOpen((v) => !v)}
-                className="inline-flex items-center justify-center min-h-[44px] px-2.5 py-2 rounded-r-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white border-l border-white/20 cursor-pointer transition-colors"
+                className="inline-flex items-center justify-center min-h-[44px] px-2 sm:px-2.5 py-2 rounded-r-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white border-l border-white/20 cursor-pointer transition-colors"
               >
                 <ChevronDown className="w-4 h-4" aria-hidden="true" />
               </button>
 
               {downloadMenuOpen && (
                 <div className="absolute right-0 top-full mt-2 w-64 rounded-2xl bg-white border border-[#DCE8F6] shadow-[0_12px_32px_rgba(30,78,140,0.16)] p-2 z-50 space-y-1">
-                  <button
-                    type="button"
-                    onClick={handleDownloadPdf}
-                    disabled={pdfBusy}
-                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-[#1F2A37] hover:bg-[#EAF3FC] cursor-pointer"
-                  >
-                    <Download className="w-4 h-4 text-[#2F73BF]" />
-                    <span>{copy.downloadPdf}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleDownloadDocx}
-                    disabled={docxBusy}
-                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-[#1F2A37] hover:bg-[#EAF3FC] cursor-pointer"
-                  >
-                    <FileText className="w-4 h-4 text-[#2F73BF] shrink-0" />
-                    <span className="min-w-0">
-                      <span className="block">{docxBusy ? copy.creatingWord : copy.downloadDocx}</span>
-                      {getCvTemplateDef(cv.template).docxMode === 'simplified' && (
-                        <span className="block text-[11px] font-normal text-[#5B6B7E]">
-                          {copy.docxSimplifiedNote}
-                        </span>
-                      )}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handlePrintSavePdf}
-                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-[#1F2A37] hover:bg-[#EAF3FC] cursor-pointer"
-                  >
-                    <Printer className="w-4 h-4 text-[#2F73BF]" />
-                    <span>{copy.printSavePdfSharpest}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handlePrintCv}
-                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-[#1F2A37] hover:bg-[#EAF3FC] cursor-pointer"
-                  >
-                    <Printer className="w-4 h-4 text-[#5B6B7E]" />
-                    <span>{copy.printCv}</span>
-                  </button>
-                  <div className="border-t border-[#EEF4FB] my-1" />
-                  <button
-                    type="button"
-                    onClick={handleCopyText}
-                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-[#1F2A37] hover:bg-[#EAF3FC] cursor-pointer"
-                  >
-                    {copiedText ? (
-                      <Check className="w-4 h-4 text-emerald-600" />
-                    ) : (
-                      <Copy className="w-4 h-4 text-[#5B6B7E]" />
-                    )}
-                    <span>{copiedText ? copy.copiedText : copy.copyCvText}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleExportDraftJson}
-                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-[#1F2A37] hover:bg-[#EAF3FC] cursor-pointer"
-                  >
-                    <FileDown className="w-4 h-4 text-[#5B6B7E]" />
-                    <span>{ed.exportDraftBtn}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDownloadMenuOpen(false);
-                      importInputRef.current?.click();
-                    }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-[#1F2A37] hover:bg-[#EAF3FC] cursor-pointer"
-                  >
-                    <FileUp className="w-4 h-4 text-[#5B6B7E]" />
-                    <span>{ed.importDraftBtn}</span>
-                  </button>
+                  {renderDownloadMenuItems(() => setDownloadMenuOpen(false))}
                 </div>
               )}
               <input
@@ -751,19 +1142,19 @@ export function ResumeEditorPage() {
           </div>
         </div>
 
-        {/* Mobile / Tablet Segmented Switch */}
-        <div className="lg:hidden border-t border-[#EEF4FB] bg-[#F8FBFF] px-4 py-2">
+        {/* Mobile Segmented Switch (< 768px only; tablets 768px+ show side-by-side) */}
+        <div className="md:hidden border-t border-[#EEF4FB] bg-[#F8FBFF] px-3 py-1.5">
           <div
             role="tablist"
             aria-label={copy.viewSwitchAria}
-            className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white border border-[#DCE8F6]"
+            className="grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-white border border-[#DCE8F6]"
           >
             <button
               type="button"
               role="tab"
               aria-selected={mobileTab === 'edit'}
               onClick={() => setMobileTab('edit')}
-              className={`inline-flex items-center justify-center gap-2 min-h-[44px] py-2 rounded-lg text-sm font-semibold cursor-pointer transition-colors ${
+              className={`inline-flex items-center justify-center gap-2 min-h-[44px] py-1.5 rounded-lg text-sm font-semibold cursor-pointer transition-colors ${
                 mobileTab === 'edit' ? 'bg-[#1E4E8C] text-white' : 'text-[#1E4E8C]'
               }`}
             >
@@ -775,7 +1166,7 @@ export function ResumeEditorPage() {
               role="tab"
               aria-selected={mobileTab === 'preview'}
               onClick={() => setMobileTab('preview')}
-              className={`inline-flex items-center justify-center gap-2 min-h-[44px] py-2 rounded-lg text-sm font-semibold cursor-pointer transition-colors ${
+              className={`inline-flex items-center justify-center gap-2 min-h-[44px] py-1.5 rounded-lg text-sm font-semibold cursor-pointer transition-colors ${
                 mobileTab === 'preview' ? 'bg-[#1E4E8C] text-white' : 'text-[#1E4E8C]'
               }`}
             >
@@ -787,7 +1178,7 @@ export function ResumeEditorPage() {
       </div>
 
       {/* Main Workspace */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-4 print:max-w-none print:p-0 print:m-0">
+      <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-6 py-2.5 md:py-5 lg:py-6 space-y-3 lg:space-y-4 print:max-w-none print:p-0 print:m-0">
         {/* Status / Export Feedback */}
         {statusNote && (
           <p
@@ -833,11 +1224,11 @@ export function ResumeEditorPage() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start print:block">
+        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,45%)_minmax(0,55%)] lg:grid-cols-12 gap-4 lg:gap-6 items-start print:block">
           {/* LEFT: Form Column (~45%) */}
           <div
-            className={`lg:col-span-5 lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto lg:pr-1 space-y-4 print:hidden ${
-              mobileTab === 'edit' ? 'block' : 'hidden lg:block'
+            className={`lg:col-span-5 md:max-h-[calc(100vh-140px)] md:overflow-y-auto md:pr-1 space-y-4 pb-20 md:pb-0 print:hidden ${
+              mobileTab === 'edit' ? 'block' : 'hidden md:block'
             }`}
           >
             {/* Draft Utility Row */}
@@ -874,12 +1265,15 @@ export function ResumeEditorPage() {
 
           {/* RIGHT: Sticky Design Toolbar + Scaled A4 Preview (~55%) */}
           <div
-            className={`lg:col-span-7 lg:sticky lg:top-36 space-y-3 print:static print:w-full print:m-0 ${
-              mobileTab === 'preview' ? 'block' : 'hidden lg:block print:block'
+            className={`lg:col-span-7 md:sticky md:top-32 lg:top-36 space-y-2 lg:space-y-3 print:static print:w-full print:m-0 ${
+              mobileTab === 'preview' ? 'block' : 'hidden md:block print:block'
             }`}
           >
-            {/* Design Toolbar */}
-            <div className="bg-white rounded-2xl border border-[#DCE8F6] p-3 flex flex-wrap items-center justify-between gap-3 print:hidden">
+            {/* Compact 1-row Design Controls (Phones & Tablets < 1024px) */}
+            <div className="lg:hidden">{renderCompactDesignBar()}</div>
+
+            {/* Full Desktop Design Toolbar (1024px+ unchanged) */}
+            <div className="hidden lg:flex bg-white rounded-2xl border border-[#DCE8F6] p-3 flex-wrap items-center justify-between gap-3 print:hidden">
               <div className="flex flex-wrap items-center gap-2.5">
                 {/* Template Picker Popover */}
                 <div className="relative" ref={templatePopoverRef}>
@@ -1128,13 +1522,16 @@ export function ResumeEditorPage() {
             {/* Soft #EAF3FC Preview Canvas with Zoom & Stacked A4 Pages */}
             <div
               ref={previewCanvasRef}
-              className="rounded-2xl border border-[#D3E4F6] bg-[#EAF3FC] p-3 sm:p-5 space-y-4 print:border-0 print:bg-white print:p-0"
+              className="rounded-2xl border border-[#D3E4F6] bg-[#EAF3FC] p-2 lg:p-5 space-y-2 lg:space-y-4 print:border-0 print:bg-white print:p-0"
             >
-              {/* Zoom Bar */}
-              <div className="flex items-center justify-between gap-2 print:hidden">
+              {/* Compact Zoom & Page Bar (Phones & Tablets < 1024px) */}
+              <div className="lg:hidden">{renderCompactZoomBar(currentPage)}</div>
+
+              {/* Desktop Zoom Bar (1024px+ unchanged) */}
+              <div className="hidden lg:flex items-center justify-between gap-2 print:hidden">
                 <span className="text-xs font-semibold text-[#1E4E8C] tabular-nums">
                   {ed.pageOfTotal(
-                    formatStatNumber(1, lang),
+                    formatStatNumber(currentPage, lang),
                     formatStatNumber(slices.length, lang)
                   )}
                 </span>
@@ -1158,7 +1555,7 @@ export function ResumeEditorPage() {
                     type="button"
                     onClick={() => {
                       setFitMode(false);
-                      setZoomPct((z) => Math.min(130, z + 10));
+                      setZoomPct((z) => Math.min(150, z + 10));
                     }}
                     aria-label={ed.zoomInAria}
                     className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg hover:bg-[#EAF3FC] text-[#1E4E8C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] cursor-pointer"
@@ -1179,67 +1576,16 @@ export function ResumeEditorPage() {
               </div>
 
               {/* Stacked A4 Pages */}
-              <div className="overflow-x-auto lg:max-h-[calc(100vh-280px)] lg:overflow-y-auto print:overflow-visible">
-                <div
-                  key={cv.template}
-                  className="cv-preview-fade flex flex-col items-center gap-5 pb-2 print:hidden"
-                >
-                  {slices.map(([sliceStart, sliceEnd], pageIdx) => {
-                    const sliceHeight = Math.max(40, sliceEnd - sliceStart);
-                    const scaledW = Math.round(A4_WIDTH_PX * activeScale);
-                    const scaledH = Math.round(A4_HEIGHT_PX * activeScale);
-                    return (
-                      <div key={pageIdx} className="space-y-1.5 flex flex-col items-center">
-                        <div
-                          className="relative bg-white rounded-xl shadow-[0_12px_32px_rgba(30,78,140,0.14)] overflow-hidden"
-                          style={{ width: scaledW, height: scaledH }}
-                        >
-                          <div
-                            style={{
-                              width: A4_WIDTH_PX,
-                              height: A4_HEIGHT_PX,
-                              transform: `scale(${activeScale})`,
-                              transformOrigin: 'top left',
-                              padding: `${A4_MARGIN_PX}px`,
-                              boxSizing: 'border-box',
-                              backgroundColor: '#FFFFFF',
-                            }}
-                          >
-                            <div
-                              style={{
-                                width: EXPORT_RENDER_WIDTH_PX,
-                                height: sliceHeight,
-                                overflow: 'hidden',
-                                position: 'relative',
-                              }}
-                            >
-                              <div
-                                style={{
-                                  width: EXPORT_RENDER_WIDTH_PX,
-                                  transform: `translateY(-${sliceStart}px)`,
-                                }}
-                              >
-                                <CvPreviewSheet cv={cv} />
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {slices.length > 1 && (
-                          <span className="text-[11px] font-medium text-[#5B6B7E] tabular-nums">
-                            {ed.pageOfTotal(
-                              formatStatNumber(pageIdx + 1, lang),
-                              formatStatNumber(slices.length, lang)
-                            )}
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
+              <div
+                onScroll={(e) => handlePreviewScroll(e, activeScale, setCurrentPage)}
+                style={{ touchAction: 'pan-x pan-y pinch-zoom' }}
+                className="overflow-x-auto md:max-h-[calc(100vh-250px)] lg:max-h-[calc(100vh-280px)] md:overflow-y-auto print:overflow-visible"
+              >
+                {renderStackedA4Pages(activeScale)}
 
                 {/* Print-only full unclipped sheet */}
                 <div className="hidden print:block">
-                  <CvPreviewSheet cv={cv} />
+                  <CvPreviewSheet cv={cv} forExport />
                 </div>
               </div>
             </div>
@@ -1249,20 +1595,397 @@ export function ResumeEditorPage() {
         </div>
       </div>
 
-      {/* Offscreen Measurement Host for A4 Page Slicing */}
+      {/* Floating Preview Button on Phones (< 768px) while on Edit Tab */}
+      {mobileTab === 'edit' && !previewSheetOpen && !keyboardOpen && (
+        <button
+          type="button"
+          onClick={openPreviewSheet}
+          style={{
+            bottom: isCookieBannerVisible
+              ? 'calc(7.5rem + env(safe-area-inset-bottom, 0px))'
+              : 'calc(1rem + env(safe-area-inset-bottom, 0px))',
+          }}
+          className="md:hidden fixed right-4 z-40 inline-flex items-center gap-2 h-12 min-h-[48px] px-4 rounded-full bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.97] text-white text-sm font-semibold shadow-[0_10px_24px_rgba(30,78,140,0.34)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2F73BF] cursor-pointer transition-all print:hidden"
+        >
+          <Eye className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+          <span>{ed.floatingPreviewBtn}</span>
+        </button>
+      )}
+
+      {/* Full-Screen Live Preview Sheet (Phones < 768px) */}
+      {previewSheetOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={cv.title?.trim() || ed.livePreviewTitle}
+          className="fixed inset-0 z-[60] flex flex-col bg-[#EAF3FC] cv-sheet-slide-up print:hidden"
+        >
+          {/* Sheet Header */}
+          <div className="shrink-0 bg-white border-b border-[#DCE8F6] px-3 py-2 flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={closePreviewSheet}
+              className="inline-flex items-center justify-center min-h-[44px] px-3 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-xs font-semibold cursor-pointer shrink-0 transition-colors"
+            >
+              {ed.doneBtn}
+            </button>
+
+            <h2 className="flex-1 min-w-0 text-center font-heading text-sm font-semibold text-[#1F2A37] truncate">
+              {cv.title?.trim() || ed.livePreviewTitle}
+            </h2>
+
+            <div className="relative flex items-center shrink-0" ref={sheetDownloadMenuRef}>
+              <button
+                type="button"
+                onClick={handleDownloadPdf}
+                disabled={pdfBusy}
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-l-xl bg-[#2F73BF] hover:bg-[#1E4E8C] disabled:opacity-75 text-white text-xs font-semibold whitespace-nowrap cursor-pointer"
+              >
+                {pdfBusy ? (
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Download className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                )}
+                <span>{ed.downloadMenuBtn}</span>
+              </button>
+              <button
+                type="button"
+                aria-label={copy.exportHint}
+                aria-expanded={sheetDownloadMenuOpen}
+                onClick={() => setSheetDownloadMenuOpen((v) => !v)}
+                className="inline-flex items-center justify-center min-h-[44px] px-2 py-2 rounded-r-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white border-l border-white/20 cursor-pointer"
+              >
+                <ChevronDown className="w-4 h-4" aria-hidden="true" />
+              </button>
+
+              {sheetDownloadMenuOpen && (
+                <div className="absolute right-0 top-full mt-2 w-64 rounded-2xl bg-white border border-[#DCE8F6] shadow-[0_12px_32px_rgba(30,78,140,0.18)] p-2 z-50 space-y-1">
+                  {renderDownloadMenuItems(() => setSheetDownloadMenuOpen(false))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Compact 1-row Design Bar + Slim Zoom/Page Bar */}
+          <div className="shrink-0 px-2 pt-2 pb-1 space-y-1.5 bg-[#EAF3FC]">
+            {renderCompactDesignBar()}
+            {renderCompactZoomBar(sheetCurrentPage)}
+          </div>
+
+          {/* Live Scrollable A4 Preview Canvas (full width minus 8px margin) */}
+          <div
+            ref={sheetCanvasRef}
+            onScroll={(e) => handlePreviewScroll(e, sheetActiveScale, setSheetCurrentPage)}
+            style={{
+              touchAction: 'pan-x pan-y pinch-zoom',
+              paddingBottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))',
+            }}
+            className="flex-1 min-h-0 overflow-auto p-2"
+          >
+            {renderStackedA4Pages(sheetActiveScale)}
+          </div>
+        </div>
+      )}
+
+      {/* Compact Bottom Sheets for Design Controls (Template, Colour, Text, Photo) */}
+      {activeBottomSheet && (
+        <div
+          className="fixed inset-0 z-[70] flex items-end justify-center bg-[#0F172A]/45 print:hidden"
+          onClick={() => setActiveBottomSheet(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={
+              activeBottomSheet === 'template'
+                ? ed.designTemplateBtn
+                : activeBottomSheet === 'color'
+                  ? ed.colorBtn
+                  : activeBottomSheet === 'text'
+                    ? ed.textBtn
+                    : ed.photoSheetTitle
+            }
+            onClick={(e) => e.stopPropagation()}
+            style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))' }}
+            className="w-full max-w-lg max-h-[82vh] flex flex-col rounded-t-3xl bg-white shadow-[0_-12px_36px_rgba(15,23,42,0.22)] cv-sheet-slide-up overflow-hidden"
+          >
+            {/* Drag Handle */}
+            <div className="pt-2.5 pb-1 flex justify-center shrink-0">
+              <span className="w-10 h-1.5 rounded-full bg-[#CBD5E1]" aria-hidden="true" />
+            </div>
+
+            {/* Bottom Sheet Header */}
+            <div className="px-4 pb-3 border-b border-[#EEF4FB] flex items-center justify-between gap-2 shrink-0">
+              <h3 className="font-heading text-sm font-bold text-[#1F2A37]">
+                {activeBottomSheet === 'template'
+                  ? ed.designTemplateBtn
+                  : activeBottomSheet === 'color'
+                    ? ed.colorBtn
+                    : activeBottomSheet === 'text'
+                      ? ed.textBtn
+                      : ed.photoSheetTitle}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setActiveBottomSheet(null)}
+                aria-label={ed.doneBtn}
+                className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl text-[#5B6B7E] hover:bg-[#EAF3FC] hover:text-[#1E4E8C] cursor-pointer"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            {/* Bottom Sheet Body */}
+            <div className="p-4 overflow-y-auto space-y-4">
+              {activeBottomSheet === 'template' && (
+                <div className="grid grid-cols-3 gap-2.5">
+                  {templateOptions.map((tpl) => {
+                    const active = cv.template === tpl.id;
+                    return (
+                      <button
+                        key={tpl.id}
+                        type="button"
+                        onClick={() => {
+                          setCv((prev) => ({ ...prev, template: tpl.id }));
+                          setActiveBottomSheet(null);
+                        }}
+                        className={`p-2 rounded-xl border text-left cursor-pointer transition-all min-h-[44px] ${
+                          active
+                            ? 'border-[#2F73BF] bg-[#EAF3FC] ring-2 ring-[#2F73BF]/50'
+                            : 'border-[#E2ECF7] hover:border-[#4A90D9] bg-white'
+                        }`}
+                      >
+                        <TemplateMiniThumb template={tpl.id} />
+                        <p className="mt-1.5 text-[11px] font-semibold text-[#1F2A37] truncate">
+                          {tpl.label}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {activeBottomSheet === 'color' && (
+                currentTplDef.supportsColor ? (
+                  <div className="space-y-4">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wide text-[#5B6B7E] mb-2">
+                        {ed.colorPaletteLabel}
+                      </p>
+                      <div
+                        className="grid grid-cols-8 gap-1.5"
+                        role="radiogroup"
+                        aria-label={copy.accentAria}
+                      >
+                        {CV_COLOR_PALETTE_16.map((opt) => {
+                          const selected =
+                            activeAccentHex.toUpperCase() === opt.hex.toUpperCase();
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              role="radio"
+                              aria-checked={selected}
+                              aria-label={opt.label}
+                              title={opt.label}
+                              onClick={() => {
+                                setCv((prev) => ({ ...prev, accentHex: opt.hex }));
+                              }}
+                              className="min-h-[44px] inline-flex items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] cursor-pointer"
+                            >
+                              <span
+                                className={`w-7 h-7 rounded-full border border-black/10 transition-transform ${
+                                  selected
+                                    ? 'ring-2 ring-offset-2 ring-[#2F73BF] scale-110'
+                                    : ''
+                                }`}
+                                style={{ backgroundColor: opt.hex }}
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-[#EEF4FB] space-y-2">
+                      <label
+                        htmlFor="cv-sheet-custom-color-picker"
+                        className="block text-xs font-bold uppercase tracking-wide text-[#5B6B7E]"
+                      >
+                        {ed.customColorLabel}
+                      </label>
+                      <div className="flex items-center gap-2.5">
+                        <input
+                          id="cv-sheet-custom-color-picker"
+                          type="color"
+                          value={activeAccentHex}
+                          aria-label={ed.customColorLabel}
+                          onChange={(e) => {
+                            const next = normalizeHex(e.target.value);
+                            if (next) {
+                              setCv((prev) => ({ ...prev, accentHex: next }));
+                            }
+                          }}
+                          className="w-12 h-12 p-1 rounded-xl border border-[#DCE8F6] bg-white cursor-pointer shrink-0"
+                        />
+                        <input
+                          type="text"
+                          value={hexDraft}
+                          aria-label={ed.hexInputLabel}
+                          placeholder="#2F73BF"
+                          maxLength={7}
+                          onChange={(e) => {
+                            const raw = e.target.value;
+                            setHexDraft(raw);
+                            const valid = normalizeHex(raw);
+                            if (valid) {
+                              setHexInvalid(false);
+                              setCv((prev) => ({ ...prev, accentHex: valid }));
+                            } else {
+                              setHexInvalid(true);
+                            }
+                          }}
+                          className={`flex-1 min-w-0 min-h-[44px] px-3 py-2 rounded-xl border text-sm font-mono uppercase focus:outline-none ${
+                            hexInvalid
+                              ? 'border-rose-400 bg-rose-50 text-rose-900'
+                              : 'border-[#DCE8F6] bg-[#F8FBFF] text-[#1F2A37] focus:border-[#2F73BF] focus:bg-white'
+                          }`}
+                        />
+                      </div>
+                      {hexInvalid && (
+                        <p className="text-xs text-rose-700">{ed.hexInvalidHint}</p>
+                      )}
+                    </div>
+
+                    <div className="pt-2 border-t border-[#EEF4FB]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCv((prev) => ({
+                            ...prev,
+                            accentHex: undefined,
+                            accentColor: 'deep-blue',
+                          }));
+                          setActiveBottomSheet(null);
+                        }}
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-[#1E4E8C] cursor-pointer transition-colors"
+                      >
+                        {ed.resetColorBtn}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-sm text-[#5B6B7E] py-2">{ed.colorUnavailableNote}</p>
+                )
+              )}
+
+              {activeBottomSheet === 'text' && (
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <p className="text-xs font-bold uppercase tracking-wide text-[#5B6B7E]">
+                      {ed.fontSizeLabel}
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {(['small', 'normal'] as CvFontSize[]).map((size) => (
+                        <button
+                          key={size}
+                          type="button"
+                          onClick={() => setCv((prev) => ({ ...prev, fontSize: size }))}
+                          className={`min-h-[44px] px-3 py-2 rounded-xl border text-sm font-semibold cursor-pointer transition-colors ${
+                            cv.fontSize === size
+                              ? 'bg-[#EAF3FC] border-[#2F73BF] text-[#1E4E8C]'
+                              : 'bg-white border-[#DCE8F6] text-[#5B6B7E]'
+                          }`}
+                        >
+                          {size === 'small' ? copy.fontSmall : copy.fontNormal}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <p className="text-xs font-bold uppercase tracking-wide text-[#5B6B7E]">
+                      {ed.lineSpacingSheetLabel}
+                    </p>
+                    <div className="grid grid-cols-3 gap-2">
+                      {(['compact', 'normal', 'relaxed'] as CvLineSpacing[]).map((sp) => (
+                        <button
+                          key={sp}
+                          type="button"
+                          onClick={() => setCv((prev) => ({ ...prev, lineSpacing: sp }))}
+                          className={`min-h-[44px] px-3 py-2 rounded-xl border text-sm font-semibold cursor-pointer transition-colors ${
+                            lineSpacing === sp
+                              ? 'bg-[#EAF3FC] border-[#2F73BF] text-[#1E4E8C]'
+                              : 'bg-white border-[#DCE8F6] text-[#5B6B7E]'
+                          }`}
+                        >
+                          {sp === 'compact'
+                            ? ed.spacingCompact
+                            : sp === 'relaxed'
+                              ? ed.spacingRelaxed
+                              : ed.spacingNormal}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeBottomSheet === 'photo' && (
+                <div className="space-y-3">
+                  <p className="text-xs text-[#5B6B7E]">{ed.photoSheetToggleDesc}</p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCv((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, showPhoto: !prev.personal.showPhoto },
+                      }))
+                    }
+                    className={`w-full flex items-center justify-between min-h-[48px] px-4 py-2.5 rounded-xl border text-sm font-semibold cursor-pointer transition-colors ${
+                      cv.personal.showPhoto
+                        ? 'bg-[#EAF3FC] border-[#2F73BF] text-[#1E4E8C]'
+                        : 'bg-white border-[#DCE8F6] text-[#1F2A37]'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      {cv.personal.showPhoto ? (
+                        <ImageIcon className="w-4 h-4 text-[#2F73BF]" aria-hidden="true" />
+                      ) : (
+                        <ImageOff className="w-4 h-4 text-[#5B6B7E]" aria-hidden="true" />
+                      )}
+                      <span>{cv.personal.showPhoto ? ed.photoShow : ed.photoHide}</span>
+                    </span>
+                    <span
+                      className={`w-10 h-6 rounded-full p-0.5 transition-colors flex items-center ${
+                        cv.personal.showPhoto ? 'bg-[#2F73BF] justify-end' : 'bg-[#CBD5E1] justify-start'
+                      }`}
+                      aria-hidden="true"
+                    >
+                      <span className="w-5 h-5 rounded-full bg-white shadow-xs" />
+                    </span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Offscreen Measurement Host for A4 Page Slicing (never display:none) */}
       <div
         aria-hidden="true"
         style={{
-          position: 'fixed',
+          position: 'absolute',
           left: '-99999px',
           top: 0,
           width: EXPORT_RENDER_WIDTH_PX,
+          visibility: 'hidden',
           pointerEvents: 'none',
-          opacity: 0,
         }}
       >
         <div ref={measureHostRef} style={{ width: EXPORT_RENDER_WIDTH_PX }}>
-          <CvPreviewSheet cv={cv} />
+          <CvPreviewSheet cv={cv} forExport />
         </div>
       </div>
 

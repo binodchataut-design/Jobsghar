@@ -461,12 +461,29 @@ html[lang="ne"] [lang="en"] :is(h1, h2, h3, h4, .font-heading) {
   animation: cvPreviewCrossFade 150ms ease-out;
 }
 
+@keyframes cvSheetSlideUp {
+  from {
+    transform: translateY(24px);
+    opacity: 0.92;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.cv-sheet-slide-up {
+  animation: cvSheetSlideUp 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cv-accordion-panel {
     transition: none !important;
   }
-  .cv-preview-fade {
+  .cv-preview-fade,
+  .cv-sheet-slide-up {
     animation: none !important;
   }
 }
+
 

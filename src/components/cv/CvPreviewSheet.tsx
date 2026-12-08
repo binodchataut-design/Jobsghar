@@ -702,7 +702,11 @@ export function CvPreviewSheet({
                   References available on request.
                 </p>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 overflow-visible">
+                <div
+                  className={`grid gap-3.5 overflow-visible ${
+                    forExport ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-2'
+                  }`}
+                >
                   {validReferences.map((r) => {
                     const roleOrg = [r.title.trim(), r.organization.trim()]
                       .filter(Boolean)
@@ -800,7 +804,9 @@ export function CvPreviewSheet({
   return (
     <div
       id={decorativePreview ? undefined : 'cv-print-sheet'}
-      className={`cv-sheet-print font-nepali w-full min-h-[700px] sm:min-h-[900px] bg-[#FFFFFF] text-[#1F2A37] overflow-visible ${sheetBorderClass} ${baseSizeClass}`}
+      className={`cv-sheet-print font-nepali w-full ${
+        forExport ? 'min-h-0' : 'min-h-[700px] sm:min-h-[900px]'
+      } bg-[#FFFFFF] text-[#1F2A37] overflow-visible ${sheetBorderClass} ${baseSizeClass}`}
     >
       {/* TEMPLATE 1: CLASSIC (Black & White Single Column, or custom accent if chosen) */}
       {cv.template === 'classic' && (
@@ -1662,7 +1668,11 @@ export function CvPreviewSheet({
             <Heading2Tag className="font-nepali text-[14px] leading-[1.45] font-bold bg-[#F3F4F6] border border-b-0 border-[#000000] px-2.5 py-[5px] break-after-avoid">
               ९. संलग्न कागजातहरूको विवरण / Attachments Checklist
             </Heading2Tag>
-            <div className="border border-[#000000] p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[13.5px] leading-[1.52] overflow-visible">
+            <div
+              className={`border border-[#000000] p-3 grid gap-2 text-[13.5px] leading-[1.52] overflow-visible ${
+                forExport ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-2'
+              }`}
+            >
               {gov.attachments.map((att) => (
                 <div key={att.id} className="flex items-start gap-2 pb-[2px]">
                   <span className="font-bold text-[15px] leading-[1.4] pb-[2px] shrink-0">
