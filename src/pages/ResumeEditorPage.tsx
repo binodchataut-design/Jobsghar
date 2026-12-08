@@ -133,6 +133,7 @@ export function ResumeEditorPage() {
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
   const [statusNote, setStatusNote] = useState('');
   const [savedLabel, setSavedLabel] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
 
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdfProgress, setPdfProgress] = useState('');
@@ -153,6 +154,7 @@ export function ResumeEditorPage() {
   const downloadMenuRef = useRef<HTMLDivElement | null>(null);
   const templatePopoverRef = useRef<HTMLDivElement | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
+  const lastSavedJsonRef = useRef<string>('');
 
   const templateOptions: {
     id: CvTemplateId;
@@ -196,63 +198,100 @@ export function ResumeEditorPage() {
     }
 
     const hasNonEmptySaved = Boolean(saved && !isCvEditorEmpty(saved));
+    let initialCv: CvDocumentData;
 
     if (hasNonEmptySaved && saved) {
-      setCv({
+      initialCv = {
         ...saved,
         template: query.template ?? saved.template,
         personal: {
           ...saved.personal,
           showPhoto: query.photo !== undefined ? query.photo : saved.personal.showPhoto,
         },
-      });
+      };
     } else if (query.sample) {
       const matchedSample = CV_SECTOR_SAMPLES.find((s) => s.id === query.sample);
       if (matchedSample) {
         const targetTpl = query.template ?? matchedSample.recommendedTemplate;
         const targetPhoto = query.photo ?? (targetTpl === 'modern-photo');
         const built = buildSamplePreviewCv(matchedSample, lang, targetTpl, targetPhoto, true);
-        setCv({
+        initialCv = {
           ...built,
           lineSpacing: saved?.lineSpacing || 'normal',
           title: saved?.title || '',
-        });
+        };
       } else {
         const base = saved || createEmptyCvData();
-        setCv({
+        initialCv = {
           ...base,
           template: query.template ?? base.template,
           personal: {
             ...base.personal,
             showPhoto: query.photo !== undefined ? query.photo : base.personal.showPhoto,
           },
-        });
+        };
       }
     } else {
       const base = saved || createEmptyCvData();
-      setCv({
+      initialCv = {
         ...base,
         template: query.template ?? base.template,
         personal: {
           ...base.personal,
           showPhoto: query.photo !== undefined ? query.photo : base.personal.showPhoto,
         },
-      });
+      };
     }
 
+    const serialized = JSON.stringify(initialCv);
+    lastSavedJsonRef.current = serialized;
+    try {
+      if (hasNonEmptySaved || query.sample) {
+        window.localStorage.setItem(CV_STORAGE_KEY, serialized);
+        setSavedLabel(true);
+      }
+    } catch {
+      // Ignore storage quota errors
+    }
+
+    setCv(initialCv);
+    setHasUnsavedChanges(false);
     setHydrated(true);
   }, []); // Run once on mount; language toggles keep current draft
 
-  // Auto-save draft locally in the browser
+  // Debounced auto-save draft locally in the browser
   useEffect(() => {
     if (!hydrated || typeof window === 'undefined') return;
-    try {
-      window.localStorage.setItem(CV_STORAGE_KEY, JSON.stringify(cv));
-      setSavedLabel(true);
-    } catch {
-      // Ignore quota errors
-    }
+    const serialized = JSON.stringify(cv);
+    if (serialized === lastSavedJsonRef.current) return;
+
+    setHasUnsavedChanges(true);
+    setSavedLabel(false);
+
+    const timer = window.setTimeout(() => {
+      try {
+        window.localStorage.setItem(CV_STORAGE_KEY, serialized);
+        lastSavedJsonRef.current = serialized;
+        setHasUnsavedChanges(false);
+        setSavedLabel(true);
+      } catch {
+        // Ignore quota errors
+      }
+    }, 450);
+
+    return () => window.clearTimeout(timer);
   }, [cv, hydrated]);
+
+  // Warn before leaving only when there are unsaved changes pending debounce
+  useEffect(() => {
+    if (typeof window === 'undefined' || !hasUnsavedChanges) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [hasUnsavedChanges]);
 
   // Close popovers on outside click / Escape
   useEffect(() => {
@@ -321,7 +360,11 @@ export function ResumeEditorPage() {
   const persistSnapshotNow = () => {
     if (typeof window === 'undefined') return;
     try {
-      window.localStorage.setItem(CV_STORAGE_KEY, JSON.stringify(cv));
+      const serialized = JSON.stringify(cv);
+      window.localStorage.setItem(CV_STORAGE_KEY, serialized);
+      lastSavedJsonRef.current = serialized;
+      setHasUnsavedChanges(false);
+      setSavedLabel(true);
     } catch {
       // Ignore storage quota errors
     }
@@ -541,10 +584,19 @@ export function ResumeEditorPage() {
 
           {/* Right: Saved Status + Download Split Menu */}
           <div className="flex items-center gap-2.5 shrink-0">
-            {savedLabel && (
+            {(hasUnsavedChanges || savedLabel) && (
               <span className="hidden sm:inline-flex items-center gap-1 text-xs text-[#5B6B7E]">
-                <Check className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
-                <span>{ed.savedJustNow}</span>
+                {hasUnsavedChanges ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2F73BF]" aria-hidden="true" />
+                    <span>{ed.savingNow}</span>
+                  </>
+                ) : (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
+                    <span>{ed.savedJustNow}</span>
+                  </>
+                )}
               </span>
             )}
 
@@ -770,7 +822,7 @@ export function ResumeEditorPage() {
               </button>
             </div>
 
-            <CvFormEditor cv={cv} onChange={setCv} />
+            <CvFormEditor cv={cv} onChange={setCv} hydrated={hydrated} />
             <AdSlot placement="resume_sidebar" className="hidden lg:block mt-4" />
           </div>
 
@@ -832,7 +884,7 @@ export function ResumeEditorPage() {
                 {/* Accent Swatches (hidden for Loksewa) */}
                 {cv.template !== 'loksewa' && (
                   <div
-                    className="flex items-center gap-1.5 px-1"
+                    className="flex items-center"
                     role="radiogroup"
                     aria-label={copy.accentAria}
                   >
@@ -857,12 +909,16 @@ export function ResumeEditorPage() {
                           aria-label={opt.label}
                           title={opt.label}
                           onClick={() => setCv((prev) => ({ ...prev, accentColor: opt.id }))}
-                          className={`w-6 h-6 rounded-full ${swatchBg} cursor-pointer transition-transform ${
-                            selected
-                              ? 'ring-2 ring-offset-2 ring-[#2F73BF] scale-110'
-                              : 'opacity-80 hover:opacity-100'
-                          }`}
-                        />
+                          className="w-11 h-11 inline-flex items-center justify-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] cursor-pointer"
+                        >
+                          <span
+                            className={`w-6 h-6 rounded-full ${swatchBg} transition-transform ${
+                              selected
+                                ? 'ring-2 ring-offset-2 ring-[#2F73BF] scale-110'
+                                : 'opacity-80 hover:opacity-100'
+                            }`}
+                          />
+                        </button>
                       );
                     })}
                   </div>
@@ -877,7 +933,7 @@ export function ResumeEditorPage() {
                       key={size}
                       type="button"
                       onClick={() => setCv((prev) => ({ ...prev, fontSize: size }))}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                      className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] transition-colors ${
                         cv.fontSize === size
                           ? 'bg-white text-[#1E4E8C] shadow-xs'
                           : 'text-[#5B6B7E] hover:text-[#1F2A37]'
@@ -895,7 +951,7 @@ export function ResumeEditorPage() {
                       key={sp}
                       type="button"
                       onClick={() => setCv((prev) => ({ ...prev, lineSpacing: sp }))}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                      className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] transition-colors ${
                         lineSpacing === sp
                           ? 'bg-white text-[#1E4E8C] shadow-xs'
                           : 'text-[#5B6B7E] hover:text-[#1F2A37]'
@@ -919,7 +975,7 @@ export function ResumeEditorPage() {
                       personal: { ...prev.personal, showPhoto: !prev.personal.showPhoto },
                     }))
                   }
-                  className={`inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
+                  className={`inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] transition-colors ${
                     cv.personal.showPhoto
                       ? 'bg-[#EAF3FC] border-[#2F73BF]/40 text-[#1E4E8C]'
                       : 'bg-white border-[#DCE8F6] text-[#5B6B7E]'
@@ -957,7 +1013,7 @@ export function ResumeEditorPage() {
                       setZoomPct((z) => Math.max(45, z - 10));
                     }}
                     aria-label={ed.zoomOutAria}
-                    className="p-1.5 rounded-lg hover:bg-[#EAF3FC] text-[#1E4E8C] cursor-pointer"
+                    className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg hover:bg-[#EAF3FC] text-[#1E4E8C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] cursor-pointer"
                   >
                     <ZoomOut className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -971,14 +1027,14 @@ export function ResumeEditorPage() {
                       setZoomPct((z) => Math.min(130, z + 10));
                     }}
                     aria-label={ed.zoomInAria}
-                    className="p-1.5 rounded-lg hover:bg-[#EAF3FC] text-[#1E4E8C] cursor-pointer"
+                    className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg hover:bg-[#EAF3FC] text-[#1E4E8C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] cursor-pointer"
                   >
                     <ZoomIn className="w-4 h-4" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     onClick={() => setFitMode(true)}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
+                    className={`inline-flex items-center gap-1 min-h-[44px] px-3 py-1 rounded-lg text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] cursor-pointer ${
                       fitMode ? 'bg-[#1E4E8C] text-white' : 'text-[#1E4E8C] hover:bg-[#EAF3FC]'
                     }`}
                   >
@@ -990,7 +1046,10 @@ export function ResumeEditorPage() {
 
               {/* Stacked A4 Pages */}
               <div className="overflow-x-auto lg:max-h-[calc(100vh-280px)] lg:overflow-y-auto print:overflow-visible">
-                <div className="flex flex-col items-center gap-5 pb-2 print:hidden">
+                <div
+                  key={cv.template}
+                  className="cv-preview-fade flex flex-col items-center gap-5 pb-2 print:hidden"
+                >
                   {slices.map(([sliceStart, sliceEnd], pageIdx) => {
                     const sliceHeight = Math.max(40, sliceEnd - sliceStart);
                     const scaledW = Math.round(A4_WIDTH_PX * activeScale);

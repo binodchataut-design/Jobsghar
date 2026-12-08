@@ -202,6 +202,18 @@ export interface CvGovernmentDetails {
   attachments: CvAttachmentItem[];
 }
 
+export const DEFAULT_CV_SECTION_ORDER = [
+  'summary',
+  'experience',
+  'education',
+  'skills',
+  'languages',
+  'trainings',
+  'projects',
+  'volunteering',
+  'references',
+] as const;
+
 export interface CvDocumentData {
   personal: CvPersonalDetails;
   summary: string;
@@ -220,4 +232,5 @@ export interface CvDocumentData {
   fontSize: CvFontSize;
   lineSpacing?: CvLineSpacing;
   title?: string;
+  sectionOrder?: string[];
 }

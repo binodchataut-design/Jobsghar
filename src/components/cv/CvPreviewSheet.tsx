@@ -1,10 +1,11 @@
 import React from 'react';
 import { Phone, Mail, MapPin, Globe } from 'lucide-react';
-import type {
-  CvAccentId,
-  CvDocumentData,
-  CvGovernmentAddress,
-  CvLanguageItem,
+import {
+  DEFAULT_CV_SECTION_ORDER,
+  type CvAccentId,
+  type CvDocumentData,
+  type CvGovernmentAddress,
+  type CvLanguageItem,
 } from '../../types/cv';
 import { adToBs } from '../../lib/bsDate';
 
@@ -325,291 +326,329 @@ export function CvPreviewSheet({
     const sectionSpacing = isCompact ? 'space-y-3.5' : 'space-y-4';
     const itemSpacing = isCompact ? 'space-y-2.5' : 'space-y-3';
 
-    return (
-      <div className={`${sectionSpacing} overflow-visible`}>
-        {cv.summary.trim() && (
-          <section className="overflow-visible">
-            <Heading2Tag className={headingClass}>Professional Summary</Heading2Tag>
-            {renderSummaryBlocks(cv.summary.trim())}
-          </section>
-        )}
+    const baseOrder: string[] = [...DEFAULT_CV_SECTION_ORDER];
+    const customOrder =
+      !options.omitSidebarSections && Array.isArray(cv.sectionOrder) ? cv.sectionOrder : [];
+    const orderedKeys = [
+      ...customOrder.filter((k) => baseOrder.includes(k)),
+      ...baseOrder.filter((k) => !customOrder.includes(k)),
+    ];
 
-        {validExperiences.length > 0 && (
-          <section className="overflow-visible">
-            <Heading2Tag className={headingClass}>Work Experience</Heading2Tag>
-            <div className={itemSpacing}>
-              {validExperiences.map((exp) => {
-                const dateRange =
-                  exp.dateRangeOverride?.trim() ||
-                  formatDateSpan(
-                    exp.startMonth,
-                    exp.startYear,
-                    exp.endMonth,
-                    exp.endYear,
-                    exp.isCurrent
-                  );
-                const orgLine = [exp.organization.trim(), exp.location.trim()]
-                  .filter(Boolean)
-                  .join(' · ');
-                return (
-                  <div key={exp.id} className="break-inside-avoid overflow-visible">
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 pb-[2px]">
-                      <Heading3Tag
-                        className={`font-bold text-[#111827] pb-[2px] ${getHeadingFontAndLine(
-                          exp.jobTitle
-                        )}`}
-                      >
-                        {exp.jobTitle.trim() || 'Role'}
-                      </Heading3Tag>
-                      {dateRange && (
-                        <span className="text-[13.5px] leading-[1.45] text-[#4B5563] tabular-nums pb-[2px]">
-                          {dateRange}
-                        </span>
-                      )}
-                    </div>
-                    {orgLine && (
-                      <p
-                        className={`text-[13.5px] font-medium pb-[2px] ${getBodyFontAndLine(
-                          orgLine
-                        )} ${isClassic ? 'text-[#374151]' : theme.text} mb-1`}
-                      >
-                        {orgLine}
-                      </p>
-                    )}
-                    {exp.description.trim() && (
-                      <CvDescriptionText text={exp.description.trim()} compact={isCompact} />
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        )}
+    const renderSectionByKey = (key: string): React.ReactNode => {
+      switch (key) {
+        case 'summary':
+          return cv.summary.trim() ? (
+            <section key="summary" className="overflow-visible">
+              <Heading2Tag className={headingClass}>Professional Summary</Heading2Tag>
+              {renderSummaryBlocks(cv.summary.trim())}
+            </section>
+          ) : null;
 
-        {validEducation.length > 0 && (
-          <section className="overflow-visible">
-            <Heading2Tag className={headingClass}>Education</Heading2Tag>
-            <div className={isCompact ? 'space-y-2' : 'space-y-2.5'}>
-              {validEducation.map((edu) => {
-                const years = [edu.startYear.trim(), edu.endYear.trim()].filter(Boolean).join(' – ');
-                const subLine = [edu.institution.trim(), edu.faculty?.trim(), edu.grade.trim()]
-                  .filter(Boolean)
-                  .join(' · ');
-                return (
-                  <div key={edu.id} className="break-inside-avoid overflow-visible">
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 pb-[2px]">
-                      <Heading3Tag
-                        className={`font-semibold text-[#111827] pb-[2px] ${getHeadingFontAndLine(
-                          edu.degree
-                        )}`}
-                      >
-                        {edu.degree.trim() || 'Qualification'}
-                      </Heading3Tag>
-                      {years && (
-                        <span className="text-[13.5px] leading-[1.45] text-[#4B5563] tabular-nums pb-[2px]">
-                          {years}
-                        </span>
-                      )}
-                    </div>
-                    {subLine && (
-                      <p className={`text-[13.5px] text-[#4B5563] pb-[2px] ${getBodyFontAndLine(subLine)}`}>
-                        {subLine}
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
-        {!options.omitSidebarSections && (validSkills.length > 0 || validLanguages.length > 0) && (
-          <div
-            className={
-              isCompact && validSkills.length > 0 && validLanguages.length > 0
-                ? 'grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-3.5 overflow-visible'
-                : `${sectionSpacing} overflow-visible`
-            }
-          >
-            {validSkills.length > 0 && (
-              <section className="break-inside-avoid overflow-visible">
-                <Heading2Tag className={headingClass}>Skills</Heading2Tag>
-                {isClassic || isCompact ? (
-                  <p className={`pb-[2px] ${getBodyFontAndLine(validSkills.join(' · '))}`}>
-                    {validSkills.join(' · ')}
-                  </p>
-                ) : (
-                  <div className="flex flex-wrap gap-1.5 pb-[2px]">
-                    {validSkills.map((skill, i) => (
-                      <span
-                        key={`${skill}-${i}`}
-                        className={`inline-block px-2.5 py-[3px] pb-[4px] rounded text-[13.5px] font-medium ${getBodyFontAndLine(
-                          skill
-                        )} ${theme.softBg} ${theme.text}`}
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </section>
-            )}
-
-            {validLanguages.length > 0 && (
-              <section className="break-inside-avoid overflow-visible">
-                <Heading2Tag className={headingClass}>Languages</Heading2Tag>
-                <p
-                  className={`pb-[2px] ${getBodyFontAndLine(
-                    validLanguages.map((l) => l.name).join(' ')
-                  )}`}
-                >
-                  {validLanguages.map((l) => `${l.name.trim()} (${l.level})`).join(' · ')}
-                </p>
-              </section>
-            )}
-          </div>
-        )}
-
-        {validTrainings.length > 0 && (
-          <section className="overflow-visible">
-            <Heading2Tag className={headingClass}>Training &amp; Certifications</Heading2Tag>
-            <div className={isCompact ? 'space-y-1.5' : 'space-y-2'}>
-              {validTrainings.map((t) => {
-                const notesLine = [t.provider.trim(), t.notes.trim()].filter(Boolean).join(' — ');
-                return (
-                  <div key={t.id} className="break-inside-avoid overflow-visible">
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 pb-[2px]">
-                      <span
-                        className={`font-semibold text-[#111827] pb-[2px] ${getBodyFontAndLine(
-                          t.title
-                        )}`}
-                      >
-                        {t.title.trim()}
-                      </span>
-                      {(t.duration?.trim() || t.year.trim()) && (
-                        <span className="text-[13.5px] leading-[1.45] text-[#4B5563] tabular-nums pb-[2px]">
-                          {t.duration?.trim() || t.year.trim()}
-                        </span>
-                      )}
-                    </div>
-                    {notesLine && (
-                      <p className={`text-[13.5px] text-[#4B5563] pb-[2px] ${getBodyFontAndLine(notesLine)}`}>
-                        {notesLine}
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
-        {validProjects.length > 0 && (
-          <section className="overflow-visible">
-            <Heading2Tag className={headingClass}>Projects</Heading2Tag>
-            <div className={isCompact ? 'space-y-2' : 'space-y-2.5'}>
-              {validProjects.map((pr) => (
-                <div key={pr.id} className="break-inside-avoid overflow-visible">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-2 pb-[2px]">
-                    <span
-                      className={`font-semibold text-[#111827] pb-[2px] ${getBodyFontAndLine(
-                        pr.name
-                      )}`}
-                    >
-                      {pr.name.trim()}
-                    </span>
-                    {pr.roleOrYear.trim() && (
-                      <span className="text-[13.5px] leading-[1.45] text-[#4B5563] pb-[2px]">
-                        {pr.roleOrYear.trim()}
-                      </span>
-                    )}
-                  </div>
-                  {pr.url.trim() && (
-                    <p className="text-[13.5px] leading-[1.5] text-[#4B5563] break-all pb-[2px]">
-                      {pr.url.trim()}
-                    </p>
-                  )}
-                  {pr.description.trim() && (
-                    <CvDescriptionText text={pr.description.trim()} compact={isCompact} />
-                  )}
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {validVolunteering.length > 0 && (
-          <section className="overflow-visible">
-            <Heading2Tag className={headingClass}>Volunteering &amp; Achievements</Heading2Tag>
-            <div className={isCompact ? 'space-y-2' : 'space-y-2.5'}>
-              {validVolunteering.map((v) => (
-                <div key={v.id} className="break-inside-avoid overflow-visible">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-2 pb-[2px]">
-                    <span
-                      className={`font-semibold text-[#111827] pb-[2px] ${getBodyFontAndLine(
-                        v.title
-                      )}`}
-                    >
-                      {v.title.trim()}
-                    </span>
-                    {v.year.trim() && (
-                      <span className="text-[13.5px] leading-[1.45] text-[#4B5563] tabular-nums pb-[2px]">
-                        {v.year.trim()}
-                      </span>
-                    )}
-                  </div>
-                  {v.organization.trim() && (
-                    <p
-                      className={`text-[13.5px] text-[#4B5563] pb-[2px] ${getBodyFontAndLine(
-                        v.organization
-                      )}`}
-                    >
-                      {v.organization.trim()}
-                    </p>
-                  )}
-                  {v.description.trim() && (
-                    <CvDescriptionText text={v.description.trim()} compact={isCompact} />
-                  )}
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {showReferencesSection && (
-          <section className="break-inside-avoid overflow-visible">
-            <Heading2Tag className={headingClass}>References</Heading2Tag>
-            {cv.referencesAvailableOnRequest ? (
-              <p className="text-[#374151] leading-[1.5] pb-[2px]">
-                References available on request.
-              </p>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 overflow-visible">
-                {validReferences.map((r) => {
-                  const roleOrg = [r.title.trim(), r.organization.trim()].filter(Boolean).join(', ');
-                  const contact = [r.phone.trim(), r.email.trim()].filter(Boolean).join(' · ');
+        case 'experience':
+          return validExperiences.length > 0 ? (
+            <section key="experience" className="overflow-visible">
+              <Heading2Tag className={headingClass}>Work Experience</Heading2Tag>
+              <div className={itemSpacing}>
+                {validExperiences.map((exp) => {
+                  const dateRange =
+                    exp.dateRangeOverride?.trim() ||
+                    formatDateSpan(
+                      exp.startMonth,
+                      exp.startYear,
+                      exp.endMonth,
+                      exp.endYear,
+                      exp.isCurrent
+                    );
+                  const orgLine = [exp.organization.trim(), exp.location.trim()]
+                    .filter(Boolean)
+                    .join(' · ');
                   return (
-                    <div key={r.id} className="break-inside-avoid overflow-visible">
-                      <p className={`font-semibold text-[#111827] pb-[2px] ${getBodyFontAndLine(r.name)}`}>
-                        {r.name.trim()}
-                      </p>
-                      {roleOrg && (
-                        <p className={`text-[13.5px] text-[#4B5563] pb-[2px] ${getBodyFontAndLine(roleOrg)}`}>
-                          {roleOrg}
+                    <div key={exp.id} className="break-inside-avoid overflow-visible">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3 pb-[2px]">
+                        <Heading3Tag
+                          className={`font-bold text-[#111827] pb-[2px] ${getHeadingFontAndLine(
+                            exp.jobTitle
+                          )}`}
+                        >
+                          {exp.jobTitle.trim() || 'Role'}
+                        </Heading3Tag>
+                        {dateRange && (
+                          <span className="text-[13.5px] leading-[1.45] text-[#4B5563] tabular-nums pb-[2px]">
+                            {dateRange}
+                          </span>
+                        )}
+                      </div>
+                      {orgLine && (
+                        <p
+                          className={`text-[13.5px] font-medium pb-[2px] ${getBodyFontAndLine(
+                            orgLine
+                          )} ${isClassic ? 'text-[#374151]' : theme.text} mb-1`}
+                        >
+                          {orgLine}
                         </p>
                       )}
-                      {contact && (
-                        <p className="text-[13.5px] leading-[1.5] text-[#4B5563] break-all pb-[2px]">
-                          {contact}
+                      {exp.description.trim() && (
+                        <CvDescriptionText text={exp.description.trim()} compact={isCompact} />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          ) : null;
+
+        case 'education':
+          return validEducation.length > 0 ? (
+            <section key="education" className="overflow-visible">
+              <Heading2Tag className={headingClass}>Education</Heading2Tag>
+              <div className={isCompact ? 'space-y-2' : 'space-y-2.5'}>
+                {validEducation.map((edu) => {
+                  const years = [edu.startYear.trim(), edu.endYear.trim()]
+                    .filter(Boolean)
+                    .join(' – ');
+                  const subLine = [edu.institution.trim(), edu.faculty?.trim(), edu.grade.trim()]
+                    .filter(Boolean)
+                    .join(' · ');
+                  return (
+                    <div key={edu.id} className="break-inside-avoid overflow-visible">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3 pb-[2px]">
+                        <Heading3Tag
+                          className={`font-semibold text-[#111827] pb-[2px] ${getHeadingFontAndLine(
+                            edu.degree
+                          )}`}
+                        >
+                          {edu.degree.trim() || 'Qualification'}
+                        </Heading3Tag>
+                        {years && (
+                          <span className="text-[13.5px] leading-[1.45] text-[#4B5563] tabular-nums pb-[2px]">
+                            {years}
+                          </span>
+                        )}
+                      </div>
+                      {subLine && (
+                        <p
+                          className={`text-[13.5px] text-[#4B5563] pb-[2px] ${getBodyFontAndLine(
+                            subLine
+                          )}`}
+                        >
+                          {subLine}
                         </p>
                       )}
                     </div>
                   );
                 })}
               </div>
-            )}
-          </section>
-        )}
+            </section>
+          ) : null;
+
+        case 'skills':
+          return !options.omitSidebarSections && validSkills.length > 0 ? (
+            <section key="skills" className="break-inside-avoid overflow-visible">
+              <Heading2Tag className={headingClass}>Skills</Heading2Tag>
+              {isClassic || isCompact ? (
+                <p className={`pb-[2px] ${getBodyFontAndLine(validSkills.join(' · '))}`}>
+                  {validSkills.join(' · ')}
+                </p>
+              ) : (
+                <div className="flex flex-wrap gap-1.5 pb-[2px]">
+                  {validSkills.map((skill, i) => (
+                    <span
+                      key={`${skill}-${i}`}
+                      className={`inline-block px-2.5 py-[3px] pb-[4px] rounded text-[13.5px] font-medium ${getBodyFontAndLine(
+                        skill
+                      )} ${theme.softBg} ${theme.text}`}
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </section>
+          ) : null;
+
+        case 'languages':
+          return !options.omitSidebarSections && validLanguages.length > 0 ? (
+            <section key="languages" className="break-inside-avoid overflow-visible">
+              <Heading2Tag className={headingClass}>Languages</Heading2Tag>
+              <p
+                className={`pb-[2px] ${getBodyFontAndLine(
+                  validLanguages.map((l) => l.name).join(' ')
+                )}`}
+              >
+                {validLanguages.map((l) => `${l.name.trim()} (${l.level})`).join(' · ')}
+              </p>
+            </section>
+          ) : null;
+
+        case 'trainings':
+          return validTrainings.length > 0 ? (
+            <section key="trainings" className="overflow-visible">
+              <Heading2Tag className={headingClass}>Training &amp; Certifications</Heading2Tag>
+              <div className={isCompact ? 'space-y-1.5' : 'space-y-2'}>
+                {validTrainings.map((t) => {
+                  const notesLine = [t.provider.trim(), t.notes.trim()]
+                    .filter(Boolean)
+                    .join(' — ');
+                  return (
+                    <div key={t.id} className="break-inside-avoid overflow-visible">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-2 pb-[2px]">
+                        <span
+                          className={`font-semibold text-[#111827] pb-[2px] ${getBodyFontAndLine(
+                            t.title
+                          )}`}
+                        >
+                          {t.title.trim()}
+                        </span>
+                        {(t.duration?.trim() || t.year.trim()) && (
+                          <span className="text-[13.5px] leading-[1.45] text-[#4B5563] tabular-nums pb-[2px]">
+                            {t.duration?.trim() || t.year.trim()}
+                          </span>
+                        )}
+                      </div>
+                      {notesLine && (
+                        <p
+                          className={`text-[13.5px] text-[#4B5563] pb-[2px] ${getBodyFontAndLine(
+                            notesLine
+                          )}`}
+                        >
+                          {notesLine}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          ) : null;
+
+        case 'projects':
+          return validProjects.length > 0 ? (
+            <section key="projects" className="overflow-visible">
+              <Heading2Tag className={headingClass}>Projects</Heading2Tag>
+              <div className={isCompact ? 'space-y-2' : 'space-y-2.5'}>
+                {validProjects.map((pr) => (
+                  <div key={pr.id} className="break-inside-avoid overflow-visible">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 pb-[2px]">
+                      <span
+                        className={`font-semibold text-[#111827] pb-[2px] ${getBodyFontAndLine(
+                          pr.name
+                        )}`}
+                      >
+                        {pr.name.trim()}
+                      </span>
+                      {pr.roleOrYear.trim() && (
+                        <span className="text-[13.5px] leading-[1.45] text-[#4B5563] pb-[2px]">
+                          {pr.roleOrYear.trim()}
+                        </span>
+                      )}
+                    </div>
+                    {pr.url.trim() && (
+                      <p className="text-[13.5px] leading-[1.5] text-[#4B5563] break-all pb-[2px]">
+                        {pr.url.trim()}
+                      </p>
+                    )}
+                    {pr.description.trim() && (
+                      <CvDescriptionText text={pr.description.trim()} compact={isCompact} />
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null;
+
+        case 'volunteering':
+          return validVolunteering.length > 0 ? (
+            <section key="volunteering" className="overflow-visible">
+              <Heading2Tag className={headingClass}>Volunteering &amp; Achievements</Heading2Tag>
+              <div className={isCompact ? 'space-y-2' : 'space-y-2.5'}>
+                {validVolunteering.map((v) => (
+                  <div key={v.id} className="break-inside-avoid overflow-visible">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 pb-[2px]">
+                      <span
+                        className={`font-semibold text-[#111827] pb-[2px] ${getBodyFontAndLine(
+                          v.title
+                        )}`}
+                      >
+                        {v.title.trim()}
+                      </span>
+                      {v.year.trim() && (
+                        <span className="text-[13.5px] leading-[1.45] text-[#4B5563] tabular-nums pb-[2px]">
+                          {v.year.trim()}
+                        </span>
+                      )}
+                    </div>
+                    {v.organization.trim() && (
+                      <p
+                        className={`text-[13.5px] text-[#4B5563] pb-[2px] ${getBodyFontAndLine(
+                          v.organization
+                        )}`}
+                      >
+                        {v.organization.trim()}
+                      </p>
+                    )}
+                    {v.description.trim() && (
+                      <CvDescriptionText text={v.description.trim()} compact={isCompact} />
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null;
+
+        case 'references':
+          return showReferencesSection ? (
+            <section key="references" className="break-inside-avoid overflow-visible">
+              <Heading2Tag className={headingClass}>References</Heading2Tag>
+              {cv.referencesAvailableOnRequest ? (
+                <p className="text-[#374151] leading-[1.5] pb-[2px]">
+                  References available on request.
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 overflow-visible">
+                  {validReferences.map((r) => {
+                    const roleOrg = [r.title.trim(), r.organization.trim()]
+                      .filter(Boolean)
+                      .join(', ');
+                    const contact = [r.phone.trim(), r.email.trim()].filter(Boolean).join(' · ');
+                    return (
+                      <div key={r.id} className="break-inside-avoid overflow-visible">
+                        <p
+                          className={`font-semibold text-[#111827] pb-[2px] ${getBodyFontAndLine(
+                            r.name
+                          )}`}
+                        >
+                          {r.name.trim()}
+                        </p>
+                        {roleOrg && (
+                          <p
+                            className={`text-[13.5px] text-[#4B5563] pb-[2px] ${getBodyFontAndLine(
+                              roleOrg
+                            )}`}
+                          >
+                            {roleOrg}
+                          </p>
+                        )}
+                        {contact && (
+                          <p className="text-[13.5px] leading-[1.5] text-[#4B5563] break-all pb-[2px]">
+                            {contact}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          ) : null;
+
+        default:
+          return null;
+      }
+    };
+
+    return (
+      <div className={`${sectionSpacing} overflow-visible`}>
+        {orderedKeys.map((key) => renderSectionByKey(key))}
       </div>
     );
   };

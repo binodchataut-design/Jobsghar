@@ -53,6 +53,9 @@ export function hydrateSavedCv(raw: string): CvDocumentData | null {
           ? parsed.lineSpacing
           : 'normal',
       title: typeof parsed.title === 'string' ? parsed.title : '',
+      sectionOrder: Array.isArray(parsed.sectionOrder)
+        ? parsed.sectionOrder.filter((s): s is string => typeof s === 'string')
+        : undefined,
     };
   } catch {
     return null;

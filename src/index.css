@@ -430,3 +430,43 @@ html[lang="ne"] [lang="en"] :is(h1, h2, h3, h4, .font-heading) {
 .cv-spacing-relaxed li {
   line-height: 1.72 !important;
 }
+
+/* Resume editor accordion & template cross-fade transitions */
+.cv-accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 180ms ease-out, opacity 160ms ease-out;
+}
+
+.cv-accordion-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.cv-accordion-panel > div {
+  overflow: hidden;
+}
+
+@keyframes cvPreviewCrossFade {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.cv-preview-fade {
+  animation: cvPreviewCrossFade 150ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-accordion-panel {
+    transition: none !important;
+  }
+  .cv-preview-fade {
+    animation: none !important;
+  }
+}
+

@@ -13,7 +13,12 @@ import {
   WidthType,
   convertMillimetersToTwip,
 } from 'docx';
-import type { CvDocumentData, CvGovernmentAddress, CvLanguageItem } from '../types/cv';
+import {
+  DEFAULT_CV_SECTION_ORDER,
+  type CvDocumentData,
+  type CvGovernmentAddress,
+  type CvLanguageItem,
+} from '../types/cv';
 import { CV_ACCENT_OPTIONS } from '../types/cv';
 import { adToBs } from './bsDate';
 import { buildCvFilename } from './cvPrint';
@@ -963,248 +968,157 @@ function buildStandardDocxChildren(
 
   // Always 10.5pt (21) or 11pt (22) for readable Word output
   const bodySize = cv.fontSize === 'small' ? 21 : 22;
-
-  if (cv.summary.trim()) {
-    children.push(sectionHeading('Professional Summary'));
-    children.push(
-      ...buildDescriptionParagraphs(cv.summary.trim(), {
-        sizeHalfPt: bodySize,
-        spacingAfter: isCompact ? 70 : 100,
-      })
-    );
-  }
+  const isSingleColumn = cv.template === 'classic' || cv.template === 'compact';
+  const baseOrder: string[] = [...DEFAULT_CV_SECTION_ORDER];
+  const customOrder = isSingleColumn && Array.isArray(cv.sectionOrder) ? cv.sectionOrder : [];
+  const orderedKeys = [
+    ...customOrder.filter((k) => baseOrder.includes(k)),
+    ...baseOrder.filter((k) => !customOrder.includes(k)),
+  ];
 
   const validExp = cv.experiences.filter(
     (e) => e.jobTitle.trim() || e.organization.trim() || e.description.trim()
   );
-  if (validExp.length > 0) {
-    children.push(sectionHeading('Work Experience'));
-    for (const exp of validExp) {
-      const dateSpan =
-        exp.dateRangeOverride?.trim() ||
-        formatDateSpan(exp.startMonth, exp.startYear, exp.endMonth, exp.endYear, exp.isCurrent);
-      children.push(
-        new Paragraph({
-          spacing: { before: 90, after: 30, line: 288 },
-          keepNext: true,
-          children: [
-            makeTextRun(exp.jobTitle.trim() || 'Role', {
-              bold: true,
-              sizeHalfPt: bodySize + 1,
-              colorHex: '111827',
-            }),
-            ...(dateSpan
-              ? [makeTextRun(`   (${dateSpan})`, { sizeHalfPt: 21, colorHex: '4B5563' })]
-              : []),
-          ],
-        })
-      );
-      if (exp.organization.trim() || exp.location.trim()) {
-        children.push(
-          new Paragraph({
-            spacing: { after: 50, line: 288 },
-            keepNext: true,
-            children: [
-              makeTextRun([exp.organization.trim(), exp.location.trim()].filter(Boolean).join(' · '), {
-                bold: true,
-                sizeHalfPt: 21,
-                colorHex: accentHex,
-              }),
-            ],
-          })
-        );
-      }
-      if (exp.description.trim()) {
-        children.push(
-          ...buildDescriptionParagraphs(exp.description.trim(), {
-            sizeHalfPt: bodySize,
-            spacingAfter: isCompact ? 60 : 85,
-          })
-        );
-      }
-    }
-  }
-
   const validEdu = cv.education.filter((e) => e.degree.trim() || e.institution.trim());
-  if (validEdu.length > 0) {
-    children.push(sectionHeading('Education'));
-    for (const edu of validEdu) {
-      const years = [edu.startYear.trim(), edu.endYear.trim()].filter(Boolean).join(' – ');
-      children.push(
-        new Paragraph({
-          spacing: { before: 70, after: 30, line: 288 },
-          keepNext: true,
-          children: [
-            makeTextRun(edu.degree.trim() || 'Qualification', {
-              bold: true,
-              sizeHalfPt: bodySize,
-              colorHex: '111827',
-            }),
-            ...(years
-              ? [makeTextRun(`   (${years})`, { sizeHalfPt: 21, colorHex: '4B5563' })]
-              : []),
-          ],
-        })
-      );
-      if (edu.institution.trim() || edu.faculty?.trim() || edu.grade.trim()) {
-        children.push(
-          new Paragraph({
-            spacing: { after: 60, line: 288 },
-            children: [
-              makeTextRun(
-                [edu.institution.trim(), edu.faculty?.trim() || '', edu.grade.trim()]
-                  .filter(Boolean)
-                  .join(' · '),
-                { sizeHalfPt: 21, colorHex: '4B5563' }
-              ),
-            ],
-          })
-        );
-      }
-    }
-  }
-
   const validSkills = cv.skills.map((s) => s.trim()).filter(Boolean);
-  if (validSkills.length > 0) {
-    children.push(sectionHeading('Skills'));
-    children.push(
-      new Paragraph({
-        spacing: { after: 80, line: 288 },
-        children: [makeTextRun(validSkills.join(' · '), { sizeHalfPt: bodySize })],
-      })
-    );
-  }
-
   const validLangs = cv.languages.filter((l) => l.name.trim());
-  if (validLangs.length > 0) {
-    children.push(sectionHeading('Languages'));
-    children.push(
-      new Paragraph({
-        spacing: { after: 80, line: 288 },
-        children: [
-          makeTextRun(
-            validLangs.map((l) => `${l.name.trim()} (${l.level})`).join(' · '),
-            { sizeHalfPt: bodySize }
-          ),
-        ],
-      })
-    );
-  }
-
   const validTrainings = cv.trainings.filter((t) => t.title.trim() || t.provider.trim());
-  if (validTrainings.length > 0) {
-    children.push(sectionHeading('Training & Certifications'));
-    for (const t of validTrainings) {
-      children.push(
-        new Paragraph({
-          bullet: { level: 0 },
-          spacing: { after: 60, line: 288 },
-          children: [
-            makeTextRun(t.title.trim(), { bold: true, sizeHalfPt: bodySize }),
-            ...(t.provider.trim() || t.year.trim() || t.notes.trim()
-              ? [
-                  makeTextRun(
-                    ` — ${[t.provider.trim(), t.duration?.trim() || t.year.trim(), t.notes.trim()]
-                      .filter(Boolean)
-                      .join(' · ')}`,
-                    { sizeHalfPt: 21, colorHex: '4B5563' }
-                  ),
-                ]
-              : []),
-          ],
-        })
-      );
-    }
-  }
-
   const validProjects = cv.projects.filter((pr) => pr.name.trim() || pr.description.trim());
-  if (validProjects.length > 0) {
-    children.push(sectionHeading('Projects'));
-    for (const pr of validProjects) {
-      children.push(
-        new Paragraph({
-          spacing: { before: 70, after: 30, line: 288 },
-          keepNext: true,
-          children: [
-            makeTextRun(pr.name.trim(), { bold: true, sizeHalfPt: bodySize }),
-            ...(pr.roleOrYear.trim()
-              ? [makeTextRun(` (${pr.roleOrYear.trim()})`, { sizeHalfPt: 21, colorHex: '4B5563' })]
-              : []),
-          ],
-        })
-      );
-      if (pr.url.trim()) {
-        children.push(
-          new Paragraph({
-            spacing: { after: 40, line: 276 },
-            children: [makeTextRun(pr.url.trim(), { sizeHalfPt: 21, colorHex: '4B5563' })],
-          })
-        );
-      }
-      if (pr.description.trim()) {
-        children.push(...buildDescriptionParagraphs(pr.description.trim(), { sizeHalfPt: bodySize }));
-      }
-    }
-  }
-
   const validVol = cv.volunteering.filter(
     (v) => v.title.trim() || v.organization.trim() || v.description.trim()
   );
-  if (validVol.length > 0) {
-    children.push(sectionHeading('Volunteering & Achievements'));
-    for (const v of validVol) {
+  const validRefs = cv.references.filter((r) => r.name.trim() || r.organization.trim());
+
+  for (const key of orderedKeys) {
+    if (key === 'summary' && cv.summary.trim()) {
+      children.push(sectionHeading('Professional Summary'));
+      children.push(
+        ...buildDescriptionParagraphs(cv.summary.trim(), {
+          sizeHalfPt: bodySize,
+          spacingAfter: isCompact ? 70 : 100,
+        })
+      );
+    } else if (key === 'experience' && validExp.length > 0) {
+      children.push(sectionHeading('Work Experience'));
+      for (const exp of validExp) {
+        const dateSpan =
+          exp.dateRangeOverride?.trim() ||
+          formatDateSpan(exp.startMonth, exp.startYear, exp.endMonth, exp.endYear, exp.isCurrent);
+        children.push(
+          new Paragraph({
+            spacing: { before: 90, after: 30, line: 288 },
+            keepNext: true,
+            children: [
+              makeTextRun(exp.jobTitle.trim() || 'Role', {
+                bold: true,
+                sizeHalfPt: bodySize + 1,
+                colorHex: '111827',
+              }),
+              ...(dateSpan
+                ? [makeTextRun(`   (${dateSpan})`, { sizeHalfPt: 21, colorHex: '4B5563' })]
+                : []),
+            ],
+          })
+        );
+        if (exp.organization.trim() || exp.location.trim()) {
+          children.push(
+            new Paragraph({
+              spacing: { after: 50, line: 288 },
+              keepNext: true,
+              children: [
+                makeTextRun(
+                  [exp.organization.trim(), exp.location.trim()].filter(Boolean).join(' · '),
+                  {
+                    bold: true,
+                    sizeHalfPt: 21,
+                    colorHex: accentHex,
+                  }
+                ),
+              ],
+            })
+          );
+        }
+        if (exp.description.trim()) {
+          children.push(
+            ...buildDescriptionParagraphs(exp.description.trim(), {
+              sizeHalfPt: bodySize,
+              spacingAfter: isCompact ? 60 : 85,
+            })
+          );
+        }
+      }
+    } else if (key === 'education' && validEdu.length > 0) {
+      children.push(sectionHeading('Education'));
+      for (const edu of validEdu) {
+        const years = [edu.startYear.trim(), edu.endYear.trim()].filter(Boolean).join(' – ');
+        children.push(
+          new Paragraph({
+            spacing: { before: 70, after: 30, line: 288 },
+            keepNext: true,
+            children: [
+              makeTextRun(edu.degree.trim() || 'Qualification', {
+                bold: true,
+                sizeHalfPt: bodySize,
+                colorHex: '111827',
+              }),
+              ...(years
+                ? [makeTextRun(`   (${years})`, { sizeHalfPt: 21, colorHex: '4B5563' })]
+                : []),
+            ],
+          })
+        );
+        if (edu.institution.trim() || edu.faculty?.trim() || edu.grade.trim()) {
+          children.push(
+            new Paragraph({
+              spacing: { after: 60, line: 288 },
+              children: [
+                makeTextRun(
+                  [edu.institution.trim(), edu.faculty?.trim() || '', edu.grade.trim()]
+                    .filter(Boolean)
+                    .join(' · '),
+                  { sizeHalfPt: 21, colorHex: '4B5563' }
+                ),
+              ],
+            })
+          );
+        }
+      }
+    } else if (key === 'skills' && validSkills.length > 0) {
+      children.push(sectionHeading('Skills'));
       children.push(
         new Paragraph({
-          spacing: { before: 70, after: 30, line: 288 },
-          keepNext: true,
+          spacing: { after: 80, line: 288 },
+          children: [makeTextRun(validSkills.join(' · '), { sizeHalfPt: bodySize })],
+        })
+      );
+    } else if (key === 'languages' && validLangs.length > 0) {
+      children.push(sectionHeading('Languages'));
+      children.push(
+        new Paragraph({
+          spacing: { after: 80, line: 288 },
           children: [
-            makeTextRun(v.title.trim(), { bold: true, sizeHalfPt: bodySize }),
-            ...(v.organization.trim() || v.year.trim()
-              ? [
-                  makeTextRun(
-                    ` — ${[v.organization.trim(), v.year.trim()].filter(Boolean).join(' · ')}`,
-                    { sizeHalfPt: 21, colorHex: '4B5563' }
-                  ),
-                ]
-              : []),
+            makeTextRun(
+              validLangs.map((l) => `${l.name.trim()} (${l.level})`).join(' · '),
+              { sizeHalfPt: bodySize }
+            ),
           ],
         })
       );
-      if (v.description.trim()) {
-        children.push(...buildDescriptionParagraphs(v.description.trim(), { sizeHalfPt: bodySize }));
-      }
-    }
-  }
-
-  const validRefs = cv.references.filter((r) => r.name.trim() || r.organization.trim());
-  if (cv.referencesAvailableOnRequest || validRefs.length > 0) {
-    children.push(sectionHeading('References'));
-    if (cv.referencesAvailableOnRequest) {
-      children.push(
-        new Paragraph({
-          spacing: { after: 70, line: 288 },
-          children: [makeTextRun('References available on request.', { sizeHalfPt: bodySize })],
-        })
-      );
-    } else {
-      for (const r of validRefs) {
+    } else if (key === 'trainings' && validTrainings.length > 0) {
+      children.push(sectionHeading('Training & Certifications'));
+      for (const t of validTrainings) {
         children.push(
           new Paragraph({
+            bullet: { level: 0 },
             spacing: { after: 60, line: 288 },
             children: [
-              makeTextRun(r.name.trim(), { bold: true, sizeHalfPt: bodySize }),
-              ...(r.title.trim() || r.organization.trim()
+              makeTextRun(t.title.trim(), { bold: true, sizeHalfPt: bodySize }),
+              ...(t.provider.trim() || t.year.trim() || t.notes.trim()
                 ? [
                     makeTextRun(
-                      ` — ${[r.title.trim(), r.organization.trim()].filter(Boolean).join(', ')}`,
-                      { sizeHalfPt: 21, colorHex: '4B5563' }
-                    ),
-                  ]
-                : []),
-              ...(r.phone.trim() || r.email.trim()
-                ? [
-                    makeTextRun(
-                      ` | ${[r.phone.trim(), r.email.trim()].filter(Boolean).join(' · ')}`,
+                      ` — ${[t.provider.trim(), t.duration?.trim() || t.year.trim(), t.notes.trim()]
+                        .filter(Boolean)
+                        .join(' · ')}`,
                       { sizeHalfPt: 21, colorHex: '4B5563' }
                     ),
                   ]
@@ -1212,6 +1126,94 @@ function buildStandardDocxChildren(
             ],
           })
         );
+      }
+    } else if (key === 'projects' && validProjects.length > 0) {
+      children.push(sectionHeading('Projects'));
+      for (const pr of validProjects) {
+        children.push(
+          new Paragraph({
+            spacing: { before: 70, after: 30, line: 288 },
+            keepNext: true,
+            children: [
+              makeTextRun(pr.name.trim(), { bold: true, sizeHalfPt: bodySize }),
+              ...(pr.roleOrYear.trim()
+                ? [makeTextRun(` (${pr.roleOrYear.trim()})`, { sizeHalfPt: 21, colorHex: '4B5563' })]
+                : []),
+            ],
+          })
+        );
+        if (pr.url.trim()) {
+          children.push(
+            new Paragraph({
+              spacing: { after: 40, line: 276 },
+              children: [makeTextRun(pr.url.trim(), { sizeHalfPt: 21, colorHex: '4B5563' })],
+            })
+          );
+        }
+        if (pr.description.trim()) {
+          children.push(...buildDescriptionParagraphs(pr.description.trim(), { sizeHalfPt: bodySize }));
+        }
+      }
+    } else if (key === 'volunteering' && validVol.length > 0) {
+      children.push(sectionHeading('Volunteering & Achievements'));
+      for (const v of validVol) {
+        children.push(
+          new Paragraph({
+            spacing: { before: 70, after: 30, line: 288 },
+            keepNext: true,
+            children: [
+              makeTextRun(v.title.trim(), { bold: true, sizeHalfPt: bodySize }),
+              ...(v.organization.trim() || v.year.trim()
+                ? [
+                    makeTextRun(
+                      ` — ${[v.organization.trim(), v.year.trim()].filter(Boolean).join(' · ')}`,
+                      { sizeHalfPt: 21, colorHex: '4B5563' }
+                    ),
+                  ]
+                : []),
+            ],
+          })
+        );
+        if (v.description.trim()) {
+          children.push(...buildDescriptionParagraphs(v.description.trim(), { sizeHalfPt: bodySize }));
+        }
+      }
+    } else if (key === 'references' && (cv.referencesAvailableOnRequest || validRefs.length > 0)) {
+      children.push(sectionHeading('References'));
+      if (cv.referencesAvailableOnRequest) {
+        children.push(
+          new Paragraph({
+            spacing: { after: 70, line: 288 },
+            children: [makeTextRun('References available on request.', { sizeHalfPt: bodySize })],
+          })
+        );
+      } else {
+        for (const r of validRefs) {
+          children.push(
+            new Paragraph({
+              spacing: { after: 60, line: 288 },
+              children: [
+                makeTextRun(r.name.trim(), { bold: true, sizeHalfPt: bodySize }),
+                ...(r.title.trim() || r.organization.trim()
+                  ? [
+                      makeTextRun(
+                        ` — ${[r.title.trim(), r.organization.trim()].filter(Boolean).join(', ')}`,
+                        { sizeHalfPt: 21, colorHex: '4B5563' }
+                      ),
+                    ]
+                  : []),
+                ...(r.phone.trim() || r.email.trim()
+                  ? [
+                      makeTextRun(
+                        ` | ${[r.phone.trim(), r.email.trim()].filter(Boolean).join(' · ')}`,
+                        { sizeHalfPt: 21, colorHex: '4B5563' }
+                      ),
+                    ]
+                  : []),
+              ],
+            })
+          );
+        }
       }
     }
   }
