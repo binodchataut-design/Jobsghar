@@ -72,7 +72,9 @@ import { useCookieConsent } from '../lib/consent';
 import type { Job } from '../types/portal';
 import {
   extractCvSignals,
+  extractJobSignals,
   matchJobsForCv,
+  scoreMatch,
   type RankedJobMatch,
 } from '../lib/jobMatch';
 import { CvFormEditor } from '../components/cv/CvFormEditor';
@@ -94,17 +96,20 @@ function parseEditorQuery(search: string): {
   photo?: boolean;
   sample?: string;
   color?: string;
+  job?: string;
 } {
   const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
   const rawTpl = params.get('template');
   const rawPhoto = params.get('photo');
   const rawSample = params.get('sample');
   const rawColor = params.get('color');
+  const rawJob = params.get('job');
   return {
     template: isKnownCvTemplateId(rawTpl) ? rawTpl : undefined,
     photo: rawPhoto === '1' ? true : rawPhoto === '0' ? false : undefined,
     sample: rawSample ? rawSample.trim() : undefined,
     color: normalizeHex(rawColor) ?? undefined,
+    job: rawJob ? rawJob.trim() : undefined,
   };
 }
 
@@ -201,6 +206,9 @@ export function ResumeEditorPage({
   const [isMatchReady, setIsMatchReady] = useState(false);
   const [allMatchesModalOpen, setAllMatchesModalOpen] = useState(false);
   const [postDownloadModalOpen, setPostDownloadModalOpen] = useState(false);
+  const [targetJobSlug, setTargetJobSlug] = useState<string | null>(null);
+  const [targetJobDismissed, setTargetJobDismissed] = useState(false);
+  const [copiedTargetKeywords, setCopiedTargetKeywords] = useState(false);
   const downloadSeqRef = useRef(0);
   const lastShownDownloadSeqRef = useRef(0);
 
@@ -280,6 +288,10 @@ export function ResumeEditorPage({
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const query = parseEditorQuery(window.location.search);
+    if (query.job) {
+      setTargetJobSlug(query.job);
+      setTargetJobDismissed(false);
+    }
     let saved: CvDocumentData | null = null;
     try {
       const raw = window.localStorage.getItem(CV_STORAGE_KEY);
@@ -1533,6 +1545,108 @@ export function ResumeEditorPage({
               mobileTab === 'edit' ? 'block' : 'hidden md:block'
             }`}
           >
+            {/* Dismissible Target Job Keywords Card (?job=<slug>) */}
+            {(() => {
+              if (!targetJobSlug || targetJobDismissed) return null;
+              const targetJob = jobs.find((j) => j.slug === targetJobSlug);
+              if (!targetJob) return null;
+              const missing = scoreMatch(
+                extractCvSignals(cv),
+                extractJobSignals(targetJob)
+              ).missing;
+              const existingSkillsLower = new Set(
+                cv.skills.map((s) => s.trim().toLowerCase()).filter(Boolean)
+              );
+
+              const handleInsertSkill = (kw: string) => {
+                if (existingSkillsLower.has(kw.toLowerCase())) return;
+                setCv((prev) => ({
+                  ...prev,
+                  skills: [...prev.skills.filter((s) => s.trim().length > 0), kw],
+                }));
+              };
+
+              const handleCopyMissing = async () => {
+                if (missing.length === 0 || typeof navigator === 'undefined' || !navigator.clipboard) {
+                  return;
+                }
+                try {
+                  await navigator.clipboard.writeText(missing.join(', '));
+                  setCopiedTargetKeywords(true);
+                  window.setTimeout(() => setCopiedTargetKeywords(false), 2000);
+                } catch {
+                  // Ignore clipboard errors
+                }
+              };
+
+              return (
+                <section
+                  aria-label={copy.jobMatch.targetJobTitle}
+                  className="bg-[#EAF3FC] rounded-2xl border border-[#C5DDF7] p-4 space-y-2.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h2 className="font-heading text-xs sm:text-sm font-bold text-[#1E4E8C] flex items-center gap-1.5 leading-[1.4]">
+                        <Briefcase className="w-4 h-4 shrink-0 text-[#2F73BF]" aria-hidden="true" />
+                        <span>{copy.jobMatch.targetJobTitle}</span>
+                      </h2>
+                      <p className="mt-0.5 text-[11px] text-[#5B6B7E] leading-[1.45]">
+                        {copy.jobMatch.targetJobSubtitle(targetJob.title, targetJob.company)}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setTargetJobDismissed(true)}
+                      aria-label={copy.jobMatch.targetJobDismissAria}
+                      className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] -mt-1.5 -mr-1.5 rounded-xl text-[#5B6B7E] hover:bg-white hover:text-[#1E4E8C] cursor-pointer shrink-0"
+                    >
+                      <X className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  {missing.length === 0 ? (
+                    <p className="text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 leading-[1.45]">
+                      {copy.jobMatch.targetJobAllMatched}
+                    </p>
+                  ) : (
+                    <>
+                      <div className="flex flex-wrap gap-1.5">
+                        {missing.map((kw) => (
+                          <button
+                            key={kw}
+                            type="button"
+                            onClick={() => handleInsertSkill(kw)}
+                            className="inline-flex items-center gap-1 min-h-[44px] px-3 py-1.5 rounded-xl bg-white border border-[#C5DDF7] hover:border-[#2F73BF] hover:bg-[#F8FBFF] text-[#1E4E8C] text-xs font-semibold cursor-pointer transition-colors"
+                          >
+                            <Plus className="w-3.5 h-3.5 text-[#2F73BF] shrink-0" aria-hidden="true" />
+                            <span>{kw}</span>
+                          </button>
+                        ))}
+                      </div>
+                      <div className="pt-0.5 flex items-center justify-end">
+                        <button
+                          type="button"
+                          onClick={handleCopyMissing}
+                          className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#2F73BF] text-[#1E4E8C] text-xs font-semibold cursor-pointer transition-colors"
+                        >
+                          {copiedTargetKeywords ? (
+                            <Check className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5 text-[#5B6B7E]" aria-hidden="true" />
+                          )}
+                          <span>
+                            {copiedTargetKeywords
+                              ? copy.jobMatch.targetJobCopied
+                              : copy.jobMatch.targetJobCopyBtn}
+                          </span>
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </section>
+              );
+            })()}
+
             {/* Draft Utility Row */}
             <div className="flex flex-wrap items-center gap-2 bg-white rounded-2xl border border-[#E2ECF7] p-3">
               <button

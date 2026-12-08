@@ -38,6 +38,7 @@ import { IconBadge } from '../components/IconBadge';
 import { JobDetailHeader } from '../components/jobDetail/JobDetailHeader';
 import { JobSectionTabs, type JobSectionTab } from '../components/jobDetail/JobSectionTabs';
 import { JobRequirementsBlock } from '../components/jobDetail/JobRequirementsBlock';
+import { JobCvCheckerCard } from '../components/jobDetail/JobCvCheckerCard';
 import { AboutCompanyCard } from '../components/jobDetail/AboutCompanyCard';
 import { JobStickyBars } from '../components/jobDetail/JobStickyBars';
 
@@ -629,6 +630,11 @@ export function JobDetailPage({
                 </div>
               )}
 
+              {/* Phone CV Checker (collapsed after Requirements, hidden for expired jobs) */}
+              {!expired && (
+                <JobCvCheckerCard job={job} defaultCollapsed className="lg:hidden" />
+              )}
+
               {/* Ad slot directly after Requirements */}
               {!expired && <AdSlot placement="job_after_desc" />}
 
@@ -723,6 +729,9 @@ export function JobDetailPage({
             style={isDesktop ? { top: `${asideStickyTopPx}px` } : undefined}
             className="lg:col-span-4 space-y-5 lg:sticky min-w-0"
           >
+            {/* Desktop CV Checker under Apply panel area (hidden for expired jobs) */}
+            {!expired && <JobCvCheckerCard job={job} className="hidden lg:block" />}
+
             {/* Card 1: Stay safe + Report menu */}
             <div className="rounded-2xl border border-[#F5A623]/35 bg-[#FFFDF7] p-6 space-y-3.5">
               <div className="flex items-center gap-2 font-heading text-base font-bold text-[#1F2A37]">

@@ -162,7 +162,8 @@ interface CompiledSkillPattern {
 }
 
 const COMPILED_SKILL_PATTERNS: CompiledSkillPattern[] = SKILL_DICTIONARY.map((entry) => {
-  const regexes = entry.aliases.map((alias) => {
+  const allAliases = Array.from(new Set([entry.label, ...entry.aliases]));
+  const regexes = allAliases.map((alias) => {
     const lower = alias.toLowerCase();
     const isDeva = /[\u0900-\u097F]/.test(lower);
     const escaped = escapeRegExp(lower);
@@ -768,3 +769,196 @@ export function matchJobsForCv(
 
   return ranked;
 }
+
+export interface GroupedMatchSection {
+  found: string[];
+  missing: string[];
+}
+
+export interface CvImprovementReport {
+  skills: GroupedMatchSection;
+  experience: GroupedMatchSection;
+  education: GroupedMatchSection;
+  languages: GroupedMatchSection;
+  location: GroupedMatchSection;
+  suggestions: string[];
+}
+
+/**
+ * Generates grouped found/missing chips and 3-6 rule-based improvement suggestions
+ * (strictly from missing signals, no AI/LLM calls).
+ */
+export function buildCvImprovementReport(
+  cvSignals: CvSignals,
+  jobSignals: JobSignals,
+  match: MatchResult,
+  jobTitle: string,
+  lang: 'en' | 'ne' = 'en'
+): CvImprovementReport {
+  const ne = lang === 'ne';
+  const cvSkillSet = new Set(cvSignals.skills);
+  const cvLangSet = new Set(cvSignals.languages);
+  const cvRoleSet = new Set(cvSignals.roleTokens);
+
+  // 1. Skills
+  const foundSkills = jobSignals.requiredSkills
+    .filter((id) => cvSkillSet.has(id))
+    .map(getSkillLabel);
+  const missingSkills = jobSignals.requiredSkills
+    .filter((id) => !cvSkillSet.has(id))
+    .map(getSkillLabel);
+
+  // 2. Experience
+  const expFound: string[] = [];
+  const expMissing: string[] = [];
+  if (jobSignals.minYears !== null && jobSignals.minYears > 0) {
+    if (cvSignals.experienceYears !== null) {
+      const yrsLabel = ne
+        ? `विज्ञापनले ${jobSignals.minYears}+ वर्ष माग्छ; तपाईंको सीभीमा करिब ${cvSignals.experienceYears} वर्ष देखिन्छ`
+        : `Job asks ${jobSignals.minYears}+ years; your CV shows about ${cvSignals.experienceYears}`;
+      if (cvSignals.experienceYears >= jobSignals.minYears) {
+        expFound.push(yrsLabel);
+      } else {
+        expMissing.push(yrsLabel);
+      }
+    } else {
+      expMissing.push(
+        ne
+          ? `${jobSignals.minYears}+ वर्षको अनुभव उल्लेख छैन`
+          : `${jobSignals.minYears}+ years experience not listed`
+      );
+    }
+  } else if (cvSignals.experienceYears !== null) {
+    expFound.push(
+      ne
+        ? `करिब ${cvSignals.experienceYears} वर्षको अनुभव`
+        : `About ${cvSignals.experienceYears} years experience`
+    );
+  }
+
+  // 3. Education
+  const eduFound: string[] = [];
+  const eduMissing: string[] = [];
+  if (jobSignals.education.rank > 0) {
+    if (cvSignals.education.rank >= jobSignals.education.rank) {
+      eduFound.push(cvSignals.education.label || jobSignals.education.label);
+    } else {
+      eduMissing.push(jobSignals.education.label);
+    }
+  } else if (cvSignals.education.rank > 0) {
+    eduFound.push(cvSignals.education.label);
+  }
+
+  // 4. Languages
+  const langFound = jobSignals.languages
+    .filter((id) => cvLangSet.has(id))
+    .map(getSkillLabel);
+  const langMissing = jobSignals.languages
+    .filter((id) => !cvLangSet.has(id))
+    .map(getSkillLabel);
+
+  // 5. Location / Role keywords
+  const locFound: string[] = [];
+  const locMissing: string[] = [];
+  if (jobSignals.location && jobSignals.location !== 'nationwide' && jobSignals.location !== 'remote') {
+    const locTitle = jobSignals.location.charAt(0).toUpperCase() + jobSignals.location.slice(1);
+    const sameValley =
+      cvSignals.location !== null &&
+      KATHMANDU_VALLEY_IDS.has(cvSignals.location) &&
+      KATHMANDU_VALLEY_IDS.has(jobSignals.location);
+    if (cvSignals.location === jobSignals.location || sameValley) {
+      locFound.push(locTitle);
+    } else {
+      locMissing.push(locTitle);
+    }
+  }
+
+  // Rule-based suggestions (3 to 6 short, actionable items)
+  const suggestions: string[] = [];
+
+  for (const sk of missingSkills.slice(0, 3)) {
+    suggestions.push(
+      ne
+        ? `तपाईंले ${sk} प्रयोग गर्नुभएको छ भने सीप खण्डमा थप्नुहोस्।`
+        : `Add ${sk} if you have used it.`
+    );
+  }
+
+  const missingTitleWords = jobSignals.titleTokens.filter((t) => !cvRoleSet.has(t));
+  if (missingTitleWords.length > 0 && jobTitle.trim()) {
+    const cleanTitle = jobTitle.trim().slice(0, 48);
+    suggestions.push(
+      ne
+        ? `यदि यो पद तपाईंको अनुभवसँग मिल्छ भने शीर्षकमा '${cleanTitle}' जस्ता शब्द प्रयोग गर्नुहोस्।`
+        : `Use the job title words '${cleanTitle}' in your headline if they match your role.`
+    );
+  }
+
+  if (jobSignals.minYears !== null && jobSignals.minYears > 0 && cvSignals.experienceYears === null) {
+    suggestions.push(
+      ne
+        ? 'सारांश वा कार्य अनुभवमा आफ्नो कुल अनुभवका वर्षहरू स्पष्ट लेख्नुहोस्।'
+        : 'Mention your years of experience clearly in the summary.'
+    );
+  }
+
+  if (eduMissing.length > 0) {
+    suggestions.push(
+      ne
+        ? `तपाईंले पूरा गर्नुभएको भए ${eduMissing[0]} वा सम्बन्धित शैक्षिक योग्यता उल्लेख गर्नुहोस्।`
+        : `Include your ${eduMissing[0]} or equivalent qualification if you hold it.`
+    );
+  }
+
+  if (langMissing.length > 0) {
+    const langs = langMissing.slice(0, 2).join(', ');
+    suggestions.push(
+      ne
+        ? `भाषा खण्डमा ${langs} को दक्षता थप्नुहोस्।`
+        : `List ${langs} proficiency in your languages section.`
+    );
+  }
+
+  if (locMissing.length > 0) {
+    suggestions.push(
+      ne
+        ? `${locMissing[0]} मा काम गर्न सकिने भए आफ्नो ठेगाना वा जिल्ला उल्लेख गर्नुहोस्।`
+        : `Add your city or district if you are available to work in ${locMissing[0]}.`
+    );
+  }
+
+  // Ensure at least 3 helpful suggestions even for strong matches
+  if (suggestions.length < 3) {
+    if (match.matched.length > 0) {
+      suggestions.push(
+        ne
+          ? 'आफ्नो मुख्य कार्य उपलब्धिहरूमा संख्या वा परिणाम (जस्तै प्रतिशत, बजेट, वा लक्ष्य) जोड्नुहोस्।'
+          : 'Back up matched skills with concrete numbers or outcomes in your experience bullets.'
+      );
+    }
+    if (suggestions.length < 3) {
+      suggestions.push(
+        ne
+          ? 'प्रमुख कीवर्डहरू सीप खण्ड र कार्य अनुभव दुवैमा स्वाभाविक रूपमा राख्नुहोस्।'
+          : 'Keep key skills visible in both your Skills list and your recent work bullets.'
+      );
+    }
+    if (suggestions.length < 3) {
+      suggestions.push(
+        ne
+          ? 'सफा, एक-कलम वा ATS-मैत्री ढाँचामा बायोडाटा डाउनलोड गर्नुहोस्।'
+          : 'Export in a clean, readable A4 layout before applying.'
+      );
+    }
+  }
+
+  return {
+    skills: { found: foundSkills, missing: missingSkills },
+    experience: { found: expFound, missing: expMissing },
+    education: { found: eduFound, missing: eduMissing },
+    languages: { found: langFound, missing: langMissing },
+    location: { found: locFound, missing: locMissing },
+    suggestions: suggestions.slice(0, 6),
+  };
+}
+
