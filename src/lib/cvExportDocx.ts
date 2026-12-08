@@ -1237,7 +1237,7 @@ export async function downloadCvDocx(cv: CvDocumentData): Promise<void> {
       ? await prepareDocxPhoto(cv.personal.photoDataUrl)
       : null;
   const children =
-    cv.template === 'loksewa'
+    cv.template === 'loksewa' || cv.template === 'govt-table' || cv.template === 'govt-biodata'
       ? buildLoksewaDocxChildren(cv, parsedPhoto)
       : buildStandardDocxChildren(cv, parsedPhoto);
 

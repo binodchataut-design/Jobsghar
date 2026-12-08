@@ -303,7 +303,12 @@ export function CvFormEditor({
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoError, setPhotoError] = useState('');
 
-  if (cv.template === 'loksewa') {
+  if (
+    cv.template === 'loksewa' ||
+    cv.template === 'govt-table' ||
+    cv.template === 'govt-biodata' ||
+    cv.template === 'govt-compact'
+  ) {
     return <CvLoksewaSections cv={cv} onChange={onChange} />;
   }
 

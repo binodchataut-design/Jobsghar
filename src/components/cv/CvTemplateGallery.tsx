@@ -1,5 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Eye, Image, ImageOff, LayoutTemplate } from 'lucide-react';
+import {
+  Check,
+  Eye,
+  Image,
+  ImageOff,
+  Landmark,
+  LayoutTemplate,
+  Sparkles,
+} from 'lucide-react';
 import type { CvDocumentData, CvTemplateId } from '../../types/cv';
 import { GALLERY_QUICK_COLOR_DOTS } from '../../lib/cvColor';
 import { CV_TEMPLATES, getCvTemplateDef } from '../../lib/cvTemplates';
@@ -11,7 +19,7 @@ import {
   type CvSectorSample,
 } from '../../lib/cvSamples';
 import { A4_HEIGHT_PX, A4_MARGIN_PX, A4_WIDTH_PX } from '../../lib/cvPagination';
-import { SITE_COPY, type SiteLanguage } from '../../lib/i18n';
+import { SITE_COPY, formatStatNumber, type SiteLanguage } from '../../lib/i18n';
 import { Link } from '../../lib/router';
 import { SectionHeading } from '../SectionHeading';
 import { IconBadge } from '../IconBadge';
@@ -50,11 +58,8 @@ function findSampleForTemplate(tplId: CvTemplateId, sectors: string[]): CvSector
   return bySector || CV_SECTOR_SAMPLES[0];
 }
 
-function getTemplatesForSector(sample: CvSectorSample): CvTemplateId[] {
+function getModernTemplatesForSector(sample: CvSectorSample): CvTemplateId[] {
   const sector = sample.sector;
-  if (sector === 'government') {
-    return ['loksewa', 'classic', 'executive-serif', 'minimal-mono', 'compact'];
-  }
   const matching = CV_TEMPLATES.filter(
     (t) => t.group === 'modern' && t.sectors.includes(sector)
   ).map((t) => t.id);
@@ -62,7 +67,10 @@ function getTemplatesForSector(sample: CvSectorSample): CvTemplateId[] {
     (t) => t.group === 'modern' && !t.sectors.includes(sector)
   ).map((t) => t.id);
   const combined = [...matching, ...others];
-  return [sample.recommendedTemplate, ...combined.filter((t) => t !== sample.recommendedTemplate)];
+  if (getCvTemplateDef(sample.recommendedTemplate).group === 'modern') {
+    return [sample.recommendedTemplate, ...combined.filter((t) => t !== sample.recommendedTemplate)];
+  }
+  return combined;
 }
 
 /**
@@ -236,6 +244,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
   const g = rb.gallery;
   const nepaliClass = lang === 'ne' ? 'font-nepali leading-[1.45] tracking-normal' : '';
 
+  const [groupFilter, setGroupFilter] = useState<'all' | 'government' | 'modern'>('all');
   const [selectedSector, setSelectedSector] = useState<'all' | CvSectorId>('all');
   const [photoMode, setPhotoMode] = useState<'with' | 'without'>('with');
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
@@ -244,9 +253,24 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
 
   const withPhoto = photoMode === 'with';
 
-  const cards = useMemo<GalleryCardItem[]>(() => {
+  const govTemplates = useMemo(() => CV_TEMPLATES.filter((t) => t.group === 'government'), []);
+  const modernTemplates = useMemo(() => CV_TEMPLATES.filter((t) => t.group === 'modern'), []);
+  const modernSectors = useMemo(() => CV_SECTORS.filter((s) => s.id !== 'government'), []);
+
+  const govCards = useMemo<GalleryCardItem[]>(() => {
+    const govSample =
+      CV_SECTOR_SAMPLES.find((s) => s.sector === 'government') || CV_SECTOR_SAMPLES[0];
+    return govTemplates.map((tplDef) => ({
+      id: `${govSample.id}-${tplDef.id}`,
+      sample: govSample,
+      template: tplDef.id,
+      isRecommended: tplDef.id === 'loksewa',
+    }));
+  }, [govTemplates]);
+
+  const modernCards = useMemo<GalleryCardItem[]>(() => {
     if (selectedSector === 'all') {
-      return CV_TEMPLATES.map((tplDef) => {
+      return modernTemplates.map((tplDef) => {
         const sample = findSampleForTemplate(tplDef.id, tplDef.sectors);
         return {
           id: `${sample.id}-${tplDef.id}`,
@@ -260,7 +284,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
     const sectorSample = CV_SECTOR_SAMPLES.find((s) => s.sector === selectedSector);
     if (!sectorSample) return [];
 
-    return getTemplatesForSector(sectorSample).map((tpl) => ({
+    return getModernTemplatesForSector(sectorSample).map((tpl) => ({
       id: `${sectorSample.id}-${tpl}`,
       sample: sectorSample,
       template: tpl,
@@ -268,17 +292,29 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
         tpl === sectorSample.recommendedTemplate ||
         getCvTemplateDef(tpl).sectors.includes(selectedSector),
     }));
-  }, [selectedSector]);
+  }, [selectedSector, modernTemplates]);
+
+  const allCards = useMemo(() => [...govCards, ...modernCards], [govCards, modernCards]);
 
   // Determine which single card shows the "Selected" highlight
   const highlightedCardId = useMemo(() => {
     if (selectedCardId) {
-      const exact = cards.find((c) => c.id === selectedCardId && c.template === activeTemplate);
+      const exact = allCards.find((c) => c.id === selectedCardId && c.template === activeTemplate);
       if (exact) return exact.id;
     }
-    const firstMatch = cards.find((c) => c.template === activeTemplate);
+    const firstMatch = allCards.find((c) => c.template === activeTemplate);
     return firstMatch ? firstMatch.id : null;
-  }, [cards, selectedCardId, activeTemplate]);
+  }, [allCards, selectedCardId, activeTemplate]);
+
+  const handleSelectGroup = (group: 'government' | 'modern') => {
+    setGroupFilter(group);
+    if (typeof document !== 'undefined') {
+      const targetId = group === 'government' ? 'cv-gov-group-section' : 'cv-modern-group-section';
+      window.setTimeout(() => {
+        document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 40);
+    }
+  };
 
   const getTemplateLabel = (tpl: CvTemplateId): string => {
     if (tpl === 'loksewa') return rb.templates.loksewa.shortLabel;
@@ -340,317 +376,428 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
     });
   };
 
+  const renderGalleryCard = (card: GalleryCardItem, idx: number, forcePhoto?: boolean) => {
+    const isSelected = highlightedCardId === card.id;
+    const jobTitle = card.sample.jobTitle[lang];
+    const sectorLabel = g.sectors[card.sample.sector];
+    const levelLabel = g.experienceLevels[card.sample.experienceLevel];
+    const tplLabel = getTemplateLabel(card.template);
+    const tplDef = getCvTemplateDef(card.template);
+    const isLoksewa = card.template === 'loksewa';
+    const effectiveWithPhoto = forcePhoto ?? (tplDef.supportsPhoto && withPhoto);
+    const checkboxChecked = Boolean(loadContentByCard[card.id]);
+    const checkboxId = `gallery-load-sample-${card.id}`;
+    const editorHref = buildEditorHref(card);
+
+    return (
+      <RevealSection key={card.id} delay={Math.min(idx, 7) * 0.04} className="h-full">
+        <article
+          aria-label={g.cardAriaLabel(jobTitle, tplLabel)}
+          className={`h-full flex flex-col bg-white rounded-2xl border p-4 shadow-[0_4px_18px_rgba(30,78,140,0.06)] transition-all duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 ${
+            isSelected
+              ? 'border-[#2F73BF] ring-2 ring-[#2F73BF]/85 shadow-[0_8px_24px_rgba(47,115,191,0.14)]'
+              : 'border-[#E2ECF7] hover:border-[#B8D4F2] hover:shadow-[0_8px_24px_rgba(30,78,140,0.1)]'
+          }`}
+        >
+          {/* Top status badge strip (Selected / Loksewa) */}
+          {(isSelected || isLoksewa) && (
+            <div className="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
+              {isSelected ? (
+                <span
+                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold ${nepaliClass}`}
+                >
+                  <Check className="w-3.5 h-3.5" strokeWidth={2.25} aria-hidden="true" />
+                  <span>{g.selectedBadge}</span>
+                </span>
+              ) : (
+                <span />
+              )}
+              {isLoksewa && (
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#FFF7E6] border border-[#F5A623]/40 text-[#8A5200] text-xs font-semibold ${nepaliClass}`}
+                >
+                  {rb.templates.loksewa.badge}
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* Scaled A4 Mini-Preview (clickable link to editor) */}
+          <Link
+            to={editorHref}
+            aria-label={g.cardAriaLabel(jobTitle, tplLabel)}
+            className="block bg-[#F6FAFE] rounded-xl p-2.5 border border-[#EAF3FC] hover:border-[#2F73BF] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF]"
+          >
+            <CvMiniA4Preview
+              sample={card.sample}
+              lang={lang}
+              template={card.template}
+              withPhoto={effectiveWithPhoto}
+              accentHex={cardColorById[card.id]}
+            />
+          </Link>
+
+          {/* 5 Quick-Try Colour Dots (hidden on Government / non-color templates) */}
+          {tplDef.supportsColor && (
+            <div
+              className="flex items-center justify-center gap-1.5 mt-2.5"
+              role="group"
+              aria-label={rb.accentAria}
+            >
+              {GALLERY_QUICK_COLOR_DOTS.map((dot) => {
+                const activeDot =
+                  (cardColorById[card.id] || tplDef.defaultAccent).toUpperCase() ===
+                  dot.hex.toUpperCase();
+                return (
+                  <button
+                    key={dot.id}
+                    type="button"
+                    onClick={() => setCardColorById((prev) => ({ ...prev, [card.id]: dot.hex }))}
+                    aria-label={rb.workspace.quickColorAria(dot.label)}
+                    aria-pressed={activeDot}
+                    title={dot.label}
+                    className="p-1 rounded-full focus-visible:outline-2 focus-visible:outline-[#2F73BF] cursor-pointer"
+                  >
+                    <span
+                      className={`block w-3.5 h-3.5 rounded-full border border-black/15 transition-transform ${
+                        activeDot
+                          ? 'ring-2 ring-offset-1 ring-[#2F73BF] scale-110'
+                          : 'hover:scale-110'
+                      }`}
+                      style={{ backgroundColor: dot.hex }}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Card Details */}
+          <div className="mt-3.5 flex-1 flex flex-col justify-between gap-3">
+            <div className="space-y-2">
+              <div>
+                <h3
+                  className={`font-heading text-base font-bold text-[#1F2A37] ${
+                    lang === 'ne' ? 'font-nepali leading-[1.45] tracking-normal' : 'leading-snug'
+                  }`}
+                >
+                  {tplLabel}
+                </h3>
+                <p className={`text-xs text-[#5B6B7E] line-clamp-2 mt-0.5 ${nepaliClass}`}>
+                  {getTemplateDesc(card.template)}
+                </p>
+              </div>
+
+              {/* Sector, experience level & ATS-friendly badge */}
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-lg bg-[#EAF3FC] text-[#1E4E8C] font-semibold ${nepaliClass}`}
+                >
+                  {sectorLabel}
+                </span>
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-lg bg-[#F4F7FA] text-[#5B6B7E] font-medium ${nepaliClass}`}
+                >
+                  {levelLabel}
+                </span>
+                {tplDef.atsFriendly && (
+                  <span
+                    className={`inline-flex items-center px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold ${nepaliClass}`}
+                  >
+                    {g.atsFriendlyBadge}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5 text-xs text-[#5B6B7E]">
+                <span className={`truncate max-w-[60%] ${nepaliClass}`}>{jobTitle}</span>
+                <span
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-[#E2ECF7] bg-[#F8FBFF] text-[#5B6B7E] font-medium ${nepaliClass}`}
+                >
+                  {effectiveWithPhoto ? (
+                    <Image className="w-3 h-3 text-[#2F73BF]" aria-hidden="true" />
+                  ) : (
+                    <ImageOff className="w-3 h-3 text-[#5B6B7E]" aria-hidden="true" />
+                  )}
+                  <span>{effectiveWithPhoto ? g.photoBadge : g.noPhotoBadge}</span>
+                </span>
+              </div>
+            </div>
+
+            {/* Empty-editor opt-in checkbox & Actions */}
+            <div className="space-y-2.5 pt-2 border-t border-[#EEF4FB]">
+              {isEditorEmpty && (
+                <label
+                  htmlFor={checkboxId}
+                  className={`flex items-center gap-2.5 min-h-[44px] py-1 text-xs font-medium text-[#1F2A37] cursor-pointer select-none ${nepaliClass}`}
+                >
+                  <input
+                    id={checkboxId}
+                    type="checkbox"
+                    checked={checkboxChecked}
+                    onChange={(e) => handleToggleLoadSample(card.id, e.target.checked)}
+                    className="w-4 h-4 rounded border-[#BBD4F0] text-[#2F73BF] focus:ring-[#2F73BF] shrink-0 cursor-pointer"
+                  />
+                  <span>{g.startWithSampleLabel}</span>
+                </label>
+              )}
+
+              <div className="flex items-center gap-2">
+                <Link
+                  to={editorHref}
+                  onClick={() => handleUseCard(card)}
+                  className={`flex-1 inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${nepaliClass}`}
+                >
+                  {g.useTemplateBtn}
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => handlePreviewCard(card)}
+                  className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl text-[#1E4E8C] hover:bg-[#EAF3FC] text-xs sm:text-sm font-semibold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${nepaliClass}`}
+                >
+                  <Eye className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>{g.previewBtn}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </RevealSection>
+    );
+  };
+
   return (
-    <section
-      aria-labelledby="cv-template-gallery-heading"
-      className="space-y-6 print:hidden"
-    >
-      {/* Section Heading + IconBadge */}
-      <div className="flex items-start gap-3.5">
-        <IconBadge size="sm" tone="blue" className="mt-0.5">
-          <LayoutTemplate className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-        </IconBadge>
-        <div id="cv-template-gallery-heading" className="min-w-0 flex-1">
-          <SectionHeading
-            title={g.title}
-            subtitle={g.helpText}
-            langClass={nepaliClass}
-            titleColorClass="text-[#1E4E8C]"
-            className="mb-0"
-          />
+    <section aria-labelledby="cv-template-gallery-heading" className="space-y-8 print:hidden">
+      {/* Section Heading + IconBadge + Short ATS Tip */}
+      <div className="space-y-2.5">
+        <div className="flex items-start gap-3.5">
+          <IconBadge size="sm" tone="blue" className="mt-0.5">
+            <LayoutTemplate className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+          </IconBadge>
+          <div id="cv-template-gallery-heading" className="min-w-0 flex-1">
+            <SectionHeading
+              title={g.title}
+              subtitle={g.helpText}
+              langClass={nepaliClass}
+              titleColorClass="text-[#1E4E8C]"
+              className="mb-0"
+            />
+          </div>
         </div>
+        <p className={`text-xs sm:text-sm text-[#5B6B7E] pl-0 sm:pl-[54px] ${nepaliClass}`}>
+          {g.atsTipLine}
+        </p>
       </div>
 
-      {/* Controls Bar: Sector Filter Chips + With Photo / No Photo Segmented Toggle */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        {/* Horizontally scrollable sector chips (no visible scrollbar) */}
-        <div
-          role="group"
-          aria-label={g.sectorFilterAria}
-          className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1 min-w-0"
-        >
+      {/* Two Highlight Group Cards */}
+      <div className="space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* (a) Lok Sewa & Government */}
           <button
             type="button"
-            aria-pressed={selectedSector === 'all'}
-            onClick={() => setSelectedSector('all')}
-            className={`min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${nepaliClass} ${
-              selectedSector === 'all'
-                ? 'bg-[#1E4E8C] text-white shadow-xs'
-                : 'bg-white border border-[#E2ECF7] text-[#1F2A37] hover:border-[#2F73BF] hover:bg-[#EAF3FC]/50'
+            onClick={() => handleSelectGroup('government')}
+            aria-pressed={groupFilter === 'government'}
+            className={`text-left rounded-2xl bg-white p-5 border border-l-4 border-l-[#F5A623] shadow-[0_4px_18px_rgba(30,78,140,0.06)] transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${
+              groupFilter === 'government'
+                ? 'border-[#2F73BF] ring-2 ring-[#2F73BF]/85 shadow-[0_8px_24px_rgba(47,115,191,0.14)]'
+                : 'border-[#E2ECF7] hover:border-[#B8D4F2]'
             }`}
           >
-            {g.allSectors}
+            <div className="flex items-start gap-3.5">
+              <IconBadge size="md" tone="amber">
+                <Landmark className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+              </IconBadge>
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={`font-heading text-base font-bold text-[#1F2A37] ${nepaliClass}`}>
+                    {g.govGroupTitle}
+                  </span>
+                  <span
+                    className={`inline-flex items-center px-2 py-0.5 rounded-full bg-[#FFF7E6] border border-[#F5A623]/40 text-[#8A5200] text-[11px] font-semibold ${nepaliClass}`}
+                  >
+                    {g.govGroupBadge}
+                  </span>
+                </div>
+                <p className={`text-xs sm:text-sm text-[#5B6B7E] ${nepaliClass}`}>
+                  {g.govGroupSubtitle}
+                </p>
+                <p className="text-xs font-semibold text-[#1E4E8C] tabular-nums pt-0.5">
+                  {g.templatesCount(formatStatNumber(govCards.length, lang))}
+                </p>
+              </div>
+            </div>
           </button>
 
-          {CV_SECTORS.map((sector) => {
-            const active = selectedSector === sector.id;
-            const label = g.sectors[sector.id];
-            return (
+          {/* (b) Modern & Professional */}
+          <button
+            type="button"
+            onClick={() => handleSelectGroup('modern')}
+            aria-pressed={groupFilter === 'modern'}
+            className={`text-left rounded-2xl bg-white p-5 border shadow-[0_4px_18px_rgba(30,78,140,0.06)] transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${
+              groupFilter === 'modern'
+                ? 'border-[#2F73BF] ring-2 ring-[#2F73BF]/85 shadow-[0_8px_24px_rgba(47,115,191,0.14)]'
+                : 'border-[#E2ECF7] hover:border-[#B8D4F2]'
+            }`}
+          >
+            <div className="flex items-start gap-3.5">
+              <IconBadge size="md" tone="blue">
+                <Sparkles className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+              </IconBadge>
+              <div className="min-w-0 flex-1 space-y-1">
+                <span className={`block font-heading text-base font-bold text-[#1F2A37] ${nepaliClass}`}>
+                  {g.modernGroupTitle}
+                </span>
+                <p className={`text-xs sm:text-sm text-[#5B6B7E] ${nepaliClass}`}>
+                  {g.modernGroupSubtitle}
+                </p>
+                <p className="text-xs font-semibold text-[#1E4E8C] tabular-nums pt-0.5">
+                  {g.templatesCount(formatStatNumber(modernTemplates.length, lang))}
+                </p>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        {groupFilter !== 'all' && (
+          <div>
+            <button
+              type="button"
+              onClick={() => setGroupFilter('all')}
+              className={`min-h-[44px] px-2 text-xs sm:text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C] underline underline-offset-4 cursor-pointer ${nepaliClass}`}
+            >
+              {g.showAllTemplates}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* GROUP 1 (FIRST): Lok Sewa & Government */}
+      {(groupFilter === 'all' || groupFilter === 'government') && (
+        <div id="cv-gov-group-section" className="space-y-4 scroll-mt-24">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#E2ECF7] pb-3">
+            <div className="space-y-1">
+              <h3 className={`font-heading text-lg sm:text-xl font-bold text-[#1E4E8C] ${nepaliClass}`}>
+                {g.govGroupTitle}
+              </h3>
+              <p className={`text-xs sm:text-sm text-[#5B6B7E] ${nepaliClass}`}>
+                {g.govNoticeNote}
+              </p>
+            </div>
+            <span
+              className={`inline-flex items-center gap-1.5 self-start sm:self-auto px-3 py-1 rounded-full bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold ${nepaliClass}`}
+            >
+              <Image className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{g.govPhotoBoxNote}</span>
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {govCards.map((card, idx) => renderGalleryCard(card, idx, true))}
+          </div>
+        </div>
+      )}
+
+      {/* GROUP 2 (SECOND): Modern & Professional */}
+      {(groupFilter === 'all' || groupFilter === 'modern') && (
+        <div id="cv-modern-group-section" className="space-y-5 scroll-mt-24">
+          <div className="border-b border-[#E2ECF7] pb-3 space-y-1">
+            <h3 className={`font-heading text-lg sm:text-xl font-bold text-[#1E4E8C] ${nepaliClass}`}>
+              {g.modernGroupTitle}
+            </h3>
+            <p className={`text-xs sm:text-sm text-[#5B6B7E] ${nepaliClass}`}>
+              {g.modernGroupSubtitle}
+            </p>
+          </div>
+
+          {/* Controls Bar: Sector Filter Chips + With Photo / No Photo Segmented Toggle */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div
+              role="group"
+              aria-label={g.sectorFilterAria}
+              className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1 min-w-0"
+            >
               <button
-                key={sector.id}
                 type="button"
-                aria-pressed={active}
-                onClick={() => setSelectedSector(sector.id)}
+                aria-pressed={selectedSector === 'all'}
+                onClick={() => setSelectedSector('all')}
                 className={`min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${nepaliClass} ${
-                  active
+                  selectedSector === 'all'
                     ? 'bg-[#1E4E8C] text-white shadow-xs'
                     : 'bg-white border border-[#E2ECF7] text-[#1F2A37] hover:border-[#2F73BF] hover:bg-[#EAF3FC]/50'
                 }`}
               >
-                {label}
+                {g.allSectors}
               </button>
-            );
-          })}
-        </div>
 
-        {/* Segmented With Photo / No Photo Toggle */}
-        <div
-          role="group"
-          aria-label={g.photoFilterAria}
-          className="inline-flex items-center p-1 rounded-xl bg-[#EAF3FC] border border-[#DCEBFA] shrink-0 self-start lg:self-auto"
-        >
-          <button
-            type="button"
-            aria-pressed={withPhoto}
-            onClick={() => setPhotoMode('with')}
-            className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${nepaliClass} ${
-              withPhoto
-                ? 'bg-white text-[#1E4E8C] shadow-xs'
-                : 'text-[#5B6B7E] hover:text-[#1E4E8C]'
-            }`}
-          >
-            <Image className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            <span>{g.withPhoto}</span>
-          </button>
-          <button
-            type="button"
-            aria-pressed={!withPhoto}
-            onClick={() => setPhotoMode('without')}
-            className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${nepaliClass} ${
-              !withPhoto
-                ? 'bg-white text-[#1E4E8C] shadow-xs'
-                : 'text-[#5B6B7E] hover:text-[#1E4E8C]'
-            }`}
-          >
-            <ImageOff className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            <span>{g.noPhoto}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Responsive Cards Grid or Shared Empty State */}
-      {cards.length === 0 ? (
-        <EmptyState
-          variant="search"
-          title={g.emptyTitle}
-          description={g.emptyBody}
-          actionLabel={g.resetFilters}
-          onAction={() => setSelectedSector('all')}
-          langClass={nepaliClass}
-        />
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {cards.map((card, idx) => {
-            const isSelected = highlightedCardId === card.id;
-            const jobTitle = card.sample.jobTitle[lang];
-            const sectorLabel = g.sectors[card.sample.sector];
-            const levelLabel = g.experienceLevels[card.sample.experienceLevel];
-            const tplLabel = getTemplateLabel(card.template);
-            const isLoksewa = card.template === 'loksewa';
-            const checkboxChecked = Boolean(loadContentByCard[card.id]);
-            const checkboxId = `gallery-load-sample-${card.id}`;
-            const editorHref = buildEditorHref(card);
-
-            return (
-              <RevealSection
-                key={card.id}
-                delay={Math.min(idx, 7) * 0.04}
-                className="h-full"
-              >
-                <article
-                  aria-label={g.cardAriaLabel(jobTitle, tplLabel)}
-                  className={`h-full flex flex-col bg-white rounded-2xl border p-4 shadow-[0_4px_18px_rgba(30,78,140,0.06)] transition-all duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 ${
-                    isSelected
-                      ? 'border-[#2F73BF] ring-2 ring-[#2F73BF]/85 shadow-[0_8px_24px_rgba(47,115,191,0.14)]'
-                      : 'border-[#E2ECF7] hover:border-[#B8D4F2] hover:shadow-[0_8px_24px_rgba(30,78,140,0.1)]'
-                  }`}
-                >
-                  {/* Top status badge strip (Selected / Loksewa) */}
-                  {(isSelected || isLoksewa) && (
-                    <div className="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
-                      {isSelected ? (
-                        <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold ${nepaliClass}`}
-                        >
-                          <Check className="w-3.5 h-3.5" strokeWidth={2.25} aria-hidden="true" />
-                          <span>{g.selectedBadge}</span>
-                        </span>
-                      ) : (
-                        <span />
-                      )}
-                      {isLoksewa && (
-                        <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#FFF7E6] border border-[#F5A623]/40 text-[#8A5200] text-xs font-semibold ${nepaliClass}`}
-                        >
-                          {rb.templates.loksewa.badge}
-                        </span>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Scaled A4 Mini-Preview (clickable link to editor) */}
-                  <Link
-                    to={editorHref}
-                    aria-label={g.cardAriaLabel(jobTitle, tplLabel)}
-                    className="block bg-[#F6FAFE] rounded-xl p-2.5 border border-[#EAF3FC] hover:border-[#2F73BF] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF]"
+              {modernSectors.map((sector) => {
+                const active = selectedSector === sector.id;
+                const label = g.sectors[sector.id];
+                return (
+                  <button
+                    key={sector.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSelectedSector(sector.id)}
+                    className={`min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${nepaliClass} ${
+                      active
+                        ? 'bg-[#1E4E8C] text-white shadow-xs'
+                        : 'bg-white border border-[#E2ECF7] text-[#1F2A37] hover:border-[#2F73BF] hover:bg-[#EAF3FC]/50'
+                    }`}
                   >
-                    <CvMiniA4Preview
-                      sample={card.sample}
-                      lang={lang}
-                      template={card.template}
-                      withPhoto={withPhoto}
-                      accentHex={cardColorById[card.id]}
-                    />
-                  </Link>
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
 
-                  {/* 5 Quick-Try Colour Dots (hidden on Government / non-color templates) */}
-                  {getCvTemplateDef(card.template).supportsColor && (
-                    <div
-                      className="flex items-center justify-center gap-1.5 mt-2.5"
-                      role="group"
-                      aria-label={rb.accentAria}
-                    >
-                      {GALLERY_QUICK_COLOR_DOTS.map((dot) => {
-                        const activeDot =
-                          (cardColorById[card.id] || getCvTemplateDef(card.template).defaultAccent)
-                            .toUpperCase() === dot.hex.toUpperCase();
-                        return (
-                          <button
-                            key={dot.id}
-                            type="button"
-                            onClick={() =>
-                              setCardColorById((prev) => ({ ...prev, [card.id]: dot.hex }))
-                            }
-                            aria-label={rb.workspace.quickColorAria(dot.label)}
-                            aria-pressed={activeDot}
-                            title={dot.label}
-                            className="p-1 rounded-full focus-visible:outline-2 focus-visible:outline-[#2F73BF] cursor-pointer"
-                          >
-                            <span
-                              className={`block w-3.5 h-3.5 rounded-full border border-black/15 transition-transform ${
-                                activeDot
-                                  ? 'ring-2 ring-offset-1 ring-[#2F73BF] scale-110'
-                                  : 'hover:scale-110'
-                              }`}
-                              style={{ backgroundColor: dot.hex }}
-                            />
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
+            <div
+              role="group"
+              aria-label={g.photoFilterAria}
+              className="inline-flex items-center p-1 rounded-xl bg-[#EAF3FC] border border-[#DCEBFA] shrink-0 self-start lg:self-auto"
+            >
+              <button
+                type="button"
+                aria-pressed={withPhoto}
+                onClick={() => setPhotoMode('with')}
+                className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${nepaliClass} ${
+                  withPhoto
+                    ? 'bg-white text-[#1E4E8C] shadow-xs'
+                    : 'text-[#5B6B7E] hover:text-[#1E4E8C]'
+                }`}
+              >
+                <Image className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span>{g.withPhoto}</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={!withPhoto}
+                onClick={() => setPhotoMode('without')}
+                className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${nepaliClass} ${
+                  !withPhoto
+                    ? 'bg-white text-[#1E4E8C] shadow-xs'
+                    : 'text-[#5B6B7E] hover:text-[#1E4E8C]'
+                }`}
+              >
+                <ImageOff className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span>{g.noPhoto}</span>
+              </button>
+            </div>
+          </div>
 
-                  {/* Card Details */}
-                  <div className="mt-3.5 flex-1 flex flex-col justify-between gap-3">
-                    <div className="space-y-2">
-                      <div>
-                        <h3
-                          className={`font-heading text-base font-bold text-[#1F2A37] ${
-                            lang === 'ne'
-                              ? 'font-nepali leading-[1.45] tracking-normal'
-                              : 'leading-snug'
-                          }`}
-                        >
-                          {tplLabel}
-                        </h3>
-                        <p className={`text-xs text-[#5B6B7E] line-clamp-1 mt-0.5 ${nepaliClass}`}>
-                          {getTemplateDesc(card.template)}
-                        </p>
-                      </div>
-
-                      {/* Sector, experience level & ATS-friendly badge */}
-                      <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                        <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-lg bg-[#EAF3FC] text-[#1E4E8C] font-semibold ${nepaliClass}`}
-                        >
-                          {sectorLabel}
-                        </span>
-                        <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-lg bg-[#F4F7FA] text-[#5B6B7E] font-medium ${nepaliClass}`}
-                        >
-                          {levelLabel}
-                        </span>
-                        {getCvTemplateDef(card.template).atsFriendly && (
-                          <span
-                            className={`inline-flex items-center px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold ${nepaliClass}`}
-                          >
-                            {g.atsFriendlyBadge}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5 text-xs text-[#5B6B7E]">
-                        <span className={`truncate max-w-[60%] ${nepaliClass}`}>{jobTitle}</span>
-                        {(() => {
-                          const effectivePhoto =
-                            getCvTemplateDef(card.template).supportsPhoto && withPhoto;
-                          return (
-                            <span
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-[#E2ECF7] bg-[#F8FBFF] text-[#5B6B7E] font-medium ${nepaliClass}`}
-                            >
-                              {effectivePhoto ? (
-                                <Image className="w-3 h-3 text-[#2F73BF]" aria-hidden="true" />
-                              ) : (
-                                <ImageOff className="w-3 h-3 text-[#5B6B7E]" aria-hidden="true" />
-                              )}
-                              <span>{effectivePhoto ? g.photoBadge : g.noPhotoBadge}</span>
-                            </span>
-                          );
-                        })()}
-                      </div>
-                    </div>
-
-                    {/* Empty-editor opt-in checkbox & Actions */}
-                    <div className="space-y-2.5 pt-2 border-t border-[#EEF4FB]">
-                      {isEditorEmpty && (
-                        <label
-                          htmlFor={checkboxId}
-                          className={`flex items-center gap-2.5 min-h-[44px] py-1 text-xs font-medium text-[#1F2A37] cursor-pointer select-none ${nepaliClass}`}
-                        >
-                          <input
-                            id={checkboxId}
-                            type="checkbox"
-                            checked={checkboxChecked}
-                            onChange={(e) => handleToggleLoadSample(card.id, e.target.checked)}
-                            className="w-4 h-4 rounded border-[#BBD4F0] text-[#2F73BF] focus:ring-[#2F73BF] shrink-0 cursor-pointer"
-                          />
-                          <span>{g.startWithSampleLabel}</span>
-                        </label>
-                      )}
-
-                      <div className="flex items-center gap-2">
-                        <Link
-                          to={editorHref}
-                          onClick={() => handleUseCard(card)}
-                          className={`flex-1 inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${nepaliClass}`}
-                        >
-                          {g.useTemplateBtn}
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => handlePreviewCard(card)}
-                          className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl text-[#1E4E8C] hover:bg-[#EAF3FC] text-xs sm:text-sm font-semibold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${nepaliClass}`}
-                        >
-                          <Eye className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                          <span>{g.previewBtn}</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              </RevealSection>
-            );
-          })}
+          {modernCards.length === 0 ? (
+            <EmptyState
+              variant="search"
+              title={g.emptyTitle}
+              description={g.emptyBody}
+              actionLabel={g.resetFilters}
+              onAction={() => setSelectedSector('all')}
+              langClass={nepaliClass}
+            />
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {modernCards.map((card, idx) => renderGalleryCard(card, idx))}
+            </div>
+          )}
         </div>
       )}
     </section>

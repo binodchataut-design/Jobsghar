@@ -288,7 +288,7 @@ export function CvPreviewSheet({
       validProjects.length ||
       validVolunteering.length ||
       validReferences.length ||
-      (cv.template === 'loksewa' && hasGovSpecificContent)
+      (templateDef.group === 'government' && hasGovSpecificContent)
   );
 
   // Enforce minimum 10pt (13.33px -> 13.5px small, 14.5px normal) and >= 1.42 line-height for Nepali
@@ -1294,8 +1294,8 @@ export function CvPreviewSheet({
         </div>
       )}
 
-      {/* TEMPLATE 4: NEPAL GOVERNMENT (LOKSEWA STYLE - Formal B&W Bilingual Tables) */}
-      {cv.template === 'loksewa' && (
+      {/* TEMPLATE 4 & 4B: NEPAL GOVERNMENT (LOKSEWA / GOVT-TABLE - Formal B&W Bilingual Tables) */}
+      {(cv.template === 'loksewa' || cv.template === 'govt-table') && (
         <div
           className={`${
             forExport
@@ -1307,7 +1307,9 @@ export function CvPreviewSheet({
           <div className="flex items-start justify-between gap-4 border-b-2 border-[#000000] pb-3.5 overflow-visible">
             <div className="space-y-1.5 flex-1 min-w-0 pb-[2px] overflow-visible">
               <Heading1Tag className="font-nepali text-[20px] font-bold text-[#000000] leading-[1.4] pb-[2px]">
-                वैयक्तिक विवरण / Curriculum Vitae
+                {cv.template === 'govt-table'
+                  ? 'व्यक्तिगत विवरण / Formal Bio-Data'
+                  : 'वैयक्तिक विवरण / Curriculum Vitae'}
               </Heading1Tag>
               {(gov.fullNameNepali.trim() || p.fullName.trim()) && (
                 <p className="font-nepali text-[15px] font-bold text-[#000000] leading-[1.5] pb-[2px]">
@@ -1322,16 +1324,16 @@ export function CvPreviewSheet({
               )}
             </div>
 
-            {/* Passport-size photo box */}
-            <div className="w-[100px] min-h-[118px] border border-[#000000] flex items-center justify-center text-center p-1.5 shrink-0 bg-[#FFFFFF]">
+            {/* Passport-size photo box (3.5cm x 4.5cm proportion) */}
+            <div className="w-[105px] h-[135px] border border-[#000000] flex items-center justify-center text-center p-1.5 shrink-0 bg-[#FFFFFF]">
               {showPhoto ? (
                 <img
                   src={p.photoDataUrl}
                   alt={p.fullName || 'Passport photo'}
-                  className="w-[88px] h-[106px] object-cover"
+                  className="w-full h-full object-cover"
                 />
               ) : (
-                <span className="font-nepali text-[13.5px] leading-[1.45] text-[#4B5563] pb-[2px]">
+                <span className="font-nepali text-[13px] leading-[1.4] text-[#4B5563] pb-[2px]">
                   पासपोर्ट साइज फोटो
                   <br />
                   Passport Photo
@@ -1698,8 +1700,220 @@ export function CvPreviewSheet({
         </div>
       )}
 
+      {/* TEMPLATE 4C: GOVT BIODATA (Nepali Bio-Data Style: Centred Title, Photo Top Right, Label:Value Block, Simple Tables, Declaration) */}
+      {cv.template === 'govt-biodata' && (
+        <div
+          className={`${
+            forExport
+              ? 'p-0 space-y-4 overflow-visible'
+              : 'p-5 sm:p-8 print:p-0 space-y-4 overflow-visible'
+          } text-[#000000] bg-[#FFFFFF] font-nepali`}
+        >
+          <div className="text-center border-b-2 border-[#000000] pb-2">
+            <Heading1Tag className="font-nepali text-[20px] font-bold text-[#000000] leading-[1.4]">
+              बायोडाटा / BIO-DATA
+            </Heading1Tag>
+          </div>
+
+          {/* Label : Value Personal Details + Passport Photo Top Right */}
+          <div className="flex items-start justify-between gap-4 overflow-visible">
+            <div className="flex-1 min-w-0 space-y-1.5 text-[13.5px] leading-[1.55]">
+              {[
+                ['नाम / Full Name', [gov.fullNameNepali.trim(), p.fullName.trim()].filter(Boolean).join(' / ')],
+                ['आवेदित पद / Post Applied', p.headline.trim()],
+                ['जन्म मिति / Date of Birth', dobCombined],
+                ['लिङ्ग / Gender', gov.gender],
+                ['वैवाहिक स्थिति / Marital Status', gov.maritalStatus],
+                ['नागरिकता नं. / Citizenship No.', [gov.citizenshipNumber.trim(), gov.citizenshipDistrict.trim()].filter(Boolean).join(', ')],
+                ['बुबाको नाम / Father’s Name', gov.fatherName.trim()],
+                ['आमाको नाम / Mother’s Name', gov.motherName.trim()],
+                ['स्थायी ठेगाना / Permanent Address', permAddressText],
+                ['अस्थायी ठेगाना / Temporary Address', tempAddressText],
+                ['फोन / Mobile', p.phone.trim()],
+                ['इमेल / Email', p.email.trim()],
+              ]
+                .filter(([, val]) => Boolean(val))
+                .map(([label, val], idx) => (
+                  <div key={idx} className="grid grid-cols-12 gap-2">
+                    <span className="col-span-5 font-semibold text-[#111827]">{label}</span>
+                    <span className="col-span-7 text-[#000000]">: {val}</span>
+                  </div>
+                ))}
+            </div>
+
+            <div className="w-[105px] h-[135px] border border-[#000000] flex items-center justify-center text-center p-1.5 shrink-0 bg-[#FFFFFF]">
+              {showPhoto ? (
+                <img
+                  src={p.photoDataUrl}
+                  alt={p.fullName || 'Passport photo'}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <span className="font-nepali text-[13px] leading-[1.4] text-[#4B5563]">
+                  पासपोर्ट साइज फोटो
+                  <br />
+                  Passport Photo
+                </span>
+              )}
+            </div>
+          </div>
+
+          {validEducation.length > 0 && (
+            <section className="overflow-visible">
+              <Heading2Tag className="font-nepali text-[14px] font-bold border-b border-[#000000] pb-1 mb-2 break-after-avoid">
+                शैक्षिक योग्यता / Educational Qualification
+              </Heading2Tag>
+              <table className="w-full border-collapse border border-[#000000] text-[13px] leading-[1.5]">
+                <thead>
+                  <tr className="bg-[#F9FAFB]">
+                    <th className={lokHeadCell}>तह / Degree</th>
+                    <th className={lokHeadCell}>संस्था / Institution</th>
+                    <th className={lokHeadCell}>वर्ष / Year</th>
+                    <th className={lokHeadCell}>श्रेणी / Grade</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {validEducation.map((edu) => (
+                    <tr key={edu.id} className="break-inside-avoid">
+                      <td className={lokCell}>{edu.degree.trim() || '—'}</td>
+                      <td className={lokCell}>{edu.institution.trim() || '—'}</td>
+                      <td className={lokCell}>{[edu.startYear.trim(), edu.endYear.trim()].filter(Boolean).join('–') || '—'}</td>
+                      <td className={lokCell}>{edu.grade.trim() || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          )}
+
+          {validTrainings.length > 0 && (
+            <section className="overflow-visible">
+              <Heading2Tag className="font-nepali text-[14px] font-bold border-b border-[#000000] pb-1 mb-2 break-after-avoid">
+                तालिम / Training
+              </Heading2Tag>
+              <table className="w-full border-collapse border border-[#000000] text-[13px] leading-[1.5]">
+                <thead>
+                  <tr className="bg-[#F9FAFB]">
+                    <th className={lokHeadCell}>विषय / Course</th>
+                    <th className={lokHeadCell}>संस्था / Provider</th>
+                    <th className={lokHeadCell}>अवधि / Duration</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {validTrainings.map((t) => (
+                    <tr key={t.id} className="break-inside-avoid">
+                      <td className={lokCell}>{t.title.trim() || '—'}</td>
+                      <td className={lokCell}>{t.provider.trim() || '—'}</td>
+                      <td className={lokCell}>{t.duration?.trim() || t.year.trim() || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          )}
+
+          {validExperiences.length > 0 && (
+            <section className="overflow-visible">
+              <Heading2Tag className="font-nepali text-[14px] font-bold border-b border-[#000000] pb-1 mb-2 break-after-avoid">
+                कार्य अनुभव / Work Experience
+              </Heading2Tag>
+              <table className="w-full border-collapse border border-[#000000] text-[13px] leading-[1.5]">
+                <thead>
+                  <tr className="bg-[#F9FAFB]">
+                    <th className={lokHeadCell}>अवधि / Period</th>
+                    <th className={lokHeadCell}>कार्यालय / Organization</th>
+                    <th className={lokHeadCell}>पद / Position</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {validExperiences.map((exp) => (
+                    <tr key={exp.id} className="break-inside-avoid">
+                      <td className={lokCell}>
+                        {exp.dateRangeOverride?.trim() ||
+                          formatDateSpan(exp.startMonth, exp.startYear, exp.endMonth, exp.endYear, exp.isCurrent) ||
+                          '—'}
+                      </td>
+                      <td className={lokCell}>{exp.organization.trim() || '—'}</td>
+                      <td className={lokCell}>{exp.jobTitle.trim() || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          )}
+
+          <footer className="pt-3 border-t border-[#000000] space-y-4 break-inside-avoid">
+            <p className="font-nepali text-[13.5px] leading-[1.55] font-medium">
+              I declare that the above information is true and correct to the best of my knowledge.
+              (माथि उल्लेखित सम्पूर्ण विवरण मेरो ज्ञान अनुसार सत्य र तथ्यपरक छन् भनी घोषणा गर्दछु।)
+            </p>
+            <div className="flex flex-wrap items-end justify-between gap-6 pt-2 text-[13.5px]">
+              <div>
+                <span className="font-semibold">मिति / Date:</span>{' '}
+                {gov.declarationDate.trim() || '_____________________'}
+              </div>
+              <div className="flex flex-col items-center space-y-1">
+                <div className="w-40 h-10 border-b border-[#000000]" />
+                <span className="font-semibold">दस्तखत / Signature</span>
+              </div>
+            </div>
+          </footer>
+        </div>
+      )}
+
+      {/* TEMPLATE 4D: GOVT COMPACT (Plain B&W Dense ATS-Friendly Government CV, No Boxes) */}
+      {cv.template === 'govt-compact' && (
+        <div
+          className={`${
+            forExport
+              ? 'p-0 space-y-3.5 overflow-visible'
+              : 'p-5 sm:p-7 print:p-0 space-y-3.5 overflow-visible'
+          } text-[#000000] bg-[#FFFFFF] font-nepali`}
+        >
+          <header className="border-b-2 border-[#000000] pb-3 flex items-start justify-between gap-4">
+            <div className="space-y-1 min-w-0">
+              <Heading1Tag className="font-nepali text-[21px] font-bold text-[#000000] leading-[1.4]">
+                {[gov.fullNameNepali.trim(), p.fullName.trim()].filter(Boolean).join(' / ') ||
+                  'Your Full Name'}
+              </Heading1Tag>
+              {p.headline.trim() && (
+                <p className="text-[14px] font-semibold text-[#111827]">{p.headline.trim()}</p>
+              )}
+              {contactItems.length > 0 && (
+                <p className="text-[13px] leading-[1.5] text-[#1F2A37] [overflow-wrap:anywhere]">
+                  {contactItems.join(' | ')}
+                </p>
+              )}
+              {(dobCombined || gov.citizenshipNumber.trim() || permAddressText) && (
+                <p className="text-[13px] leading-[1.5] text-[#374151]">
+                  {[
+                    dobCombined ? `DOB: ${dobCombined}` : '',
+                    gov.citizenshipNumber.trim()
+                      ? `Citizenship: ${gov.citizenshipNumber.trim()}`
+                      : '',
+                    permAddressText ? `Permanent Address: ${permAddressText}` : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' | ')}
+                </p>
+              )}
+            </div>
+            {showPhoto && (
+              <img
+                src={p.photoDataUrl}
+                alt={p.fullName || 'Passport photo'}
+                className="w-[84px] h-[108px] object-cover border border-[#000000] shrink-0"
+              />
+            )}
+          </header>
+
+          {renderMainSections({ classicBlack: true, compact: true })}
+        </div>
+      )}
+
       {/* DATA-DRIVEN MODERN TEMPLATES (10 new layouts) */}
-      {!['classic', 'modern-blue', 'modern-photo', 'compact', 'loksewa'].includes(cv.template) && (
+      {templateDef.group === 'modern' &&
+        !['classic', 'modern-blue', 'modern-photo', 'compact'].includes(cv.template) && (
         <>
           {templateDef.layout === 'sidebar-left' && (
             <SidebarLeft

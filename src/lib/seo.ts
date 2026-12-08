@@ -1020,7 +1020,7 @@ function resolvePageMetaInner(
     return {
       title: 'Free Resume & CV Builder for Nepal (PDF & Word) | JobsGhar',
       description:
-        'Build a free CV for jobs in Nepal in English or Nepali. Includes Classic, Modern Blue, Compact, and Nepal Government (Loksewa style) templates with PDF, Word, and print.',
+        'Choose from 18 free CV templates Nepal job seekers use: modern resume template Nepal layouts, Nepali bio-data format, and Lok Sewa CV format Nepal styles with PDF, Word, and print.',
       canonicalUrl,
       robots: 'index, follow',
       ogType: 'website',
