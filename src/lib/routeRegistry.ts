@@ -12,7 +12,7 @@ import type {
 export interface SplitRouteComponents {
   AdminPage?: ComponentType<{ onDataChanged: () => void }>;
   ResumeBuilderPage?: ComponentType;
-  ResumeEditorPage?: ComponentType;
+  ResumeEditorPage?: ComponentType<{ jobs?: Job[]; todayAd?: string }>;
   ResumePrintPage?: ComponentType;
   BlogListPage?: ComponentType<{
     posts: BlogPost[];

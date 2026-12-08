@@ -210,6 +210,12 @@ export function trackResumeDownload(params: {
   });
 }
 
+export function trackResumeMatchPanelOpened(surface: 'card' | 'modal' | 'post_download'): void {
+  sendSafeEvent('resume_match_panel_opened', {
+    surface,
+  });
+}
+
 export function trackPostJobSubmitted(params: {
   category: string;
   location: string;

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertCircle,
   ArrowLeft,
+  Briefcase,
   Check,
   ChevronDown,
   Copy,
@@ -68,8 +69,19 @@ import { Link } from '../lib/router';
 import { SITE_COPY, formatStatNumber, useSiteLanguage } from '../lib/i18n';
 import { trackResumeDownload } from '../lib/analytics';
 import { useCookieConsent } from '../lib/consent';
+import type { Job } from '../types/portal';
+import {
+  extractCvSignals,
+  matchJobsForCv,
+  type RankedJobMatch,
+} from '../lib/jobMatch';
 import { CvFormEditor } from '../components/cv/CvFormEditor';
 import { CvPreviewSheet } from '../components/cv/CvPreviewSheet';
+import {
+  CvAllMatchingJobsModal,
+  CvMatchingJobsCard,
+  CvPostDownloadMatchModal,
+} from '../components/cv/CvMatchingJobsPanel';
 import { ConfirmDialog } from '../components/admin/ConfirmDialog';
 import { AdSlot } from '../components/AdSlot';
 import { CV_STORAGE_KEY, hydrateSavedCv } from './ResumePrintPage';
@@ -164,7 +176,13 @@ function TemplateMiniThumb({ template }: { template: CvTemplateId }) {
   );
 }
 
-export function ResumeEditorPage() {
+export function ResumeEditorPage({
+  jobs = [],
+  todayAd = '',
+}: {
+  jobs?: Job[];
+  todayAd?: string;
+} = {}) {
   const { lang } = useSiteLanguage();
   const copy = SITE_COPY[lang].resumeBuilder;
   const ed = copy.workspace;
@@ -178,6 +196,13 @@ export function ResumeEditorPage() {
   const [statusNote, setStatusNote] = useState('');
   const [savedLabel, setSavedLabel] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+
+  const [matchedJobs, setMatchedJobs] = useState<RankedJobMatch[]>([]);
+  const [isMatchReady, setIsMatchReady] = useState(false);
+  const [allMatchesModalOpen, setAllMatchesModalOpen] = useState(false);
+  const [postDownloadModalOpen, setPostDownloadModalOpen] = useState(false);
+  const downloadSeqRef = useRef(0);
+  const lastShownDownloadSeqRef = useRef(0);
 
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdfProgress, setPdfProgress] = useState('');
@@ -645,6 +670,64 @@ export function ResumeEditorPage() {
     }
   };
 
+  // Compute matching jobs in-browser off the main thread (400ms debounced, zero network calls)
+  useEffect(() => {
+    if (!hydrated || typeof window === 'undefined') return;
+    let idleId: number | null = null;
+    let fallbackTimer: number | null = null;
+
+    const debounceTimer = window.setTimeout(() => {
+      const run = () => {
+        const signals = extractCvSignals(cv);
+        setIsMatchReady(signals.isReadyForMatch);
+        if (!signals.isReadyForMatch || jobs.length === 0) {
+          setMatchedJobs([]);
+          return;
+        }
+        const refDate = todayAd || new Date().toISOString().slice(0, 10);
+        const allRanked = matchJobsForCv(signals, jobs, refDate);
+        setMatchedJobs(allRanked.filter((item) => item.match.band !== 'low'));
+      };
+
+      const winWithIdle = window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      };
+      if (typeof winWithIdle.requestIdleCallback === 'function') {
+        idleId = winWithIdle.requestIdleCallback(run, { timeout: 600 });
+      } else {
+        fallbackTimer = window.setTimeout(run, 0);
+      }
+    }, 400);
+
+    return () => {
+      window.clearTimeout(debounceTimer);
+      if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+      const winWithIdle = window as Window & {
+        cancelIdleCallback?: (id: number) => void;
+      };
+      if (idleId !== null && typeof winWithIdle.cancelIdleCallback === 'function') {
+        winWithIdle.cancelIdleCallback(idleId);
+      }
+    };
+  }, [cv, jobs, todayAd, hydrated]);
+
+  const triggerPostDownloadMatches = () => {
+    downloadSeqRef.current += 1;
+    const seq = downloadSeqRef.current;
+    if (lastShownDownloadSeqRef.current === seq) return;
+    lastShownDownloadSeqRef.current = seq;
+    // Compute immediately if not yet debounced so post-download sheet is always fresh
+    const signals = extractCvSignals(cv);
+    if (signals.isReadyForMatch && jobs.length > 0) {
+      const refDate = todayAd || new Date().toISOString().slice(0, 10);
+      const allRanked = matchJobsForCv(signals, jobs, refDate);
+      setMatchedJobs(allRanked.filter((item) => item.match.band !== 'low'));
+      setIsMatchReady(true);
+    }
+    setPostDownloadModalOpen(true);
+  };
+
   const handleDownloadPdf = async () => {
     if (pdfBusy) return;
     setDownloadMenuOpen(false);
@@ -657,6 +740,7 @@ export function ResumeEditorPage() {
       await downloadCvPdf(cv, (stage) => setPdfProgress(stage));
       trackResumeDownload({ format: 'pdf', template: cv.template });
       notify(copy.statusPdfDownloaded);
+      triggerPostDownloadMatches();
     } catch (err) {
       setExportError(
         err instanceof Error ? `${copy.pdfErrorFallback} (${err.message})` : copy.pdfErrorFallback
@@ -678,6 +762,7 @@ export function ResumeEditorPage() {
       await downloadCvDocx(cv);
       trackResumeDownload({ format: 'docx', template: cv.template });
       notify(copy.statusDocxDownloaded);
+      triggerPostDownloadMatches();
     } catch (err) {
       setExportError(
         err instanceof Error ? `${copy.docxErrorFallback} (${err.message})` : copy.docxErrorFallback
@@ -698,6 +783,7 @@ export function ResumeEditorPage() {
       setPopupBlocked(true);
     } else {
       trackResumeDownload({ format: 'print', template: cv.template });
+      triggerPostDownloadMatches();
     }
   };
 
@@ -709,6 +795,7 @@ export function ResumeEditorPage() {
       const { printViaHiddenIframe } = await import('../lib/cvPrint');
       await printViaHiddenIframe();
       trackResumeDownload({ format: 'print', template: cv.template });
+      triggerPostDownloadMatches();
     } catch (err) {
       setExportError(err instanceof Error ? err.message : copy.printErrorFallback);
     }
@@ -724,7 +811,10 @@ export function ResumeEditorPage() {
       const { openDedicatedPrintTab } = await import('../lib/cvPrint');
       const res = openDedicatedPrintTab();
       if (!res.opened) setPopupBlocked(true);
-      else trackResumeDownload({ format: 'print', template: cv.template });
+      else {
+        trackResumeDownload({ format: 'print', template: cv.template });
+        triggerPostDownloadMatches();
+      }
       return;
     }
     await handlePrintDirectIframe();
@@ -1853,6 +1943,12 @@ export function ResumeEditorPage() {
               </div>
             </div>
 
+            <CvMatchingJobsCard
+              matches={matchedJobs}
+              isReady={isMatchReady}
+              onOpenAll={() => setAllMatchesModalOpen(true)}
+            />
+
             <AdSlot placement="resume_ready" className="print:hidden" />
           </div>
         </div>
@@ -1943,9 +2039,26 @@ export function ResumeEditorPage() {
               touchAction: 'pan-x pan-y pinch-zoom',
               paddingBottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))',
             }}
-            className="flex-1 min-h-0 overflow-auto p-2"
+            className="flex-1 min-h-0 overflow-auto p-2 space-y-3"
           >
             {renderStackedA4Pages(sheetActiveScale)}
+
+            {/* Matching jobs entry inside phone Preview sheet */}
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => setAllMatchesModalOpen(true)}
+                className="w-full min-h-[48px] px-4 py-2.5 rounded-2xl bg-white border border-[#DCE8F6] hover:border-[#2F73BF] flex items-center justify-between gap-2 text-left shadow-xs cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-2 text-xs font-bold text-[#1E4E8C]">
+                  <Briefcase className="w-4 h-4 text-[#2F73BF] shrink-0" aria-hidden="true" />
+                  <span>
+                    {copy.jobMatch.phoneMatchBtn(formatStatNumber(matchedJobs.length, lang))}
+                  </span>
+                </span>
+                <ChevronDown className="w-4 h-4 -rotate-90 text-[#1E4E8C] shrink-0" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -2243,6 +2356,20 @@ export function ResumeEditorPage() {
           <CvPreviewSheet cv={cv} forExport />
         </div>
       </div>
+
+      <CvAllMatchingJobsModal
+        open={allMatchesModalOpen}
+        matches={matchedJobs}
+        isReady={isMatchReady}
+        onClose={() => setAllMatchesModalOpen(false)}
+      />
+
+      <CvPostDownloadMatchModal
+        open={postDownloadModalOpen}
+        matches={matchedJobs}
+        onClose={() => setPostDownloadModalOpen(false)}
+        onSeeAll={() => setAllMatchesModalOpen(true)}
+      />
 
       <ConfirmDialog
         open={clearConfirmOpen}
