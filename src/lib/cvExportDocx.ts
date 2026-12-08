@@ -21,7 +21,7 @@ import {
 } from '../types/cv';
 import { CV_ACCENT_OPTIONS } from '../types/cv';
 import { deriveCvColorTokens } from './cvColor';
-import { resolveCvAccentHex } from './cvTemplates';
+import { getCvTemplateDef, resolveCvAccentHex } from './cvTemplates';
 import { adToBs } from './bsDate';
 import { buildCvFilename } from './cvPrint';
 
@@ -972,8 +972,9 @@ function buildStandardDocxChildren(
 
   // Always 10.5pt (21) or 11pt (22) for readable Word output
   const bodySize = cv.fontSize === 'small' ? 21 : 22;
-  const isSingleColumn = cv.template === 'classic' || cv.template === 'compact';
-  const baseOrder: string[] = [...DEFAULT_CV_SECTION_ORDER];
+  const tplDef = getCvTemplateDef(cv.template);
+  const isSingleColumn = tplDef.docxMode === 'full';
+  const baseOrder: string[] = [...(tplDef.defaultSectionOrder || DEFAULT_CV_SECTION_ORDER)];
   const customOrder = isSingleColumn && Array.isArray(cv.sectionOrder) ? cv.sectionOrder : [];
   const orderedKeys = [
     ...customOrder.filter((k) => baseOrder.includes(k)),

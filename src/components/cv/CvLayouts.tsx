@@ -15,7 +15,9 @@ export interface CvLayoutProps {
     classicBlack?: boolean;
     compact?: boolean;
     omitSidebarSections?: boolean;
-    styleOverride?: Partial<CvTemplateStyle>;
+    styleOverride?: CvTemplateStyle;
+    timelineMode?: boolean;
+    summaryHeading?: string;
   }) => React.ReactNode;
 }
 
@@ -54,6 +56,8 @@ function getInitials(fullName: string): string {
   const last = Array.from(words[words.length - 1])[0] || '';
   return `${first}${last}`.toUpperCase();
 }
+
+const SKILL_BAR_WIDTHS = [92, 86, 82, 78, 88, 74, 80, 72];
 
 function renderSidebarContent(
   cv: CvDocumentData,
@@ -103,7 +107,7 @@ function renderSidebarContent(
               style={{
                 backgroundColor: isDarkBg ? 'rgba(255,255,255,0.16)' : tokens.accent,
                 border: isDarkBg ? '1px solid rgba(255,255,255,0.3)' : 'none',
-                color: isDarkBg ? tokens.textOnAccent : tokens.textOnAccent,
+                color: tokens.textOnAccent,
               }}
             >
               {getInitials(p.fullName)}
@@ -187,16 +191,40 @@ function renderSidebarContent(
           >
             Skills
           </Heading2Tag>
-          <ul className="space-y-1 text-[13px] text-left overflow-visible">
-            {validSkills.map((skill, idx) => (
-              <li key={`${skill}-${idx}`} className="pb-[2px] flex items-start gap-1.5">
-                <span aria-hidden="true" style={{ opacity: 0.75 }}>
-                  •
-                </span>
-                <span>{skill}</span>
-              </li>
-            ))}
-          </ul>
+          {style.skillStyle === 'bars' ? (
+            <div className="space-y-2">
+              {validSkills.map((skill, idx) => (
+                <div key={`${skill}-${idx}`} className="space-y-1">
+                  <div className="text-[12.5px] font-medium leading-[1.4]">{skill}</div>
+                  <div
+                    className="h-1.5 w-full rounded-full overflow-hidden"
+                    style={{
+                      backgroundColor: isDarkBg ? 'rgba(255,255,255,0.22)' : '#FFFFFF',
+                    }}
+                  >
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${SKILL_BAR_WIDTHS[idx % SKILL_BAR_WIDTHS.length]}%`,
+                        backgroundColor: isDarkBg ? tokens.textOnAccent : tokens.accent,
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <ul className="space-y-1 text-[13px] text-left overflow-visible">
+              {validSkills.map((skill, idx) => (
+                <li key={`${skill}-${idx}`} className="pb-[2px] flex items-start gap-1.5">
+                  <span aria-hidden="true" style={{ opacity: 0.75 }}>
+                    •
+                  </span>
+                  <span>{skill}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )}
 
@@ -239,6 +267,8 @@ export function SingleColumn({
   const p = cv.personal;
   const style = templateDef.style;
   const isCompact = style.density === 'compact';
+  const isMinimalMono = templateDef.id === 'minimal-mono';
+  const isFresherFirst = templateDef.id === 'fresher-first';
   const fullAddress = [p.addressText.trim(), p.district ? `${p.district}, Nepal` : '']
     .filter(Boolean)
     .join(', ');
@@ -260,7 +290,11 @@ export function SingleColumn({
     >
       <header
         className="pb-3.5 flex items-start justify-between gap-4 overflow-visible"
-        style={{ borderBottom: `2px solid ${tokens.readableAccent}` }}
+        style={{
+          borderBottom: isMinimalMono
+            ? `1px solid ${tokens.accent}`
+            : `2px solid ${tokens.readableAccent}`,
+        }}
       >
         <div className="space-y-1 min-w-0 pb-[2px] overflow-visible">
           <Heading1Tag
@@ -268,7 +302,7 @@ export function SingleColumn({
               style.headingFont,
               p.fullName
             )}`}
-            style={{ color: tokens.readableAccent }}
+            style={{ color: isMinimalMono ? '#111827' : tokens.readableAccent }}
           >
             {p.fullName.trim() || 'Your Full Name'}
           </Heading1Tag>
@@ -301,7 +335,11 @@ export function SingleColumn({
         )}
       </header>
 
-      {renderMainSections({ compact: isCompact })}
+      {renderMainSections({
+        compact: isCompact,
+        styleOverride: style,
+        summaryHeading: isFresherFirst ? 'Career Objective' : undefined,
+      })}
     </div>
   );
 }
@@ -363,7 +401,11 @@ export function SidebarLeft({
             </p>
           )}
         </header>
-        {renderMainSections({ omitSidebarSections: true, compact: style.density === 'compact' })}
+        {renderMainSections({
+          omitSidebarSections: true,
+          compact: style.density === 'compact',
+          styleOverride: style,
+        })}
       </div>
     </div>
   );
@@ -414,7 +456,11 @@ export function SidebarRight({
             </p>
           )}
         </header>
-        {renderMainSections({ omitSidebarSections: true, compact: style.density === 'compact' })}
+        {renderMainSections({
+          omitSidebarSections: true,
+          compact: style.density === 'compact',
+          styleOverride: style,
+        })}
       </div>
 
       <aside
@@ -443,21 +489,30 @@ export function HeaderBand({
   const Heading1Tag = decorativePreview ? 'div' : 'h1';
   const p = cv.personal;
   const style = templateDef.style;
+  const isSoftSplit = style.headerStyle === 'split';
+  const isRounded = style.headerStyle === 'rounded';
+  const isBoldBand = templateDef.id === 'bold-band';
   const fullAddress = [p.addressText.trim(), p.district ? `${p.district}, Nepal` : '']
     .filter(Boolean)
     .join(', ');
   const contactItems = [p.phone.trim(), p.email.trim(), fullAddress, p.portfolioUrl.trim()].filter(
     Boolean
   );
-  const showPhoto = Boolean(p.showPhoto && p.photoDataUrl && style.photoShape !== 'none');
+  const showPhoto = Boolean(
+    templateDef.supportsPhoto && p.showPhoto && p.photoDataUrl && style.photoShape !== 'none'
+  );
 
   return (
     <div className="overflow-visible">
       <header
-        className={`${
-          forExport ? 'p-6' : 'p-6 sm:p-8 print:p-6'
+        className={`${forExport ? 'p-6' : 'p-6 sm:p-8 print:p-6'} ${
+          isRounded ? 'rounded-b-3xl' : isSoftSplit ? 'rounded-2xl mx-4 mt-4' : ''
         } flex items-center justify-between gap-4 overflow-visible [print-color-adjust:exact] [-webkit-print-color-adjust:exact]`}
-        style={{ backgroundColor: tokens.accent, color: tokens.textOnAccent }}
+        style={{
+          backgroundColor: isSoftSplit ? tokens.softTint : tokens.accent,
+          color: isSoftSplit ? '#1F2A37' : tokens.textOnAccent,
+          border: isSoftSplit ? `1px solid ${tokens.rule}` : 'none',
+        }}
       >
         <div className="min-w-0 space-y-1">
           <Heading1Tag
@@ -465,13 +520,14 @@ export function HeaderBand({
               style.headingFont,
               p.fullName
             )}`}
+            style={isSoftSplit ? { color: tokens.readableAccent } : undefined}
           >
             {p.fullName.trim() || 'Your Full Name'}
           </Heading1Tag>
           {p.headline.trim() && (
             <p className="text-[15px] font-medium opacity-90 pb-[2px]">{p.headline.trim()}</p>
           )}
-          {contactItems.length > 0 && (
+          {!isBoldBand && contactItems.length > 0 && (
             <p className="text-[13px] leading-[1.5] opacity-85 pt-1 [overflow-wrap:anywhere]">
               {contactItems.join(' · ')}
             </p>
@@ -481,30 +537,43 @@ export function HeaderBand({
           <img
             src={p.photoDataUrl}
             alt={p.fullName || 'Candidate photo'}
-            className={getPhotoClass(style.photoShape)}
-            style={{ border: '3px solid rgba(255,255,255,0.85)', backgroundColor: '#FFFFFF' }}
+            className={`${getPhotoClass(style.photoShape)} ${isRounded ? '-mb-10 shadow-md' : ''}`}
+            style={{
+              border: isSoftSplit ? `2px solid ${tokens.accent}` : '3px solid #FFFFFF',
+              backgroundColor: '#FFFFFF',
+            }}
           />
         )}
       </header>
 
+      {/* Bold Band Key Facts Strip */}
+      {isBoldBand && contactItems.length > 0 && (
+        <div
+          className="px-6 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-medium border-b"
+          style={{
+            backgroundColor: tokens.softTint,
+            borderColor: tokens.rule,
+            color: tokens.readableAccent,
+          }}
+        >
+          {contactItems.map((item, idx) => (
+            <span key={idx}>{item}</span>
+          ))}
+        </div>
+      )}
+
       <div
-        className={
-          forExport
-            ? 'p-6 space-y-4 overflow-visible'
-            : 'p-6 sm:p-8 print:p-6 space-y-4 overflow-visible'
-        }
+        className={`${
+          forExport ? 'p-6' : 'p-6 sm:p-8 print:p-6'
+        } ${isRounded && showPhoto ? 'pt-10' : ''} space-y-4 overflow-visible`}
       >
-        {renderMainSections({ compact: style.density === 'compact' })}
+        {renderMainSections({ compact: style.density === 'compact', styleOverride: style })}
       </div>
     </div>
   );
 }
 
-export function Timeline(props: CvLayoutProps) {
-  return <SingleColumn {...props} />;
-}
-
-export function GovTable({
+export function Timeline({
   cv,
   templateDef,
   tokens,
@@ -512,15 +581,61 @@ export function GovTable({
   decorativePreview,
   renderMainSections,
 }: CvLayoutProps) {
-  return (
-    <SingleColumn
-      cv={cv}
-      templateDef={templateDef}
-      tokens={tokens}
-      orderedKeys={[]}
-      forExport={forExport}
-      decorativePreview={decorativePreview}
-      renderMainSections={renderMainSections}
-    />
+  const Heading1Tag = decorativePreview ? 'div' : 'h1';
+  const p = cv.personal;
+  const style = templateDef.style;
+  const fullAddress = [p.addressText.trim(), p.district ? `${p.district}, Nepal` : '']
+    .filter(Boolean)
+    .join(', ');
+  const contactItems = [p.phone.trim(), p.email.trim(), fullAddress, p.portfolioUrl.trim()].filter(
+    Boolean
   );
+  const showPhoto = Boolean(p.showPhoto && p.photoDataUrl && style.photoShape !== 'none');
+
+  return (
+    <div className={forExport ? 'p-0 space-y-5 overflow-visible' : 'p-6 sm:p-9 print:p-0 space-y-5 overflow-visible'}>
+      <header
+        className="pb-3.5 flex items-center justify-between gap-4 overflow-visible"
+        style={{ borderBottom: `2px solid ${tokens.accent}` }}
+      >
+        <div className="min-w-0 space-y-1">
+          <Heading1Tag
+            className={`${getNameSizeClass(style.nameSize)} font-bold pb-[2px] ${getHeadingFontClass(
+              style.headingFont,
+              p.fullName
+            )}`}
+            style={{ color: tokens.readableAccent }}
+          >
+            {p.fullName.trim() || 'Your Full Name'}
+          </Heading1Tag>
+          {p.headline.trim() && (
+            <p className="text-[15px] font-medium text-[#374151] pb-[2px]">{p.headline.trim()}</p>
+          )}
+          {contactItems.length > 0 && (
+            <p className="text-[13.5px] leading-[1.52] text-[#4B5563] [overflow-wrap:anywhere]">
+              {contactItems.join(' · ')}
+            </p>
+          )}
+        </div>
+        {showPhoto && (
+          <img
+            src={p.photoDataUrl}
+            alt={p.fullName || 'Candidate photo'}
+            className={getPhotoClass(style.photoShape)}
+            style={{ border: `2px solid ${tokens.accent}` }}
+          />
+        )}
+      </header>
+
+      {renderMainSections({
+        compact: style.density === 'compact',
+        styleOverride: style,
+        timelineMode: true,
+      })}
+    </div>
+  );
+}
+
+export function GovTable(props: CvLayoutProps) {
+  return <SingleColumn {...props} />;
 }

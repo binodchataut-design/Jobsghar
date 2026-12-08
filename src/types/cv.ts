@@ -4,6 +4,16 @@ export const CV_TEMPLATE_IDS = [
   'modern-photo',
   'compact',
   'loksewa',
+  'executive-serif',
+  'sidebar-teal',
+  'timeline',
+  'bold-band',
+  'minimal-mono',
+  'creative-circle',
+  'two-tone',
+  'fresher-first',
+  'warm-teacher',
+  'skills-bars',
 ] as const;
 
 export type CvTemplateId = (typeof CV_TEMPLATE_IDS)[number];

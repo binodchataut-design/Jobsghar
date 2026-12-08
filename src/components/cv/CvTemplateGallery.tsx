@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Eye, Image, ImageOff, LayoutTemplate } from 'lucide-react';
 import type { CvDocumentData, CvTemplateId } from '../../types/cv';
 import { GALLERY_QUICK_COLOR_DOTS } from '../../lib/cvColor';
-import { getCvTemplateDef } from '../../lib/cvTemplates';
+import { CV_TEMPLATES, getCvTemplateDef } from '../../lib/cvTemplates';
 import {
   CV_SECTORS,
   CV_SECTOR_SAMPLES,
@@ -43,14 +43,26 @@ interface GalleryCardItem {
   isRecommended: boolean;
 }
 
-const STANDARD_TEMPLATES: CvTemplateId[] = ['modern-photo', 'modern-blue', 'classic', 'compact'];
+function findSampleForTemplate(tplId: CvTemplateId, sectors: string[]): CvSectorSample {
+  const byRec = CV_SECTOR_SAMPLES.find((s) => s.recommendedTemplate === tplId);
+  if (byRec) return byRec;
+  const bySector = CV_SECTOR_SAMPLES.find((s) => sectors.includes(s.sector));
+  return bySector || CV_SECTOR_SAMPLES[0];
+}
 
 function getTemplatesForSector(sample: CvSectorSample): CvTemplateId[] {
-  const pool: CvTemplateId[] =
-    sample.sector === 'government'
-      ? ['loksewa', 'classic', 'modern-blue', 'modern-photo', 'compact']
-      : [...STANDARD_TEMPLATES];
-  return [sample.recommendedTemplate, ...pool.filter((t) => t !== sample.recommendedTemplate)];
+  const sector = sample.sector;
+  if (sector === 'government') {
+    return ['loksewa', 'classic', 'executive-serif', 'minimal-mono', 'compact'];
+  }
+  const matching = CV_TEMPLATES.filter(
+    (t) => t.group === 'modern' && t.sectors.includes(sector)
+  ).map((t) => t.id);
+  const others = CV_TEMPLATES.filter(
+    (t) => t.group === 'modern' && !t.sectors.includes(sector)
+  ).map((t) => t.id);
+  const combined = [...matching, ...others];
+  return [sample.recommendedTemplate, ...combined.filter((t) => t !== sample.recommendedTemplate)];
 }
 
 /**
@@ -234,12 +246,15 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
 
   const cards = useMemo<GalleryCardItem[]>(() => {
     if (selectedSector === 'all') {
-      return CV_SECTOR_SAMPLES.map((sample) => ({
-        id: `${sample.id}-${sample.recommendedTemplate}`,
-        sample,
-        template: sample.recommendedTemplate,
-        isRecommended: true,
-      }));
+      return CV_TEMPLATES.map((tplDef) => {
+        const sample = findSampleForTemplate(tplDef.id, tplDef.sectors);
+        return {
+          id: `${sample.id}-${tplDef.id}`,
+          sample,
+          template: tplDef.id,
+          isRecommended: tplDef.id === sample.recommendedTemplate,
+        };
+      });
     }
 
     const sectorSample = CV_SECTOR_SAMPLES.find((s) => s.sector === selectedSector);
@@ -249,7 +264,9 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
       id: `${sectorSample.id}-${tpl}`,
       sample: sectorSample,
       template: tpl,
-      isRecommended: tpl === sectorSample.recommendedTemplate,
+      isRecommended:
+        tpl === sectorSample.recommendedTemplate ||
+        getCvTemplateDef(tpl).sectors.includes(selectedSector),
     }));
   }, [selectedSector]);
 
@@ -268,16 +285,21 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
     return rb.templates[tpl].label;
   };
 
+  const getTemplateDesc = (tpl: CvTemplateId): string => {
+    return rb.templates[tpl].desc;
+  };
+
   const handleToggleLoadSample = (cardId: string, checked: boolean) => {
     setLoadContentByCard((prev) => ({ ...prev, [cardId]: checked }));
   };
 
   const buildEditorHref = (card: GalleryCardItem): string => {
+    const tplDef = getCvTemplateDef(card.template);
     const params = new URLSearchParams();
     params.set('template', card.template);
-    params.set('photo', withPhoto ? '1' : '0');
+    params.set('photo', tplDef.supportsPhoto && withPhoto ? '1' : '0');
     const chosenColor = cardColorById[card.id];
-    if (chosenColor && getCvTemplateDef(card.template).supportsColor) {
+    if (chosenColor && tplDef.supportsColor) {
       params.set('color', chosenColor.replace('#', ''));
     }
     if (isEditorEmpty && loadContentByCard[card.id]) {
@@ -531,15 +553,22 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
                   {/* Card Details */}
                   <div className="mt-3.5 flex-1 flex flex-col justify-between gap-3">
                     <div className="space-y-2">
-                      <h3
-                        className={`font-heading text-base font-bold text-[#1F2A37] ${
-                          lang === 'ne' ? 'font-nepali leading-[1.45] tracking-normal' : 'leading-snug'
-                        }`}
-                      >
-                        {jobTitle}
-                      </h3>
+                      <div>
+                        <h3
+                          className={`font-heading text-base font-bold text-[#1F2A37] ${
+                            lang === 'ne'
+                              ? 'font-nepali leading-[1.45] tracking-normal'
+                              : 'leading-snug'
+                          }`}
+                        >
+                          {tplLabel}
+                        </h3>
+                        <p className={`text-xs text-[#5B6B7E] line-clamp-1 mt-0.5 ${nepaliClass}`}>
+                          {getTemplateDesc(card.template)}
+                        </p>
+                      </div>
 
-                      {/* Sector, experience level, template name & photo badge */}
+                      {/* Sector, experience level & ATS-friendly badge */}
                       <div className="flex flex-wrap items-center gap-1.5 text-xs">
                         <span
                           className={`inline-flex items-center px-2.5 py-0.5 rounded-lg bg-[#EAF3FC] text-[#1E4E8C] font-semibold ${nepaliClass}`}
@@ -551,22 +580,33 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
                         >
                           {levelLabel}
                         </span>
+                        {getCvTemplateDef(card.template).atsFriendly && (
+                          <span
+                            className={`inline-flex items-center px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold ${nepaliClass}`}
+                          >
+                            {g.atsFriendlyBadge}
+                          </span>
+                        )}
                       </div>
 
                       <div className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5 text-xs text-[#5B6B7E]">
-                        <span className={`font-semibold text-[#1F2A37] ${nepaliClass}`}>
-                          {tplLabel}
-                        </span>
-                        <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-[#E2ECF7] bg-[#F8FBFF] text-[#5B6B7E] font-medium ${nepaliClass}`}
-                        >
-                          {withPhoto ? (
-                            <Image className="w-3 h-3 text-[#2F73BF]" aria-hidden="true" />
-                          ) : (
-                            <ImageOff className="w-3 h-3 text-[#5B6B7E]" aria-hidden="true" />
-                          )}
-                          <span>{withPhoto ? g.photoBadge : g.noPhotoBadge}</span>
-                        </span>
+                        <span className={`truncate max-w-[60%] ${nepaliClass}`}>{jobTitle}</span>
+                        {(() => {
+                          const effectivePhoto =
+                            getCvTemplateDef(card.template).supportsPhoto && withPhoto;
+                          return (
+                            <span
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-[#E2ECF7] bg-[#F8FBFF] text-[#5B6B7E] font-medium ${nepaliClass}`}
+                            >
+                              {effectivePhoto ? (
+                                <Image className="w-3 h-3 text-[#2F73BF]" aria-hidden="true" />
+                              ) : (
+                                <ImageOff className="w-3 h-3 text-[#5B6B7E]" aria-hidden="true" />
+                              )}
+                              <span>{effectivePhoto ? g.photoBadge : g.noPhotoBadge}</span>
+                            </span>
+                          );
+                        })()}
                       </div>
                     </div>
 

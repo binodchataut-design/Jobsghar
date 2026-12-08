@@ -1017,6 +1017,46 @@ export const SITE_COPY = {
           desc: 'Accent sidebar with round photo or initials',
         },
         compact: { label: 'Compact', desc: 'Dense one-page layout' },
+        'executive-serif': {
+          label: 'Executive Serif',
+          desc: 'Clean serif layout for banking and senior roles',
+        },
+        'sidebar-teal': {
+          label: 'Sidebar Teal',
+          desc: 'Right-hand teal sidebar for healthcare and NGOs',
+        },
+        timeline: {
+          label: 'Timeline',
+          desc: 'Vertical timeline layout for IT and engineering',
+        },
+        'bold-band': {
+          label: 'Bold Band',
+          desc: 'Full-width header band with key facts strip',
+        },
+        'minimal-mono': {
+          label: 'Minimal Mono',
+          desc: 'Ultra-minimal layout with generous white space',
+        },
+        'creative-circle': {
+          label: 'Creative Circle',
+          desc: 'Rounded header with overlapping circular photo',
+        },
+        'two-tone': {
+          label: 'Two-Tone',
+          desc: 'Deep contrast left sidebar with clean main column',
+        },
+        'fresher-first': {
+          label: 'Fresher First',
+          desc: 'Skills, education, and projects highlighted first',
+        },
+        'warm-teacher': {
+          label: 'Warm Teacher',
+          desc: 'Friendly soft tint with rounded section chips',
+        },
+        'skills-bars': {
+          label: 'Skills Bars',
+          desc: 'Compact left skills column with level bars',
+        },
         loksewa: {
           label: 'Nepal Government (Loksewa style)',
           shortLabel: 'Nepal Gov (Loksewa)',
@@ -1095,6 +1135,7 @@ export const SITE_COPY = {
         noPhotoBadge: 'No photo',
         selectedBadge: 'Selected',
         recommendedBadge: 'Recommended',
+        atsFriendlyBadge: 'ATS-friendly',
         useTemplateBtn: 'Use this template',
         previewBtn: 'Preview',
         startWithSampleLabel: "Start with this sample's content",
@@ -1999,6 +2040,46 @@ export const SITE_COPY = {
           desc: 'गोलो फोटो वा नामको अक्षर सहितको रङ्गीन साइडबार',
         },
         compact: { label: 'संक्षिप्त', desc: 'एक पृष्ठको संक्षिप्त ढाँचा' },
+        'executive-serif': {
+          label: 'कार्यकारी सेरिफ',
+          desc: 'बैंकिङ, लेखा र वरिष्ठ पदका लागि सेरिफ ढाँचा',
+        },
+        'sidebar-teal': {
+          label: 'दायाँ टिल साइडबार',
+          desc: 'स्वास्थ्य र एनजीओका लागि दायाँ साइडबार ढाँचा',
+        },
+        timeline: {
+          label: 'टाइमलाइन',
+          desc: 'आईटी र इन्जिनियरिङका लागि ठाडो टाइमलाइन ढाँचा',
+        },
+        'bold-band': {
+          label: 'बोल्ड ब्यान्ड',
+          desc: 'प्रमुख तथ्य पट्टी सहितको रङ्गीन शीर्ष ब्यान्ड',
+        },
+        'minimal-mono': {
+          label: 'मिनिमल मोनो',
+          desc: 'सफा र प्रशस्त खाली ठाउँ भएको सरल ढाँचा',
+        },
+        'creative-circle': {
+          label: 'क्रिएटिभ सर्कल',
+          desc: 'गोलो फोटो सहितको घुमाउरो आधुनिक शीर्ष ढाँचा',
+        },
+        'two-tone': {
+          label: 'टु-टोन',
+          desc: 'गाढा बायाँ साइडबार र सफा मुख्य कोलम',
+        },
+        'fresher-first': {
+          label: 'फ्रेशर फर्स्ट',
+          desc: 'सीप, शिक्षा र परियोजनालाई अगाडि देखाउने ढाँचा',
+        },
+        'warm-teacher': {
+          label: 'शिक्षक विशेष',
+          desc: 'हल्का रङ र गोलो खण्ड चिप सहितको मैत्रीपूर्ण ढाँचा',
+        },
+        'skills-bars': {
+          label: 'सीप बार',
+          desc: 'सीप स्तर बार सहितको संक्षिप्त बायाँ कोलम',
+        },
         loksewa: {
           label: 'नेपाल सरकार (लोकसेवा शैली)',
           shortLabel: 'सरकारी (लोकसेवा)',
@@ -2077,6 +2158,7 @@ export const SITE_COPY = {
         noPhotoBadge: 'फोटो बिना',
         selectedBadge: 'छानिएको',
         recommendedBadge: 'सुझाव गरिएको',
+        atsFriendlyBadge: 'ATS-मैत्री',
         useTemplateBtn: 'यो ढाँचा प्रयोग गर्नुहोस्',
         previewBtn: 'पूर्वावलोकन',
         startWithSampleLabel: 'यो नमुनाको विवरणबाट सुरु गर्नुहोस्',

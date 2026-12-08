@@ -33,6 +33,7 @@ import type {
 } from '../types/cv';
 import { CV_COLOR_PALETTE_16, normalizeHex } from '../lib/cvColor';
 import {
+  CV_TEMPLATES,
   getCvTemplateDef,
   isKnownCvTemplateId,
   resolveCvAccentHex,
@@ -75,24 +76,50 @@ function parseEditorQuery(search: string): {
 }
 
 function TemplateMiniThumb({ template }: { template: CvTemplateId }) {
-  if (template === 'modern-blue' || template === 'modern-photo') {
+  const def = getCvTemplateDef(template);
+  const accent = def.defaultAccent;
+  if (def.layout === 'sidebar-left' || def.layout === 'sidebar-right') {
+    const isRight = def.layout === 'sidebar-right';
     return (
-      <div className="w-full aspect-[3/4] rounded-md border border-[#D3E4F6] bg-white overflow-hidden flex flex-col">
-        <div className="h-4 bg-[#1E4E8C] flex items-center px-1.5 gap-1">
-          {template === 'modern-photo' && <span className="w-2.5 h-2.5 rounded-full bg-white/80" />}
-          <span className="h-1.5 w-8 rounded bg-white/90" />
+      <div
+        className={`w-full aspect-[3/4] rounded-md border border-[#D3E4F6] bg-white overflow-hidden flex ${
+          isRight ? 'flex-row-reverse' : 'flex-row'
+        }`}
+      >
+        <div className="w-[34%] h-full p-1 space-y-1" style={{ backgroundColor: accent }}>
+          <div className="w-2.5 h-2.5 rounded-full bg-white/80 mx-auto" />
+          <div className="h-1 w-full rounded bg-white/60" />
+          <div className="h-1 w-4/5 rounded bg-white/40" />
         </div>
-        <div className="p-1.5 space-y-1 flex-1">
-          <div className="h-1 w-10 rounded bg-[#2F73BF]/50" />
+        <div className="flex-1 p-1.5 space-y-1">
+          <div className="h-1.5 w-8 rounded" style={{ backgroundColor: accent }} />
           <div className="h-1 w-full rounded bg-[#E2ECF7]" />
           <div className="h-1 w-4/5 rounded bg-[#E2ECF7]" />
-          <div className="h-1 w-9 rounded bg-[#2F73BF]/40 mt-1.5" />
           <div className="h-1 w-full rounded bg-[#E2ECF7]" />
         </div>
       </div>
     );
   }
-  if (template === 'loksewa') {
+  if (def.layout === 'header-band') {
+    return (
+      <div className="w-full aspect-[3/4] rounded-md border border-[#D3E4F6] bg-white overflow-hidden flex flex-col">
+        <div
+          className={`h-4 flex items-center px-1.5 gap-1 ${
+            def.style.headerStyle === 'rounded' ? 'rounded-b-lg' : ''
+          }`}
+          style={{ backgroundColor: accent }}
+        >
+          <span className="h-1.5 w-8 rounded bg-white/90" />
+        </div>
+        <div className="p-1.5 space-y-1 flex-1">
+          <div className="h-1 w-10 rounded bg-[#CBD5E1]" />
+          <div className="h-1 w-full rounded bg-[#E2ECF7]" />
+          <div className="h-1 w-4/5 rounded bg-[#E2ECF7]" />
+        </div>
+      </div>
+    );
+  }
+  if (def.layout === 'gov-table') {
     return (
       <div className="w-full aspect-[3/4] rounded-md border border-[#D3E4F6] bg-white overflow-hidden p-1.5 flex flex-col gap-1">
         <div className="h-2 w-10 mx-auto rounded bg-[#1F2A37]" />
@@ -106,11 +133,11 @@ function TemplateMiniThumb({ template }: { template: CvTemplateId }) {
   }
   return (
     <div className="w-full aspect-[3/4] rounded-md border border-[#D3E4F6] bg-white overflow-hidden p-1.5 flex flex-col gap-1">
-      <div className="h-2 w-10 rounded bg-[#1E4E8C]" />
+      <div className="h-2 w-10 rounded" style={{ backgroundColor: accent }} />
       <div className="h-px w-full bg-[#D3E4F6]" />
       <div className="h-1 w-full rounded bg-[#E2ECF7]" />
       <div className="h-1 w-5/6 rounded bg-[#E2ECF7]" />
-      <div className="h-1 w-8 rounded bg-[#2F73BF]/40 mt-1" />
+      <div className="h-1 w-8 rounded bg-[#CBD5E1] mt-1" />
       <div className="h-1 w-full rounded bg-[#E2ECF7]" />
     </div>
   );
@@ -162,26 +189,22 @@ export function ResumeEditorPage() {
     desc: string;
     badge?: string;
   }[] = useMemo(
-    () => [
-      { id: 'classic', label: copy.templates.classic.label, desc: copy.templates.classic.desc },
-      {
-        id: 'modern-blue',
-        label: copy.templates['modern-blue'].label,
-        desc: copy.templates['modern-blue'].desc,
-      },
-      {
-        id: 'modern-photo',
-        label: copy.templates['modern-photo'].label,
-        desc: copy.templates['modern-photo'].desc,
-      },
-      { id: 'compact', label: copy.templates.compact.label, desc: copy.templates.compact.desc },
-      {
-        id: 'loksewa',
-        label: copy.templates.loksewa.shortLabel,
-        desc: copy.templates.loksewa.desc,
-        badge: copy.templates.loksewa.badge,
-      },
-    ],
+    () =>
+      CV_TEMPLATES.map((t) => {
+        if (t.id === 'loksewa') {
+          return {
+            id: t.id,
+            label: copy.templates.loksewa.shortLabel,
+            desc: copy.templates.loksewa.desc,
+            badge: copy.templates.loksewa.badge,
+          };
+        }
+        return {
+          id: t.id,
+          label: copy.templates[t.id].label,
+          desc: copy.templates[t.id].desc,
+        };
+      }),
     [copy]
   );
 
@@ -657,8 +680,15 @@ export function ResumeEditorPage() {
                     disabled={docxBusy}
                     className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-[#1F2A37] hover:bg-[#EAF3FC] cursor-pointer"
                   >
-                    <FileText className="w-4 h-4 text-[#2F73BF]" />
-                    <span>{docxBusy ? copy.creatingWord : copy.downloadDocx}</span>
+                    <FileText className="w-4 h-4 text-[#2F73BF] shrink-0" />
+                    <span className="min-w-0">
+                      <span className="block">{docxBusy ? copy.creatingWord : copy.downloadDocx}</span>
+                      {getCvTemplateDef(cv.template).docxMode === 'simplified' && (
+                        <span className="block text-[11px] font-normal text-[#5B6B7E]">
+                          {copy.docxSimplifiedNote}
+                        </span>
+                      )}
+                    </span>
                   </button>
                   <button
                     type="button"
@@ -867,7 +897,7 @@ export function ResumeEditorPage() {
                   </button>
 
                   {templatePopoverOpen && (
-                    <div className="absolute left-0 top-full mt-2 w-72 sm:w-80 rounded-2xl bg-white border border-[#DCE8F6] shadow-[0_14px_36px_rgba(30,78,140,0.18)] p-3 z-50">
+                    <div className="absolute left-0 top-full mt-2 w-72 sm:w-80 max-h-[70vh] overflow-y-auto rounded-2xl bg-white border border-[#DCE8F6] shadow-[0_14px_36px_rgba(30,78,140,0.18)] p-3 z-50">
                       <div className="grid grid-cols-3 gap-2">
                         {templateOptions.map((tpl) => {
                           const active = cv.template === tpl.id;

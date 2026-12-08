@@ -25,6 +25,7 @@ import {
   runCvQualityChecks,
   type CvCheckWarning,
 } from '../../lib/cvPagination';
+import { CV_TEMPLATES } from '../../lib/cvTemplates';
 import { SITE_COPY, formatStatNumber, useSiteLanguage } from '../../lib/i18n';
 import { CvPreviewSheet } from './CvPreviewSheet';
 
@@ -76,13 +77,10 @@ export function CvFullPreviewModal({
   const modal = rb.modal;
   const common = SITE_COPY[lang].common;
 
-  const modalTemplates: Array<{ id: CvTemplateId; label: string }> = [
-    { id: 'classic', label: rb.templates.classic.label },
-    { id: 'modern-blue', label: rb.templates['modern-blue'].label },
-    { id: 'modern-photo', label: rb.templates['modern-photo'].label },
-    { id: 'compact', label: rb.templates.compact.label },
-    { id: 'loksewa', label: rb.templates.loksewa.shortLabel },
-  ];
+  const modalTemplates: Array<{ id: CvTemplateId; label: string }> = CV_TEMPLATES.map((t) => ({
+    id: t.id,
+    label: t.id === 'loksewa' ? rb.templates.loksewa.shortLabel : rb.templates[t.id].label,
+  }));
 
   const measureHostRef = useRef<HTMLDivElement | null>(null);
   const scrollStageRef = useRef<HTMLDivElement | null>(null);

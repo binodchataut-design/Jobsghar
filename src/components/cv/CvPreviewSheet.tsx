@@ -8,7 +8,18 @@ import {
   type CvLanguageItem,
 } from '../../types/cv';
 import { deriveCvColorTokens } from '../../lib/cvColor';
-import { resolveCvAccentHex } from '../../lib/cvTemplates';
+import {
+  getCvTemplateDef,
+  resolveCvAccentHex,
+  type CvTemplateStyle,
+} from '../../lib/cvTemplates';
+import {
+  HeaderBand,
+  SidebarLeft,
+  SidebarRight,
+  SingleColumn,
+  Timeline,
+} from './CvLayouts';
 import { adToBs } from '../../lib/bsDate';
 
 interface AccentTheme {
@@ -224,6 +235,7 @@ export function CvPreviewSheet({
   const Heading2Tag = decorativePreview ? 'div' : 'h2';
   const Heading3Tag = decorativePreview ? 'div' : 'h3';
   const theme = ACCENT_THEMES[cv.accentColor] || ACCENT_THEMES['deep-blue'];
+  const templateDef = getCvTemplateDef(cv.template);
   const tokens = deriveCvColorTokens(resolveCvAccentHex(cv));
   const hasCustomClassicColor = cv.template === 'classic' && Boolean(cv.accentHex);
   const p = cv.personal;
@@ -318,23 +330,51 @@ export function CvPreviewSheet({
     classicBlack?: boolean;
     compact?: boolean;
     omitSidebarSections?: boolean;
-  }) => {
+    styleOverride?: CvTemplateStyle;
+    timelineMode?: boolean;
+    summaryHeading?: string;
+  } = {}) => {
     const isClassic = Boolean(options.classicBlack);
     const isCompact = Boolean(options.compact);
     const useClassicBlack = isClassic && !hasCustomClassicColor;
-    const headingClass = useClassicBlack
+    const styleOv = options.styleOverride;
+    const headingFontCls =
+      styleOv?.headingFont === 'serif'
+        ? 'font-serif'
+        : styleOv?.headingFont === 'inter'
+          ? 'font-sans'
+          : 'font-heading';
+
+    let headingClass = useClassicBlack
       ? 'font-heading text-[14px] leading-[1.4] font-bold uppercase tracking-wide text-[#000000] border-b border-[#000000] pb-1 mb-2.5 break-after-avoid'
-      : `font-heading ${
+      : `${headingFontCls} ${
           isCompact ? 'text-[13.5px] mb-2' : 'text-[14px] mb-2.5'
         } leading-[1.4] font-bold uppercase tracking-wide border-b pb-1 break-after-avoid`;
-    const headingStyle: React.CSSProperties | undefined = useClassicBlack
+    let headingStyle: React.CSSProperties | undefined = useClassicBlack
       ? undefined
       : { color: tokens.readableAccent, borderColor: tokens.rule };
+
+    if (!useClassicBlack && styleOv) {
+      if (styleOv.sectionHeadingStyle === 'left-bar') {
+        headingClass = `${headingFontCls} ${
+          isCompact ? 'text-[13.5px] mb-2' : 'text-[14px] mb-2.5'
+        } leading-[1.4] font-bold uppercase tracking-wide border-l-4 pl-2.5 py-0.5 break-after-avoid`;
+        headingStyle = { color: tokens.readableAccent, borderColor: tokens.accent };
+      } else if (styleOv.sectionHeadingStyle === 'filled-chip') {
+        headingClass = `${headingFontCls} inline-block ${
+          isCompact ? 'text-[13px] mb-2' : 'text-[13.5px] mb-2.5'
+        } leading-[1.4] font-bold uppercase tracking-wide px-3 py-1 rounded-full break-after-avoid`;
+        headingStyle = { backgroundColor: tokens.softTint, color: tokens.readableAccent };
+      } else if (styleOv.sectionHeadingStyle === 'small-caps') {
+        headingClass = `${headingFontCls} text-[12.5px] mb-2.5 leading-[1.4] font-bold uppercase tracking-widest border-b pb-1 break-after-avoid`;
+        headingStyle = { color: '#111827', borderColor: tokens.rule };
+      }
+    }
 
     const sectionSpacing = isCompact ? 'space-y-3.5' : 'space-y-4';
     const itemSpacing = isCompact ? 'space-y-2.5' : 'space-y-3';
 
-    const baseOrder: string[] = [...DEFAULT_CV_SECTION_ORDER];
+    const baseOrder: string[] = [...(templateDef.defaultSectionOrder || DEFAULT_CV_SECTION_ORDER)];
     const customOrder =
       !options.omitSidebarSections && Array.isArray(cv.sectionOrder) ? cv.sectionOrder : [];
     const orderedKeys = [
@@ -348,7 +388,7 @@ export function CvPreviewSheet({
           return cv.summary.trim() ? (
             <section key="summary" className="overflow-visible">
               <Heading2Tag className={headingClass} style={headingStyle}>
-                Professional Summary
+                {options.summaryHeading || 'Professional Summary'}
               </Heading2Tag>
               {renderSummaryBlocks(cv.summary.trim())}
             </section>
@@ -360,7 +400,14 @@ export function CvPreviewSheet({
               <Heading2Tag className={headingClass} style={headingStyle}>
                 Work Experience
               </Heading2Tag>
-              <div className={itemSpacing}>
+              <div
+                className={
+                  options.timelineMode
+                    ? 'space-y-3.5 pl-4 ml-1.5 border-l-2'
+                    : itemSpacing
+                }
+                style={options.timelineMode ? { borderColor: tokens.rule } : undefined}
+              >
                 {validExperiences.map((exp) => {
                   const dateRange =
                     exp.dateRangeOverride?.trim() ||
@@ -375,7 +422,19 @@ export function CvPreviewSheet({
                     .filter(Boolean)
                     .join(' · ');
                   return (
-                    <div key={exp.id} className="break-inside-avoid overflow-visible">
+                    <div
+                      key={exp.id}
+                      className={`break-inside-avoid overflow-visible ${
+                        options.timelineMode ? 'relative' : ''
+                      }`}
+                    >
+                      {options.timelineMode && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full border-2 border-white"
+                          style={{ backgroundColor: tokens.accent }}
+                        />
+                      )}
                       <div className="flex flex-wrap items-baseline justify-between gap-x-3 pb-[2px]">
                         <Heading3Tag
                           className={`font-bold text-[#111827] pb-[2px] ${getHeadingFontAndLine(
@@ -416,7 +475,16 @@ export function CvPreviewSheet({
               <Heading2Tag className={headingClass} style={headingStyle}>
                 Education
               </Heading2Tag>
-              <div className={isCompact ? 'space-y-2' : 'space-y-2.5'}>
+              <div
+                className={
+                  options.timelineMode
+                    ? 'space-y-2.5 pl-4 ml-1.5 border-l-2'
+                    : isCompact
+                      ? 'space-y-2'
+                      : 'space-y-2.5'
+                }
+                style={options.timelineMode ? { borderColor: tokens.rule } : undefined}
+              >
                 {validEducation.map((edu) => {
                   const years = [edu.startYear.trim(), edu.endYear.trim()]
                     .filter(Boolean)
@@ -425,7 +493,19 @@ export function CvPreviewSheet({
                     .filter(Boolean)
                     .join(' · ');
                   return (
-                    <div key={edu.id} className="break-inside-avoid overflow-visible">
+                    <div
+                      key={edu.id}
+                      className={`break-inside-avoid overflow-visible ${
+                        options.timelineMode ? 'relative' : ''
+                      }`}
+                    >
+                      {options.timelineMode && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full border-2 border-white"
+                          style={{ backgroundColor: tokens.accent }}
+                        />
+                      )}
                       <div className="flex flex-wrap items-baseline justify-between gap-x-3 pb-[2px]">
                         <Heading3Tag
                           className={`font-semibold text-[#111827] pb-[2px] ${getHeadingFontAndLine(
@@ -1616,6 +1696,67 @@ export function CvPreviewSheet({
             </div>
           </footer>
         </div>
+      )}
+
+      {/* DATA-DRIVEN MODERN TEMPLATES (10 new layouts) */}
+      {!['classic', 'modern-blue', 'modern-photo', 'compact', 'loksewa'].includes(cv.template) && (
+        <>
+          {templateDef.layout === 'sidebar-left' && (
+            <SidebarLeft
+              cv={cv}
+              templateDef={templateDef}
+              tokens={tokens}
+              orderedKeys={[]}
+              forExport={forExport}
+              decorativePreview={decorativePreview}
+              renderMainSections={renderMainSections}
+            />
+          )}
+          {templateDef.layout === 'sidebar-right' && (
+            <SidebarRight
+              cv={cv}
+              templateDef={templateDef}
+              tokens={tokens}
+              orderedKeys={[]}
+              forExport={forExport}
+              decorativePreview={decorativePreview}
+              renderMainSections={renderMainSections}
+            />
+          )}
+          {templateDef.layout === 'header-band' && (
+            <HeaderBand
+              cv={cv}
+              templateDef={templateDef}
+              tokens={tokens}
+              orderedKeys={[]}
+              forExport={forExport}
+              decorativePreview={decorativePreview}
+              renderMainSections={renderMainSections}
+            />
+          )}
+          {templateDef.layout === 'timeline' && (
+            <Timeline
+              cv={cv}
+              templateDef={templateDef}
+              tokens={tokens}
+              orderedKeys={[]}
+              forExport={forExport}
+              decorativePreview={decorativePreview}
+              renderMainSections={renderMainSections}
+            />
+          )}
+          {(templateDef.layout === 'single-column' || templateDef.layout === 'gov-table') && (
+            <SingleColumn
+              cv={cv}
+              templateDef={templateDef}
+              tokens={tokens}
+              orderedKeys={[]}
+              forExport={forExport}
+              decorativePreview={decorativePreview}
+              renderMainSections={renderMainSections}
+            />
+          )}
+        </>
       )}
     </div>
   );
