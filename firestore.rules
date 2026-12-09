@@ -751,7 +751,7 @@ service cloud.firestore {
       return data.keys().hasAll(['updatedAt', 'authorId'])
         && data.keys().hasOnly([
           'galleryTitle', 'galleryHelp', 'governmentCard', 'modernCard', 'atsTip',
-          'disabledFontIds', 'extraPaletteColors',
+          'disabledFontIds', 'disabledBuiltinTemplateIds', 'extraPaletteColors',
           'matchingEnabled', 'matchingTopN', 'cvCheckerEnabled', 'cvCheckerMaxMb',
           'extraSkillTerms', 'updatedAt', 'authorId'
         ])
@@ -774,6 +774,7 @@ service cloud.firestore {
         ))
         && (!('atsTip' in data) || isValidLocalizedText(data.atsTip, 2, 240))
         && (!('disabledFontIds' in data) || (data.disabledFontIds is list && data.disabledFontIds.size() <= 12))
+        && (!('disabledBuiltinTemplateIds' in data) || (data.disabledBuiltinTemplateIds is list && data.disabledBuiltinTemplateIds.size() <= 30))
         && (!('extraPaletteColors' in data) || (data.extraPaletteColors is list && data.extraPaletteColors.size() <= 8))
         && (!('matchingEnabled' in data) || data.matchingEnabled is bool)
         && (!('matchingTopN' in data) || (data.matchingTopN is int && data.matchingTopN >= 3 && data.matchingTopN <= 10))

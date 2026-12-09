@@ -576,7 +576,7 @@ export function ResumeTemplatesSubTab({
     if (!resetTarget) return;
     setSavingId(resetTarget.id);
     try {
-      await deleteCvTemplateAdmin(resetTarget.id);
+      await deleteCvTemplateAdmin(resetTarget.id, user.uid);
       await onReload();
       onToast('success', `Reset "${resetTarget.label.en}" to built-in default.`);
       setResetTarget(null);

@@ -15,8 +15,10 @@ import {
   type CvTemplateDefinition,
 } from '../../lib/cvTemplates';
 import {
+  applyCvSampleOverride,
   resolveTemplateDisplayText,
   useEffectiveCvTemplates,
+  type CvSampleOverrideDoc,
 } from '../../lib/cvTemplateStore';
 import {
   CV_SECTORS,
@@ -94,12 +96,14 @@ const CvMiniA4Preview = React.memo(function CvMiniA4Preview({
   template,
   withPhoto,
   accentHex,
+  sampleOverride,
 }: {
   sample: CvSectorSample;
   lang: SiteLanguage;
   template: CvTemplateId;
   withPhoto: boolean;
   accentHex?: string;
+  sampleOverride?: CvSampleOverrideDoc;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [shouldRenderSheet, setShouldRenderSheet] = useState(false);
@@ -151,8 +155,9 @@ const CvMiniA4Preview = React.memo(function CvMiniA4Preview({
   const previewCv = useMemo(() => {
     if (!shouldRenderSheet) return null;
     const built = buildSamplePreviewCv(sample, lang, template, withPhoto, false);
-    return accentHex ? { ...built, accentHex } : built;
-  }, [shouldRenderSheet, sample, lang, template, withPhoto, accentHex]);
+    const merged = applyCvSampleOverride(built, sampleOverride);
+    return accentHex ? { ...merged, accentHex } : merged;
+  }, [shouldRenderSheet, sample, lang, template, withPhoto, accentHex, sampleOverride]);
 
   const hasSidebar = template === 'modern-photo' || template === 'modern-blue';
 
@@ -263,6 +268,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
   const {
     templates: effectiveTemplates,
     settings: cvSettings,
+    samples: cvSamples,
     loading: overridesLoading,
   } = useEffectiveCvTemplates();
 
@@ -376,11 +382,12 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
 
   const handlePreviewCard = (card: GalleryCardItem) => {
     const built = buildSamplePreviewCv(card.sample, lang, card.template, withPhoto, false);
+    const merged = applyCvSampleOverride(built, cvSamples[`${card.sample.sector}_${lang}`]);
     const chosenColor = cardColorById[card.id];
     const sampleCv =
       chosenColor && getCvTemplateDef(card.template).supportsColor
-        ? { ...built, accentHex: chosenColor }
-        : built;
+        ? { ...merged, accentHex: chosenColor }
+        : merged;
     const jobTitle = card.sample.jobTitle[lang];
     const tplLabel = getTemplateLabel(card.template);
     onPreviewSample({
@@ -454,6 +461,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
               template={card.template}
               withPhoto={effectiveWithPhoto}
               accentHex={cardColorById[card.id]}
+              sampleOverride={cvSamples[`${card.sample.sector}_${lang}`]}
             />
           </Link>
 

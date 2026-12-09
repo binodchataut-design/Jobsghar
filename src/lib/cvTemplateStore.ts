@@ -66,6 +66,7 @@ export interface CvSettingsDoc {
   };
   atsTip?: LocalizedCvText;
   disabledFontIds?: CvFontFamilyId[];
+  disabledBuiltinTemplateIds?: string[];
   extraPaletteColors?: string[];
   matchingEnabled?: boolean;
   matchingTopN?: number;
@@ -284,6 +285,12 @@ export function validateCvSettingsDoc(raw: unknown): CvSettingsDoc | null {
       .slice(0, 12);
   }
 
+  if (Array.isArray(d.disabledBuiltinTemplateIds)) {
+    out.disabledBuiltinTemplateIds = d.disabledBuiltinTemplateIds
+      .filter((id): id is string => typeof id === 'string' && isBuiltinCvTemplateId(id))
+      .slice(0, 30);
+  }
+
   if (Array.isArray(d.extraPaletteColors)) {
     out.extraPaletteColors = d.extraPaletteColors
       .map((c) => normalizeHex(typeof c === 'string' ? c : ''))
@@ -357,18 +364,45 @@ export function validateCvSampleDoc(
 }
 
 /**
+ * Merges an optional admin-edited sample override onto a built-in preview CV
+ * while preserving the requested template, photo flag, neutral avatar, and accent.
+ */
+export function applyCvSampleOverride(
+  base: CvDocumentData,
+  override?: CvSampleOverrideDoc
+): CvDocumentData {
+  if (!override?.sample) return base;
+  const s = override.sample;
+  return {
+    ...base,
+    ...s,
+    template: base.template,
+    accentHex: base.accentHex,
+    accentColor: base.accentColor,
+    personal: {
+      ...base.personal,
+      ...(s.personal || {}),
+      showPhoto: base.personal.showPhoto,
+      photoDataUrl: base.personal.photoDataUrl,
+    },
+  };
+}
+
+/**
  * Merges built-in CV templates with Firestore overrides and custom templates:
  * - Applies overrides to built-ins
  * - Adds validated custom templates
- * - Hides disabled templates (enabled === false)
+ * - Hides disabled templates (enabled === false or listed in disabledBuiltinIds)
  * - Sorts by featured (true first), then sortOrder ascending, then built-in order
  */
 export function getEffectiveTemplates(
   builtin: CvTemplateDefinition[],
-  overrides: CvTemplateFirestoreDoc[]
+  overrides: CvTemplateFirestoreDoc[],
+  disabledBuiltinIds?: string[]
 ): CvTemplateDefinition[] {
   const overrideMap = new Map<string, CvTemplateFirestoreDoc>();
   const customDocs: CvTemplateFirestoreDoc[] = [];
+  const disabledBuiltinSet = new Set(disabledBuiltinIds ?? []);
 
   for (const rawDoc of overrides) {
     const valid = validateCvTemplateDoc(rawDoc);
@@ -384,6 +418,9 @@ export function getEffectiveTemplates(
 
   builtin.forEach((base, idx) => {
     const ov = overrideMap.get(base.id);
+    if (disabledBuiltinSet.has(base.id) && (!ov || !ov.enabled)) {
+      return; // Hidden for non-admins via cvSettings/main
+    }
     if (!ov) {
       merged.push({
         def: {
@@ -604,7 +641,11 @@ export function useEffectiveCvTemplates(): {
 
   const [templates, setTemplates] = useState<CvTemplateDefinition[]>(() =>
     cacheWarm && overridesCache
-      ? getEffectiveTemplates(CV_TEMPLATES, overridesCache.data)
+      ? getEffectiveTemplates(
+          CV_TEMPLATES,
+          overridesCache.data,
+          settingsCache?.data?.disabledBuiltinTemplateIds
+        )
       : CV_TEMPLATES
   );
   const [settings, setSettings] = useState<CvSettingsDoc | null>(() =>
@@ -618,7 +659,13 @@ export function useEffectiveCvTemplates(): {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (isFresh(overridesCache) && isFresh(settingsCache)) {
-      setTemplates(getEffectiveTemplates(CV_TEMPLATES, overridesCache.data));
+      setTemplates(
+        getEffectiveTemplates(
+          CV_TEMPLATES,
+          overridesCache.data,
+          settingsCache.data?.disabledBuiltinTemplateIds
+        )
+      );
       setSettings(settingsCache.data);
       if (samplesCache) setSamples(samplesCache.data);
       setLoading(false);
@@ -640,7 +687,7 @@ export function useEffectiveCvTemplates(): {
     ])
       .then(([ov, cfg, smp]) => {
         if (cancelled) return;
-        setTemplates(getEffectiveTemplates(CV_TEMPLATES, ov));
+        setTemplates(getEffectiveTemplates(CV_TEMPLATES, ov, cfg?.disabledBuiltinTemplateIds));
         setSettings(cfg);
         setSamples(smp);
       })
@@ -787,6 +834,26 @@ export async function saveCvTemplateAdmin(
   }
 
   await setDoc(ref, payload);
+
+  // Keep cvSettings/main.disabledBuiltinTemplateIds in sync so non-admins hide disabled built-ins
+  // without being allowed to read disabled cvTemplates docs.
+  if (input.kind === 'builtin-override' && isBuiltinCvTemplateId(id)) {
+    const currentSettings = (await fetchCvSettings({ forceRefresh: true })) || {};
+    const prevSet = new Set(currentSettings.disabledBuiltinTemplateIds ?? []);
+    if (input.enabled) {
+      prevSet.delete(id);
+    } else {
+      prevSet.add(id);
+    }
+    await saveCvSettingsAdmin(
+      {
+        ...currentSettings,
+        disabledBuiltinTemplateIds: Array.from(prevSet),
+      },
+      authorUid
+    );
+  }
+
   clearCvTemplateStoreCache();
   const validated = validateCvTemplateDoc(payload, id);
   if (!validated) {
@@ -795,10 +862,28 @@ export async function saveCvTemplateAdmin(
   return validated;
 }
 
-export async function deleteCvTemplateAdmin(templateId: string): Promise<void> {
+export async function deleteCvTemplateAdmin(
+  templateId: string,
+  authorUid?: string
+): Promise<void> {
   const { deleteDoc, doc } = await import('firebase/firestore');
   const { db } = await import('./firebase');
   await deleteDoc(doc(db, 'cvTemplates', templateId));
+
+  if (authorUid && isBuiltinCvTemplateId(templateId)) {
+    const currentSettings = (await fetchCvSettings({ forceRefresh: true })) || {};
+    const prevList = currentSettings.disabledBuiltinTemplateIds ?? [];
+    if (prevList.includes(templateId)) {
+      await saveCvSettingsAdmin(
+        {
+          ...currentSettings,
+          disabledBuiltinTemplateIds: prevList.filter((x) => x !== templateId),
+        },
+        authorUid
+      );
+    }
+  }
+
   clearCvTemplateStoreCache();
 }
 
@@ -878,6 +963,11 @@ export async function saveCvSettingsAdmin(
     payload.disabledFontIds = settings.disabledFontIds
       .filter((id) => id !== 'template-default' && isKnownCvFontFamilyId(id))
       .slice(0, 12);
+  }
+  if (Array.isArray(settings.disabledBuiltinTemplateIds)) {
+    payload.disabledBuiltinTemplateIds = settings.disabledBuiltinTemplateIds
+      .filter((id) => typeof id === 'string' && isBuiltinCvTemplateId(id))
+      .slice(0, 30);
   }
   if (Array.isArray(settings.extraPaletteColors)) {
     payload.extraPaletteColors = settings.extraPaletteColors

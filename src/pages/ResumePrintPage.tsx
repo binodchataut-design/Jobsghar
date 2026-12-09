@@ -4,7 +4,11 @@ import type { CvDocumentData } from '../types/cv';
 import { createEmptyCvData } from '../lib/cvGuide';
 import { normalizeHex } from '../lib/cvColor';
 import { CV_TEMPLATES, isKnownCvTemplateId } from '../lib/cvTemplates';
-import { fetchCvTemplateOverrides, getEffectiveTemplates } from '../lib/cvTemplateStore';
+import {
+  fetchCvSettings,
+  fetchCvTemplateOverrides,
+  getEffectiveTemplates,
+} from '../lib/cvTemplateStore';
 import {
   clampCvFontSizePt,
   ensureCvFontLoaded,
@@ -111,10 +115,14 @@ export function ResumePrintPage() {
       window.setTimeout(() => resolve(null), 1500);
     });
 
-    Promise.race([fetchCvTemplateOverrides(), timeout])
-      .then((overrides) => {
-        if (Array.isArray(overrides)) {
-          getEffectiveTemplates(CV_TEMPLATES, overrides);
+    Promise.race([
+      Promise.all([fetchCvTemplateOverrides(), fetchCvSettings()]),
+      timeout,
+    ])
+      .then((res) => {
+        if (Array.isArray(res)) {
+          const [overrides, cfg] = res;
+          getEffectiveTemplates(CV_TEMPLATES, overrides, cfg?.disabledBuiltinTemplateIds);
         }
       })
       .catch(() => {
