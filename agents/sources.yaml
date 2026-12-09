@@ -1,97 +1,199 @@
-# JobsGhar Newsroom Scout Sources (prioritized: Tier 1 Official first, Tier 2 Discovery portals)
-# Each source defines its content type, trust tier, base URL, and CSS/RSS extraction hints.
+# JobsGhar Newsroom Agent Sources — 3 Structured Tiers
+# Tier 1: Official Tenders & Lok Sewa (Highest Priority)
+# Tier 2: Top 10 Nepali Job Portals
+# Tier 3: Blog Topic & Trend Discovery Sources (topic-gap discovery only; NEVER copy articles)
 
 sources:
-  # ===================== TIER 1: OFFICIAL TENDERS & GOVERNMENT =====================
-  - id: ppmo-bolpatra
-    name: "PPMO / Bolpatra"
+  # ===================== TIER 1: OFFICIAL TENDERS & LOK SEWA =====================
+  - id: bolpatra-egp
+    name: "Nepal e-GP / Bolpatra"
     type: tender
     tier: 1
     trusted: true
-    url: "https://bolpatra.gov.np/egp/"
+    url: "https://bolpatra.gov.np/"
     default_organization: "Public Procurement Monitoring Office (PPMO)"
     default_location: "Kathmandu"
     default_category: "Construction & Infrastructure"
-    link_selector: "a[href*='tender'], a[href*='notice'], table tr a"
+    link_selector: "a[href*='tender'], a[href*='notice'], a[href*='egp'], table tr a"
+
+  - id: ppmo-official
+    name: "Public Procurement Monitoring Office (PPMO)"
+    type: tender
+    tier: 1
+    trusted: true
+    url: "https://ppmo.gov.np/"
+    default_organization: "Public Procurement Monitoring Office (PPMO)"
+    default_location: "Kathmandu"
+    default_category: "Supply & Procurement"
+    link_selector: "a[href*='notice'], a[href*='tender'], .news-list a, article a"
 
   - id: lok-sewa-aayog
-    name: "Lok Sewa Aayog"
+    name: "Public Service Commission / Lok Sewa Aayog"
     type: job
     tier: 1
     trusted: true
-    url: "https://psc.gov.np/category/notice-advertisement.html"
+    url: "https://psc.gov.np/"
     default_organization: "Public Service Commission (Lok Sewa Aayog)"
     default_location: "Kathmandu"
     default_category: "Government"
     link_selector: "a[href*='notice'], a[href*='advertisement'], .news-list a, article a"
 
-  - id: nepal-rastra-bank
-    name: "Nepal Rastra Bank"
+  - id: lok-sewa-search
+    name: "Lok Sewa Aayog (Advanced Notice Search)"
     type: job
     tier: 1
     trusted: true
-    url: "https://www.nrb.org.np/category/career/"
-    default_organization: "Nepal Rastra Bank"
+    url: "https://psc.gov.np/advanced-search"
+    default_organization: "Public Service Commission (Lok Sewa Aayog)"
     default_location: "Kathmandu"
-    default_category: "Banking & Finance"
-    link_selector: "article a, .card-title a, .entry-title a"
+    default_category: "Government"
+    link_selector: "a[href*='notice'], a[href*='advertisement'], table a, article a"
 
-  - id: kathmandu-metro
-    name: "Kathmandu Metropolitan City"
-    type: tender
-    tier: 1
-    trusted: true
-    url: "https://kathmandu.gov.np/notice-type/tender/"
-    default_organization: "Kathmandu Metropolitan City"
-    default_location: "Kathmandu"
-    default_category: "Construction & Infrastructure"
-    link_selector: "article a, .notice-title a, h3 a"
-
-  - id: un-nepal-jobs
-    name: "UN Jobs Nepal"
-    type: job
-    tier: 1
-    trusted: true
-    url: "https://jobs.un.org.np/"
-    default_organization: "United Nations Nepal"
-    default_location: "Kathmandu"
-    default_category: "NGO/INGO"
-    link_selector: ".job-title a, article a, h2 a, h3 a"
-
-  # ===================== TIER 2: NEPAL DISCOVERY PORTALS =====================
-  - id: merojob-discovery
-    name: "MeroJob Discovery"
+  # ===================== TIER 2: TOP 10 NEPALI JOB PORTALS =====================
+  - id: merojob
+    name: "MeroJob"
     type: job
     tier: 2
     trusted: false
-    url: "https://merojob.com/search/"
+    url: "https://merojob.com/"
     default_organization: "Nepal Employer"
     default_location: "Kathmandu"
     default_category: "Other"
-    link_selector: "h1 a, h2 a, .job-card a"
+    link_selector: "h1 a, h2 a, .job-card a, a[href*='/job/']"
 
-  - id: jobsnepal-discovery
-    name: "JobsNepal Discovery"
+  - id: jobsnepal
+    name: "JobsNepal"
     type: job
     tier: 2
     trusted: false
-    url: "https://www.jobsnepal.com/jobs"
+    url: "https://www.jobsnepal.com/"
     default_organization: "Nepal Employer"
     default_location: "Kathmandu"
     default_category: "Other"
-    link_selector: ".job-title a, .card-title a"
+    link_selector: ".job-title a, .card-title a, a[href*='/job/']"
 
-# Editorial topic seeds for blog_topic_scout mode (original Nepal career guides)
+  - id: kumarijob
+    name: "Kumari Job"
+    type: job
+    tier: 2
+    trusted: false
+    url: "https://www.kumarijob.com/"
+    default_organization: "Nepal Employer"
+    default_location: "Kathmandu"
+    default_category: "Other"
+    link_selector: ".job-title a, h3 a, a[href*='/job/']"
+
+  - id: ramrojob
+    name: "RamroJob"
+    type: job
+    tier: 2
+    trusted: false
+    url: "https://www.ramrojob.com/"
+    default_organization: "Nepal Employer"
+    default_location: "Kathmandu"
+    default_category: "Other"
+    link_selector: ".job-title a, h3 a, a[href*='/job/']"
+
+  - id: merorojgari
+    name: "MeroRojgari"
+    type: job
+    tier: 2
+    trusted: false
+    url: "https://merorojgari.com/"
+    default_organization: "Nepal Employer"
+    default_location: "Kathmandu"
+    default_category: "Other"
+    link_selector: ".job-title a, h2 a, h3 a, a[href*='job']"
+
+  - id: jobejee
+    name: "Jobejee"
+    type: job
+    tier: 2
+    trusted: false
+    url: "https://jobejee.com/"
+    default_organization: "Nepal Employer"
+    default_location: "Kathmandu"
+    default_category: "Other"
+    link_selector: ".job-title a, h3 a, a[href*='/jobs/']"
+
+  - id: rollingnexus
+    name: "Rolling Nexus"
+    type: job
+    tier: 2
+    trusted: false
+    url: "https://rollingnexus.com/jobs"
+    default_organization: "Nepal Employer"
+    default_location: "Kathmandu"
+    default_category: "Other"
+    link_selector: ".job-title a, h3 a, a[href*='/jobs/']"
+
+  - id: necojobs
+    name: "NecoJobs"
+    type: job
+    tier: 2
+    trusted: false
+    url: "https://www.necojobs.com.np/"
+    default_organization: "Nepal Employer"
+    default_location: "Kathmandu"
+    default_category: "Other"
+    link_selector: ".job-title a, h3 a, a[href*='job']"
+
+  - id: kantipurjob
+    name: "Kantipur Job"
+    type: job
+    tier: 2
+    trusted: false
+    url: "https://kantipurjob.com/"
+    default_organization: "Nepal Employer"
+    default_location: "Kathmandu"
+    default_category: "Other"
+    link_selector: ".job-title a, h3 a, a[href*='/job/']"
+
+  - id: rojgarisanjal
+    name: "Rojgari Sanjal"
+    type: job
+    tier: 2
+    trusted: false
+    url: "https://rojgarisanjal.com/"
+    default_organization: "Nepal Employer"
+    default_location: "Kathmandu"
+    default_category: "Other"
+    link_selector: ".job-title a, h2 a, h3 a, a[href*='job']"
+
+# ===================== TIER 3: BLOG TOPIC & TREND DISCOVERY =====================
+# Strictly crawl titles/headings for topic-gap discovery; NEVER copy articles.
+blog_discovery_sources:
+  - id: merojob-blog
+    name: "MeroJob Blog"
+    url: "https://merojob.com/blog/"
+    heading_selector: "h1, h2, h3, .post-title, article a"
+  - id: kumarijob-blog
+    name: "Kumari Job Blog"
+    url: "https://www.kumarijob.com/blog"
+    heading_selector: "h1, h2, h3, .blog-title, article a"
+  - id: rollingnexus-blog
+    name: "Rolling Nexus Careers Blog"
+    url: "https://rollingnexus.com/blogs/menu/Rolling-Careers"
+    heading_selector: "h1, h2, h3, .blog-title, article a"
+  - id: necojobs-blog
+    name: "NecoJobs Blog"
+    url: "https://www.necojobs.com.np/blogs"
+    heading_selector: "h1, h2, h3, .blog-title, article a"
+
+# Evergreen Nepali career topic seeds combined with discovered trends
 blog_topics:
-  - topic: "How to Format a Lok Sewa Bio-Data & CV in Nepal (Step-by-Step Checklist)"
+  - topic: "How to Format a Lok Sewa Bio-Data & CV in Nepal (Complete Checklist)"
     category: "CV & Cover Letter"
     keywords: ["Lok Sewa CV format Nepal", "Nepali bio-data format", "public service CV Nepal"]
   - topic: "How to Register and Submit Electronic Bids on PPMO Bolpatra (e-GP Nepal)"
     category: "Tenders & e-GP"
     keywords: ["Bolpatra e-GP Nepal", "PPMO tender guide", "Nepal government tender"]
-  - topic: "Top 10 Banking & NRB Exam Interview Questions in Nepal (With Sample Answers)"
+  - topic: "ATS-Friendly CV Writing in Nepal: How Banks & INGOs Screen Resumes"
+    category: "CV & Cover Letter"
+    keywords: ["ATS CV Nepal", "banking CV Nepal", "free resume builder Nepal"]
+  - topic: "Top 10 Nepal Banking, NRB & Officer Interview Questions With Answers"
     category: "Interview Tips"
-    keywords: ["Nepal banking interview", "NRB exam tips", "bank job interview Nepal"]
+    keywords: ["Nepal banking interview", "NRB exam tips", "job interview Nepal"]
   - topic: "How to Spot Fake Job Offers and Avoid Registration Fee Scams in Nepal"
     category: "Job Search Safety"
     keywords: ["job scam Nepal", "safe job search Nepal", "verified jobs Nepal"]

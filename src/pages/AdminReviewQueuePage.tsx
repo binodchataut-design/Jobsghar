@@ -8,9 +8,12 @@ import {
   Briefcase,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Copy,
   ExternalLink,
   FileSpreadsheet,
+  Globe,
   Inbox,
   Loader2,
   Play,
@@ -29,6 +32,7 @@ import type {
   DraftStatus,
   StagingDraft,
 } from '../types/draft';
+import { CONFIGURED_AGENT_SOURCES } from '../lib/agentSources';
 import {
   auth,
   checkIsAdminUser,
@@ -119,6 +123,7 @@ export function AdminReviewQueuePage({
   const [importJsonText, setImportJsonText] = useState('');
   const [importError, setImportError] = useState('');
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const [sourcesPanelOpen, setSourcesPanelOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -213,8 +218,12 @@ export function AdminReviewQueuePage({
     setToast(null);
     try {
       const samples = buildSampleTestDrafts();
+      let added = 0;
+      let skipped = 0;
       for (const s of samples) {
-        await createDraftAdmin(s);
+        const res = await createDraftAdmin(s);
+        if (res.duplicate) skipped++;
+        else added++;
       }
       setStatusFilter('pending');
       setTypeFilter('all');
@@ -222,7 +231,10 @@ export function AdminReviewQueuePage({
       await loadDrafts();
       setToast({
         type: 'success',
-        text: `Test run complete: added ${samples.length} sample drafts (1 Job, 1 Tender, 1 Blog) to the Review Queue.`,
+        text:
+          added > 0
+            ? `Test run complete: added ${added} new draft(s) (skipped ${skipped} duplicate(s)).`
+            : `All ${skipped} sample drafts already exist in the queue or live collections (0 duplicates created).`,
       });
     } catch (err) {
       setToast({ type: 'error', text: formatDraftError(err) });
@@ -242,9 +254,10 @@ export function AdminReviewQueuePage({
       }
       setBusyAction('import');
       let count = 0;
+      let skipped = 0;
       for (const raw of items) {
         if (!raw || typeof raw !== 'object' || !raw.title) continue;
-        await createDraftAdmin({
+        const res = await createDraftAdmin({
           type: raw.type === 'tender' || raw.type === 'blog' ? raw.type : 'job',
           status: 'pending',
           confidence_score:
@@ -264,6 +277,13 @@ export function AdminReviewQueuePage({
           summary_en: String(raw.summary_en || raw.title),
           summary_np: String(raw.summary_np || ''),
           requirements: Array.isArray(raw.requirements) ? raw.requirements.map(String) : [],
+          requirements_text: raw.requirements_text ? String(raw.requirements_text) : undefined,
+          about_company: raw.about_company ? String(raw.about_company) : undefined,
+          job_type: raw.job_type ? String(raw.job_type) : undefined,
+          experience_level: raw.experience_level ? String(raw.experience_level) : undefined,
+          salary: raw.salary ? String(raw.salary) : undefined,
+          notice_number: raw.notice_number ? String(raw.notice_number) : undefined,
+          estimated_budget: raw.estimated_budget ? String(raw.estimated_budget) : undefined,
           how_to_apply: String(raw.how_to_apply || ''),
           seo_title: String(raw.seo_title || raw.title).slice(0, 60),
           meta_description: String(raw.meta_description || raw.summary_en || raw.title).slice(0, 155),
@@ -275,13 +295,17 @@ export function AdminReviewQueuePage({
           social_caption_fb: String(raw.social_caption_fb || ''),
           social_caption_tg: String(raw.social_caption_tg || ''),
         });
-        count++;
+        if (res.duplicate) skipped++;
+        else count++;
       }
       setImportModalOpen(false);
       setImportJsonText('');
       setStatusFilter('pending');
       await loadDrafts();
-      setToast({ type: 'success', text: `Imported ${count} draft(s) into the Review Queue.` });
+      setToast({
+        type: 'success',
+        text: `Imported ${count} new draft(s) (skipped ${skipped} duplicate(s)).`,
+      });
     } catch (err) {
       setImportError(err instanceof Error ? err.message : 'Invalid JSON.');
     } finally {
@@ -515,6 +539,81 @@ export function AdminReviewQueuePage({
           </button>
         </div>
       )}
+
+      {/* Collapsible Configured Agent Sources Panel */}
+      <div className="bg-white rounded-2xl border border-[#DCE8F6] overflow-hidden shadow-2xs">
+        <button
+          type="button"
+          aria-expanded={sourcesPanelOpen}
+          onClick={() => setSourcesPanelOpen((prev) => !prev)}
+          className="w-full px-4 sm:px-5 py-3 flex items-center justify-between gap-3 text-left hover:bg-[#F8FBFF] cursor-pointer transition-colors"
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <Globe className="w-4 h-4 text-[#2F73BF] shrink-0" />
+            <span className="font-heading text-sm font-bold text-[#1E4E8C]">
+              Configured Agent Sources ({CONFIGURED_AGENT_SOURCES.length})
+            </span>
+            <span className="text-xs text-[#5B6B7E]">
+              4 Official Tenders &amp; Lok Sewa · 10 Nepali Job Portals · 4 Blog Topic Discovery
+            </span>
+          </div>
+          {sourcesPanelOpen ? (
+            <ChevronUp className="w-4 h-4 text-[#5B6B7E] shrink-0" />
+          ) : (
+            <ChevronDown className="w-4 h-4 text-[#5B6B7E] shrink-0" />
+          )}
+        </button>
+
+        {sourcesPanelOpen && (
+          <div className="px-4 sm:px-5 pb-4 pt-2 border-t border-[#EEF4FB] grid grid-cols-1 md:grid-cols-3 gap-4">
+            {(
+              [
+                {
+                  tier: 1 as const,
+                  heading: 'Tier 1: Official Tenders & Lok Sewa',
+                  badgeClass: 'bg-[#FFF7E6] text-[#8A5200] border-[#F5A623]/40',
+                },
+                {
+                  tier: 2 as const,
+                  heading: 'Tier 2: Top 10 Nepali Job Portals',
+                  badgeClass: 'bg-[#EAF3FC] text-[#1E4E8C] border-[#DCEBFA]',
+                },
+                {
+                  tier: 3 as const,
+                  heading: 'Tier 3: Blog Topic Discovery (Headings Only)',
+                  badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                },
+              ] as const
+            ).map(({ tier, heading, badgeClass }) => (
+              <div key={tier} className="space-y-2">
+                <p
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeClass}`}
+                >
+                  {heading}
+                </p>
+                <ul className="space-y-1.5 text-xs">
+                  {CONFIGURED_AGENT_SOURCES.filter((s) => s.tier === tier).map((src) => (
+                    <li key={src.id} className="flex items-start justify-between gap-2">
+                      <a
+                        href={src.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-[#1F2A37] hover:text-[#2F73BF] hover:underline inline-flex items-center gap-1"
+                      >
+                        <span>{src.name}</span>
+                        <ExternalLink className="w-3 h-3 shrink-0 opacity-60" />
+                      </a>
+                      <span className="text-[10px] uppercase font-semibold text-[#5B6B7E] shrink-0">
+                        {src.kind === 'blog-discovery' ? 'topics' : src.kind}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Filter Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">

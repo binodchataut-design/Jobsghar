@@ -883,7 +883,9 @@ service cloud.firestore {
           'type', 'status', 'confidence_score', 'confidence_notes',
           'source_url', 'source_name', 'dedupe_hash',
           'title', 'organization', 'location', 'category', 'deadline_ad', 'deadline_bs',
-          'summary_en', 'summary_np', 'requirements', 'how_to_apply',
+          'summary_en', 'summary_np', 'requirements', 'requirements_text', 'about_company',
+          'job_type', 'experience_level', 'salary', 'notice_number', 'estimated_budget',
+          'how_to_apply',
           'seo_title', 'meta_description', 'slug', 'keywords',
           'logo_url', 'cover_image_url', 'social_card_url',
           'social_caption_fb', 'social_caption_tg',
@@ -902,16 +904,23 @@ service cloud.firestore {
         && data.category is string && data.category.size() >= 2 && data.category.size() <= 80
         && (data.deadline_ad == '' || isValidDateStr(data.deadline_ad))
         && (!('deadline_bs' in data) || (data.deadline_bs is string && data.deadline_bs.size() <= 40))
-        && data.summary_en is string && data.summary_en.size() >= 10 && data.summary_en.size() <= 12000
+        && data.summary_en is string && data.summary_en.size() >= 10 && data.summary_en.size() <= 15000
         && data.summary_np is string && data.summary_np.size() <= 4000
         && data.requirements is list && data.requirements.size() <= 30
-        && data.how_to_apply is string && data.how_to_apply.size() <= 3000
+        && (!('requirements_text' in data) || (data.requirements_text is string && data.requirements_text.size() <= 5000))
+        && (!('about_company' in data) || (data.about_company is string && data.about_company.size() <= 3000))
+        && (!('job_type' in data) || (data.job_type is string && data.job_type.size() <= 40))
+        && (!('experience_level' in data) || (data.experience_level is string && data.experience_level.size() <= 40))
+        && (!('salary' in data) || (data.salary is string && data.salary.size() <= 120))
+        && (!('notice_number' in data) || (data.notice_number is string && data.notice_number.size() <= 80))
+        && (!('estimated_budget' in data) || (data.estimated_budget is string && data.estimated_budget.size() <= 80))
+        && data.how_to_apply is string && data.how_to_apply.size() <= 1500
         && data.seo_title is string && data.seo_title.size() >= 3 && data.seo_title.size() <= 80
         && data.meta_description is string && data.meta_description.size() >= 10 && data.meta_description.size() <= 200
         && data.slug is string && data.slug.size() >= 3 && data.slug.size() <= 160 && data.slug.matches('^[a-z0-9\\-]+$')
         && data.keywords is list && data.keywords.size() <= 20
         && (!('logo_url' in data) || isValidDraftUrl(data.logo_url))
-        && (!('cover_image_url' in data) || isValidDraftUrl(data.cover_image_url))
+        && (!('cover_image_url' in data) || (data.cover_image_url is string && data.cover_image_url.size() <= 250000))
         && (!('social_card_url' in data) || (data.social_card_url is string && data.social_card_url.size() <= 400000))
         && data.social_caption_fb is string && data.social_caption_fb.size() <= 2500
         && data.social_caption_tg is string && data.social_caption_tg.size() <= 2500

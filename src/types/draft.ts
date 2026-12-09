@@ -3,7 +3,7 @@ export type DraftStatus = 'pending' | 'approved' | 'rejected';
 export type DraftConfidence = 'green' | 'yellow' | 'red';
 
 export interface StagingDraft {
-  id: string;
+  id: string; // Equals dedupe_hash (64-char hex SHA-256)
   type: DraftContentType;
   status: DraftStatus;
   confidence_score: DraftConfidence;
@@ -19,10 +19,17 @@ export interface StagingDraft {
   category: string;
   deadline_ad: string; // YYYY-MM-DD (ISO date)
   deadline_bs?: string; // Optional Nepali BS date string
-  summary_en: string;
-  summary_np: string;
-  requirements: string[];
-  how_to_apply: string;
+  summary_en: string; // Structured Role Overview & Responsibilities (<= 4800 chars for jobs/tenders)
+  summary_np: string; // Concise Nepali summary
+  requirements: string[]; // Bullet array
+  requirements_text?: string; // Rich formatted qualifications/skills (<= 4800 chars)
+  about_company?: string; // Organization profile (<= 2800 chars)
+  job_type?: string; // Full-time | Part-time | Contract | Internship | Remote
+  experience_level?: string; // Entry Level | Mid Level | Senior Level | Executive | Not specified
+  salary?: string; // Optional compensation / benefits summary
+  notice_number?: string; // Optional Tender IFB / Lok Sewa advertisement number
+  estimated_budget?: string; // Optional Tender estimated budget
+  how_to_apply: string; // Complete application instructions (<= 1450 chars)
 
   // SEO fields
   seo_title: string; // max 60 chars

@@ -24,10 +24,13 @@ def write_draft_to_firestore(draft: DraftDocument) -> str:
     from firebase_admin import firestore  # type: ignore
 
     db = get_firestore_client()
-    doc_id = f"draft-{draft.type}-{draft.dedupe_hash[:16]}"
+    doc_id = draft.dedupe_hash
+    doc_ref = db.collection("drafts").document(doc_id)
+    if doc_ref.get().exists:
+        return doc_id
     payload = draft.model_dump(exclude_none=True)
     payload["created_at"] = firestore.SERVER_TIMESTAMP
-    db.collection("drafts").document(doc_id).set(payload)
+    doc_ref.set(payload)
     return doc_id
 
 
@@ -39,10 +42,11 @@ def run_pipeline(*, mode: str = "test", dry_run: bool = False, offline: bool = F
     existing_hashes, rejected_domains = load_existing_dedupe_hashes(dry_run=dry_run)
     print(f"[1/5] Loaded {len(existing_hashes)} existing dedupe hashes, {len(rejected_domains)} logged domains")
 
-    # 2. Scout notices & blog topics
+    # 2. Scout notices & blog topics (visits individual listing detail pages)
     scout_items = run_scout(
         max_per_type=max_per_type,
         allow_offline_fallback=(mode == "test" or offline),
+        offline=offline,
     )
     print(f"[2/5] Scout discovered {len(scout_items)} candidate items")
 
@@ -117,6 +121,13 @@ def run_pipeline(*, mode: str = "test", dry_run: bool = False, offline: bool = F
             summary_en=written.summary_en,
             summary_np=written.summary_np,
             requirements=written.requirements,
+            requirements_text=written.requirements_text,
+            about_company=written.about_company,
+            job_type=item.job_type or None,
+            experience_level=item.experience_level or None,
+            salary=item.salary or None,
+            notice_number=item.notice_number or None,
+            estimated_budget=item.estimated_budget or None,
             how_to_apply=written.how_to_apply,
             seo_title=written.seo_title,
             meta_description=written.meta_description,

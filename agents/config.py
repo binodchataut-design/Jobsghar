@@ -89,7 +89,7 @@ def bs_to_ad_iso(bs_date_str: str) -> Optional[str]:
 
 
 class ScoutItem(BaseModel):
-    """Raw notice discovered by scout.py before verification & AI rewriting."""
+    """Raw notice discovered by scout.py (including full listing detail-page text)."""
 
     type: Literal["job", "tender", "blog"]
     title: str
@@ -100,13 +100,19 @@ class ScoutItem(BaseModel):
     source_name: str
     source_trusted: bool = False
     raw_text: str = ""
+    about_org_raw: str = ""
+    job_type: str = "Full-time"
+    experience_level: str = "Mid Level"
+    salary: str = ""
+    notice_number: str = ""
+    estimated_budget: str = ""
     deadline_ad: str = ""
     deadline_bs: Optional[str] = None
     keywords_hint: list[str] = Field(default_factory=list)
 
 
 class DraftDocument(BaseModel):
-    """Unified Firestore `drafts` document schema."""
+    """Unified Firestore `drafts/{dedupe_hash}` document schema aligned with firestore.rules."""
 
     type: Literal["job", "tender", "blog"]
     status: Literal["pending", "approved", "rejected"] = "pending"
@@ -125,6 +131,13 @@ class DraftDocument(BaseModel):
     summary_en: str
     summary_np: str = ""
     requirements: list[str] = Field(default_factory=list)
+    requirements_text: Optional[str] = None
+    about_company: Optional[str] = None
+    job_type: Optional[str] = None
+    experience_level: Optional[str] = None
+    salary: Optional[str] = None
+    notice_number: Optional[str] = None
+    estimated_budget: Optional[str] = None
     how_to_apply: str = ""
 
     seo_title: str
