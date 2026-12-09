@@ -118,10 +118,12 @@ export function CvMatchingJobsCard({
   matches,
   isReady,
   onOpenAll,
+  topN = 5,
 }: {
   matches: RankedJobMatch[];
   isReady: boolean;
   onOpenAll: () => void;
+  topN?: number;
 }) {
   const { lang } = useSiteLanguage();
   const copy = SITE_COPY[lang].resumeBuilder.jobMatch;
@@ -141,7 +143,7 @@ export function CvMatchingJobsCard({
     }
   }, [isReady, matches.length]);
 
-  const top5 = matches.slice(0, 5);
+  const top5 = matches.slice(0, Math.min(10, Math.max(3, topN)));
   const countStr = formatStatNumber(matches.length, lang);
 
   const toggleExpanded = () => {
@@ -333,11 +335,13 @@ export function CvPostDownloadMatchModal({
   matches,
   onClose,
   onSeeAll,
+  topN = 5,
 }: {
   open: boolean;
   matches: RankedJobMatch[];
   onClose: () => void;
   onSeeAll: () => void;
+  topN?: number;
 }) {
   const { lang } = useSiteLanguage();
   const copy = SITE_COPY[lang].resumeBuilder.jobMatch;
@@ -354,7 +358,7 @@ export function CvPostDownloadMatchModal({
 
   if (!open) return null;
 
-  const top5 = matches.slice(0, 5);
+  const top5 = matches.slice(0, Math.min(10, Math.max(3, topN)));
   const countStr = formatStatNumber(matches.length, lang);
 
   return (

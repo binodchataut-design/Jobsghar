@@ -83,8 +83,9 @@ import { JobFormPanel } from '../components/admin/JobFormPanel';
 import { TenderFormPanel } from '../components/admin/TenderFormPanel';
 import { BlogFormPanel } from '../components/admin/BlogFormPanel';
 import { PagesSettingsPanel, type PagesSubTab } from '../components/admin/PagesSettingsPanel';
+import { ResumeAdminPanel } from '../components/admin/ResumeAdminPanel';
 
-type AdminTab = 'dashboard' | 'pending' | 'jobs' | 'tenders' | 'blog' | 'pages';
+type AdminTab = 'dashboard' | 'pending' | 'jobs' | 'tenders' | 'blog' | 'resume' | 'pages';
 
 function formatTimeHHMM(date: Date): string {
   const hh = String(date.getHours()).padStart(2, '0');
@@ -427,7 +428,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
       return;
     }
 
-    if (tabParam === 'pending' || tabParam === 'dashboard') {
+    if (tabParam === 'pending' || tabParam === 'dashboard' || tabParam === 'resume') {
       setActiveTab(tabParam);
       handledSearchRef.current = search;
       navigate('/admin', { replace: true });
@@ -1076,6 +1077,21 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 >
                   <BookOpen className="w-4 h-4" />
                   <span>Blog ({posts.length})</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'resume'}
+                  onClick={() => switchTab('resume')}
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    activeTab === 'resume'
+                      ? 'bg-[#1E4E8C] text-white shadow-xs'
+                      : 'text-[#1E4E8C] hover:bg-white/70'
+                  }`}
+                >
+                  <FileText className="w-4 h-4" />
+                  <span>Resume</span>
                 </button>
 
                 <button
@@ -2391,6 +2407,11 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   </div>
                 )}
               </div>
+            )}
+
+            {/* RESUME TAB */}
+            {activeTab === 'resume' && (
+              <ResumeAdminPanel user={user} onDataChanged={onDataChanged} />
             )}
 
             {/* PAGES & SETTINGS TAB */}

@@ -78,6 +78,7 @@ import {
   extractJobSignals,
   matchJobsForCv,
   scoreMatch,
+  setExtraSkillTerms,
   type RankedJobMatch,
 } from '../lib/jobMatch';
 import { CvFormEditor } from '../components/cv/CvFormEditor';
@@ -275,6 +276,11 @@ export function ResumeEditorPage({
   } = useEffectiveCvTemplates();
 
   const matchingEnabled = cvSettings?.matchingEnabled ?? true;
+  const matchingTopN = cvSettings?.matchingTopN ?? 5;
+
+  useEffect(() => {
+    setExtraSkillTerms(cvSettings?.extraSkillTerms ?? []);
+  }, [cvSettings?.extraSkillTerms]);
 
   const availableFontOptions = useMemo(() => {
     const disabled = new Set(cvSettings?.disabledFontIds ?? []);
@@ -2128,6 +2134,7 @@ export function ResumeEditorPage({
               <CvMatchingJobsCard
                 matches={matchedJobs}
                 isReady={isMatchReady}
+                topN={matchingTopN}
                 onOpenAll={() => setAllMatchesModalOpen(true)}
               />
             )}
@@ -2552,6 +2559,7 @@ export function ResumeEditorPage({
           <CvPostDownloadMatchModal
             open={postDownloadModalOpen}
             matches={matchedJobs}
+            topN={matchingTopN}
             onClose={() => setPostDownloadModalOpen(false)}
             onSeeAll={() => setAllMatchesModalOpen(true)}
           />

@@ -31,11 +31,14 @@ function detectFileKind(file: File): 'pdf' | 'docx' | 'txt' | null {
  * Extracts plain text from a PDF, DOCX, or TXT file strictly inside the browser.
  * Lazily imports pdfjs-dist or mammoth only when needed so the job page bundle stays small.
  */
-export async function extractTextFromCvFile(file: File): Promise<CvFileReadResult> {
+export async function extractTextFromCvFile(
+  file: File,
+  maxBytes: number = MAX_CV_FILE_BYTES
+): Promise<CvFileReadResult> {
   if (!file || file.size === 0) {
     return { ok: false, code: 'empty-file' };
   }
-  if (file.size > MAX_CV_FILE_BYTES) {
+  if (file.size > maxBytes) {
     return { ok: false, code: 'too-large' };
   }
 

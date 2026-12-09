@@ -660,3 +660,313 @@ export function useEffectiveCvTemplates(): {
 
   return { templates, settings, samples, loading };
 }
+
+/**
+ * Formats Firestore write/read errors for the admin UI, explicitly calling out
+ * permission-denied so admins know to publish the updated Firestore rules.
+ */
+export function formatAdminCvWriteError(err: unknown): string {
+  const code =
+    err && typeof err === 'object' && 'code' in err
+      ? String((err as { code?: unknown }).code || '')
+      : '';
+  const msg =
+    err && typeof err === 'object' && 'message' in err
+      ? String((err as { message?: unknown }).message || '')
+      : String(err || '');
+
+  if (
+    code === 'permission-denied' ||
+    /permission[_ -]?denied|missing or insufficient permissions/i.test(msg)
+  ) {
+    return 'Permission denied. Check Firestore rules are published in Firebase Console.';
+  }
+  if (/unavailable|network|offline/i.test(code) || /offline|network/i.test(msg)) {
+    return 'Network error: could not reach Firestore. Please try again.';
+  }
+  return msg || 'Failed to save changes to Firestore.';
+}
+
+/**
+ * Admin-only fetch of ALL docs in cvTemplates (including disabled ones).
+ */
+export async function fetchAllCvTemplatesAdmin(): Promise<CvTemplateFirestoreDoc[]> {
+  const { collection, getDocs } = await import('firebase/firestore');
+  const { db } = await import('./firebase');
+  const snap = await getDocs(collection(db, 'cvTemplates'));
+  const out: CvTemplateFirestoreDoc[] = [];
+  snap.forEach((d) => {
+    const valid = validateCvTemplateDoc(d.data(), d.id);
+    if (valid) out.push(valid);
+  });
+  return out;
+}
+
+export interface SaveCvTemplateInput {
+  id: string;
+  kind: 'builtin-override' | 'custom';
+  enabled: boolean;
+  featured: boolean;
+  sortOrder: number;
+  group: 'modern' | 'government';
+  label: LocalizedCvText;
+  description: LocalizedCvText;
+  sectors: string[];
+  badge?: LocalizedCvText;
+  defaultAccent: string;
+  defaultFontFamily: CvFontFamilyId;
+  supportsPhoto: boolean;
+  supportsColor: boolean;
+  atsFriendly: boolean;
+  layout?: CvLayoutKind;
+  style?: CvTemplateStyle;
+  docxMode: 'full' | 'simplified';
+}
+
+export async function saveCvTemplateAdmin(
+  input: SaveCvTemplateInput,
+  authorUid: string
+): Promise<CvTemplateFirestoreDoc> {
+  const { doc, getDoc, serverTimestamp, setDoc } = await import('firebase/firestore');
+  const { db } = await import('./firebase');
+
+  const id = input.id.trim().toLowerCase();
+  if (!isValidCvTemplateSlug(id)) {
+    throw new Error('Template ID must be 3–40 lowercase letters, numbers, or hyphens.');
+  }
+  const normalizedHex = normalizeHex(input.defaultAccent);
+  if (!normalizedHex) {
+    throw new Error('Default accent colour must be a valid #RRGGBB hex value.');
+  }
+
+  const ref = doc(db, 'cvTemplates', id);
+  const existing = await getDoc(ref);
+
+  const payload: Record<string, unknown> = {
+    id,
+    kind: input.kind,
+    enabled: Boolean(input.enabled),
+    featured: Boolean(input.featured),
+    sortOrder: Math.max(-1000, Math.min(10000, Math.round(Number(input.sortOrder) || 0))),
+    group: input.group,
+    label: {
+      en: input.label.en.trim().slice(0, 60),
+      ne: input.label.ne.trim().slice(0, 60),
+    },
+    description: {
+      en: input.description.en.trim().slice(0, 200),
+      ne: input.description.ne.trim().slice(0, 200),
+    },
+    sectors: input.sectors.slice(0, 12),
+    defaultAccent: normalizedHex,
+    defaultFontFamily: isKnownCvFontFamilyId(input.defaultFontFamily)
+      ? input.defaultFontFamily
+      : 'template-default',
+    supportsPhoto: Boolean(input.supportsPhoto),
+    supportsColor: Boolean(input.supportsColor),
+    atsFriendly: Boolean(input.atsFriendly),
+    docxMode: input.docxMode === 'simplified' ? 'simplified' : 'full',
+    authorId: authorUid,
+    createdAt: existing.exists() ? existing.data()?.createdAt ?? serverTimestamp() : serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  if (input.badge && input.badge.en.trim() && input.badge.ne.trim()) {
+    payload.badge = {
+      en: input.badge.en.trim().slice(0, 40),
+      ne: input.badge.ne.trim().slice(0, 40),
+    };
+  }
+
+  if (input.kind === 'custom') {
+    if (!input.layout || !input.style) {
+      throw new Error('Custom templates require a layout and style tokens.');
+    }
+    payload.layout = input.layout;
+    payload.style = input.style;
+  }
+
+  await setDoc(ref, payload);
+  clearCvTemplateStoreCache();
+  const validated = validateCvTemplateDoc(payload, id);
+  if (!validated) {
+    throw new Error('Saved template failed client validation.');
+  }
+  return validated;
+}
+
+export async function deleteCvTemplateAdmin(templateId: string): Promise<void> {
+  const { deleteDoc, doc } = await import('firebase/firestore');
+  const { db } = await import('./firebase');
+  await deleteDoc(doc(db, 'cvTemplates', templateId));
+  clearCvTemplateStoreCache();
+}
+
+export async function saveCvSettingsAdmin(
+  settings: Omit<CvSettingsDoc, 'updatedAt' | 'authorId'>,
+  authorUid: string
+): Promise<CvSettingsDoc> {
+  const { doc, serverTimestamp, setDoc } = await import('firebase/firestore');
+  const { db } = await import('./firebase');
+
+  const payload: Record<string, unknown> = {
+    updatedAt: serverTimestamp(),
+    authorId: authorUid,
+  };
+
+  if (settings.galleryTitle && settings.galleryTitle.en.trim() && settings.galleryTitle.ne.trim()) {
+    payload.galleryTitle = {
+      en: settings.galleryTitle.en.trim().slice(0, 120),
+      ne: settings.galleryTitle.ne.trim().slice(0, 120),
+    };
+  }
+  if (settings.galleryHelp && settings.galleryHelp.en.trim() && settings.galleryHelp.ne.trim()) {
+    payload.galleryHelp = {
+      en: settings.galleryHelp.en.trim().slice(0, 240),
+      ne: settings.galleryHelp.ne.trim().slice(0, 240),
+    };
+  }
+  if (
+    settings.governmentCard &&
+    settings.governmentCard.title.en.trim() &&
+    settings.governmentCard.title.ne.trim() &&
+    settings.governmentCard.line.en.trim() &&
+    settings.governmentCard.line.ne.trim() &&
+    settings.governmentCard.note.en.trim() &&
+    settings.governmentCard.note.ne.trim()
+  ) {
+    payload.governmentCard = {
+      title: {
+        en: settings.governmentCard.title.en.trim().slice(0, 80),
+        ne: settings.governmentCard.title.ne.trim().slice(0, 80),
+      },
+      line: {
+        en: settings.governmentCard.line.en.trim().slice(0, 180),
+        ne: settings.governmentCard.line.ne.trim().slice(0, 180),
+      },
+      note: {
+        en: settings.governmentCard.note.en.trim().slice(0, 200),
+        ne: settings.governmentCard.note.ne.trim().slice(0, 200),
+      },
+    };
+  }
+  if (
+    settings.modernCard &&
+    settings.modernCard.title.en.trim() &&
+    settings.modernCard.title.ne.trim() &&
+    settings.modernCard.line.en.trim() &&
+    settings.modernCard.line.ne.trim()
+  ) {
+    payload.modernCard = {
+      title: {
+        en: settings.modernCard.title.en.trim().slice(0, 80),
+        ne: settings.modernCard.title.ne.trim().slice(0, 80),
+      },
+      line: {
+        en: settings.modernCard.line.en.trim().slice(0, 180),
+        ne: settings.modernCard.line.ne.trim().slice(0, 180),
+      },
+    };
+  }
+  if (settings.atsTip && settings.atsTip.en.trim() && settings.atsTip.ne.trim()) {
+    payload.atsTip = {
+      en: settings.atsTip.en.trim().slice(0, 240),
+      ne: settings.atsTip.ne.trim().slice(0, 240),
+    };
+  }
+  if (Array.isArray(settings.disabledFontIds)) {
+    payload.disabledFontIds = settings.disabledFontIds
+      .filter((id) => id !== 'template-default' && isKnownCvFontFamilyId(id))
+      .slice(0, 12);
+  }
+  if (Array.isArray(settings.extraPaletteColors)) {
+    payload.extraPaletteColors = settings.extraPaletteColors
+      .map((hex) => normalizeHex(hex))
+      .filter((hex): hex is string => Boolean(hex))
+      .slice(0, 8);
+  }
+  if (typeof settings.matchingEnabled === 'boolean') {
+    payload.matchingEnabled = settings.matchingEnabled;
+  }
+  if (typeof settings.matchingTopN === 'number') {
+    payload.matchingTopN = Math.min(10, Math.max(3, Math.round(settings.matchingTopN)));
+  }
+  if (typeof settings.cvCheckerEnabled === 'boolean') {
+    payload.cvCheckerEnabled = settings.cvCheckerEnabled;
+  }
+  if (typeof settings.cvCheckerMaxMb === 'number') {
+    payload.cvCheckerMaxMb = Math.min(10, Math.max(1, Math.round(settings.cvCheckerMaxMb)));
+  }
+  if (Array.isArray(settings.extraSkillTerms)) {
+    payload.extraSkillTerms = settings.extraSkillTerms
+      .filter((t) => t.term.trim().length > 0)
+      .slice(0, 300)
+      .map((t) => ({
+        term: t.term.trim().slice(0, 60),
+        aliases: t.aliases
+          .map((a) => a.trim().slice(0, 60))
+          .filter(Boolean)
+          .slice(0, 12),
+      }));
+  }
+
+  await setDoc(doc(db, 'cvSettings', 'main'), payload);
+  clearCvTemplateStoreCache();
+  return validateCvSettingsDoc(payload) || { ...settings, authorId: authorUid };
+}
+
+export async function saveCvSampleAdmin(
+  sectorId: string,
+  lang: 'en' | 'ne',
+  sample: Partial<CvDocumentData>,
+  authorUid: string
+): Promise<CvSampleOverrideDoc> {
+  const { doc, serverTimestamp, setDoc } = await import('firebase/firestore');
+  const { db } = await import('./firebase');
+
+  const sanitized: Partial<CvDocumentData> = {
+    ...sample,
+    personal: sample.personal
+      ? {
+          ...sample.personal,
+          photoDataUrl: '',
+        }
+      : undefined,
+  };
+  const sampleJson = JSON.stringify(sanitized);
+  if (sampleJson.length > 20480) {
+    throw new Error('Sample data exceeds the 20 KB limit. Please shorten some text.');
+  }
+  if (/data:image\//i.test(sampleJson)) {
+    throw new Error('Sample data cannot contain embedded photo data.');
+  }
+
+  const sampleId = `${sectorId}_${lang}`;
+  const payload = {
+    sectorId,
+    lang,
+    sampleJson,
+    updatedAt: serverTimestamp(),
+    authorId: authorUid,
+  };
+
+  await setDoc(doc(db, 'cvSamples', sampleId), payload);
+  clearCvTemplateStoreCache();
+  return {
+    id: sampleId,
+    sectorId,
+    lang,
+    sample: sanitized,
+    authorId: authorUid,
+  };
+}
+
+export async function deleteCvSampleAdmin(
+  sectorId: string,
+  lang: 'en' | 'ne'
+): Promise<void> {
+  const { deleteDoc, doc } = await import('firebase/firestore');
+  const { db } = await import('./firebase');
+  await deleteDoc(doc(db, 'cvSamples', `${sectorId}_${lang}`));
+  clearCvTemplateStoreCache();
+}

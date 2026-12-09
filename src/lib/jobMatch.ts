@@ -161,10 +161,14 @@ interface CompiledSkillPattern {
   regexes: RegExp[];
 }
 
-const COMPILED_SKILL_PATTERNS: CompiledSkillPattern[] = SKILL_DICTIONARY.map((entry) => {
-  const allAliases = Array.from(new Set([entry.label, ...entry.aliases]));
+function compileSkillPattern(
+  id: string,
+  label: string,
+  aliases: string[]
+): CompiledSkillPattern {
+  const allAliases = Array.from(new Set([label, ...aliases].filter((a) => a && a.trim().length > 0)));
   const regexes = allAliases.map((alias) => {
-    const lower = alias.toLowerCase();
+    const lower = alias.trim().toLowerCase();
     const isDeva = /[\u0900-\u097F]/.test(lower);
     const escaped = escapeRegExp(lower);
     if (isDeva) {
@@ -180,11 +184,47 @@ const COMPILED_SKILL_PATTERNS: CompiledSkillPattern[] = SKILL_DICTIONARY.map((en
     return new RegExp(`${leftBound}${escaped}${rightBound}`, 'i');
   });
   return {
-    id: entry.id,
-    isLanguage: LANGUAGE_SKILL_IDS.has(entry.id),
+    id,
+    isLanguage: LANGUAGE_SKILL_IDS.has(id),
     regexes,
   };
-});
+}
+
+const COMPILED_SKILL_PATTERNS: CompiledSkillPattern[] = SKILL_DICTIONARY.map((entry) =>
+  compileSkillPattern(entry.id, entry.label, entry.aliases)
+);
+
+let extraCompiledSkillPatterns: CompiledSkillPattern[] = [];
+const extraSkillLabels = new Map<string, string>();
+
+/**
+ * Registers optional admin-defined extra skill terms & aliases (from cvSettings/main)
+ * without mutating the built-in dictionary. Safe to call repeatedly.
+ */
+export function setExtraSkillTerms(
+  terms: Array<{ term: string; aliases: string[] }> | undefined | null
+): void {
+  extraCompiledSkillPatterns = [];
+  extraSkillLabels.clear();
+  if (!Array.isArray(terms) || terms.length === 0) return;
+
+  const seenIds = new Set<string>(SKILL_DICTIONARY.map((e) => e.id));
+  for (const item of terms.slice(0, 300)) {
+    const cleanTerm = typeof item?.term === 'string' ? item.term.trim() : '';
+    if (!cleanTerm) continue;
+    const id = `extra-${cleanTerm
+      .toLowerCase()
+      .replace(/[^a-z0-9\u0900-\u097F]+/g, '-')
+      .replace(/^-+|-+$/g, '')}`;
+    if (!id || id === 'extra-' || seenIds.has(id)) continue;
+    seenIds.add(id);
+    const aliases = Array.isArray(item.aliases)
+      ? item.aliases.filter((a): a is string => typeof a === 'string' && a.trim().length > 0)
+      : [];
+    extraSkillLabels.set(id, cleanTerm);
+    extraCompiledSkillPatterns.push(compileSkillPattern(id, cleanTerm, aliases));
+  }
+}
 
 function detectDictionaryMatches(text: string): { skills: string[]; languages: string[] } {
   if (!text || !text.trim()) return { skills: [], languages: [] };
@@ -192,17 +232,24 @@ function detectDictionaryMatches(text: string): { skills: string[]; languages: s
   const skills: string[] = [];
   const languages: string[] = [];
 
-  for (const item of COMPILED_SKILL_PATTERNS) {
-    for (const re of item.regexes) {
-      if (re.test(normalized)) {
-        if (item.isLanguage) {
-          languages.push(item.id);
-        } else {
-          skills.push(item.id);
+  const scan = (patterns: CompiledSkillPattern[]) => {
+    for (const item of patterns) {
+      for (const re of item.regexes) {
+        if (re.test(normalized)) {
+          if (item.isLanguage) {
+            languages.push(item.id);
+          } else {
+            skills.push(item.id);
+          }
+          break;
         }
-        break;
       }
     }
+  };
+
+  scan(COMPILED_SKILL_PATTERNS);
+  if (extraCompiledSkillPatterns.length > 0) {
+    scan(extraCompiledSkillPatterns);
   }
   return { skills, languages };
 }
@@ -496,7 +543,7 @@ export function extractCvSignals(cvOrText: CvDocumentData | string): CvSignals {
 }
 
 function getSkillLabel(id: string): string {
-  return SKILL_BY_ID[id]?.label || id;
+  return SKILL_BY_ID[id]?.label || extraSkillLabels.get(id) || id;
 }
 
 /**

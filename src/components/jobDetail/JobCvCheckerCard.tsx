@@ -21,10 +21,12 @@ import {
   extractCvSignals,
   extractJobSignals,
   scoreMatch,
+  setExtraSkillTerms,
   type CvImprovementReport,
   type MatchBand,
   type MatchResult,
 } from '../../lib/jobMatch';
+import { fetchCvSettings, type CvSettingsDoc } from '../../lib/cvTemplateStore';
 import type { CvFileReadErrorCode } from '../../lib/cvFileReader';
 import { Link } from '../../lib/router';
 import { SITE_COPY, formatStatNumber, useSiteLanguage } from '../../lib/i18n';
@@ -105,6 +107,7 @@ export function JobCvCheckerCard({
   const [mounted, setMounted] = useState(false);
   const [expanded, setExpanded] = useState(!defaultCollapsed);
   const [hasSavedDraft, setHasSavedDraft] = useState(false);
+  const [cvSettings, setCvSettings] = useState<CvSettingsDoc | null>(null);
 
   const [pastedText, setPastedText] = useState('');
   const [readingFile, setReadingFile] = useState(false);
@@ -114,9 +117,10 @@ export function JobCvCheckerCard({
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Client-only hydration: check whether a builder draft exists; clear memory on unmount
+  // Client-only hydration: check whether a builder draft exists & load admin CV settings; clear memory on unmount
   useEffect(() => {
     setMounted(true);
+    let active = true;
     try {
       const raw = window.localStorage.getItem(CV_BUILDER_STORAGE_KEY);
       if (raw && hasNonEmptySavedDraft(raw)) {
@@ -126,7 +130,20 @@ export function JobCvCheckerCard({
       // Ignore storage errors
     }
 
+    fetchCvSettings()
+      .then((cfg) => {
+        if (!active) return;
+        setCvSettings(cfg);
+        if (cfg?.extraSkillTerms) {
+          setExtraSkillTerms(cfg.extraSkillTerms);
+        }
+      })
+      .catch(() => {
+        // Silent fallback to defaults
+      });
+
     return () => {
+      active = false;
       setPastedText('');
       setResult(null);
       setErrorMsg('');
@@ -152,6 +169,12 @@ export function JobCvCheckerCard({
     });
     return () => window.cancelAnimationFrame(raf);
   }, [result]);
+
+  if (cvSettings?.cvCheckerEnabled === false) {
+    return null;
+  }
+
+  const maxUploadMb = cvSettings?.cvCheckerMaxMb ?? 5;
 
   const mapReadError = (code: CvFileReadErrorCode): string => {
     switch (code) {
@@ -189,7 +212,7 @@ export function JobCvCheckerCard({
     try {
       // Dynamic import keeps pdfjs-dist and mammoth out of the JobDetailPage bundle
       const { extractTextFromCvFile } = await import('../../lib/cvFileReader');
-      const res = await extractTextFromCvFile(file);
+      const res = await extractTextFromCvFile(file, maxUploadMb * 1024 * 1024);
       if (!res.ok) {
         setErrorMsg(mapReadError(res.code));
         return;
