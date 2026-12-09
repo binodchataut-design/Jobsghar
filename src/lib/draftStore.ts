@@ -30,6 +30,7 @@ import {
   type TenderSector,
 } from '../types/portal';
 import { addDaysAd, getTodayNepalAd } from './bsDate';
+import { toBase64Utf8 } from './base64';
 import {
   createJobAdmin,
   createPostAdmin,
@@ -707,7 +708,7 @@ export async function deleteDraftAdmin(draftId: string): Promise<void> {
 
 function makeMonogramSvgDataUrl(initials: string, bg = '#1E4E8C'): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><rect width="160" height="160" rx="28" fill="${bg}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#FFFFFF" font-family="Poppins, Inter, sans-serif" font-size="60" font-weight="700">${initials}</text></svg>`;
-  return `data:image/svg+xml;base64,${btoa(svg)}`;
+  return `data:image/svg+xml;base64,${toBase64Utf8(svg)}`;
 }
 
 function makePreviewSocialCardSvg(
@@ -737,7 +738,7 @@ function makePreviewSocialCardSvg(
     <text x="270" y="612" text-anchor="middle" fill="#FFFFFF" font-family="Poppins, sans-serif" font-size="24" font-weight="700">JobsGhar · jobsghar.com</text>
     <text x="270" y="644" text-anchor="middle" fill="#DCEBFA" font-family="Inter, sans-serif" font-size="14">Your Career's New Home in Nepal</text>
   </svg>`;
-  return `data:image/svg+xml;base64,${btoa(svg)}`;
+  return `data:image/svg+xml;base64,${toBase64Utf8(svg)}`;
 }
 
 function makeBlogCoverSvgDataUrl(): string {
@@ -754,7 +755,7 @@ function makeBlogCoverSvgDataUrl(): string {
     <rect x="310" y="312" width="340" height="14" rx="7" fill="#EAF3FC"/>
     <rect x="310" y="342" width="280" height="14" rx="7" fill="#EAF3FC"/>
   </svg>`;
-  return `data:image/svg+xml;base64,${btoa(svg)}`;
+  return `data:image/svg+xml;base64,${toBase64Utf8(svg)}`;
 }
 
 /**
