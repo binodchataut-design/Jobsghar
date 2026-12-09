@@ -88,6 +88,9 @@ function resolveQuickEditTarget(
   if (cleanPath === '/blog' || cleanPath.startsWith('/blog/')) {
     return { to: '/admin?tab=blog', label: 'Manage Blog' };
   }
+  if (cleanPath === '/resume-builder' || cleanPath === '/resume-builder/editor') {
+    return { to: '/admin?tab=resume', label: 'Manage Resume' };
+  }
 
   return { to: '/admin?tab=pages&sub=settings', label: 'Site Settings' };
 }

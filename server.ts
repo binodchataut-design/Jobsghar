@@ -999,6 +999,9 @@ async function startServer() {
       [
         'User-agent: Googlebot',
         'Allow: /',
+        'Disallow: /admin',
+        'Disallow: /resume-builder/editor',
+        'Disallow: /resume-builder/print',
         '',
         'User-agent: Mediapartners-Google',
         'Allow: /',
