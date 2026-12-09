@@ -1,4 +1,4 @@
-"""Scout agent: visits listing & individual detail pages across Tier 1/2/3 Nepal sources."""
+"""Scout agent: per-source multi-tier crawler with curl_cffi, JSON-LD, sitemap fallback, and detail extraction."""
 
 from __future__ import annotations
 
@@ -6,28 +6,82 @@ import json
 import os
 import re
 import time
-from datetime import timedelta
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 import httpx
 import yaml
 from bs4 import BeautifulSoup
 
-from config import AGENTS_DIR, ScoutItem, bs_to_ad_iso, today_nepal_ad
+from config import AGENTS_DIR, ScoutItem, SourceRunStat, bs_to_ad_iso, today_nepal_ad
+
+try:
+    from curl_cffi import requests as curl_requests  # type: ignore
+
+    HAS_CURL_CFFI = True
+except Exception:
+    curl_requests = None
+    HAS_CURL_CFFI = False
 
 SOURCES_PATH = AGENTS_DIR / "sources.yaml"
-DEFAULT_HEADERS = {
-    "User-Agent": "JobsGharNewsroomBot/1.1 (+https://jobsghar.com; polite-crawler)",
+
+BROWSER_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+    ),
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Accept-Language": "en-US,en;q=0.9,ne;q=0.8",
 }
 
 AD_DATE_RE = re.compile(r"\b(202[5-9]|203[0-5])[-/.](\d{1,2})[-/.](\d{1,2})\b")
 BS_DATE_RE = re.compile(r"\b(208[2-9]|209[0-5])[-/.](\d{1,2})[-/.](\d{1,2})\b")
+MONTH_DATE_RE = re.compile(
+    r"\b(?:(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|"
+    r"Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(\d{1,2}),?\s+(202[5-9]|203[0-5])"
+    r"|(\d{1,2})\s+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|"
+    r"Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?),?\s+(202[5-9]|203[0-5]))\b",
+    re.I,
+)
+RELATIVE_DAYS_RE = re.compile(
+    r"\b(\d{1,3})\s+days?\s+(?:left|remaining|from\s+now|to\s+apply)\b", re.I
+)
+RELATIVE_WEEKS_RE = re.compile(
+    r"\b(\d{1,2})\s+weeks?\s+(?:left|remaining|from\s+now)\b", re.I
+)
+RELATIVE_MONTHS_RE = re.compile(
+    r"\b(\d{1,2})\s+months?\s+(?:left|remaining|from\s+now)\b", re.I
+)
+EXPIRES_TODAY_RE = re.compile(
+    r"\b(?:expires?\s+today|last\s+day\s+today|closing\s+today|today\s+is\s+the\s+last\s+day)\b",
+    re.I,
+)
 IFB_RE = re.compile(r"\b((?:IFB|NCB|ICB|PSC|ADV|CONTRACT)[\s:/#-]*[A-Z0-9/-]{3,32})\b", re.I)
-SALARY_RE = re.compile(r"(?:NPR|NRs\.?|Rs\.?)\s*[\d,]+(?:\s*[-–to]+\s*(?:NPR|NRs\.?|Rs\.?)?\s*[\d,]+)?", re.I)
+SALARY_RE = re.compile(
+    r"(?:NPR|NRs\.?|Rs\.?)\s*[\d,]+(?:\s*[-–to]+\s*(?:NPR|NRs\.?|Rs\.?)?\s*[\d,]+)?",
+    re.I,
+)
+
+MONTH_MAP = {
+    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+    "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+}
+
+# Generic nav/utility paths that are never individual listings
+GLOBAL_EXCLUDE_SUBSTRINGS = (
+    "javascript:", "mailto:", "tel:", "facebook.com", "twitter.com", "x.com",
+    "linkedin.com", "instagram.com", "youtube.com", "tiktok.com", "play.google.com",
+    "apps.apple.com", "/login", "/signin", "/sign-in", "/register", "/signup",
+    "/sign-up", "/forgot-password", "/privacy", "/terms", "/cookie", "/contact",
+    "/about-us", "/faq", "/pricing", "/advertise",
+)
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 def load_sources_config(path: Path = SOURCES_PATH) -> dict[str, Any]:
@@ -36,43 +90,283 @@ def load_sources_config(path: Path = SOURCES_PATH) -> dict[str, Any]:
 
 
 def _extract_deadlines(text: str) -> tuple[str, str | None]:
-    bs_match = BS_DATE_RE.search(text or "")
+    """Extract AD ISO deadline and optional BS date from absolute, month-name, BS, or relative phrases."""
+    body = text or ""
+    today = today_nepal_ad()
+
+    bs_match = BS_DATE_RE.search(body)
     bs_str = (
         f"{bs_match.group(1)}-{int(bs_match.group(2)):02d}-{int(bs_match.group(3)):02d}"
         if bs_match
         else None
     )
-    ad_match = AD_DATE_RE.search(text or "")
+
+    ad_match = AD_DATE_RE.search(body)
     if ad_match:
         ad_str = f"{ad_match.group(1)}-{int(ad_match.group(2)):02d}-{int(ad_match.group(3)):02d}"
         return ad_str, bs_str
+
+    m_match = MONTH_DATE_RE.search(body)
+    if m_match:
+        if m_match.group(1):
+            mo = MONTH_MAP.get(m_match.group(1)[:3].lower(), 0)
+            day = int(m_match.group(2))
+            yr = int(m_match.group(3))
+        else:
+            day = int(m_match.group(4))
+            mo = MONTH_MAP.get(m_match.group(5)[:3].lower(), 0)
+            yr = int(m_match.group(6))
+        if 1 <= mo <= 12 and 1 <= day <= 31:
+            return f"{yr:04d}-{mo:02d}-{day:02d}", bs_str
+
     if bs_str:
         converted = bs_to_ad_iso(bs_str)
         if converted:
             return converted, bs_str
+
+    if EXPIRES_TODAY_RE.search(body):
+        return today.isoformat(), bs_str
+
+    rel_days = RELATIVE_DAYS_RE.search(body)
+    if rel_days:
+        days = max(0, min(int(rel_days.group(1)), 180))
+        return (today + timedelta(days=days)).isoformat(), bs_str
+
+    rel_weeks = RELATIVE_WEEKS_RE.search(body)
+    if rel_weeks:
+        weeks = max(1, min(int(rel_weeks.group(1)), 26))
+        return (today + timedelta(days=weeks * 7)).isoformat(), bs_str
+
+    rel_months = RELATIVE_MONTHS_RE.search(body)
+    if rel_months:
+        months = max(1, min(int(rel_months.group(1)), 6))
+        return (today + timedelta(days=months * 30)).isoformat(), bs_str
+
     return "", bs_str
 
 
-def _fetch_html(client: httpx.Client, url: str) -> str | None:
-    for attempt in range(2):
+class _ResilientFetcher:
+    """HTTP fetcher using curl_cffi browser impersonation when available, with httpx fallback."""
+
+    def __init__(self, timeout: float = 10.0):
+        self.timeout = timeout
+        self._curl_session = (
+            curl_requests.Session(impersonate="chrome") if HAS_CURL_CFFI else None
+        )
+        self._httpx_client = httpx.Client(
+            headers=BROWSER_HEADERS, timeout=timeout, follow_redirects=True
+        )
+
+    def get(self, url: str) -> tuple[int, str, str | None]:
+        """Return (http_status, text, error_message)."""
+        last_err: str | None = None
+
+        if self._curl_session is not None:
+            for attempt in range(2):
+                try:
+                    resp = self._curl_session.get(
+                        url,
+                        timeout=self.timeout,
+                        allow_redirects=True,
+                        headers={"Accept-Language": "en-US,en;q=0.9,ne;q=0.8"},
+                    )
+                    code = int(resp.status_code)
+                    if code == 200 and resp.text:
+                        return code, resp.text, None
+                    last_err = f"HTTP {code}"
+                    if code in (403, 429, 520, 521, 522, 523, 524):
+                        time.sleep(0.5 * (attempt + 1))
+                        continue
+                    return code, resp.text or "", last_err
+                except Exception as exc:
+                    last_err = f"{type(exc).__name__}: {str(exc)[:110]}"
+                    if "timed out" in last_err.lower() or "timeout" in last_err.lower():
+                        return 0, "", last_err
+                    time.sleep(0.4)
+
         try:
-            resp = client.get(url, follow_redirects=True)
-            if resp.status_code == 200 and resp.text:
-                return resp.text
-        except httpx.HTTPError:
+            resp = self._httpx_client.get(url)
+            code = int(resp.status_code)
+            if code == 200 and resp.text:
+                return code, resp.text, None
+            last_err = f"HTTP {code}"
+            return code, resp.text or "", last_err
+        except Exception as exc:
+            last_err = f"{type(exc).__name__}: {str(exc)[:110]}"
+
+        return 0, "", last_err or "Request failed"
+
+    def close(self) -> None:
+        try:
+            self._httpx_client.close()
+        except Exception:
             pass
-        time.sleep(0.8 * (attempt + 1))
-    return None
+        if self._curl_session is not None:
+            try:
+                self._curl_session.close()
+            except Exception:
+                pass
 
 
-def _extract_detail_page(client: httpx.Client, url: str, fallback_text: str) -> dict[str, str]:
+def _same_site(base_url: str, candidate_url: str) -> bool:
+    b_host = urlparse(base_url).netloc.lower().replace("www.", "")
+    c_host = urlparse(candidate_url).netloc.lower().replace("www.", "")
+    if not b_host or not c_host:
+        return False
+    return c_host == b_host or c_host.endswith("." + b_host)
+
+
+def _url_matches_source(url: str, src: dict[str, Any]) -> bool:
+    lower = url.lower()
+    if not lower.startswith(("http://", "https://")):
+        return False
+    if not _same_site(src["url"], url):
+        return False
+    if any(bad in lower for bad in GLOBAL_EXCLUDE_SUBSTRINGS):
+        return False
+    for exc in src.get("url_exclude_patterns") or []:
+        if exc.lower() in lower:
+            return False
+
+    # Skip bare homepage
+    parsed = urlparse(url)
+    if parsed.path.strip("/") == "" and not parsed.query:
+        return False
+
+    include_regex = src.get("url_include_regex")
+    if include_regex:
+        try:
+            if re.search(include_regex, url, re.I):
+                return True
+        except re.error:
+            pass
+        # If regex was explicitly configured and didn't match, still check include_patterns if present
+        patterns = src.get("url_include_patterns") or []
+        if not patterns:
+            return False
+        return any(p.lower() in lower for p in patterns)
+
+    patterns = src.get("url_include_patterns") or []
+    if patterns:
+        return any(p.lower() in lower for p in patterns)
+
+    return True
+
+
+def _extract_jsonld_candidates(html: str, base_url: str, src: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
+    """Extract (url, title, jsonld_obj) from embedded JobPosting or ItemList JSON-LD."""
+    soup = BeautifulSoup(html, "lxml")
+    found: list[tuple[str, str, dict[str, Any]]] = []
+    for script in soup.find_all("script", type="application/ld+json"):
+        raw = (script.string or "").strip()
+        if not raw:
+            continue
+        try:
+            data = json.loads(raw)
+        except Exception:
+            continue
+
+        queue: list[Any] = data if isinstance(data, list) else [data]
+        while queue:
+            obj = queue.pop(0)
+            if not isinstance(obj, dict):
+                continue
+            if "@graph" in obj and isinstance(obj["@graph"], list):
+                queue.extend(obj["@graph"])
+            otype = obj.get("@type")
+            if otype == "JobPosting":
+                url = str(obj.get("url") or obj.get("sameAs") or "").strip()
+                title = str(obj.get("title") or "").strip()
+                if url:
+                    full_url = urljoin(base_url, url)
+                    found.append((full_url, title or "Job Vacancy", obj))
+            elif otype == "ItemList" and isinstance(obj.get("itemListElement"), list):
+                for el in obj["itemListElement"]:
+                    if not isinstance(el, dict):
+                        continue
+                    item = el.get("item") if isinstance(el.get("item"), dict) else el
+                    url = str(item.get("url") or el.get("url") or "").strip()
+                    title = str(item.get("name") or item.get("title") or "").strip()
+                    if url:
+                        full_url = urljoin(base_url, url)
+                        if _url_matches_source(full_url, src):
+                            found.append((full_url, title or full_url.rsplit("/", 1)[-1], item))
+    return found
+
+
+def _extract_sitemap_candidates(
+    fetcher: _ResilientFetcher,
+    sitemap_url: str,
+    src: dict[str, Any],
+    limit: int = 8,
+) -> list[tuple[str, str]]:
+    """Fallback: fetch sitemap.xml (or 1 child sitemap) and return matching listing URLs."""
+    status, xml_text, _ = fetcher.get(sitemap_url)
+    if status != 200 or not xml_text or "<" not in xml_text:
+        return []
+
+    urls: list[str] = []
+    sub_sitemaps: list[str] = []
+
+    try:
+        root = ET.fromstring(xml_text.encode("utf-8", errors="ignore"))
+        for elem in root.iter():
+            tag = elem.tag.rsplit("}", 1)[-1].lower()
+            if tag == "loc" and elem.text:
+                loc = elem.text.strip()
+                if loc.endswith(".xml") or "sitemap" in loc.lower():
+                    sub_sitemaps.append(loc)
+                else:
+                    urls.append(loc)
+    except ET.ParseError:
+        for loc in re.findall(r"<loc>\s*(https?://[^<\s]+)\s*</loc>", xml_text, re.I):
+            if loc.endswith(".xml") or "sitemap" in loc.lower():
+                sub_sitemaps.append(loc)
+            else:
+                urls.append(loc)
+
+    # If sitemap index, inspect the first job/post-related child sitemap
+    if not urls and sub_sitemaps:
+        preferred = [s for s in sub_sitemaps if any(k in s.lower() for k in ("job", "vacanc", "post", "tender", "notice"))]
+        target_sub = preferred[0] if preferred else sub_sitemaps[0]
+        s_status, s_xml, _ = fetcher.get(target_sub)
+        if s_status == 200 and s_xml:
+            for loc in re.findall(r"<loc>\s*(https?://[^<\s]+)\s*</loc>", s_xml, re.I):
+                urls.append(loc)
+
+    matched: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    for u in urls:
+        if u in seen:
+            continue
+        if _url_matches_source(u, src):
+            seen.add(u)
+            slug_part = urlparse(u).path.strip("/").rsplit("/", 1)[-1]
+            inferred_title = re.sub(r"[-_]+", " ", re.sub(r"-\d+$", "", slug_part)).strip().title()
+            matched.append((u, inferred_title or src["name"]))
+            if len(matched) >= limit:
+                break
+    return matched
+
+
+def _extract_detail_page(
+    fetcher: _ResilientFetcher,
+    url: str,
+    fallback_text: str,
+) -> dict[str, str]:
     """
     Visit an individual job/tender detail page and extract maximum structured factual detail
     from JSON-LD JobPosting + main article/content containers.
     """
-    html = _fetch_html(client, url)
-    if not html:
-        return {"raw_text": fallback_text}
+    status, html, _ = fetcher.get(url)
+    if status != 200 or not html:
+        ad_dl, bs_dl = _extract_deadlines(fallback_text)
+        res = {"raw_text": fallback_text}
+        if ad_dl:
+            res["deadline_ad"] = ad_dl
+        if bs_dl:
+            res["deadline_bs"] = bs_dl
+        return res
 
     soup = BeautifulSoup(html, "lxml")
     extracted: dict[str, str] = {}
@@ -85,26 +379,43 @@ def _extract_detail_page(client: httpx.Client, url: str, fallback_text: str) -> 
             for obj in objs:
                 if not isinstance(obj, dict):
                     continue
+                if "@graph" in obj and isinstance(obj["@graph"], list):
+                    objs.extend(obj["@graph"])
                 if obj.get("@type") == "JobPosting":
-                    if isinstance(obj.get("title"), str):
+                    if isinstance(obj.get("title"), str) and obj["title"].strip():
                         extracted["title"] = obj["title"].strip()
                     org = obj.get("hiringOrganization")
-                    if isinstance(org, dict) and isinstance(org.get("name"), str):
+                    if isinstance(org, dict) and isinstance(org.get("name"), str) and org["name"].strip():
                         extracted["organization"] = org["name"].strip()
                     loc = obj.get("jobLocation")
+                    if isinstance(loc, list) and loc:
+                        loc = loc[0]
                     if isinstance(loc, dict):
                         addr = loc.get("address") or {}
-                        if isinstance(addr, dict) and isinstance(addr.get("addressLocality"), str):
-                            extracted["location"] = addr["addressLocality"].strip()
-                    if isinstance(obj.get("employmentType"), str):
-                        extracted["job_type"] = obj["employmentType"].strip()
-                    if isinstance(obj.get("validThrough"), str):
+                        if isinstance(addr, dict):
+                            city = addr.get("addressLocality") or addr.get("addressRegion")
+                            if isinstance(city, str) and city.strip():
+                                extracted["location"] = city.strip()
+                    emp = obj.get("employmentType")
+                    if isinstance(emp, list) and emp:
+                        emp = emp[0]
+                    if isinstance(emp, str) and emp.strip():
+                        extracted["job_type"] = emp.strip()
+                    if isinstance(obj.get("validThrough"), str) and obj["validThrough"].strip():
                         extracted["deadline_ad"] = obj["validThrough"].strip()[:10]
-                    if isinstance(obj.get("description"), str):
+                    if isinstance(obj.get("description"), str) and obj["description"].strip():
                         clean_desc = BeautifulSoup(obj["description"], "lxml").get_text("\n", strip=True)
                         extracted["jsonld_desc"] = clean_desc
         except Exception:
             continue
+
+    # Grab page <h1> if JSON-LD didn't supply title
+    if not extracted.get("title"):
+        h1 = soup.find("h1")
+        if h1:
+            h1_txt = " ".join(h1.get_text(" ", strip=True).split())
+            if 6 <= len(h1_txt) <= 160:
+                extracted["title"] = h1_txt
 
     # 2. Remove chrome/navigation and harvest full main content text
     for tag in soup(["script", "style", "noscript", "nav", "footer", "header", "aside"]):
@@ -113,7 +424,9 @@ def _extract_detail_page(client: httpx.Client, url: str, fallback_text: str) -> 
     main_node = (
         soup.find("main")
         or soup.find("article")
-        or soup.select_one(".job-detail, .job-description, .notice-detail, #content, .content")
+        or soup.select_one(
+            ".job-detail, .job-description, #job-detail, .vacancy-detail, .notice-detail, #content, .content"
+        )
         or soup.body
     )
     full_text = main_node.get_text("\n", strip=True) if main_node else fallback_text
@@ -134,7 +447,11 @@ def _extract_detail_page(client: httpx.Client, url: str, fallback_text: str) -> 
     if sal_m:
         extracted["salary"] = sal_m.group(0).strip()[:80]
 
+    # Extract deadlines from both detail text and listing card fallback
     ad_dl, bs_dl = _extract_deadlines(combined)
+    if not ad_dl:
+        ad_dl, bs_dl_fb = _extract_deadlines(fallback_text)
+        bs_dl = bs_dl or bs_dl_fb
     if ad_dl and not extracted.get("deadline_ad"):
         extracted["deadline_ad"] = ad_dl
     if bs_dl:
@@ -144,13 +461,14 @@ def _extract_detail_page(client: httpx.Client, url: str, fallback_text: str) -> 
 
 
 def _build_offline_test_fixtures() -> list[ScoutItem]:
-    """Rich deterministic fallback items used when live portals are unreachable during --test."""
+    """Rich deterministic fallback items used when --offline is passed."""
     today = today_nepal_ad()
     d_job = (today + timedelta(days=18)).isoformat()
     d_tender = (today + timedelta(days=24)).isoformat()
     return [
         ScoutItem(
             type="job",
+            source_id="lok-sewa-aayog",
             title="Section Officer (Administration & Public Management)",
             organization="Public Service Commission (Lok Sewa Aayog)",
             location="Kathmandu",
@@ -167,19 +485,12 @@ def _build_offline_test_fixtures() -> list[ScoutItem]:
             raw_text=(
                 "Role Overview: Public Service Commission (Lok Sewa Aayog) invites online "
                 "applications from eligible Nepali citizens for Gazetted Third-Class Section "
-                "Officer roles across Nepal Administration, Foreign Affairs, and Audit services. "
-                "Responsibilities include drafting policy memos, managing public service delivery, "
-                "supervising staff, and ensuring statutory compliance. Requirements: Bachelor degree "
-                "from a recognized university, age 21-35 (40 for women), written exam & IT test. "
-                "Apply online via psconline1.psc.gov.np with citizenship and transcripts."
-            ),
-            about_org_raw=(
-                "The Public Service Commission (Lok Sewa Aayog) is Nepal's constitutional body "
-                "responsible for conducting fair, merit-based civil service examinations."
+                "Officer roles across Nepal Administration, Foreign Affairs, and Audit services."
             ),
         ),
         ScoutItem(
             type="job",
+            source_id="merojob",
             title="Senior React & Node.js Software Engineer",
             organization="Himalayan FinTech Pvt. Ltd.",
             location="Lalitpur",
@@ -193,18 +504,13 @@ def _build_offline_test_fixtures() -> list[ScoutItem]:
             deadline_ad=d_job,
             raw_text=(
                 "Responsibilities: Architect and maintain digital banking and payment web portals "
-                "using React, TypeScript, Node.js, and PostgreSQL. Lead code reviews, optimize "
-                "REST APIs, and mentor junior engineers. Qualifications: Bachelor in CS/IT, 4+ years "
-                "production React & Node.js experience, familiarity with Nepal payment gateways "
-                "(ConnectIPS, Fonepay). Benefits: SSF, Dashain bonus, medical insurance, hybrid work."
-            ),
-            about_org_raw=(
-                "Himalayan FinTech builds digital banking and merchant settlement platforms for "
-                "Nepali BFIs and cooperatives from its engineering hub in Lalitpur."
+                "using React, TypeScript, Node.js, and PostgreSQL. Qualifications: Bachelor in CS/IT, "
+                "4+ years production React & Node.js experience."
             ),
         ),
         ScoutItem(
             type="tender",
+            source_id="bolpatra-egp",
             title="Supply and Installation of Municipal Solar Street Lights (NCB e-GP)",
             organization="Pokhara Metropolitan City",
             location="Pokhara",
@@ -218,48 +524,90 @@ def _build_offline_test_fixtures() -> list[ScoutItem]:
             deadline_bs="2083-01-21",
             raw_text=(
                 "Invitation for Electronic Bids (NCB) via PPMO e-GP portal for supplying, "
-                "delivering, installing, and commissioning LED solar street lighting systems across "
-                "Wards 1 to 10 of Pokhara Metropolitan City (Kaski). Eligible Nepali contractors "
-                "with valid firm registration, PAN/VAT, latest tax clearance, and 2+ years solar "
-                "experience may download documents and submit e-bids on bolpatra.gov.np."
+                "delivering, installing, and commissioning LED solar street lighting systems."
             ),
         ),
     ]
 
 
-def scout_blog_topics(max_items: int = 2, skip_http: bool = False) -> list[ScoutItem]:
+def scout_blog_topics(
+    max_items: int = 2,
+    skip_http: bool = False,
+    fetcher: _ResilientFetcher | None = None,
+) -> tuple[list[ScoutItem], list[SourceRunStat]]:
     """
-    Crawl Tier-3 blog discovery headings strictly for topic-gap inspiration (never copying articles)
-    and combine with evergreen Nepali career seeds.
+    Crawl Tier-3 blog discovery headings strictly for topic-gap inspiration (never copying articles),
+    record per-source stats, and combine with evergreen Nepali career seeds.
     """
     cfg = load_sources_config()
     discovered_headings: list[str] = []
+    blog_stats: list[SourceRunStat] = []
+    own_fetcher = fetcher is None
+    if own_fetcher and not skip_http:
+        timeout = float(os.getenv("AGENT_HTTP_TIMEOUT_SEC", "12"))
+        fetcher = _ResilientFetcher(timeout=timeout)
 
-    if not skip_http:
-        timeout = float(os.getenv("AGENT_HTTP_TIMEOUT_SEC", "10"))
-        with httpx.Client(headers=DEFAULT_HEADERS, timeout=timeout) as client:
-            for src in cfg.get("blog_discovery_sources", []):
-                html = _fetch_html(client, src["url"])
-                if not html:
-                    continue
-                soup = BeautifulSoup(html, "lxml")
-                for el in soup.select(src.get("heading_selector", "h2, h3"))[:8]:
-                    txt = " ".join(el.get_text(" ", strip=True).split())
-                    if 16 <= len(txt) <= 120:
-                        discovered_headings.append(txt)
+    try:
+        for src in cfg.get("blog_discovery_sources", []):
+            enabled = bool(src.get("enabled", True))
+            stat = SourceRunStat(
+                source_id=src.get("id", "blog-source"),
+                name=src.get("name", "Blog Source"),
+                tier=3,
+                type="blog",
+                url=src.get("url", ""),
+                enabled=enabled,
+                last_run_at=_now_iso(),
+            )
+            if not enabled:
+                stat.last_error = "Disabled in sources.yaml"
+                blog_stats.append(stat)
+                continue
+
+            if not skip_http and fetcher is not None:
+                status, html, err = fetcher.get(src["url"])
+                stat.http_status = status
+                stat.response_bytes = len(html.encode("utf-8", errors="ignore")) if html else 0
+                if err:
+                    stat.last_error = err
+                if status == 200 and html:
+                    soup = BeautifulSoup(html, "lxml")
+                    headings = soup.select(src.get("heading_selector", "h1, h2, h3, article a"))
+                    stat.raw_links = len(headings)
+                    kept = 0
+                    for el in headings[:20]:
+                        txt = " ".join(el.get_text(" ", strip=True).split())
+                        if 18 <= len(txt) <= 130 and not any(
+                            b in txt.lower() for b in ("login", "sign up", "register", "cookie", "privacy")
+                        ):
+                            discovered_headings.append(txt)
+                            kept += 1
+                            if kept >= 6:
+                                break
+                    stat.links_found = kept
+                    if kept == 0 and not stat.last_error:
+                        stat.last_error = "No topic headings matched selector"
+            blog_stats.append(stat)
+    finally:
+        if own_fetcher and fetcher is not None:
+            fetcher.close()
 
     topics = cfg.get("blog_topics", [])[:max_items]
     trend_note = (
         f"Current Nepal portal trending topics observed (for gap awareness only, DO NOT copy): "
-        f"{'; '.join(discovered_headings[:6])}"
+        f"{'; '.join(discovered_headings[:8])}"
         if discovered_headings
         else ""
     )
+
+    # Attribute blog drafts to the first healthy Tier-3 discovery source (or editorial scout)
+    healthy_blog_src = next((s.source_id for s in blog_stats if s.links_found > 0), "merojob-blog")
     items: list[ScoutItem] = []
     for entry in topics:
         items.append(
             ScoutItem(
                 type="blog",
+                source_id=healthy_blog_src,
                 title=entry["topic"],
                 organization="JobsGhar Editorial",
                 location="Nepal",
@@ -274,68 +622,150 @@ def scout_blog_topics(max_items: int = 2, skip_http: bool = False) -> list[Scout
                 keywords_hint=entry.get("keywords", []),
             )
         )
-    return items
+    return items, blog_stats
+
+
+def _discover_source_candidates(
+    fetcher: _ResilientFetcher,
+    src: dict[str, Any],
+    per_source_limit: int,
+) -> tuple[list[tuple[str, str, str]], SourceRunStat]:
+    """
+    Run 3-stage link discovery for a single source:
+    1. HTML selector + URL include/exclude filters
+    2. Embedded JSON-LD JobPosting / ItemList
+    3. sitemap.xml fallback when HTML yields 0 kept links
+    Returns ([(url, title, card_text), ...], SourceRunStat).
+    """
+    stat = SourceRunStat(
+        source_id=src.get("id", "unknown"),
+        name=src.get("name", "Unknown Source"),
+        tier=int(src.get("tier", 2)),
+        type=src.get("type", "job"),
+        url=src.get("url", ""),
+        enabled=bool(src.get("enabled", True)),
+        last_run_at=_now_iso(),
+    )
+
+    if not stat.enabled:
+        stat.last_error = "Disabled in sources.yaml"
+        return [], stat
+
+    status, html, err = fetcher.get(src["url"])
+    stat.http_status = status
+    stat.response_bytes = len(html.encode("utf-8", errors="ignore")) if html else 0
+
+    candidates: list[tuple[str, str, str]] = []
+    seen_urls: set[str] = set()
+
+    if status == 200 and html:
+        soup = BeautifulSoup(html, "lxml")
+        all_anchors = soup.find_all("a", href=True)
+        stat.raw_links = len(all_anchors)
+
+        # Stage 1: Configured CSS selector + URL filters
+        selector = src.get("link_selector", "a[href]")
+        selected_anchors = soup.select(selector)
+        # Also append general anchors if configured selector was too narrow
+        for anchor in list(selected_anchors) + all_anchors:
+            if len(candidates) >= per_source_limit * 2:
+                break
+            href = (anchor.get("href") or "").strip()
+            if not href or href.startswith("#") or href.startswith("javascript:"):
+                continue
+            full_url = urljoin(src["url"], href)
+            if full_url in seen_urls or not _url_matches_source(full_url, src):
+                continue
+            title = " ".join(anchor.get_text(" ", strip=True).split())
+            if len(title) < 5:
+                # Try aria-label or title attr
+                title = (anchor.get("title") or anchor.get("aria-label") or "").strip()
+            if len(title) < 5:
+                slug_part = urlparse(full_url).path.strip("/").rsplit("/", 1)[-1]
+                title = re.sub(r"[-_]+", " ", re.sub(r"-\d+$", "", slug_part)).strip().title()
+            if len(title) < 5:
+                continue
+
+            seen_urls.add(full_url)
+            parent_text = (
+                " ".join(anchor.parent.get_text(" ", strip=True).split())
+                if anchor.parent
+                else title
+            )
+            candidates.append((full_url, title[:180], parent_text[:1200]))
+
+        # Stage 2: Embedded JSON-LD JobPosting / ItemList fallback
+        if len(candidates) < per_source_limit:
+            jsonld_hits = _extract_jsonld_candidates(html, src["url"], src)
+            for j_url, j_title, _ in jsonld_hits:
+                if j_url not in seen_urls:
+                    seen_urls.add(j_url)
+                    candidates.append((j_url, j_title[:180], j_title))
+                    stat.discovery_method = "jsonld"
+                    if len(candidates) >= per_source_limit * 2:
+                        break
+
+    # Stage 3: sitemap.xml fallback when HTML/JSON-LD yielded 0 kept links
+    if not candidates and src.get("sitemap_url"):
+        sm_hits = _extract_sitemap_candidates(
+            fetcher, src["sitemap_url"], src, limit=per_source_limit * 2
+        )
+        if sm_hits:
+            stat.discovery_method = "sitemap"
+            for sm_url, sm_title in sm_hits:
+                if sm_url not in seen_urls:
+                    seen_urls.add(sm_url)
+                    candidates.append((sm_url, sm_title[:180], sm_title))
+
+    stat.links_found = len(candidates)
+    if not candidates:
+        if err:
+            stat.last_error = err
+        elif stat.raw_links == 0:
+            stat.last_error = "JS-rendered / SPA shell (0 HTML links; sitemap empty)"
+        else:
+            stat.last_error = f"0/{stat.raw_links} links matched portal URL patterns"
+
+    return candidates[:per_source_limit], stat
 
 
 def run_scout(
-    max_per_type: int = 3,
+    per_source_limit: int = 2,
+    blog_limit: int = 2,
     allow_offline_fallback: bool = True,
     offline: bool = False,
-) -> list[ScoutItem]:
-    """Fetch listings prioritized by Tier 1 official sources first, then Tier 2 Top 10 portals."""
+) -> tuple[list[ScoutItem], list[SourceRunStat]]:
+    """
+    Fetch listings across ALL enabled Tier 1, Tier 2, and Tier 3 sources using per-source quotas
+    so Tier 1 never starves Tier 2 job portals or Tier 3 blog discovery.
+    """
     cfg = load_sources_config()
     sources = sorted(cfg.get("sources", []), key=lambda s: int(s.get("tier", 2)))
-    delay = float(os.getenv("AGENT_REQUEST_DELAY_SEC", "1.0"))
-    timeout = float(os.getenv("AGENT_HTTP_TIMEOUT_SEC", "12"))
+    delay = float(os.getenv("AGENT_REQUEST_DELAY_SEC", "0.6"))
+    timeout = float(os.getenv("AGENT_HTTP_TIMEOUT_SEC", "14"))
 
-    discovered: dict[str, list[ScoutItem]] = {"job": [], "tender": []}
+    discovered: list[ScoutItem] = []
+    all_stats: list[SourceRunStat] = []
 
     if not offline:
-        with httpx.Client(headers=DEFAULT_HEADERS, timeout=timeout) as client:
+        fetcher = _ResilientFetcher(timeout=timeout)
+        try:
             for src in sources:
                 item_type = src.get("type", "job")
-                if item_type not in discovered or len(discovered[item_type]) >= max_per_type:
+                if item_type not in ("job", "tender"):
                     continue
 
-                html = _fetch_html(client, src["url"])
-                if not html:
-                    time.sleep(delay)
-                    continue
+                candidates, stat = _discover_source_candidates(fetcher, src, per_source_limit)
+                all_stats.append(stat)
 
-                soup = BeautifulSoup(html, "lxml")
-                selector = src.get("link_selector", "a")
-                seen_urls: set[str] = set()
+                for full_url, title, card_text in candidates:
+                    detail = _extract_detail_page(fetcher, full_url, card_text)
+                    time.sleep(delay * 0.4)
 
-                for anchor in soup.select(selector):
-                    if len(discovered[item_type]) >= max_per_type:
-                        break
-                    title = " ".join(anchor.get_text(" ", strip=True).split())
-                    href = (anchor.get("href") or "").strip()
-                    if (
-                        len(title) < 12
-                        or not href
-                        or href.startswith("#")
-                        or href.startswith("javascript:")
-                    ):
-                        continue
-                    full_url = urljoin(src["url"], href)
-                    if full_url in seen_urls:
-                        continue
-                    seen_urls.add(full_url)
-
-                    parent_text = (
-                        " ".join(anchor.parent.get_text(" ", strip=True).split())
-                        if anchor.parent
-                        else title
-                    )
-
-                    # Deep-crawl individual listing detail page for maximum factual detail
-                    detail = _extract_detail_page(client, full_url, parent_text)
-                    time.sleep(delay * 0.5)
-
-                    discovered[item_type].append(
+                    discovered.append(
                         ScoutItem(
                             type=item_type,
+                            source_id=src["id"],
                             title=(detail.get("title") or title)[:180],
                             organization=detail.get("organization")
                             or src.get("default_organization", src["name"]),
@@ -345,7 +775,7 @@ def run_scout(
                             source_url=full_url,
                             source_name=src["name"],
                             source_trusted=bool(src.get("trusted", False)),
-                            raw_text=detail.get("raw_text") or parent_text[:4000],
+                            raw_text=detail.get("raw_text") or card_text[:4000],
                             job_type=detail.get("job_type", "Full-time"),
                             salary=detail.get("salary", ""),
                             notice_number=detail.get("notice_number", ""),
@@ -354,16 +784,21 @@ def run_scout(
                         )
                     )
 
-                time.sleep(delay)
+                time.sleep(delay * 0.5)
 
-    results: list[ScoutItem] = []
-    if allow_offline_fallback:
-        fallback = _build_offline_test_fixtures()
-        for kind in ("job", "tender"):
-            if not discovered[kind]:
-                discovered[kind] = [f for f in fallback if f.type == kind][:max_per_type]
+            blog_items, blog_stats = scout_blog_topics(
+                max_items=blog_limit, skip_http=False, fetcher=fetcher
+            )
+            all_stats.extend(blog_stats)
+        finally:
+            fetcher.close()
+    else:
+        blog_items, blog_stats = scout_blog_topics(max_items=blog_limit, skip_http=True)
+        all_stats.extend(blog_stats)
 
-    results.extend(discovered["job"][:max_per_type])
-    results.extend(discovered["tender"][:max_per_type])
-    results.extend(scout_blog_topics(max_items=min(max_per_type, 2), skip_http=offline))
-    return results
+    if allow_offline_fallback and not discovered:
+        discovered.extend(_build_offline_test_fixtures())
+
+    results = list(discovered)
+    results.extend(blog_items)
+    return results, all_stats

@@ -962,6 +962,43 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    function isValidAgentSourceStat(data, sourceId) {
+      return data.keys().hasAll([
+          'source_id', 'name', 'tier', 'type', 'url', 'enabled',
+          'http_status', 'response_bytes', 'raw_links', 'links_found',
+          'drafts_created', 'discovery_method', 'last_run_at', 'updated_at'
+        ])
+        && data.keys().hasOnly([
+          'source_id', 'name', 'tier', 'type', 'url', 'enabled',
+          'http_status', 'response_bytes', 'raw_links', 'links_found',
+          'drafts_created', 'discovery_method', 'last_run_at', 'last_error', 'updated_at'
+        ])
+        && data.source_id == sourceId
+        && data.source_id is string && data.source_id.size() >= 2 && data.source_id.size() <= 60
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.tier is int && data.tier >= 1 && data.tier <= 3
+        && data.type is string && data.type in ['job', 'tender', 'blog', 'blog-discovery']
+        && data.url is string && data.url.size() <= 300
+        && data.enabled is bool
+        && data.http_status is int && data.http_status >= 0 && data.http_status <= 599
+        && data.response_bytes is int && data.response_bytes >= 0
+        && data.raw_links is int && data.raw_links >= 0
+        && data.links_found is int && data.links_found >= 0
+        && data.drafts_created is int && data.drafts_created >= 0
+        && data.discovery_method is string && data.discovery_method.size() <= 32
+        && data.last_run_at is string && data.last_run_at.size() <= 64
+        && (!('last_error' in data) || (data.last_error is string && data.last_error.size() <= 240));
+    }
+
+    match /agent_source_stats/{sourceId} {
+      allow get, list: if isAdmin() || isAgent();
+      allow create, update: if (isAdmin() || isAgent())
+        && isValidId(sourceId)
+        && isValidAgentSourceStat(incoming(), sourceId)
+        && incoming().updated_at == request.time;
+      allow delete: if isAdmin() && isValidId(sourceId);
+    }
+
     match /agents/{agentId} {
       allow get: if isSignedIn() && isValidId(agentId) && request.auth.uid == agentId;
       allow list, create, update, delete: if false;

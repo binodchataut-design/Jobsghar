@@ -44,9 +44,11 @@ import {
   buildSampleTestDrafts,
   createDraftAdmin,
   deleteDraftAdmin,
+  fetchAgentSourceStatsAdmin,
   fetchAllDraftsAdmin,
   rejectDraftAdmin,
   updateDraftAdmin,
+  type AgentSourceStat,
 } from '../lib/draftStore';
 import { Link } from '../lib/router';
 import { ConfirmDialog } from '../components/admin/ConfirmDialog';
@@ -124,6 +126,7 @@ export function AdminReviewQueuePage({
   const [importError, setImportError] = useState('');
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [sourcesPanelOpen, setSourcesPanelOpen] = useState(false);
+  const [sourceStats, setSourceStats] = useState<Record<string, AgentSourceStat>>({});
 
   useEffect(() => {
     let active = true;
@@ -155,8 +158,12 @@ export function AdminReviewQueuePage({
   const loadDrafts = useCallback(async () => {
     setLoading(true);
     try {
-      const items = await fetchAllDraftsAdmin();
+      const [items, stats] = await Promise.all([
+        fetchAllDraftsAdmin(),
+        fetchAgentSourceStatsAdmin().catch(() => ({} as Record<string, AgentSourceStat>)),
+      ]);
       setDrafts(items);
+      setSourceStats(stats);
     } catch (err) {
       setToast({ type: 'error', text: formatDraftError(err) });
     } finally {
@@ -591,23 +598,74 @@ export function AdminReviewQueuePage({
                 >
                   {heading}
                 </p>
-                <ul className="space-y-1.5 text-xs">
-                  {CONFIGURED_AGENT_SOURCES.filter((s) => s.tier === tier).map((src) => (
-                    <li key={src.id} className="flex items-start justify-between gap-2">
-                      <a
-                        href={src.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-medium text-[#1F2A37] hover:text-[#2F73BF] hover:underline inline-flex items-center gap-1"
+                <ul className="space-y-2 text-xs">
+                  {CONFIGURED_AGENT_SOURCES.filter((s) => s.tier === tier).map((src) => {
+                    const st = sourceStats[src.id];
+                    const hasError = Boolean(st?.last_error);
+                    const hasRun = Boolean(st?.last_run_at);
+                    const ok = hasRun && !hasError;
+                    const shortTime = st?.last_run_at
+                      ? st.last_run_at.replace('T', ' ').slice(0, 16)
+                      : '';
+                    return (
+                      <li
+                        key={src.id}
+                        className="rounded-lg border border-[#EEF4FB] bg-[#FAFBFD] px-2.5 py-2 space-y-1"
                       >
-                        <span>{src.name}</span>
-                        <ExternalLink className="w-3 h-3 shrink-0 opacity-60" />
-                      </a>
-                      <span className="text-[10px] uppercase font-semibold text-[#5B6B7E] shrink-0">
-                        {src.kind === 'blog-discovery' ? 'topics' : src.kind}
-                      </span>
-                    </li>
-                  ))}
+                        <div className="flex items-start justify-between gap-2">
+                          <a
+                            href={src.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-[#1F2A37] hover:text-[#2F73BF] hover:underline inline-flex items-center gap-1"
+                          >
+                            <span>{src.name}</span>
+                            <ExternalLink className="w-3 h-3 shrink-0 opacity-60" />
+                          </a>
+                          <span className="text-[10px] uppercase font-semibold text-[#5B6B7E] shrink-0">
+                            {src.kind === 'blog-discovery' ? 'topics' : src.kind}
+                          </span>
+                        </div>
+
+                        {hasRun ? (
+                          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                            <span
+                              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-semibold ${
+                                ok
+                                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                                  : 'bg-rose-50 text-rose-800 border border-rose-200'
+                              }`}
+                            >
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full ${
+                                  ok ? 'bg-emerald-500' : 'bg-rose-500'
+                                }`}
+                              />
+                              {ok ? 'OK' : `HTTP ${st.http_status || 'ERR'}`}
+                            </span>
+                            <span className="text-[#5B6B7E]">
+                              {st.links_found} links · {st.drafts_created} drafts
+                            </span>
+                            {shortTime && (
+                              <span className="text-[#5B6B7E]/80 text-[10px] ml-auto">
+                                {shortTime} UTC
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <p className="text-[11px] text-[#5B6B7E]">
+                            Not yet run by pipeline
+                          </p>
+                        )}
+
+                        {hasError && st?.last_error && (
+                          <p className="text-[11px] text-rose-700 leading-snug break-words">
+                            {st.last_error}
+                          </p>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             ))}

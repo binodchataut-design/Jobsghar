@@ -1,10 +1,11 @@
-"""Deterministic pre-AI verifier: URL health, future deadline, scam filter, and dedupe hash."""
+"""Deterministic pre-AI verifier: URL health, smart relative/BS deadline parser, scam filter, and dedupe."""
 
 from __future__ import annotations
 
 import os
 import re
 from datetime import date, timedelta
+from typing import Optional
 from urllib.parse import urlparse
 
 import httpx
@@ -29,6 +30,57 @@ SCAM_PATTERNS = [
     re.compile(r"दर्ता\s*शुल्क\s*पठाउनु", re.I),
 ]
 
+REL_TODAY_RE = re.compile(r"\b(?:expires?|ends?|closing|closes?)\s+today\b|\blast\s+day\b", re.I)
+REL_TOMORROW_RE = re.compile(r"\b(?:expires?|ends?|closing)\s+tomorrow\b|\b1\s+day\s+(?:left|remaining)\b", re.I)
+REL_DAYS_RE = re.compile(r"\b(\d{1,3})\s+days?\s+(?:left|remaining|from\s+now|to\s+go)\b", re.I)
+REL_WEEKS_RE = re.compile(r"\b(\d{1,2})\s+weeks?\s+(?:left|remaining|from\s+now)\b", re.I)
+REL_MONTHS_RE = re.compile(r"\b(\d{1,2})\s+months?\s+(?:left|remaining|from\s+now)\b", re.I)
+BS_DATE_INLINE_RE = re.compile(r"\b(208[2-9]|209[0-5])[-/.](\d{1,2})[-/.](\d{1,2})\b")
+
+
+def parse_relative_or_bs_deadline(text: str, today: Optional[date] = None) -> tuple[Optional[str], Optional[str]]:
+    """
+    Convert relative deadlines ('14 days left', '3 days remaining', 'Expires today', '2 weeks left')
+    or Nepali BS dates ('2083-01-15') into an exact YYYY-MM-DD AD date string.
+    Returns (iso_ad_date, human_note).
+    """
+    ref = today or today_nepal_ad()
+    src = text or ""
+
+    if REL_TODAY_RE.search(src):
+        return ref.isoformat(), f"Deadline parsed from relative text ('Expires today' -> {ref.isoformat()})"
+
+    if REL_TOMORROW_RE.search(src):
+        target = (ref + timedelta(days=1)).isoformat()
+        return target, f"Deadline parsed from relative text ('1 day left' -> {target})"
+
+    m_days = REL_DAYS_RE.search(src)
+    if m_days:
+        n = min(120, max(0, int(m_days.group(1))))
+        target = (ref + timedelta(days=n)).isoformat()
+        return target, f"Deadline parsed from relative text ('{m_days.group(0)}' -> {target})"
+
+    m_weeks = REL_WEEKS_RE.search(src)
+    if m_weeks:
+        n = min(16, max(1, int(m_weeks.group(1))))
+        target = (ref + timedelta(days=n * 7)).isoformat()
+        return target, f"Deadline parsed from relative text ('{m_weeks.group(0)}' -> {target})"
+
+    m_months = REL_MONTHS_RE.search(src)
+    if m_months:
+        n = min(4, max(1, int(m_months.group(1))))
+        target = (ref + timedelta(days=n * 30)).isoformat()
+        return target, f"Deadline parsed from relative text ('{m_months.group(0)}' -> {target})"
+
+    m_bs = BS_DATE_INLINE_RE.search(src)
+    if m_bs:
+        bs_str = f"{m_bs.group(1)}-{int(m_bs.group(2)):02d}-{int(m_bs.group(3)):02d}"
+        converted = bs_to_ad_iso(bs_str)
+        if converted:
+            return converted, f"Deadline parsed from Nepali BS date ({bs_str} -> {converted})"
+
+    return None, None
+
 
 class VerificationResult(BaseModel):
     accepted: bool
@@ -43,14 +95,22 @@ def check_url_live(url: str, skip_http: bool = False) -> tuple[bool, int]:
     if skip_http:
         return True, 200
     timeout = float(os.getenv("AGENT_HTTP_TIMEOUT_SEC", "10"))
-    headers = {"User-Agent": "JobsGharNewsroomBot/1.0 (+https://jobsghar.com)"}
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36"
+    }
     try:
-        with httpx.Client(headers=headers, timeout=timeout, follow_redirects=True) as client:
-            resp = client.head(url)
-            if resp.status_code == 405 or resp.status_code == 403:
-                resp = client.get(url)
-            return 200 <= resp.status_code < 400, resp.status_code
-    except httpx.HTTPError:
+        try:
+            from curl_cffi import requests as cffi_requests  # type: ignore
+
+            resp = cffi_requests.get(url, impersonate="chrome", timeout=timeout, allow_redirects=True)
+            return 200 <= resp.status_code < 400, int(resp.status_code)
+        except ImportError:
+            with httpx.Client(headers=headers, timeout=timeout, follow_redirects=True) as client:
+                resp = client.head(url)
+                if resp.status_code in (403, 405):
+                    resp = client.get(url)
+                return 200 <= resp.status_code < 400, resp.status_code
+    except Exception:
         return False, 0
 
 
@@ -65,7 +125,7 @@ def load_existing_dedupe_hashes(dry_run: bool = False) -> tuple[set[str], dict[s
 
     for doc in db.collection("drafts").stream():
         data = doc.to_dict() or {}
-        h = data.get("dedupe_hash")
+        h = data.get("dedupe_hash") or doc.id
         if isinstance(h, str) and h:
             hashes.add(h)
 
@@ -112,13 +172,20 @@ def verify_item(
     notes: list[str] = []
     today = today_nepal_ad()
 
-    # 1. Resolve deadline (BS -> AD conversion if needed)
+    # 1. Resolve deadline: AD ISO -> explicit BS -> relative text ('14 days left', 'Expires today') -> +14d placeholder
     deadline_ad = (item.deadline_ad or "").strip()
     if not deadline_ad and item.deadline_bs:
         converted = bs_to_ad_iso(item.deadline_bs)
         if converted:
             deadline_ad = converted
-            notes.append(f"Deadline parsed from Nepali BS date ({item.deadline_bs})")
+            notes.append(f"Deadline parsed from Nepali BS date ({item.deadline_bs} -> {converted})")
+
+    if not deadline_ad and item.type in ("job", "tender"):
+        rel_ad, rel_note = parse_relative_or_bs_deadline(f"{item.title}\n{item.raw_text}", today=today)
+        if rel_ad:
+            deadline_ad = rel_ad
+            if rel_note:
+                notes.append(rel_note)
 
     if item.type in ("job", "tender"):
         if deadline_ad:
@@ -132,7 +199,7 @@ def verify_item(
                     )
             except ValueError:
                 deadline_ad = ""
-                notes.append("Could not parse deadline format; defaulted to 14 days for review")
+                notes.append("Could not parse deadline format; defaulted to +14d for review")
         if not deadline_ad:
             deadline_ad = (today + timedelta(days=14)).isoformat()
             notes.append("No explicit deadline found on source page; set +14d placeholder to verify")

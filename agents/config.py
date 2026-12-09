@@ -96,6 +96,7 @@ class ScoutItem(BaseModel):
     organization: str
     location: str = "Kathmandu"
     category: str = "Other"
+    source_id: str = ""
     source_url: str
     source_name: str
     source_trusted: bool = False
@@ -109,6 +110,26 @@ class ScoutItem(BaseModel):
     deadline_ad: str = ""
     deadline_bs: Optional[str] = None
     keywords_hint: list[str] = Field(default_factory=list)
+
+
+class SourceRunStat(BaseModel):
+    """Per-source execution telemetry stored in Firestore `agent_source_stats/{source_id}`."""
+
+    source_id: str
+    name: str
+    tier: int
+    type: str
+    url: str
+    enabled: bool = True
+    http_status: int = 0
+    response_bytes: int = 0
+    raw_links: int = 0
+    links_found: int = 0
+    drafts_created: int = 0
+    discovery_method: str = "html"
+    last_run_at: str = ""
+    last_error: Optional[str] = None
+
 
 
 class DraftDocument(BaseModel):

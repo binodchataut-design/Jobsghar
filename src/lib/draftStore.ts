@@ -913,3 +913,46 @@ export function buildSampleTestDrafts(): Array<Omit<StagingDraft, 'id' | 'create
     },
   ];
 }
+
+export interface AgentSourceStat {
+  source_id: string;
+  name: string;
+  tier: number;
+  type: string;
+  url: string;
+  enabled: boolean;
+  http_status: number;
+  response_bytes: number;
+  raw_links: number;
+  links_found: number;
+  drafts_created: number;
+  discovery_method?: string;
+  last_run_at: string;
+  last_error?: string;
+}
+
+export async function fetchAgentSourceStatsAdmin(): Promise<Record<string, AgentSourceStat>> {
+  const snap = await getDocs(collection(db, 'agent_source_stats'));
+  const map: Record<string, AgentSourceStat> = {};
+  for (const docSnap of snap.docs) {
+    const d = docSnap.data();
+    map[docSnap.id] = {
+      source_id: String(d.source_id || docSnap.id),
+      name: String(d.name || docSnap.id),
+      tier: Number(d.tier || 2),
+      type: String(d.type || 'job'),
+      url: String(d.url || ''),
+      enabled: d.enabled !== false,
+      http_status: Number(d.http_status || 0),
+      response_bytes: Number(d.response_bytes || 0),
+      raw_links: Number(d.raw_links || 0),
+      links_found: Number(d.links_found || 0),
+      drafts_created: Number(d.drafts_created || 0),
+      discovery_method: typeof d.discovery_method === 'string' ? d.discovery_method : undefined,
+      last_run_at: String(d.last_run_at || ''),
+      last_error: typeof d.last_error === 'string' && d.last_error ? d.last_error : undefined,
+    };
+  }
+  return map;
+}
+

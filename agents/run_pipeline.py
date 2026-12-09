@@ -10,7 +10,7 @@ from pathlib import Path
 # Allow running as `python agents/run_pipeline.py` from repo root
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from config import DraftDocument, OUTPUT_DIR, get_firestore_client
+from config import DraftDocument, OUTPUT_DIR, SourceRunStat, get_firestore_client
 from media_extractor import extract_organization_logo, generate_blog_cover_image
 from scout import run_scout
 from social_card import generate_social_card
@@ -34,21 +34,67 @@ def write_draft_to_firestore(draft: DraftDocument) -> str:
     return doc_id
 
 
-def run_pipeline(*, mode: str = "test", dry_run: bool = False, offline: bool = False) -> list[DraftDocument]:
-    max_per_type = 2 if mode == "test" else 10
-    print(f"=== JobsGhar Newsroom Pipeline (mode={mode}, dry_run={dry_run}, offline={offline}) ===")
+def write_source_stats_to_firestore(stats: list[SourceRunStat]) -> None:
+    """Persist per-source run telemetry to Firestore `agent_source_stats/{source_id}`."""
+    from firebase_admin import firestore  # type: ignore
+
+    db = get_firestore_client()
+    for s in stats:
+        payload = {
+            "source_id": s.source_id,
+            "name": s.name[:120],
+            "tier": int(s.tier),
+            "type": s.type[:32],
+            "url": s.url[:300],
+            "enabled": bool(s.enabled),
+            "http_status": int(s.http_status),
+            "response_bytes": int(s.response_bytes),
+            "raw_links": int(s.raw_links),
+            "links_found": int(s.links_found),
+            "drafts_created": int(s.drafts_created),
+            "discovery_method": (s.discovery_method or "html")[:32],
+            "last_run_at": s.last_run_at,
+            "updated_at": firestore.SERVER_TIMESTAMP,
+        }
+        if s.last_error:
+            payload["last_error"] = s.last_error[:240]
+        db.collection("agent_source_stats").document(s.source_id).set(payload)
+
+
+def run_pipeline(
+    *,
+    mode: str = "test",
+    dry_run: bool = False,
+    offline: bool = False,
+    per_source: int | None = None,
+) -> list[DraftDocument]:
+    per_source_limit = per_source if per_source is not None else (2 if mode == "test" else 4)
+    blog_limit = 2 if mode == "test" else 3
+    print(
+        f"=== JobsGhar Newsroom Pipeline (mode={mode}, per_source={per_source_limit}, "
+        f"dry_run={dry_run}, offline={offline}) ==="
+    )
 
     # 1. Load existing dedupe hashes & source rejection history
     existing_hashes, rejected_domains = load_existing_dedupe_hashes(dry_run=dry_run)
-    print(f"[1/5] Loaded {len(existing_hashes)} existing dedupe hashes, {len(rejected_domains)} logged domains")
+    print(
+        f"[1/5] Loaded {len(existing_hashes)} existing dedupe hashes, "
+        f"{len(rejected_domains)} logged domains"
+    )
 
-    # 2. Scout notices & blog topics (visits individual listing detail pages)
-    scout_items = run_scout(
-        max_per_type=max_per_type,
-        allow_offline_fallback=(mode == "test" or offline),
+    # 2. Scout notices & blog topics across ALL tiers (per-source quota)
+    scout_items, source_stats = run_scout(
+        per_source_limit=per_source_limit,
+        blog_limit=blog_limit,
+        allow_offline_fallback=offline,
         offline=offline,
     )
-    print(f"[2/5] Scout discovered {len(scout_items)} candidate items")
+    stats_by_id: dict[str, SourceRunStat] = {s.source_id: s for s in source_stats}
+    skip_reasons_by_source: dict[str, list[str]] = {}
+    print(
+        f"[2/5] Scout scanned {len(source_stats)} sources across Tiers 1-3 "
+        f"and discovered {len(scout_items)} candidate items"
+    )
 
     staged_drafts: list[DraftDocument] = []
     skipped = 0
@@ -63,7 +109,11 @@ def run_pipeline(*, mode: str = "test", dry_run: bool = False, offline: bool = F
         )
         if not ver.accepted:
             skipped += 1
-            print(f"  [SKIP] {item.type.upper():6s} | {item.title[:48]} -> {ver.reason}")
+            skip_reasons_by_source.setdefault(item.source_id, []).append(ver.reason)
+            print(
+                f"  [SKIP] {item.type.upper():6s} | {item.source_name[:18]:<18} | "
+                f"{item.title[:44]} -> {ver.reason}"
+            )
             continue
 
         notes = list(ver.confidence_notes)
@@ -146,26 +196,62 @@ def run_pipeline(*, mode: str = "test", dry_run: bool = False, offline: bool = F
         existing_hashes.add(ver.dedupe_hash)
         staged_drafts.append(draft)
 
-    # Save local JSON snapshot (also usable with "Import Draft JSON" in /admin/review-queue)
+        if item.source_id in stats_by_id:
+            stats_by_id[item.source_id].drafts_created += 1
+
+    # Annotate sources whose candidates were all skipped by verifier
+    for sid, reasons in skip_reasons_by_source.items():
+        st = stats_by_id.get(sid)
+        if st and st.drafts_created == 0 and not st.last_error:
+            st.last_error = f"Filtered: {reasons[0]}"
+
+    # Save local JSON snapshots
     out_json = OUTPUT_DIR / "latest_drafts.json"
     out_json.write_text(
         json.dumps([d.model_dump(exclude_none=True) for d in staged_drafts], indent=2, ensure_ascii=False),
         encoding="utf-8",
     )
+    stats_json = OUTPUT_DIR / "source_stats.json"
+    stats_json.write_text(
+        json.dumps([s.model_dump(exclude_none=True) for s in source_stats], indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
 
-    # Print summary table
+    if not dry_run and source_stats:
+        try:
+            write_source_stats_to_firestore(source_stats)
+        except Exception as exc:
+            print(f"[WARN] Could not persist agent_source_stats to Firestore: {exc}")
+
+    # Print per-source diagnostic report
+    print("\n=== Per-Source Run Report ===")
+    print(
+        f"{'TIER':<4} | {'SOURCE':<24} | {'HTTP':<4} | {'BYTES':>8} | "
+        f"{'RAW':>4} | {'KEPT':>4} | {'DRAFTS':>6} | STATUS / ERROR"
+    )
+    print("-" * 110)
+    for s in source_stats:
+        status_note = s.last_error if s.last_error else f"OK ({s.discovery_method})"
+        print(
+            f"T{s.tier:<3} | {s.name[:24]:<24} | {s.http_status:<4} | {s.response_bytes:>8} | "
+            f"{s.raw_links:>4} | {s.links_found:>4} | {s.drafts_created:>6} | {status_note[:42]}"
+        )
+    print("-" * 110)
+
+    # Print staged drafts summary table
     print("\n=== Staging Run Summary ===")
     print(f"{'TYPE':<8} | {'CONF':<6} | {'DEADLINE':<10} | {'TITLE':<44} | SOURCE")
-    print("-" * 105)
+    print("-" * 110)
     for d in staged_drafts:
         print(
             f"{d.type.upper():<8} | {d.confidence_score.upper():<6} | {(d.deadline_ad or 'Editorial'):<10} | "
             f"{d.title[:44]:<44} | {d.source_name}"
         )
-    print("-" * 105)
+    print("-" * 110)
     print(
         f"Staged: {len(staged_drafts)} | Skipped: {skipped} | "
-        f"Local JSON: {out_json} | Firestore write: {'SKIPPED (--dry-run)' if dry_run else 'WRITTEN'}"
+        f"Drafts JSON: {out_json} | Stats JSON: {stats_json} | "
+        f"Firestore write: {'SKIPPED (--dry-run)' if dry_run else 'WRITTEN'}"
     )
     return staged_drafts
 
@@ -173,14 +259,41 @@ def run_pipeline(*, mode: str = "test", dry_run: bool = False, offline: bool = F
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the JobsGhar Newsroom Staging Pipeline.")
     group = parser.add_mutually_exclusive_group()
-    group.add_argument("--test", action="store_true", help="Test mode: process 2 items per category.")
-    group.add_argument("--prod", action="store_true", help="Production mode: process up to 10 items per category.")
-    parser.add_argument("--dry-run", action="store_true", help="Generate cards & JSON locally without writing to Firestore.")
-    parser.add_argument("--offline", action="store_true", help="Use offline fixtures and skip live HTTP checks.")
+    group.add_argument(
+        "--test",
+        action="store_true",
+        help="Test mode: process 1-2 items per active source across all tiers.",
+    )
+    group.add_argument(
+        "--prod",
+        action="store_true",
+        help="Production mode: process up to 4 items per active source across all tiers.",
+    )
+    parser.add_argument(
+        "--per-source",
+        type=int,
+        default=None,
+        help="Override max candidate listings fetched per source.",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Generate cards & JSON locally without writing to Firestore.",
+    )
+    parser.add_argument(
+        "--offline",
+        action="store_true",
+        help="Use offline fixtures and skip live HTTP checks.",
+    )
     args = parser.parse_args()
 
     mode = "prod" if args.prod else "test"
-    run_pipeline(mode=mode, dry_run=args.dry_run, offline=args.offline)
+    run_pipeline(
+        mode=mode,
+        dry_run=args.dry_run,
+        offline=args.offline,
+        per_source=args.per_source,
+    )
 
 
 if __name__ == "__main__":

@@ -1,45 +1,56 @@
-# JobsGhar Newsroom Agent Sources — 3 Structured Tiers
-# Tier 1: Official Tenders & Lok Sewa (Highest Priority)
+# JobsGhar Newsroom Agent Sources — 3 Structured Tiers (All Enabled, Per-Source Quotas)
+# Tier 1: Official Tenders & Lok Sewa
 # Tier 2: Top 10 Nepali Job Portals
-# Tier 3: Blog Topic & Trend Discovery Sources (topic-gap discovery only; NEVER copy articles)
+# Tier 3: Blog Topic & Trend Discovery Sources (headings only; NEVER copy articles)
 
 sources:
   # ===================== TIER 1: OFFICIAL TENDERS & LOK SEWA =====================
   - id: bolpatra-egp
     name: "Nepal e-GP / Bolpatra"
+    enabled: true
     type: tender
     tier: 1
     trusted: true
-    url: "https://bolpatra.gov.np/"
+    url: "https://bolpatra.gov.np/egp/"
+    sitemap_url: "https://bolpatra.gov.np/sitemap.xml"
     default_organization: "Public Procurement Monitoring Office (PPMO)"
     default_location: "Kathmandu"
     default_category: "Construction & Infrastructure"
     link_selector: "a[href*='tender'], a[href*='notice'], a[href*='egp'], table tr a"
+    url_include_patterns: ["tender", "notice", "bid", "ifb"]
 
   - id: ppmo-official
     name: "Public Procurement Monitoring Office (PPMO)"
+    enabled: true
     type: tender
     tier: 1
     trusted: true
     url: "https://ppmo.gov.np/"
+    sitemap_url: "https://ppmo.gov.np/sitemap.xml"
     default_organization: "Public Procurement Monitoring Office (PPMO)"
     default_location: "Kathmandu"
     default_category: "Supply & Procurement"
-    link_selector: "a[href*='notice'], a[href*='tender'], .news-list a, article a"
+    link_selector: "a[href*='notice'], a[href*='tender'], .news-list a, article a, h3 a"
+    url_include_patterns: ["notice", "tender", "procurement", "news", "detail"]
+    url_exclude_patterns: ["login", "register", "contact", "about", "privacy", "gallery"]
 
   - id: lok-sewa-aayog
     name: "Public Service Commission / Lok Sewa Aayog"
+    enabled: true
     type: job
     tier: 1
     trusted: true
     url: "https://psc.gov.np/"
+    sitemap_url: "https://psc.gov.np/sitemap.xml"
     default_organization: "Public Service Commission (Lok Sewa Aayog)"
     default_location: "Kathmandu"
     default_category: "Government"
     link_selector: "a[href*='notice'], a[href*='advertisement'], .news-list a, article a"
+    url_include_patterns: ["notice", "advertisement", "vacancy", "exam"]
 
   - id: lok-sewa-search
     name: "Lok Sewa Aayog (Advanced Notice Search)"
+    enabled: true
     type: job
     tier: 1
     trusted: true
@@ -48,139 +59,185 @@ sources:
     default_location: "Kathmandu"
     default_category: "Government"
     link_selector: "a[href*='notice'], a[href*='advertisement'], table a, article a"
+    url_include_patterns: ["notice", "advertisement", "vacancy"]
 
   # ===================== TIER 2: TOP 10 NEPALI JOB PORTALS =====================
   - id: merojob
     name: "MeroJob"
+    enabled: true
     type: job
     tier: 2
     trusted: false
     url: "https://merojob.com/"
+    sitemap_url: "https://merojob.com/sitemap.xml"
     default_organization: "Nepal Employer"
     default_location: "Kathmandu"
     default_category: "Other"
-    link_selector: "h1 a, h2 a, .job-card a, a[href*='/job/']"
+    # MeroJob uses root-level job slugs like /account-executive-111 or /performance-marketing-executive-2
+    link_selector: "h1 a, h2 a, .job-card a, .card a, a[href]"
+    url_include_regex: "^https://(?:www\\.)?merojob\\.com/[a-z0-9]+-[a-z0-9-]+/?$"
+    url_exclude_patterns: ["/employer-zone", "/employer/", "/category", "/designation", "/industry", "/location", "/search", "/blog", "/login", "/register", "/about", "/contact", "/faq", "/privacy", "/terms", "/jobseeker", "/services"]
 
   - id: jobsnepal
     name: "JobsNepal"
+    enabled: true
     type: job
     tier: 2
     trusted: false
     url: "https://www.jobsnepal.com/"
+    sitemap_url: "https://www.jobsnepal.com/sitemap.xml"
     default_organization: "Nepal Employer"
     default_location: "Kathmandu"
     default_category: "Other"
-    link_selector: ".job-title a, .card-title a, a[href*='/job/']"
+    link_selector: ".job-title a, .card-title a, h2 a, h3 a, a[href*='/job/'], a[href]"
+    url_include_regex: "^https://(?:www\\.)?jobsnepal\\.com/[a-z0-9-]+-\\d+/?$"
+    url_exclude_patterns: ["/category/", "/employer/", "/login", "/register", "/about", "/contact", "/blog"]
 
   - id: kumarijob
     name: "Kumari Job"
+    enabled: true
     type: job
     tier: 2
     trusted: false
-    url: "https://www.kumarijob.com/"
+    url: "https://www.kumarijob.com/search"
+    sitemap_url: "https://www.kumarijob.com/sitemap.xml"
     default_organization: "Nepal Employer"
     default_location: "Kathmandu"
     default_category: "Other"
-    link_selector: ".job-title a, h3 a, a[href*='/job/']"
+    link_selector: ".job-title a, h3 a, a[href*='/job/'], a[href*='/vacancy/']"
+    url_include_patterns: ["/job/", "/vacancy/", "/jobs/"]
+    url_exclude_patterns: ["/login", "/register", "/blog", "/category/"]
 
   - id: ramrojob
     name: "RamroJob"
+    enabled: true
     type: job
     tier: 2
     trusted: false
     url: "https://www.ramrojob.com/"
+    sitemap_url: "https://www.ramrojob.com/sitemap.xml"
     default_organization: "Nepal Employer"
     default_location: "Kathmandu"
     default_category: "Other"
-    link_selector: ".job-title a, h3 a, a[href*='/job/']"
+    link_selector: ".job-title a, h2 a, h3 a, a[href*='/job/'], a[href*='/jobs/']"
+    url_include_patterns: ["/job/", "/jobs/", "/vacancy/"]
+    url_exclude_patterns: ["/login", "/register", "/about", "/contact"]
 
   - id: merorojgari
     name: "MeroRojgari"
+    enabled: true
     type: job
     tier: 2
     trusted: false
     url: "https://merorojgari.com/"
+    sitemap_url: "https://merorojgari.com/sitemap.xml"
     default_organization: "Nepal Employer"
     default_location: "Kathmandu"
     default_category: "Other"
-    link_selector: ".job-title a, h2 a, h3 a, a[href*='job']"
+    # MeroRojgari individual listings use /job/<slug>/
+    link_selector: ".job-title a, h2 a, h3 a, article a, a[href*='/job/']"
+    url_include_regex: "^https://(?:www\\.)?merorojgari\\.com/job/[a-z0-9-]+/?$"
+    url_exclude_patterns: ["/login", "/register", "/category/", "/tag/", "/about", "/contact", "/jobs-by-"]
 
   - id: jobejee
     name: "Jobejee"
+    enabled: true
     type: job
     tier: 2
     trusted: false
     url: "https://jobejee.com/"
+    sitemap_url: "https://jobejee.com/sitemap.xml"
     default_organization: "Nepal Employer"
     default_location: "Kathmandu"
     default_category: "Other"
-    link_selector: ".job-title a, h3 a, a[href*='/jobs/']"
+    link_selector: ".job-title a, h3 a, a[href*='/jobs/'], a[href*='/job/']"
+    url_include_patterns: ["/jobs/", "/job/", "/vacancy/"]
+    url_exclude_patterns: ["/login", "/register", "/about", "/contact"]
 
   - id: rollingnexus
     name: "Rolling Nexus"
+    enabled: true
     type: job
     tier: 2
     trusted: false
     url: "https://rollingnexus.com/jobs"
+    sitemap_url: "https://rollingnexus.com/sitemap.xml"
     default_organization: "Nepal Employer"
     default_location: "Kathmandu"
     default_category: "Other"
-    link_selector: ".job-title a, h3 a, a[href*='/jobs/']"
+    link_selector: ".job-title a, h2 a, h3 a, a[href*='/jobs/'], a[href*='/job/']"
+    url_include_regex: "^https://(?:www\\.)?rollingnexus\\.com/(?:job|jobs)/[a-z0-9-]+/?$"
+    url_exclude_patterns: ["/jobs/function/", "/jobs/industry/", "/jobs/search", "/login", "/register", "/blogs/", "/about", "/contact"]
 
   - id: necojobs
     name: "NecoJobs"
+    enabled: true
     type: job
     tier: 2
     trusted: false
     url: "https://www.necojobs.com.np/"
+    sitemap_url: "https://www.necojobs.com.np/sitemap.xml"
     default_organization: "Nepal Employer"
     default_location: "Kathmandu"
     default_category: "Other"
-    link_selector: ".job-title a, h3 a, a[href*='job']"
+    link_selector: ".job-title a, h2 a, h3 a, a[href*='/job/'], a[href*='/jobs/'], a[href*='/detail']"
+    url_include_patterns: ["/job/", "/jobs/", "/detail", "/vacancy"]
+    url_exclude_patterns: ["/login", "/register", "/blogs", "/category", "/about", "/contact"]
 
   - id: kantipurjob
     name: "Kantipur Job"
+    enabled: true
     type: job
     tier: 2
     trusted: false
-    url: "https://kantipurjob.com/"
+    url: "https://kantipurjob.com/searchjob"
+    sitemap_url: "https://kantipurjob.com/sitemap.xml"
     default_organization: "Nepal Employer"
     default_location: "Kathmandu"
     default_category: "Other"
-    link_selector: ".job-title a, h3 a, a[href*='/job/']"
+    link_selector: ".job-title a, h2 a, h3 a, a[href*='/job/'], a[href*='/jobdetail'], a[href*='/vacancy/']"
+    url_include_patterns: ["/job/", "/jobdetail", "/jobs/", "/vacancy/"]
+    url_exclude_patterns: ["/login", "/register", "/category/", "/about", "/contact", "/article/"]
 
   - id: rojgarisanjal
     name: "Rojgari Sanjal"
+    enabled: true
     type: job
     tier: 2
     trusted: false
     url: "https://rojgarisanjal.com/"
+    sitemap_url: "https://rojgarisanjal.com/sitemap.xml"
     default_organization: "Nepal Employer"
     default_location: "Kathmandu"
     default_category: "Other"
-    link_selector: ".job-title a, h2 a, h3 a, a[href*='job']"
+    # Rojgari Sanjal individual listings use /job/detail/<slug>-<id>
+    link_selector: "a[href*='/job/detail/'], .job-title a, h2 a, h3 a"
+    url_include_regex: "^https://(?:www\\.)?rojgarisanjal\\.com/job/detail/[a-z0-9-]+/?$"
+    url_exclude_patterns: ["/login", "/register", "/category/", "/tag/", "/about", "/contact"]
 
 # ===================== TIER 3: BLOG TOPIC & TREND DISCOVERY =====================
-# Strictly crawl titles/headings for topic-gap discovery; NEVER copy articles.
 blog_discovery_sources:
   - id: merojob-blog
     name: "MeroJob Blog"
+    enabled: true
     url: "https://merojob.com/blog/"
     heading_selector: "h1, h2, h3, .post-title, article a"
   - id: kumarijob-blog
     name: "Kumari Job Blog"
+    enabled: true
     url: "https://www.kumarijob.com/blog"
     heading_selector: "h1, h2, h3, .blog-title, article a"
   - id: rollingnexus-blog
     name: "Rolling Nexus Careers Blog"
+    enabled: true
     url: "https://rollingnexus.com/blogs/menu/Rolling-Careers"
     heading_selector: "h1, h2, h3, .blog-title, article a"
   - id: necojobs-blog
     name: "NecoJobs Blog"
+    enabled: true
     url: "https://www.necojobs.com.np/blogs"
     heading_selector: "h1, h2, h3, .blog-title, article a"
 
-# Evergreen Nepali career topic seeds combined with discovered trends
 blog_topics:
   - topic: "How to Format a Lok Sewa Bio-Data & CV in Nepal (Complete Checklist)"
     category: "CV & Cover Letter"
