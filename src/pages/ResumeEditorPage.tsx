@@ -425,8 +425,11 @@ export function ResumeEditorPage({
       if (!reconciledTemplatesRef.current) {
         reconciledTemplatesRef.current = true;
         const reqQuery = rawQueryTemplateRef.current;
-        if (reqQuery && validIds.has(reqQuery) && prev.template !== reqQuery) {
-          return { ...prev, template: reqQuery };
+        if (reqQuery) {
+          const resolved = validIds.has(reqQuery) ? reqQuery : 'classic';
+          if (prev.template !== resolved) {
+            return { ...prev, template: resolved };
+          }
         }
         const reqSaved = rawSavedTemplateRef.current;
         if (!reqQuery && reqSaved && validIds.has(reqSaved) && prev.template !== reqSaved) {
