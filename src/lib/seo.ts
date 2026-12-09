@@ -1121,6 +1121,16 @@ function resolvePageMetaInner(
     };
   }
 
+  if (cleanPath === '/admin/review-queue') {
+    return {
+      title: 'Newsroom Review Queue | JobsGhar Admin',
+      description: 'JobsGhar automated staging draft review queue.',
+      canonicalUrl,
+      robots: 'noindex, nofollow',
+      ogType: 'website',
+    };
+  }
+
   if (cleanPath === '/admin') {
     return {
       title: 'Portal Administration | JobsGhar',

@@ -1,0 +1,10 @@
+httpx>=0.27.0
+beautifulsoup4>=4.12.3
+lxml>=5.2.0
+PyYAML>=6.0.2
+pydantic>=2.8.0
+google-genai>=1.0.0
+Pillow>=10.4.0
+firebase-admin>=6.5.0
+python-dotenv>=1.0.1
+nepali-datetime>=1.0.8

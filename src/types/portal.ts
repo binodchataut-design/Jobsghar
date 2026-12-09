@@ -28,7 +28,7 @@ export type TenderSector =
   | 'Energy & Hydropower'
   | 'Education';
 
-export type RecordStatus = 'pending' | 'published' | 'closed';
+export type RecordStatus = 'pending' | 'published' | 'closed' | 'expired';
 
 export interface Job {
   id: string;

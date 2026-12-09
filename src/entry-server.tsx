@@ -17,10 +17,12 @@ import { ResumeEditorPage } from './pages/ResumeEditorPage';
 import { ResumePrintPage } from './pages/ResumePrintPage';
 import { PostJobPage } from './pages/PostJobPage';
 import { AdminPage } from './pages/AdminPage';
+import { AdminReviewQueuePage } from './pages/AdminReviewQueuePage';
 import { AboutPage, ContactPage, PrivacyPage, TermsPage } from './pages/StaticPages';
 
 registerSsrRoutes({
   AdminPage,
+  AdminReviewQueuePage,
   ResumeBuilderPage,
   ResumeEditorPage,
   ResumePrintPage,
@@ -122,6 +124,7 @@ export function render(
     '/privacy',
     '/terms',
     '/admin',
+    '/admin/review-queue',
   ]);
 
   let isKnown = knownStatic.has(cleanPath);

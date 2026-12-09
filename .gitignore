@@ -6,3 +6,9 @@ coverage/
 *.log
 .env*
 !.env.example
+!agents/.env.example
+agents/output/
+agents/service-account.json
+agents/.venv/
+__pycache__/
+*.pyc

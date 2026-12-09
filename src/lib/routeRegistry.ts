@@ -11,6 +11,7 @@ import type {
 
 export interface SplitRouteComponents {
   AdminPage?: ComponentType<{ onDataChanged: () => void }>;
+  AdminReviewQueuePage?: ComponentType<{ onDataChanged?: () => void }>;
   ResumeBuilderPage?: ComponentType;
   ResumeEditorPage?: ComponentType<{ jobs?: Job[]; todayAd?: string }>;
   ResumePrintPage?: ComponentType;
@@ -66,6 +67,7 @@ export function getRegisteredComponent<K extends SplitRouteKey>(
 }
 
 export function resolveSplitKeyForPath(cleanPath: string): SplitRouteKey | null {
+  if (cleanPath === '/admin/review-queue') return 'AdminReviewQueuePage';
   if (cleanPath === '/admin') return 'AdminPage';
   if (cleanPath === '/resume-builder/print') return 'ResumePrintPage';
   if (cleanPath === '/resume-builder/editor') return 'ResumeEditorPage';

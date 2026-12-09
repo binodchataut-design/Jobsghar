@@ -1110,15 +1110,25 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 </button>
               </div>
 
-              <button
-                type="button"
-                disabled={refreshing || busy}
-                onClick={() => void loadAdminRecords()}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] border border-[#D4E6FA] text-sm font-semibold text-[#1E4E8C] whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 transition-colors self-start md:self-auto"
-              >
-                <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
-                <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
-              </button>
+              <div className="flex items-center gap-2 self-start md:self-auto shrink-0">
+                <button
+                  type="button"
+                  onClick={() => navigate('/admin/review-queue')}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 text-sm font-bold text-[#1F2A37] whitespace-nowrap shrink-0 cursor-pointer transition-opacity"
+                >
+                  <span>Review Queue</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  disabled={refreshing || busy}
+                  onClick={() => void loadAdminRecords()}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] border border-[#D4E6FA] text-sm font-semibold text-[#1E4E8C] whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 transition-colors"
+                >
+                  <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
+                  <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
+                </button>
+              </div>
             </div>
 
             {feedback && (

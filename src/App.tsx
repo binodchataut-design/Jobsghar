@@ -548,6 +548,15 @@ function AppShell({
   } else if (cleanPath === '/terms') {
     const TermsComp = getRegisteredComponent('TermsPage');
     pageContent = TermsComp ? <TermsComp page={sitePages.terms} /> : <RouteChunkFallback />;
+  } else if (cleanPath === '/admin/review-queue') {
+    const ReviewQueueComp = getRegisteredComponent('AdminReviewQueuePage');
+    pageContent = ReviewQueueComp ? (
+      <div lang="en">
+        <ReviewQueueComp onDataChanged={refreshFromFirestore} />
+      </div>
+    ) : (
+      <RouteChunkFallback />
+    );
   } else if (cleanPath === '/admin') {
     const AdminComp = getRegisteredComponent('AdminPage');
     pageContent = AdminComp ? (

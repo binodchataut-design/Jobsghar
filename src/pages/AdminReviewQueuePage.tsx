@@ -1,0 +1,1143 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowLeft,
+  BookOpen,
+  Briefcase,
+  Check,
+  CheckCircle2,
+  Copy,
+  ExternalLink,
+  FileSpreadsheet,
+  Inbox,
+  Loader2,
+  Play,
+  RefreshCw,
+  Save,
+  ShieldCheck,
+  Sparkles,
+  Trash2,
+  Upload,
+  X,
+  XCircle,
+} from 'lucide-react';
+import type {
+  DraftConfidence,
+  DraftContentType,
+  DraftStatus,
+  StagingDraft,
+} from '../types/draft';
+import {
+  auth,
+  checkIsAdminUser,
+  signInAdminWithGoogle,
+  signOutAdmin,
+} from '../lib/firebase';
+import {
+  approveAndPublishDraftAdmin,
+  buildSampleTestDrafts,
+  createDraftAdmin,
+  deleteDraftAdmin,
+  fetchAllDraftsAdmin,
+  rejectDraftAdmin,
+  updateDraftAdmin,
+} from '../lib/draftStore';
+import { Link } from '../lib/router';
+import { ConfirmDialog } from '../components/admin/ConfirmDialog';
+
+const REJECT_REASONS = [
+  'Duplicate',
+  'Low Quality',
+  'Expired',
+  'Scam / Unverified',
+  'Wrong Category',
+];
+
+function formatDraftError(err: unknown): string {
+  const msg = err instanceof Error ? err.message : String(err || '');
+  if (/permission[_ -]?denied|missing or insufficient permissions/i.test(msg)) {
+    return 'Permission denied. Publish the updated firestore.rules in Firebase Console first.';
+  }
+  return msg || 'Operation failed. Please try again.';
+}
+
+function ConfidencePill({ score }: { score: DraftConfidence }) {
+  if (score === 'green') {
+    return (
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+        <span className="w-2 h-2 rounded-full bg-emerald-500" />
+        Green
+      </span>
+    );
+  }
+  if (score === 'yellow') {
+    return (
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200">
+        <span className="w-2 h-2 rounded-full bg-[#F5A623]" />
+        Yellow
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200">
+      <span className="w-2 h-2 rounded-full bg-rose-500" />
+      Red
+    </span>
+  );
+}
+
+export function AdminReviewQueuePage({
+  onDataChanged,
+}: {
+  onDataChanged?: () => void;
+}) {
+  const [user, setUser] = useState<User | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [authError, setAuthError] = useState('');
+
+  const [drafts, setDrafts] = useState<StagingDraft[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [busyAction, setBusyAction] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ type: 'success' | 'error'; text: string; livePath?: string } | null>(null);
+
+  // Filters
+  const [typeFilter, setTypeFilter] = useState<'all' | DraftContentType>('all');
+  const [confidenceFilter, setConfidenceFilter] = useState<'all' | DraftConfidence>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | DraftStatus>('pending');
+
+  // Selected draft for inline editing
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState<StagingDraft | null>(null);
+  const [copiedField, setCopiedField] = useState<'fb' | 'tg' | null>(null);
+
+  // Reject panel + Import JSON modal + Delete confirm
+  const [rejectOpen, setRejectOpen] = useState(false);
+  const [rejectReason, setRejectReason] = useState(REJECT_REASONS[0]);
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [importJsonText, setImportJsonText] = useState('');
+  const [importError, setImportError] = useState('');
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const unsub = onAuthStateChanged(auth, async (u) => {
+      if (!active) return;
+      if (!u) {
+        setUser(null);
+        setAuthChecked(true);
+        return;
+      }
+      const isAdmin = await checkIsAdminUser(u);
+      if (!active) return;
+      if (!isAdmin) {
+        setAuthError('This Google account is not an authorized JobsGhar administrator.');
+        setUser(null);
+        await signOutAdmin();
+      } else {
+        setAuthError('');
+        setUser(u);
+      }
+      setAuthChecked(true);
+    });
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, []);
+
+  const loadDrafts = useCallback(async () => {
+    setLoading(true);
+    try {
+      const items = await fetchAllDraftsAdmin();
+      setDrafts(items);
+    } catch (err) {
+      setToast({ type: 'error', text: formatDraftError(err) });
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (user) {
+      void loadDrafts();
+    }
+  }, [user, loadDrafts]);
+
+  const filteredDrafts = useMemo(() => {
+    return drafts.filter((d) => {
+      if (typeFilter !== 'all' && d.type !== typeFilter) return false;
+      if (confidenceFilter !== 'all' && d.confidence_score !== confidenceFilter) return false;
+      if (statusFilter !== 'all' && d.status !== statusFilter) return false;
+      return true;
+    });
+  }, [drafts, typeFilter, confidenceFilter, statusFilter]);
+
+  // Keep selection valid
+  useEffect(() => {
+    if (filteredDrafts.length === 0) {
+      setSelectedId(null);
+      setEditDraft(null);
+      return;
+    }
+    const found = filteredDrafts.find((d) => d.id === selectedId);
+    if (!found) {
+      setSelectedId(filteredDrafts[0].id);
+      setEditDraft({ ...filteredDrafts[0], requirements: [...filteredDrafts[0].requirements], keywords: [...filteredDrafts[0].keywords] });
+    }
+  }, [filteredDrafts, selectedId]);
+
+  const selectDraft = (d: StagingDraft) => {
+    setSelectedId(d.id);
+    setEditDraft({ ...d, requirements: [...d.requirements], keywords: [...d.keywords] });
+    setRejectOpen(false);
+  };
+
+  const handleSignIn = async () => {
+    setAuthError('');
+    try {
+      const signedIn = await signInAdminWithGoogle();
+      const ok = await checkIsAdminUser(signedIn);
+      if (!ok) {
+        await signOutAdmin();
+        setAuthError('This Google account is not authorized as an admin.');
+      }
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Sign-in failed.');
+    }
+  };
+
+  const handleTriggerTestRun = async () => {
+    setBusyAction('test-run');
+    setToast(null);
+    try {
+      const samples = buildSampleTestDrafts();
+      for (const s of samples) {
+        await createDraftAdmin(s);
+      }
+      setStatusFilter('pending');
+      setTypeFilter('all');
+      setConfidenceFilter('all');
+      await loadDrafts();
+      setToast({
+        type: 'success',
+        text: `Test run complete: added ${samples.length} sample drafts (1 Job, 1 Tender, 1 Blog) to the Review Queue.`,
+      });
+    } catch (err) {
+      setToast({ type: 'error', text: formatDraftError(err) });
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleImportJson = async () => {
+    setImportError('');
+    try {
+      const parsed = JSON.parse(importJsonText);
+      const items = Array.isArray(parsed) ? parsed : [parsed];
+      if (items.length === 0) {
+        setImportError('Paste at least one draft JSON object.');
+        return;
+      }
+      setBusyAction('import');
+      let count = 0;
+      for (const raw of items) {
+        if (!raw || typeof raw !== 'object' || !raw.title) continue;
+        await createDraftAdmin({
+          type: raw.type === 'tender' || raw.type === 'blog' ? raw.type : 'job',
+          status: 'pending',
+          confidence_score:
+            raw.confidence_score === 'green' || raw.confidence_score === 'red'
+              ? raw.confidence_score
+              : 'yellow',
+          confidence_notes: Array.isArray(raw.confidence_notes) ? raw.confidence_notes.map(String) : ['Imported via JSON'],
+          source_url: String(raw.source_url || 'https://jobsghar.com'),
+          source_name: String(raw.source_name || 'JSON Import'),
+          dedupe_hash: String(raw.dedupe_hash || ''),
+          title: String(raw.title),
+          organization: String(raw.organization || 'Nepal Organization'),
+          location: String(raw.location || 'Kathmandu'),
+          category: String(raw.category || 'Other'),
+          deadline_ad: String(raw.deadline_ad || ''),
+          deadline_bs: raw.deadline_bs ? String(raw.deadline_bs) : undefined,
+          summary_en: String(raw.summary_en || raw.title),
+          summary_np: String(raw.summary_np || ''),
+          requirements: Array.isArray(raw.requirements) ? raw.requirements.map(String) : [],
+          how_to_apply: String(raw.how_to_apply || ''),
+          seo_title: String(raw.seo_title || raw.title).slice(0, 60),
+          meta_description: String(raw.meta_description || raw.summary_en || raw.title).slice(0, 155),
+          slug: String(raw.slug || ''),
+          keywords: Array.isArray(raw.keywords) ? raw.keywords.map(String) : [],
+          logo_url: raw.logo_url ? String(raw.logo_url) : undefined,
+          cover_image_url: raw.cover_image_url ? String(raw.cover_image_url) : undefined,
+          social_card_url: raw.social_card_url ? String(raw.social_card_url) : undefined,
+          social_caption_fb: String(raw.social_caption_fb || ''),
+          social_caption_tg: String(raw.social_caption_tg || ''),
+        });
+        count++;
+      }
+      setImportModalOpen(false);
+      setImportJsonText('');
+      setStatusFilter('pending');
+      await loadDrafts();
+      setToast({ type: 'success', text: `Imported ${count} draft(s) into the Review Queue.` });
+    } catch (err) {
+      setImportError(err instanceof Error ? err.message : 'Invalid JSON.');
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleSaveEdits = async () => {
+    if (!editDraft) return;
+    setBusyAction('save');
+    try {
+      await updateDraftAdmin(editDraft);
+      await loadDrafts();
+      setToast({ type: 'success', text: `Saved edits to "${editDraft.title}".` });
+    } catch (err) {
+      setToast({ type: 'error', text: formatDraftError(err) });
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleApproveAndPublish = async () => {
+    if (!editDraft || !user) return;
+    setBusyAction('approve');
+    setToast(null);
+    try {
+      const { livePath } = await approveAndPublishDraftAdmin(editDraft, user);
+      await loadDrafts();
+      onDataChanged?.();
+      setToast({
+        type: 'success',
+        text: `Approved & published "${editDraft.title}" to live site (sitemap updates automatically).`,
+        livePath,
+      });
+    } catch (err) {
+      setToast({ type: 'error', text: formatDraftError(err) });
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleConfirmReject = async () => {
+    if (!editDraft || !user) return;
+    setBusyAction('reject');
+    setToast(null);
+    try {
+      await rejectDraftAdmin(editDraft, rejectReason, user);
+      setRejectOpen(false);
+      await loadDrafts();
+      setToast({
+        type: 'success',
+        text: `Rejected "${editDraft.title}" (${rejectReason}) and logged source domain to source_quality_log.`,
+      });
+    } catch (err) {
+      setToast({ type: 'error', text: formatDraftError(err) });
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteConfirmId) return;
+    setBusyAction('delete');
+    try {
+      await deleteDraftAdmin(deleteConfirmId);
+      setDeleteConfirmId(null);
+      await loadDrafts();
+      setToast({ type: 'success', text: 'Deleted draft permanently.' });
+    } catch (err) {
+      setToast({ type: 'error', text: formatDraftError(err) });
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const copyCaption = async (which: 'fb' | 'tg', text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedField(which);
+      window.setTimeout(() => setCopiedField(null), 1800);
+    } catch {
+      // Ignore clipboard failure
+    }
+  };
+
+  const counts = useMemo(() => {
+    const pending = drafts.filter((d) => d.status === 'pending');
+    return {
+      all: pending.length,
+      job: pending.filter((d) => d.type === 'job').length,
+      tender: pending.filter((d) => d.type === 'tender').length,
+      blog: pending.filter((d) => d.type === 'blog').length,
+    };
+  }, [drafts]);
+
+  if (!authChecked) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 py-16 flex items-center justify-center">
+        <Loader2 className="w-6 h-6 animate-spin text-[#2F73BF]" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="max-w-lg mx-auto px-4 py-16">
+        <div className="bg-white rounded-2xl border border-[#DCE8F6] p-8 text-center space-y-4 shadow-sm">
+          <ShieldCheck className="w-10 h-10 text-[#1E4E8C] mx-auto" />
+          <h1 className="font-heading text-xl font-bold text-[#1E4E8C]">
+            Newsroom Review Queue (Admin Only)
+          </h1>
+          <p className="text-sm text-[#5B6B7E]">
+            Sign in with the verified administrator Google account to review, edit, and publish
+            staged agent drafts.
+          </p>
+          {authError && (
+            <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3">
+              {authError}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={() => void handleSignIn()}
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] text-white text-sm font-semibold cursor-pointer"
+          >
+            <span>Sign in with Google</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+      {/* Header Bar */}
+      <div className="bg-white rounded-2xl border border-[#DCE8F6] p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-2xs">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to="/admin"
+              className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1 rounded-lg bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold hover:bg-[#DCEBFA]"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Admin</span>
+            </Link>
+            <h1 className="font-heading text-xl sm:text-2xl font-bold text-[#1E4E8C]">
+              Newsroom Review Queue
+            </h1>
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FFF7E6] text-[#8A5200] border border-[#F5A623]/40">
+              {counts.all} Pending
+            </span>
+          </div>
+          <p className="text-xs sm:text-sm text-[#5B6B7E]">
+            Automated agent drafts stage here first. Nothing goes live until you review and approve.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={busyAction !== null}
+            onClick={() => void handleTriggerTestRun()}
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F5A623] hover:opacity-90 text-[#1F2A37] text-xs sm:text-sm font-bold cursor-pointer disabled:opacity-60"
+          >
+            {busyAction === 'test-run' ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Play className="w-4 h-4" />
+            )}
+            <span>Trigger Test Run</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={busyAction !== null}
+            onClick={() => {
+              setImportError('');
+              setImportModalOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] border border-[#D4E6FA] text-[#1E4E8C] text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
+          >
+            <Upload className="w-4 h-4" />
+            <span>Import Draft JSON</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => void loadDrafts()}
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#F8FBFF] border border-[#DCE8F6] text-[#1E4E8C] text-xs sm:text-sm font-semibold cursor-pointer"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Toast Banner */}
+      {toast && (
+        <div
+          role="status"
+          className={`rounded-xl border p-3.5 text-sm flex flex-wrap items-center justify-between gap-3 ${
+            toast.type === 'success'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+              : 'bg-rose-50 border-rose-200 text-rose-900'
+          }`}
+        >
+          <div className="flex items-center gap-2">
+            {toast.type === 'success' ? (
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-700" />
+            ) : (
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-700" />
+            )}
+            <span>{toast.text}</span>
+            {toast.livePath && (
+              <Link
+                to={toast.livePath}
+                className="inline-flex items-center gap-1 font-semibold underline text-[#1E4E8C]"
+              >
+                <span>View live page</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </Link>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            className="text-xs font-semibold underline cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* Filter Bar */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        {/* Content Type Tabs */}
+        <div className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-[#F2F7FD] border border-[#E2ECF7] overflow-x-auto">
+          {(
+            [
+              { id: 'all', label: `All (${counts.all})`, icon: Inbox },
+              { id: 'job', label: `Jobs (${counts.job})`, icon: Briefcase },
+              { id: 'tender', label: `Tenders (${counts.tender})`, icon: FileSpreadsheet },
+              { id: 'blog', label: `Blogs (${counts.blog})`, icon: BookOpen },
+            ] as const
+          ).map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setTypeFilter(id)}
+              className={`inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                typeFilter === id
+                  ? 'bg-[#1E4E8C] text-white shadow-xs'
+                  : 'text-[#1E4E8C] hover:bg-white/70'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* Confidence & Status Filters */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center p-1 rounded-xl bg-white border border-[#DCE8F6]">
+            {(['all', 'green', 'yellow', 'red'] as const).map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setConfidenceFilter(c)}
+                className={`min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-semibold capitalize cursor-pointer ${
+                  confidenceFilter === c
+                    ? 'bg-[#1E4E8C] text-white'
+                    : 'text-[#5B6B7E] hover:bg-[#EAF3FC]'
+                }`}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+
+          <select
+            aria-label="Filter by review status"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as 'all' | DraftStatus)}
+            className="min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] bg-white text-xs font-semibold text-[#1F2A37]"
+          >
+            <option value="pending">Pending Review</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+            <option value="all">All Statuses</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Main Split Workspace */}
+      {filteredDrafts.length === 0 ? (
+        <div className="bg-white rounded-2xl border border-[#E2ECF7] p-10 text-center space-y-3">
+          <Sparkles className="w-8 h-8 text-[#2F73BF] mx-auto" />
+          <h2 className="font-heading text-lg font-bold text-[#1E4E8C]">
+            No drafts match these filters
+          </h2>
+          <p className="text-sm text-[#5B6B7E] max-w-md mx-auto">
+            Click <strong>Trigger Test Run</strong> above to seed 3 sample drafts, or run{' '}
+            <code className="px-1.5 py-0.5 rounded bg-[#EAF3FC] text-[#1E4E8C]">
+              python agents/run_pipeline.py --test
+            </code>{' '}
+            to populate live agent drafts.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Left Queue List */}
+          <div className="lg:col-span-4 space-y-2.5 max-h-[78vh] overflow-y-auto pr-1">
+            {filteredDrafts.map((item) => {
+              const active = item.id === selectedId;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => selectDraft(item)}
+                  className={`w-full text-left rounded-2xl border p-3.5 space-y-2 transition-all cursor-pointer ${
+                    active
+                      ? 'bg-[#EAF3FC] border-[#2F73BF] ring-2 ring-[#2F73BF]/30'
+                      : 'bg-white border-[#E2ECF7] hover:border-[#B8D4F2]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="px-2 py-0.5 rounded-md bg-white border border-[#DCE8F6] text-[11px] font-bold uppercase text-[#1E4E8C]">
+                      {item.type}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <ConfidencePill score={item.confidence_score} />
+                      {item.status !== 'pending' && (
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                            item.status === 'approved'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-rose-100 text-rose-800'
+                          }`}
+                        >
+                          {item.status}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <p className="font-heading text-sm font-bold text-[#1F2A37] line-clamp-2">
+                    {item.title}
+                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-[#5B6B7E]">
+                    <span className="truncate max-w-[60%]">{item.organization}</span>
+                    <span>{item.deadline_ad || 'Editorial'}</span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right Preview & Inline Editor */}
+          {editDraft && (
+            <div className="lg:col-span-8 bg-white rounded-2xl border border-[#DCE8F6] p-4 sm:p-6 space-y-5 shadow-2xs">
+              {/* Action Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#EEF4FB]">
+                <div className="flex flex-wrap items-center gap-2">
+                  <ConfidencePill score={editDraft.confidence_score} />
+                  <a
+                    href={editDraft.source_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#2F73BF] hover:underline"
+                  >
+                    <span>Source: {editDraft.source_name}</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={busyAction !== null}
+                    onClick={() => void handleSaveEdits()}
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] hover:bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold cursor-pointer disabled:opacity-50"
+                  >
+                    <Save className="w-4 h-4" />
+                    <span>Save edits</span>
+                  </button>
+
+                  {editDraft.status !== 'approved' && (
+                    <button
+                      type="button"
+                      disabled={busyAction !== null}
+                      onClick={() => void handleApproveAndPublish()}
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold cursor-pointer disabled:opacity-50"
+                    >
+                      {busyAction === 'approve' ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <CheckCircle2 className="w-4 h-4" />
+                      )}
+                      <span>Approve &amp; Publish</span>
+                    </button>
+                  )}
+
+                  {editDraft.status !== 'rejected' && (
+                    <button
+                      type="button"
+                      disabled={busyAction !== null}
+                      onClick={() => setRejectOpen((prev) => !prev)}
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                    >
+                      <XCircle className="w-4 h-4" />
+                      <span>Reject</span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={busyAction !== null}
+                    onClick={() => setDeleteConfirmId(editDraft.id)}
+                    aria-label="Delete draft"
+                    className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl border border-[#E2ECF7] text-[#5B6B7E] hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Quick Reject Reason Picker */}
+              {rejectOpen && (
+                <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-4 space-y-3">
+                  <p className="text-xs font-bold text-rose-900">
+                    Select rejection reason (logs source domain to source_quality_log):
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {REJECT_REASONS.map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => setRejectReason(r)}
+                        className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer ${
+                          rejectReason === r
+                            ? 'bg-rose-700 text-white border-rose-700'
+                            : 'bg-white text-rose-800 border-rose-200 hover:bg-rose-100'
+                        }`}
+                      >
+                        {r}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={busyAction !== null}
+                      onClick={() => void handleConfirmReject()}
+                      className="min-h-[40px] px-4 py-1.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold cursor-pointer"
+                    >
+                      Confirm Reject
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRejectOpen(false)}
+                      className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-800 cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Confidence Notes */}
+              {editDraft.confidence_notes.length > 0 && (
+                <div className="rounded-xl border border-[#DCEBFA] bg-[#F8FBFF] p-3.5 space-y-1">
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-[#1E4E8C]">
+                    Agent Verification Notes
+                  </p>
+                  <ul className="space-y-1 text-xs text-[#1F2A37]">
+                    {editDraft.confidence_notes.map((note, idx) => (
+                      <li key={idx} className="flex items-start gap-2">
+                        <AlertTriangle className="w-3.5 h-3.5 text-[#F5A623] shrink-0 mt-0.5" />
+                        <span>{note}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Media & Branded Social Card Side-by-Side */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4">
+                <div className="space-y-2.5">
+                  <p className="text-xs font-bold uppercase tracking-wide text-[#1E4E8C]">
+                    {editDraft.type === 'blog' ? 'Blog Cover Image' : 'Extracted Organization Logo'}
+                  </p>
+                  <div className="rounded-xl bg-white border border-[#DCE8F6] p-3 flex items-center justify-center min-h-[160px]">
+                    {(editDraft.type === 'blog' ? editDraft.cover_image_url : editDraft.logo_url) ? (
+                      <img
+                        src={
+                          editDraft.type === 'blog'
+                            ? editDraft.cover_image_url
+                            : editDraft.logo_url
+                        }
+                        alt={editDraft.organization}
+                        className={
+                          editDraft.type === 'blog'
+                            ? 'w-full max-h-44 object-cover rounded-lg'
+                            : 'w-28 h-28 object-contain rounded-xl'
+                        }
+                      />
+                    ) : (
+                      <span className="text-xs text-[#5B6B7E]">No image attached</span>
+                    )}
+                  </div>
+                  <input
+                    type="text"
+                    value={
+                      editDraft.type === 'blog'
+                        ? editDraft.cover_image_url || ''
+                        : editDraft.logo_url || ''
+                    }
+                    onChange={(e) =>
+                      setEditDraft(
+                        editDraft.type === 'blog'
+                          ? { ...editDraft, cover_image_url: e.target.value }
+                          : { ...editDraft, logo_url: e.target.value }
+                      )
+                    }
+                    placeholder="Image URL (https://... or data:image/...)"
+                    className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-[#DCE8F6] bg-white text-xs font-mono"
+                  />
+                </div>
+
+                <div className="space-y-2.5">
+                  <p className="text-xs font-bold uppercase tracking-wide text-[#1E4E8C]">
+                    Branded Social Media Post (4:5)
+                  </p>
+                  <div className="rounded-xl bg-white border border-[#DCE8F6] p-2 flex items-center justify-center min-h-[160px]">
+                    {editDraft.social_card_url ? (
+                      <img
+                        src={editDraft.social_card_url}
+                        alt="Generated branded social card"
+                        className="max-h-56 w-auto rounded-lg shadow-2xs"
+                      />
+                    ) : (
+                      <span className="text-xs text-[#5B6B7E]">
+                        No social card URL yet (generated by social_card.py)
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void copyCaption('fb', editDraft.social_caption_fb)}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl bg-[#1E4E8C] text-white text-xs font-semibold cursor-pointer"
+                    >
+                      {copiedField === 'fb' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{copiedField === 'fb' ? 'Copied FB!' : 'Copy FB Caption'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void copyCaption('tg', editDraft.social_caption_tg)}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl bg-[#2F73BF] text-white text-xs font-semibold cursor-pointer"
+                    >
+                      {copiedField === 'tg' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{copiedField === 'tg' ? 'Copied TG!' : 'Copy Telegram'}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Inline Editable Core Fields */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-semibold text-[#1F2A37] mb-1">Title</label>
+                  <input
+                    type="text"
+                    value={editDraft.title}
+                    onChange={(e) => setEditDraft({ ...editDraft, title: e.target.value })}
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm font-semibold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                    Organization / Company
+                  </label>
+                  <input
+                    type="text"
+                    value={editDraft.organization}
+                    onChange={(e) => setEditDraft({ ...editDraft, organization: e.target.value })}
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                    Location (Nepal District)
+                  </label>
+                  <input
+                    type="text"
+                    value={editDraft.location}
+                    onChange={(e) => setEditDraft({ ...editDraft, location: e.target.value })}
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#1F2A37] mb-1">Category / Sector</label>
+                  <input
+                    type="text"
+                    value={editDraft.category}
+                    onChange={(e) => setEditDraft({ ...editDraft, category: e.target.value })}
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                      Deadline (AD)
+                    </label>
+                    <input
+                      type="date"
+                      value={editDraft.deadline_ad}
+                      onChange={(e) => setEditDraft({ ...editDraft, deadline_ad: e.target.value })}
+                      className="w-full min-h-[44px] px-2.5 py-2 rounded-xl border border-[#DCE8F6] text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                      Deadline (BS)
+                    </label>
+                    <input
+                      type="text"
+                      value={editDraft.deadline_bs || ''}
+                      onChange={(e) => setEditDraft({ ...editDraft, deadline_bs: e.target.value })}
+                      placeholder="2083-01-15"
+                      className="w-full min-h-[44px] px-2.5 py-2 rounded-xl border border-[#DCE8F6] text-xs"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Summaries EN & NP */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                    Original English Summary
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={editDraft.summary_en}
+                    onChange={(e) => setEditDraft({ ...editDraft, summary_en: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                    Nepali Summary (नेपाली)
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={editDraft.summary_np}
+                    onChange={(e) => setEditDraft({ ...editDraft, summary_np: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm font-nepali leading-[1.45]"
+                  />
+                </div>
+              </div>
+
+              {/* Requirements & How to Apply */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                    Requirements / Eligibility (one per line)
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={editDraft.requirements.join('\n')}
+                    onChange={(e) =>
+                      setEditDraft({
+                        ...editDraft,
+                        requirements: e.target.value.split('\n').map((s) => s.trim()).filter(Boolean),
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                    How to Apply / Notice Instructions
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={editDraft.how_to_apply}
+                    onChange={(e) => setEditDraft({ ...editDraft, how_to_apply: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs"
+                  />
+                </div>
+              </div>
+
+              {/* SEO Fields */}
+              <div className="pt-3 border-t border-[#EEF4FB] space-y-3">
+                <p className="text-xs font-bold uppercase tracking-wide text-[#1E4E8C]">SEO Metadata</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="text-xs font-semibold text-[#1F2A37]">SEO Title</label>
+                      <span
+                        className={`text-[11px] font-mono ${
+                          editDraft.seo_title.length > 60 ? 'text-rose-600' : 'text-[#5B6B7E]'
+                        }`}
+                      >
+                        {editDraft.seo_title.length}/60
+                      </span>
+                    </div>
+                    <input
+                      type="text"
+                      value={editDraft.seo_title}
+                      onChange={(e) => setEditDraft({ ...editDraft, seo_title: e.target.value })}
+                      className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#1F2A37] mb-1">URL Slug</label>
+                    <input
+                      type="text"
+                      value={editDraft.slug}
+                      onChange={(e) =>
+                        setEditDraft({
+                          ...editDraft,
+                          slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''),
+                        })
+                      }
+                      className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs font-mono"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="text-xs font-semibold text-[#1F2A37]">
+                        Meta Description
+                      </label>
+                      <span
+                        className={`text-[11px] font-mono ${
+                          editDraft.meta_description.length > 155 ? 'text-rose-600' : 'text-[#5B6B7E]'
+                        }`}
+                      >
+                        {editDraft.meta_description.length}/155
+                      </span>
+                    </div>
+                    <textarea
+                      rows={2}
+                      value={editDraft.meta_description}
+                      onChange={(e) =>
+                        setEditDraft({ ...editDraft, meta_description: e.target.value })
+                      }
+                      className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Social Captions */}
+              <div className="pt-3 border-t border-[#EEF4FB] grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                    Facebook Caption
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={editDraft.social_caption_fb}
+                    onChange={(e) =>
+                      setEditDraft({ ...editDraft, social_caption_fb: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                    Telegram Caption
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={editDraft.social_caption_tg}
+                    onChange={(e) =>
+                      setEditDraft({ ...editDraft, social_caption_tg: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Import Draft JSON Modal */}
+      {importModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          onClick={() => setImportModalOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Import Draft JSON"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xl bg-white rounded-2xl border border-[#DCE8F6] p-5 space-y-4 shadow-xl"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="font-heading text-base font-bold text-[#1E4E8C]">
+                Import Draft JSON
+              </h2>
+              <button
+                type="button"
+                onClick={() => setImportModalOpen(false)}
+                className="p-2 rounded-lg text-[#5B6B7E] hover:bg-[#EAF3FC] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-[#5B6B7E]">
+              Paste a single draft JSON object or an array of drafts (e.g. from{' '}
+              <code>agents/output/latest_drafts.json</code>).
+            </p>
+            <textarea
+              rows={8}
+              value={importJsonText}
+              onChange={(e) => setImportJsonText(e.target.value)}
+              placeholder='[{"type": "job", "title": "...", "organization": "...", ...}]'
+              className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs font-mono"
+            />
+            {importError && <p className="text-xs text-rose-600">{importError}</p>}
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setImportModalOpen(false)}
+                className="min-h-[40px] px-4 py-2 rounded-xl border border-[#DCE8F6] text-xs font-semibold text-[#5B6B7E] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={busyAction !== null}
+                onClick={() => void handleImportJson()}
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-[#1E4E8C] text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
+              >
+                {busyAction === 'import' ? 'Importing...' : 'Import to Queue'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={Boolean(deleteConfirmId)}
+        title="Delete staging draft?"
+        message="This permanently removes the draft from the Review Queue."
+        confirmLabel="Delete draft"
+        cancelLabel="Cancel"
+        onCancel={() => setDeleteConfirmId(null)}
+        onConfirm={() => void handleConfirmDelete()}
+      />
+    </div>
+  );
+}

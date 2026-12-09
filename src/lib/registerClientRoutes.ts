@@ -4,6 +4,9 @@ export function registerClientRouteLoaders(): void {
   registerRouteLoader('AdminPage', () =>
     import('../pages/AdminPage').then((m) => m.AdminPage)
   );
+  registerRouteLoader('AdminReviewQueuePage', () =>
+    import('../pages/AdminReviewQueuePage').then((m) => m.AdminReviewQueuePage)
+  );
   registerRouteLoader('ResumeBuilderPage', () =>
     import('../pages/ResumeBuilderPage').then((m) => m.ResumeBuilderPage)
   );
