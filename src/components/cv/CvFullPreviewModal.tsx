@@ -25,7 +25,10 @@ import {
   runCvQualityChecks,
   type CvCheckWarning,
 } from '../../lib/cvPagination';
-import { CV_TEMPLATES } from '../../lib/cvTemplates';
+import {
+  resolveTemplateDisplayText,
+  useEffectiveCvTemplates,
+} from '../../lib/cvTemplateStore';
 import { SITE_COPY, formatStatNumber, useSiteLanguage } from '../../lib/i18n';
 import { CvPreviewSheet } from './CvPreviewSheet';
 
@@ -76,10 +79,11 @@ export function CvFullPreviewModal({
   const rb = SITE_COPY[lang].resumeBuilder;
   const modal = rb.modal;
   const common = SITE_COPY[lang].common;
+  const { templates: effectiveTemplates } = useEffectiveCvTemplates();
 
-  const modalTemplates: Array<{ id: CvTemplateId; label: string }> = CV_TEMPLATES.map((t) => ({
+  const modalTemplates: Array<{ id: CvTemplateId; label: string }> = effectiveTemplates.map((t) => ({
     id: t.id,
-    label: t.id === 'loksewa' ? rb.templates.loksewa.shortLabel : rb.templates[t.id].label,
+    label: resolveTemplateDisplayText(t, lang, rb.templates).label,
   }));
 
   const measureHostRef = useRef<HTMLDivElement | null>(null);

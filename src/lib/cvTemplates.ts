@@ -1,8 +1,11 @@
 import {
   CV_ACCENT_OPTIONS,
   CV_TEMPLATE_IDS,
+  type BuiltinCvTemplateId,
   type CvDocumentData,
+  type CvFontFamilyId,
   type CvTemplateId,
+  type LocalizedCvText,
 } from '../types/cv';
 import { normalizeHex } from './cvColor';
 
@@ -41,13 +44,21 @@ export interface CvTemplateStyle {
 
 export interface CvTemplateDefinition {
   id: CvTemplateId;
+  kind?: 'builtin' | 'builtin-override' | 'custom';
+  enabled?: boolean;
+  featured?: boolean;
+  sortOrder?: number;
   group: 'modern' | 'government';
   labelKey: string;
   descKey: string;
+  labelOverride?: LocalizedCvText;
+  descriptionOverride?: LocalizedCvText;
+  badgeOverride?: LocalizedCvText;
   sectors: string[];
   layout: CvLayoutKind;
   style: CvTemplateStyle;
   defaultAccent: string;
+  defaultFontFamily?: CvFontFamilyId;
   supportsPhoto: boolean;
   supportsColor: boolean;
   atsFriendly: boolean;
@@ -483,14 +494,35 @@ export const CV_TEMPLATES: CvTemplateDefinition[] = [
   },
 ];
 
-const TEMPLATE_ID_SET = new Set<string>(CV_TEMPLATE_IDS);
+const BUILTIN_TEMPLATE_ID_SET = new Set<string>(CV_TEMPLATE_IDS);
+
+let activeCvTemplates: CvTemplateDefinition[] = CV_TEMPLATES;
+let activeTemplateMap: Map<string, CvTemplateDefinition> = new Map(
+  CV_TEMPLATES.map((t) => [t.id, t])
+);
+
+export function setActiveCvTemplates(templates: CvTemplateDefinition[]): void {
+  activeCvTemplates = templates.length > 0 ? templates : CV_TEMPLATES;
+  activeTemplateMap = new Map(activeCvTemplates.map((t) => [t.id, t]));
+}
+
+export function getActiveCvTemplates(): CvTemplateDefinition[] {
+  return activeCvTemplates;
+}
+
+export function isBuiltinCvTemplateId(id: string | null | undefined): id is BuiltinCvTemplateId {
+  return Boolean(id && BUILTIN_TEMPLATE_ID_SET.has(id));
+}
 
 export function isKnownCvTemplateId(id: string | null | undefined): id is CvTemplateId {
-  return Boolean(id && TEMPLATE_ID_SET.has(id));
+  return Boolean(id && activeTemplateMap.has(id));
 }
 
 export function getCvTemplateDef(id?: string | null): CvTemplateDefinition {
-  return CV_TEMPLATES.find((t) => t.id === id) || CV_TEMPLATES[0];
+  if (id && activeTemplateMap.has(id)) {
+    return activeTemplateMap.get(id)!;
+  }
+  return activeTemplateMap.get('classic') || CV_TEMPLATES[0];
 }
 
 export function resolveCvAccentHex(

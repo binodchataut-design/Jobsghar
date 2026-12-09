@@ -3,7 +3,8 @@ import { Printer, ArrowLeft } from 'lucide-react';
 import type { CvDocumentData } from '../types/cv';
 import { createEmptyCvData } from '../lib/cvGuide';
 import { normalizeHex } from '../lib/cvColor';
-import { isKnownCvTemplateId } from '../lib/cvTemplates';
+import { CV_TEMPLATES, isKnownCvTemplateId } from '../lib/cvTemplates';
+import { fetchCvTemplateOverrides, getEffectiveTemplates } from '../lib/cvTemplateStore';
 import {
   clampCvFontSizePt,
   ensureCvFontLoaded,
@@ -85,22 +86,47 @@ export function ResumePrintPage() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    let loaded: CvDocumentData | null = null;
-    try {
-      const raw = window.localStorage.getItem(CV_STORAGE_KEY);
-      if (raw) loaded = hydrateSavedCv(raw);
-    } catch {
-      // Ignore storage access errors
-    }
-    if (loaded) {
-      setCv(loaded);
-      void ensureCvFontLoaded(loaded.fontFamily);
-      const cleanName = loaded.personal.fullName.trim();
-      if (cleanName) {
-        document.title = `${cleanName} - CV`;
+    let cancelled = false;
+
+    const hydrateFromStorage = () => {
+      let loaded: CvDocumentData | null = null;
+      try {
+        const raw = window.localStorage.getItem(CV_STORAGE_KEY);
+        if (raw) loaded = hydrateSavedCv(raw);
+      } catch {
+        // Ignore storage access errors
       }
-    }
-    setReady(true);
+      if (!cancelled && loaded) {
+        setCv(loaded);
+        void ensureCvFontLoaded(loaded.fontFamily);
+        const cleanName = loaded.personal.fullName.trim();
+        if (cleanName) {
+          document.title = `${cleanName} - CV`;
+        }
+      }
+      if (!cancelled) setReady(true);
+    };
+
+    const timeout = new Promise<null>((resolve) => {
+      window.setTimeout(() => resolve(null), 1500);
+    });
+
+    Promise.race([fetchCvTemplateOverrides(), timeout])
+      .then((overrides) => {
+        if (Array.isArray(overrides)) {
+          getEffectiveTemplates(CV_TEMPLATES, overrides);
+        }
+      })
+      .catch(() => {
+        // Silent fallback to built-in templates
+      })
+      .finally(() => {
+        hydrateFromStorage();
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const waitForAssetsAndPrint = async () => {

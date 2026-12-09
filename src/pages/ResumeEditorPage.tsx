@@ -38,11 +38,14 @@ import type {
 } from '../types/cv';
 import { CV_COLOR_PALETTE_16, normalizeHex } from '../lib/cvColor';
 import {
-  CV_TEMPLATES,
   getCvTemplateDef,
   isKnownCvTemplateId,
   resolveCvAccentHex,
 } from '../lib/cvTemplates';
+import {
+  resolveTemplateDisplayText,
+  useEffectiveCvTemplates,
+} from '../lib/cvTemplateStore';
 import {
   CV_FONT_OPTIONS,
   CV_FONT_SIZE_MAX,
@@ -93,19 +96,21 @@ type MobileDesignSheet = 'template' | 'color' | 'text' | 'photo' | null;
 
 function parseEditorQuery(search: string): {
   template?: CvTemplateId;
+  rawTemplate?: string;
   photo?: boolean;
   sample?: string;
   color?: string;
   job?: string;
 } {
   const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
-  const rawTpl = params.get('template');
+  const rawTpl = params.get('template')?.trim() || undefined;
   const rawPhoto = params.get('photo');
   const rawSample = params.get('sample');
   const rawColor = params.get('color');
   const rawJob = params.get('job');
   return {
     template: isKnownCvTemplateId(rawTpl) ? rawTpl : undefined,
+    rawTemplate: rawTpl,
     photo: rawPhoto === '1' ? true : rawPhoto === '0' ? false : undefined,
     sample: rawSample ? rawSample.trim() : undefined,
     color: normalizeHex(rawColor) ?? undefined,
@@ -259,6 +264,40 @@ export function ResumeEditorPage({
   const savedFocusElRef = useRef<HTMLElement | null>(null);
   const fontSizeBaselinePagesRef = useRef<number | null>(null);
 
+  const rawQueryTemplateRef = useRef<string | undefined>(undefined);
+  const rawSavedTemplateRef = useRef<string | undefined>(undefined);
+  const reconciledTemplatesRef = useRef(false);
+
+  const {
+    templates: effectiveTemplates,
+    settings: cvSettings,
+    loading: templatesLoading,
+  } = useEffectiveCvTemplates();
+
+  const matchingEnabled = cvSettings?.matchingEnabled ?? true;
+
+  const availableFontOptions = useMemo(() => {
+    const disabled = new Set(cvSettings?.disabledFontIds ?? []);
+    return CV_FONT_OPTIONS.filter(
+      (opt) => opt.id === 'template-default' || !disabled.has(opt.id)
+    );
+  }, [cvSettings]);
+
+  const colorPaletteOptions = useMemo(() => {
+    const extras = (cvSettings?.extraPaletteColors ?? [])
+      .map((hex) => normalizeHex(hex))
+      .filter((hex): hex is string => Boolean(hex))
+      .filter(
+        (hex) => !CV_COLOR_PALETTE_16.some((p) => p.hex.toUpperCase() === hex.toUpperCase())
+      )
+      .map((hex, i) => ({
+        id: `custom-${i + 1}`,
+        label: hex,
+        hex,
+      }));
+    return [...CV_COLOR_PALETTE_16, ...extras];
+  }, [cvSettings]);
+
   const templateOptions: {
     id: CvTemplateId;
     label: string;
@@ -266,28 +305,23 @@ export function ResumeEditorPage({
     badge?: string;
   }[] = useMemo(
     () =>
-      CV_TEMPLATES.map((t) => {
-        if (t.id === 'loksewa') {
-          return {
-            id: t.id,
-            label: copy.templates.loksewa.shortLabel,
-            desc: copy.templates.loksewa.desc,
-            badge: copy.templates.loksewa.badge,
-          };
-        }
+      effectiveTemplates.map((t) => {
+        const display = resolveTemplateDisplayText(t, lang, copy.templates);
         return {
           id: t.id,
-          label: copy.templates[t.id].label,
-          desc: copy.templates[t.id].desc,
+          label: display.label,
+          desc: display.desc,
+          badge: display.badge,
         };
       }),
-    [copy]
+    [effectiveTemplates, lang, copy]
   );
 
   // Hydrate saved draft + query parameters on mount (SSR-safe)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const query = parseEditorQuery(window.location.search);
+    rawQueryTemplateRef.current = query.rawTemplate;
     if (query.job) {
       setTargetJobSlug(query.job);
       setTargetJobDismissed(false);
@@ -295,7 +329,17 @@ export function ResumeEditorPage({
     let saved: CvDocumentData | null = null;
     try {
       const raw = window.localStorage.getItem(CV_STORAGE_KEY);
-      if (raw) saved = hydrateSavedCv(raw);
+      if (raw) {
+        try {
+          const parsedRaw = JSON.parse(raw) as { template?: unknown } | null;
+          if (parsedRaw && typeof parsedRaw.template === 'string') {
+            rawSavedTemplateRef.current = parsedRaw.template;
+          }
+        } catch {
+          // Ignore malformed JSON here; hydrateSavedCv handles it below
+        }
+        saved = hydrateSavedCv(raw);
+      }
     } catch {
       // Ignore storage access errors
     }
@@ -366,6 +410,29 @@ export function ResumeEditorPage({
     setHasUnsavedChanges(false);
     setHydrated(true);
   }, []); // Run once on mount; language toggles keep current draft
+
+  // Reconcile custom or disabled template IDs once Firestore overrides finish loading
+  useEffect(() => {
+    if (!hydrated || templatesLoading) return;
+    const validIds = new Set(effectiveTemplates.map((t) => t.id));
+    setCv((prev) => {
+      if (!reconciledTemplatesRef.current) {
+        reconciledTemplatesRef.current = true;
+        const reqQuery = rawQueryTemplateRef.current;
+        if (reqQuery && validIds.has(reqQuery) && prev.template !== reqQuery) {
+          return { ...prev, template: reqQuery };
+        }
+        const reqSaved = rawSavedTemplateRef.current;
+        if (!reqQuery && reqSaved && validIds.has(reqSaved) && prev.template !== reqSaved) {
+          return { ...prev, template: reqSaved };
+        }
+      }
+      if (!validIds.has(prev.template)) {
+        return { ...prev, template: 'classic' };
+      }
+      return prev;
+    });
+  }, [hydrated, templatesLoading, effectiveTemplates]);
 
   // Sync hex input when template or accent changes
   const activeAccentHex = resolveCvAccentHex(cv);
@@ -1036,7 +1103,7 @@ export function ResumeEditorPage({
       aria-label={ed.fontPickerAria}
       className="space-y-1.5"
     >
-      {CV_FONT_OPTIONS.map((opt) => {
+      {availableFontOptions.map((opt) => {
         const selected = activeFontFamilyId === opt.id;
         const displayLabel =
           opt.id === 'template-default' ? ed.fontDefaultLabel : opt.label;
@@ -1767,7 +1834,7 @@ export function ResumeEditorPage({
                             role="radiogroup"
                             aria-label={copy.accentAria}
                           >
-                            {CV_COLOR_PALETTE_16.map((opt) => {
+                            {colorPaletteOptions.map((opt) => {
                               const selected =
                                 activeAccentHex.toUpperCase() === opt.hex.toUpperCase();
                               return (
@@ -2057,11 +2124,13 @@ export function ResumeEditorPage({
               </div>
             </div>
 
-            <CvMatchingJobsCard
-              matches={matchedJobs}
-              isReady={isMatchReady}
-              onOpenAll={() => setAllMatchesModalOpen(true)}
-            />
+            {matchingEnabled && (
+              <CvMatchingJobsCard
+                matches={matchedJobs}
+                isReady={isMatchReady}
+                onOpenAll={() => setAllMatchesModalOpen(true)}
+              />
+            )}
 
             <AdSlot placement="resume_ready" className="print:hidden" />
           </div>
@@ -2267,7 +2336,7 @@ export function ResumeEditorPage({
                         role="radiogroup"
                         aria-label={copy.accentAria}
                       >
-                        {CV_COLOR_PALETTE_16.map((opt) => {
+                        {colorPaletteOptions.map((opt) => {
                           const selected =
                             activeAccentHex.toUpperCase() === opt.hex.toUpperCase();
                           return (
@@ -2471,19 +2540,23 @@ export function ResumeEditorPage({
         </div>
       </div>
 
-      <CvAllMatchingJobsModal
-        open={allMatchesModalOpen}
-        matches={matchedJobs}
-        isReady={isMatchReady}
-        onClose={() => setAllMatchesModalOpen(false)}
-      />
+      {matchingEnabled && (
+        <>
+          <CvAllMatchingJobsModal
+            open={allMatchesModalOpen}
+            matches={matchedJobs}
+            isReady={isMatchReady}
+            onClose={() => setAllMatchesModalOpen(false)}
+          />
 
-      <CvPostDownloadMatchModal
-        open={postDownloadModalOpen}
-        matches={matchedJobs}
-        onClose={() => setPostDownloadModalOpen(false)}
-        onSeeAll={() => setAllMatchesModalOpen(true)}
-      />
+          <CvPostDownloadMatchModal
+            open={postDownloadModalOpen}
+            matches={matchedJobs}
+            onClose={() => setPostDownloadModalOpen(false)}
+            onSeeAll={() => setAllMatchesModalOpen(true)}
+          />
+        </>
+      )}
 
       <ConfirmDialog
         open={clearConfirmOpen}

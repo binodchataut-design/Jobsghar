@@ -1941,9 +1941,17 @@ export function CvPreviewSheet({
         </div>
       )}
 
-      {/* DATA-DRIVEN MODERN TEMPLATES (10 new layouts) */}
-      {templateDef.group === 'modern' &&
-        !['classic', 'modern-blue', 'modern-photo', 'compact'].includes(cv.template) && (
+      {/* DATA-DRIVEN TEMPLATES (10 built-in modern layouts + any custom Firestore templates) */}
+      {![
+        'classic',
+        'modern-blue',
+        'modern-photo',
+        'compact',
+        'loksewa',
+        'govt-table',
+        'govt-biodata',
+        'govt-compact',
+      ].includes(cv.template) && (
         <>
           {templateDef.layout === 'sidebar-left' && (
             <SidebarLeft

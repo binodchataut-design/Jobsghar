@@ -10,7 +10,14 @@ import {
 } from 'lucide-react';
 import type { CvDocumentData, CvTemplateId } from '../../types/cv';
 import { GALLERY_QUICK_COLOR_DOTS } from '../../lib/cvColor';
-import { CV_TEMPLATES, getCvTemplateDef } from '../../lib/cvTemplates';
+import {
+  getCvTemplateDef,
+  type CvTemplateDefinition,
+} from '../../lib/cvTemplates';
+import {
+  resolveTemplateDisplayText,
+  useEffectiveCvTemplates,
+} from '../../lib/cvTemplateStore';
 import {
   CV_SECTORS,
   CV_SECTOR_SAMPLES,
@@ -58,16 +65,18 @@ function findSampleForTemplate(tplId: CvTemplateId, sectors: string[]): CvSector
   return bySector || CV_SECTOR_SAMPLES[0];
 }
 
-function getModernTemplatesForSector(sample: CvSectorSample): CvTemplateId[] {
+function getModernTemplatesForSector(
+  sample: CvSectorSample,
+  modernTemplates: CvTemplateDefinition[]
+): CvTemplateId[] {
   const sector = sample.sector;
-  const matching = CV_TEMPLATES.filter(
-    (t) => t.group === 'modern' && t.sectors.includes(sector)
-  ).map((t) => t.id);
-  const others = CV_TEMPLATES.filter(
-    (t) => t.group === 'modern' && !t.sectors.includes(sector)
-  ).map((t) => t.id);
+  const matching = modernTemplates.filter((t) => t.sectors.includes(sector)).map((t) => t.id);
+  const others = modernTemplates.filter((t) => !t.sectors.includes(sector)).map((t) => t.id);
   const combined = [...matching, ...others];
-  if (getCvTemplateDef(sample.recommendedTemplate).group === 'modern') {
+  if (
+    modernTemplates.some((t) => t.id === sample.recommendedTemplate) &&
+    getCvTemplateDef(sample.recommendedTemplate).group === 'modern'
+  ) {
     return [sample.recommendedTemplate, ...combined.filter((t) => t !== sample.recommendedTemplate)];
   }
   return combined;
@@ -251,10 +260,22 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
   const [loadContentByCard, setLoadContentByCard] = useState<Record<string, boolean>>({});
   const [cardColorById, setCardColorById] = useState<Record<string, string>>({});
 
+  const {
+    templates: effectiveTemplates,
+    settings: cvSettings,
+    loading: overridesLoading,
+  } = useEffectiveCvTemplates();
+
   const withPhoto = photoMode === 'with';
 
-  const govTemplates = useMemo(() => CV_TEMPLATES.filter((t) => t.group === 'government'), []);
-  const modernTemplates = useMemo(() => CV_TEMPLATES.filter((t) => t.group === 'modern'), []);
+  const govTemplates = useMemo(
+    () => effectiveTemplates.filter((t) => t.group === 'government'),
+    [effectiveTemplates]
+  );
+  const modernTemplates = useMemo(
+    () => effectiveTemplates.filter((t) => t.group === 'modern'),
+    [effectiveTemplates]
+  );
   const modernSectors = useMemo(() => CV_SECTORS.filter((s) => s.id !== 'government'), []);
 
   const govCards = useMemo<GalleryCardItem[]>(() => {
@@ -264,7 +285,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
       id: `${govSample.id}-${tplDef.id}`,
       sample: govSample,
       template: tplDef.id,
-      isRecommended: tplDef.id === 'loksewa',
+      isRecommended: tplDef.id === 'loksewa' || Boolean(tplDef.featured),
     }));
   }, [govTemplates]);
 
@@ -276,7 +297,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
           id: `${sample.id}-${tplDef.id}`,
           sample,
           template: tplDef.id,
-          isRecommended: tplDef.id === sample.recommendedTemplate,
+          isRecommended: tplDef.id === sample.recommendedTemplate || Boolean(tplDef.featured),
         };
       });
     }
@@ -284,7 +305,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
     const sectorSample = CV_SECTOR_SAMPLES.find((s) => s.sector === selectedSector);
     if (!sectorSample) return [];
 
-    return getModernTemplatesForSector(sectorSample).map((tpl) => ({
+    return getModernTemplatesForSector(sectorSample, modernTemplates).map((tpl) => ({
       id: `${sectorSample.id}-${tpl}`,
       sample: sectorSample,
       template: tpl,
@@ -316,14 +337,12 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
     }
   };
 
-  const getTemplateLabel = (tpl: CvTemplateId): string => {
-    if (tpl === 'loksewa') return rb.templates.loksewa.shortLabel;
-    return rb.templates[tpl].label;
-  };
+  const getTemplateDisplay = (tpl: CvTemplateId) =>
+    resolveTemplateDisplayText(getCvTemplateDef(tpl), lang, rb.templates);
 
-  const getTemplateDesc = (tpl: CvTemplateId): string => {
-    return rb.templates[tpl].desc;
-  };
+  const getTemplateLabel = (tpl: CvTemplateId): string => getTemplateDisplay(tpl).label;
+
+  const getTemplateDesc = (tpl: CvTemplateId): string => getTemplateDisplay(tpl).desc;
 
   const handleToggleLoadSample = (cardId: string, checked: boolean) => {
     setLoadContentByCard((prev) => ({ ...prev, [cardId]: checked }));
@@ -381,9 +400,10 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
     const jobTitle = card.sample.jobTitle[lang];
     const sectorLabel = g.sectors[card.sample.sector];
     const levelLabel = g.experienceLevels[card.sample.experienceLevel];
-    const tplLabel = getTemplateLabel(card.template);
+    const tplDisplay = getTemplateDisplay(card.template);
+    const tplLabel = tplDisplay.label;
+    const tplBadge = tplDisplay.badge;
     const tplDef = getCvTemplateDef(card.template);
-    const isLoksewa = card.template === 'loksewa';
     const effectiveWithPhoto = forcePhoto ?? (tplDef.supportsPhoto && withPhoto);
     const checkboxChecked = Boolean(loadContentByCard[card.id]);
     const checkboxId = `gallery-load-sample-${card.id}`;
@@ -399,8 +419,8 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
               : 'border-[#E2ECF7] hover:border-[#B8D4F2] hover:shadow-[0_8px_24px_rgba(30,78,140,0.1)]'
           }`}
         >
-          {/* Top status badge strip (Selected / Loksewa) */}
-          {(isSelected || isLoksewa) && (
+          {/* Top status badge strip (Selected / Loksewa or custom badge) */}
+          {(isSelected || Boolean(tplBadge)) && (
             <div className="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
               {isSelected ? (
                 <span
@@ -412,11 +432,11 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
               ) : (
                 <span />
               )}
-              {isLoksewa && (
+              {tplBadge && (
                 <span
                   className={`inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#FFF7E6] border border-[#F5A623]/40 text-[#8A5200] text-xs font-semibold ${nepaliClass}`}
                 >
-                  {rb.templates.loksewa.badge}
+                  {tplBadge}
                 </span>
               )}
             </div>
@@ -566,6 +586,48 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
     );
   };
 
+  const resolvedGalleryTitle = cvSettings?.galleryTitle?.[lang]?.trim() || g.title;
+  const resolvedGalleryHelp = cvSettings?.galleryHelp?.[lang]?.trim() || g.helpText;
+  const resolvedAtsTip = cvSettings?.atsTip?.[lang]?.trim() || g.atsTipLine;
+  const resolvedGovTitle = cvSettings?.governmentCard?.title?.[lang]?.trim() || g.govGroupTitle;
+  const resolvedGovSubtitle =
+    cvSettings?.governmentCard?.line?.[lang]?.trim() || g.govGroupSubtitle;
+  const resolvedGovNote = cvSettings?.governmentCard?.note?.[lang]?.trim() || g.govNoticeNote;
+  const resolvedModernTitle = cvSettings?.modernCard?.title?.[lang]?.trim() || g.modernGroupTitle;
+  const resolvedModernSubtitle =
+    cvSettings?.modernCard?.line?.[lang]?.trim() || g.modernGroupSubtitle;
+
+  const renderSkeletonGrid = (count: number) => (
+    <div
+      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+      aria-busy="true"
+      aria-live="polite"
+    >
+      {Array.from({ length: count }).map((_, idx) => (
+        <div
+          key={`tpl-skeleton-${idx}`}
+          className="h-full flex flex-col bg-white rounded-2xl border border-[#E2ECF7] p-4 shadow-[0_4px_18px_rgba(30,78,140,0.04)] animate-pulse motion-reduce:animate-none"
+        >
+          <div className="bg-[#F6FAFE] rounded-xl p-2.5 border border-[#EAF3FC]">
+            <div className="w-full aspect-[794/1123] rounded-md bg-[#EBF3FC]" />
+          </div>
+          <div className="mt-4 space-y-2.5 flex-1">
+            <div className="h-4 w-2/3 rounded bg-[#E2ECF7]" />
+            <div className="h-3 w-full rounded bg-[#EEF4FB]" />
+            <div className="flex gap-2 pt-1">
+              <div className="h-5 w-16 rounded-lg bg-[#EAF3FC]" />
+              <div className="h-5 w-16 rounded-lg bg-[#F4F7FA]" />
+            </div>
+          </div>
+          <div className="mt-4 pt-3 border-t border-[#EEF4FB] flex items-center gap-2">
+            <div className="h-11 flex-1 rounded-xl bg-[#DCEBFA]" />
+            <div className="h-11 w-20 rounded-xl bg-[#EEF4FB]" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+
   return (
     <section aria-labelledby="cv-template-gallery-heading" className="space-y-8 print:hidden">
       {/* Section Heading + IconBadge + Short ATS Tip */}
@@ -576,8 +638,8 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
           </IconBadge>
           <div id="cv-template-gallery-heading" className="min-w-0 flex-1">
             <SectionHeading
-              title={g.title}
-              subtitle={g.helpText}
+              title={resolvedGalleryTitle}
+              subtitle={resolvedGalleryHelp}
               langClass={nepaliClass}
               titleColorClass="text-[#1E4E8C]"
               className="mb-0"
@@ -585,7 +647,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
           </div>
         </div>
         <p className={`text-xs sm:text-sm text-[#5B6B7E] pl-0 sm:pl-[54px] ${nepaliClass}`}>
-          {g.atsTipLine}
+          {resolvedAtsTip}
         </p>
       </div>
 
@@ -610,7 +672,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`font-heading text-base font-bold text-[#1F2A37] ${nepaliClass}`}>
-                    {g.govGroupTitle}
+                    {resolvedGovTitle}
                   </span>
                   <span
                     className={`inline-flex items-center px-2 py-0.5 rounded-full bg-[#FFF7E6] border border-[#F5A623]/40 text-[#8A5200] text-[11px] font-semibold ${nepaliClass}`}
@@ -619,7 +681,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
                   </span>
                 </div>
                 <p className={`text-xs sm:text-sm text-[#5B6B7E] ${nepaliClass}`}>
-                  {g.govGroupSubtitle}
+                  {resolvedGovSubtitle}
                 </p>
                 <p className="text-xs font-semibold text-[#1E4E8C] tabular-nums pt-0.5">
                   {g.templatesCount(formatStatNumber(govCards.length, lang))}
@@ -645,10 +707,10 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
               </IconBadge>
               <div className="min-w-0 flex-1 space-y-1">
                 <span className={`block font-heading text-base font-bold text-[#1F2A37] ${nepaliClass}`}>
-                  {g.modernGroupTitle}
+                  {resolvedModernTitle}
                 </span>
                 <p className={`text-xs sm:text-sm text-[#5B6B7E] ${nepaliClass}`}>
-                  {g.modernGroupSubtitle}
+                  {resolvedModernSubtitle}
                 </p>
                 <p className="text-xs font-semibold text-[#1E4E8C] tabular-nums pt-0.5">
                   {g.templatesCount(formatStatNumber(modernTemplates.length, lang))}
@@ -677,10 +739,10 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#E2ECF7] pb-3">
             <div className="space-y-1">
               <h3 className={`font-heading text-lg sm:text-xl font-bold text-[#1E4E8C] ${nepaliClass}`}>
-                {g.govGroupTitle}
+                {resolvedGovTitle}
               </h3>
               <p className={`text-xs sm:text-sm text-[#5B6B7E] ${nepaliClass}`}>
-                {g.govNoticeNote}
+                {resolvedGovNote}
               </p>
             </div>
             <span
@@ -691,9 +753,13 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {govCards.map((card, idx) => renderGalleryCard(card, idx, true))}
-          </div>
+          {overridesLoading ? (
+            renderSkeletonGrid(Math.max(4, govCards.length))
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {govCards.map((card, idx) => renderGalleryCard(card, idx, true))}
+            </div>
+          )}
         </div>
       )}
 
@@ -702,10 +768,10 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
         <div id="cv-modern-group-section" className="space-y-5 scroll-mt-24">
           <div className="border-b border-[#E2ECF7] pb-3 space-y-1">
             <h3 className={`font-heading text-lg sm:text-xl font-bold text-[#1E4E8C] ${nepaliClass}`}>
-              {g.modernGroupTitle}
+              {resolvedModernTitle}
             </h3>
             <p className={`text-xs sm:text-sm text-[#5B6B7E] ${nepaliClass}`}>
-              {g.modernGroupSubtitle}
+              {resolvedModernSubtitle}
             </p>
           </div>
 
@@ -784,7 +850,9 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
             </div>
           </div>
 
-          {modernCards.length === 0 ? (
+          {overridesLoading ? (
+            renderSkeletonGrid(Math.min(8, Math.max(4, modernCards.length)))
+          ) : modernCards.length === 0 ? (
             <EmptyState
               variant="search"
               title={g.emptyTitle}

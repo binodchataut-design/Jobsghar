@@ -655,6 +655,202 @@ service cloud.firestore {
       allow delete: if isAdmin() && pageId in ['about', 'contact', 'privacy', 'terms'];
     }
 
+    function isValidLocalizedText(obj, minLen, maxLen) {
+      return obj is map
+        && obj.keys().hasAll(['en', 'ne'])
+        && obj.keys().hasOnly(['en', 'ne'])
+        && obj.en is string && obj.en.size() >= minLen && obj.en.size() <= maxLen
+        && obj.ne is string && obj.ne.size() >= minLen && obj.ne.size() <= maxLen;
+    }
+
+    function isValidHexColor(val) {
+      return val is string && val.size() == 7 && val.matches('^#[0-9A-Fa-f]{6}$');
+    }
+
+    function isValidCvTemplateSlug(id) {
+      return id is string && id.size() >= 3 && id.size() <= 40 && id.matches('^[a-z0-9\\-]+$');
+    }
+
+    function isValidCvFontFamily(val) {
+      return val is string && val in [
+        'template-default', 'inter', 'lato', 'roboto', 'open-sans',
+        'source-sans-3', 'poppins', 'montserrat', 'merriweather',
+        'lora', 'playfair-display', 'system-ats'
+      ];
+    }
+
+    function isValidCvLayout(val) {
+      return val is string && val in [
+        'single-column', 'sidebar-left', 'sidebar-right',
+        'header-band', 'timeline', 'gov-table'
+      ];
+    }
+
+    function isValidCvStyle(s) {
+      return s is map
+        && s.keys().hasAll([
+          'headingFont', 'nameSize', 'headerStyle', 'sectionHeadingStyle',
+          'bulletStyle', 'photoShape', 'density', 'skillStyle'
+        ])
+        && s.keys().hasOnly([
+          'headingFont', 'nameSize', 'headerStyle', 'sectionHeadingStyle',
+          'bulletStyle', 'photoShape', 'density', 'skillStyle'
+        ])
+        && s.headingFont in ['poppins', 'inter', 'serif']
+        && s.nameSize in ['md', 'lg', 'xl']
+        && s.headerStyle in ['band', 'plain', 'rounded', 'split']
+        && s.sectionHeadingStyle in ['underline', 'left-bar', 'filled-chip', 'small-caps', 'boxed']
+        && s.bulletStyle in ['dot', 'dash', 'check', 'square']
+        && s.photoShape in ['circle', 'rounded-square', 'square', 'passport-box', 'none']
+        && s.density in ['compact', 'normal']
+        && s.skillStyle in ['chips', 'bars', 'plain-list', 'two-columns'];
+    }
+
+    function isValidCvTemplate(data, templateId) {
+      return data.keys().hasAll([
+          'id', 'kind', 'enabled', 'featured', 'sortOrder', 'group',
+          'label', 'description', 'sectors', 'defaultAccent', 'defaultFontFamily',
+          'supportsPhoto', 'supportsColor', 'atsFriendly', 'docxMode',
+          'createdAt', 'updatedAt', 'authorId'
+        ])
+        && data.keys().hasOnly([
+          'id', 'kind', 'enabled', 'featured', 'sortOrder', 'group',
+          'label', 'description', 'sectors', 'badge', 'defaultAccent', 'defaultFontFamily',
+          'supportsPhoto', 'supportsColor', 'atsFriendly', 'layout', 'style', 'docxMode',
+          'createdAt', 'updatedAt', 'authorId'
+        ])
+        && data.id == templateId
+        && isValidCvTemplateSlug(data.id)
+        && data.kind in ['builtin-override', 'custom']
+        && data.enabled is bool
+        && data.featured is bool
+        && data.sortOrder is number && data.sortOrder >= -1000 && data.sortOrder <= 10000
+        && data.group in ['modern', 'government']
+        && isValidLocalizedText(data.label, 2, 60)
+        && isValidLocalizedText(data.description, 4, 200)
+        && data.sectors is list && data.sectors.size() <= 12
+        && (!('badge' in data) || isValidLocalizedText(data.badge, 1, 40))
+        && isValidHexColor(data.defaultAccent)
+        && isValidCvFontFamily(data.defaultFontFamily)
+        && data.supportsPhoto is bool
+        && data.supportsColor is bool
+        && data.atsFriendly is bool
+        && data.docxMode in ['full', 'simplified']
+        && (
+          (data.kind == 'custom'
+            && 'layout' in data && isValidCvLayout(data.layout)
+            && 'style' in data && isValidCvStyle(data.style))
+          || (data.kind == 'builtin-override'
+            && !('layout' in data)
+            && !('style' in data))
+        )
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128;
+    }
+
+    function isValidCvSettings(data) {
+      return data.keys().hasAll(['updatedAt', 'authorId'])
+        && data.keys().hasOnly([
+          'galleryTitle', 'galleryHelp', 'governmentCard', 'modernCard', 'atsTip',
+          'disabledFontIds', 'extraPaletteColors',
+          'matchingEnabled', 'matchingTopN', 'cvCheckerEnabled', 'cvCheckerMaxMb',
+          'extraSkillTerms', 'updatedAt', 'authorId'
+        ])
+        && (!('galleryTitle' in data) || isValidLocalizedText(data.galleryTitle, 2, 120))
+        && (!('galleryHelp' in data) || isValidLocalizedText(data.galleryHelp, 2, 240))
+        && (!('governmentCard' in data) || (
+          data.governmentCard is map
+          && data.governmentCard.keys().hasAll(['title', 'line', 'note'])
+          && data.governmentCard.keys().hasOnly(['title', 'line', 'note'])
+          && isValidLocalizedText(data.governmentCard.title, 2, 80)
+          && isValidLocalizedText(data.governmentCard.line, 2, 180)
+          && isValidLocalizedText(data.governmentCard.note, 2, 200)
+        ))
+        && (!('modernCard' in data) || (
+          data.modernCard is map
+          && data.modernCard.keys().hasAll(['title', 'line'])
+          && data.modernCard.keys().hasOnly(['title', 'line'])
+          && isValidLocalizedText(data.modernCard.title, 2, 80)
+          && isValidLocalizedText(data.modernCard.line, 2, 180)
+        ))
+        && (!('atsTip' in data) || isValidLocalizedText(data.atsTip, 2, 240))
+        && (!('disabledFontIds' in data) || (data.disabledFontIds is list && data.disabledFontIds.size() <= 12))
+        && (!('extraPaletteColors' in data) || (data.extraPaletteColors is list && data.extraPaletteColors.size() <= 8))
+        && (!('matchingEnabled' in data) || data.matchingEnabled is bool)
+        && (!('matchingTopN' in data) || (data.matchingTopN is int && data.matchingTopN >= 3 && data.matchingTopN <= 10))
+        && (!('cvCheckerEnabled' in data) || data.cvCheckerEnabled is bool)
+        && (!('cvCheckerMaxMb' in data) || (data.cvCheckerMaxMb is int && data.cvCheckerMaxMb >= 1 && data.cvCheckerMaxMb <= 10))
+        && (!('extraSkillTerms' in data) || (data.extraSkillTerms is list && data.extraSkillTerms.size() <= 300))
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128;
+    }
+
+    function isValidCvSampleId(sampleId) {
+      return sampleId is string && sampleId.size() >= 5 && sampleId.size() <= 50
+        && sampleId.matches('^[a-z0-9\\-]+_(en|ne)$');
+    }
+
+    function isValidCvSample(data, sampleId) {
+      return data.keys().hasAll(['sectorId', 'lang', 'sampleJson', 'updatedAt', 'authorId'])
+        && data.keys().hasOnly(['sectorId', 'lang', 'sampleJson', 'updatedAt', 'authorId'])
+        && isValidCvSampleId(sampleId)
+        && data.sectorId is string && data.sectorId.size() >= 2 && data.sectorId.size() <= 40
+        && data.lang in ['en', 'ne']
+        && sampleId == data.sectorId + '_' + data.lang
+        && data.sampleJson is string && data.sampleJson.size() >= 2 && data.sampleJson.size() <= 20480
+        && !data.sampleJson.matches('.*data:image/.*')
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128;
+    }
+
+    match /cvTemplates/{templateId} {
+      allow get: if isValidCvTemplateSlug(templateId)
+        && (existing().enabled == true || isAdmin());
+      allow list: if (existing().enabled == true) || isAdmin();
+      allow create: if isAdmin()
+        && isValidCvTemplateSlug(templateId)
+        && isValidCvTemplate(incoming(), templateId)
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidCvTemplateSlug(templateId)
+        && isValidCvTemplate(incoming(), templateId)
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidCvTemplateSlug(templateId);
+    }
+
+    match /cvSettings/{settingId} {
+      allow get: if settingId == 'main' || isAdmin();
+      allow list: if settingId == 'main' || isAdmin();
+      allow create: if isAdmin()
+        && settingId == 'main'
+        && isValidCvSettings(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && settingId == 'main'
+        && isValidCvSettings(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /cvSamples/{sampleId} {
+      allow get: if isValidCvSampleId(sampleId) || isAdmin();
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidCvSampleId(sampleId)
+        && isValidCvSample(incoming(), sampleId)
+        && incoming().authorId == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidCvSampleId(sampleId)
+        && isValidCvSample(incoming(), sampleId)
+        && incoming().authorId == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidCvSampleId(sampleId);
+    }
+
     match /admins/{adminId} {
       allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
       allow list, create, update, delete: if false;

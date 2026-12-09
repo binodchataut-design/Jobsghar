@@ -19,7 +19,13 @@ export const CV_TEMPLATE_IDS = [
   'skills-bars',
 ] as const;
 
-export type CvTemplateId = (typeof CV_TEMPLATE_IDS)[number];
+export type BuiltinCvTemplateId = (typeof CV_TEMPLATE_IDS)[number];
+export type CvTemplateId = BuiltinCvTemplateId | (string & {});
+
+export interface LocalizedCvText {
+  en: string;
+  ne: string;
+}
 
 export type CvFontSize = 'small' | 'normal';
 

@@ -1,0 +1,662 @@
+import { useEffect, useState } from 'react';
+import type {
+  CvDocumentData,
+  CvFontFamilyId,
+  LocalizedCvText,
+} from '../types/cv';
+import { normalizeHex } from './cvColor';
+import { isKnownCvFontFamilyId } from './cvFonts';
+import {
+  CV_TEMPLATES,
+  isBuiltinCvTemplateId,
+  setActiveCvTemplates,
+  type CvBulletStyle,
+  type CvDensity,
+  type CvHeaderStyle,
+  type CvHeadingFont,
+  type CvLayoutKind,
+  type CvNameSize,
+  type CvPhotoShape,
+  type CvSectionHeadingStyle,
+  type CvSkillStyle,
+  type CvTemplateDefinition,
+  type CvTemplateStyle,
+} from './cvTemplates';
+
+export interface CvTemplateFirestoreDoc {
+  id: string;
+  kind: 'builtin-override' | 'custom';
+  enabled: boolean;
+  featured: boolean;
+  sortOrder: number;
+  group: 'modern' | 'government';
+  label: LocalizedCvText;
+  description: LocalizedCvText;
+  sectors: string[];
+  badge?: LocalizedCvText;
+  defaultAccent: string;
+  defaultFontFamily: CvFontFamilyId;
+  supportsPhoto: boolean;
+  supportsColor: boolean;
+  atsFriendly: boolean;
+  layout?: CvLayoutKind;
+  style?: CvTemplateStyle;
+  docxMode: 'full' | 'simplified';
+  createdAt?: unknown;
+  updatedAt?: unknown;
+  authorId?: string;
+}
+
+export interface CvExtraSkillTerm {
+  term: string;
+  aliases: string[];
+}
+
+export interface CvSettingsDoc {
+  galleryTitle?: LocalizedCvText;
+  galleryHelp?: LocalizedCvText;
+  governmentCard?: {
+    title: LocalizedCvText;
+    line: LocalizedCvText;
+    note: LocalizedCvText;
+  };
+  modernCard?: {
+    title: LocalizedCvText;
+    line: LocalizedCvText;
+  };
+  atsTip?: LocalizedCvText;
+  disabledFontIds?: CvFontFamilyId[];
+  extraPaletteColors?: string[];
+  matchingEnabled?: boolean;
+  matchingTopN?: number;
+  cvCheckerEnabled?: boolean;
+  cvCheckerMaxMb?: number;
+  extraSkillTerms?: CvExtraSkillTerm[];
+  updatedAt?: unknown;
+  authorId?: string;
+}
+
+export interface CvSampleOverrideDoc {
+  id: string;
+  sectorId: string;
+  lang: 'en' | 'ne';
+  sample: Partial<CvDocumentData>;
+  updatedAt?: unknown;
+  authorId?: string;
+}
+
+const VALID_LAYOUTS = new Set<CvLayoutKind>([
+  'single-column',
+  'sidebar-left',
+  'sidebar-right',
+  'header-band',
+  'timeline',
+  'gov-table',
+]);
+const VALID_HEADING_FONTS = new Set<CvHeadingFont>(['poppins', 'inter', 'serif']);
+const VALID_NAME_SIZES = new Set<CvNameSize>(['md', 'lg', 'xl']);
+const VALID_HEADER_STYLES = new Set<CvHeaderStyle>(['band', 'plain', 'rounded', 'split']);
+const VALID_SECTION_STYLES = new Set<CvSectionHeadingStyle>([
+  'underline',
+  'left-bar',
+  'filled-chip',
+  'small-caps',
+  'boxed',
+]);
+const VALID_BULLET_STYLES = new Set<CvBulletStyle>(['dot', 'dash', 'check', 'square']);
+const VALID_PHOTO_SHAPES = new Set<CvPhotoShape>([
+  'circle',
+  'rounded-square',
+  'square',
+  'passport-box',
+  'none',
+]);
+const VALID_DENSITIES = new Set<CvDensity>(['compact', 'normal']);
+const VALID_SKILL_STYLES = new Set<CvSkillStyle>(['chips', 'bars', 'plain-list', 'two-columns']);
+
+const SLUG_RE = /^[a-z0-9-]{3,40}$/;
+const SAMPLE_ID_RE = /^[a-z0-9-]{2,40}_(en|ne)$/;
+
+export function isValidCvTemplateSlug(id: unknown): id is string {
+  return typeof id === 'string' && SLUG_RE.test(id);
+}
+
+function parseLocalizedText(
+  raw: unknown,
+  minLen: number,
+  maxLen: number
+): LocalizedCvText | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const obj = raw as Record<string, unknown>;
+  if (typeof obj.en !== 'string' || typeof obj.ne !== 'string') return null;
+  const en = obj.en.trim();
+  const ne = obj.ne.trim();
+  if (en.length < minLen || en.length > maxLen) return null;
+  if (ne.length < minLen || ne.length > maxLen) return null;
+  return { en, ne };
+}
+
+function parseTemplateStyle(raw: unknown): CvTemplateStyle | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const s = raw as Record<string, unknown>;
+  if (
+    !VALID_HEADING_FONTS.has(s.headingFont as CvHeadingFont) ||
+    !VALID_NAME_SIZES.has(s.nameSize as CvNameSize) ||
+    !VALID_HEADER_STYLES.has(s.headerStyle as CvHeaderStyle) ||
+    !VALID_SECTION_STYLES.has(s.sectionHeadingStyle as CvSectionHeadingStyle) ||
+    !VALID_BULLET_STYLES.has(s.bulletStyle as CvBulletStyle) ||
+    !VALID_PHOTO_SHAPES.has(s.photoShape as CvPhotoShape) ||
+    !VALID_DENSITIES.has(s.density as CvDensity) ||
+    !VALID_SKILL_STYLES.has(s.skillStyle as CvSkillStyle)
+  ) {
+    return null;
+  }
+  return {
+    headingFont: s.headingFont as CvHeadingFont,
+    nameSize: s.nameSize as CvNameSize,
+    headerStyle: s.headerStyle as CvHeaderStyle,
+    sectionHeadingStyle: s.sectionHeadingStyle as CvSectionHeadingStyle,
+    bulletStyle: s.bulletStyle as CvBulletStyle,
+    photoShape: s.photoShape as CvPhotoShape,
+    density: s.density as CvDensity,
+    skillStyle: s.skillStyle as CvSkillStyle,
+  };
+}
+
+/**
+ * Strictly validates a Firestore cvTemplates document client-side.
+ * Returns null for any malformed or unsafe record so it is ignored silently.
+ */
+export function validateCvTemplateDoc(
+  raw: unknown,
+  docId?: string
+): CvTemplateFirestoreDoc | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const d = raw as Record<string, unknown>;
+  const id = typeof d.id === 'string' ? d.id.trim() : docId;
+  if (!isValidCvTemplateSlug(id)) return null;
+  if (docId && id !== docId) return null;
+
+  const kind = d.kind;
+  if (kind !== 'builtin-override' && kind !== 'custom') return null;
+  if (kind === 'builtin-override' && !isBuiltinCvTemplateId(id)) return null;
+  if (typeof d.enabled !== 'boolean' || typeof d.featured !== 'boolean') return null;
+  if (typeof d.sortOrder !== 'number' || !Number.isFinite(d.sortOrder)) return null;
+  if (d.group !== 'modern' && d.group !== 'government') return null;
+
+  const label = parseLocalizedText(d.label, 2, 60);
+  const description = parseLocalizedText(d.description, 4, 200);
+  if (!label || !description) return null;
+
+  const badge = d.badge !== undefined ? parseLocalizedText(d.badge, 1, 40) ?? undefined : undefined;
+  if (!Array.isArray(d.sectors) || d.sectors.length > 12) return null;
+  const sectors = d.sectors
+    .filter((s): s is string => typeof s === 'string' && s.trim().length > 0 && s.length <= 32)
+    .map((s) => s.trim().toLowerCase());
+
+  const defaultAccent = normalizeHex(typeof d.defaultAccent === 'string' ? d.defaultAccent : '');
+  if (!defaultAccent) return null;
+
+  const defaultFontFamily: CvFontFamilyId = isKnownCvFontFamilyId(d.defaultFontFamily)
+    ? d.defaultFontFamily
+    : 'template-default';
+
+  if (
+    typeof d.supportsPhoto !== 'boolean' ||
+    typeof d.supportsColor !== 'boolean' ||
+    typeof d.atsFriendly !== 'boolean'
+  ) {
+    return null;
+  }
+
+  const docxMode = d.docxMode;
+  if (docxMode !== 'full' && docxMode !== 'simplified') return null;
+
+  let layout: CvLayoutKind | undefined;
+  let style: CvTemplateStyle | undefined;
+  if (kind === 'custom') {
+    if (!VALID_LAYOUTS.has(d.layout as CvLayoutKind)) return null;
+    const parsedStyle = parseTemplateStyle(d.style);
+    if (!parsedStyle) return null;
+    layout = d.layout as CvLayoutKind;
+    style = parsedStyle;
+  }
+
+  return {
+    id,
+    kind,
+    enabled: d.enabled,
+    featured: d.featured,
+    sortOrder: d.sortOrder,
+    group: d.group,
+    label,
+    description,
+    sectors,
+    badge,
+    defaultAccent,
+    defaultFontFamily,
+    supportsPhoto: d.supportsPhoto,
+    supportsColor: d.supportsColor,
+    atsFriendly: d.atsFriendly,
+    layout,
+    style,
+    docxMode,
+    createdAt: d.createdAt,
+    updatedAt: d.updatedAt,
+    authorId: typeof d.authorId === 'string' ? d.authorId : undefined,
+  };
+}
+
+export function validateCvSettingsDoc(raw: unknown): CvSettingsDoc | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const d = raw as Record<string, unknown>;
+  const out: CvSettingsDoc = {};
+
+  const galleryTitle = parseLocalizedText(d.galleryTitle, 2, 120);
+  if (galleryTitle) out.galleryTitle = galleryTitle;
+  const galleryHelp = parseLocalizedText(d.galleryHelp, 2, 240);
+  if (galleryHelp) out.galleryHelp = galleryHelp;
+  const atsTip = parseLocalizedText(d.atsTip, 2, 240);
+  if (atsTip) out.atsTip = atsTip;
+
+  if (d.governmentCard && typeof d.governmentCard === 'object') {
+    const gc = d.governmentCard as Record<string, unknown>;
+    const title = parseLocalizedText(gc.title, 2, 80);
+    const line = parseLocalizedText(gc.line, 2, 180);
+    const note = parseLocalizedText(gc.note, 2, 200);
+    if (title && line && note) {
+      out.governmentCard = { title, line, note };
+    }
+  }
+
+  if (d.modernCard && typeof d.modernCard === 'object') {
+    const mc = d.modernCard as Record<string, unknown>;
+    const title = parseLocalizedText(mc.title, 2, 80);
+    const line = parseLocalizedText(mc.line, 2, 180);
+    if (title && line) {
+      out.modernCard = { title, line };
+    }
+  }
+
+  if (Array.isArray(d.disabledFontIds)) {
+    out.disabledFontIds = d.disabledFontIds
+      .filter((id): id is CvFontFamilyId => isKnownCvFontFamilyId(id) && id !== 'template-default')
+      .slice(0, 12);
+  }
+
+  if (Array.isArray(d.extraPaletteColors)) {
+    out.extraPaletteColors = d.extraPaletteColors
+      .map((c) => normalizeHex(typeof c === 'string' ? c : ''))
+      .filter((c): c is string => Boolean(c))
+      .slice(0, 8);
+  }
+
+  if (typeof d.matchingEnabled === 'boolean') out.matchingEnabled = d.matchingEnabled;
+  if (typeof d.matchingTopN === 'number' && Number.isInteger(d.matchingTopN)) {
+    out.matchingTopN = Math.min(10, Math.max(3, d.matchingTopN));
+  }
+  if (typeof d.cvCheckerEnabled === 'boolean') out.cvCheckerEnabled = d.cvCheckerEnabled;
+  if (typeof d.cvCheckerMaxMb === 'number' && Number.isInteger(d.cvCheckerMaxMb)) {
+    out.cvCheckerMaxMb = Math.min(10, Math.max(1, d.cvCheckerMaxMb));
+  }
+
+  if (Array.isArray(d.extraSkillTerms)) {
+    out.extraSkillTerms = d.extraSkillTerms
+      .slice(0, 300)
+      .filter(
+        (item): item is CvExtraSkillTerm =>
+          Boolean(item) &&
+          typeof item === 'object' &&
+          typeof (item as CvExtraSkillTerm).term === 'string' &&
+          (item as CvExtraSkillTerm).term.trim().length > 0 &&
+          Array.isArray((item as CvExtraSkillTerm).aliases)
+      )
+      .map((item) => ({
+        term: item.term.trim().slice(0, 60),
+        aliases: item.aliases
+          .filter((a): a is string => typeof a === 'string' && a.trim().length > 0)
+          .map((a) => a.trim().slice(0, 60))
+          .slice(0, 12),
+      }));
+  }
+
+  out.updatedAt = d.updatedAt;
+  if (typeof d.authorId === 'string') out.authorId = d.authorId;
+  return out;
+}
+
+export function validateCvSampleDoc(
+  raw: unknown,
+  docId?: string
+): CvSampleOverrideDoc | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const d = raw as Record<string, unknown>;
+  const id = docId || (typeof d.sectorId === 'string' && (d.lang === 'en' || d.lang === 'ne') ? `${d.sectorId}_${d.lang}` : '');
+  if (!SAMPLE_ID_RE.test(id)) return null;
+  if (typeof d.sectorId !== 'string' || (d.lang !== 'en' && d.lang !== 'ne')) return null;
+  if (typeof d.sampleJson !== 'string' || d.sampleJson.length > 20480) return null;
+  if (/data:image\//i.test(d.sampleJson)) return null;
+
+  try {
+    const parsed = JSON.parse(d.sampleJson) as Partial<CvDocumentData>;
+    if (!parsed || typeof parsed !== 'object') return null;
+    if (parsed.personal && 'photoDataUrl' in parsed.personal) {
+      parsed.personal.photoDataUrl = '';
+    }
+    return {
+      id,
+      sectorId: d.sectorId,
+      lang: d.lang,
+      sample: parsed,
+      updatedAt: d.updatedAt,
+      authorId: typeof d.authorId === 'string' ? d.authorId : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Merges built-in CV templates with Firestore overrides and custom templates:
+ * - Applies overrides to built-ins
+ * - Adds validated custom templates
+ * - Hides disabled templates (enabled === false)
+ * - Sorts by featured (true first), then sortOrder ascending, then built-in order
+ */
+export function getEffectiveTemplates(
+  builtin: CvTemplateDefinition[],
+  overrides: CvTemplateFirestoreDoc[]
+): CvTemplateDefinition[] {
+  const overrideMap = new Map<string, CvTemplateFirestoreDoc>();
+  const customDocs: CvTemplateFirestoreDoc[] = [];
+
+  for (const rawDoc of overrides) {
+    const valid = validateCvTemplateDoc(rawDoc);
+    if (!valid) continue;
+    if (valid.kind === 'builtin-override') {
+      overrideMap.set(valid.id, valid);
+    } else if (valid.kind === 'custom') {
+      customDocs.push(valid);
+    }
+  }
+
+  const merged: Array<{ def: CvTemplateDefinition; baseIndex: number }> = [];
+
+  builtin.forEach((base, idx) => {
+    const ov = overrideMap.get(base.id);
+    if (!ov) {
+      merged.push({
+        def: {
+          ...base,
+          kind: 'builtin',
+          enabled: true,
+          featured: false,
+          sortOrder: idx * 10,
+        },
+        baseIndex: idx,
+      });
+      return;
+    }
+
+    if (!ov.enabled) return; // Hidden by admin override
+
+    merged.push({
+      def: {
+        ...base,
+        kind: 'builtin-override',
+        enabled: true,
+        featured: ov.featured,
+        sortOrder: ov.sortOrder,
+        group: ov.group,
+        sectors: ov.sectors.length > 0 ? ov.sectors : base.sectors,
+        defaultAccent: ov.defaultAccent,
+        defaultFontFamily: ov.defaultFontFamily,
+        supportsPhoto: ov.supportsPhoto,
+        supportsColor: ov.supportsColor,
+        atsFriendly: ov.atsFriendly,
+        docxMode: ov.docxMode,
+        labelOverride: ov.label,
+        descriptionOverride: ov.description,
+        badgeOverride: ov.badge,
+      },
+      baseIndex: idx,
+    });
+  });
+
+  customDocs.forEach((doc, idx) => {
+    if (!doc.enabled || !doc.layout || !doc.style) return;
+    if (isBuiltinCvTemplateId(doc.id)) return;
+    merged.push({
+      def: {
+        id: doc.id,
+        kind: 'custom',
+        enabled: true,
+        featured: doc.featured,
+        sortOrder: doc.sortOrder,
+        group: doc.group,
+        labelKey: doc.id,
+        descKey: doc.id,
+        labelOverride: doc.label,
+        descriptionOverride: doc.description,
+        badgeOverride: doc.badge,
+        sectors: doc.sectors,
+        layout: doc.layout,
+        style: doc.style,
+        defaultAccent: doc.defaultAccent,
+        defaultFontFamily: doc.defaultFontFamily,
+        supportsPhoto: doc.supportsPhoto,
+        supportsColor: doc.supportsColor,
+        atsFriendly: doc.atsFriendly,
+        docxMode: doc.docxMode,
+      },
+      baseIndex: builtin.length + idx,
+    });
+  });
+
+  merged.sort((a, b) => {
+    const aFeat = a.def.featured ? 1 : 0;
+    const bFeat = b.def.featured ? 1 : 0;
+    if (bFeat !== aFeat) return bFeat - aFeat;
+    const aSort = a.def.sortOrder ?? a.baseIndex * 10;
+    const bSort = b.def.sortOrder ?? b.baseIndex * 10;
+    if (aSort !== bSort) return aSort - bSort;
+    return a.baseIndex - b.baseIndex;
+  });
+
+  const result = merged.map((m) => m.def);
+  const safeResult = result.length > 0 ? result : builtin;
+  setActiveCvTemplates(safeResult);
+  return safeResult;
+}
+
+/** Resolves localized display label/description/badge for both built-in and custom/overridden templates */
+export function resolveTemplateDisplayText(
+  tpl: CvTemplateDefinition,
+  lang: 'en' | 'ne',
+  i18nTemplates: Record<string, { label?: string; shortLabel?: string; desc?: string; badge?: string }>
+): { label: string; desc: string; badge?: string } {
+  const fallback = i18nTemplates[tpl.id];
+  const label =
+    tpl.labelOverride?.[lang] ||
+    (tpl.id === 'loksewa' ? fallback?.shortLabel : undefined) ||
+    fallback?.label ||
+    tpl.id;
+  const desc = tpl.descriptionOverride?.[lang] || fallback?.desc || '';
+  const badge = tpl.badgeOverride?.[lang] || fallback?.badge;
+  return { label, desc, badge };
+}
+
+// ==================== 5-MINUTE IN-MEMORY CACHE ====================
+
+const CACHE_TTL_MS = 5 * 60 * 1000;
+
+interface CacheBucket<T> {
+  data: T;
+  fetchedAt: number;
+}
+
+let overridesCache: CacheBucket<CvTemplateFirestoreDoc[]> | null = null;
+let settingsCache: CacheBucket<CvSettingsDoc | null> | null = null;
+let samplesCache: CacheBucket<Record<string, CvSampleOverrideDoc>> | null = null;
+
+function isFresh<T>(bucket: CacheBucket<T> | null): bucket is CacheBucket<T> {
+  return Boolean(bucket && Date.now() - bucket.fetchedAt < CACHE_TTL_MS);
+}
+
+export function clearCvTemplateStoreCache(): void {
+  overridesCache = null;
+  settingsCache = null;
+  samplesCache = null;
+}
+
+export async function fetchCvTemplateOverrides(options?: {
+  includeDisabled?: boolean;
+  forceRefresh?: boolean;
+}): Promise<CvTemplateFirestoreDoc[]> {
+  if (typeof window === 'undefined') return [];
+  const includeDisabled = Boolean(options?.includeDisabled);
+  if (!includeDisabled && !options?.forceRefresh && isFresh(overridesCache)) {
+    return overridesCache.data;
+  }
+
+  try {
+    const [{ collection, getDocs, query, where }, { db }] = await Promise.all([
+      import('firebase/firestore'),
+      import('./firebase'),
+    ]);
+    const colRef = collection(db, 'cvTemplates');
+    const q = includeDisabled ? colRef : query(colRef, where('enabled', '==', true));
+    const snap = await getDocs(q);
+    const docs: CvTemplateFirestoreDoc[] = [];
+    snap.forEach((d) => {
+      const valid = validateCvTemplateDoc(d.data(), d.id);
+      if (valid) docs.push(valid);
+    });
+    if (!includeDisabled) {
+      overridesCache = { data: docs, fetchedAt: Date.now() };
+    }
+    return docs;
+  } catch {
+    return overridesCache?.data ?? [];
+  }
+}
+
+export async function fetchCvSettings(options?: {
+  forceRefresh?: boolean;
+}): Promise<CvSettingsDoc | null> {
+  if (typeof window === 'undefined') return null;
+  if (!options?.forceRefresh && isFresh(settingsCache)) {
+    return settingsCache.data;
+  }
+
+  try {
+    const [{ doc, getDoc }, { db }] = await Promise.all([
+      import('firebase/firestore'),
+      import('./firebase'),
+    ]);
+    const snap = await getDoc(doc(db, 'cvSettings', 'main'));
+    const validated = snap.exists() ? validateCvSettingsDoc(snap.data()) : null;
+    settingsCache = { data: validated, fetchedAt: Date.now() };
+    return validated;
+  } catch {
+    return settingsCache?.data ?? null;
+  }
+}
+
+export async function fetchCvSamples(options?: {
+  forceRefresh?: boolean;
+}): Promise<Record<string, CvSampleOverrideDoc>> {
+  if (typeof window === 'undefined') return {};
+  if (!options?.forceRefresh && isFresh(samplesCache)) {
+    return samplesCache.data;
+  }
+
+  try {
+    const [{ collection, getDocs }, { db }] = await Promise.all([
+      import('firebase/firestore'),
+      import('./firebase'),
+    ]);
+    const snap = await getDocs(collection(db, 'cvSamples'));
+    const out: Record<string, CvSampleOverrideDoc> = {};
+    snap.forEach((d) => {
+      const valid = validateCvSampleDoc(d.data(), d.id);
+      if (valid) out[valid.id] = valid;
+    });
+    samplesCache = { data: out, fetchedAt: Date.now() };
+    return out;
+  } catch {
+    return samplesCache?.data ?? {};
+  }
+}
+
+/**
+ * SSR-safe hook that merges built-in templates with Firestore overrides & settings.
+ * - On SSR: returns built-ins immediately with loading=false (SEO indexable).
+ * - On client: resolves cached or Firestore overrides within at most 1.5s, failing silently to built-ins.
+ */
+export function useEffectiveCvTemplates(): {
+  templates: CvTemplateDefinition[];
+  settings: CvSettingsDoc | null;
+  samples: Record<string, CvSampleOverrideDoc>;
+  loading: boolean;
+} {
+  const cacheWarm = typeof window !== 'undefined' && isFresh(overridesCache);
+
+  const [templates, setTemplates] = useState<CvTemplateDefinition[]>(() =>
+    cacheWarm && overridesCache
+      ? getEffectiveTemplates(CV_TEMPLATES, overridesCache.data)
+      : CV_TEMPLATES
+  );
+  const [settings, setSettings] = useState<CvSettingsDoc | null>(() =>
+    settingsCache ? settingsCache.data : null
+  );
+  const [samples, setSamples] = useState<Record<string, CvSampleOverrideDoc>>(() =>
+    samplesCache ? samplesCache.data : {}
+  );
+  const [loading, setLoading] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (isFresh(overridesCache) && isFresh(settingsCache)) {
+      setTemplates(getEffectiveTemplates(CV_TEMPLATES, overridesCache.data));
+      setSettings(settingsCache.data);
+      if (samplesCache) setSamples(samplesCache.data);
+      setLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setLoading(true);
+
+    // Cap initial wait at 1.5s so slow/offline Firestore never blocks rendering
+    const maxWaitTimer = window.setTimeout(() => {
+      if (!cancelled) setLoading(false);
+    }, 1500);
+
+    Promise.all([
+      fetchCvTemplateOverrides(),
+      fetchCvSettings(),
+      fetchCvSamples(),
+    ])
+      .then(([ov, cfg, smp]) => {
+        if (cancelled) return;
+        setTemplates(getEffectiveTemplates(CV_TEMPLATES, ov));
+        setSettings(cfg);
+        setSamples(smp);
+      })
+      .catch(() => {
+        // Silent fallback to built-ins
+      })
+      .finally(() => {
+        window.clearTimeout(maxWaitTimer);
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(maxWaitTimer);
+    };
+  }, []);
+
+  return { templates, settings, samples, loading };
+}
