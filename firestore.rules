@@ -1,20 +1,11 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function adminUid()   { return 'I4e7AtUovOapkSXontSlzdni3E72'; }
+    function adminEmail() { return 'b.chataut@gmail.com'; }
+    function botUid()     { return 'Yp8pGScqUReH5lLhJ1PlSOx8Eui2'; }
 
-    // =========================================================
-    // EDIT ONLY THESE 3 LINES IF YOUR FIREBASE AUTH VALUES DIFFER
-    // =========================================================
-    function adminUid()   { return 'I4e7AtUovOapkSXontSlzdni3E72'; } // <-- 1. Your Admin User UID
-    function adminEmail() { return 'b.chataut@gmail.com'; }          // <-- 2. Your Admin Email
-    function botUid()     { return 'Yp8pGScqUReH5lLhJ1PlSOx8Eui2'; } // <-- 3. Your newsroom-bot User UID
-
-    // =========================================================
-    // ROLE HELPERS (No edits needed below this line)
-    // =========================================================
-    function isSignedIn() {
-      return request.auth != null;
-    }
+    function isSignedIn() { return request.auth != null; }
 
     function isAdmin() {
       return isSignedIn() && (
@@ -37,38 +28,18 @@ service cloud.firestore {
       );
     }
 
-    function isStaff() {
-      return isAdmin() || isBot();
-    }
+    function isStaff() { return isAdmin() || isBot(); }
 
-    // Default deny safety net
-    match /{document=**} {
-      allow read, write: if false;
-    }
+    match /{document=**} { allow read, write: if false; }
 
-    // =========================================================
-    // NEWSROOM PIPELINE & REVIEW QUEUE (Admin + GitHub Bot)
-    // =========================================================
-    match /drafts/{draftId} {
-      allow read, write: if isStaff();
-    }
+    match /drafts/{draftId} { allow read, write: if isStaff(); }
+    match /agent_source_stats/{sourceId} { allow read, write: if isStaff(); }
+    match /source_quality_log/{logId} { allow read, write: if isStaff(); }
 
-    match /agent_source_stats/{sourceId} {
-      allow read, write: if isStaff();
-    }
-
-    match /source_quality_log/{logId} {
-      allow read, write: if isStaff();
-    }
-
-    // =========================================================
-    // LIVE PORTAL COLLECTIONS (Jobs, Tenders, Blogs)
-    // =========================================================
     match /jobs/{jobId} {
       allow get: if isStaff() || (resource != null && resource.data.status == 'published');
       allow list: if isStaff() || resource.data.status == 'published';
-      allow create: if isStaff()
-        || (request.resource.data.status == 'pending' && request.resource.data.authorId == 'public');
+      allow create: if isStaff() || (request.resource.data.status == 'pending' && request.resource.data.authorId == 'public');
       allow update, delete: if isStaff();
     }
 
@@ -84,9 +55,6 @@ service cloud.firestore {
       allow create, update, delete: if isStaff();
     }
 
-    // =========================================================
-    // PUBLIC SUBMISSIONS, LOGOS & MEDIA
-    // =========================================================
     match /logos/{logoId} {
       allow get: if true;
       allow list: if isStaff();
@@ -105,9 +73,6 @@ service cloud.firestore {
       allow list, create, update, delete: if isAdmin();
     }
 
-    // =========================================================
-    // SITE SETTINGS, STATIC PAGES & CV BUILDER
-    // =========================================================
     match /siteSettings/{settingId} {
       allow get: if settingId == 'main' || isAdmin();
       allow list, create, update: if isAdmin();
@@ -136,9 +101,6 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // =========================================================
-    // ROLE LOOKUP COLLECTIONS
-    // =========================================================
     match /admins/{adminId} {
       allow get: if isSignedIn() && request.auth.uid == adminId;
       allow list, write: if false;
