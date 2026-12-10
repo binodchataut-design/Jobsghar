@@ -1,4 +1,4 @@
-"""Shared configuration, Pydantic schemas, hashing, and Firestore client for JobsGhar agents."""
+"""Shared configuration, Pydantic schemas, URL/hash normalization, and Firestore REST client."""
 
 from __future__ import annotations
 
@@ -6,14 +6,18 @@ import hashlib
 import json
 import os
 import re
+import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from typing import Literal, Optional
+from typing import Any, Literal, Optional
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
+import httpx
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
 AGENTS_DIR = Path(__file__).resolve().parent
+REPO_ROOT = AGENTS_DIR.parent
 OUTPUT_DIR = AGENTS_DIR / "output"
 CARDS_DIR = OUTPUT_DIR / "cards"
 COVERS_DIR = OUTPUT_DIR / "covers"
@@ -33,13 +37,40 @@ BRAND_ACCENT = "#F5A623"
 BRAND_TEXT = "#1F2A37"
 BRAND_MUTED = "#5B6B7E"
 
-DEFAULT_PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "abstract-design-7wx5p")
-DEFAULT_DATABASE_ID = os.getenv(
-    "FIRESTORE_DATABASE_ID", "ai-studio-e27afc66-7d15-4809-b3a2-ce4fc3095719"
-)
-DEFAULT_STORAGE_BUCKET = os.getenv(
-    "FIREBASE_STORAGE_BUCKET", "abstract-design-7wx5p.firebasestorage.app"
-)
+
+def _load_firebase_applet_config() -> dict[str, Any]:
+    cfg_path = REPO_ROOT / "firebase-applet-config.json"
+    if cfg_path.exists():
+        try:
+            return json.loads(cfg_path.read_text(encoding="utf-8"))
+        except Exception:
+            return {}
+    return {}
+
+
+_APPLET_CFG = _load_firebase_applet_config()
+
+DEFAULT_PROJECT_ID = (
+    os.getenv("FIREBASE_PROJECT_ID")
+    or str(_APPLET_CFG.get("projectId") or "abstract-design-7wx5p")
+).strip()
+DEFAULT_WEB_API_KEY = (
+    os.getenv("FIREBASE_WEB_API_KEY")
+    or str(_APPLET_CFG.get("apiKey") or "")
+).strip()
+DEFAULT_DATABASE_ID = (
+    os.getenv("FIRESTORE_DATABASE_ID")
+    or str(_APPLET_CFG.get("firestoreDatabaseId") or "(default)")
+).strip()
+DEFAULT_STORAGE_BUCKET = (
+    os.getenv("FIREBASE_STORAGE_BUCKET")
+    or str(_APPLET_CFG.get("storageBucket") or "abstract-design-7wx5p.firebasestorage.app")
+).strip()
+
+
+def is_social_cards_enabled() -> bool:
+    """Social card rendering is disabled by default unless ENABLE_SOCIAL_CARDS=true."""
+    return os.getenv("ENABLE_SOCIAL_CARDS", "false").strip().lower() in ("1", "true", "yes", "on")
 
 
 def today_nepal_ad() -> date:
@@ -49,6 +80,33 @@ def today_nepal_ad() -> date:
 
 def today_nepal_iso() -> str:
     return today_nepal_ad().isoformat()
+
+
+_TRACKING_PARAM_PREFIXES = ("utm_", "fbclid", "gclid", "mc_", "yclid", "_ga", "ref", "source", "trk")
+
+
+def normalize_url(url: str) -> str:
+    """Normalize a URL by stripping tracking query params, fragments, and trailing slashes."""
+    raw = (url or "").strip()
+    if not raw:
+        return ""
+    try:
+        parsed = urlparse(raw)
+    except Exception:
+        return raw
+    if not parsed.scheme or not parsed.netloc:
+        return raw.rstrip("/")
+    scheme = parsed.scheme.lower()
+    netloc = parsed.netloc.lower()
+    path = re.sub(r"/{2,}", "/", parsed.path or "").rstrip("/")
+    kept_params = [
+        (k, v)
+        for k, v in parse_qsl(parsed.query, keep_blank_values=False)
+        if not any(k.lower().startswith(p) for p in _TRACKING_PARAM_PREFIXES)
+    ]
+    kept_params.sort()
+    query = urlencode(kept_params)
+    return urlunparse((scheme, netloc, path, "", query, ""))
 
 
 def normalize_for_hash(value: str) -> str:
@@ -65,6 +123,26 @@ def compute_dedupe_hash(title: str, organization: str, deadline_ad: str) -> str:
         ]
     )
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def compute_canonical_doc_id(
+    source_url: str,
+    title: str,
+    organization: str,
+    deadline_ad: str,
+) -> str:
+    """
+    Deterministic 64-char SHA-256 Firestore document ID from normalized
+    (source_domain + normalized_url) when a specific listing URL exists, or
+    (title + organization + deadline) for editorial/blog topics.
+    """
+    norm_url = normalize_url(source_url)
+    parsed = urlparse(norm_url) if norm_url else None
+    domain = (parsed.netloc.lower().replace("www.", "") if parsed else "").strip()
+    # Editorial blog topics share jobsghar.com/resume-builder; key those by title/org/deadline.
+    if domain and domain != "jobsghar.com" and parsed and parsed.path.strip("/"):
+        return hashlib.sha256(f"{domain}|{norm_url}".encode("utf-8")).hexdigest()
+    return compute_dedupe_hash(title, organization, deadline_ad)
 
 
 GENERIC_ORGS = {"", "nepal employer", "unknown", "n/a", "employer"}
@@ -130,12 +208,8 @@ class ScoutItem(BaseModel):
     deadline_ad: str = ""
     deadline_bs: Optional[str] = None
     keywords_hint: list[str] = Field(default_factory=list)
-    # True when the individual vacancy/tender page was fetched successfully (skip a 2nd live check)
     detail_fetched: bool = False
-    # Employer logo found INSIDE the vacancy page (JSON-LD hiringOrganization.logo / company-logo img)
     logo_hint: str = ""
-    # True only when `organization` is the website owner itself (e.g. PSC on psc.gov.np), so the
-    # site's own header/og:image logo is a legitimate logo for it. False for job-portal listings.
     org_is_site_owner: bool = False
 
 
@@ -156,16 +230,14 @@ class SourceRunStat(BaseModel):
     discovery_method: str = "html"
     last_run_at: str = ""
     last_error: Optional[str] = None
-    # Local-only diagnostics (not written to Firestore): sample of URLs/reject reasons for --verbose
     debug_samples: list[str] = Field(default_factory=list)
 
 
-
 class DraftDocument(BaseModel):
-    """Unified Firestore `drafts/{dedupe_hash}` document schema aligned with firestore.rules."""
+    """Unified Firestore `drafts/{doc_id}` document schema aligned with firestore.rules."""
 
     type: Literal["job", "tender", "blog"]
-    status: Literal["pending", "approved", "rejected"] = "pending"
+    status: Literal["pending", "draft", "approved", "rejected"] = "pending"
     confidence_score: Literal["green", "yellow", "red"] = "yellow"
     confidence_notes: list[str] = Field(default_factory=list)
     source_url: str
@@ -202,38 +274,264 @@ class DraftDocument(BaseModel):
     social_caption_tg: str = ""
 
 
-_firestore_client = None
+# ---------------------------------------------------------------------------
+# Firebase Identity Toolkit REST Auth + Firestore v1 REST Client (no service account)
+# ---------------------------------------------------------------------------
+
+def _to_firestore_value(value: Any) -> dict[str, Any]:
+    if value is None:
+        return {"nullValue": None}
+    if isinstance(value, bool):
+        return {"booleanValue": value}
+    if isinstance(value, int):
+        return {"integerValue": str(value)}
+    if isinstance(value, float):
+        return {"doubleValue": value}
+    if isinstance(value, str):
+        return {"stringValue": value}
+    if isinstance(value, list):
+        return {"arrayValue": {"values": [_to_firestore_value(v) for v in value]}}
+    if isinstance(value, dict):
+        return {"mapValue": {"fields": {str(k): _to_firestore_value(v) for k, v in value.items()}}}
+    return {"stringValue": str(value)}
 
 
-def get_firestore_client():
-    """Lazily initialize firebase-admin Firestore client targeting JobsGhar's named database."""
+def _from_firestore_value(val: dict[str, Any]) -> Any:
+    if not isinstance(val, dict):
+        return val
+    if "stringValue" in val:
+        return val["stringValue"]
+    if "integerValue" in val:
+        try:
+            return int(val["integerValue"])
+        except Exception:
+            return val["integerValue"]
+    if "doubleValue" in val:
+        return float(val["doubleValue"])
+    if "booleanValue" in val:
+        return bool(val["booleanValue"])
+    if "nullValue" in val:
+        return None
+    if "timestampValue" in val:
+        return val["timestampValue"]
+    if "arrayValue" in val:
+        return [_from_firestore_value(v) for v in val["arrayValue"].get("values", [])]
+    if "mapValue" in val:
+        return {k: _from_firestore_value(v) for k, v in val["mapValue"].get("fields", {}).items()}
+    return None
+
+
+def _decode_firestore_doc(doc_json: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    name = str(doc_json.get("name", ""))
+    doc_id = name.rsplit("/", 1)[-1] if "/" in name else name
+    fields = doc_json.get("fields") or {}
+    return doc_id, {k: _from_firestore_value(v) for k, v in fields.items()}
+
+
+class FirestoreRestClient:
+    """
+    Lightweight Firestore v1 REST API client authenticated via Firebase Identity Toolkit
+    Email/Password sign-in (no Firebase Service Account required).
+    Automatically refreshes the ID token via securetoken.googleapis.com if a run exceeds 50 min.
+    """
+
+    TOKEN_REFRESH_SECONDS = 50 * 60
+
+    def __init__(
+        self,
+        *,
+        project_id: Optional[str] = None,
+        database_id: Optional[str] = None,
+        api_key: Optional[str] = None,
+        email: Optional[str] = None,
+        password: Optional[str] = None,
+        timeout: float = 20.0,
+    ) -> None:
+        self.project_id = (project_id or DEFAULT_PROJECT_ID).strip()
+        self.database_id = (database_id or DEFAULT_DATABASE_ID).strip() or "(default)"
+        self.api_key = (api_key or os.getenv("FIREBASE_WEB_API_KEY") or DEFAULT_WEB_API_KEY).strip()
+        self.email = (email or os.getenv("FIREBASE_BOT_EMAIL") or "").strip()
+        self.password = (password or os.getenv("FIREBASE_BOT_PASSWORD") or "").strip()
+        self.timeout = timeout
+
+        self._id_token: str = ""
+        self._refresh_token: str = ""
+        self._token_obtained_at: float = 0.0
+        self._http = httpx.Client(timeout=timeout)
+
+        if not self.api_key:
+            raise RuntimeError(
+                "FIREBASE_WEB_API_KEY is missing (and firebase-applet-config.json has no apiKey)."
+            )
+        if not self.email or not self.password:
+            raise RuntimeError(
+                "Firebase bot credentials not configured. Set FIREBASE_BOT_EMAIL and "
+                "FIREBASE_BOT_PASSWORD in GitHub Secrets or agents/.env (or pass --dry-run)."
+            )
+        self._sign_in()
+
+    @property
+    def documents_base_url(self) -> str:
+        return (
+            f"https://firestore.googleapis.com/v1/projects/{self.project_id}"
+            f"/databases/{self.database_id}/documents"
+        )
+
+    @property
+    def document_name_prefix(self) -> str:
+        return f"projects/{self.project_id}/databases/{self.database_id}/documents"
+
+    def _sign_in(self) -> None:
+        url = (
+            f"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword"
+            f"?key={self.api_key}"
+        )
+        resp = self._http.post(
+            url,
+            json={
+                "email": self.email,
+                "password": self.password,
+                "returnSecureToken": True,
+            },
+        )
+        if resp.status_code != 200:
+            raise RuntimeError(
+                f"Firebase Email/Password sign-in failed (HTTP {resp.status_code}): {resp.text[:240]}"
+            )
+        data = resp.json()
+        self._id_token = str(data.get("idToken") or "")
+        self._refresh_token = str(data.get("refreshToken") or "")
+        self._token_obtained_at = time.monotonic()
+        if not self._id_token:
+            raise RuntimeError("Firebase sign-in succeeded but returned no idToken.")
+
+    def _refresh_id_token(self) -> None:
+        if not self._refresh_token:
+            self._sign_in()
+            return
+        url = f"https://securetoken.googleapis.com/v1/token?key={self.api_key}"
+        resp = self._http.post(
+            url,
+            data={"grant_type": "refresh_token", "refresh_token": self._refresh_token},
+        )
+        if resp.status_code != 200:
+            self._sign_in()
+            return
+        data = resp.json()
+        self._id_token = str(data.get("id_token") or "")
+        self._refresh_token = str(data.get("refresh_token") or self._refresh_token)
+        self._token_obtained_at = time.monotonic()
+
+    def _auth_headers(self) -> dict[str, str]:
+        if not self._id_token or (time.monotonic() - self._token_obtained_at) >= self.TOKEN_REFRESH_SECONDS:
+            self._refresh_id_token()
+        return {
+            "Authorization": f"Bearer {self._id_token}",
+            "Content-Type": "application/json",
+        }
+
+    def list_documents(self, collection: str, page_size: int = 300) -> list[tuple[str, dict[str, Any]]]:
+        """List all documents in a top-level collection via Firestore REST API."""
+        results: list[tuple[str, dict[str, Any]]] = []
+        page_token: Optional[str] = None
+        base = f"{self.documents_base_url}/{collection}"
+        while True:
+            params: dict[str, Any] = {"pageSize": page_size}
+            if page_token:
+                params["pageToken"] = page_token
+            resp = self._http.get(base, headers=self._auth_headers(), params=params)
+            if resp.status_code == 404:
+                break
+            if resp.status_code != 200:
+                raise RuntimeError(
+                    f"Firestore list_documents({collection}) failed (HTTP {resp.status_code}): {resp.text[:240]}"
+                )
+            body = resp.json()
+            for doc in body.get("documents", []):
+                results.append(_decode_firestore_doc(doc))
+            page_token = body.get("nextPageToken")
+            if not page_token:
+                break
+        return results
+
+    def get_document(self, collection: str, doc_id: str) -> Optional[dict[str, Any]]:
+        url = f"{self.documents_base_url}/{collection}/{doc_id}"
+        resp = self._http.get(url, headers=self._auth_headers())
+        if resp.status_code == 404:
+            return None
+        if resp.status_code != 200:
+            raise RuntimeError(
+                f"Firestore get_document({collection}/{doc_id}) failed (HTTP {resp.status_code}): {resp.text[:240]}"
+            )
+        _, decoded = _decode_firestore_doc(resp.json())
+        return decoded
+
+    def upsert_document(
+        self,
+        collection: str,
+        doc_id: str,
+        data: dict[str, Any],
+        *,
+        server_timestamp_fields: Optional[list[str]] = None,
+        merge: bool = True,
+    ) -> str:
+        """
+        Idempotently create or update a document via Firestore REST `:commit` so
+        server timestamps (`REQUEST_TIME`) match `firestore.rules` `request.time` checks.
+        """
+        doc_name = f"{self.document_name_prefix}/{collection}/{doc_id}"
+        fields = {k: _to_firestore_value(v) for k, v in data.items() if v is not None}
+        write_op: dict[str, Any] = {
+            "update": {
+                "name": doc_name,
+                "fields": fields,
+            }
+        }
+        if merge:
+            write_op["updateMask"] = {"fieldPaths": list(fields.keys())}
+        if server_timestamp_fields:
+            write_op["updateTransforms"] = [
+                {"fieldPath": fp, "setToServerValue": "REQUEST_TIME"}
+                for fp in server_timestamp_fields
+            ]
+        commit_url = f"{self.documents_base_url}:commit"
+        resp = self._http.post(
+            commit_url,
+            headers=self._auth_headers(),
+            json={"writes": [write_op]},
+        )
+        if resp.status_code != 200:
+            raise RuntimeError(
+                f"Firestore upsert_document({collection}/{doc_id}) failed "
+                f"(HTTP {resp.status_code}): {resp.text[:300]}"
+            )
+        return doc_id
+
+    def patch_document(
+        self,
+        collection: str,
+        doc_id: str,
+        fields: dict[str, Any],
+        *,
+        server_timestamp_fields: Optional[list[str]] = None,
+    ) -> str:
+        """Patch specific fields on an existing document."""
+        return self.upsert_document(
+            collection,
+            doc_id,
+            fields,
+            server_timestamp_fields=server_timestamp_fields,
+            merge=True,
+        )
+
+
+_firestore_client: Optional[FirestoreRestClient] = None
+
+
+def get_firestore_client() -> FirestoreRestClient:
+    """Lazily initialize the Email/Password-authenticated Firestore REST client."""
     global _firestore_client
     if _firestore_client is not None:
         return _firestore_client
-
-    import firebase_admin  # type: ignore
-    from firebase_admin import credentials, firestore  # type: ignore
-
-    if not firebase_admin._apps:
-        raw_json = os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON", "").strip()
-        cred_path = os.getenv("GOOGLE_APPLICATION_CREDENTIALS", "").strip()
-        if raw_json:
-            cred = credentials.Certificate(json.loads(raw_json))
-            firebase_admin.initialize_app(
-                cred,
-                {"projectId": DEFAULT_PROJECT_ID, "storageBucket": DEFAULT_STORAGE_BUCKET},
-            )
-        elif cred_path and Path(cred_path).exists():
-            cred = credentials.Certificate(cred_path)
-            firebase_admin.initialize_app(
-                cred,
-                {"projectId": DEFAULT_PROJECT_ID, "storageBucket": DEFAULT_STORAGE_BUCKET},
-            )
-        else:
-            raise RuntimeError(
-                "Firebase credentials not configured. Set GOOGLE_APPLICATION_CREDENTIALS "
-                "or FIREBASE_SERVICE_ACCOUNT_JSON in agents/.env (or pass --dry-run)."
-            )
-
-    _firestore_client = firestore.client(database_id=DEFAULT_DATABASE_ID)
+    _firestore_client = FirestoreRestClient()
     return _firestore_client

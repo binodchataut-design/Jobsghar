@@ -1,7 +1,7 @@
 name: Newsroom agents
 
-# Run from GitHub website: Actions tab -> "Newsroom agents" -> Run workflow.
-# First run: keep "dry_run" ticked. It only reports what the agents found (nothing is written to Firestore).
+# Consolidated JobsGhar Newsroom Staging Pipeline & Expiry workflow.
+# Run from GitHub Actions -> "Newsroom agents" -> Run workflow.
 on:
   workflow_dispatch:
     inputs:
@@ -22,9 +22,9 @@ on:
         description: "Verbose diagnostics (links seen per source)"
         type: boolean
         default: true
-  # Uncomment to run every morning at 06:00 Nepal time (00:15 UTC) once the test run looks good:
-  # schedule:
-  #   - cron: "15 0 * * *"
+  # Daily morning run at 06:00 Nepal time (00:15 UTC):
+  schedule:
+    - cron: "15 0 * * *"
 
 concurrency:
   group: newsroom
@@ -36,13 +36,16 @@ jobs:
     timeout-minutes: 30
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+      FIREBASE_BOT_EMAIL: ${{ secrets.FIREBASE_BOT_EMAIL }}
+      FIREBASE_BOT_PASSWORD: ${{ secrets.FIREBASE_BOT_PASSWORD }}
+      FIREBASE_WEB_API_KEY: ${{ secrets.FIREBASE_WEB_API_KEY }}
+      ENABLE_SOCIAL_CARDS: "false"
       AGENT_REQUEST_DELAY_SEC: "1.0"
       AGENT_HTTP_TIMEOUT_SEC: "15"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -57,11 +60,11 @@ jobs:
       - name: Self-tests (no internet needed)
         run: python -m pytest agents/tests -q
 
-      - name: Check Firestore access before a real run
-        if: ${{ inputs.dry_run == false }}
+      - name: Check Firebase Bot & Gemini credentials before a live run
+        if: ${{ github.event_name == 'schedule' || inputs.dry_run == false }}
         run: |
-          if [ -z "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
-            echo "::error::Secret FIREBASE_SERVICE_ACCOUNT_JSON is missing. Add it in Settings -> Secrets and variables -> Actions, or tick dry_run."
+          if [ -z "$FIREBASE_BOT_EMAIL" ] || [ -z "$FIREBASE_BOT_PASSWORD" ]; then
+            echo "::error::Secrets FIREBASE_BOT_EMAIL and FIREBASE_BOT_PASSWORD are required for live Firestore writes. Add them in Settings -> Secrets and variables -> Actions, or tick dry_run."
             exit 1
           fi
           if [ -z "$GEMINI_API_KEY" ]; then
@@ -71,12 +74,24 @@ jobs:
 
       - name: Run newsroom pipeline
         run: |
-          ARGS="--${{ inputs.mode }}"
-          if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
-          if [ "${{ inputs.verbose }}" = "true" ]; then ARGS="$ARGS --verbose"; fi
-          if [ -n "${{ inputs.only }}" ]; then ARGS="$ARGS --only ${{ inputs.only }}"; fi
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            ARGS="--prod"
+          else
+            ARGS="--${{ inputs.mode }}"
+            if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+            if [ "${{ inputs.verbose }}" = "true" ]; then ARGS="$ARGS --verbose"; fi
+            if [ -n "${{ inputs.only }}" ]; then ARGS="$ARGS --only ${{ inputs.only }}"; fi
+          fi
           echo "python agents/run_pipeline.py $ARGS"
           python agents/run_pipeline.py $ARGS | tee newsroom-report.txt
+
+      - name: Run expiry check on past-deadline listings
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+            python agents/expiry.py --dry-run
+          else
+            python agents/expiry.py
+          fi
 
       - name: Save report and drafts (download from the run page)
         if: always()
@@ -87,6 +102,5 @@ jobs:
             newsroom-report.txt
             agents/output/latest_drafts.json
             agents/output/source_stats.json
-            agents/output/cards/
           if-no-files-found: ignore
           retention-days: 14

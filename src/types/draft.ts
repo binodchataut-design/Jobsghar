@@ -1,5 +1,5 @@
 export type DraftContentType = 'job' | 'tender' | 'blog';
-export type DraftStatus = 'pending' | 'approved' | 'rejected';
+export type DraftStatus = 'pending' | 'draft' | 'approved' | 'rejected';
 export type DraftConfidence = 'green' | 'yellow' | 'red';
 
 export interface StagingDraft {

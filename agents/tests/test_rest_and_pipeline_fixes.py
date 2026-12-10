@@ -1,0 +1,160 @@
+"""Tests for Email/Password Firestore REST client, ENABLE_SOCIAL_CARDS gating, URL dedupe, blog drafts, and source isolation."""
+
+from __future__ import annotations
+
+import time
+
+import scout
+from config import (
+    FirestoreRestClient,
+    ScoutItem,
+    compute_canonical_doc_id,
+    is_social_cards_enabled,
+    normalize_url,
+)
+from social_card import maybe_generate_social_card
+from verifier import verify_item
+
+
+def test_normalize_url_strips_tracking_params_fragment_and_trailing_slash():
+    u1 = "https://MeroJob.com/account-executive-111/?utm_source=fb&utm_medium=cpc&fbclid=abc#apply"
+    u2 = "https://merojob.com/account-executive-111"
+    assert normalize_url(u1) == u2
+    assert compute_canonical_doc_id(u1, "A", "B", "2099-01-01") == compute_canonical_doc_id(
+        u2, "A", "B", "2099-01-02"
+    )
+
+
+def test_social_cards_disabled_by_default(monkeypatch):
+    monkeypatch.delenv("ENABLE_SOCIAL_CARDS", raising=False)
+    assert is_social_cards_enabled() is False
+    path, url = maybe_generate_social_card(
+        content_type="job",
+        title="Software Engineer",
+        organization="Himal Tech",
+        location="Kathmandu",
+        deadline_ad="2099-12-31",
+        slug="software-engineer",
+    )
+    assert path is None and url is None
+
+
+def test_blog_validation_never_requires_job_only_fields():
+    blog = ScoutItem(
+        type="blog",
+        title="Lok Sewa Section Officer Syllabus 2083 Update",
+        organization="",
+        location="Nepal",
+        category="Career Advice",
+        source_url="https://jobsghar.com/resume-builder",
+        source_name="JobsGhar Editorial Scout",
+        source_trusted=True,
+        raw_text="Complete breakdown of Lok Sewa syllabus changes.",
+        salary="",
+        deadline_ad="",
+    )
+    res = verify_item(blog, existing_hashes=set(), rejected_domains={}, skip_http_check=True)
+    assert res.accepted is True
+    assert res.resolved_deadline_ad == ""
+    assert res.confidence_score == "green"
+
+
+def test_run_pipeline_stages_blogs_as_draft_without_social_cards(monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("ENABLE_SOCIAL_CARDS", raising=False)
+    from run_pipeline import run_pipeline
+
+    drafts = run_pipeline(mode="test", dry_run=True, offline=True)
+    blogs = [d for d in drafts if d.type == "blog"]
+    assert len(blogs) >= 1
+    assert all(b.status == "draft" for b in blogs)
+    assert all(d.social_card_url is None for d in drafts)
+
+
+def test_source_scrape_exception_is_isolated(monkeypatch):
+    calls: list[str] = []
+
+    def fake_discover(fetcher, src, per_source_limit, known_urls=None):
+        calls.append(src["id"])
+        if src["id"] == "broken-portal":
+            raise RuntimeError("Simulated Cloudflare crash")
+        return [], scout.SourceRunStat(
+            source_id=src["id"],
+            name=src["name"],
+            tier=src["tier"],
+            type=src["type"],
+            url=src["url"],
+            http_status=200,
+        )
+
+    class FakeFetcher:
+        def __init__(self, timeout=10.0):
+            pass
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(scout, "_ResilientFetcher", FakeFetcher)
+    monkeypatch.setattr(scout, "_discover_source_candidates", fake_discover)
+    monkeypatch.setenv("AGENT_REQUEST_DELAY_SEC", "0")
+    monkeypatch.setattr(
+        scout,
+        "load_sources_config",
+        lambda path=scout.SOURCES_PATH: {
+            "sources": [
+                {"id": "broken-portal", "name": "Broken", "tier": 1, "type": "tender", "url": "https://a.test", "enabled": True},
+                {"id": "healthy-portal", "name": "Healthy", "tier": 2, "type": "job", "url": "https://b.test", "enabled": True},
+            ],
+            "blog_topics": [],
+            "blog_discovery_sources": [],
+        },
+    )
+    _, stats = scout.run_scout(per_source_limit=1, blog_limit=0, allow_offline_fallback=False)
+    assert calls == ["broken-portal", "healthy-portal"]
+    broken_stat = next(s for s in stats if s.source_id == "broken-portal")
+    assert broken_stat.last_error and "Simulated Cloudflare crash" in broken_stat.last_error
+
+
+def test_firestore_rest_client_sign_in_refresh_and_upsert(monkeypatch):
+    requests_made: list[tuple[str, str, dict | None]] = []
+
+    class FakeResp:
+        def __init__(self, status_code: int, payload: dict):
+            self.status_code = status_code
+            self._payload = payload
+            self.text = str(payload)
+
+        def json(self):
+            return self._payload
+
+    class FakeHttp:
+        def __init__(self, timeout=20.0):
+            pass
+
+        def post(self, url, json=None, data=None, headers=None):
+            requests_made.append(("POST", url, json or data))
+            if "signInWithPassword" in url:
+                return FakeResp(200, {"idToken": "tok-1", "refreshToken": "ref-1"})
+            if "securetoken.googleapis.com" in url:
+                return FakeResp(200, {"id_token": "tok-2", "refresh_token": "ref-2"})
+            if ":commit" in url:
+                assert headers and headers["Authorization"].startswith("Bearer tok-")
+                return FakeResp(200, {"writeResults": [{}]})
+            return FakeResp(404, {})
+
+    monkeypatch.setattr("config.httpx.Client", FakeHttp)
+    client = FirestoreRestClient(
+        project_id="abstract-design-7wx5p",
+        database_id="(default)",
+        api_key="test-key",
+        email="bot@jobsghar.com",
+        password="secret",
+    )
+    assert client._id_token == "tok-1"
+
+    # Simulate > 50 minutes elapsed so token refreshes automatically
+    client._token_obtained_at = time.monotonic() - (51 * 60)
+    client.upsert_document("drafts", "a" * 64, {"title": "Test"}, server_timestamp_fields=["created_at"])
+    assert client._id_token == "tok-2"
+    assert any("securetoken.googleapis.com" in u for _, u, _ in requests_made)
+    assert any(":commit" in u for _, u, _ in requests_made)

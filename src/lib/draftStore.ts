@@ -264,7 +264,7 @@ function mapDraftDoc(id: string, raw: Record<string, unknown>): StagingDraft {
   return {
     id,
     type: (raw.type === 'tender' || raw.type === 'blog' ? raw.type : 'job') as DraftContentType,
-    status: (raw.status === 'approved' || raw.status === 'rejected'
+    status: (raw.status === 'approved' || raw.status === 'rejected' || raw.status === 'draft'
       ? raw.status
       : 'pending') as DraftStatus,
     confidence_score: (raw.confidence_score === 'green' || raw.confidence_score === 'red'

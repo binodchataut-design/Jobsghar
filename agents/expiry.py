@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import sys
 from datetime import date
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from config import get_firestore_client, today_nepal_ad
 
@@ -16,37 +20,43 @@ def run_expiry(dry_run: bool = False) -> dict[str, int]:
         print(f"[expiry] Dry-run mode (today Nepal AD = {today.isoformat()}); skipping Firestore writes.")
         return stats
 
-    from firebase_admin import firestore  # type: ignore
-
     db = get_firestore_client()
 
     # Check live published jobs
-    for doc_snap in db.collection("jobs").where("status", "==", "published").stream():
+    for doc_id, data in db.list_documents("jobs"):
+        if data.get("status") != "published":
+            continue
         stats["jobs_checked"] += 1
-        data = doc_snap.to_dict() or {}
         dl = str(data.get("deadline", "")).strip()
         try:
             if dl and date.fromisoformat(dl) < today:
-                doc_snap.reference.update(
-                    {"status": "expired", "updatedAt": firestore.SERVER_TIMESTAMP}
+                db.patch_document(
+                    "jobs",
+                    doc_id,
+                    {"status": "expired"},
+                    server_timestamp_fields=["updatedAt"],
                 )
                 stats["jobs_expired"] += 1
-                print(f"  [job expired] {doc_snap.id} ({data.get('title')}) — deadline {dl}")
+                print(f"  [job expired] {doc_id} ({data.get('title')}) — deadline {dl}")
         except ValueError:
             continue
 
     # Check live published tenders
-    for doc_snap in db.collection("tenders").where("status", "==", "published").stream():
+    for doc_id, data in db.list_documents("tenders"):
+        if data.get("status") != "published":
+            continue
         stats["tenders_checked"] += 1
-        data = doc_snap.to_dict() or {}
         dl = str(data.get("closingDate", "")).strip()
         try:
             if dl and date.fromisoformat(dl) < today:
-                doc_snap.reference.update(
-                    {"status": "expired", "updatedAt": firestore.SERVER_TIMESTAMP}
+                db.patch_document(
+                    "tenders",
+                    doc_id,
+                    {"status": "expired"},
+                    server_timestamp_fields=["updatedAt"],
                 )
                 stats["tenders_expired"] += 1
-                print(f"  [tender expired] {doc_snap.id} ({data.get('title')}) — closing {dl}")
+                print(f"  [tender expired] {doc_id} ({data.get('title')}) — closing {dl}")
         except ValueError:
             continue
 

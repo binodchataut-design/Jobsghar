@@ -20,10 +20,9 @@ from config import (
     BRAND_TINT,
     BRAND_TINT_BORDER,
     CARDS_DIR,
+    is_social_cards_enabled,
     slugify,
 )
-
-CARDS_DIR.mkdir(parents=True, exist_ok=True)
 
 CARD_W = 1080
 CARD_H = 1350
@@ -300,6 +299,7 @@ def generate_social_card(
     )
     draw.text((CARD_W - dw - 100, 1212), "jobsghar.com", font=domain_font, fill=BRAND_TEXT)
 
+    CARDS_DIR.mkdir(parents=True, exist_ok=True)
     out_path = CARDS_DIR / f"{slugify(slug, 64)}.png"
     img.save(out_path, format="PNG", optimize=True)
 
@@ -311,3 +311,28 @@ def generate_social_card(
     data_url = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
     return out_path, data_url
+
+
+def maybe_generate_social_card(
+    *,
+    content_type: str,
+    title: str,
+    organization: str,
+    location: str,
+    deadline_ad: str,
+    slug: str,
+    logo_png_path: Optional[Path] = None,
+) -> tuple[Optional[Path], Optional[str]]:
+    """Generate a social card only when ENABLE_SOCIAL_CARDS=true; otherwise return (None, None)."""
+    if not is_social_cards_enabled():
+        return None, None
+    return generate_social_card(
+        content_type=content_type,
+        title=title,
+        organization=organization,
+        location=location,
+        deadline_ad=deadline_ad,
+        slug=slug,
+        logo_png_path=logo_png_path,
+    )
+

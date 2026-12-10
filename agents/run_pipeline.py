@@ -10,10 +10,18 @@ from pathlib import Path
 # Allow running as `python agents/run_pipeline.py` from repo root
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from config import DraftDocument, OUTPUT_DIR, SourceRunStat, compute_loose_hash, get_firestore_client
+from config import (
+    DraftDocument,
+    OUTPUT_DIR,
+    SourceRunStat,
+    compute_dedupe_hash,
+    compute_loose_hash,
+    get_firestore_client,
+    normalize_url,
+)
 from media_extractor import extract_organization_logo, generate_blog_cover_image
 from scout import run_scout
-from social_card import generate_social_card
+from social_card import maybe_generate_social_card
 from verifier import load_existing_state, verify_item
 from writer_seo import generate_writer_seo
 
@@ -21,23 +29,21 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def write_draft_to_firestore(draft: DraftDocument) -> str:
-    from firebase_admin import firestore  # type: ignore
-
+    """Idempotently upsert a draft document via Firestore REST API (no service account)."""
     db = get_firestore_client()
     doc_id = draft.dedupe_hash
-    doc_ref = db.collection("drafts").document(doc_id)
-    if doc_ref.get().exists:
-        return doc_id
     payload = draft.model_dump(exclude_none=True)
-    payload["created_at"] = firestore.SERVER_TIMESTAMP
-    doc_ref.set(payload)
-    return doc_id
+    return db.upsert_document(
+        "drafts",
+        doc_id,
+        payload,
+        server_timestamp_fields=["created_at"],
+        merge=True,
+    )
 
 
 def write_source_stats_to_firestore(stats: list[SourceRunStat]) -> None:
     """Persist per-source run telemetry to Firestore `agent_source_stats/{source_id}`."""
-    from firebase_admin import firestore  # type: ignore
-
     db = get_firestore_client()
     for s in stats:
         payload = {
@@ -54,11 +60,16 @@ def write_source_stats_to_firestore(stats: list[SourceRunStat]) -> None:
             "drafts_created": int(s.drafts_created),
             "discovery_method": (s.discovery_method or "html")[:32],
             "last_run_at": s.last_run_at,
-            "updated_at": firestore.SERVER_TIMESTAMP,
         }
         if s.last_error:
             payload["last_error"] = s.last_error[:240]
-        db.collection("agent_source_stats").document(s.source_id).set(payload)
+        db.upsert_document(
+            "agent_source_stats",
+            s.source_id,
+            payload,
+            server_timestamp_fields=["updated_at"],
+            merge=True,
+        )
 
 
 def run_pipeline(
@@ -142,7 +153,7 @@ def run_pipeline(
                 confidence = "red"
                 notes.append("Summary is the portal's original text (no AI rewrite) - rewrite before publishing")
 
-        # 5. Media extraction & branded social card
+        # 5. Media extraction & optional social card (gated behind ENABLE_SOCIAL_CARDS, default false)
         logo_url = None
         cover_url = None
         social_card_url = None
@@ -151,7 +162,7 @@ def run_pipeline(
             logo_url, logo_png_path, logo_note = extract_organization_logo(item, skip_http=offline)
             if logo_note:
                 notes.append(logo_note)
-            _, social_card_url = generate_social_card(
+            _, social_card_url = maybe_generate_social_card(
                 content_type=item.type,
                 title=item.title,
                 organization=item.organization,
@@ -164,7 +175,7 @@ def run_pipeline(
             cover_url, _, cover_note = generate_blog_cover_image(item)
             if cover_note:
                 notes.append(cover_note)
-            _, social_card_url = generate_social_card(
+            _, social_card_url = maybe_generate_social_card(
                 content_type="blog",
                 title=item.title,
                 organization=item.organization,
@@ -173,12 +184,13 @@ def run_pipeline(
                 slug=written.slug,
             )
 
+        clean_source_url = normalize_url(item.source_url) or item.source_url
         draft = DraftDocument(
             type=item.type,
-            status="pending",
+            status="draft" if item.type == "blog" else "pending",
             confidence_score=confidence,  # type: ignore[arg-type]
             confidence_notes=notes,
-            source_url=item.source_url,
+            source_url=clean_source_url,
             source_name=item.source_name,
             dedupe_hash=ver.dedupe_hash,
             title=item.title,
@@ -213,6 +225,7 @@ def run_pipeline(
             write_draft_to_firestore(draft)
 
         existing_hashes.add(ver.dedupe_hash)
+        existing_hashes.add(compute_dedupe_hash(item.title, item.organization, ver.resolved_deadline_ad))
         if item.type != "blog":
             loose = compute_loose_hash(item.title, item.organization)
             if loose:

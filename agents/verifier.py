@@ -14,9 +14,11 @@ from pydantic import BaseModel, Field
 from config import (
     ScoutItem,
     bs_to_ad_iso,
+    compute_canonical_doc_id,
     compute_dedupe_hash,
     compute_loose_hash,
     get_firestore_client,
+    normalize_url,
     today_nepal_ad,
 )
 
@@ -124,7 +126,7 @@ class ExistingState(BaseModel):
 
 
 def load_existing_state(dry_run: bool = False) -> ExistingState:
-    """One pass over drafts / jobs / tenders / posts: dedupe hashes (strict + loose), URLs, rejections."""
+    """One pass over drafts / jobs / tenders / posts via Firestore REST: dedupe hashes, URLs, rejections."""
     state = ExistingState()
     if dry_run:
         return state
@@ -133,15 +135,16 @@ def load_existing_state(dry_run: bool = False) -> ExistingState:
 
     def add(title: str, org: str, deadline: str, url: str = "") -> None:
         state.hashes.add(compute_dedupe_hash(title, org, deadline))
+        norm = normalize_url(url)
+        if norm:
+            state.source_urls.add(norm)
+            state.hashes.add(compute_canonical_doc_id(norm, title, org, deadline))
         loose = compute_loose_hash(title, org)
         if loose:
             state.hashes.add(loose)
-        if url:
-            state.source_urls.add(url.strip())
 
-    for doc in db.collection("drafts").stream():
-        data = doc.to_dict() or {}
-        h = data.get("dedupe_hash") or doc.id
+    for doc_id, data in db.list_documents("drafts"):
+        h = data.get("dedupe_hash") or doc_id
         if isinstance(h, str) and h:
             state.hashes.add(h)
         add(
@@ -151,8 +154,7 @@ def load_existing_state(dry_run: bool = False) -> ExistingState:
             str(data.get("source_url", "")),
         )
 
-    for doc in db.collection("jobs").stream():
-        data = doc.to_dict() or {}
+    for _, data in db.list_documents("jobs"):
         if data.get("status") == "expired":
             continue  # an old, expired posting must not block a genuine re-post
         add(
@@ -162,8 +164,7 @@ def load_existing_state(dry_run: bool = False) -> ExistingState:
             str(data.get("sourceUrl") or data.get("applyUrl") or ""),
         )
 
-    for doc in db.collection("tenders").stream():
-        data = doc.to_dict() or {}
+    for _, data in db.list_documents("tenders"):
         if data.get("status") == "expired":
             continue
         add(
@@ -173,12 +174,10 @@ def load_existing_state(dry_run: bool = False) -> ExistingState:
             str(data.get("sourceUrl") or ""),
         )
 
-    for doc in db.collection("posts").stream():
-        data = doc.to_dict() or {}
+    for _, data in db.list_documents("posts"):
         state.hashes.add(compute_dedupe_hash(str(data.get("title", "")), "JobsGhar Editorial", ""))
 
-    for doc in db.collection("source_quality_log").stream():
-        data = doc.to_dict() or {}
+    for _, data in db.list_documents("source_quality_log"):
         dom = str(data.get("domain", "")).lower().strip()
         if dom:
             state.rejected_domains[dom] = state.rejected_domains.get(dom, 0) + 1
@@ -192,6 +191,46 @@ def load_existing_dedupe_hashes(dry_run: bool = False) -> tuple[set[str], dict[s
     return st.hashes, st.rejected_domains
 
 
+def _verify_blog_item(
+    item: ScoutItem,
+    existing_hashes: set[str],
+) -> VerificationResult:
+    """
+    Dedicated validation schema for blog/career/Lok Sewa syllabus drafts.
+    Never rejects blogs for missing job-only fields (company, salary, deadline).
+    """
+    title = (item.title or "").strip()
+    if len(title) < 3:
+        return VerificationResult(accepted=False, reason="Blog title too short", dedupe_hash="")
+
+    org = (item.organization or "JobsGhar Editorial").strip() or "JobsGhar Editorial"
+    dedupe_hash = compute_dedupe_hash(title, org, "")
+    canonical_hash = compute_canonical_doc_id(item.source_url, title, org, "")
+    if dedupe_hash in existing_hashes or canonical_hash in existing_hashes:
+        return VerificationResult(
+            accepted=False,
+            reason="Duplicate blog topic (already drafted or published)",
+            dedupe_hash=dedupe_hash,
+        )
+
+    combined_text = f"{title}\n{item.raw_text}"
+    for pattern in SCAM_PATTERNS:
+        if pattern.search(combined_text):
+            return VerificationResult(
+                accepted=False,
+                reason=f"Rejected by scam filter ({pattern.pattern})",
+                dedupe_hash=dedupe_hash,
+            )
+
+    return VerificationResult(
+        accepted=True,
+        dedupe_hash=dedupe_hash,
+        resolved_deadline_ad="",
+        confidence_score="green" if item.source_trusted else "yellow",
+        confidence_notes=[],
+    )
+
+
 def verify_item(
     item: ScoutItem,
     existing_hashes: set[str],
@@ -199,8 +238,13 @@ def verify_item(
     skip_http_check: bool = False,
 ) -> VerificationResult:
     """Run deterministic verification before calling Gemini."""
+    # Dedicated blog validation branch: never drops blogs for missing job-only fields
+    if item.type == "blog":
+        return _verify_blog_item(item, existing_hashes)
+
     notes: list[str] = []
     today = today_nepal_ad()
+    norm_url = normalize_url(item.source_url)
 
     # 1. Resolve deadline: AD ISO -> explicit BS -> relative text ('14 days left', 'Expires today') -> +14d placeholder
     deadline_ad = (item.deadline_ad or "").strip()
@@ -234,20 +278,21 @@ def verify_item(
             deadline_ad = (today + timedelta(days=14)).isoformat()
             notes.append("No explicit deadline found on source page; set +14d placeholder to verify")
 
-    # 2. Compute SHA-256 dedupe hash
-    dedupe_hash = compute_dedupe_hash(item.title, item.organization, deadline_ad)
-    if dedupe_hash in existing_hashes:
+    # 2. Compute deterministic SHA-256 dedupe hashes (URL-canonical + title/org/deadline + loose)
+    title_org_hash = compute_dedupe_hash(item.title, item.organization, deadline_ad)
+    canonical_doc_id = compute_canonical_doc_id(norm_url, item.title, item.organization, deadline_ad)
+    if title_org_hash in existing_hashes or canonical_doc_id in existing_hashes:
         return VerificationResult(
             accepted=False,
             reason="Duplicate item (already staged earlier in this run or in Firestore)",
-            dedupe_hash=dedupe_hash,
+            dedupe_hash=canonical_doc_id,
         )
-    loose_hash = compute_loose_hash(item.title, item.organization) if item.type != "blog" else ""
+    loose_hash = compute_loose_hash(item.title, item.organization)
     if loose_hash and loose_hash in existing_hashes:
         return VerificationResult(
             accepted=False,
             reason="Duplicate vacancy already staged/live from another source (same title + employer)",
-            dedupe_hash=dedupe_hash,
+            dedupe_hash=canonical_doc_id,
         )
 
     # 3. Deterministic scam pattern check
@@ -257,15 +302,13 @@ def verify_item(
             return VerificationResult(
                 accepted=False,
                 reason=f"Rejected by scam filter ({pattern.pattern})",
-                dedupe_hash=dedupe_hash,
+                dedupe_hash=canonical_doc_id,
             )
 
-    # 4. Verify live HTTP 200 URL (skip for internal editorial blog topics)
+    # 4. Verify live HTTP 200 URL (skip if scout already fetched detail page)
     url_ok = True
-    if item.type != "blog" and not item.detail_fetched:
-        # The scout already downloaded this exact page successfully, so a second request would only
-        # add load (and trigger rate-limits/bot-blocks on job portals).
-        url_ok, status_code = check_url_live(item.source_url, skip_http=skip_http_check)
+    if not item.detail_fetched:
+        url_ok, status_code = check_url_live(norm_url or item.source_url, skip_http=skip_http_check)
         if not url_ok:
             if skip_http_check:
                 notes.append("Live URL check skipped in offline test mode")
@@ -273,12 +316,12 @@ def verify_item(
                 notes.append(f"Source URL returned HTTP {status_code}; verify link manually")
 
     # 5. Source quality & confidence scoring
-    domain = urlparse(item.source_url).netloc.lower().replace("www.", "")
+    domain = urlparse(norm_url or item.source_url).netloc.lower().replace("www.", "")
     prior_rejections = rejected_domains.get(domain, 0)
     if prior_rejections >= 3:
         notes.append(f"Domain {domain} has {prior_rejections} prior rejections in source_quality_log")
 
-    if item.type != "blog" and (item.organization or "").strip().lower() in ("nepal employer", ""):
+    if (item.organization or "").strip().lower() in ("nepal employer", ""):
         notes.append("Employer name not found on source page - set the company name before publishing")
 
     if not url_ok or prior_rejections >= 3:
@@ -293,8 +336,9 @@ def verify_item(
 
     return VerificationResult(
         accepted=True,
-        dedupe_hash=dedupe_hash,
+        dedupe_hash=canonical_doc_id,
         resolved_deadline_ad=deadline_ad,
         confidence_score=confidence,
         confidence_notes=notes,
     )
+

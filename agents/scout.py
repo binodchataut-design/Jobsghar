@@ -16,7 +16,7 @@ import httpx
 import yaml
 from bs4 import BeautifulSoup
 
-from config import AGENTS_DIR, ScoutItem, SourceRunStat, today_nepal_ad
+from config import AGENTS_DIR, ScoutItem, SourceRunStat, normalize_url, today_nepal_ad
 from dateparse import extract_deadline
 
 try:
@@ -931,7 +931,7 @@ def _discover_source_candidates(
     stat.response_bytes = len(html.encode("utf-8", errors="ignore")) if html else 0
 
     candidates: list[tuple[str, str, str]] = []
-    seen_urls: set[str] = set(known_urls or ())  # already staged/live -> never re-fetch
+    seen_urls: set[str] = {normalize_url(u) for u in (known_urls or ()) if u}  # already staged/live -> never re-fetch
     pool = max(per_source_limit * POOL_MULTIPLIER, per_source_limit + 4)
 
     if status == 200 and html:
@@ -954,8 +954,8 @@ def _discover_source_candidates(
             href = (anchor.get("href") or "").strip()
             if not href or href.startswith("#") or href.startswith("javascript:"):
                 continue
-            full_url = urljoin(src["url"], href)
-            if full_url in seen_urls or not _url_matches_source(full_url, src):
+            full_url = normalize_url(urljoin(src["url"], href))
+            if not full_url or full_url in seen_urls or not _url_matches_source(full_url, src):
                 continue
             title = " ".join(anchor.get_text(" ", strip=True).split())
             if len(title) < 5:
@@ -979,9 +979,10 @@ def _discover_source_candidates(
         if len(candidates) < pool:
             jsonld_hits = _extract_jsonld_candidates(html, src["url"], src)
             for j_url, j_title, _ in jsonld_hits:
-                if j_url not in seen_urls:
-                    seen_urls.add(j_url)
-                    candidates.append((j_url, j_title[:180], j_title))
+                norm_j = normalize_url(j_url)
+                if norm_j and norm_j not in seen_urls:
+                    seen_urls.add(norm_j)
+                    candidates.append((norm_j, j_title[:180], j_title))
                     stat.discovery_method = "jsonld"
                     if len(candidates) >= pool:
                         break
@@ -994,9 +995,10 @@ def _discover_source_candidates(
         if sm_hits:
             stat.discovery_method = "sitemap"
             for sm_url, sm_title in sm_hits:
-                if sm_url not in seen_urls:
-                    seen_urls.add(sm_url)
-                    candidates.append((sm_url, sm_title[:180], sm_title))
+                norm_sm = normalize_url(sm_url)
+                if norm_sm and norm_sm not in seen_urls:
+                    seen_urls.add(norm_sm)
+                    candidates.append((norm_sm, sm_title[:180], sm_title))
 
     stat.links_found = len(candidates)
     if not candidates:
@@ -1025,12 +1027,7 @@ def run_scout(
     """
     Fetch listings across ALL enabled Tier 1, Tier 2, and Tier 3 sources using per-source quotas
     so Tier 1 never starves Tier 2 job portals or Tier 3 blog discovery.
-
-    * ``known_urls``      source URLs already staged/live - skipped BEFORE downloading the page.
-    * ``existing_hashes`` used so blog topics that were already drafted are not picked again.
-    * ``only``            restrict the run to these source ids (debugging one portal).
-    * Each source yields up to ``per_source_limit + 2`` valid candidates; the pipeline keeps the
-      first ``per_source_limit`` that survive verification (duplicates / expired are replaced).
+    Each source is isolated in a try/except block so one failing portal never blocks the rest.
     """
     cfg = load_sources_config()
     sources = sorted(cfg.get("sources", []), key=lambda s: int(s.get("tier", 2)))
@@ -1052,75 +1049,97 @@ def run_scout(
                 if item_type not in ("job", "tender"):
                     continue
 
-                candidates, stat = _discover_source_candidates(
-                    fetcher, src, per_source_limit, known_urls=known_urls
-                )
-                all_stats.append(stat)
-                default_org = src.get("default_organization", src["name"])
-                kept = 0
-                not_listing = 0
-
-                for full_url, title, card_text in candidates:
-                    if kept >= headroom:
-                        break
-                    render = str(src.get("render", "")).lower() == "js"
-                    detail = _extract_detail_page(fetcher, full_url, card_text, render=render)
-                    time.sleep(delay * 0.4)
-
-                    page_text = detail.get("raw_text") or card_text
-                    if not looks_like_listing(page_text):
-                        not_listing += 1
-                        if verbose:
-                            stat.debug_samples.append(f"NOT-A-LISTING {full_url}")
-                        continue
-
-                    org = detail.get("organization") or default_org
-                    final_title = pick_title(
-                        list(detail.get("title_candidates") or []) + [title], full_url
+                try:
+                    candidates, stat = _discover_source_candidates(
+                        fetcher, src, per_source_limit, known_urls=known_urls
                     )
-                    # Tenders / RFPs / quotations listed on JOB portals are tenders, not jobs
-                    final_type = classify_type(final_title, item_type)
-                    discovered.append(
-                        ScoutItem(
-                            type=final_type,
-                            source_id=src["id"],
-                            title=final_title,
-                            organization=org,
-                            location=detail.get("location")
-                            or src.get("default_location", "Kathmandu"),
-                            category=src.get("default_category", "Other"),
-                            source_url=full_url,
-                            source_name=src["name"],
-                            source_trusted=bool(src.get("trusted", False)),
-                            raw_text=page_text[:8000] if detail.get("detail_fetched") else card_text[:4000],
-                            job_type=detail.get("job_type", "Full-time"),
-                            salary=detail.get("salary", ""),
-                            notice_number=detail.get("notice_number", ""),
-                            deadline_ad=detail.get("deadline_ad", ""),
-                            deadline_bs=detail.get("deadline_bs"),
-                            detail_fetched=bool(detail.get("detail_fetched")),
-                            logo_hint=detail.get("logo_hint", ""),
-                            org_is_site_owner=bool(src.get("trusted", False)) and org == default_org,
+                    all_stats.append(stat)
+                    default_org = src.get("default_organization", src["name"])
+                    kept = 0
+                    not_listing = 0
+
+                    for full_url, title, card_text in candidates:
+                        if kept >= headroom:
+                            break
+                        try:
+                            render = str(src.get("render", "")).lower() == "js"
+                            detail = _extract_detail_page(fetcher, full_url, card_text, render=render)
+                        except Exception as detail_exc:
+                            if verbose:
+                                stat.debug_samples.append(f"DETAIL-ERR {full_url}: {detail_exc}")
+                            continue
+                        time.sleep(delay * 0.4)
+
+                        page_text = detail.get("raw_text") or card_text
+                        if not looks_like_listing(page_text):
+                            not_listing += 1
+                            if verbose:
+                                stat.debug_samples.append(f"NOT-A-LISTING {full_url}")
+                            continue
+
+                        org = detail.get("organization") or default_org
+                        final_title = pick_title(
+                            list(detail.get("title_candidates") or []) + [title], full_url
                         )
-                    )
-                    kept += 1
+                        # Tenders / RFPs / quotations listed on JOB portals are tenders, not jobs
+                        final_type = classify_type(final_title, item_type)
+                        discovered.append(
+                            ScoutItem(
+                                type=final_type,
+                                source_id=src["id"],
+                                title=final_title,
+                                organization=org,
+                                location=detail.get("location")
+                                or src.get("default_location", "Kathmandu"),
+                                category=src.get("default_category", "Other"),
+                                source_url=normalize_url(full_url) or full_url,
+                                source_name=src["name"],
+                                source_trusted=bool(src.get("trusted", False)),
+                                raw_text=page_text[:8000] if detail.get("detail_fetched") else card_text[:4000],
+                                job_type=detail.get("job_type", "Full-time"),
+                                salary=detail.get("salary", ""),
+                                notice_number=detail.get("notice_number", ""),
+                                deadline_ad=detail.get("deadline_ad", ""),
+                                deadline_bs=detail.get("deadline_bs"),
+                                detail_fetched=bool(detail.get("detail_fetched")),
+                                logo_hint=detail.get("logo_hint", ""),
+                                org_is_site_owner=bool(src.get("trusted", False)) and org == default_org,
+                            )
+                        )
+                        kept += 1
 
-                stat.links_found = kept
-                if kept == 0 and candidates and not stat.last_error:
-                    stat.last_error = (
-                        f"{len(candidates)} links found but none looked like a vacancy page "
-                        f"({not_listing} rejected as non-listing pages)"
+                    stat.links_found = kept
+                    if kept == 0 and candidates and not stat.last_error:
+                        stat.last_error = (
+                            f"{len(candidates)} links found but none looked like a vacancy page "
+                            f"({not_listing} rejected as non-listing pages)"
+                        )
+                except Exception as exc:
+                    all_stats.append(
+                        SourceRunStat(
+                            source_id=src.get("id", "unknown"),
+                            name=src.get("name", "Unknown Source"),
+                            tier=int(src.get("tier", 2)),
+                            type=item_type,
+                            url=src.get("url", ""),
+                            enabled=bool(src.get("enabled", True)),
+                            last_run_at=_now_iso(),
+                            last_error=f"Isolated scrape error: {type(exc).__name__}: {str(exc)[:140]}",
+                        )
                     )
                 time.sleep(delay * 0.5)
 
             if not only or any(o.endswith("-blog") for o in only):
-                blog_items, blog_stats = scout_blog_topics(
-                    max_items=blog_limit,
-                    skip_http=False,
-                    fetcher=fetcher,
-                    existing_hashes=existing_hashes,
-                )
-                all_stats.extend(blog_stats)
+                try:
+                    blog_items, blog_stats = scout_blog_topics(
+                        max_items=blog_limit,
+                        skip_http=False,
+                        fetcher=fetcher,
+                        existing_hashes=existing_hashes,
+                    )
+                    all_stats.extend(blog_stats)
+                except Exception as blog_exc:
+                    print(f"[WARN] Blog topic discovery failed (isolated): {blog_exc}")
         finally:
             fetcher.close()
     else:

@@ -181,7 +181,13 @@ export function AdminReviewQueuePage({
     return drafts.filter((d) => {
       if (typeFilter !== 'all' && d.type !== typeFilter) return false;
       if (confidenceFilter !== 'all' && d.confidence_score !== confidenceFilter) return false;
-      if (statusFilter !== 'all' && d.status !== statusFilter) return false;
+      if (statusFilter !== 'all') {
+        if (statusFilter === 'pending') {
+          if (d.status !== 'pending' && d.status !== 'draft') return false;
+        } else if (d.status !== statusFilter) {
+          return false;
+        }
+      }
       return true;
     });
   }, [drafts, typeFilter, confidenceFilter, statusFilter]);

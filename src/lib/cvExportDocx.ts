@@ -20,6 +20,7 @@ import {
   type CvLanguageItem,
 } from '../types/cv';
 import { CV_ACCENT_OPTIONS } from '../types/cv';
+import { base64ToUint8Array } from './base64';
 import { deriveCvColorTokens } from './cvColor';
 import { getCvTemplateDef, resolveCvAccentHex } from './cvTemplates';
 import { getCvFontOption, resolveCvFontFamilyId, resolveCvFontSizePt } from './cvFonts';
@@ -84,12 +85,7 @@ interface PreparedDocxPhoto {
 }
 
 function decodeBase64ToBytes(b64: string): Uint8Array {
-  const binary = atob(b64);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return bytes;
+  return base64ToUint8Array(b64);
 }
 
 async function convertDataUrlToPngBytes(dataUrl: string): Promise<Uint8Array | null> {
