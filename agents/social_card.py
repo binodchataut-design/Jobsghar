@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import base64
 import io
-import textwrap
+import re
 from pathlib import Path
 from typing import Optional
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, features
 
 from config import (
+    AGENTS_DIR,
     BRAND_ACCENT,
     BRAND_DARK,
     BRAND_MUTED,
@@ -28,7 +29,26 @@ CARD_W = 1080
 CARD_H = 1350
 
 
-def _load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+FONT_DIR = AGENTS_DIR / "assets" / "fonts"
+_DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
+_GENERIC_ORGS = {"", "nepal employer", "employer", "unknown"}
+
+
+def _load_font(size: int, bold: bool = False, text: str = "") -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    """
+    Latin text -> DejaVu/Liberation. Text containing Nepali (Devanagari) -> bundled Mukta (covers both
+    Devanagari AND Latin, so mixed titles like "SOS बाल गाउँ" render fully), laid out with Raqm when
+    available so vowel signs and conjuncts render correctly.
+    (Before this, Nepali titles were drawn as empty boxes.)
+    """
+    if text and _DEVANAGARI_RE.search(text):
+        path = FONT_DIR / ("Mukta-Bold.ttf" if bold else "Mukta-Regular.ttf")
+        if path.exists():
+            try:
+                engine = ImageFont.Layout.RAQM if features.check("raqm") else ImageFont.Layout.BASIC
+                return ImageFont.truetype(str(path), size, layout_engine=engine)
+            except OSError:
+                pass
     candidates = (
         [
             "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
@@ -40,13 +60,71 @@ def _load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageF
             "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
         ]
     )
-    for path in candidates:
-        if Path(path).exists():
+    for path_s in candidates:
+        if Path(path_s).exists():
             try:
-                return ImageFont.truetype(path, size)
+                return ImageFont.truetype(path_s, size)
             except OSError:
                 continue
     return ImageFont.load_default()
+
+
+def _text_w(draw: ImageDraw.ImageDraw, text: str, font) -> int:
+    bb = draw.textbbox((0, 0), text, font=font)
+    return bb[2] - bb[0]
+
+
+def _fit_text(
+    draw: ImageDraw.ImageDraw, text: str, max_w: int, start: int, min_size: int, bold: bool = True
+) -> tuple[str, ImageFont.FreeTypeFont | ImageFont.ImageFont]:
+    """Shrink the font until the text fits `max_w`; as a last resort cut it with an ellipsis."""
+    text = " ".join((text or "").split())
+    size = start
+    while size >= min_size:
+        font = _load_font(size, bold, text)
+        if _text_w(draw, text, font) <= max_w:
+            return text, font
+        size -= 2
+    font = _load_font(min_size, bold, text)
+    while len(text) > 4 and _text_w(draw, text + "…", font) > max_w:
+        text = text[:-1].rstrip()
+    return text + "…", font
+
+
+def _wrap_px(draw: ImageDraw.ImageDraw, text: str, font, max_w: int, max_lines: int) -> tuple[list[str], bool]:
+    """Greedy word wrap by pixel width. Returns (lines, was_truncated)."""
+    words = " ".join((text or "").split()).split(" ")
+    lines: list[str] = []
+    cur = ""
+    for w in words:
+        trial = f"{cur} {w}".strip()
+        if _text_w(draw, trial, font) <= max_w:
+            cur = trial
+            continue
+        if cur:
+            lines.append(cur)
+        cur = w
+        while _text_w(draw, cur, font) > max_w and len(cur) > 1:  # very long single word
+            cut = len(cur) - 1
+            while cut > 1 and _text_w(draw, cur[:cut], font) > max_w:
+                cut -= 1
+            lines.append(cur[:cut])
+            cur = cur[cut:]
+    if cur:
+        lines.append(cur)
+    truncated = len(lines) > max_lines
+    lines = lines[:max_lines]
+    if truncated:
+        last = lines[-1]
+        while len(last) > 3 and _text_w(draw, last + "…", font) > max_w:
+            last = last[:-1].rstrip()
+        lines[-1] = last + "…"
+    return lines, truncated
+
+
+def _draw_pill_text(draw: ImageDraw.ImageDraw, cx: int, cy: int, text: str, font, fill: str) -> None:
+    """Text centred both ways on (cx, cy) - keeps shrunken fonts aligned inside pills."""
+    draw.text((cx, cy), text, font=font, fill=fill, anchor="mm")
 
 
 def _draw_centered_text(
@@ -60,7 +138,7 @@ def _draw_centered_text(
     bbox = draw.textbbox((0, 0), text, font=font)
     tw = bbox[2] - bbox[0]
     th = bbox[3] - bbox[1]
-    draw.text((center_x - tw / 2, y), text, font=font, fill=fill)
+    draw.text((center_x - tw / 2 - bbox[0], y), text, font=font, fill=fill)
     return th
 
 
@@ -87,7 +165,7 @@ def generate_social_card(
 
     # Top pill badge
     badge_text = (
-        "GOVERNMENT / NGO TENDER"
+        "TENDER NOTICE · NEPAL"
         if content_type == "tender"
         else "CAREER GUIDE · NEPAL"
         if content_type == "blog"
@@ -121,6 +199,7 @@ def generate_social_card(
         width=4,
     )
 
+    logo_drawn = False
     if logo_png_path and logo_png_path.exists():
         try:
             logo_im = Image.open(logo_png_path).convert("RGBA")
@@ -128,24 +207,34 @@ def generate_social_card(
             lx = box_x0 + (box_size - logo_im.width) // 2
             ly = box_y0 + (box_size - logo_im.height) // 2
             img.paste(logo_im, (lx, ly), logo_im)
+            logo_drawn = True
         except Exception:
             pass
+    if not logo_drawn:
+        # No employer logo (blog cards): show the JobsGhar brand mark instead of an empty box
+        mark = 140
+        mx0 = box_x0 + (box_size - mark) // 2
+        my0 = box_y0 + (box_size - mark) // 2
+        draw.rounded_rectangle([(mx0, my0), (mx0 + mark, my0 + mark)], radius=34, fill=BRAND_PRIMARY)
+        _draw_centered_text(draw, my0 + 30, "JG", _load_font(62, bold=True), "#FFFFFF")
 
-    # Bold Job / Tender Title (wrapped cleanly up to 3 lines)
-    title_font = _load_font(48, bold=True)
-    lines = textwrap.wrap(title.strip(), width=28)[:3]
-    if len(lines) == 3 and len(title.strip()) > 84:
-        lines[2] = lines[2][:25].rstrip() + "..."
+    # Bold Job / Tender Title: wrap by pixel width, shrink the font before cutting text
+    clean_title = " ".join(title.split())
+    title_lines: list[str] = []
+    title_font = _load_font(48, True, clean_title)
+    for size in (48, 42, 38, 34):
+        title_font = _load_font(size, True, clean_title)
+        title_lines, cut = _wrap_px(draw, clean_title, title_font, CARD_W - 2 * 118, 3)
+        if not cut:
+            break
     cur_y = 582
-    for line in lines:
-        th = _draw_centered_text(draw, cur_y, line, title_font, BRAND_TEXT)
-        cur_y += th + 16
+    line_h = int(title_font.size * 1.3) if hasattr(title_font, "size") else 60
+    for line in title_lines:
+        _draw_centered_text(draw, cur_y, line, title_font, BRAND_TEXT)
+        cur_y += line_h
 
     # Metadata pills: Organization, Location, Deadline
-    org_font = _load_font(32, bold=True)
-    meta_font = _load_font(28, bold=True)
-
-    org_y = max(cur_y + 28, 790)
+    org_y = max(cur_y + 20, 790)
     draw.rounded_rectangle(
         [(118, org_y), (CARD_W - 118, org_y + 78)],
         radius=20,
@@ -153,7 +242,13 @@ def generate_social_card(
         outline=BRAND_TINT_BORDER,
         width=2,
     )
-    _draw_centered_text(draw, org_y + 21, organization[:44], org_font, BRAND_DARK)
+    org_label = (
+        organization
+        if (organization or "").strip().lower() not in _GENERIC_ORGS
+        else "Full details on JobsGhar"
+    )
+    org_text, org_font = _fit_text(draw, org_label, CARD_W - 2 * 118 - 40, 32, 22)
+    _draw_pill_text(draw, CARD_W // 2, org_y + 39, org_text, org_font, BRAND_DARK)
 
     pill_y = org_y + 102
     # Location pill (left)
@@ -164,7 +259,10 @@ def generate_social_card(
         outline=BRAND_TINT_BORDER,
         width=2,
     )
-    _draw_centered_text(draw, pill_y + 20, f"Location: {location[:20]}", meta_font, BRAND_MUTED, center_x=321)
+    loc_text, loc_font = _fit_text(draw, f"Location: {location}", 406 - 36, 28, 24)
+    if loc_text.endswith("…"):  # too long even small -> drop the label, keep the place name readable
+        loc_text, loc_font = _fit_text(draw, location, 406 - 36, 28, 20)
+    _draw_pill_text(draw, 321, pill_y + 37, loc_text, loc_font, BRAND_MUTED)
 
     # Deadline pill (right)
     dl_label = f"Deadline: {deadline_ad}" if deadline_ad else "Read on JobsGhar"
@@ -175,7 +273,8 @@ def generate_social_card(
         outline=BRAND_ACCENT,
         width=2,
     )
-    _draw_centered_text(draw, pill_y + 20, dl_label[:24], meta_font, "#8A5200", center_x=759)
+    dl_text, dl_font = _fit_text(draw, dl_label, 406 - 36, 28, 18)
+    _draw_pill_text(draw, 759, pill_y + 37, dl_text, dl_font, "#8A5200")
 
     # Footer bar with JobsGhar branding
     draw.rectangle([(0, 1134), (CARD_W, CARD_H)], fill=BRAND_DARK)

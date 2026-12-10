@@ -134,8 +134,13 @@ def run_pipeline(
 
         # 4. Writer & SEO (Gemini Structured Outputs or fallback)
         written, writer_note = generate_writer_seo(item, ver.resolved_deadline_ad)
+        confidence = ver.confidence_score
         if writer_note:
             notes.append(writer_note)
+            if item.type != "blog" and not item.source_trusted:
+                # Without the Gemini rewrite the summary is the portal's own text pasted in.
+                confidence = "red"
+                notes.append("Summary is the portal's original text (no AI rewrite) - rewrite before publishing")
 
         # 5. Media extraction & branded social card
         logo_url = None
@@ -171,7 +176,7 @@ def run_pipeline(
         draft = DraftDocument(
             type=item.type,
             status="pending",
-            confidence_score=ver.confidence_score,  # type: ignore[arg-type]
+            confidence_score=confidence,  # type: ignore[arg-type]
             confidence_notes=notes,
             source_url=item.source_url,
             source_name=item.source_name,

@@ -120,6 +120,138 @@ def _extract_deadlines(text: str) -> tuple[str, str | None]:
     return res.deadline_ad, res.deadline_bs
 
 
+# ----------------------------------------------------------------------------------------------
+# Title / employer / type heuristics (added after the first live GitHub run showed portal listings
+# with titles like "about company" or "Job Sewa - The Easiest Way...", employer "Log In", and
+# tenders/RFPs posted on job portals being filed as jobs)
+# ----------------------------------------------------------------------------------------------
+GENERIC_TITLES = (
+    "about company", "about us", "log in", "login", "sign in", "home", "job detail", "job details",
+    "jobs", "job", "search", "vacancy", "vacancies", "career", "careers", "apply now", "apply",
+    "job sewa", "easiest way to get your new job", "find jobs", "latest jobs", "job listing",
+)
+GENERIC_ORGS = (
+    "log in", "login", "sign in", "about company", "about us", "view profile", "view all jobs",
+    "visit", "follow", "apply now", "share", "report", "save", "nepal employer", "employer", "company",
+)
+TENDER_TITLE_RE = re.compile(
+    r"(\btender\b|\bsealed\s+quotations?\b|\bquotations?\b|invitation\s+for\s+(?:bids?|quotations?|proposals?|"
+    r"expressions?\s+of\s+interest)|expressions?\s+of\s+interest|\bEOI\b|\bRFP\b|\bRFQ\b|"
+    r"request\s+for\s+(?:proposals?|quotations?)|call\s+for\s+(?:\w+\s+){0,2}(?:proposals?|quotations?|bids?|tenders?)|"
+    r"terms\s+of\s+reference|\bTOR\b|bid\s+(?:notice|invitation|document)|"
+    r"बोलपत्र|कोटेशन|निविदा|प्रस्ताव\s*आह्वान|प्रस्ताव\s*आव्हान)",
+    re.I,
+)
+_UI_LINE_WORDS = (
+    "apply", "share", "save", "login", "log in", "sign", "view", "follow", "report", "email", "www.",
+    "http", "days", "posted", "deadline", "closing", "vacancy", "vacancies", "salary", "location",
+    "experience", "qualification", "education", "job type", "category", "level", "openings",
+)
+
+
+def _clean_title(t: str) -> str:
+    t = " ".join((t or "").split())
+    # "Accountant | MeroJob" / "Accountant - Jobs in Nepal" -> keep the first segment only for <title> style strings
+    return t.strip(" -–|:")
+
+
+def _is_generic_title(t: str) -> bool:
+    low = t.lower().strip(" -–|:.")
+    if len(low) < 4:
+        return True
+    if low in GENERIC_TITLES:
+        return True
+    return any(g in low for g in ("easiest way to get", "job sewa —", "job sewa -", "sign in to", "log in to"))
+
+
+def _slug_of(url: str) -> str:
+    seg = urlparse(url).path.strip("/").rsplit("/", 1)[-1]
+    seg = re.sub(r"^\d+-", "", seg)      # kumarijob: 78597-mern-stack-developer
+    seg = re.sub(r"-\d+$", "", seg)      # merojob: account-executive-111
+    return seg
+
+
+def slug_title(url: str) -> str:
+    return re.sub(r"[-_]+", " ", _slug_of(url)).strip().title()
+
+
+def pick_title(candidates: list[str], url: str) -> str:
+    """
+    First candidate that is not generic and (when ASCII) shares at least one word with the URL slug.
+    Falls back to a title built from the URL slug. Devanagari titles skip the slug check because the
+    URL slug is a Latin transliteration.
+    """
+    slug_tokens = [t for t in re.split(r"[-_]+", _slug_of(url).lower()) if len(t) > 2]
+    for raw in candidates:
+        c = _clean_title(raw)
+        if not c or _is_generic_title(c):
+            continue
+        if c.isascii() and len(slug_tokens) >= 2:
+            ctoks = re.findall(r"[a-z0-9]+", c.lower())
+            if not any(tok[:4] == ct[:4] for tok in slug_tokens for ct in ctoks):
+                continue
+        return c[:180]
+    return slug_title(url)[:180] or "Vacancy"
+
+
+def classify_type(title: str, default: str) -> str:
+    """Tenders / RFPs / quotations posted on JOB portals are tenders, not jobs (title-only check)."""
+    if default == "job" and TENDER_TITLE_RE.search(title or ""):
+        return "tender"
+    return default
+
+
+def _usable_org(name: str) -> bool:
+    n = " ".join((name or "").split())
+    if not (3 <= len(n) <= 100):
+        return False
+    return n.lower() not in GENERIC_ORGS and not n.lower().startswith(("log in", "sign in"))
+
+
+def _org_slug_from_href(href: str) -> str:
+    """/employer/safa-tarkari-pvt-ltd/jobs -> 'Safa Tarkari Pvt Ltd' (empty for numeric-only ids)."""
+    parts = [p for p in urlparse(href).path.split("/") if p]
+    for i, part in enumerate(parts):
+        if part.lower() in ("employer", "company", "organization", "organisation", "companies") and i + 1 < len(parts):
+            seg = parts[i + 1]
+            if re.fullmatch(r"\d+", seg):
+                return ""
+            seg = re.sub(r"-?\d+$", "", seg)
+            return re.sub(r"[-_]+", " ", seg).strip().title()
+    return ""
+
+
+def _org_from_links(soup: BeautifulSoup, page_url: str) -> str:
+    """Employer name from employer/company/organization links (text, image alt, title attr, or URL slug)."""
+    for a in soup.select(
+        "a[href*='/employer/'], a[href*='/company/'], a[href*='/organization/'], "
+        "a[href*='/organisation/'], a[href*='/companies/']"
+    )[:12]:
+        href = a.get("href") or ""
+        text = " ".join(a.get_text(" ", strip=True).split())
+        img = a.find("img")
+        alt = (img.get("alt") or "").strip() if img else ""
+        for cand in (text, alt, (a.get("title") or "").strip()):
+            if _usable_org(cand) and not cand.endswith(("...", "…")):
+                return " ".join(cand.split())
+        slug = _org_slug_from_href(urljoin(page_url, href))
+        if _usable_org(slug):
+            return slug
+    return ""
+
+
+def _org_from_text(text: str) -> str:
+    """JobsNepal-style pages print the employer on the line right after 'Apply before <date>'."""
+    lines = [ln.strip() for ln in (text or "").splitlines() if ln.strip()]
+    for i, ln in enumerate(lines[:60]):
+        if re.match(r"(?i)^(apply\s+before|deadline|closing\s+date|job\s+posted\s+on)\b", ln) and i + 1 < len(lines):
+            for nxt in lines[i + 1: i + 3]:
+                low = nxt.lower()
+                if 3 <= len(nxt) <= 80 and not any(w in low for w in _UI_LINE_WORDS) and not re.search(r"\d{4}", nxt):
+                    return nxt
+    return ""
+
+
 class _ResilientFetcher:
     """HTTP fetcher using curl_cffi browser impersonation when available, with httpx fallback."""
 
@@ -131,9 +263,42 @@ class _ResilientFetcher:
         self._httpx_client = httpx.Client(
             headers=BROWSER_HEADERS, timeout=timeout, follow_redirects=True
         )
+        self._pw = None
+        self._browser = None
 
-    def get(self, url: str) -> tuple[int, str, str | None]:
-        """Return (http_status, text, error_message)."""
+    def _render(self, url: str) -> tuple[int, str, str | None]:
+        """Load a JavaScript-only page (e-GP, Lok Sewa, SPA portals) in headless Chromium."""
+        try:
+            if self._pw is None:
+                from playwright.sync_api import sync_playwright  # type: ignore
+
+                self._pw = sync_playwright().start()
+                self._browser = self._pw.chromium.launch()
+            page = self._browser.new_page(
+                user_agent=BROWSER_HEADERS["User-Agent"], locale="en-US", viewport={"width": 1366, "height": 900}
+            )
+            try:
+                resp = page.goto(url, wait_until="networkidle", timeout=int(self.timeout * 2000))
+                page.wait_for_timeout(1500)
+                # scroll once so lazy lists load
+                page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+                page.wait_for_timeout(800)
+                html = page.content()
+                return (resp.status if resp else 200), html, None
+            finally:
+                page.close()
+        except ImportError:
+            return 0, "", "Playwright not installed (pip install playwright && playwright install chromium)"
+        except Exception as exc:  # timeouts, navigation errors
+            return 0, "", f"Render failed: {type(exc).__name__}: {str(exc)[:100]}"
+
+    def get(self, url: str, render: bool = False) -> tuple[int, str, str | None]:
+        """Return (http_status, text, error_message). render=True uses a real headless browser."""
+        if render:
+            status, text, err = self._render(url)
+            if text:
+                return status, text, err
+            # browser unavailable/failed -> fall through to the plain request so we still get something
         last_err: str | None = None
 
         if self._curl_session is not None:
@@ -172,6 +337,13 @@ class _ResilientFetcher:
         return 0, "", last_err or "Request failed"
 
     def close(self) -> None:
+        try:
+            if self._browser is not None:
+                self._browser.close()
+            if self._pw is not None:
+                self._pw.stop()
+        except Exception:
+            pass
         try:
             self._httpx_client.close()
         except Exception:
@@ -330,12 +502,13 @@ def _extract_detail_page(
     fetcher: _ResilientFetcher,
     url: str,
     fallback_text: str,
-) -> dict[str, str]:
+    render: bool = False,
+) -> dict[str, Any]:
     """
     Visit an individual job/tender detail page and extract maximum structured factual detail
     from JSON-LD JobPosting + main article/content containers.
     """
-    status, html, _ = fetcher.get(url)
+    status, html, _ = fetcher.get(url, render=render) if render else fetcher.get(url)
     if status != 200 or not html:
         ad_dl, bs_dl = _extract_deadlines(fallback_text)
         res = {"raw_text": fallback_text}
@@ -346,7 +519,8 @@ def _extract_detail_page(
         return res
 
     soup = BeautifulSoup(html, "lxml")
-    extracted: dict[str, str] = {}
+    extracted: dict[str, Any] = {}
+    title_candidates: list[str] = []
 
     # 1. Inspect JSON-LD JobPosting if available
     for script in soup.find_all("script", type="application/ld+json"):
@@ -361,6 +535,7 @@ def _extract_detail_page(
                 if obj.get("@type") == "JobPosting":
                     if isinstance(obj.get("title"), str) and obj["title"].strip():
                         extracted["title"] = obj["title"].strip()
+                        title_candidates.append(obj["title"].strip())
                     org = obj.get("hiringOrganization")
                     if isinstance(org, dict) and isinstance(org.get("name"), str) and org["name"].strip():
                         extracted["organization"] = org["name"].strip()
@@ -392,13 +567,20 @@ def _extract_detail_page(
         except Exception:
             continue
 
-    # Grab page <h1> if JSON-LD didn't supply title
-    if not extracted.get("title"):
-        h1 = soup.find("h1")
-        if h1:
-            h1_txt = " ".join(h1.get_text(" ", strip=True).split())
-            if 6 <= len(h1_txt) <= 160:
-                extracted["title"] = h1_txt
+    # Other title candidates: every <h1>, og:title, and the first segment of <title>.
+    # (Final choice is made by pick_title(), which rejects generic text such as "about company".)
+    for h1 in soup.find_all("h1")[:3]:
+        h1_txt = " ".join(h1.get_text(" ", strip=True).split())
+        if 4 <= len(h1_txt) <= 160:
+            title_candidates.append(h1_txt)
+    og_title = soup.find("meta", property="og:title")
+    if og_title and og_title.get("content"):
+        title_candidates.append(re.split(r"\s+[|\-–—]\s+", str(og_title["content"]).strip())[0])
+    if soup.title and soup.title.string:
+        title_candidates.append(re.split(r"\s+[|\-–—]\s+", soup.title.string.strip())[0])
+    extracted["title_candidates"] = title_candidates
+    if title_candidates and not extracted.get("title"):
+        extracted["title"] = title_candidates[0]
 
     # 1b. Employer logo / company name from the page body when JSON-LD had none.
     #     (Must run BEFORE <header>/<nav> are stripped below.)
@@ -412,17 +594,23 @@ def _extract_detail_page(
             if src and not src.startswith("data:"):
                 extracted["logo_hint"] = urljoin(url, src)
                 break
+    if extracted.get("organization") and not _usable_org(str(extracted["organization"])):
+        extracted.pop("organization")
     if not extracted.get("organization"):
         for sel in (
             ".company-name", ".employer-name", ".org-name", "[class*='company-name']",
-            "[class*='employer-name']", "a[href*='/employer/']", "a[href*='/company/']",
+            "[class*='employer-name']",
         ):
             node = soup.select_one(sel)
             if node:
                 name = " ".join(node.get_text(" ", strip=True).split())
-                if 3 <= len(name) <= 100:
+                if _usable_org(name) and not name.endswith(("...", "…")):
                     extracted["organization"] = name
                     break
+    if not extracted.get("organization"):
+        link_org = _org_from_links(soup, url)
+        if link_org:
+            extracted["organization"] = link_org
 
     # 2. Remove chrome/navigation and harvest full main content text
     for tag in soup(["script", "style", "noscript", "nav", "footer", "header", "aside"]):
@@ -445,6 +633,10 @@ def _extract_detail_page(
         combined = full_text or fallback_text
 
     extracted["raw_text"] = combined[:8000]
+    if not extracted.get("organization"):
+        text_org = _org_from_text(combined)
+        if _usable_org(text_org):
+            extracted["organization"] = text_org
 
     # Extract notice/IFB number & salary hints
     ifb_m = IFB_RE.search(combined)
@@ -731,7 +923,10 @@ def _discover_source_candidates(
         stat.last_error = "Disabled in sources.yaml"
         return [], stat
 
-    status, html, err = fetcher.get(src["url"])
+    render = str(src.get("render", "")).lower() == "js"
+    status, html, err = fetcher.get(src["url"], render=True) if render else fetcher.get(src["url"])
+    if render:
+        stat.discovery_method = "browser"
     stat.http_status = status
     stat.response_bytes = len(html.encode("utf-8", errors="ignore")) if html else 0
 
@@ -807,8 +1002,10 @@ def _discover_source_candidates(
     if not candidates:
         if err:
             stat.last_error = err
+        elif stat.raw_links == 0 and render:
+            stat.last_error = "Browser rendered the page but found 0 links - check url/selector (see --verbose)"
         elif stat.raw_links == 0:
-            stat.last_error = "JS-rendered / SPA shell (0 HTML links; sitemap empty)"
+            stat.last_error = "JS-rendered / SPA shell (0 HTML links) - set `render: js` for this source"
         else:
             stat.last_error = f"0/{stat.raw_links} links matched portal URL patterns"
 
@@ -866,7 +1063,8 @@ def run_scout(
                 for full_url, title, card_text in candidates:
                     if kept >= headroom:
                         break
-                    detail = _extract_detail_page(fetcher, full_url, card_text)
+                    render = str(src.get("render", "")).lower() == "js"
+                    detail = _extract_detail_page(fetcher, full_url, card_text, render=render)
                     time.sleep(delay * 0.4)
 
                     page_text = detail.get("raw_text") or card_text
@@ -877,11 +1075,16 @@ def run_scout(
                         continue
 
                     org = detail.get("organization") or default_org
+                    final_title = pick_title(
+                        list(detail.get("title_candidates") or []) + [title], full_url
+                    )
+                    # Tenders / RFPs / quotations listed on JOB portals are tenders, not jobs
+                    final_type = classify_type(final_title, item_type)
                     discovered.append(
                         ScoutItem(
-                            type=item_type,
+                            type=final_type,
                             source_id=src["id"],
-                            title=(detail.get("title") or title)[:180],
+                            title=final_title,
                             organization=org,
                             location=detail.get("location")
                             or src.get("default_location", "Kathmandu"),

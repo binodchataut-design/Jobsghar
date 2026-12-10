@@ -12,6 +12,8 @@ sources:
     tier: 1
     trusted: true
     url: "https://bolpatra.gov.np/egp/"
+    # Report 2026-12-10: page is a 711-byte JavaScript shell -> must be opened in a real browser.
+    render: js
     sitemap_url: "https://bolpatra.gov.np/sitemap.xml"
     default_organization: "Public Procurement Monitoring Office (PPMO)"
     default_location: "Kathmandu"
@@ -21,7 +23,9 @@ sources:
 
   - id: ppmo-official
     name: "Public Procurement Monitoring Office (PPMO)"
-    enabled: true
+    # Disabled 2026-12-10: PPMO is the regulator. Its site publishes e-GP system announcements
+    # (fee payment, deadline extensions), not bidding opportunities, and every item was expired.
+    enabled: false
     type: tender
     tier: 1
     trusted: true
@@ -41,6 +45,7 @@ sources:
     tier: 1
     trusted: true
     url: "https://psc.gov.np/"
+    render: js   # Report 2026-12-10: 2.8 KB JavaScript shell, 0 links without a browser
     sitemap_url: "https://psc.gov.np/sitemap.xml"
     default_organization: "Public Service Commission (Lok Sewa Aayog)"
     default_location: "Kathmandu"
@@ -55,6 +60,7 @@ sources:
     tier: 1
     trusted: true
     url: "https://psc.gov.np/advanced-search"
+    render: js
     default_organization: "Public Service Commission (Lok Sewa Aayog)"
     default_location: "Kathmandu"
     default_category: "Government"
@@ -104,9 +110,10 @@ sources:
     default_organization: "Nepal Employer"
     default_location: "Kathmandu"
     default_category: "Other"
-    link_selector: ".job-title a, h3 a, a[href*='/job/'], a[href*='/vacancy/']"
-    url_include_patterns: ["/job/", "/vacancy/", "/jobs/"]
-    url_exclude_patterns: ["/login", "/register", "/blog", "/category/"]
+    # Real listing URLs (report 2026-12-10): /palm-mind-ai/78597-mern-stack-developer
+    link_selector: "a[href]"
+    url_include_regex: "^https://(?:www\\.)?kumarijob\\.com/[a-z0-9-]+/\\d+-[a-z0-9-]+/?$"
+    url_exclude_patterns: ["/login", "/register", "/blog", "/category/", "/jobs-in-nepal/", "/training/", "/free-tools/", "/employer"]
 
   - id: ramrojob
     name: "RamroJob"
@@ -114,7 +121,8 @@ sources:
     type: job
     tier: 2
     trusted: false
-    url: "https://www.ramrojob.com/"
+    url: "https://www.ramrojob.com/jobs"
+    render: js   # Report 2026-12-10: only 12 static links -> listings are loaded by JavaScript
     sitemap_url: "https://www.ramrojob.com/sitemap.xml"
     default_organization: "Nepal Employer"
     default_location: "Kathmandu"
@@ -141,7 +149,9 @@ sources:
 
   - id: jobejee
     name: "Jobejee"
-    enabled: true
+    # Disabled 2026-12-10: the site drops connections from GitHub's servers (curl error 28, timeout).
+    # Set to true again if you run the agents from another network.
+    enabled: false
     type: job
     tier: 2
     trusted: false
@@ -166,8 +176,9 @@ sources:
     default_location: "Kathmandu"
     default_category: "Other"
     link_selector: ".job-title a, h2 a, h3 a, a[href*='/jobs/'], a[href*='/job/']"
-    url_include_regex: "^https://(?:www\\.)?rollingnexus\\.com/(?:job|jobs)/[a-z0-9-]+/?$"
-    url_exclude_patterns: ["/jobs/function/", "/jobs/industry/", "/jobs/search", "/login", "/register", "/blogs/", "/about", "/contact"]
+    # Real listing URLs (report 2026-12-10): /jobs/Province-Hospital-Gorkha/Staff-Nurse-6084
+    url_include_regex: "^https://(?:www\\.)?rollingnexus\\.com/jobs/[a-z0-9._-]+/[a-z0-9._%-]*-\\d+/?$"
+    url_exclude_patterns: ["/jobs/function/", "/jobs/industry/", "/jobs/search", "/jobs/location/", "/jobs/categories", "/login", "/register", "/blogs/", "/about", "/contact"]
 
   - id: necojobs
     name: "NecoJobs"

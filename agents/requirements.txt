@@ -9,3 +9,4 @@ Pillow>=10.4.0
 firebase-admin>=6.5.0
 python-dotenv>=1.0.1
 nepali-datetime>=1.0.8
+playwright>=1.45.0

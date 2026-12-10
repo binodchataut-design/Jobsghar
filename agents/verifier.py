@@ -239,7 +239,7 @@ def verify_item(
     if dedupe_hash in existing_hashes:
         return VerificationResult(
             accepted=False,
-            reason="Duplicate item (matching dedupe_hash in Firestore)",
+            reason="Duplicate item (already staged earlier in this run or in Firestore)",
             dedupe_hash=dedupe_hash,
         )
     loose_hash = compute_loose_hash(item.title, item.organization) if item.type != "blog" else ""
