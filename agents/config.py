@@ -67,6 +67,26 @@ def compute_dedupe_hash(title: str, organization: str, deadline_ad: str) -> str:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
+GENERIC_ORGS = {"", "nepal employer", "unknown", "n/a", "employer"}
+_ORG_NOISE = re.compile(r"\b(pvt|private|ltd|limited|co|company|inc|p)\b")
+
+
+def compute_loose_hash(title: str, organization: str) -> str:
+    """
+    Deadline-independent key for CROSS-PORTAL duplicate detection. The same vacancy is often posted on
+    MeroJob and JobsNepal with a different deadline text or 'Pvt. Ltd.' vs 'Private Limited'.
+    Returns "" for generic/unknown organizations (all 'Nepal Employer' jobs would collide otherwise).
+    """
+    org_raw = re.sub(r"[^a-z0-9]+", " ", (organization or "").lower())
+    org = " ".join(_ORG_NOISE.sub(" ", org_raw).split())
+    if org in GENERIC_ORGS:
+        return ""
+    t = " ".join(re.sub(r"[^a-z0-9]+", " ", (title or "").lower()).split())
+    if len(t) < 4:
+        return ""
+    return "loose:" + hashlib.sha256(f"{t}|{org}".encode("utf-8")).hexdigest()
+
+
 def slugify(text: str, max_len: int = 80) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", (text or "").lower().strip()).strip("-")
     slug = slug[:max_len].strip("-")
@@ -110,6 +130,13 @@ class ScoutItem(BaseModel):
     deadline_ad: str = ""
     deadline_bs: Optional[str] = None
     keywords_hint: list[str] = Field(default_factory=list)
+    # True when the individual vacancy/tender page was fetched successfully (skip a 2nd live check)
+    detail_fetched: bool = False
+    # Employer logo found INSIDE the vacancy page (JSON-LD hiringOrganization.logo / company-logo img)
+    logo_hint: str = ""
+    # True only when `organization` is the website owner itself (e.g. PSC on psc.gov.np), so the
+    # site's own header/og:image logo is a legitimate logo for it. False for job-portal listings.
+    org_is_site_owner: bool = False
 
 
 class SourceRunStat(BaseModel):
@@ -129,6 +156,8 @@ class SourceRunStat(BaseModel):
     discovery_method: str = "html"
     last_run_at: str = ""
     last_error: Optional[str] = None
+    # Local-only diagnostics (not written to Firestore): sample of URLs/reject reasons for --verbose
+    debug_samples: list[str] = Field(default_factory=list)
 
 
 

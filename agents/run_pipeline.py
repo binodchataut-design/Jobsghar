@@ -10,11 +10,11 @@ from pathlib import Path
 # Allow running as `python agents/run_pipeline.py` from repo root
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from config import DraftDocument, OUTPUT_DIR, SourceRunStat, get_firestore_client
+from config import DraftDocument, OUTPUT_DIR, SourceRunStat, compute_loose_hash, get_firestore_client
 from media_extractor import extract_organization_logo, generate_blog_cover_image
 from scout import run_scout
 from social_card import generate_social_card
-from verifier import load_existing_dedupe_hashes, verify_item
+from verifier import load_existing_state, verify_item
 from writer_seo import generate_writer_seo
 
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -67,19 +67,23 @@ def run_pipeline(
     dry_run: bool = False,
     offline: bool = False,
     per_source: int | None = None,
+    only: set[str] | None = None,
+    verbose: bool = False,
 ) -> list[DraftDocument]:
-    per_source_limit = per_source if per_source is not None else (2 if mode == "test" else 4)
-    blog_limit = 2 if mode == "test" else 3
+    # Quota = ACCEPTED drafts per source (verified, non-duplicate, not expired).
+    per_source_limit = per_source if per_source is not None else (3 if mode == "test" else 6)
+    blog_limit = 3 if mode == "test" else 4
     print(
         f"=== JobsGhar Newsroom Pipeline (mode={mode}, per_source={per_source_limit}, "
-        f"dry_run={dry_run}, offline={offline}) ==="
+        f"dry_run={dry_run}, offline={offline}, only={sorted(only) if only else 'all'}) ==="
     )
 
-    # 1. Load existing dedupe hashes & source rejection history
-    existing_hashes, rejected_domains = load_existing_dedupe_hashes(dry_run=dry_run)
+    # 1. Load existing dedupe hashes, known source URLs & source rejection history
+    state = load_existing_state(dry_run=dry_run)
+    existing_hashes, rejected_domains = state.hashes, state.rejected_domains
     print(
-        f"[1/5] Loaded {len(existing_hashes)} existing dedupe hashes, "
-        f"{len(rejected_domains)} logged domains"
+        f"[1/5] Loaded {len(existing_hashes)} existing dedupe hashes, {len(state.source_urls)} known "
+        f"source URLs, {len(rejected_domains)} logged domains"
     )
 
     # 2. Scout notices & blog topics across ALL tiers (per-source quota)
@@ -88,6 +92,10 @@ def run_pipeline(
         blog_limit=blog_limit,
         allow_offline_fallback=offline,
         offline=offline,
+        known_urls=state.source_urls,
+        existing_hashes=existing_hashes,
+        only=only,
+        verbose=verbose,
     )
     stats_by_id: dict[str, SourceRunStat] = {s.source_id: s for s in source_stats}
     skip_reasons_by_source: dict[str, list[str]] = {}
@@ -99,7 +107,13 @@ def run_pipeline(
     staged_drafts: list[DraftDocument] = []
     skipped = 0
 
+    accepted_per_source: dict[str, int] = {}
+
     for item in scout_items:
+        quota = blog_limit if item.type == "blog" else per_source_limit
+        if accepted_per_source.get(item.source_id, 0) >= quota:
+            continue  # source already filled its quota with verified drafts
+
         # 3. Deterministic verification
         ver = verify_item(
             item,
@@ -194,6 +208,11 @@ def run_pipeline(
             write_draft_to_firestore(draft)
 
         existing_hashes.add(ver.dedupe_hash)
+        if item.type != "blog":
+            loose = compute_loose_hash(item.title, item.organization)
+            if loose:
+                existing_hashes.add(loose)  # same vacancy on another portal later in this run
+        accepted_per_source[item.source_id] = accepted_per_source.get(item.source_id, 0) + 1
         staged_drafts.append(draft)
 
         if item.source_id in stats_by_id:
@@ -238,6 +257,22 @@ def run_pipeline(
         )
     print("-" * 110)
 
+    if skip_reasons_by_source:
+        print("\n=== Why items were skipped (per source) ===")
+        for sid, reasons in skip_reasons_by_source.items():
+            tally: dict[str, int] = {}
+            for r in reasons:
+                key = r.split("(")[0].strip()
+                tally[key] = tally.get(key, 0) + 1
+            print(f"  {sid:<18} " + "; ".join(f"{k} x{v}" for k, v in tally.items()))
+    if verbose:
+        print("\n=== Verbose: sample of links seen per source ===")
+        for st in source_stats:
+            if st.debug_samples:
+                print(f"  [{st.source_id}] http={st.http_status} raw_links={st.raw_links}")
+                for u in st.debug_samples[:12]:
+                    print(f"      {u}")
+
     # Print staged drafts summary table
     print("\n=== Staging Run Summary ===")
     print(f"{'TYPE':<8} | {'CONF':<6} | {'DEADLINE':<10} | {'TITLE':<44} | SOURCE")
@@ -262,18 +297,28 @@ def main() -> None:
     group.add_argument(
         "--test",
         action="store_true",
-        help="Test mode: process 1-2 items per active source across all tiers.",
+        help="Test mode: up to 3 verified drafts per source across all tiers.",
     )
     group.add_argument(
         "--prod",
         action="store_true",
-        help="Production mode: process up to 4 items per active source across all tiers.",
+        help="Production mode: up to 6 verified drafts per source across all tiers.",
     )
     parser.add_argument(
         "--per-source",
         type=int,
         default=None,
         help="Override max candidate listings fetched per source.",
+    )
+    parser.add_argument(
+        "--only",
+        default="",
+        help="Comma-separated source ids to run (e.g. --only merojob,jobsnepal) to debug a single portal.",
+    )
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Print sample links and rejected non-listing pages for each source.",
     )
     parser.add_argument(
         "--dry-run",
@@ -293,6 +338,8 @@ def main() -> None:
         dry_run=args.dry_run,
         offline=args.offline,
         per_source=args.per_source,
+        only={x.strip() for x in args.only.split(",") if x.strip()} or None,
+        verbose=args.verbose,
     )
 
 

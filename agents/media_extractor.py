@@ -74,73 +74,103 @@ def _validate_image_bytes(raw: bytes) -> Optional[Image.Image]:
         return None
 
 
+def _fetch_valid_logo(client: httpx.Client, url: str) -> Optional[Image.Image]:
+    try:
+        resp = client.get(url)
+        if resp.status_code == 200 and 0 < len(resp.content) <= 2_500_000:
+            return _validate_image_bytes(resp.content)
+    except Exception:
+        return None
+    return None
+
+
 def extract_organization_logo(
     item: ScoutItem,
     skip_http: bool = False,
 ) -> tuple[str, Path, Optional[str]]:
     """
-    Extract official company/entity logo from source domain (JSON-LD logo, og:image, header logo, favicon).
-    Returns (logo_url_or_data_url, local_png_path, optional_warning_note).
+    Find the logo of the EMPLOYER / PROCURING ENTITY (never of the job portal that listed it).
+
+    Order:
+      1. ``item.logo_hint``  - logo found inside the vacancy page itself (JSON-LD hiringOrganization.logo
+         or a .company-logo image) -> real employer logo for MeroJob/JobsNepal/etc. listings.
+      2. Only when ``item.org_is_site_owner`` (e.g. Lok Sewa Aayog on psc.gov.np): the site's own
+         JSON-LD logo / og:image / header logo / favicon.
+      3. Branded monogram badge (clearly labelled in the review notes).
+
+    The old code always took the portal page's header/og:image/favicon, so every MeroJob job got the
+    MeroJob logo - wrong brand and misleading for visitors.
     """
-    if not skip_http and item.source_url.startswith(("http://", "https://")):
+    local_name = slugify(item.organization, 48)
+
+    if not skip_http:
         timeout = float(os.getenv("AGENT_HTTP_TIMEOUT_SEC", "10"))
-        headers = {"User-Agent": "JobsGharNewsroomBot/1.0 (+https://jobsghar.com)"}
+        headers = {
+            "User-Agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+            ),
+            "Referer": item.source_url,
+        }
         try:
             with httpx.Client(headers=headers, timeout=timeout, follow_redirects=True) as client:
-                resp = client.get(item.source_url)
-                if resp.status_code == 200 and resp.text:
-                    soup = BeautifulSoup(resp.text, "lxml")
-                    candidates: list[str] = []
+                # 1. employer logo found on the vacancy page
+                if item.logo_hint.startswith("https://"):
+                    img = _fetch_valid_logo(client, item.logo_hint)
+                    if img is not None:
+                        local_path = LOGOS_DIR / f"{local_name}.png"
+                        img.save(local_path, format="PNG")
+                        return item.logo_hint, local_path, None
 
-                    # 1. JSON-LD Organization.logo
-                    for script in soup.find_all("script", type="application/ld+json"):
-                        try:
-                            data = json.loads(script.string or "{}")
-                            objs = data if isinstance(data, list) else [data]
-                            for obj in objs:
-                                if not isinstance(obj, dict):
-                                    continue
-                                logo = obj.get("logo") or (obj.get("hiringOrganization") or {}).get("logo")
-                                if isinstance(logo, str):
-                                    candidates.append(urljoin(item.source_url, logo))
-                                elif isinstance(logo, dict) and isinstance(logo.get("url"), str):
-                                    candidates.append(urljoin(item.source_url, logo["url"]))
-                        except Exception:
-                            continue
+                # 2. site-owner organisations only
+                if item.org_is_site_owner and item.source_url.startswith(("http://", "https://")):
+                    resp = client.get(item.source_url)
+                    if resp.status_code == 200 and resp.text:
+                        soup = BeautifulSoup(resp.text, "lxml")
+                        candidates: list[str] = []
+                        for script in soup.find_all("script", type="application/ld+json"):
+                            try:
+                                data = json.loads(script.string or "{}")
+                                for obj in data if isinstance(data, list) else [data]:
+                                    if not isinstance(obj, dict):
+                                        continue
+                                    logo = obj.get("logo") or (obj.get("hiringOrganization") or {}).get("logo")
+                                    if isinstance(logo, dict):
+                                        logo = logo.get("url")
+                                    if isinstance(logo, str):
+                                        candidates.append(urljoin(item.source_url, logo))
+                            except Exception:
+                                continue
+                        for img_tag in soup.select("header img, .logo img, a.navbar-brand img, img[class*='logo']")[:3]:
+                            src = img_tag.get("src")
+                            if src:
+                                candidates.append(urljoin(item.source_url, str(src)))
+                        og = soup.find("meta", property="og:image")
+                        if og and og.get("content"):
+                            candidates.append(urljoin(item.source_url, str(og["content"])))
+                        for icon_link in soup.select("link[rel*='icon']")[:2]:
+                            href = icon_link.get("href")
+                            if href:
+                                candidates.append(urljoin(item.source_url, str(href)))
 
-                    # 2. og:image
-                    og = soup.find("meta", property="og:image")
-                    if og and og.get("content"):
-                        candidates.append(urljoin(item.source_url, str(og["content"])))
-
-                    # 3. Header / navbar logo <img>
-                    for img_tag in soup.select("header img, .logo img, a.navbar-brand img")[:3]:
-                        src = img_tag.get("src")
-                        if src:
-                            candidates.append(urljoin(item.source_url, str(src)))
-
-                    # 4. Apple touch icon / favicon
-                    for icon_link in soup.select("link[rel*='icon']")[:2]:
-                        href = icon_link.get("href")
-                        if href:
-                            candidates.append(urljoin(item.source_url, str(href)))
-
-                    for cand_url in candidates:
-                        try:
-                            img_resp = client.get(cand_url)
-                            if img_resp.status_code == 200 and len(img_resp.content) <= 2_500_000:
-                                img = _validate_image_bytes(img_resp.content)
-                                if img is not None:
-                                    local_path = LOGOS_DIR / f"{slugify(item.organization, 48)}.png"
-                                    img.save(local_path, format="PNG")
-                                    return cand_url, local_path, None
-                        except Exception:
-                            continue
+                        for cand_url in candidates:
+                            if not cand_url.startswith("https://"):
+                                continue
+                            img = _fetch_valid_logo(client, cand_url)
+                            if img is not None:
+                                local_path = LOGOS_DIR / f"{local_name}.png"
+                                img.save(local_path, format="PNG")
+                                return cand_url, local_path, None
         except httpx.HTTPError:
             pass
 
     data_url, local_path = generate_monogram_badge(item.organization, item.organization)
-    return data_url, local_path, "No logo found on source page; using branded monogram fallback"
+    reason = (
+        "Employer logo not on the listing - using branded monogram; upload the real logo in Review Queue"
+        if not item.org_is_site_owner
+        else "No logo found on source site; using branded monogram fallback"
+    )
+    return data_url, local_path, reason
 
 
 def generate_blog_cover_image(item: ScoutItem) -> tuple[Optional[str], Optional[Path], Optional[str]]:

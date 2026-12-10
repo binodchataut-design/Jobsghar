@@ -15,6 +15,7 @@ from config import (
     ScoutItem,
     bs_to_ad_iso,
     compute_dedupe_hash,
+    compute_loose_hash,
     get_firestore_client,
     today_nepal_ad,
 )
@@ -114,52 +115,81 @@ def check_url_live(url: str, skip_http: bool = False) -> tuple[bool, int]:
         return False, 0
 
 
-def load_existing_dedupe_hashes(dry_run: bool = False) -> tuple[set[str], dict[str, int]]:
-    """Load existing dedupe_hashes from drafts + live collections and rejection counts per domain."""
+class ExistingState(BaseModel):
+    """Everything already in Firestore that the agents must not duplicate."""
+
+    hashes: set[str] = Field(default_factory=set)
+    rejected_domains: dict[str, int] = Field(default_factory=dict)
+    source_urls: set[str] = Field(default_factory=set)
+
+
+def load_existing_state(dry_run: bool = False) -> ExistingState:
+    """One pass over drafts / jobs / tenders / posts: dedupe hashes (strict + loose), URLs, rejections."""
+    state = ExistingState()
     if dry_run:
-        return set(), {}
+        return state
 
     db = get_firestore_client()
-    hashes: set[str] = set()
-    rejected_domains: dict[str, int] = {}
+
+    def add(title: str, org: str, deadline: str, url: str = "") -> None:
+        state.hashes.add(compute_dedupe_hash(title, org, deadline))
+        loose = compute_loose_hash(title, org)
+        if loose:
+            state.hashes.add(loose)
+        if url:
+            state.source_urls.add(url.strip())
 
     for doc in db.collection("drafts").stream():
         data = doc.to_dict() or {}
         h = data.get("dedupe_hash") or doc.id
         if isinstance(h, str) and h:
-            hashes.add(h)
+            state.hashes.add(h)
+        add(
+            str(data.get("title", "")),
+            str(data.get("organization", "")),
+            str(data.get("deadline_ad", "")),
+            str(data.get("source_url", "")),
+        )
 
     for doc in db.collection("jobs").stream():
         data = doc.to_dict() or {}
-        hashes.add(
-            compute_dedupe_hash(
-                str(data.get("title", "")),
-                str(data.get("company", "")),
-                str(data.get("deadline", "")),
-            )
+        if data.get("status") == "expired":
+            continue  # an old, expired posting must not block a genuine re-post
+        add(
+            str(data.get("title", "")),
+            str(data.get("company", "")),
+            str(data.get("deadline", "")),
+            str(data.get("sourceUrl") or data.get("applyUrl") or ""),
         )
 
     for doc in db.collection("tenders").stream():
         data = doc.to_dict() or {}
-        hashes.add(
-            compute_dedupe_hash(
-                str(data.get("title", "")),
-                str(data.get("organization", "")),
-                str(data.get("closingDate", "")),
-            )
+        if data.get("status") == "expired":
+            continue
+        add(
+            str(data.get("title", "")),
+            str(data.get("organization", "")),
+            str(data.get("closingDate", "")),
+            str(data.get("sourceUrl") or ""),
         )
 
     for doc in db.collection("posts").stream():
         data = doc.to_dict() or {}
-        hashes.add(compute_dedupe_hash(str(data.get("title", "")), "JobsGhar Editorial", ""))
+        state.hashes.add(compute_dedupe_hash(str(data.get("title", "")), "JobsGhar Editorial", ""))
 
     for doc in db.collection("source_quality_log").stream():
         data = doc.to_dict() or {}
         dom = str(data.get("domain", "")).lower().strip()
         if dom:
-            rejected_domains[dom] = rejected_domains.get(dom, 0) + 1
+            state.rejected_domains[dom] = state.rejected_domains.get(dom, 0) + 1
 
-    return hashes, rejected_domains
+    return state
+
+
+def load_existing_dedupe_hashes(dry_run: bool = False) -> tuple[set[str], dict[str, int]]:
+    """Backward-compatible wrapper around :func:`load_existing_state`."""
+    st = load_existing_state(dry_run=dry_run)
+    return st.hashes, st.rejected_domains
 
 
 def verify_item(
@@ -212,6 +242,13 @@ def verify_item(
             reason="Duplicate item (matching dedupe_hash in Firestore)",
             dedupe_hash=dedupe_hash,
         )
+    loose_hash = compute_loose_hash(item.title, item.organization) if item.type != "blog" else ""
+    if loose_hash and loose_hash in existing_hashes:
+        return VerificationResult(
+            accepted=False,
+            reason="Duplicate vacancy already staged/live from another source (same title + employer)",
+            dedupe_hash=dedupe_hash,
+        )
 
     # 3. Deterministic scam pattern check
     combined_text = f"{item.title}\n{item.raw_text}"
@@ -225,7 +262,9 @@ def verify_item(
 
     # 4. Verify live HTTP 200 URL (skip for internal editorial blog topics)
     url_ok = True
-    if item.type != "blog":
+    if item.type != "blog" and not item.detail_fetched:
+        # The scout already downloaded this exact page successfully, so a second request would only
+        # add load (and trigger rate-limits/bot-blocks on job portals).
         url_ok, status_code = check_url_live(item.source_url, skip_http=skip_http_check)
         if not url_ok:
             if skip_http_check:
@@ -238,6 +277,9 @@ def verify_item(
     prior_rejections = rejected_domains.get(domain, 0)
     if prior_rejections >= 3:
         notes.append(f"Domain {domain} has {prior_rejections} prior rejections in source_quality_log")
+
+    if item.type != "blog" and (item.organization or "").strip().lower() in ("nepal employer", ""):
+        notes.append("Employer name not found on source page - set the company name before publishing")
 
     if not url_ok or prior_rejections >= 3:
         confidence = "red"

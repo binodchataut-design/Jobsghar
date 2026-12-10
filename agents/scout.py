@@ -16,7 +16,8 @@ import httpx
 import yaml
 from bs4 import BeautifulSoup
 
-from config import AGENTS_DIR, ScoutItem, SourceRunStat, bs_to_ad_iso, today_nepal_ad
+from config import AGENTS_DIR, ScoutItem, SourceRunStat, today_nepal_ad
+from dateparse import extract_deadline
 
 try:
     from curl_cffi import requests as curl_requests  # type: ignore
@@ -72,12 +73,36 @@ MONTH_MAP = {
 
 # Generic nav/utility paths that are never individual listings
 GLOBAL_EXCLUDE_SUBSTRINGS = (
-    "javascript:", "mailto:", "tel:", "facebook.com", "twitter.com", "x.com",
-    "linkedin.com", "instagram.com", "youtube.com", "tiktok.com", "play.google.com",
-    "apps.apple.com", "/login", "/signin", "/sign-in", "/register", "/signup",
+    "javascript:", "mailto:", "tel:",
+    "/login", "/signin", "/sign-in", "/register", "/signup",
     "/sign-up", "/forgot-password", "/privacy", "/terms", "/cookie", "/contact",
     "/about-us", "/faq", "/pricing", "/advertise",
 )
+# Matched against the URL's HOST (not the whole URL). The old check used the substring "x.com",
+# which also matched hosts such as "box.com" or "linux.com".
+SOCIAL_HOSTS = (
+    "facebook.com", "twitter.com", "x.com", "linkedin.com", "instagram.com", "youtube.com",
+    "tiktok.com", "play.google.com", "apps.apple.com", "t.me", "wa.me", "whatsapp.com",
+)
+
+# A real vacancy / tender page contains at least two of these words
+LISTING_SIGNALS = (
+    "apply", "deadline", "qualification", "vacancy", "vacancies", "responsibilit", "experience",
+    "salary", "closing", "bid", "tender", "notice", "eligib", "requirement", "दरखास्त", "योग्यता",
+    "बोलपत्र", "सूचना", "विज्ञापन",
+)
+
+
+def _is_social_host(url: str) -> bool:
+    host = urlparse(url).netloc.lower().split(":")[0]
+    return any(host == h or host.endswith("." + h) for h in SOCIAL_HOSTS)
+
+
+def looks_like_listing(text: str, min_hits: int = 2) -> bool:
+    """Cheap deterministic guard so category/blog/profile pages are not turned into drafts."""
+    low = (text or "").lower()
+    hits = sum(1 for w in LISTING_SIGNALS if w in low)
+    return hits >= min_hits and len(low) >= 250
 
 
 def _now_iso() -> str:
@@ -90,59 +115,9 @@ def load_sources_config(path: Path = SOURCES_PATH) -> dict[str, Any]:
 
 
 def _extract_deadlines(text: str) -> tuple[str, str | None]:
-    """Extract AD ISO deadline and optional BS date from absolute, month-name, BS, or relative phrases."""
-    body = text or ""
-    today = today_nepal_ad()
-
-    bs_match = BS_DATE_RE.search(body)
-    bs_str = (
-        f"{bs_match.group(1)}-{int(bs_match.group(2)):02d}-{int(bs_match.group(3)):02d}"
-        if bs_match
-        else None
-    )
-
-    ad_match = AD_DATE_RE.search(body)
-    if ad_match:
-        ad_str = f"{ad_match.group(1)}-{int(ad_match.group(2)):02d}-{int(ad_match.group(3)):02d}"
-        return ad_str, bs_str
-
-    m_match = MONTH_DATE_RE.search(body)
-    if m_match:
-        if m_match.group(1):
-            mo = MONTH_MAP.get(m_match.group(1)[:3].lower(), 0)
-            day = int(m_match.group(2))
-            yr = int(m_match.group(3))
-        else:
-            day = int(m_match.group(4))
-            mo = MONTH_MAP.get(m_match.group(5)[:3].lower(), 0)
-            yr = int(m_match.group(6))
-        if 1 <= mo <= 12 and 1 <= day <= 31:
-            return f"{yr:04d}-{mo:02d}-{day:02d}", bs_str
-
-    if bs_str:
-        converted = bs_to_ad_iso(bs_str)
-        if converted:
-            return converted, bs_str
-
-    if EXPIRES_TODAY_RE.search(body):
-        return today.isoformat(), bs_str
-
-    rel_days = RELATIVE_DAYS_RE.search(body)
-    if rel_days:
-        days = max(0, min(int(rel_days.group(1)), 180))
-        return (today + timedelta(days=days)).isoformat(), bs_str
-
-    rel_weeks = RELATIVE_WEEKS_RE.search(body)
-    if rel_weeks:
-        weeks = max(1, min(int(rel_weeks.group(1)), 26))
-        return (today + timedelta(days=weeks * 7)).isoformat(), bs_str
-
-    rel_months = RELATIVE_MONTHS_RE.search(body)
-    if rel_months:
-        months = max(1, min(int(rel_months.group(1)), 6))
-        return (today + timedelta(days=months * 30)).isoformat(), bs_str
-
-    return "", bs_str
+    """Deadline (AD ISO) + optional BS date. Label-aware: ignores 'Posted' dates (see dateparse.py)."""
+    res = extract_deadline(text, today=today_nepal_ad())
+    return res.deadline_ad, res.deadline_bs
 
 
 class _ResilientFetcher:
@@ -219,6 +194,8 @@ def _same_site(base_url: str, candidate_url: str) -> bool:
 def _url_matches_source(url: str, src: dict[str, Any]) -> bool:
     lower = url.lower()
     if not lower.startswith(("http://", "https://")):
+        return False
+    if _is_social_host(url):
         return False
     if not _same_site(src["url"], url):
         return False
@@ -387,6 +364,12 @@ def _extract_detail_page(
                     org = obj.get("hiringOrganization")
                     if isinstance(org, dict) and isinstance(org.get("name"), str) and org["name"].strip():
                         extracted["organization"] = org["name"].strip()
+                    if isinstance(org, dict):
+                        org_logo = org.get("logo")
+                        if isinstance(org_logo, dict):
+                            org_logo = org_logo.get("url")
+                        if isinstance(org_logo, str) and org_logo.strip():
+                            extracted["logo_hint"] = urljoin(url, org_logo.strip())
                     loc = obj.get("jobLocation")
                     if isinstance(loc, list) and loc:
                         loc = loc[0]
@@ -416,6 +399,30 @@ def _extract_detail_page(
             h1_txt = " ".join(h1.get_text(" ", strip=True).split())
             if 6 <= len(h1_txt) <= 160:
                 extracted["title"] = h1_txt
+
+    # 1b. Employer logo / company name from the page body when JSON-LD had none.
+    #     (Must run BEFORE <header>/<nav> are stripped below.)
+    if not extracted.get("logo_hint"):
+        for img in soup.select(
+            ".company-logo img, .employer-logo img, .org-logo img, img.company-logo, "
+            "img[class*='company'], img[class*='employer'], [class*='company-logo'] img, "
+            "[class*='employer-logo'] img"
+        )[:3]:
+            src = (img.get("data-src") or img.get("src") or "").strip()
+            if src and not src.startswith("data:"):
+                extracted["logo_hint"] = urljoin(url, src)
+                break
+    if not extracted.get("organization"):
+        for sel in (
+            ".company-name", ".employer-name", ".org-name", "[class*='company-name']",
+            "[class*='employer-name']", "a[href*='/employer/']", "a[href*='/company/']",
+        ):
+            node = soup.select_one(sel)
+            if node:
+                name = " ".join(node.get_text(" ", strip=True).split())
+                if 3 <= len(name) <= 100:
+                    extracted["organization"] = name
+                    break
 
     # 2. Remove chrome/navigation and harvest full main content text
     for tag in soup(["script", "style", "noscript", "nav", "footer", "header", "aside"]):
@@ -457,6 +464,7 @@ def _extract_detail_page(
     if bs_dl:
         extracted["deadline_bs"] = bs_dl
 
+    extracted["detail_fetched"] = "1"
     return extracted
 
 
@@ -530,10 +538,57 @@ def _build_offline_test_fixtures() -> list[ScoutItem]:
     ]
 
 
+def _ideas_from_headings(headings: list[str], how_many: int, avoid: list[str]) -> list[dict[str, Any]]:
+    """
+    Turn competitor blog headings into ORIGINAL JobsGhar topic ideas (gap analysis) with Gemini.
+    Returns [] when no API key / API failure, so the evergreen pool is used instead.
+    """
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key or not headings or how_many <= 0:
+        return []
+    try:
+        from google import genai  # type: ignore
+        from google.genai import types  # type: ignore
+
+        client = genai.Client(api_key=api_key)
+        prompt = (
+            "You are the editor of JobsGhar, a Nepal-only job, tender and free CV-builder portal. "
+            f"Below are headings recently published by competitor Nepali job portals:\n- "
+            + "\n- ".join(headings[:24])
+            + f"\n\nPropose {how_many} NEW blog topics for JobsGhar that Nepali job seekers search for "
+            "(Lok Sewa, bank jobs, tenders/e-GP, CVs, interviews, safe job search, salaries, abroad vs home). "
+            "Each must have an ORIGINAL angle and title - never reuse or lightly reword a competitor heading. "
+            "Do not repeat these existing titles:\n- "
+            + "\n- ".join(avoid[:40])
+            + '\n\nReturn JSON: [{"topic": "...", "category": "...", "keywords": ["...", "..."]}]'
+        )
+        resp = client.models.generate_content(
+            model=os.getenv("GEMINI_TEXT_MODEL", "gemini-2.5-flash"),
+            contents=prompt,
+            config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.7),
+        )
+        data = json.loads(resp.text)
+        out: list[dict[str, Any]] = []
+        for row in data if isinstance(data, list) else []:
+            if isinstance(row, dict) and isinstance(row.get("topic"), str) and 20 <= len(row["topic"]) <= 140:
+                out.append(
+                    {
+                        "topic": row["topic"].strip(),
+                        "category": str(row.get("category") or "Career Advice")[:60],
+                        "keywords": [str(k)[:60] for k in (row.get("keywords") or [])][:6],
+                        "origin": "trend-gap",
+                    }
+                )
+        return out[:how_many]
+    except Exception:
+        return []
+
+
 def scout_blog_topics(
     max_items: int = 2,
     skip_http: bool = False,
     fetcher: _ResilientFetcher | None = None,
+    existing_hashes: set[str] | None = None,
 ) -> tuple[list[ScoutItem], list[SourceRunStat]]:
     """
     Crawl Tier-3 blog discovery headings strictly for topic-gap inspiration (never copying articles),
@@ -564,6 +619,8 @@ def scout_blog_topics(
                 blog_stats.append(stat)
                 continue
 
+            if skip_http:
+                stat.last_error = "Not fetched (offline mode)"
             if not skip_http and fetcher is not None:
                 status, html, err = fetcher.get(src["url"])
                 stat.http_status = status
@@ -592,7 +649,22 @@ def scout_blog_topics(
         if own_fetcher and fetcher is not None:
             fetcher.close()
 
-    topics = cfg.get("blog_topics", [])[:max_items]
+    from config import compute_dedupe_hash
+
+    taken = existing_hashes or set()
+
+    def _is_new(title: str) -> bool:
+        return compute_dedupe_hash(title, "JobsGhar Editorial", "") not in taken
+
+    evergreen = [t for t in cfg.get("blog_topics", []) if _is_new(t["topic"])]
+    all_titles = [t["topic"] for t in cfg.get("blog_topics", [])]
+
+    # Half of the quota (rounded up) comes from fresh trend-gap ideas when Gemini is available,
+    # the rest from the evergreen pool, so blogs keep appearing after the first run.
+    ideas = _ideas_from_headings(discovered_headings, max(1, (max_items + 1) // 2), all_titles)
+    ideas = [i for i in ideas if _is_new(i["topic"])]
+    topics: list[dict[str, Any]] = (ideas + evergreen)[:max_items]
+
     trend_note = (
         f"Current Nepal portal trending topics observed (for gap awareness only, DO NOT copy): "
         f"{'; '.join(discovered_headings[:8])}"
@@ -602,6 +674,10 @@ def scout_blog_topics(
 
     # Attribute blog drafts to the first healthy Tier-3 discovery source (or editorial scout)
     healthy_blog_src = next((s.source_id for s in blog_stats if s.links_found > 0), "merojob-blog")
+    if not topics:
+        for st in blog_stats:
+            if not st.last_error:
+                st.last_error = "All evergreen topics already drafted; add more to blog_topics in sources.yaml"
     items: list[ScoutItem] = []
     for entry in topics:
         items.append(
@@ -625,10 +701,14 @@ def scout_blog_topics(
     return items, blog_stats
 
 
+POOL_MULTIPLIER = 4  # fetch more candidates than the quota; duplicates/expired ones get dropped later
+
+
 def _discover_source_candidates(
     fetcher: _ResilientFetcher,
     src: dict[str, Any],
     per_source_limit: int,
+    known_urls: set[str] | None = None,
 ) -> tuple[list[tuple[str, str, str]], SourceRunStat]:
     """
     Run 3-stage link discovery for a single source:
@@ -656,19 +736,25 @@ def _discover_source_candidates(
     stat.response_bytes = len(html.encode("utf-8", errors="ignore")) if html else 0
 
     candidates: list[tuple[str, str, str]] = []
-    seen_urls: set[str] = set()
+    seen_urls: set[str] = set(known_urls or ())  # already staged/live -> never re-fetch
+    pool = max(per_source_limit * POOL_MULTIPLIER, per_source_limit + 4)
 
     if status == 200 and html:
         soup = BeautifulSoup(html, "lxml")
         all_anchors = soup.find_all("a", href=True)
         stat.raw_links = len(all_anchors)
+        # keep a few raw URLs so --verbose can show WHY nothing matched
+        stat.debug_samples = [
+            urljoin(src["url"], (a.get("href") or "").strip())
+            for a in all_anchors[:400:25]
+        ][:12]
 
         # Stage 1: Configured CSS selector + URL filters
         selector = src.get("link_selector", "a[href]")
         selected_anchors = soup.select(selector)
         # Also append general anchors if configured selector was too narrow
         for anchor in list(selected_anchors) + all_anchors:
-            if len(candidates) >= per_source_limit * 2:
+            if len(candidates) >= pool:
                 break
             href = (anchor.get("href") or "").strip()
             if not href or href.startswith("#") or href.startswith("javascript:"):
@@ -695,20 +781,20 @@ def _discover_source_candidates(
             candidates.append((full_url, title[:180], parent_text[:1200]))
 
         # Stage 2: Embedded JSON-LD JobPosting / ItemList fallback
-        if len(candidates) < per_source_limit:
+        if len(candidates) < pool:
             jsonld_hits = _extract_jsonld_candidates(html, src["url"], src)
             for j_url, j_title, _ in jsonld_hits:
                 if j_url not in seen_urls:
                     seen_urls.add(j_url)
                     candidates.append((j_url, j_title[:180], j_title))
                     stat.discovery_method = "jsonld"
-                    if len(candidates) >= per_source_limit * 2:
+                    if len(candidates) >= pool:
                         break
 
     # Stage 3: sitemap.xml fallback when HTML/JSON-LD yielded 0 kept links
     if not candidates and src.get("sitemap_url"):
         sm_hits = _extract_sitemap_candidates(
-            fetcher, src["sitemap_url"], src, limit=per_source_limit * 2
+            fetcher, src["sitemap_url"], src, limit=pool
         )
         if sm_hits:
             stat.discovery_method = "sitemap"
@@ -726,7 +812,7 @@ def _discover_source_candidates(
         else:
             stat.last_error = f"0/{stat.raw_links} links matched portal URL patterns"
 
-    return candidates[:per_source_limit], stat
+    return candidates[:pool], stat
 
 
 def run_scout(
@@ -734,18 +820,32 @@ def run_scout(
     blog_limit: int = 2,
     allow_offline_fallback: bool = True,
     offline: bool = False,
+    known_urls: set[str] | None = None,
+    existing_hashes: set[str] | None = None,
+    only: set[str] | None = None,
+    verbose: bool = False,
 ) -> tuple[list[ScoutItem], list[SourceRunStat]]:
     """
     Fetch listings across ALL enabled Tier 1, Tier 2, and Tier 3 sources using per-source quotas
     so Tier 1 never starves Tier 2 job portals or Tier 3 blog discovery.
+
+    * ``known_urls``      source URLs already staged/live - skipped BEFORE downloading the page.
+    * ``existing_hashes`` used so blog topics that were already drafted are not picked again.
+    * ``only``            restrict the run to these source ids (debugging one portal).
+    * Each source yields up to ``per_source_limit + 2`` valid candidates; the pipeline keeps the
+      first ``per_source_limit`` that survive verification (duplicates / expired are replaced).
     """
     cfg = load_sources_config()
     sources = sorted(cfg.get("sources", []), key=lambda s: int(s.get("tier", 2)))
+    if only:
+        sources = [s for s in sources if s.get("id") in only]
     delay = float(os.getenv("AGENT_REQUEST_DELAY_SEC", "0.6"))
     timeout = float(os.getenv("AGENT_HTTP_TIMEOUT_SEC", "14"))
+    headroom = per_source_limit + 2
 
     discovered: list[ScoutItem] = []
     all_stats: list[SourceRunStat] = []
+    blog_items: list[ScoutItem] = []
 
     if not offline:
         fetcher = _ResilientFetcher(timeout=timeout)
@@ -755,45 +855,75 @@ def run_scout(
                 if item_type not in ("job", "tender"):
                     continue
 
-                candidates, stat = _discover_source_candidates(fetcher, src, per_source_limit)
+                candidates, stat = _discover_source_candidates(
+                    fetcher, src, per_source_limit, known_urls=known_urls
+                )
                 all_stats.append(stat)
+                default_org = src.get("default_organization", src["name"])
+                kept = 0
+                not_listing = 0
 
                 for full_url, title, card_text in candidates:
+                    if kept >= headroom:
+                        break
                     detail = _extract_detail_page(fetcher, full_url, card_text)
                     time.sleep(delay * 0.4)
 
+                    page_text = detail.get("raw_text") or card_text
+                    if not looks_like_listing(page_text):
+                        not_listing += 1
+                        if verbose:
+                            stat.debug_samples.append(f"NOT-A-LISTING {full_url}")
+                        continue
+
+                    org = detail.get("organization") or default_org
                     discovered.append(
                         ScoutItem(
                             type=item_type,
                             source_id=src["id"],
                             title=(detail.get("title") or title)[:180],
-                            organization=detail.get("organization")
-                            or src.get("default_organization", src["name"]),
+                            organization=org,
                             location=detail.get("location")
                             or src.get("default_location", "Kathmandu"),
                             category=src.get("default_category", "Other"),
                             source_url=full_url,
                             source_name=src["name"],
                             source_trusted=bool(src.get("trusted", False)),
-                            raw_text=detail.get("raw_text") or card_text[:4000],
+                            raw_text=page_text[:8000] if detail.get("detail_fetched") else card_text[:4000],
                             job_type=detail.get("job_type", "Full-time"),
                             salary=detail.get("salary", ""),
                             notice_number=detail.get("notice_number", ""),
                             deadline_ad=detail.get("deadline_ad", ""),
                             deadline_bs=detail.get("deadline_bs"),
+                            detail_fetched=bool(detail.get("detail_fetched")),
+                            logo_hint=detail.get("logo_hint", ""),
+                            org_is_site_owner=bool(src.get("trusted", False)) and org == default_org,
                         )
                     )
+                    kept += 1
 
+                stat.links_found = kept
+                if kept == 0 and candidates and not stat.last_error:
+                    stat.last_error = (
+                        f"{len(candidates)} links found but none looked like a vacancy page "
+                        f"({not_listing} rejected as non-listing pages)"
+                    )
                 time.sleep(delay * 0.5)
 
-            blog_items, blog_stats = scout_blog_topics(
-                max_items=blog_limit, skip_http=False, fetcher=fetcher
-            )
-            all_stats.extend(blog_stats)
+            if not only or any(o.endswith("-blog") for o in only):
+                blog_items, blog_stats = scout_blog_topics(
+                    max_items=blog_limit,
+                    skip_http=False,
+                    fetcher=fetcher,
+                    existing_hashes=existing_hashes,
+                )
+                all_stats.extend(blog_stats)
         finally:
             fetcher.close()
     else:
-        blog_items, blog_stats = scout_blog_topics(max_items=blog_limit, skip_http=True)
+        blog_items, blog_stats = scout_blog_topics(
+            max_items=blog_limit, skip_http=True, existing_hashes=existing_hashes
+        )
         all_stats.extend(blog_stats)
 
     if allow_offline_fallback and not discovered:
