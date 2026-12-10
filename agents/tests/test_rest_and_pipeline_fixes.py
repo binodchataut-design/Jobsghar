@@ -158,3 +158,41 @@ def test_firestore_rest_client_sign_in_refresh_and_upsert(monkeypatch):
     assert client._id_token == "tok-2"
     assert any("securetoken.googleapis.com" in u for _, u, _ in requests_made)
     assert any(":commit" in u for _, u, _ in requests_made)
+
+
+def test_firestore_write_error_raises_loudly_with_path_and_status(monkeypatch):
+    import pytest
+
+    class FakeResp:
+        def __init__(self, status_code: int, text: str, payload: dict | None = None):
+            self.status_code = status_code
+            self.text = text
+            self._payload = payload or {}
+
+        def json(self):
+            return self._payload
+
+    class FakeHttp:
+        def __init__(self, timeout=20.0):
+            pass
+
+        def post(self, url, json=None, data=None, headers=None):
+            if "signInWithPassword" in url:
+                return FakeResp(200, "ok", {"idToken": "tok-1", "refreshToken": "ref-1"})
+            return FakeResp(403, '{"error":{"message":"Missing or insufficient permissions."}}')
+
+    monkeypatch.setattr("config.httpx.Client", FakeHttp)
+    client = FirestoreRestClient(
+        project_id="abstract-design-7wx5p",
+        database_id="(default)",
+        api_key="test-key",
+        email="bot@jobsghar.com",
+        password="secret",
+    )
+    with pytest.raises(RuntimeError) as exc_info:
+        client.upsert_document("drafts", "b" * 64, {"title": "Test"})
+    msg = str(exc_info.value)
+    assert "HTTP 403" in msg
+    assert "drafts/" + "b" * 64 in msg
+    assert "Missing or insufficient permissions" in msg
+

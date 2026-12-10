@@ -22,9 +22,9 @@ on:
         description: "Verbose diagnostics (links seen per source)"
         type: boolean
         default: true
-  # Daily morning run at 06:00 Nepal time (00:15 UTC):
+  # Automated run every 6 hours (00:15, 06:15, 12:15, 18:15 UTC):
   schedule:
-    - cron: "15 0 * * *"
+    - cron: "15 */6 * * *"
 
 concurrency:
   group: newsroom

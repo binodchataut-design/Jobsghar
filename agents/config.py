@@ -448,7 +448,7 @@ class FirestoreRestClient:
                 break
             if resp.status_code != 200:
                 raise RuntimeError(
-                    f"Firestore list_documents({collection}) failed (HTTP {resp.status_code}): {resp.text[:240]}"
+                    f"Firestore READ failed on {base} (HTTP {resp.status_code}): {resp.text}"
                 )
             body = resp.json()
             for doc in body.get("documents", []):
@@ -465,7 +465,7 @@ class FirestoreRestClient:
             return None
         if resp.status_code != 200:
             raise RuntimeError(
-                f"Firestore get_document({collection}/{doc_id}) failed (HTTP {resp.status_code}): {resp.text[:240]}"
+                f"Firestore GET failed on {url} (HTTP {resp.status_code}): {resp.text}"
             )
         _, decoded = _decode_firestore_doc(resp.json())
         return decoded
@@ -482,6 +482,7 @@ class FirestoreRestClient:
         """
         Idempotently create or update a document via Firestore REST `:commit` so
         server timestamps (`REQUEST_TIME`) match `firestore.rules` `request.time` checks.
+        Raises RuntimeError with exact path, HTTP status, and response body on any failure.
         """
         doc_name = f"{self.document_name_prefix}/{collection}/{doc_id}"
         fields = {k: _to_firestore_value(v) for k, v in data.items() if v is not None}
@@ -506,8 +507,7 @@ class FirestoreRestClient:
         )
         if resp.status_code != 200:
             raise RuntimeError(
-                f"Firestore upsert_document({collection}/{doc_id}) failed "
-                f"(HTTP {resp.status_code}): {resp.text}"
+                f"Firestore WRITE failed on {doc_name} (HTTP {resp.status_code}): {resp.text}"
             )
         return doc_id
 

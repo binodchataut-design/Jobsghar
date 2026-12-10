@@ -29,10 +29,56 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def write_draft_to_firestore(draft: DraftDocument) -> str:
-    """Idempotently upsert a draft document via Firestore REST API (no service account)."""
+    """
+    Idempotently upsert a draft to `drafts/{dedupe_hash}` matching the exact schema used by
+    `createDraftAdmin` ("Import Draft JSON") in src/lib/draftStore.ts.
+    Raises loudly on any HTTP 400/401/403/5xx error.
+    """
     db = get_firestore_client()
     doc_id = draft.dedupe_hash
-    payload = draft.model_dump(exclude_none=True)
+    raw = draft.model_dump(exclude_none=True)
+    payload: dict[str, object] = {
+        "type": draft.type,
+        "status": draft.status,
+        "confidence_score": draft.confidence_score,
+        "confidence_notes": [str(n)[:240] for n in (draft.confidence_notes or [])[:20]],
+        "source_url": (draft.source_url or "https://jobsghar.com")[:500],
+        "source_name": (draft.source_name or "JobsGhar Agent")[:120],
+        "dedupe_hash": doc_id,
+        "title": draft.title.strip()[:200],
+        "organization": (draft.organization.strip() or "Nepal Organization")[:160],
+        "location": (draft.location.strip() or "Kathmandu")[:120],
+        "category": (draft.category.strip() or "Other")[:80],
+        "deadline_ad": (draft.deadline_ad or "")[:10],
+        "summary_en": (draft.summary_en.strip() or draft.title.strip())[:15000],
+        "summary_np": (draft.summary_np or "").strip()[:4000],
+        "requirements": [str(r)[:300] for r in (draft.requirements or []) if r][:30],
+        "how_to_apply": (draft.how_to_apply or "").strip()[:1450],
+        "seo_title": (draft.seo_title or draft.title).strip()[:80],
+        "meta_description": (draft.meta_description or draft.summary_en or draft.title).strip()[:200],
+        "slug": draft.slug[:160],
+        "keywords": [str(k)[:60] for k in (draft.keywords or []) if k][:20],
+        "social_caption_fb": (draft.social_caption_fb or "")[:2500],
+        "social_caption_tg": (draft.social_caption_tg or "")[:2500],
+    }
+    optional_caps = {
+        "deadline_bs": 40,
+        "requirements_text": 4800,
+        "about_company": 2800,
+        "job_type": 40,
+        "experience_level": 40,
+        "salary": 120,
+        "notice_number": 80,
+        "estimated_budget": 80,
+        "logo_url": 2000,
+        "cover_image_url": 250000,
+        "social_card_url": 400000,
+    }
+    for key, max_len in optional_caps.items():
+        val = raw.get(key)
+        if isinstance(val, str) and val.strip():
+            payload[key] = val.strip()[:max_len]
+
     return db.upsert_document(
         "drafts",
         doc_id,
@@ -254,12 +300,12 @@ def run_pipeline(
         encoding="utf-8",
     )
 
+    jobs_count = sum(1 for d in staged_drafts if d.type == "job")
+    tenders_count = sum(1 for d in staged_drafts if d.type == "tender")
+    blogs_count = sum(1 for d in staged_drafts if d.type == "blog")
+
     if not dry_run and source_stats:
         write_source_stats_to_firestore(source_stats)
-        print(
-            f"[firestore] Synced {len(staged_drafts)} draft(s) to `drafts` and "
-            f"{len(source_stats)} source stat(s) to `agent_source_stats`."
-        )
 
     # Print per-source diagnostic report
     print("\n=== Per-Source Run Report ===")
@@ -307,6 +353,11 @@ def run_pipeline(
         f"Drafts JSON: {out_json} | Stats JSON: {stats_json} | "
         f"Firestore write: {'SKIPPED (--dry-run)' if dry_run else 'WRITTEN'}"
     )
+    if not dry_run:
+        print(
+            f"Firestore sync complete: {jobs_count} jobs, {tenders_count} tenders, "
+            f"{blogs_count} blogs upserted ({len(source_stats)} source stats synced)"
+        )
     return staged_drafts
 
 
