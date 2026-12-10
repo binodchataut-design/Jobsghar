@@ -1,306 +1,439 @@
-"""Writer & SEO agent: copyright-safe light paraphrasing preserving 100% of original details in JobsGhar's exact schema."""
+"""Writer & SEO agent: fixed JobsGhar formatting built in Python from structured Gemini extraction."""
 
 from __future__ import annotations
 
 import os
 import re
+from typing import Optional
 from pydantic import BaseModel, Field
 
 from config import ScoutItem, extract_dictionary_skills, slugify
 
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
-class WriterSeoOutput(BaseModel):
-    summary_en: str = Field(
-        description=(
-            "Complete, copyright-safe English job/tender description (or full blog body) using JobsGhar's "
-            "exact markdown headings: '### Overview', '### Key Responsibilities', "
-            "'### Required Qualifications & Skills', and (when stated in source) '### Additional Information'. "
-            "Preserve 100% of factual details with light word/sentence rephrasing only; never summarize away details. "
-            "Max 4,800 chars for jobs/tenders."
-        )
+
+class JobAiExtraction(BaseModel):
+    overview: str = Field(
+        default="",
+        description="2-3 clear English sentences summarizing the role from facts on the page only.",
     )
-    summary_np: str = Field(
-        description="Clean, natural Nepali (Devanagari) summary of the posting (2-3 clear sentences)."
+    responsibilities: list[str] = Field(
+        default_factory=list,
+        description="Concrete job responsibilities/duties stated on the page (light rephrasing, no '#' headings).",
     )
     requirements: list[str] = Field(
-        description=(
-            "Clean list of concrete eligibility, education, experience, and technical skill bullets "
-            "(matching JobRequirementsBlock.tsx; 4 to 15 bullets, never invented)."
-        )
+        default_factory=list,
+        description="Concrete eligibility, education, experience, and skill requirements stated on the page.",
     )
-    requirements_text: str = Field(
-        description=(
-            "Complete formatted Qualifications, Education, Experience & Skills checklist "
-            "(one '- ' bullet per line matching JobRequirementsBlock.tsx, max 4,800 chars)."
-        )
+    additional: list[str] = Field(
+        default_factory=list,
+        description="Additional factual details stated on the page (salary, benefits, vacancy count, working hours). Leave empty if not stated.",
+    )
+    about_company: str = Field(
+        default="",
+        description="Short factual company profile if stated on the page; empty string if not stated.",
+    )
+    how_to_apply: str = Field(
+        default="",
+        description="Application instructions from the page (documents, email/portal steps); empty if not stated.",
+    )
+    summary_np: str = Field(
+        default="",
+        description="Concise 2-sentence Nepali (Devanagari) summary.",
     )
     skills: list[str] = Field(
         default_factory=list,
-        description=(
-            "Explicit skill/tool tags extracted from the posting (aligned with JobsGhar's CV matcher "
-            "dictionary, e.g. React, Tally, VAT, KYC, MS Excel, AutoCAD, MEAL, Nursing)."
-        ),
+        description="Explicit technical/domain skill keywords stated on the page.",
+    )
+    seo_title: str = Field(default="", description="SEO title <= 60 chars ending with '| JobsGhar'.")
+    meta_description: str = Field(default="", description="Factual meta description <= 155 chars.")
+    slug: str = Field(default="", description="Lowercase slug using a-z, 0-9, and hyphens only.")
+    keywords: list[str] = Field(default_factory=list, description="4-8 relevant Nepal job SEO keywords.")
+
+
+class TenderAiExtraction(BaseModel):
+    overview: str = Field(
+        default="",
+        description="2-3 clear English sentences summarizing the tender notice from facts on the page only.",
+    )
+    scope_of_work: list[str] = Field(
+        default_factory=list,
+        description="Concrete scope of work / supply / service items stated in the notice.",
+    )
+    eligibility: list[str] = Field(
+        default_factory=list,
+        description="Concrete bidder eligibility requirements stated in the notice (registration, PAN/VAT, experience, bid security).",
+    )
+    submission_details: list[str] = Field(
+        default_factory=list,
+        description="Concrete submission instructions, IFB/NCB number, fees, dates, or portal steps stated in the notice.",
     )
     about_company: str = Field(
-        description="Factual Organization Profile / About Employer if stated in source (empty if not stated; max 2,800 chars)."
+        default="",
+        description="Short factual procuring entity description if stated; empty string if not stated.",
     )
     how_to_apply: str = Field(
-        description=(
-            "Complete application instructions (required documents, email/portal steps, and "
-            "'Apply at Original Source' URL; max 1,450 chars)."
-        )
+        default="",
+        description="How to obtain bidding documents and submit bids; empty if not stated.",
     )
-    seo_title: str = Field(
-        description="SEO title <= 60 characters ending with '| JobsGhar' when space permits."
+    summary_np: str = Field(
+        default="",
+        description="Concise 2-sentence Nepali (Devanagari) summary of the tender.",
     )
-    meta_description: str = Field(
-        description="SEO meta description <= 155 characters, helpful and factual."
-    )
-    slug: str = Field(description="Lowercase URL slug using a-z, 0-9, and hyphens only.")
-    keywords: list[str] = Field(description="4 to 8 relevant Nepal job/tender/career SEO keywords.")
-    social_caption_fb: str = Field(
-        description="Concise Facebook caption with deadline & jobsghar.com CTA."
-    )
-    social_caption_tg: str = Field(
-        description="Short Telegram alert (3-4 lines max) with jobsghar.com link."
-    )
+    seo_title: str = Field(default="", description="SEO title <= 60 chars ending with '| JobsGhar'.")
+    meta_description: str = Field(default="", description="Factual meta description <= 155 chars.")
+    slug: str = Field(default="", description="Lowercase slug using a-z, 0-9, and hyphens only.")
+    keywords: list[str] = Field(default_factory=list, description="4-8 relevant Nepal tender SEO keywords.")
 
 
-def _extract_bullets_from_raw(raw_text: str, limit: int = 12) -> list[str]:
-    """Pull existing bullet/requirement lines from extracted Markdown without inventing details."""
-    bullets: list[str] = []
-    for line in (raw_text or "").splitlines():
-        s = line.strip()
-        m = re.match(r"^(?:[-•*]|\d+[.)])\s+(.+)$", s)
-        if m:
-            txt = m.group(1).strip()
-            if 12 <= len(txt) <= 260:
-                bullets.append(txt)
-                if len(bullets) >= limit:
-                    break
-    return list(dict.fromkeys(bullets))
+class BlogAiExtraction(BaseModel):
+    body_markdown: str = Field(
+        description="Complete original Nepal career/Lok Sewa/e-GP guide in English using ## and ### markdown headings and '- ' bullets."
+    )
+    summary_np: str = Field(default="", description="Concise 2-sentence Nepali (Devanagari) summary.")
+    seo_title: str = Field(default="", description="SEO title <= 60 chars ending with '| JobsGhar'.")
+    meta_description: str = Field(default="", description="Helpful meta description <= 155 chars.")
+    slug: str = Field(default="", description="Lowercase slug using a-z, 0-9, and hyphens only.")
+    keywords: list[str] = Field(default_factory=list, description="4-8 relevant Nepal career SEO keywords.")
 
 
-def _deterministic_fallback(item: ScoutItem, deadline_ad: str) -> WriterSeoOutput:
-    """Structured fallback when GEMINI_API_KEY is unset (preserves extracted text in JobsGhar headings)."""
+class WriterSeoOutput(BaseModel):
+    """Final formatted output consumed by run_pipeline.py and verified by verifier.py."""
+
+    summary_en: str
+    summary_np: str = ""
+    requirements: list[str] = Field(default_factory=list)
+    requirements_text: str = ""
+    skills: list[str] = Field(default_factory=list)
+    about_company: str = ""
+    how_to_apply: str = ""
+    seo_title: str = ""
+    meta_description: str = ""
+    slug: str = ""
+    keywords: list[str] = Field(default_factory=list)
+    social_caption_fb: str = ""
+    social_caption_tg: str = ""
+    # In-memory structured metadata for quality-gate checks (not written as extra Firestore fields)
+    overview: str = ""
+    responsibilities: list[str] = Field(default_factory=list)
+
+
+_LEADING_HASH_RE = re.compile(r"^\s*#+\s*", re.M)
+_LEADING_BULLET_RE = re.compile(r"^\s*(?:[-•*]|\d+[.)])\s+")
+
+
+def _strip_hash_headings(text: str) -> str:
+    """Remove any '#' markdown headings from job/tender text (rendered literally on job/tender pages)."""
+    cleaned = _LEADING_HASH_RE.sub("", text or "")
+    cleaned = cleaned.replace("###", "").replace("##", "")
+    return re.sub(r"\n{3,}", "\n\n", cleaned).strip()
+
+
+def _clean_items(items: list[str], limit: int = 15) -> list[str]:
+    out: list[str] = []
+    for raw in items or []:
+        s = _LEADING_BULLET_RE.sub("", str(raw or "").strip())
+        s = _strip_hash_headings(s)
+        s = " ".join(s.split())
+        if s:
+            out.append(s[:300])
+    return list(dict.fromkeys(out))[:limit]
+
+
+def format_job_output(raw: JobAiExtraction, item: ScoutItem, deadline_ad: str = "") -> WriterSeoOutput:
+    """Build exact fixed JobsGhar job description and requirements in Python (no '#' headings)."""
+    overview = _strip_hash_headings(" ".join((raw.overview or "").split()))
+    responsibilities = _clean_items(raw.responsibilities, limit=15)
+    requirements = _clean_items(raw.requirements, limit=15)
+    additional = _clean_items(raw.additional, limit=10)
+
+    parts: list[str] = []
+    if overview:
+        parts.append(overview)
+    if responsibilities:
+        parts.append("Key Responsibilities\n" + "\n".join(f"- {r}" for r in responsibilities))
+    if additional:
+        parts.append("Additional Information\n" + "\n".join(f"- {a}" for a in additional))
+
+    summary_en = "\n\n".join(parts).strip()[:4800]
+    requirements_text = "\n".join(f"- {r}" for r in requirements)[:4800]
+    about_company = _strip_hash_headings(raw.about_company or "")[:2800]
+    how_to_apply = _strip_hash_headings(raw.how_to_apply or "")[:1450]
+    if not how_to_apply:
+        how_to_apply = (
+            f"Apply at the original source ({item.source_name}): {item.source_url}"
+        )[:1450]
+
+    dict_skills = extract_dictionary_skills(f"{item.title}\n{summary_en}\n{requirements_text}")
+    skills = list(dict.fromkeys(_clean_items(raw.skills, limit=12) + dict_skills))[:15]
     dl_text = f" Deadline: {deadline_ad}." if deadline_ad else ""
-    dict_skills = extract_dictionary_skills(f"{item.title}\n{item.raw_text}")
-
-    if item.type == "blog":
-        summary_en = (
-            f"### Overview\n{item.title} — a practical step-by-step guide tailored for job seekers "
-            f"and professionals in Nepal.\n\n### Practical Steps\n"
-            f"- Follow official notice instructions and formatting rules carefully\n"
-            f"- Keep your CV clean, ATS-readable, and tailored to the vacancy keywords\n"
-            f"- Double-check dates (BS/AD), contact details, and required documents before applying"
-        )
-        summary_np = f"{item.title} सम्बन्धी नेपालका उम्मेदवारहरूका लागि व्यावहारिक र स्पष्ट मार्गदर्शन।"
-        reqs = [
-            "Clear step-by-step checklist tailored for Nepal applicants",
-            "Official portal, deadline, and document verification tips",
-            "Common application mistakes to avoid",
-        ]
-        req_text = "\n".join(f"- {r}" for r in reqs)
-        about = "JobsGhar Editorial publishes practical career, Lok Sewa, and e-GP guides for Nepal."
-        how = "Explore free ATS-ready templates at https://jobsghar.com/resume-builder"
-    elif item.type == "tender":
-        extracted_bullets = _extract_bullets_from_raw(item.raw_text, limit=10)
-        summary_en = (
-            f"### Overview\n{item.organization} has invited sealed bids for "
-            f"**{item.title}** ({item.location}).{dl_text}\n\n"
-            f"### Notice Details\n{item.raw_text[:3400]}"
-        )[:4800]
-        summary_np = (
-            f"{item.organization} ले {item.location} का लागि '{item.title}' सम्बन्धी बोलपत्र सूचना प्रकाशित गरेको छ।"
-        )
-        reqs = extracted_bullets or [
-            "Valid firm/company registration, PAN/VAT, and latest tax clearance certificate",
-            f"Electronic/sealed bid submission via {item.source_name} before {deadline_ad or 'closing date'}",
-        ]
-        req_text = "\n".join(f"- {r}" for r in reqs)
-        about = f"{item.organization} — procuring entity issuing official public tender notices in Nepal."
-        how = (
-            f"Download complete bidding documents and submit bids at the original source "
-            f"({item.source_name}): {item.source_url}"
-        )[:1450]
-    else:
-        extracted_bullets = _extract_bullets_from_raw(item.raw_text, limit=12)
-        reqs = list(extracted_bullets)
-        if item.education and not any(item.education.lower() in r.lower() for r in reqs):
-            reqs.insert(0, f"Education: {item.education}")
-        if item.experience_level and item.experience_level != "Not specified":
-            if not any("experience" in r.lower() for r in reqs):
-                reqs.append(f"Experience level: {item.experience_level}")
-        if dict_skills:
-            reqs.append(f"Key skills: {', '.join(dict_skills[:8])}")
-        if not reqs:
-            reqs = [f"Submit application via {item.source_name} before {deadline_ad or 'closing date'}"]
-
-        extra_facts: list[str] = []
-        if item.vacancy_count:
-            extra_facts.append(f"- **Vacancy Count**: {item.vacancy_count}")
-        if item.salary:
-            extra_facts.append(f"- **Salary / Benefits**: {item.salary}")
-        if item.education:
-            extra_facts.append(f"- **Education**: {item.education}")
-        extra_block = (
-            "\n\n### Additional Information\n" + "\n".join(extra_facts)
-            if extra_facts
-            else ""
-        )
-
-        summary_en = (
-            f"### Overview\n{item.organization} is hiring for **{item.title}** in "
-            f"{item.location} ({item.job_type}).{dl_text}\n\n"
-            f"### Key Responsibilities\n{item.raw_text[:2800]}\n\n"
-            f"### Required Qualifications & Skills\n"
-            + "\n".join(f"- {r}" for r in reqs[:10])
-            + extra_block
-        )[:4800]
-        summary_np = (
-            f"{item.organization} ले {item.location} का लागि '{item.title}' पदमा योग्य उम्मेदवारबाट दरखास्त आह्वान गरेको छ।"
-        )
-        req_text = "\n".join(f"- {r}" for r in reqs[:15])
-        about = (item.about_org_raw or "").strip()[:2800]
-        how = (
-            f"Review full notice and apply at the original source ({item.source_name}): "
-            f"{item.source_url}"
-        )[:1450]
-
-    seo_title = f"{item.title[:46].strip()} | JobsGhar"[:60]
+    seo_title = (raw.seo_title.strip() or f"{item.title[:46].strip()} | JobsGhar")[:60]
     meta_desc = (
-        f"{item.organization} — {item.title} ({item.location}).{dl_text} Verified details on JobsGhar."
+        raw.meta_description.strip()
+        or f"{item.organization} — {item.title} ({item.location}).{dl_text} Verified details on JobsGhar."
     )[:155]
-    merged_keywords = list(
-        dict.fromkeys(
-            (item.keywords_hint or [])
-            + dict_skills[:6]
-            + [item.category, f"{item.location} Nepal", "JobsGhar"]
-        )
-    )[:10]
+    slug = slugify(raw.slug or f"{item.organization}-{item.title}", 72)
+    keywords = list(
+        dict.fromkeys(_clean_items(raw.keywords, limit=8) + skills[:4] + [item.category, f"{item.location} Nepal"])
+    )[:12]
 
     return WriterSeoOutput(
         summary_en=summary_en,
-        summary_np=summary_np,
-        requirements=reqs[:15],
-        requirements_text=req_text[:4800],
-        skills=dict_skills,
-        about_company=about[:2800],
-        how_to_apply=how[:1450],
+        summary_np=(raw.summary_np or "").strip()[:4000],
+        requirements=requirements,
+        requirements_text=requirements_text,
+        skills=skills,
+        about_company=about_company,
+        how_to_apply=how_to_apply,
         seo_title=seo_title,
         meta_description=meta_desc,
-        slug=slugify(f"{item.organization}-{item.title}", 72),
-        keywords=merged_keywords,
-        social_caption_fb=(
-            f"{'Tender Notice' if item.type == 'tender' else 'Hiring in Nepal' if item.type == 'job' else 'Career Guide'}: "
-            f"{item.title} — {item.organization} ({item.location}).{dl_text}\n"
-            f"Full details & official apply link on jobsghar.com #JobsGhar #Nepal"
-        ),
-        social_caption_tg=(
-            f"{item.title} — {item.organization} ({item.location})\n"
-            f"{f'Deadline: {deadline_ad}' if deadline_ad else 'Career Guide'}\n"
-            f"Details: jobsghar.com"
-        ),
+        slug=slug,
+        keywords=keywords,
+        social_caption_fb="",
+        social_caption_tg="",
+        overview=overview,
+        responsibilities=responsibilities,
     )
+
+
+def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: str = "") -> WriterSeoOutput:
+    """Build exact fixed JobsGhar tender description and eligibility in Python (no '#' headings)."""
+    overview = _strip_hash_headings(" ".join((raw.overview or "").split()))
+    scope = _clean_items(raw.scope_of_work, limit=15)
+    eligibility = _clean_items(raw.eligibility, limit=15)
+    submission = _clean_items(raw.submission_details, limit=10)
+
+    parts: list[str] = []
+    if overview:
+        parts.append(overview)
+    if scope:
+        parts.append("Scope of Work\n" + "\n".join(f"- {s}" for s in scope))
+    if submission:
+        parts.append("Submission Details\n" + "\n".join(f"- {d}" for d in submission))
+
+    summary_en = "\n\n".join(parts).strip()[:4800]
+    requirements_text = "\n".join(f"- {e}" for e in eligibility)[:4800]
+    about_company = _strip_hash_headings(raw.about_company or "")[:2800]
+    how_to_apply = _strip_hash_headings(raw.how_to_apply or "")[:1450]
+    if not how_to_apply:
+        how_to_apply = (
+            f"Download bidding documents and submit bids at the original source ({item.source_name}): {item.source_url}"
+        )[:1450]
+
+    dl_text = f" Closing: {deadline_ad}." if deadline_ad else ""
+    seo_title = (raw.seo_title.strip() or f"{item.title[:46].strip()} | JobsGhar")[:60]
+    meta_desc = (
+        raw.meta_description.strip()
+        or f"{item.organization} — {item.title} ({item.location}).{dl_text} Tender notice on JobsGhar."
+    )[:155]
+    slug = slugify(raw.slug or f"{item.organization}-{item.title}", 72)
+    keywords = list(
+        dict.fromkeys(_clean_items(raw.keywords, limit=8) + [item.category, f"{item.location} Nepal", "Nepal Tender"])
+    )[:12]
+
+    return WriterSeoOutput(
+        summary_en=summary_en,
+        summary_np=(raw.summary_np or "").strip()[:4000],
+        requirements=eligibility,
+        requirements_text=requirements_text,
+        skills=[],
+        about_company=about_company,
+        how_to_apply=how_to_apply,
+        seo_title=seo_title,
+        meta_description=meta_desc,
+        slug=slug,
+        keywords=keywords,
+        social_caption_fb="",
+        social_caption_tg="",
+        overview=overview,
+        responsibilities=scope,
+    )
+
+
+def format_blog_output(raw: BlogAiExtraction, item: ScoutItem) -> WriterSeoOutput:
+    """Build blog output preserving ## and ### markdown headings (supported on the blog page)."""
+    body = (raw.body_markdown or "").strip()[:14500]
+    seo_title = (raw.seo_title.strip() or f"{item.title[:46].strip()} | JobsGhar")[:60]
+    meta_desc = (raw.meta_description.strip() or f"{item.title} — practical career guide for Nepal on JobsGhar.")[:155]
+    slug = slugify(raw.slug or item.title, 72)
+    keywords = list(
+        dict.fromkeys(_clean_items(raw.keywords, limit=8) + (item.keywords_hint or []) + [item.category, "JobsGhar"])
+    )[:12]
+    return WriterSeoOutput(
+        summary_en=body,
+        summary_np=(raw.summary_np or "").strip()[:4000],
+        requirements=[],
+        requirements_text="",
+        skills=[],
+        about_company="",
+        how_to_apply="Explore free ATS-ready templates at https://jobsghar.com/resume-builder",
+        seo_title=seo_title,
+        meta_description=meta_desc,
+        slug=slug,
+        keywords=keywords,
+        social_caption_fb="",
+        social_caption_tg="",
+        overview="",
+        responsibilities=[],
+    )
+
+
+def _blog_fallback(item: ScoutItem) -> WriterSeoOutput:
+    """Editorial fallback for blogs only when GEMINI_API_KEY is unset (never used for jobs/tenders)."""
+    body = (
+        f"## Overview\n\n{item.title} — a practical step-by-step guide tailored for job seekers "
+        f"and professionals in Nepal.\n\n### Practical Steps\n\n"
+        f"- Follow official notice instructions and formatting rules carefully\n"
+        f"- Keep your CV clean, ATS-readable, and tailored to the vacancy keywords\n"
+        f"- Double-check dates (BS/AD), contact details, and required documents before applying"
+    )
+    return WriterSeoOutput(
+        summary_en=body,
+        summary_np="",
+        requirements=[],
+        requirements_text="",
+        skills=[],
+        about_company="",
+        how_to_apply="Explore free ATS-ready templates at https://jobsghar.com/resume-builder",
+        seo_title=f"{item.title[:46].strip()} | JobsGhar"[:60],
+        meta_description=f"{item.title} — practical Nepal career guide on JobsGhar."[:155],
+        slug=slugify(item.title, 72),
+        keywords=list(dict.fromkeys((item.keywords_hint or []) + [item.category, "Nepal", "JobsGhar"]))[:10],
+        social_caption_fb="",
+        social_caption_tg="",
+    )
+
+
+def _sanitize_error(exc: Exception, api_key: str) -> str:
+    msg = f"{type(exc).__name__}: {exc}"
+    if api_key:
+        msg = msg.replace(api_key, "***")
+    return msg
 
 
 def generate_writer_seo(
     item: ScoutItem,
     deadline_ad: str,
-) -> tuple[WriterSeoOutput, str | None]:
+) -> tuple[Optional[WriterSeoOutput], Optional[str]]:
     """
-    Format and lightly paraphrase extracted job/tender/blog content using google-genai
-    Structured Outputs, preserving 100% of original details in JobsGhar's exact layout.
+    Extract structured fields with Gemini (default: gemini-3.5-flash-lite) and build fixed
+    JobsGhar text in Python.
+    - For jobs & tenders: NEVER falls back to raw portal text. If GEMINI_API_KEY is missing
+      or Gemini fails, prints the full error (never the key) and returns (None, reason) so
+      the pipeline skips the item cleanly.
+    - For blogs: keeps ## / ### markdown headings; falls back to editorial template if key unset.
     """
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    model_name = os.getenv("GEMINI_TEXT_MODEL", "gemini-2.5-flash")
+    model_name = os.getenv("GEMINI_TEXT_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
 
     if not api_key:
-        return (
-            _deterministic_fallback(item, deadline_ad),
-            "GEMINI_API_KEY not set; generated deterministic draft copy (review before publishing)",
-        )
-
-    dict_skills = extract_dictionary_skills(f"{item.title}\n{item.raw_text}")
+        if item.type == "blog":
+            return (
+                _blog_fallback(item),
+                "GEMINI_API_KEY not set; generated deterministic editorial blog draft",
+            )
+        reason = "Skipped: GEMINI_API_KEY is not set (raw portal text is never published)"
+        print(f"[GEMINI SKIP] {item.type.upper()} '{item.title[:60]}' -> {reason}")
+        return None, reason
 
     try:
         from google import genai  # type: ignore
         from google.genai import types  # type: ignore
 
         client = genai.Client(api_key=api_key)
-        if item.type == "blog":
-            mode_instruction = (
-                "You are JobsGhar's editorial writer drafting an original, actionable career, "
-                "Lok Sewa, or e-GP guide for Nepal using clear '### ' markdown headings and '- ' bullets."
-            )
-        else:
-            mode_instruction = (
-                "You are JobsGhar's newsroom editor formatting a Nepal job or tender notice.\n"
-                "CRITICAL RULES:\n"
-                "1. DO NOT summarize, shorten, or omit details from the original posting.\n"
-                "2. Preserve 100% of factual information: every responsibility, technical skill, tool, "
-                "qualification, academic degree, experience requirement, vacancy count, salary/benefits (if stated), "
-                "location, deadlines (AD & BS), IFB/advertisement number, and application step.\n"
-                "3. Apply ONLY light word-level / sentence-structure rephrasing on narrative prose to avoid "
-                "verbatim copyright copying.\n"
-                "4. NEVER invent details not present on the source page; leave optional fields (such as salary "
-                "or about_company) empty if not stated.\n"
-                "5. Use JobsGhar's exact markdown headings in summary_en: "
-                "'### Overview', '### Key Responsibilities', '### Required Qualifications & Skills', "
-                "and '### Additional Information' (only when extra facts/benefits exist).\n"
-                "6. Format requirements_text as a clean checklist with one '- ' bullet per line."
-            )
 
+        if item.type == "blog":
+            prompt = (
+                "You are JobsGhar's editorial writer drafting an original, actionable career, "
+                "Lok Sewa, or e-GP guide for Nepal.\n"
+                "Use ## and ### markdown headings and '- ' bullets in body_markdown. "
+                "Write in clear English only (no Nepali mixed into body_markdown).\n\n"
+                f"Topic: {item.title}\n"
+                f"Category: {item.category}\n"
+                f"Context:\n{item.raw_text[:5000]}\n"
+            )
+            resp = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    response_schema=BlogAiExtraction,
+                    temperature=0.3,
+                ),
+            )
+            parsed = BlogAiExtraction.model_validate_json(resp.text)
+            return format_blog_output(parsed, item), None
+
+        if item.type == "tender":
+            prompt = (
+                "You are JobsGhar's newsroom editor extracting structured facts from a Nepal tender notice.\n"
+                "STRICT RULES:\n"
+                "1. Use ONLY facts present on the source page. Leave any field empty if not stated.\n"
+                "2. Ignore menus, adverts, related jobs, login/sign up links, share buttons, and cookie notices.\n"
+                "3. Preserve all factual details (scope, eligibility, IFB/NCB numbers, fees, dates, submission steps) "
+                "using light word/sentence rephrasing so text is original and copyright-safe.\n"
+                "4. NEVER include '#' or '###' markdown headings in any field.\n"
+                "5. Write English fields in English only.\n\n"
+                f"Title: {item.title}\n"
+                f"Organization: {item.organization}\n"
+                f"Location: {item.location}\n"
+                f"Notice/IFB #: {item.notice_number or 'Not stated'} | Budget: {item.estimated_budget or 'Not stated'}\n"
+                f"Deadline (AD): {deadline_ad or 'Not stated'} | Deadline (BS): {item.deadline_bs or 'Not stated'}\n"
+                f"Source: {item.source_name} ({item.source_url})\n\n"
+                f"Extracted source page text:\n{item.raw_text[:7000]}\n"
+            )
+            resp = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    response_schema=TenderAiExtraction,
+                    temperature=0.2,
+                ),
+            )
+            parsed = TenderAiExtraction.model_validate_json(resp.text)
+            return format_tender_output(parsed, item, deadline_ad=deadline_ad), None
+
+        # Job extraction
+        dict_skills = extract_dictionary_skills(f"{item.title}\n{item.raw_text}")
         prompt = (
-            f"{mode_instruction}\n\n"
-            f"Content type: {item.type}\n"
+            "You are JobsGhar's newsroom editor extracting structured facts from a Nepal job posting.\n"
+            "STRICT RULES:\n"
+            "1. Use ONLY facts present on the source page. Leave any field empty if not stated.\n"
+            "2. Ignore menus, adverts, related jobs, login/sign up links, share buttons, and cookie notices.\n"
+            "3. Preserve ALL factual details (responsibilities, technical skills, tools, qualifications, "
+            "experience years, vacancy count, salary/benefits if stated, application steps) using light "
+            "word/sentence rephrasing so text is original and copyright-safe.\n"
+            "4. NEVER include '#' or '###' markdown headings in any field.\n"
+            "5. Put duties in `responsibilities` and eligibility/education/experience/skills in `requirements` "
+            "(do NOT repeat requirements inside overview or responsibilities).\n"
+            "6. Write English fields in English only.\n\n"
             f"Title: {item.title}\n"
-            f"Organization: {item.organization}\n"
-            f"Location (Nepal District): {item.location}\n"
+            f"Company: {item.organization}\n"
+            f"Location: {item.location}\n"
             f"Category: {item.category}\n"
             f"Employment Type: {item.job_type} | Experience: {item.experience_level}\n"
             f"Education: {item.education or 'Not stated'} | Vacancy Count: {item.vacancy_count or 'Not stated'}\n"
             f"Salary: {item.salary or 'Not stated'}\n"
-            f"Notice/IFB #: {item.notice_number or 'N/A'} | Budget: {item.estimated_budget or 'N/A'}\n"
-            f"Deadline (AD): {deadline_ad or 'N/A'} | Deadline (BS): {item.deadline_bs or 'N/A'}\n"
-            f"Detected CV-matcher skills: {', '.join(dict_skills) if dict_skills else 'None detected'}\n"
+            f"Deadline (AD): {deadline_ad or 'Not stated'} | Deadline (BS): {item.deadline_bs or 'Not stated'}\n"
+            f"Detected skills: {', '.join(dict_skills) if dict_skills else 'None'}\n"
             f"Source: {item.source_name} ({item.source_url})\n\n"
-            f"Full extracted detail-page content:\n{item.raw_text[:7000]}\n\n"
-            f"Strict length caps (enforced by Firestore rules):\n"
-            f"- summary_en <= 4800 chars\n"
-            f"- requirements_text <= 4800 chars (one '- ' bullet per line)\n"
-            f"- about_company <= 2800 chars (empty string if not stated on page)\n"
-            f"- how_to_apply <= 1450 chars (include required documents + 'Apply at Original Source' URL)\n"
-            f"- seo_title <= 60 chars; meta_description <= 155 chars\n"
-            f"- slug: lowercase a-z, 0-9, hyphens only\n"
-            f"- summary_np: clean, natural Nepali (Devanagari)\n"
+            f"Extracted source page text:\n{item.raw_text[:7000]}\n"
         )
-
         resp = client.models.generate_content(
             model=model_name,
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
-                response_schema=WriterSeoOutput,
+                response_schema=JobAiExtraction,
                 temperature=0.2,
             ),
         )
-        parsed = WriterSeoOutput.model_validate_json(resp.text)
-        parsed.summary_en = parsed.summary_en.strip()[:4800]
-        parsed.requirements = [r.strip() for r in parsed.requirements if r and r.strip()][:15]
-        if not parsed.requirements_text.strip() and parsed.requirements:
-            parsed.requirements_text = "\n".join(f"- {r}" for r in parsed.requirements)
-        parsed.requirements_text = parsed.requirements_text.strip()[:4800]
-        parsed.skills = list(dict.fromkeys([s.strip() for s in parsed.skills if s.strip()] + dict_skills))[:15]
-        parsed.about_company = parsed.about_company.strip()[:2800]
-        parsed.how_to_apply = parsed.how_to_apply.strip()[:1450]
-        parsed.seo_title = parsed.seo_title.strip()[:60]
-        parsed.meta_description = parsed.meta_description.strip()[:155]
-        parsed.slug = slugify(parsed.slug or parsed.seo_title, 72)
-        parsed.keywords = list(dict.fromkeys([k.strip() for k in parsed.keywords if k.strip()] + parsed.skills[:5]))[:12]
-        return parsed, None
+        parsed = JobAiExtraction.model_validate_json(resp.text)
+        return format_job_output(parsed, item, deadline_ad=deadline_ad), None
     except Exception as exc:
-        return (
-            _deterministic_fallback(item, deadline_ad),
-            f"Gemini API fallback used ({exc.__class__.__name__}); review summary before publishing",
-        )
+        err_detail = _sanitize_error(exc, api_key)
+        print(f"[GEMINI ERROR] model={model_name} | {item.type.upper()} '{item.title[:60]}' -> {err_detail}")
+        if item.type == "blog":
+            return _blog_fallback(item), f"Gemini blog error ({type(exc).__name__}); used editorial fallback"
+        return None, f"Skipped: Gemini call failed ({err_detail})"

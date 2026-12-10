@@ -12,10 +12,12 @@ import {
   ChevronUp,
   Copy,
   ExternalLink,
+  Eye,
   FileSpreadsheet,
   Globe,
   Inbox,
   Loader2,
+  Pencil,
   Play,
   RefreshCw,
   Save,
@@ -52,6 +54,7 @@ import {
 } from '../lib/draftStore';
 import { Link } from '../lib/router';
 import { ConfirmDialog } from '../components/admin/ConfirmDialog';
+import { DraftPublicPreview } from '../components/admin/DraftPublicPreview';
 
 const REJECT_REASONS = [
   'Duplicate',
@@ -113,12 +116,15 @@ export function AdminReviewQueuePage({
   const [confidenceFilter, setConfidenceFilter] = useState<'all' | DraftConfidence>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | DraftStatus>('pending');
 
-  // Selected draft for inline editing
+  // Selected draft for inline editing / public preview
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState<StagingDraft | null>(null);
+  const [viewMode, setViewMode] = useState<'edit' | 'preview'>('edit');
   const [copiedField, setCopiedField] = useState<'fb' | 'tg' | null>(null);
 
-  // Reject panel + Import JSON modal + Delete confirm
+  // Bulk selection + Reject panel + Import JSON modal + Delete confirm
+  const [checkedIds, setCheckedIds] = useState<Set<string>>(() => new Set());
+  const [bulkDeleteConfirmOpen, setBulkDeleteConfirmOpen] = useState(false);
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectReason, setRejectReason] = useState(REJECT_REASONS[0]);
   const [importModalOpen, setImportModalOpen] = useState(false);
@@ -384,9 +390,75 @@ export function AdminReviewQueuePage({
     setBusyAction('delete');
     try {
       await deleteDraftAdmin(deleteConfirmId);
+      setCheckedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(deleteConfirmId);
+        return next;
+      });
       setDeleteConfirmId(null);
       await loadDrafts();
       setToast({ type: 'success', text: 'Deleted draft permanently.' });
+    } catch (err) {
+      setToast({ type: 'error', text: formatDraftError(err) });
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const toggleChecked = (id: string) => {
+    setCheckedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const visibleCheckedCount = useMemo(
+    () => filteredDrafts.filter((d) => checkedIds.has(d.id)).length,
+    [filteredDrafts, checkedIds]
+  );
+
+  const allVisibleChecked =
+    filteredDrafts.length > 0 && visibleCheckedCount === filteredDrafts.length;
+
+  const toggleSelectAll = () => {
+    setCheckedIds((prev) => {
+      const next = new Set(prev);
+      if (allVisibleChecked) {
+        for (const d of filteredDrafts) next.delete(d.id);
+      } else {
+        for (const d of filteredDrafts) next.add(d.id);
+      }
+      return next;
+    });
+  };
+
+  const handleConfirmBulkDelete = async () => {
+    const idsToDelete = filteredDrafts
+      .map((d) => d.id)
+      .filter((id) => checkedIds.has(id));
+    if (idsToDelete.length === 0) {
+      setBulkDeleteConfirmOpen(false);
+      return;
+    }
+    setBusyAction('bulk-delete');
+    setToast(null);
+    try {
+      for (const id of idsToDelete) {
+        await deleteDraftAdmin(id);
+      }
+      setCheckedIds((prev) => {
+        const next = new Set(prev);
+        for (const id of idsToDelete) next.delete(id);
+        return next;
+      });
+      setBulkDeleteConfirmOpen(false);
+      await loadDrafts();
+      setToast({
+        type: 'success',
+        text: `Deleted ${idsToDelete.length} selected draft(s) permanently.`,
+      });
     } catch (err) {
       setToast({ type: 'error', text: formatDraftError(err) });
     } finally {
@@ -405,7 +477,7 @@ export function AdminReviewQueuePage({
   };
 
   const counts = useMemo(() => {
-    const pending = drafts.filter((d) => d.status === 'pending');
+    const pending = drafts.filter((d) => d.status === 'pending' || d.status === 'draft');
     return {
       all: pending.length,
       job: pending.filter((d) => d.type === 'job').length,
@@ -757,50 +829,94 @@ export function AdminReviewQueuePage({
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Left Queue List */}
-          <div className="lg:col-span-4 space-y-2.5 max-h-[78vh] overflow-y-auto pr-1">
-            {filteredDrafts.map((item) => {
-              const active = item.id === selectedId;
-              return (
+          {/* Left Queue List with Bulk Select */}
+          <div className="lg:col-span-4 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] px-3 py-2">
+              <label className="inline-flex items-center gap-2 min-h-[36px] text-xs font-semibold text-[#1E4E8C] cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={allVisibleChecked}
+                  onChange={toggleSelectAll}
+                  className="w-4 h-4 rounded border-[#B8D4F2] text-[#2F73BF] focus:ring-[#2F73BF] cursor-pointer"
+                />
+                <span>
+                  Select all ({visibleCheckedCount}/{filteredDrafts.length})
+                </span>
+              </label>
+
+              {visibleCheckedCount > 0 && (
                 <button
-                  key={item.id}
                   type="button"
-                  onClick={() => selectDraft(item)}
-                  className={`w-full text-left rounded-2xl border p-3.5 space-y-2 transition-all cursor-pointer ${
-                    active
-                      ? 'bg-[#EAF3FC] border-[#2F73BF] ring-2 ring-[#2F73BF]/30'
-                      : 'bg-white border-[#E2ECF7] hover:border-[#B8D4F2]'
-                  }`}
+                  disabled={busyAction !== null}
+                  onClick={() => setBulkDeleteConfirmOpen(true)}
+                  className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="px-2 py-0.5 rounded-md bg-white border border-[#DCE8F6] text-[11px] font-bold uppercase text-[#1E4E8C]">
-                      {item.type}
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <ConfidencePill score={item.confidence_score} />
-                      {item.status !== 'pending' && (
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                            item.status === 'approved'
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : 'bg-rose-100 text-rose-800'
-                          }`}
-                        >
-                          {item.status}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <p className="font-heading text-sm font-bold text-[#1F2A37] line-clamp-2">
-                    {item.title}
-                  </p>
-                  <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-[#5B6B7E]">
-                    <span className="truncate max-w-[60%]">{item.organization}</span>
-                    <span>{item.deadline_ad || 'Editorial'}</span>
-                  </div>
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Delete selected ({visibleCheckedCount})</span>
                 </button>
-              );
-            })}
+              )}
+            </div>
+
+            <div className="space-y-2.5 max-h-[74vh] overflow-y-auto pr-1">
+              {filteredDrafts.map((item) => {
+                const active = item.id === selectedId;
+                const isChecked = checkedIds.has(item.id);
+                return (
+                  <div
+                    key={item.id}
+                    className={`rounded-2xl border p-3.5 transition-all flex items-start gap-2.5 ${
+                      active
+                        ? 'bg-[#EAF3FC] border-[#2F73BF] ring-2 ring-[#2F73BF]/30'
+                        : 'bg-white border-[#E2ECF7] hover:border-[#B8D4F2]'
+                    }`}
+                  >
+                    <label
+                      className="pt-0.5 flex items-center justify-center min-w-[28px] min-h-[28px] cursor-pointer shrink-0"
+                      aria-label={`Select ${item.title}`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => toggleChecked(item.id)}
+                        className="w-4 h-4 rounded border-[#B8D4F2] text-[#2F73BF] focus:ring-[#2F73BF] cursor-pointer"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => selectDraft(item)}
+                      className="min-w-0 flex-1 text-left space-y-2 cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="px-2 py-0.5 rounded-md bg-white border border-[#DCE8F6] text-[11px] font-bold uppercase text-[#1E4E8C]">
+                          {item.type}
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <ConfidencePill score={item.confidence_score} />
+                          {item.status !== 'pending' && item.status !== 'draft' && (
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                                item.status === 'approved'
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : 'bg-rose-100 text-rose-800'
+                              }`}
+                            >
+                              {item.status}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <p className="font-heading text-sm font-bold text-[#1F2A37] line-clamp-2">
+                        {item.title}
+                      </p>
+                      <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-[#5B6B7E]">
+                        <span className="truncate max-w-[60%]">{item.organization}</span>
+                        <span>{item.deadline_ad || 'Editorial'}</span>
+                      </div>
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
           {/* Right Preview & Inline Editor */}
@@ -809,6 +925,33 @@ export function AdminReviewQueuePage({
               {/* Action Bar */}
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#EEF4FB]">
                 <div className="flex flex-wrap items-center gap-2">
+                  <div className="inline-flex items-center p-1 rounded-xl bg-[#EAF3FC] border border-[#DCEBFA]">
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('edit')}
+                      className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg text-xs font-bold cursor-pointer ${
+                        viewMode === 'edit'
+                          ? 'bg-[#1E4E8C] text-white shadow-2xs'
+                          : 'text-[#1E4E8C] hover:bg-white/70'
+                      }`}
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                      <span>Edit</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('preview')}
+                      className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg text-xs font-bold cursor-pointer ${
+                        viewMode === 'preview'
+                          ? 'bg-[#1E4E8C] text-white shadow-2xs'
+                          : 'text-[#1E4E8C] hover:bg-white/70'
+                      }`}
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>Preview</span>
+                    </button>
+                  </div>
+
                   <ConfidencePill score={editDraft.confidence_score} />
                   <a
                     href={editDraft.source_url}
@@ -913,6 +1056,12 @@ export function AdminReviewQueuePage({
                   </div>
                 </div>
               )}
+
+              {/* Exact Public Page Preview Mode */}
+              {viewMode === 'preview' ? (
+                <DraftPublicPreview draft={editDraft} />
+              ) : (
+                <div className="space-y-5">
 
               {/* Confidence Notes */}
               {editDraft.confidence_notes.length > 0 && (
@@ -1205,36 +1354,6 @@ export function AdminReviewQueuePage({
                   </div>
                 </div>
               </div>
-
-              {/* Social Captions (hidden while ENABLE_SOCIAL_CARDS is disabled) */}
-              {import.meta.env.VITE_ENABLE_SOCIAL_CARDS === 'true' && (
-                <div className="pt-3 border-t border-[#EEF4FB] grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
-                      Facebook Caption
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={editDraft.social_caption_fb}
-                      onChange={(e) =>
-                        setEditDraft({ ...editDraft, social_caption_fb: e.target.value })
-                      }
-                      className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
-                      Telegram Caption
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={editDraft.social_caption_tg}
-                      onChange={(e) =>
-                        setEditDraft({ ...editDraft, social_caption_tg: e.target.value })
-                      }
-                      className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs"
-                    />
-                  </div>
                 </div>
               )}
             </div>
@@ -1308,6 +1427,16 @@ export function AdminReviewQueuePage({
         cancelLabel="Cancel"
         onCancel={() => setDeleteConfirmId(null)}
         onConfirm={() => void handleConfirmDelete()}
+      />
+
+      <ConfirmDialog
+        open={bulkDeleteConfirmOpen}
+        title={`Delete ${visibleCheckedCount} selected draft(s)?`}
+        message={`This permanently removes ${visibleCheckedCount} selected draft(s) from the Review Queue. This action cannot be undone.`}
+        confirmLabel={`Delete ${visibleCheckedCount} draft(s)`}
+        cancelLabel="Cancel"
+        onCancel={() => setBulkDeleteConfirmOpen(false)}
+        onConfirm={() => void handleConfirmBulkDelete()}
       />
     </div>
   );

@@ -556,10 +556,7 @@ export async function approveAndPublishDraftAdmin(
       (/^https:\/\//.test(draft.logo_url) || /^\/logo\/[a-zA-Z0-9_-]{3,140}$/.test(draft.logo_url))
         ? draft.logo_url
         : undefined;
-    const descCombined = [draft.summary_en.trim(), draft.summary_np.trim()]
-      .filter(Boolean)
-      .join('\n\n')
-      .slice(0, 4950);
+    const descEnglishOnly = draft.summary_en.trim().slice(0, 4950);
     const reqText = (
       draft.requirements_text?.trim() ||
       draft.requirements.map((r) => `- ${r}`).join('\n')
@@ -580,7 +577,7 @@ export async function approveAndPublishDraftAdmin(
       jobType: normalizeJobType(draft.job_type),
       experienceLevel: normalizeExperienceLevel(draft.experience_level),
       salary: draft.salary?.trim().slice(0, 80) || undefined,
-      description: descCombined,
+      description: descEnglishOnly,
       requirementsText: reqText || undefined,
       aboutCompany: draft.about_company?.trim().slice(0, 2950) || undefined,
       howToApply: applyText,
@@ -597,10 +594,7 @@ export async function approveAndPublishDraftAdmin(
     await createJobAdmin(jobRecord, user);
     livePath = `/jobs/${slug}`;
   } else if (draft.type === 'tender') {
-    const descCombined = [draft.summary_en.trim(), draft.summary_np.trim()]
-      .filter(Boolean)
-      .join('\n\n')
-      .slice(0, 4950);
+    const descEnglishOnly = draft.summary_en.trim().slice(0, 4950);
     const tenderRecord: Tender = {
       id: liveId,
       slug,
@@ -614,7 +608,8 @@ export async function approveAndPublishDraftAdmin(
         : fallbackDeadline,
       noticeNumber: draft.notice_number?.trim().slice(0, 80) || undefined,
       estimatedBudget: draft.estimated_budget?.trim().slice(0, 80) || undefined,
-      description: descCombined.length >= 20 ? descCombined : `${descCombined} Official notice.`,
+      description:
+        descEnglishOnly.length >= 20 ? descEnglishOnly : `${descEnglishOnly} Official notice.`,
       eligibility:
         draft.requirements.length > 0
           ? draft.requirements.slice(0, 20)
@@ -634,16 +629,7 @@ export async function approveAndPublishDraftAdmin(
       draft.title,
       user
     );
-    const bodyText = [
-      draft.summary_en.trim(),
-      draft.summary_np.trim() ? `## नेपाली सारांश\n\n${draft.summary_np.trim()}` : '',
-      draft.requirements.length > 0
-        ? `## Key Takeaways & Checklist\n\n${draft.requirements.map((r) => `- ${r}`).join('\n')}`
-        : '',
-    ]
-      .filter(Boolean)
-      .join('\n\n')
-      .slice(0, 29500);
+    const bodyText = draft.summary_en.trim().slice(0, 29500);
     const excerptRaw = (draft.meta_description || draft.summary_en).trim().slice(0, 390);
     const postRecord: BlogPost = {
       id: liveId,

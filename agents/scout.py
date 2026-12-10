@@ -847,8 +847,9 @@ def _ideas_from_headings(headings: list[str], how_many: int, avoid: list[str]) -
             + "\n- ".join(avoid[:40])
             + '\n\nReturn JSON: [{"topic": "...", "category": "...", "keywords": ["...", "..."]}]'
         )
+        model_name = os.getenv("GEMINI_TEXT_MODEL", "gemini-3.5-flash-lite")
         resp = client.models.generate_content(
-            model=os.getenv("GEMINI_TEXT_MODEL", "gemini-2.5-flash"),
+            model=model_name,
             contents=prompt,
             config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.7),
         )
@@ -865,7 +866,9 @@ def _ideas_from_headings(headings: list[str], how_many: int, avoid: list[str]) -
                     }
                 )
         return out[:how_many]
-    except Exception:
+    except Exception as exc:
+        err_msg = str(exc).replace(api_key, "***") if api_key else str(exc)
+        print(f"[GEMINI ERROR] scout._ideas_from_headings ({model_name if 'model_name' in locals() else 'gemini'}): {type(exc).__name__}: {err_msg}")
         return []
 
 

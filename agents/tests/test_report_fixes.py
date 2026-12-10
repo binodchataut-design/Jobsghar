@@ -149,14 +149,13 @@ def test_card_renders_nepali_and_long_text():
     assert path.exists() and data_url.startswith("data:image/jpeg;base64,")
 
 
-def test_portal_drafts_are_red_without_ai_rewrite(monkeypatch):
+def test_jobs_and_tenders_are_skipped_without_gemini_key(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     from run_pipeline import run_pipeline
     drafts = run_pipeline(mode="test", dry_run=True, offline=True)
-    mero = next(d for d in drafts if d.source_name == "MeroJob")
-    pubsc = next(d for d in drafts if d.source_name.startswith("Public Service"))
-    assert mero.confidence_score == "red"
-    assert pubsc.confidence_score == "green"        # trusted government source keeps its score
+    # Never publish raw portal text: jobs and tenders must be skipped without GEMINI_API_KEY
+    assert all(d.type == "blog" for d in drafts)
+    assert len(drafts) >= 1
 
 
 # ---------------------------------------------------------------- end-to-end through run_scout

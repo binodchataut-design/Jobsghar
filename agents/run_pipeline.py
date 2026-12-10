@@ -59,9 +59,8 @@ def write_draft_to_firestore(draft: DraftDocument) -> str:
         "meta_description": (draft.meta_description or draft.summary_en or draft.title).strip()[:200],
         "slug": draft.slug[:160],
         "keywords": [str(k)[:60] for k in (draft.keywords or []) if k][:20],
-        "skills": [str(s)[:60] for s in (draft.skills or []) if s][:15],
-        "social_caption_fb": (draft.social_caption_fb or "")[:2500],
-        "social_caption_tg": (draft.social_caption_tg or "")[:2500],
+        "social_caption_fb": "",
+        "social_caption_tg": "",
     }
     optional_caps = {
         "deadline_bs": 40,
@@ -69,8 +68,6 @@ def write_draft_to_firestore(draft: DraftDocument) -> str:
         "about_company": 2800,
         "job_type": 40,
         "experience_level": 40,
-        "education": 120,
-        "vacancy_count": 20,
         "salary": 120,
         "notice_number": 80,
         "estimated_budget": 80,
@@ -193,10 +190,19 @@ def run_pipeline(
 
         notes = list(ver.confidence_notes)
 
-        # 4. Writer & SEO (Gemini Structured Outputs or fallback)
+        # 4. Writer & SEO (Gemini Structured Outputs; jobs/tenders skip if AI fails)
         written, writer_note = generate_writer_seo(item, ver.resolved_deadline_ad)
+        if written is None:
+            skipped += 1
+            reason = writer_note or "Skipped: Gemini extraction unavailable"
+            skip_reasons_by_source.setdefault(item.source_id, []).append(reason)
+            print(
+                f"  [SKIP] {item.type.upper():6s} | {item.source_name[:18]:<18} | "
+                f"{item.title[:44]} -> {reason}"
+            )
+            continue
 
-        # 4b. Post-formatting quality gate (rejects stub/incomplete job drafts)
+        # 4b. Post-formatting quality gate (rejects stub/incomplete/noisy job & tender drafts)
         quality_ok, quality_reason = verify_draft_quality(item, written)
         if not quality_ok:
             skipped += 1
@@ -210,10 +216,6 @@ def run_pipeline(
         confidence = ver.confidence_score
         if writer_note:
             notes.append(writer_note)
-            if item.type != "blog" and not item.source_trusted:
-                # Without the Gemini rewrite the summary is the portal's own text pasted in.
-                confidence = "red"
-                notes.append("Summary is the portal's original text (no AI rewrite) - rewrite before publishing")
 
         # 5. Media extraction & optional social card (gated behind ENABLE_SOCIAL_CARDS, default false)
         logo_url = None
@@ -269,9 +271,6 @@ def run_pipeline(
             about_company=written.about_company or None,
             job_type=item.job_type or None,
             experience_level=item.experience_level or None,
-            education=item.education or None,
-            vacancy_count=item.vacancy_count or None,
-            skills=written.skills,
             salary=item.salary or None,
             notice_number=item.notice_number or None,
             estimated_budget=item.estimated_budget or None,
@@ -283,8 +282,8 @@ def run_pipeline(
             logo_url=logo_url,
             cover_image_url=cover_url,
             social_card_url=social_card_url,
-            social_caption_fb=written.social_caption_fb,
-            social_caption_tg=written.social_caption_tg,
+            social_caption_fb="",
+            social_caption_tg="",
         )
 
         if not dry_run:

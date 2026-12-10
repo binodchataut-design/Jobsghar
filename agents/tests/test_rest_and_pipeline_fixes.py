@@ -233,34 +233,32 @@ def test_deterministic_listing_order_and_sidebar_exclusion():
     ]
 
 
-def test_normalizers_skills_and_job_quality_gate():
+def test_normalizers_skills_and_job_quality_gate(monkeypatch):
     from config import (
         extract_dictionary_skills,
         normalize_job_category,
         normalize_nepal_location,
     )
     from verifier import verify_draft_quality
-    from writer_seo import WriterSeoOutput, _deterministic_fallback
+    from writer_seo import (
+        DEFAULT_GEMINI_MODEL,
+        BlogAiExtraction,
+        JobAiExtraction,
+        TenderAiExtraction,
+        WriterSeoOutput,
+        format_blog_output,
+        format_job_output,
+        format_tender_output,
+        generate_writer_seo,
+    )
 
+    assert DEFAULT_GEMINI_MODEL == "gemini-3.5-flash-lite"
     assert normalize_nepal_location("Narayangarh, Chitwan") == "Chitwan"
     assert normalize_nepal_location("Pokhara") == "Kaski"
     assert normalize_job_category("Other", "Senior React & Node.js Developer") == "IT"
     assert normalize_job_category("Other", "Accounts Officer with Tally and VAT") == "Banking & Finance"
     skills = extract_dictionary_skills("Must know Tally Prime, VAT, TDS, and MS Excel.")
     assert "Tally" in skills and "VAT" in skills and "TDS" in skills and "MS Excel" in skills
-
-    stub_job = ScoutItem(
-        type="job",
-        title="Short Stub",
-        organization="Demo Co",
-        source_url="https://merojob.com/stub-1",
-        source_name="MeroJob",
-        raw_text="Too short.",
-        detail_fetched=True,
-        deadline_ad="2099-12-31",
-    )
-    ver = verify_item(stub_job, existing_hashes=set(), rejected_domains={}, skip_http_check=True)
-    assert not ver.accepted and "Stub job page" in ver.reason
 
     good_job = ScoutItem(
         type="job",
@@ -270,32 +268,105 @@ def test_normalizers_skills_and_job_quality_gate():
         category="Banking & Finance",
         source_url="https://merojob.com/accounts-officer-55",
         source_name="MeroJob",
-        raw_text="### Key Responsibilities\n- Manage daily VAT and TDS filings using Tally Prime and MS Excel.\n- Prepare monthly financial statements and bank reconciliation reports for audit.",
+        raw_text="Manage daily VAT and TDS filings using Tally Prime and MS Excel. Prepare monthly financial statements and bank reconciliation reports for audit.",
         detail_fetched=True,
         deadline_ad="2099-12-31",
     )
-    written = _deterministic_fallback(good_job, "2099-12-31")
-    ok, reason = verify_draft_quality(good_job, written)
-    assert ok is True, reason
-    assert "### Overview" in written.summary_en
-    assert "### Key Responsibilities" in written.summary_en
-    assert "### Required Qualifications & Skills" in written.summary_en
 
-    bad_written = WriterSeoOutput(
-        summary_en="No headings short text",
-        summary_np="नेपाली",
-        requirements=[],
-        requirements_text="",
-        about_company="",
-        how_to_apply="",
-        seo_title="Test",
-        meta_description="Test description",
-        slug="test",
-        keywords=["Test"],
-        social_caption_fb="",
-        social_caption_tg="",
+    # Without GEMINI_API_KEY, jobs & tenders must be skipped (never fallback to raw text)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    skipped_out, skip_reason = generate_writer_seo(good_job, "2099-12-31")
+    assert skipped_out is None and skip_reason
+
+    # Fixed Python-built job format: no '#' headings, requirements not repeated in summary_en, empty social captions
+    job_ai = JobAiExtraction(
+        overview="Himalayan Finance Ltd. is seeking an Accounts Officer in Chitwan to oversee daily bookkeeping and tax compliance.",
+        responsibilities=[
+            "Manage daily VAT and TDS filings in Tally Prime.",
+            "Prepare monthly financial statements and bank reconciliations.",
+        ],
+        requirements=[
+            "Bachelor degree in Management (BBS/BBA).",
+            "2+ years of accounting experience with Tally Prime and MS Excel.",
+        ],
+        additional=["Working hours: Sunday to Friday, 10 AM to 5 PM."],
+        about_company="Himalayan Finance Ltd. is a licensed financial institution in Chitwan.",
+        how_to_apply="Send your updated CV via MeroJob before 2099-12-31.",
     )
-    ok2, reason2 = verify_draft_quality(good_job, bad_written)
-    assert ok2 is False and reason2
+    formatted_job = format_job_output(job_ai, good_job, "2099-12-31")
+    assert "###" not in formatted_job.summary_en
+    assert "Key Responsibilities\n- Manage daily VAT" in formatted_job.summary_en
+    assert "Additional Information\n- Working hours" in formatted_job.summary_en
+    assert "BBS/BBA" not in formatted_job.summary_en  # requirements NOT repeated in summary_en
+    assert formatted_job.requirements_text.startswith("- Bachelor degree")
+    assert formatted_job.social_caption_fb == "" and formatted_job.social_caption_tg == ""
+    ok, reason = verify_draft_quality(good_job, formatted_job)
+    assert ok is True, reason
+
+    # Fixed Python-built tender format: no '#' headings
+    good_tender = ScoutItem(
+        type="tender",
+        title="Supply of Solar Street Lights",
+        organization="Pokhara Metropolitan City",
+        location="Kaski",
+        category="Energy & Hydropower",
+        source_url="https://bolpatra.gov.np/egp/notice/1",
+        source_name="Nepal e-GP / Bolpatra",
+        raw_text="Sealed bids invited for supply and installation of solar street lights.",
+        detail_fetched=True,
+        deadline_ad="2099-12-31",
+    )
+    tender_ai = TenderAiExtraction(
+        overview="Pokhara Metropolitan City invites electronic bids for supplying solar street lights across Wards 1-10.",
+        scope_of_work=["Supply 200 LED solar street light poles.", "Install and commission with 2-year warranty."],
+        eligibility=["Valid company registration and PAN/VAT certificate.", "Latest tax clearance certificate."],
+        submission_details=["Submit e-bid via bolpatra.gov.np before 12:00 PM."],
+    )
+    formatted_tender = format_tender_output(tender_ai, good_tender, "2099-12-31")
+    assert "###" not in formatted_tender.summary_en
+    assert "Scope of Work\n- Supply 200 LED" in formatted_tender.summary_en
+    assert "Submission Details\n- Submit e-bid" in formatted_tender.summary_en
+    assert formatted_tender.social_caption_fb == "" and formatted_tender.social_caption_tg == ""
+    ok_t, reason_t = verify_draft_quality(good_tender, formatted_tender)
+    assert ok_t is True, reason_t
+
+    # Blogs keep ## and ### headings
+    blog_item = ScoutItem(
+        type="blog",
+        title="Lok Sewa CV Checklist",
+        organization="JobsGhar Editorial",
+        location="Nepal",
+        category="CV & Cover Letter",
+        source_url="https://jobsghar.com/resume-builder",
+        source_name="JobsGhar Editorial Scout",
+        source_trusted=True,
+    )
+    formatted_blog = format_blog_output(
+        BlogAiExtraction(body_markdown="## Overview\n\nComplete checklist for Nepal applicants.\n\n### Steps\n\n- Keep it clean."),
+        blog_item,
+    )
+    assert "## Overview" in formatted_blog.summary_en and "### Steps" in formatted_blog.summary_en
+    assert verify_draft_quality(blog_item, formatted_blog)[0] is True
+
+    # Quality gate rejects missing overview, <2 responsibilities & <2 requirements, and forbidden UI/### tokens
+    no_items = WriterSeoOutput(
+        summary_en="Only an overview sentence here.",
+        overview="Only an overview sentence here.",
+        responsibilities=["Only one"],
+        requirements=["Only one"],
+    )
+    assert verify_draft_quality(good_job, no_items)[0] is False
+
+    for bad_token in ("### Heading", "Please Login to apply", "Sign up now", "Related Jobs below", "Accept Cookie"):
+        noisy = WriterSeoOutput(
+            summary_en=f"Good overview.\n\nKey Responsibilities\n- First duty\n- Second duty {bad_token}",
+            overview="Good overview.",
+            responsibilities=["First duty", f"Second duty {bad_token}"],
+            requirements=["Req 1", "Req 2"],
+        )
+        ok_n, reason_n = verify_draft_quality(good_job, noisy)
+        assert ok_n is False, f"Expected rejection for {bad_token}"
+        assert "forbidden token" in reason_n.lower()
+
 
 
