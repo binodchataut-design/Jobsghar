@@ -186,6 +186,185 @@ def bs_to_ad_iso(bs_date_str: str) -> Optional[str]:
         return None
 
 
+def ad_to_bs_iso(ad_date_str: str) -> Optional[str]:
+    """Convert YYYY-MM-DD AD ISO date string to YYYY-MM-DD Nepali BS date if nepali_datetime is installed."""
+    m = re.match(r"^\s*(20\d{2})-(\d{2})-(\d{2})\s*$", (ad_date_str or "").strip())
+    if not m:
+        return None
+    try:
+        import nepali_datetime  # type: ignore
+
+        ad_dt = date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+        bs_dt = nepali_datetime.date.from_datetime_date(ad_dt)
+        return f"{bs_dt.year:04d}-{bs_dt.month:02d}-{bs_dt.day:02d}"
+    except Exception:
+        return None
+
+
+# Synced with src/lib/draftStore.ts & src/types/portal.ts (77 official Nepal districts + major cities)
+_CITY_TO_DISTRICT: dict[str, str] = {
+    "kathmandu": "Kathmandu", "lalitpur": "Lalitpur", "patan": "Lalitpur", "pulchowk": "Lalitpur",
+    "jawalakhel": "Lalitpur", "jawlakhel": "Lalitpur", "kupondole": "Lalitpur", "bhaktapur": "Bhaktapur",
+    "thimi": "Bhaktapur", "pokhara": "Kaski", "lekhnath": "Kaski", "kaski": "Kaski",
+    "biratnagar": "Morang", "morang": "Morang", "dhangadhi": "Kailali", "attariya": "Kailali",
+    "tikapur": "Kailali", "kailali": "Kailali", "birendranagar": "Surkhet", "surkhet": "Surkhet",
+    "butwal": "Rupandehi", "bhairahawa": "Rupandehi", "tilottama": "Rupandehi", "rupandehi": "Rupandehi",
+    "nepalgunj": "Banke", "kohalpur": "Banke", "banke": "Banke", "itahari": "Sunsari",
+    "dharan": "Sunsari", "sunsari": "Sunsari", "bharatpur": "Chitwan", "narayangadh": "Chitwan",
+    "narayangarh": "Chitwan", "ratnanagar": "Chitwan", "chitwan": "Chitwan",
+    "janakpur": "Dhanusha", "janakpurdham": "Dhanusha", "dhanusha": "Dhanusha",
+    "birgunj": "Parsa", "parsa": "Parsa", "hetauda": "Makwanpur", "makwanpur": "Makwanpur",
+    "damak": "Jhapa", "birtamod": "Jhapa", "birtamode": "Jhapa", "bhadrapur": "Jhapa", "jhapa": "Jhapa",
+    "tulsipur": "Dang", "ghorahi": "Dang", "dang": "Dang", "banepa": "Kavrepalanchok",
+    "dhulikhel": "Kavrepalanchok", "kavre": "Kavrepalanchok", "mahendranagar": "Kanchanpur",
+    "kanchanpur": "Kanchanpur", "rajbiraj": "Saptari", "lahan": "Siraha", "gaighat": "Udayapur",
+    "tansen": "Palpa", "palpa": "Palpa", "gorkha": "Gorkha", "ilam": "Ilam", "dhankuta": "Dhankuta",
+    "baglung": "Baglung", "tanahun": "Tanahun", "damauli": "Tanahun", "lamjung": "Lamjung",
+    "syangja": "Syangja", "nawalpur": "Nawalparasi East", "nawalparasi": "Nawalparasi West",
+    "kapilvastu": "Kapilvastu", "bara": "Bara", "simara": "Bara", "rautahat": "Rautahat",
+    "sarlahi": "Sarlahi", "mahottari": "Mahottari", "bardibas": "Mahottari", "nuwakot": "Nuwakot",
+    "sindhupalchok": "Sindhupalchok", "dolakha": "Dolakha", "sindhuli": "Sindhuli",
+    "jumla": "Jumla", "dailekh": "Dailekh", "pyuthan": "Pyuthan", "gulmi": "Gulmi",
+    "arghakhanchi": "Arghakhanchi", "myagdi": "Myagdi", "parbat": "Parbat", "mustang": "Mustang",
+    "nationwide": "Nepal", "all nepal": "Nepal", "remote": "Nepal", "nepal": "Nepal",
+}
+
+
+def normalize_nepal_location(loc: str) -> str:
+    """Normalize a Nepal city/address string to its official district name (or 'Kathmandu')."""
+    cleaned = (loc or "").strip()
+    if not cleaned:
+        return "Kathmandu"
+    lower = cleaned.lower()
+    if lower in _CITY_TO_DISTRICT:
+        return _CITY_TO_DISTRICT[lower]
+    for city, dist in _CITY_TO_DISTRICT.items():
+        if re.search(rf"\b{re.escape(city)}\b", lower):
+            return dist
+    return "Kathmandu"
+
+
+JOB_CATEGORIES = (
+    "IT", "Banking & Finance", "Education", "Health", "NGO/INGO",
+    "Engineering", "Sales & Marketing", "Hospitality", "Government", "Other",
+)
+JOB_TYPES = ("Full-time", "Part-time", "Contract", "Internship", "Remote")
+EXPERIENCE_LEVELS = ("Entry Level", "Mid Level", "Senior Level", "Executive", "Not specified")
+
+
+def normalize_job_category(cat: str, text_hint: str = "") -> str:
+    """Map raw category or job text to one of JobsGhar's 10 official JobCategory values."""
+    raw = (cat or "").strip()
+    for official in JOB_CATEGORIES:
+        if official != "Other" and raw.lower() == official.lower():
+            return official
+    probe = f"{raw} {text_hint}".lower()
+    if re.search(r"\b(software|developer|react|node|python|java|php|qa|devops|cyber|it\b|web|data|cloud|network|ui/ux)\b", probe):
+        return "IT"
+    if re.search(r"\b(bank|finance|account|audit|microfinance|insurance|credit|teller|tax|vat|tds|tally|chartered)\b", probe):
+        return "Banking & Finance"
+    if re.search(r"\b(teach|school|college|university|academic|principal|lecturer|pedagog|education|faculty)\b", probe):
+        return "Education"
+    if re.search(r"\b(health|medical|nurs|doctor|pharma|hospital|clinic|lab\b|ha\b|anm\b|cma\b|public health)\b", probe):
+        return "Health"
+    if re.search(r"\b(ngo|ingo|un\b|undp|unicef|helvetas|oxfam|care nepal|meal\b|humanitarian|development project)\b", probe):
+        return "NGO/INGO"
+    if re.search(r"\b(civil|electrical|mechanical|hydropower|architect|surveyor|sub-engineer|autocad|engineer)\b", probe):
+        return "Engineering"
+    if re.search(r"\b(sales|marketing|seo|social media|brand|business development|digital growth|merchandising)\b", probe):
+        return "Sales & Marketing"
+    if re.search(r"\b(hotel|chef|waiter|hospitality|restaurant|tour|travel|ticketing|housekeeping|front desk)\b", probe):
+        return "Hospitality"
+    if re.search(r"\b(government|lok sewa|psc\b|ministry|municipality|gaunpalika|public service|civil service)\b", probe):
+        return "Government"
+    return "Other"
+
+
+def normalize_job_type(raw: str) -> str:
+    low = (raw or "").strip().lower()
+    if "remote" in low or "work from home" in low or "wfh" in low:
+        return "Remote"
+    if "intern" in low or "trainee" in low:
+        return "Internship"
+    if "part" in low:
+        return "Part-time"
+    if "contract" in low or "temp" in low or "project" in low or "consult" in low:
+        return "Contract"
+    return "Full-time"
+
+
+def normalize_experience_level(raw: str, text_hint: str = "") -> str:
+    probe = f"{raw} {text_hint}".lower()
+    if re.search(r"\b(ceo|cfo|cto|coo|director|vp|vice president|head of|executive|chief)\b", probe):
+        return "Executive"
+    if re.search(r"\b(senior|sr\.?|lead|principal|manager|5\+\s*years|6\+\s*years|7\+\s*years|8\+\s*years)\b", probe):
+        return "Senior Level"
+    if re.search(r"\b(entry|fresher|junior|jr\.?|intern|trainee|0-1\s*year|no experience)\b", probe):
+        return "Entry Level"
+    if re.search(r"\b(mid|intermediate|officer|executive|2\+\s*years|3\+\s*years|4\+\s*years)\b", probe):
+        return "Mid Level"
+    return "Not specified"
+
+
+# Curated Nepal job-market skills aligned with src/lib/skillDictionary.ts for accurate CV matching
+_SKILL_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("Accounting", re.compile(r"\b(accounting|accountant|accounts)\b", re.I)),
+    ("Tally", re.compile(r"\b(tally|tally\s*prime|tally\s*erp)\b", re.I)),
+    ("QuickBooks", re.compile(r"\bquick\s*books\b", re.I)),
+    ("VAT", re.compile(r"\b(vat|value\s+added\s+tax)\b", re.I)),
+    ("TDS", re.compile(r"\b(tds|e-tds)\b", re.I)),
+    ("IRD Compliance", re.compile(r"\b(ird|inland\s+revenue|tax\s+clearance)\b", re.I)),
+    ("NFRS / NAS", re.compile(r"\b(nfrs|ifrs)\b", re.I)),
+    ("Audit", re.compile(r"\b(audit|auditing|auditor)\b", re.I)),
+    ("Payroll", re.compile(r"\b(payroll|ssf|provident\s+fund)\b", re.I)),
+    ("Financial Reporting", re.compile(r"\b(financial\s+reporting|financial\s+statements|balance\s+sheet)\b", re.I)),
+    ("KYC", re.compile(r"\b(kyc|know\s+your\s+customer)\b", re.I)),
+    ("AML / CFT", re.compile(r"\b(aml|cft|anti\s+money\s+laundering)\b", re.I)),
+    ("Credit Analysis", re.compile(r"\b(credit\s+analysis|credit\s+appraisal|loan\s+appraisal)\b", re.I)),
+    ("NRB Directives", re.compile(r"\b(nrb|nepal\s+rastra\s+bank)\b", re.I)),
+    ("React", re.compile(r"\b(react|reactjs|react\.js)\b", re.I)),
+    ("Next.js", re.compile(r"\b(next\.js|nextjs)\b", re.I)),
+    ("TypeScript", re.compile(r"\btypescript\b", re.I)),
+    ("JavaScript", re.compile(r"\bjavascript\b", re.I)),
+    ("Node.js", re.compile(r"\b(node\.js|nodejs|express\.js|nestjs)\b", re.I)),
+    ("Python", re.compile(r"\b(python|django|flask|fastapi)\b", re.I)),
+    ("Java", re.compile(r"\b(java|spring\s*boot)\b", re.I)),
+    ("PHP", re.compile(r"\bphp\b", re.I)),
+    ("Laravel", re.compile(r"\blaravel\b", re.I)),
+    ("SQL", re.compile(r"\b(sql|mysql|postgresql|postgres|mssql|oracle)\b", re.I)),
+    ("QA / Testing", re.compile(r"\b(qa|quality\s+assurance|selenium|cypress|playwright|automation\s+testing)\b", re.I)),
+    ("DevOps / Cloud", re.compile(r"\b(devops|aws|azure|gcp|docker|kubernetes|ci/cd)\b", re.I)),
+    ("SEO", re.compile(r"\b(seo|search\s+engine\s+optimization)\b", re.I)),
+    ("Digital Marketing", re.compile(r"\b(digital\s+marketing|social\s+media|meta\s+ads|google\s+ads|performance\s+marketing)\b", re.I)),
+    ("MS Excel", re.compile(r"\b(ms\s+excel|microsoft\s+excel|excel)\b", re.I)),
+    ("MS Office", re.compile(r"\b(ms\s+office|microsoft\s+office|ms\s+word|powerpoint)\b", re.I)),
+    ("MEAL", re.compile(r"\b(meal|m&e|monitoring\s+and\s+evaluation)\b", re.I)),
+    ("Project Management", re.compile(r"\b(project\s+management|project\s+coordinator|scrum\s+master|agile)\b", re.I)),
+    ("Proposal Writing", re.compile(r"\b(proposal\s+writing|donor\s+reporting|grant\s+writing)\b", re.I)),
+    ("Nursing", re.compile(r"\b(nursing|staff\s+nurse|pcl\s+nursing|bn\b|bsc\s+nursing)\b", re.I)),
+    ("AutoCAD", re.compile(r"\b(autocad|civil\s+3d|etabs|sap2000)\b", re.I)),
+    ("Site Supervision", re.compile(r"\b(site\s+supervision|construction\s+supervision|boq|estimating)\b", re.I)),
+    ("Sales", re.compile(r"\b(sales|business\s+development|client\s+acquisition|b2b)\b", re.I)),
+    ("Customer Service", re.compile(r"\b(customer\s+service|front\s+desk|receptionist|client\s+relations)\b", re.I)),
+    ("Teaching", re.compile(r"\b(teaching|lesson\s+planning|classroom\s+management|curriculum)\b", re.I)),
+    ("Communication", re.compile(r"\b(communication\s+skills|written\s+and\s+verbal|presentation\s+skills)\b", re.I)),
+    ("Nepali & English", re.compile(r"\b(nepali\s+and\s+english|english\s+and\s+nepali|bilingual)\b", re.I)),
+]
+
+
+def extract_dictionary_skills(text: str, limit: int = 12) -> list[str]:
+    """Extract skill labels aligned with src/lib/skillDictionary.ts in deterministic order."""
+    if not text:
+        return []
+    found: list[str] = []
+    for label, pattern in _SKILL_PATTERNS:
+        if pattern.search(text):
+            found.append(label)
+            if len(found) >= limit:
+                break
+    return found
+
+
 class ScoutItem(BaseModel):
     """Raw notice discovered by scout.py (including full listing detail-page text)."""
 
@@ -202,6 +381,8 @@ class ScoutItem(BaseModel):
     about_org_raw: str = ""
     job_type: str = "Full-time"
     experience_level: str = "Mid Level"
+    education: str = ""
+    vacancy_count: str = ""
     salary: str = ""
     notice_number: str = ""
     estimated_budget: str = ""
@@ -257,6 +438,9 @@ class DraftDocument(BaseModel):
     about_company: Optional[str] = None
     job_type: Optional[str] = None
     experience_level: Optional[str] = None
+    education: Optional[str] = None
+    vacancy_count: Optional[str] = None
+    skills: list[str] = Field(default_factory=list)
     salary: Optional[str] = None
     notice_number: Optional[str] = None
     estimated_budget: Optional[str] = None

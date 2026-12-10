@@ -305,6 +305,14 @@ def verify_item(
                 dedupe_hash=canonical_doc_id,
             )
 
+    # 3b. Job quality gate: reject stub job detail pages that lack real body text
+    if item.type == "job" and item.detail_fetched and len((item.raw_text or "").strip()) < 90:
+        return VerificationResult(
+            accepted=False,
+            reason="Stub job page (insufficient body detail extracted from source page)",
+            dedupe_hash=canonical_doc_id,
+        )
+
     # 4. Verify live HTTP 200 URL (skip if scout already fetched detail page)
     url_ok = True
     if not item.detail_fetched:
@@ -341,4 +349,39 @@ def verify_item(
         confidence_score=confidence,
         confidence_notes=notes,
     )
+
+
+def verify_draft_quality(item: ScoutItem, written: object) -> tuple[bool, str]:
+    """
+    Post-extraction quality gate applied after writer_seo formatting.
+    - Jobs: must have structured markdown sections ('### '), >= 120 chars of description,
+      and at least responsibilities or requirements when source body text existed.
+    - Tenders & Blogs: keep separate, lighter validation rules.
+    """
+    summary_en = str(getattr(written, "summary_en", "") or "").strip()
+    requirements = list(getattr(written, "requirements", []) or [])
+    requirements_text = str(getattr(written, "requirements_text", "") or "").strip()
+
+    if item.type == "blog":
+        if len(summary_en) < 60:
+            return False, "Blog draft body too short"
+        return True, ""
+
+    if item.type == "tender":
+        if len(summary_en) < 40:
+            return False, "Tender notice summary too short"
+        return True, ""
+
+    # Job quality gate
+    if len(summary_en) < 120:
+        return False, "Stub job draft (description under 120 chars)"
+    if "### " not in summary_en:
+        return False, "Poorly formatted job draft (missing JobsGhar '### ' markdown sections)"
+    has_source_body = len((item.raw_text or "").strip()) >= 120
+    has_resp = "responsibilit" in summary_en.lower() or "overview" in summary_en.lower()
+    has_reqs = bool(requirements) or bool(requirements_text)
+    if has_source_body and not (has_resp and has_reqs):
+        return False, "Incomplete job draft (missing responsibilities or requirements despite source body)"
+    return True, ""
+
 

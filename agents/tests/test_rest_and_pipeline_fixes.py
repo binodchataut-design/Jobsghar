@@ -196,3 +196,106 @@ def test_firestore_write_error_raises_loudly_with_path_and_status(monkeypatch):
     assert "drafts/" + "b" * 64 in msg
     assert "Missing or insufficient permissions" in msg
 
+
+def test_deterministic_listing_order_and_sidebar_exclusion():
+    html = """<html><body>
+      <header><a href="/job/nav-link-1">Navigation Job Link</a></header>
+      <aside class="sidebar"><a href="/job/sidebar-featured-9">Featured Sidebar Job</a></aside>
+      <main class="job-list">
+        <a href="/job/first-newest-101">First Newest Role</a>
+        <a href="/job/second-role-102">Second Listed Role</a>
+        <a href="/job/first-newest-101?utm_source=fb">Duplicate With Tracking</a>
+        <a href="/job/third-role-103">Third Listed Role</a>
+      </main>
+      <footer><a href="/job/footer-link-999">Footer Link</a></footer>
+    </body></html>"""
+
+    class FakeFetcher:
+        def get(self, url, render=False):
+            return 200, html, None
+
+    src = {
+        "id": "demo",
+        "name": "Demo Portal",
+        "tier": 2,
+        "type": "job",
+        "url": "https://demo.np/",
+        "enabled": True,
+        "list_container_selector": "main.job-list",
+        "url_include_patterns": ["/job/"],
+    }
+    cands, _ = scout._discover_source_candidates(FakeFetcher(), src, per_source_limit=3)
+    urls = [c[0] for c in cands]
+    assert urls == [
+        "https://demo.np/job/first-newest-101",
+        "https://demo.np/job/second-role-102",
+        "https://demo.np/job/third-role-103",
+    ]
+
+
+def test_normalizers_skills_and_job_quality_gate():
+    from config import (
+        extract_dictionary_skills,
+        normalize_job_category,
+        normalize_nepal_location,
+    )
+    from verifier import verify_draft_quality
+    from writer_seo import WriterSeoOutput, _deterministic_fallback
+
+    assert normalize_nepal_location("Narayangarh, Chitwan") == "Chitwan"
+    assert normalize_nepal_location("Pokhara") == "Kaski"
+    assert normalize_job_category("Other", "Senior React & Node.js Developer") == "IT"
+    assert normalize_job_category("Other", "Accounts Officer with Tally and VAT") == "Banking & Finance"
+    skills = extract_dictionary_skills("Must know Tally Prime, VAT, TDS, and MS Excel.")
+    assert "Tally" in skills and "VAT" in skills and "TDS" in skills and "MS Excel" in skills
+
+    stub_job = ScoutItem(
+        type="job",
+        title="Short Stub",
+        organization="Demo Co",
+        source_url="https://merojob.com/stub-1",
+        source_name="MeroJob",
+        raw_text="Too short.",
+        detail_fetched=True,
+        deadline_ad="2099-12-31",
+    )
+    ver = verify_item(stub_job, existing_hashes=set(), rejected_domains={}, skip_http_check=True)
+    assert not ver.accepted and "Stub job page" in ver.reason
+
+    good_job = ScoutItem(
+        type="job",
+        title="Accounts Officer",
+        organization="Himalayan Finance Ltd.",
+        location="Chitwan",
+        category="Banking & Finance",
+        source_url="https://merojob.com/accounts-officer-55",
+        source_name="MeroJob",
+        raw_text="### Key Responsibilities\n- Manage daily VAT and TDS filings using Tally Prime and MS Excel.\n- Prepare monthly financial statements and bank reconciliation reports for audit.",
+        detail_fetched=True,
+        deadline_ad="2099-12-31",
+    )
+    written = _deterministic_fallback(good_job, "2099-12-31")
+    ok, reason = verify_draft_quality(good_job, written)
+    assert ok is True, reason
+    assert "### Overview" in written.summary_en
+    assert "### Key Responsibilities" in written.summary_en
+    assert "### Required Qualifications & Skills" in written.summary_en
+
+    bad_written = WriterSeoOutput(
+        summary_en="No headings short text",
+        summary_np="नेपाली",
+        requirements=[],
+        requirements_text="",
+        about_company="",
+        how_to_apply="",
+        seo_title="Test",
+        meta_description="Test description",
+        slug="test",
+        keywords=["Test"],
+        social_caption_fb="",
+        social_caption_tg="",
+    )
+    ok2, reason2 = verify_draft_quality(good_job, bad_written)
+    assert ok2 is False and reason2
+
+

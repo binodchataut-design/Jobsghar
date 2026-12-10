@@ -16,7 +16,18 @@ import httpx
 import yaml
 from bs4 import BeautifulSoup
 
-from config import AGENTS_DIR, ScoutItem, SourceRunStat, normalize_url, today_nepal_ad
+from config import (
+    AGENTS_DIR,
+    ScoutItem,
+    SourceRunStat,
+    ad_to_bs_iso,
+    normalize_experience_level,
+    normalize_job_category,
+    normalize_job_type,
+    normalize_nepal_location,
+    normalize_url,
+    today_nepal_ad,
+)
 from dateparse import extract_deadline
 
 try:
@@ -498,23 +509,73 @@ def _extract_sitemap_candidates(
     return matched
 
 
+_NOISE_SELECTORS = (
+    "script, style, noscript, nav, footer, header, aside, "
+    "[class*='sidebar'], [id*='sidebar'], [class*='related-job'], [class*='similar-job'], "
+    "[class*='recommended-job'], [class*='pagination'], .pager, .breadcrumb, .share-buttons"
+)
+_VACANCY_COUNT_RE = re.compile(
+    r"(?:no\.?\s*of\s*vacanc(?:y|ies)|openings?|positions?|vacancy\s*count)\s*[:\-–]?\s*(\d{1,3})",
+    re.I,
+)
+_EDUCATION_RE = re.compile(
+    r"(?:education(?:\s+level)?|qualification|academic\s+qualification)\s*[:\-–]\s*([^\n]{3,90})",
+    re.I,
+)
+
+
+def _html_to_markdown(node: Any) -> str:
+    """Convert an HTML detail container into clean structured Markdown preserving headings & bullets."""
+    if node is None:
+        return ""
+    lines: list[str] = []
+    for el in node.find_all(["h2", "h3", "h4", "p", "li", "tr"], recursive=True):
+        # Avoid duplicating text inside nested <p> inside <li>
+        if el.name == "p" and el.find_parent("li") is not None:
+            continue
+        txt = " ".join(el.get_text(" ", strip=True).split())
+        if not txt:
+            continue
+        if el.name in ("h2", "h3", "h4"):
+            lines.append(f"\n### {txt}")
+        elif el.name == "li":
+            lines.append(f"- {txt}")
+        elif el.name == "tr":
+            cells = [" ".join(c.get_text(" ", strip=True).split()) for c in el.find_all(["th", "td"])]
+            cells = [c for c in cells if c]
+            if len(cells) >= 2:
+                lines.append(f"- **{cells[0]}**: {' — '.join(cells[1:])}")
+            elif cells:
+                lines.append(cells[0])
+        else:
+            lines.append(txt)
+    if not lines:
+        return re.sub(r"\n{3,}", "\n\n", node.get_text("\n", strip=True)).strip()
+    deduped = list(dict.fromkeys(lines))
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(deduped)).strip()
+
+
 def _extract_detail_page(
     fetcher: _ResilientFetcher,
     url: str,
     fallback_text: str,
     render: bool = False,
+    detail_selector: str | None = None,
 ) -> dict[str, Any]:
     """
-    Visit an individual job/tender detail page and extract maximum structured factual detail
-    from JSON-LD JobPosting + main article/content containers.
+    Visit an individual job/tender detail page and extract structured factual detail in priority order:
+    1) Embedded JSON-LD JobPosting
+    2) Source-specific detail_container_selector from agents/sources.yaml
+    3) Clean main-article HTML-to-Markdown fallback (chrome/sidebars stripped)
     """
     status, html, _ = fetcher.get(url, render=render) if render else fetcher.get(url)
     if status != 200 or not html:
         ad_dl, bs_dl = _extract_deadlines(fallback_text)
-        res = {"raw_text": fallback_text}
+        res: dict[str, Any] = {"raw_text": fallback_text}
         if ad_dl:
             res["deadline_ad"] = ad_dl
-        if bs_dl:
+            res["deadline_bs"] = bs_dl or ad_to_bs_iso(ad_dl)
+        elif bs_dl:
             res["deadline_bs"] = bs_dl
         return res
 
@@ -522,7 +583,7 @@ def _extract_detail_page(
     extracted: dict[str, Any] = {}
     title_candidates: list[str] = []
 
-    # 1. Inspect JSON-LD JobPosting if available
+    # Priority 1: Embedded JSON-LD JobPosting
     for script in soup.find_all("script", type="application/ld+json"):
         try:
             data = json.loads(script.string or "{}")
@@ -559,16 +620,29 @@ def _extract_detail_page(
                         emp = emp[0]
                     if isinstance(emp, str) and emp.strip():
                         extracted["job_type"] = emp.strip()
+                    edu = obj.get("educationRequirements")
+                    if isinstance(edu, dict):
+                        edu = edu.get("credentialCategory") or edu.get("name")
+                    if isinstance(edu, str) and edu.strip():
+                        extracted["education"] = edu.strip()[:120]
+                    exp_req = obj.get("experienceRequirements")
+                    if isinstance(exp_req, dict):
+                        months = exp_req.get("monthsOfExperience")
+                        if months:
+                            extracted["experience_level"] = f"{max(1, int(months) // 12)}+ years"
+                    elif isinstance(exp_req, str) and exp_req.strip():
+                        extracted["experience_level"] = exp_req.strip()[:80]
+                    openings = obj.get("totalJobOpenings")
+                    if openings is not None and str(openings).strip():
+                        extracted["vacancy_count"] = str(openings).strip()[:20]
                     if isinstance(obj.get("validThrough"), str) and obj["validThrough"].strip():
                         extracted["deadline_ad"] = obj["validThrough"].strip()[:10]
                     if isinstance(obj.get("description"), str) and obj["description"].strip():
-                        clean_desc = BeautifulSoup(obj["description"], "lxml").get_text("\n", strip=True)
-                        extracted["jsonld_desc"] = clean_desc
+                        desc_soup = BeautifulSoup(obj["description"], "lxml")
+                        extracted["jsonld_desc"] = _html_to_markdown(desc_soup)
         except Exception:
             continue
 
-    # Other title candidates: every <h1>, og:title, and the first segment of <title>.
-    # (Final choice is made by pick_title(), which rejects generic text such as "about company".)
     for h1 in soup.find_all("h1")[:3]:
         h1_txt = " ".join(h1.get_text(" ", strip=True).split())
         if 4 <= len(h1_txt) <= 160:
@@ -578,12 +652,11 @@ def _extract_detail_page(
         title_candidates.append(re.split(r"\s+[|\-–—]\s+", str(og_title["content"]).strip())[0])
     if soup.title and soup.title.string:
         title_candidates.append(re.split(r"\s+[|\-–—]\s+", soup.title.string.strip())[0])
-    extracted["title_candidates"] = title_candidates
+    extracted["title_candidates"] = list(dict.fromkeys(title_candidates))
     if title_candidates and not extracted.get("title"):
         extracted["title"] = title_candidates[0]
 
-    # 1b. Employer logo / company name from the page body when JSON-LD had none.
-    #     (Must run BEFORE <header>/<nav> are stripped below.)
+    # Employer logo / company name before stripping chrome
     if not extracted.get("logo_hint"):
         for img in soup.select(
             ".company-logo img, .employer-logo img, .org-logo img, img.company-logo, "
@@ -612,49 +685,69 @@ def _extract_detail_page(
         if link_org:
             extracted["organization"] = link_org
 
-    # 2. Remove chrome/navigation and harvest full main content text
-    for tag in soup(["script", "style", "noscript", "nav", "footer", "header", "aside"]):
+    # Strip nav, sidebars, related/similar/recommended jobs, pagination, scripts
+    for tag in soup.select(_NOISE_SELECTORS):
         tag.decompose()
 
-    main_node = (
-        soup.find("main")
-        or soup.find("article")
-        or soup.select_one(
-            ".job-detail, .job-description, #job-detail, .vacancy-detail, .notice-detail, #content, .content"
+    # Priority 2: Source-specific detail_container_selector
+    main_node = None
+    if detail_selector:
+        main_node = soup.select_one(detail_selector)
+    # Priority 3: Main article / body clean fallback
+    if main_node is None:
+        main_node = (
+            soup.find("main")
+            or soup.find("article")
+            or soup.select_one(
+                ".job-detail, .job-description, #job-detail, .vacancy-detail, .notice-detail, #content, .content"
+            )
+            or soup.body
         )
-        or soup.body
-    )
-    full_text = main_node.get_text("\n", strip=True) if main_node else fallback_text
-    full_text = re.sub(r"\n{3,}", "\n\n", full_text).strip()
+
+    md_text = _html_to_markdown(main_node) if main_node else fallback_text
+    plain_text = main_node.get_text("\n", strip=True) if main_node else fallback_text
 
     if extracted.get("jsonld_desc"):
-        combined = f"{extracted['jsonld_desc']}\n\n{full_text}"
+        combined = f"{extracted['jsonld_desc']}\n\n{md_text}"
     else:
-        combined = full_text or fallback_text
+        combined = md_text or plain_text or fallback_text
 
     extracted["raw_text"] = combined[:8000]
     if not extracted.get("organization"):
-        text_org = _org_from_text(combined)
+        text_org = _org_from_text(plain_text or combined)
         if _usable_org(text_org):
             extracted["organization"] = text_org
 
-    # Extract notice/IFB number & salary hints
+    # Extract notice/IFB number, salary, vacancy count, education hints
     ifb_m = IFB_RE.search(combined)
     if ifb_m:
         extracted["notice_number"] = ifb_m.group(1).strip()[:80]
     sal_m = SALARY_RE.search(combined)
     if sal_m:
         extracted["salary"] = sal_m.group(0).strip()[:80]
+    if not extracted.get("vacancy_count"):
+        vac_m = _VACANCY_COUNT_RE.search(combined)
+        if vac_m:
+            extracted["vacancy_count"] = vac_m.group(1).strip()
+    if not extracted.get("education"):
+        edu_m = _EDUCATION_RE.search(combined)
+        if edu_m:
+            extracted["education"] = edu_m.group(1).strip()[:120]
 
     # Extract deadlines from both detail text and listing card fallback
-    ad_dl, bs_dl = _extract_deadlines(combined)
+    ad_dl, bs_dl = _extract_deadlines(plain_text or combined)
     if not ad_dl:
         ad_dl, bs_dl_fb = _extract_deadlines(fallback_text)
         bs_dl = bs_dl or bs_dl_fb
     if ad_dl and not extracted.get("deadline_ad"):
         extracted["deadline_ad"] = ad_dl
+    final_ad = str(extracted.get("deadline_ad") or "")
     if bs_dl:
         extracted["deadline_bs"] = bs_dl
+    elif final_ad:
+        converted_bs = ad_to_bs_iso(final_ad)
+        if converted_bs:
+            extracted["deadline_bs"] = converted_bs
 
     extracted["detail_fetched"] = "1"
     return extracted
@@ -931,35 +1024,53 @@ def _discover_source_candidates(
     stat.response_bytes = len(html.encode("utf-8", errors="ignore")) if html else 0
 
     candidates: list[tuple[str, str, str]] = []
-    seen_urls: set[str] = {normalize_url(u) for u in (known_urls or ()) if u}  # already staged/live -> never re-fetch
+    known_norm = {normalize_url(u) for u in (known_urls or ()) if u}
+    ordered_seen: dict[str, None] = dict.fromkeys(known_norm)  # deterministic membership + order
     pool = max(per_source_limit * POOL_MULTIPLIER, per_source_limit + 4)
 
     if status == 200 and html:
         soup = BeautifulSoup(html, "lxml")
-        all_anchors = soup.find_all("a", href=True)
+        # Extract JSON-LD before stripping <script> tags
+        jsonld_hits = _extract_jsonld_candidates(html, src["url"], src)
+
+        # Strip header, footer, nav, sidebars, pagination, and related/recommended widgets
+        for noise in soup.select(_NOISE_SELECTORS):
+            noise.decompose()
+
+        # Scope strictly to main listing container when present
+        list_container = None
+        list_sel = src.get("list_container_selector")
+        if list_sel:
+            list_container = soup.select_one(list_sel)
+        scope = list_container if list_container is not None else soup
+
+        all_anchors = scope.find_all("a", href=True)
+        # If scoped container was empty, fall back to cleaned soup body
+        if not all_anchors and scope is not soup:
+            scope = soup
+            all_anchors = soup.find_all("a", href=True)
+
         stat.raw_links = len(all_anchors)
-        # keep a few raw URLs so --verbose can show WHY nothing matched
         stat.debug_samples = [
             urljoin(src["url"], (a.get("href") or "").strip())
             for a in all_anchors[:400:25]
         ][:12]
 
-        # Stage 1: Configured CSS selector + URL filters
+        # Stage 1: Preserve exact top-to-bottom (newest-first) DOM order via ordered dedupe
         selector = src.get("link_selector", "a[href]")
-        selected_anchors = soup.select(selector)
-        # Also append general anchors if configured selector was too narrow
-        for anchor in list(selected_anchors) + all_anchors:
+        selected_anchors = scope.select(selector)
+        ordered_anchors = list(dict.fromkeys(list(selected_anchors) + all_anchors))
+        for anchor in ordered_anchors:
             if len(candidates) >= pool:
                 break
             href = (anchor.get("href") or "").strip()
             if not href or href.startswith("#") or href.startswith("javascript:"):
                 continue
             full_url = normalize_url(urljoin(src["url"], href))
-            if not full_url or full_url in seen_urls or not _url_matches_source(full_url, src):
+            if not full_url or full_url in ordered_seen or not _url_matches_source(full_url, src):
                 continue
             title = " ".join(anchor.get_text(" ", strip=True).split())
             if len(title) < 5:
-                # Try aria-label or title attr
                 title = (anchor.get("title") or anchor.get("aria-label") or "").strip()
             if len(title) < 5:
                 slug_part = urlparse(full_url).path.strip("/").rsplit("/", 1)[-1]
@@ -967,7 +1078,7 @@ def _discover_source_candidates(
             if len(title) < 5:
                 continue
 
-            seen_urls.add(full_url)
+            ordered_seen[full_url] = None
             parent_text = (
                 " ".join(anchor.parent.get_text(" ", strip=True).split())
                 if anchor.parent
@@ -975,13 +1086,12 @@ def _discover_source_candidates(
             )
             candidates.append((full_url, title[:180], parent_text[:1200]))
 
-        # Stage 2: Embedded JSON-LD JobPosting / ItemList fallback
+        # Stage 2: Embedded JSON-LD JobPosting / ItemList fallback (preserves source order)
         if len(candidates) < pool:
-            jsonld_hits = _extract_jsonld_candidates(html, src["url"], src)
             for j_url, j_title, _ in jsonld_hits:
                 norm_j = normalize_url(j_url)
-                if norm_j and norm_j not in seen_urls:
-                    seen_urls.add(norm_j)
+                if norm_j and norm_j not in ordered_seen:
+                    ordered_seen[norm_j] = None
                     candidates.append((norm_j, j_title[:180], j_title))
                     stat.discovery_method = "jsonld"
                     if len(candidates) >= pool:
@@ -996,8 +1106,8 @@ def _discover_source_candidates(
             stat.discovery_method = "sitemap"
             for sm_url, sm_title in sm_hits:
                 norm_sm = normalize_url(sm_url)
-                if norm_sm and norm_sm not in seen_urls:
-                    seen_urls.add(norm_sm)
+                if norm_sm and norm_sm not in ordered_seen:
+                    ordered_seen[norm_sm] = None
                     candidates.append((norm_sm, sm_title[:180], sm_title))
 
     stat.links_found = len(candidates)
@@ -1025,8 +1135,8 @@ def run_scout(
     verbose: bool = False,
 ) -> tuple[list[ScoutItem], list[SourceRunStat]]:
     """
-    Fetch listings across ALL enabled Tier 1, Tier 2, and Tier 3 sources using per-source quotas
-    so Tier 1 never starves Tier 2 job portals or Tier 3 blog discovery.
+    Fetch listings across ALL enabled Tier 1, Tier 2, and Tier 3 sources using deterministic
+    per-source quotas so Tier 1 never starves Tier 2 job portals or Tier 3 blog discovery.
     Each source is isolated in a try/except block so one failing portal never blocks the rest.
     """
     cfg = load_sources_config()
@@ -1063,7 +1173,13 @@ def run_scout(
                             break
                         try:
                             render = str(src.get("render", "")).lower() == "js"
-                            detail = _extract_detail_page(fetcher, full_url, card_text, render=render)
+                            detail = _extract_detail_page(
+                                fetcher,
+                                full_url,
+                                card_text,
+                                render=render,
+                                detail_selector=src.get("detail_container_selector"),
+                            )
                         except Exception as detail_exc:
                             if verbose:
                                 stat.debug_samples.append(f"DETAIL-ERR {full_url}: {detail_exc}")
@@ -1081,22 +1197,39 @@ def run_scout(
                         final_title = pick_title(
                             list(detail.get("title_candidates") or []) + [title], full_url
                         )
-                        # Tenders / RFPs / quotations listed on JOB portals are tenders, not jobs
                         final_type = classify_type(final_title, item_type)
+                        raw_loc = detail.get("location") or src.get("default_location", "Kathmandu")
+                        norm_loc = normalize_nepal_location(raw_loc)
+                        norm_cat = (
+                            normalize_job_category(
+                                src.get("default_category", "Other"),
+                                f"{final_title} {page_text[:600]}",
+                            )
+                            if final_type == "job"
+                            else src.get("default_category", "Supply & Procurement")
+                        )
+                        norm_job_type = normalize_job_type(detail.get("job_type", "Full-time"))
+                        norm_exp = normalize_experience_level(
+                            detail.get("experience_level", ""),
+                            f"{final_title} {page_text[:600]}",
+                        )
+
                         discovered.append(
                             ScoutItem(
                                 type=final_type,
                                 source_id=src["id"],
                                 title=final_title,
                                 organization=org,
-                                location=detail.get("location")
-                                or src.get("default_location", "Kathmandu"),
-                                category=src.get("default_category", "Other"),
+                                location=norm_loc,
+                                category=norm_cat,
                                 source_url=normalize_url(full_url) or full_url,
                                 source_name=src["name"],
                                 source_trusted=bool(src.get("trusted", False)),
                                 raw_text=page_text[:8000] if detail.get("detail_fetched") else card_text[:4000],
-                                job_type=detail.get("job_type", "Full-time"),
+                                job_type=norm_job_type,
+                                experience_level=norm_exp,
+                                education=str(detail.get("education") or "")[:120],
+                                vacancy_count=str(detail.get("vacancy_count") or "")[:20],
                                 salary=detail.get("salary", ""),
                                 notice_number=detail.get("notice_number", ""),
                                 deadline_ad=detail.get("deadline_ad", ""),

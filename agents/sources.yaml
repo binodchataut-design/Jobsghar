@@ -18,6 +18,8 @@ sources:
     default_organization: "Public Procurement Monitoring Office (PPMO)"
     default_location: "Kathmandu"
     default_category: "Construction & Infrastructure"
+    list_container_selector: "main, #content, .table-responsive, table"
+    detail_container_selector: "main, #content, .notice-detail, .tender-detail, table"
     link_selector: "a[href*='tender'], a[href*='notice'], a[href*='egp'], table tr a"
     url_include_patterns: ["tender", "notice", "bid", "ifb"]
 
@@ -34,6 +36,8 @@ sources:
     default_organization: "Public Procurement Monitoring Office (PPMO)"
     default_location: "Kathmandu"
     default_category: "Supply & Procurement"
+    list_container_selector: "main, .news-list, #content"
+    detail_container_selector: "main, article, .notice-detail, #content"
     link_selector: "a[href*='notice'], a[href*='tender'], .news-list a, article a, h3 a"
     url_include_patterns: ["notice", "tender", "procurement", "news", "detail"]
     url_exclude_patterns: ["login", "register", "contact", "about", "privacy", "gallery"]
@@ -50,6 +54,8 @@ sources:
     default_organization: "Public Service Commission (Lok Sewa Aayog)"
     default_location: "Kathmandu"
     default_category: "Government"
+    list_container_selector: "main, .news-list, .notice-list, #content"
+    detail_container_selector: "main, article, .notice-detail, #content"
     link_selector: "a[href*='notice'], a[href*='advertisement'], .news-list a, article a"
     url_include_patterns: ["notice", "advertisement", "vacancy", "exam"]
 
@@ -64,6 +70,8 @@ sources:
     default_organization: "Public Service Commission (Lok Sewa Aayog)"
     default_location: "Kathmandu"
     default_category: "Government"
+    list_container_selector: "main, table, .search-results, #content"
+    detail_container_selector: "main, article, .notice-detail, #content"
     link_selector: "a[href*='notice'], a[href*='advertisement'], table a, article a"
     url_include_patterns: ["notice", "advertisement", "vacancy"]
 
@@ -80,6 +88,8 @@ sources:
     default_location: "Kathmandu"
     default_category: "Other"
     # MeroJob uses root-level job slugs like /account-executive-111 or /performance-marketing-executive-2
+    list_container_selector: "main, #hot-jobs, #top-jobs, .job-list, .card-deck"
+    detail_container_selector: "#job-detail, .job-detail, .job-description, main, article"
     link_selector: "h1 a, h2 a, .job-card a, .card a, a[href]"
     url_include_regex: "^https://(?:www\\.)?merojob\\.com/[a-z0-9]+-[a-z0-9-]+/?$"
     url_exclude_patterns: ["/employer-zone", "/employer/", "/category", "/designation", "/industry", "/location", "/search", "/blog", "/login", "/register", "/about", "/contact", "/faq", "/privacy", "/terms", "/jobseeker", "/services"]
@@ -95,6 +105,8 @@ sources:
     default_organization: "Nepal Employer"
     default_location: "Kathmandu"
     default_category: "Other"
+    list_container_selector: "main, .job-listing, .job-list, #job-list"
+    detail_container_selector: ".job-description, .job-detail, .job-details, main, article"
     link_selector: ".job-title a, .card-title a, h2 a, h3 a, a[href*='/job/'], a[href]"
     url_include_regex: "^https://(?:www\\.)?jobsnepal\\.com/[a-z0-9-]+-\\d+/?$"
     url_exclude_patterns: ["/category/", "/employer/", "/login", "/register", "/about", "/contact", "/blog"]
@@ -111,6 +123,8 @@ sources:
     default_location: "Kathmandu"
     default_category: "Other"
     # Real listing URLs (report 2026-12-10): /palm-mind-ai/78597-mern-stack-developer
+    list_container_selector: "main, .job-list, .search-results, #job-list"
+    detail_container_selector: ".job-detail, .job-description, .vacancy-detail, main, article"
     link_selector: "a[href]"
     url_include_regex: "^https://(?:www\\.)?kumarijob\\.com/[a-z0-9-]+/\\d+-[a-z0-9-]+/?$"
     url_exclude_patterns: ["/login", "/register", "/blog", "/category/", "/jobs-in-nepal/", "/training/", "/free-tools/", "/employer"]
@@ -127,6 +141,8 @@ sources:
     default_organization: "Nepal Employer"
     default_location: "Kathmandu"
     default_category: "Other"
+    list_container_selector: "main, .job-list, .jobs-container"
+    detail_container_selector: ".job-detail, .job-description, main, article"
     link_selector: ".job-title a, h2 a, h3 a, a[href*='/job/'], a[href*='/jobs/']"
     url_include_patterns: ["/job/", "/jobs/", "/vacancy/"]
     url_exclude_patterns: ["/login", "/register", "/about", "/contact"]
@@ -143,6 +159,8 @@ sources:
     default_location: "Kathmandu"
     default_category: "Other"
     # MeroRojgari individual listings use /job/<slug>/
+    list_container_selector: "main, .job_listings, ul.job_listings, #primary"
+    detail_container_selector: ".single_job_listing, .job_description, article, main"
     link_selector: ".job-title a, h2 a, h3 a, article a, a[href*='/job/']"
     url_include_regex: "^https://(?:www\\.)?merorojgari\\.com/job/[a-z0-9-]+/?$"
     url_exclude_patterns: ["/login", "/register", "/category/", "/tag/", "/about", "/contact", "/jobs-by-"]
@@ -160,6 +178,8 @@ sources:
     default_organization: "Nepal Employer"
     default_location: "Kathmandu"
     default_category: "Other"
+    list_container_selector: "main, .job-list, #jobs"
+    detail_container_selector: ".job-detail, .job-description, main, article"
     link_selector: ".job-title a, h3 a, a[href*='/jobs/'], a[href*='/job/']"
     url_include_patterns: ["/jobs/", "/job/", "/vacancy/"]
     url_exclude_patterns: ["/login", "/register", "/about", "/contact"]
@@ -175,6 +195,8 @@ sources:
     default_organization: "Nepal Employer"
     default_location: "Kathmandu"
     default_category: "Other"
+    list_container_selector: "main, .job-list, .jobs-wrapper"
+    detail_container_selector: ".job-detail, .job-description, .vacancy-detail, main, article"
     link_selector: ".job-title a, h2 a, h3 a, a[href*='/jobs/'], a[href*='/job/']"
     # Real listing URLs (report 2026-12-10): /jobs/Province-Hospital-Gorkha/Staff-Nurse-6084
     url_include_regex: "^https://(?:www\\.)?rollingnexus\\.com/jobs/[a-z0-9._-]+/[a-z0-9._%-]*-\\d+/?$"
@@ -191,6 +213,8 @@ sources:
     default_organization: "Nepal Employer"
     default_location: "Kathmandu"
     default_category: "Other"
+    list_container_selector: "main, .job-list, .latest-jobs"
+    detail_container_selector: ".job-detail, .job-description, main, article"
     link_selector: ".job-title a, h2 a, h3 a, a[href*='/job/'], a[href*='/jobs/'], a[href*='/detail']"
     url_include_patterns: ["/job/", "/jobs/", "/detail", "/vacancy"]
     url_exclude_patterns: ["/login", "/register", "/blogs", "/category", "/about", "/contact"]
@@ -206,6 +230,8 @@ sources:
     default_organization: "Nepal Employer"
     default_location: "Kathmandu"
     default_category: "Other"
+    list_container_selector: "main, .job-list, .search-results, #job-list"
+    detail_container_selector: ".job-detail, .job-description, .vacancy-detail, main, article"
     link_selector: ".job-title a, h2 a, h3 a, a[href*='/job/'], a[href*='/jobdetail'], a[href*='/vacancy/']"
     url_include_patterns: ["/job/", "/jobdetail", "/jobs/", "/vacancy/"]
     url_exclude_patterns: ["/login", "/register", "/category/", "/about", "/contact", "/article/"]
@@ -222,6 +248,8 @@ sources:
     default_location: "Kathmandu"
     default_category: "Other"
     # Rojgari Sanjal individual listings use /job/detail/<slug>-<id>
+    list_container_selector: "main, .job-list, .jobs-section"
+    detail_container_selector: ".job-detail, .job-description, .vacancy-detail, main, article"
     link_selector: "a[href*='/job/detail/'], .job-title a, h2 a, h3 a"
     url_include_regex: "^https://(?:www\\.)?rojgarisanjal\\.com/job/detail/[a-z0-9-]+/?$"
     url_exclude_patterns: ["/login", "/register", "/category/", "/tag/", "/about", "/contact"]

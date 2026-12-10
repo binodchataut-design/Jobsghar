@@ -14,6 +14,7 @@ from config import (
     DraftDocument,
     OUTPUT_DIR,
     SourceRunStat,
+    ad_to_bs_iso,
     compute_dedupe_hash,
     compute_loose_hash,
     get_firestore_client,
@@ -22,7 +23,7 @@ from config import (
 from media_extractor import extract_organization_logo, generate_blog_cover_image
 from scout import run_scout
 from social_card import maybe_generate_social_card
-from verifier import load_existing_state, verify_item
+from verifier import load_existing_state, verify_draft_quality, verify_item
 from writer_seo import generate_writer_seo
 
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -58,6 +59,7 @@ def write_draft_to_firestore(draft: DraftDocument) -> str:
         "meta_description": (draft.meta_description or draft.summary_en or draft.title).strip()[:200],
         "slug": draft.slug[:160],
         "keywords": [str(k)[:60] for k in (draft.keywords or []) if k][:20],
+        "skills": [str(s)[:60] for s in (draft.skills or []) if s][:15],
         "social_caption_fb": (draft.social_caption_fb or "")[:2500],
         "social_caption_tg": (draft.social_caption_tg or "")[:2500],
     }
@@ -67,6 +69,8 @@ def write_draft_to_firestore(draft: DraftDocument) -> str:
         "about_company": 2800,
         "job_type": 40,
         "experience_level": 40,
+        "education": 120,
+        "vacancy_count": 20,
         "salary": 120,
         "notice_number": 80,
         "estimated_budget": 80,
@@ -191,6 +195,18 @@ def run_pipeline(
 
         # 4. Writer & SEO (Gemini Structured Outputs or fallback)
         written, writer_note = generate_writer_seo(item, ver.resolved_deadline_ad)
+
+        # 4b. Post-formatting quality gate (rejects stub/incomplete job drafts)
+        quality_ok, quality_reason = verify_draft_quality(item, written)
+        if not quality_ok:
+            skipped += 1
+            skip_reasons_by_source.setdefault(item.source_id, []).append(quality_reason)
+            print(
+                f"  [SKIP] {item.type.upper():6s} | {item.source_name[:18]:<18} | "
+                f"{item.title[:44]} -> {quality_reason}"
+            )
+            continue
+
         confidence = ver.confidence_score
         if writer_note:
             notes.append(writer_note)
@@ -231,6 +247,7 @@ def run_pipeline(
             )
 
         clean_source_url = normalize_url(item.source_url) or item.source_url
+        resolved_bs = item.deadline_bs or (ad_to_bs_iso(ver.resolved_deadline_ad) if ver.resolved_deadline_ad else None)
         draft = DraftDocument(
             type=item.type,
             status="draft" if item.type == "blog" else "pending",
@@ -244,14 +261,17 @@ def run_pipeline(
             location=item.location,
             category=item.category,
             deadline_ad=ver.resolved_deadline_ad,
-            deadline_bs=item.deadline_bs,
+            deadline_bs=resolved_bs,
             summary_en=written.summary_en,
             summary_np=written.summary_np,
             requirements=written.requirements,
             requirements_text=written.requirements_text,
-            about_company=written.about_company,
+            about_company=written.about_company or None,
             job_type=item.job_type or None,
             experience_level=item.experience_level or None,
+            education=item.education or None,
+            vacancy_count=item.vacancy_count or None,
+            skills=written.skills,
             salary=item.salary or None,
             notice_number=item.notice_number or None,
             estimated_budget=item.estimated_budget or None,
