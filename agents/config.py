@@ -396,7 +396,7 @@ class FirestoreRestClient:
         )
         if resp.status_code != 200:
             raise RuntimeError(
-                f"Firebase Email/Password sign-in failed (HTTP {resp.status_code}): {resp.text[:240]}"
+                f"Firebase Email/Password sign-in failed (HTTP {resp.status_code}): {resp.text}"
             )
         data = resp.json()
         self._id_token = str(data.get("idToken") or "")
@@ -404,6 +404,10 @@ class FirestoreRestClient:
         self._token_obtained_at = time.monotonic()
         if not self._id_token:
             raise RuntimeError("Firebase sign-in succeeded but returned no idToken.")
+        print(
+            f"[firestore] Authenticated via Email/Password -> "
+            f"project={self.project_id}, database={self.database_id}"
+        )
 
     def _refresh_id_token(self) -> None:
         if not self._refresh_token:
@@ -503,7 +507,7 @@ class FirestoreRestClient:
         if resp.status_code != 200:
             raise RuntimeError(
                 f"Firestore upsert_document({collection}/{doc_id}) failed "
-                f"(HTTP {resp.status_code}): {resp.text[:300]}"
+                f"(HTTP {resp.status_code}): {resp.text}"
             )
         return doc_id
 

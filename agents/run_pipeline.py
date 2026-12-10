@@ -255,10 +255,11 @@ def run_pipeline(
     )
 
     if not dry_run and source_stats:
-        try:
-            write_source_stats_to_firestore(source_stats)
-        except Exception as exc:
-            print(f"[WARN] Could not persist agent_source_stats to Firestore: {exc}")
+        write_source_stats_to_firestore(source_stats)
+        print(
+            f"[firestore] Synced {len(staged_drafts)} draft(s) to `drafts` and "
+            f"{len(source_stats)} source stat(s) to `agent_source_stats`."
+        )
 
     # Print per-source diagnostic report
     print("\n=== Per-Source Run Report ===")

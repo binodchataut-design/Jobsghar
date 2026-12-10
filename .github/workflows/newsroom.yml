@@ -15,9 +15,9 @@ on:
         type: string
         default: ""
       dry_run:
-        description: "Dry run (do NOT write drafts to Firestore)"
+        description: "Dry run (do NOT write drafts or source stats to Firestore)"
         type: boolean
-        default: true
+        default: false
       verbose:
         description: "Verbose diagnostics (links seen per source)"
         type: boolean
@@ -73,7 +73,14 @@ jobs:
           fi
 
       - name: Run newsroom pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FIREBASE_BOT_EMAIL: ${{ secrets.FIREBASE_BOT_EMAIL }}
+          FIREBASE_BOT_PASSWORD: ${{ secrets.FIREBASE_BOT_PASSWORD }}
+          FIREBASE_WEB_API_KEY: ${{ secrets.FIREBASE_WEB_API_KEY }}
+          ENABLE_SOCIAL_CARDS: "false"
         run: |
+          set -euo pipefail
           if [ "${{ github.event_name }}" = "schedule" ]; then
             ARGS="--prod"
           else
@@ -86,7 +93,12 @@ jobs:
           python agents/run_pipeline.py $ARGS | tee newsroom-report.txt
 
       - name: Run expiry check on past-deadline listings
+        env:
+          FIREBASE_BOT_EMAIL: ${{ secrets.FIREBASE_BOT_EMAIL }}
+          FIREBASE_BOT_PASSWORD: ${{ secrets.FIREBASE_BOT_PASSWORD }}
+          FIREBASE_WEB_API_KEY: ${{ secrets.FIREBASE_WEB_API_KEY }}
         run: |
+          set -euo pipefail
           if [ "${{ github.event_name }}" != "schedule" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
             python agents/expiry.py --dry-run
           else
@@ -95,7 +107,7 @@ jobs:
 
       - name: Save report and drafts (download from the run page)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: newsroom-report
           path: |
