@@ -538,10 +538,13 @@ class FirestoreRestClient:
         self.password = (password or os.getenv("FIREBASE_BOT_PASSWORD") or "").strip()
         self.timeout = timeout
 
+        self.uid: str = ""
+        self.signed_in_email: str = ""
         self._id_token: str = ""
         self._refresh_token: str = ""
         self._token_obtained_at: float = 0.0
-        self._http = httpx.Client(timeout=timeout)
+        # follow_redirects=False guarantees httpx never strips the Authorization header on redirects
+        self._http = httpx.Client(timeout=timeout, follow_redirects=False)
 
         if not self.api_key:
             raise RuntimeError(
@@ -583,13 +586,16 @@ class FirestoreRestClient:
                 f"Firebase Email/Password sign-in failed (HTTP {resp.status_code}): {resp.text}"
             )
         data = resp.json()
-        self._id_token = str(data.get("idToken") or "")
-        self._refresh_token = str(data.get("refreshToken") or "")
+        self.uid = str(data.get("localId") or "").strip()
+        self.signed_in_email = str(data.get("email") or self.email).strip()
+        self._id_token = str(data.get("idToken") or "").strip()
+        self._refresh_token = str(data.get("refreshToken") or "").strip()
         self._token_obtained_at = time.monotonic()
         if not self._id_token:
             raise RuntimeError("Firebase sign-in succeeded but returned no idToken.")
         print(
             f"[firestore] Authenticated via Email/Password -> "
+            f"uid={self.uid or 'unknown'}, email={self.signed_in_email}, "
             f"project={self.project_id}, database={self.database_id}"
         )
 
@@ -606,20 +612,26 @@ class FirestoreRestClient:
             self._sign_in()
             return
         data = resp.json()
-        self._id_token = str(data.get("id_token") or "")
-        self._refresh_token = str(data.get("refresh_token") or self._refresh_token)
+        new_token = str(data.get("id_token") or "").strip()
+        if not new_token:
+            self._sign_in()
+            return
+        self._id_token = new_token
+        self._refresh_token = str(data.get("refresh_token") or self._refresh_token).strip()
         self._token_obtained_at = time.monotonic()
 
     def _auth_headers(self) -> dict[str, str]:
         if not self._id_token or (time.monotonic() - self._token_obtained_at) >= self.TOKEN_REFRESH_SECONDS:
             self._refresh_id_token()
+        if not self._id_token:
+            raise RuntimeError("Missing Firebase ID token for Firestore REST request.")
         return {
             "Authorization": f"Bearer {self._id_token}",
             "Content-Type": "application/json",
         }
 
     def list_documents(self, collection: str, page_size: int = 300) -> list[tuple[str, dict[str, Any]]]:
-        """List all documents in a top-level collection via Firestore REST API."""
+        """List all documents in a top-level collection via Firestore REST v1 API."""
         results: list[tuple[str, dict[str, Any]]] = []
         page_token: Optional[str] = None
         base = f"{self.documents_base_url}/{collection}"
@@ -632,7 +644,7 @@ class FirestoreRestClient:
                 break
             if resp.status_code != 200:
                 raise RuntimeError(
-                    f"Firestore READ failed on {base} (HTTP {resp.status_code}): {resp.text}"
+                    f"Firestore READ failed on {base} (uid={self.uid or 'unknown'}, HTTP {resp.status_code}): {resp.text}"
                 )
             body = resp.json()
             for doc in body.get("documents", []):
@@ -649,7 +661,7 @@ class FirestoreRestClient:
             return None
         if resp.status_code != 200:
             raise RuntimeError(
-                f"Firestore GET failed on {url} (HTTP {resp.status_code}): {resp.text}"
+                f"Firestore GET failed on {url} (uid={self.uid or 'unknown'}, HTTP {resp.status_code}): {resp.text}"
             )
         _, decoded = _decode_firestore_doc(resp.json())
         return decoded
@@ -666,7 +678,7 @@ class FirestoreRestClient:
         """
         Idempotently create or update a document via Firestore REST `:commit` so
         server timestamps (`REQUEST_TIME`) match `firestore.rules` `request.time` checks.
-        Raises RuntimeError with exact path, HTTP status, and response body on any failure.
+        Raises RuntimeError with exact path, UID, HTTP status, and response body on any failure.
         """
         doc_name = f"{self.document_name_prefix}/{collection}/{doc_id}"
         fields = {k: _to_firestore_value(v) for k, v in data.items() if v is not None}
@@ -691,7 +703,7 @@ class FirestoreRestClient:
         )
         if resp.status_code != 200:
             raise RuntimeError(
-                f"Firestore WRITE failed on {doc_name} (HTTP {resp.status_code}): {resp.text}"
+                f"Firestore WRITE failed on {doc_name} (uid={self.uid or 'unknown'}, HTTP {resp.status_code}): {resp.text}"
             )
         return doc_id
 

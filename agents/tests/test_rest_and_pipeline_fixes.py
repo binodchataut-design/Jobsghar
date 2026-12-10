@@ -115,7 +115,7 @@ def test_source_scrape_exception_is_isolated(monkeypatch):
     assert broken_stat.last_error and "Simulated Cloudflare crash" in broken_stat.last_error
 
 
-def test_firestore_rest_client_sign_in_refresh_and_upsert(monkeypatch):
+def test_firestore_rest_client_sign_in_refresh_and_upsert(monkeypatch, capsys):
     requests_made: list[tuple[str, str, dict | None]] = []
 
     class FakeResp:
@@ -128,13 +128,29 @@ def test_firestore_rest_client_sign_in_refresh_and_upsert(monkeypatch):
             return self._payload
 
     class FakeHttp:
-        def __init__(self, timeout=20.0):
-            pass
+        def __init__(self, timeout=20.0, follow_redirects=False):
+            assert follow_redirects is False
+
+        def get(self, url, headers=None, params=None):
+            requests_made.append(("GET", url, params))
+            assert headers and headers["Authorization"].startswith("Bearer tok-")
+            if url.endswith("/drafts"):
+                assert params == {"pageSize": 300}
+                return FakeResp(200, {"documents": []})
+            return FakeResp(404, {})
 
         def post(self, url, json=None, data=None, headers=None):
             requests_made.append(("POST", url, json or data))
             if "signInWithPassword" in url:
-                return FakeResp(200, {"idToken": "tok-1", "refreshToken": "ref-1"})
+                return FakeResp(
+                    200,
+                    {
+                        "idToken": "tok-1",
+                        "refreshToken": "ref-1",
+                        "localId": "Yp8pGScqUReH5lLhJ1PlSOx8Eui2",
+                        "email": "bot@jobsghar.com",
+                    },
+                )
             if "securetoken.googleapis.com" in url:
                 return FakeResp(200, {"id_token": "tok-2", "refresh_token": "ref-2"})
             if ":commit" in url:
@@ -150,7 +166,13 @@ def test_firestore_rest_client_sign_in_refresh_and_upsert(monkeypatch):
         email="bot@jobsghar.com",
         password="secret",
     )
-    assert client._id_token == "tok-1"
+    out = capsys.readouterr().out
+    assert client.uid == "Yp8pGScqUReH5lLhJ1PlSOx8Eui2"
+    assert "uid=Yp8pGScqUReH5lLhJ1PlSOx8Eui2" in out
+    assert "email=bot@jobsghar.com" in out
+    assert "secret" not in out and "tok-1" not in out
+    assert client.list_documents("drafts") == []
+    assert client.get_document("drafts", "missing") is None
 
     # Simulate > 50 minutes elapsed so token refreshes automatically
     client._token_obtained_at = time.monotonic() - (51 * 60)
@@ -173,12 +195,16 @@ def test_firestore_write_error_raises_loudly_with_path_and_status(monkeypatch):
             return self._payload
 
     class FakeHttp:
-        def __init__(self, timeout=20.0):
+        def __init__(self, timeout=20.0, follow_redirects=False):
             pass
 
         def post(self, url, json=None, data=None, headers=None):
             if "signInWithPassword" in url:
-                return FakeResp(200, "ok", {"idToken": "tok-1", "refreshToken": "ref-1"})
+                return FakeResp(
+                    200,
+                    "ok",
+                    {"idToken": "tok-1", "refreshToken": "ref-1", "localId": "uid-bot-1"},
+                )
             return FakeResp(403, '{"error":{"message":"Missing or insufficient permissions."}}')
 
     monkeypatch.setattr("config.httpx.Client", FakeHttp)
@@ -193,6 +219,7 @@ def test_firestore_write_error_raises_loudly_with_path_and_status(monkeypatch):
         client.upsert_document("drafts", "b" * 64, {"title": "Test"})
     msg = str(exc_info.value)
     assert "HTTP 403" in msg
+    assert "uid=uid-bot-1" in msg
     assert "drafts/" + "b" * 64 in msg
     assert "Missing or insufficient permissions" in msg
 
