@@ -26,6 +26,11 @@ export interface StagingDraft {
   about_company?: string; // Organization profile (<= 2800 chars)
   job_type?: string; // Full-time | Part-time | Contract | Internship | Remote
   experience_level?: string; // Entry Level | Mid Level | Senior Level | Executive | Not specified
+  education?: string; // Optional extracted education requirement
+  vacancy_count?: string; // Optional number of openings
+  skills?: string[]; // Optional skill tags aligned with skillDictionary.ts
+  responsibilities?: string[]; // Optional structured responsibility bullets
+  benefits?: string[]; // Optional benefits / additional info bullets
   salary?: string; // Optional compensation / benefits summary
   notice_number?: string; // Optional Tender IFB / Lok Sewa advertisement number
   estimated_budget?: string; // Optional Tender estimated budget

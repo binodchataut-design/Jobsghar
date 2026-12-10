@@ -1235,16 +1235,111 @@ export function AdminReviewQueuePage({
                     />
                   </div>
                 </div>
+
+                {editDraft.type === 'job' && (
+                  <>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                        Employment Type
+                      </label>
+                      <select
+                        value={editDraft.job_type || 'Full-time'}
+                        onChange={(e) => setEditDraft({ ...editDraft, job_type: e.target.value })}
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] bg-white text-sm"
+                      >
+                        <option value="Full-time">Full-time</option>
+                        <option value="Part-time">Part-time</option>
+                        <option value="Contract">Contract</option>
+                        <option value="Internship">Internship</option>
+                        <option value="Remote">Remote</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                        Experience Level
+                      </label>
+                      <select
+                        value={editDraft.experience_level || 'Mid Level'}
+                        onChange={(e) =>
+                          setEditDraft({ ...editDraft, experience_level: e.target.value })
+                        }
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] bg-white text-sm"
+                      >
+                        <option value="Entry Level">Entry Level</option>
+                        <option value="Mid Level">Mid Level</option>
+                        <option value="Senior Level">Senior Level</option>
+                        <option value="Executive">Executive</option>
+                        <option value="Not specified">Not specified</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                        Salary / Compensation (optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={editDraft.salary || ''}
+                        onChange={(e) => setEditDraft({ ...editDraft, salary: e.target.value })}
+                        placeholder="e.g. NPR 60,000 - 80,000 / month"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                        Apply / Source URL
+                      </label>
+                      <input
+                        type="url"
+                        value={editDraft.source_url}
+                        onChange={(e) => setEditDraft({ ...editDraft, source_url: e.target.value })}
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs font-mono"
+                      />
+                    </div>
+                  </>
+                )}
+
+                {editDraft.type === 'tender' && (
+                  <>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                        Notice / IFB Number
+                      </label>
+                      <input
+                        type="text"
+                        value={editDraft.notice_number || ''}
+                        onChange={(e) =>
+                          setEditDraft({ ...editDraft, notice_number: e.target.value })
+                        }
+                        placeholder="e.g. IFB-NCB-2082/83-01"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                        Estimated Budget (optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={editDraft.estimated_budget || ''}
+                        onChange={(e) =>
+                          setEditDraft({ ...editDraft, estimated_budget: e.target.value })
+                        }
+                        placeholder="e.g. NPR 15,000,000"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
+                      />
+                    </div>
+                  </>
+                )}
               </div>
 
               {/* Summaries EN & NP */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
-                    Original English Summary
+                    Original English Description
                   </label>
                   <textarea
-                    rows={4}
+                    rows={6}
                     value={editDraft.summary_en}
                     onChange={(e) => setEditDraft({ ...editDraft, summary_en: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
@@ -1252,10 +1347,10 @@ export function AdminReviewQueuePage({
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
-                    Nepali Summary (नेपाली)
+                    Nepali Summary (नेपाली — internal reference, not mixed into English body)
                   </label>
                   <textarea
-                    rows={4}
+                    rows={6}
                     value={editDraft.summary_np}
                     onChange={(e) => setEditDraft({ ...editDraft, summary_np: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm font-nepali leading-[1.45]"
@@ -1270,14 +1365,19 @@ export function AdminReviewQueuePage({
                     Requirements / Eligibility (one per line)
                   </label>
                   <textarea
-                    rows={4}
+                    rows={5}
                     value={editDraft.requirements.join('\n')}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const lines = e.target.value
+                        .split('\n')
+                        .map((s) => s.replace(/^[-•*]\s*/, '').trim())
+                        .filter(Boolean);
                       setEditDraft({
                         ...editDraft,
-                        requirements: e.target.value.split('\n').map((s) => s.trim()).filter(Boolean),
-                      })
-                    }
+                        requirements: lines,
+                        requirements_text: lines.map((r) => `- ${r}`).join('\n'),
+                      });
+                    }}
                     className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs"
                   />
                 </div>
@@ -1286,13 +1386,30 @@ export function AdminReviewQueuePage({
                     How to Apply / Notice Instructions
                   </label>
                   <textarea
-                    rows={4}
+                    rows={5}
                     value={editDraft.how_to_apply}
                     onChange={(e) => setEditDraft({ ...editDraft, how_to_apply: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs"
                   />
                 </div>
               </div>
+
+              {editDraft.type !== 'blog' && (
+                <div>
+                  <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                    About Organization / Employer (optional)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={editDraft.about_company || ''}
+                    onChange={(e) =>
+                      setEditDraft({ ...editDraft, about_company: e.target.value })
+                    }
+                    placeholder="Short factual organization profile (leave blank if not stated on source page)"
+                    className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs"
+                  />
+                </div>
+              )}
 
               {/* SEO Fields */}
               <div className="pt-3 border-t border-[#EEF4FB] space-y-3">

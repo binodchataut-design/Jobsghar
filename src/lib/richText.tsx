@@ -64,6 +64,35 @@ export function FormattedText({
 
   lines.forEach((rawLine, idx) => {
     const trimmed = rawLine.trim();
+
+    const h2Match = trimmed.match(/^##\s+(.+)$/);
+    if (h2Match) {
+      flushList(idx);
+      blocks.push(
+        <h3
+          key={`h2-${idx}`}
+          className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C] pt-2"
+        >
+          {renderInlineBold(h2Match[1].trim())}
+        </h3>
+      );
+      return;
+    }
+
+    const h3Match = trimmed.match(/^###\s+(.+)$/);
+    if (h3Match) {
+      flushList(idx);
+      blocks.push(
+        <h4
+          key={`h3-${idx}`}
+          className="font-heading text-base sm:text-[17px] font-bold text-[#1E4E8C] pt-1.5"
+        >
+          {renderInlineBold(h3Match[1].trim())}
+        </h4>
+      );
+      return;
+    }
+
     const bulletMatch = trimmed.match(/^(?:[-•*])\s+(.+)$/);
     if (bulletMatch) {
       if (listType === 'ol') {
