@@ -1,0 +1,77 @@
+name: Firebase check
+
+# Temporary read-only diagnosis. It writes nothing to the database. Delete this file afterwards.
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Test which database reads are allowed
+        env:
+          EMAIL: ${{ secrets.FIREBASE_BOT_EMAIL }}
+          PASSWORD: ${{ secrets.FIREBASE_BOT_PASSWORD }}
+          KEY: ${{ secrets.FIREBASE_WEB_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, urllib.error, urllib.request
+
+          PROJECT = "abstract-design-7wx5p"
+          DB = "ai-studio-e27afc66-7d15-4809-b3a2-ce4fc3095719"
+          BASE = f"https://firestore.googleapis.com/v1/projects/{PROJECT}/databases/{DB}/documents"
+          KEY = os.environ["KEY"].strip()
+
+          def call(url, body=None, headers=None):
+              data = json.dumps(body).encode() if body is not None else None
+              req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json", **(headers or {})})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      return r.status, json.loads(r.read() or b"{}")
+              except urllib.error.HTTPError as e:
+                  try:
+                      return e.code, json.loads(e.read())
+                  except Exception:
+                      return e.code, {}
+
+          status, auth = call(
+              f"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={KEY}",
+              {"email": os.environ["EMAIL"].strip(), "password": os.environ["PASSWORD"].strip(), "returnSecureToken": True},
+          )
+          if status != 200:
+              raise SystemExit(f"SIGN IN FAILED {status}: {auth.get('error', {}).get('message')}")
+          token, uid = auth["idToken"], auth["localId"]
+          part = token.split(".")[1]
+          claims = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+          print("uid:", uid)
+          print("token project:", claims.get("aud"), "| provider:", claims.get("firebase", {}).get("sign_in_provider"),
+                "| tenant:", claims.get("firebase", {}).get("tenant"))
+
+          bearer = {"Authorization": f"Bearer {token}"}
+
+          def show(name, url, body=None, headers=None):
+              status, res = call(url, body, headers)
+              if isinstance(res, list):
+                  res = next((x for x in res if "error" in x), {})
+              err = res.get("error", {})
+              print(f"{name:<44} HTTP {status} {err.get('status', '')} {str(err.get('message', ''))[:160]}")
+
+          def query(collection, where=None):
+              q = {"from": [{"collectionId": collection}], "limit": 1}
+              if where:
+                  q["where"] = where
+              return {"structuredQuery": q}
+
+          published = {"fieldFilter": {"field": {"fieldPath": "status"}, "op": "EQUAL", "value": {"stringValue": "published"}}}
+
+          show("A public site settings, no login", f"{BASE}/siteSettings/main?key={KEY}")
+          show("B public published jobs, no login", f"{BASE}:runQuery?key={KEY}", query("jobs", published))
+          show("C own agents document, with login", f"{BASE}/agents/{uid}", headers=bearer)
+          show("D one draft, with login", f"{BASE}/drafts/test", headers=bearer)
+          show("E list drafts, with login (agent way)", f"{BASE}/drafts?pageSize=1", headers=bearer)
+          show("F list drafts, with login and API key", f"{BASE}/drafts?pageSize=1&key={KEY}", headers=bearer)
+          show("G query drafts, with login and API key", f"{BASE}:runQuery?key={KEY}", query("drafts"), bearer)
+          show("H list source stats, login and API key", f"{BASE}/agent_source_stats?pageSize=1&key={KEY}", headers=bearer)
+          print("HTTP 200 or 404 means allowed. HTTP 403 means blocked.")
+          PY
