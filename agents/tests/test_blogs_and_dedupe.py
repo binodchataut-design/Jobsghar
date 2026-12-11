@@ -47,4 +47,5 @@ def test_expired_labelled_deadline_rejected_but_unknown_deadline_kept():
     r = verify_item(_job(deadline_ad="2020-01-01"), existing_hashes=set(), rejected_domains={}, skip_http_check=True)
     assert not r.accepted and "Expired" in r.reason
     r2 = verify_item(_job(deadline_ad=""), existing_hashes=set(), rejected_domains={}, skip_http_check=True)
-    assert r2.accepted and any("placeholder" in n for n in r2.confidence_notes)
+    assert r2.accepted and r2.confidence_score == "red" and r2.resolved_deadline_ad == ""
+    assert any("No deadline stated" in n for n in r2.confidence_notes)

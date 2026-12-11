@@ -25,10 +25,6 @@ on:
   # Automated run every 6 hours (00:15, 06:15, 12:15, 18:15 UTC):
   schedule:
     - cron: "15 */6 * * *"
-  push:
-    branches: [main]
-    paths:
-      - "agents/**"
 
 concurrency:
   group: newsroom
@@ -65,7 +61,7 @@ jobs:
         run: python -m pytest agents/tests -q
 
       - name: Check Firebase Bot & Gemini credentials before a live run
-        if: ${{ github.event_name == 'schedule' || github.event_name == 'push' || inputs.dry_run == false }}
+        if: ${{ github.event_name == 'schedule' || inputs.dry_run == false }}
         run: |
           if [ -z "$FIREBASE_BOT_EMAIL" ] || [ -z "$FIREBASE_BOT_PASSWORD" ]; then
             echo "::error::Secrets FIREBASE_BOT_EMAIL and FIREBASE_BOT_PASSWORD are required for live Firestore writes. Add them in Settings -> Secrets and variables -> Actions, or tick dry_run."
@@ -87,8 +83,6 @@ jobs:
           set -euo pipefail
           if [ "${{ github.event_name }}" = "schedule" ]; then
             ARGS="--prod"
-          elif [ "${{ github.event_name }}" = "push" ]; then
-            ARGS="--test"
           else
             ARGS="--${{ inputs.mode }}"
             if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi

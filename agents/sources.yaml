@@ -19,9 +19,9 @@ sources:
     default_location: "Kathmandu"
     default_category: "Construction & Infrastructure"
     list_container_selector: "main, #content, .table-responsive, table"
-    detail_container_selector: "main, #content, .notice-detail, .tender-detail, table"
-    link_selector: "a[href*='tender'], a[href*='notice'], a[href*='egp'], table tr a"
-    url_include_patterns: ["tender", "notice", "bid", "ifb"]
+    detail_container_selector: "main, #content, .notice-detail, .tender-detail, .project-detail, table"
+    link_selector: "a[href*='/projects/'], a[href*='tender'], a[href*='notice'], a[href*='egp'], table tr a"
+    url_include_patterns: ["/projects/", "tender", "notice", "bid", "ifb"]
 
   - id: ppmo-official
     name: "Public Procurement Monitoring Office (PPMO)"
@@ -249,7 +249,7 @@ sources:
     default_category: "Other"
     # Rojgari Sanjal individual listings use /job/detail/<slug>-<id>
     list_container_selector: "main, .job-list, .jobs-section"
-    detail_container_selector: ".job-detail, .job-description, .vacancy-detail, main, article"
+    detail_container_selector: ".job-details, .job-detail, .job-description, #job-description, .single-job, .vacancy-detail, .job-info, main, article"
     link_selector: "a[href*='/job/detail/'], .job-title a, h2 a, h3 a"
     url_include_regex: "^https://(?:www\\.)?rojgarisanjal\\.com/job/detail/[a-z0-9-]+/?$"
     url_exclude_patterns: ["/login", "/register", "/category/", "/tag/", "/about", "/contact"]

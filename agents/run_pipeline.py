@@ -213,6 +213,16 @@ def run_pipeline(
             )
             continue
 
+        # Apply verified Gemini title / company / category overrides (verified against page text)
+        if item.type == "job":
+            if written.extracted_title:
+                item.title = written.extracted_title
+            if written.extracted_company:
+                item.organization = written.extracted_company
+                notes = [n for n in notes if not n.startswith("Employer name not found")]
+            if written.extracted_category:
+                item.category = written.extracted_category
+
         confidence = ver.confidence_score
         if writer_note:
             notes.append(writer_note)

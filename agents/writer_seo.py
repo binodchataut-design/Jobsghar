@@ -4,15 +4,101 @@ from __future__ import annotations
 
 import os
 import re
-from typing import Optional
+import time
+from typing import Any, Callable, Optional, TypeVar
 from pydantic import BaseModel, Field
 
-from config import ScoutItem, extract_dictionary_skills, slugify
+from config import JOB_CATEGORIES, ScoutItem, extract_dictionary_skills, slugify
 
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
+_T = TypeVar("_T")
+_LAST_GEMINI_CALL_AT: float = 0.0
+
+
+def _is_retryable_gemini_error(exc: Exception) -> bool:
+    msg = f"{type(exc).__name__}: {exc}".upper()
+    return (
+        "429" in msg
+        or "503" in msg
+        or "RESOURCE_EXHAUSTED" in msg
+        or "UNAVAILABLE" in msg
+        or "RATE LIMIT" in msg
+    )
+
+
+def _parse_retry_delay_seconds(exc: Exception, attempt: int) -> float:
+    base = float(os.getenv("GEMINI_RETRY_BASE_SEC", "10.0"))
+    if base <= 0:
+        return 0.0
+    msg = str(exc)
+    m = re.search(r"retry\s+in\s+(\d+(?:\.\d+)?)s", msg, re.I) or re.search(
+        r"retryDelay['\"]?\s*[:=]\s*['\"]?(\d+(?:\.\d+)?)s", msg, re.I
+    )
+    if m:
+        try:
+            return min(65.0, max(5.0, float(m.group(1)) + 1.0))
+        except ValueError:
+            pass
+    return min(60.0, base * (2 ** attempt))
+
+
+def call_gemini_with_rate_limit(
+    fn: Callable[[], _T],
+    *,
+    label: str = "gemini",
+    api_key: str = "",
+    max_retries: int = 3,
+) -> _T:
+    """
+    Enforce at least GEMINI_MIN_INTERVAL_SEC (default 5.0s) between Gemini calls to stay within
+    the 15 RPM free-tier limit, and retry up to 3 times on HTTP 429 / 503 errors.
+    """
+    global _LAST_GEMINI_CALL_AT
+    min_interval = float(os.getenv("GEMINI_MIN_INTERVAL_SEC", "5.0"))
+
+    for attempt in range(max_retries + 1):
+        if min_interval > 0 and _LAST_GEMINI_CALL_AT > 0:
+            elapsed = time.monotonic() - _LAST_GEMINI_CALL_AT
+            wait = min_interval - elapsed
+            if wait > 0:
+                time.sleep(wait)
+
+        _LAST_GEMINI_CALL_AT = time.monotonic()
+        try:
+            return fn()
+        except Exception as exc:
+            if attempt < max_retries and _is_retryable_gemini_error(exc):
+                delay = _parse_retry_delay_seconds(exc, attempt)
+                err_short = _sanitize_error(exc, api_key)[:140]
+                print(
+                    f"[GEMINI RETRY {attempt + 1}/{max_retries}] {label} -> "
+                    f"waiting {delay:.1f}s after {err_short}"
+                )
+                if delay > 0:
+                    time.sleep(delay)
+                continue
+            raise
+    raise RuntimeError("Unreachable Gemini retry loop exit")
+
 
 class JobAiExtraction(BaseModel):
+    job_title: str = Field(
+        default="",
+        description="Exact job title stated on the page (must appear in the page text; never the company name, portal name, or 'Detail').",
+    )
+    company_name: str = Field(
+        default="",
+        description="Exact hiring company/organization name stated on the page (must appear in the page text; never the job portal name, LinkedIn, Facebook, or 'Detail').",
+    )
+    category: str = Field(
+        default="Other",
+        description=(
+            "Choose the single best JobsGhar category from these 10 exact values: "
+            + ", ".join(JOB_CATEGORIES)
+            + "."
+        ),
+    )
     overview: str = Field(
         default="",
         description="2-3 clear English sentences summarizing the role from facts on the page only.",
@@ -27,7 +113,7 @@ class JobAiExtraction(BaseModel):
     )
     additional: list[str] = Field(
         default_factory=list,
-        description="Additional factual details stated on the page (salary, benefits, vacancy count, working hours). Leave empty if not stated.",
+        description="Additional factual details stated on the page (salary, benefits, vacancy count, working hours). Do NOT repeat deadline, location, or job type. Leave empty if not stated.",
     )
     about_company: str = Field(
         default="",
@@ -66,7 +152,7 @@ class TenderAiExtraction(BaseModel):
     )
     submission_details: list[str] = Field(
         default_factory=list,
-        description="Concrete submission instructions, IFB/NCB number, fees, dates, or portal steps stated in the notice.",
+        description="Concrete submission instructions, IFB/NCB number, fees, or portal steps stated in the notice.",
     )
     about_company: str = Field(
         default="",
@@ -113,17 +199,25 @@ class WriterSeoOutput(BaseModel):
     keywords: list[str] = Field(default_factory=list)
     social_caption_fb: str = ""
     social_caption_tg: str = ""
-    # In-memory structured metadata for quality-gate checks (not written as extra Firestore fields)
+    # In-memory structured metadata for quality-gate & pipeline resolution (not written as extra Firestore fields)
     overview: str = ""
     responsibilities: list[str] = Field(default_factory=list)
+    extracted_title: str = ""
+    extracted_company: str = ""
+    extracted_category: str = ""
 
 
 _LEADING_HASH_RE = re.compile(r"^\s*#+\s*", re.M)
 _LEADING_BULLET_RE = re.compile(r"^\s*(?:[-•*]|\d+[.)])\s+")
+_REDUNDANT_ADDITIONAL_RE = re.compile(
+    r"^(?:application\s+)?(?:deadline|closing\s+date|apply\s+before|last\s+date|"
+    r"job\s+location|work\s+location|location|job\s+type|employment\s+type)\s*[:\-–]",
+    re.I,
+)
 
 
 def _strip_hash_headings(text: str) -> str:
-    """Remove any '#' markdown headings from job/tender text (rendered literally on job/tender pages)."""
+    """Remove any '#' markdown headings from AI-returned text (Python adds '## ' section headings itself)."""
     cleaned = _LEADING_HASH_RE.sub("", text or "")
     cleaned = cleaned.replace("###", "").replace("##", "")
     return re.sub(r"\n{3,}", "\n\n", cleaned).strip()
@@ -140,20 +234,75 @@ def _clean_items(items: list[str], limit: int = 15) -> list[str]:
     return list(dict.fromkeys(out))[:limit]
 
 
+def _norm_text(s: str) -> str:
+    return re.sub(r"[^a-z0-9\u0900-\u097f]+", " ", (s or "").lower()).strip()
+
+
+def appears_in_page_text(value: str, page_text: str) -> bool:
+    """Return True only when `value` genuinely appears in the source page text."""
+    v = _norm_text(value)
+    if len(v) < 3:
+        return False
+    hay = _norm_text(page_text)
+    if not hay:
+        return False
+    return v in hay
+
+
+def _resolve_valid_category(raw_cat: str) -> str:
+    cleaned = (raw_cat or "").strip().lower()
+    for official in JOB_CATEGORIES:
+        if official.lower() == cleaned:
+            return official
+    return ""
+
+
 def format_job_output(raw: JobAiExtraction, item: ScoutItem, deadline_ad: str = "") -> WriterSeoOutput:
-    """Build exact fixed JobsGhar job description and requirements in Python (no '#' headings)."""
+    """Build exact fixed JobsGhar job description and requirements in Python with '##' subheadings."""
+    from scout import _is_generic_title, _looks_like_company_name, _usable_org
+
+    source_blob = f"{item.title}\n{item.organization}\n{item.raw_text}"
+    ai_title = " ".join((raw.job_title or "").split()).strip(" -–|:")
+    if (
+        ai_title
+        and appears_in_page_text(ai_title, source_blob)
+        and not _is_generic_title(ai_title)
+        and not _looks_like_company_name(ai_title)
+    ):
+        resolved_title = ai_title[:180]
+    else:
+        resolved_title = ""
+
+    ai_company = " ".join((raw.company_name or "").split()).strip(" -–|:")
+    if (
+        ai_company
+        and appears_in_page_text(ai_company, source_blob)
+        and _usable_org(ai_company, page_url=item.source_url)
+    ):
+        resolved_company = ai_company[:160]
+    else:
+        resolved_company = ""
+
+    resolved_category = _resolve_valid_category(raw.category)
+
+    eff_title = resolved_title or item.title
+    eff_company = resolved_company or item.organization
+    eff_category = resolved_category or item.category
+
     overview = _strip_hash_headings(" ".join((raw.overview or "").split()))
     responsibilities = _clean_items(raw.responsibilities, limit=15)
     requirements = _clean_items(raw.requirements, limit=15)
-    additional = _clean_items(raw.additional, limit=10)
+    additional = [
+        a for a in _clean_items(raw.additional, limit=10) if not _REDUNDANT_ADDITIONAL_RE.match(a)
+    ]
 
     parts: list[str] = []
     if overview:
         parts.append(overview)
     if responsibilities:
-        parts.append("Key Responsibilities\n" + "\n".join(f"- {r}" for r in responsibilities))
+        parts.append("## Key Responsibilities\n" + "\n".join(f"- {r}" for r in responsibilities))
     if additional:
-        parts.append("Additional Information\n" + "\n".join(f"- {a}" for a in additional))
+        parts.append("## Additional Information\n" + "\n".join(f"- {a}" for a in additional))
 
     summary_en = "\n\n".join(parts).strip()[:4800]
     requirements_text = "\n".join(f"- {r}" for r in requirements)[:4800]
@@ -164,17 +313,17 @@ def format_job_output(raw: JobAiExtraction, item: ScoutItem, deadline_ad: str = 
             f"Apply at the original source ({item.source_name}): {item.source_url}"
         )[:1450]
 
-    dict_skills = extract_dictionary_skills(f"{item.title}\n{summary_en}\n{requirements_text}")
+    dict_skills = extract_dictionary_skills(f"{eff_title}\n{summary_en}\n{requirements_text}")
     skills = list(dict.fromkeys(_clean_items(raw.skills, limit=12) + dict_skills))[:15]
     dl_text = f" Deadline: {deadline_ad}." if deadline_ad else ""
-    seo_title = (raw.seo_title.strip() or f"{item.title[:46].strip()} | JobsGhar")[:60]
+    seo_title = (raw.seo_title.strip() or f"{eff_title[:46].strip()} | JobsGhar")[:60]
     meta_desc = (
         raw.meta_description.strip()
-        or f"{item.organization} — {item.title} ({item.location}).{dl_text} Verified details on JobsGhar."
+        or f"{eff_company} — {eff_title} ({item.location}).{dl_text} Verified details on JobsGhar."
     )[:155]
-    slug = slugify(raw.slug or f"{item.organization}-{item.title}", 72)
+    slug = slugify(raw.slug or f"{eff_company}-{eff_title}", 72)
     keywords = list(
-        dict.fromkeys(_clean_items(raw.keywords, limit=8) + skills[:4] + [item.category, f"{item.location} Nepal"])
+        dict.fromkeys(_clean_items(raw.keywords, limit=8) + skills[:4] + [eff_category, f"{item.location} Nepal"])
     )[:12]
 
     return WriterSeoOutput(
@@ -193,11 +342,14 @@ def format_job_output(raw: JobAiExtraction, item: ScoutItem, deadline_ad: str = 
         social_caption_tg="",
         overview=overview,
         responsibilities=responsibilities,
+        extracted_title=resolved_title,
+        extracted_company=resolved_company,
+        extracted_category=resolved_category,
     )
 
 
 def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: str = "") -> WriterSeoOutput:
-    """Build exact fixed JobsGhar tender description and eligibility in Python (no '#' headings)."""
+    """Build exact fixed JobsGhar tender description and eligibility in Python with '##' subheadings."""
     overview = _strip_hash_headings(" ".join((raw.overview or "").split()))
     scope = _clean_items(raw.scope_of_work, limit=15)
     eligibility = _clean_items(raw.eligibility, limit=15)
@@ -207,9 +359,9 @@ def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: 
     if overview:
         parts.append(overview)
     if scope:
-        parts.append("Scope of Work\n" + "\n".join(f"- {s}" for s in scope))
+        parts.append("## Scope of Work\n" + "\n".join(f"- {s}" for s in scope))
     if submission:
-        parts.append("Submission Details\n" + "\n".join(f"- {d}" for d in submission))
+        parts.append("## Submission Details\n" + "\n".join(f"- {d}" for d in submission))
 
     summary_en = "\n\n".join(parts).strip()[:4800]
     requirements_text = "\n".join(f"- {e}" for e in eligibility)[:4800]
@@ -278,32 +430,6 @@ def format_blog_output(raw: BlogAiExtraction, item: ScoutItem) -> WriterSeoOutpu
     )
 
 
-def _blog_fallback(item: ScoutItem) -> WriterSeoOutput:
-    """Editorial fallback for blogs only when GEMINI_API_KEY is unset (never used for jobs/tenders)."""
-    body = (
-        f"## Overview\n\n{item.title} — a practical step-by-step guide tailored for job seekers "
-        f"and professionals in Nepal.\n\n### Practical Steps\n\n"
-        f"- Follow official notice instructions and formatting rules carefully\n"
-        f"- Keep your CV clean, ATS-readable, and tailored to the vacancy keywords\n"
-        f"- Double-check dates (BS/AD), contact details, and required documents before applying"
-    )
-    return WriterSeoOutput(
-        summary_en=body,
-        summary_np="",
-        requirements=[],
-        requirements_text="",
-        skills=[],
-        about_company="",
-        how_to_apply="Explore free ATS-ready templates at https://jobsghar.com/resume-builder",
-        seo_title=f"{item.title[:46].strip()} | JobsGhar"[:60],
-        meta_description=f"{item.title} — practical Nepal career guide on JobsGhar."[:155],
-        slug=slugify(item.title, 72),
-        keywords=list(dict.fromkeys((item.keywords_hint or []) + [item.category, "Nepal", "JobsGhar"]))[:10],
-        social_caption_fb="",
-        social_caption_tg="",
-    )
-
-
 def _sanitize_error(exc: Exception, api_key: str) -> str:
     msg = f"{type(exc).__name__}: {exc}"
     if api_key:
@@ -318,21 +444,16 @@ def generate_writer_seo(
     """
     Extract structured fields with Gemini (default: gemini-3.5-flash-lite) and build fixed
     JobsGhar text in Python.
-    - For jobs & tenders: NEVER falls back to raw portal text. If GEMINI_API_KEY is missing
-      or Gemini fails, prints the full error (never the key) and returns (None, reason) so
-      the pipeline skips the item cleanly.
-    - For blogs: keeps ## / ### markdown headings; falls back to editorial template if key unset.
+    - Enforces >= 5s spacing between Gemini calls and retries up to 3x on HTTP 429 / 503.
+    - NEVER falls back to raw portal text or short stub blogs. If GEMINI_API_KEY is missing
+      or Gemini fails after retries, prints the full error (never the key) and returns
+      (None, reason) so the pipeline skips the item cleanly.
     """
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     model_name = os.getenv("GEMINI_TEXT_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
 
     if not api_key:
-        if item.type == "blog":
-            return (
-                _blog_fallback(item),
-                "GEMINI_API_KEY not set; generated deterministic editorial blog draft",
-            )
-        reason = "Skipped: GEMINI_API_KEY is not set (raw portal text is never published)"
+        reason = "Skipped: GEMINI_API_KEY is not set"
         print(f"[GEMINI SKIP] {item.type.upper()} '{item.title[:60]}' -> {reason}")
         return None, reason
 
@@ -352,17 +473,27 @@ def generate_writer_seo(
                 f"Category: {item.category}\n"
                 f"Context:\n{item.raw_text[:5000]}\n"
             )
-            resp = client.models.generate_content(
-                model=model_name,
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    response_mime_type="application/json",
-                    response_schema=BlogAiExtraction,
-                    temperature=0.3,
+            resp = call_gemini_with_rate_limit(
+                lambda: client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json",
+                        response_schema=BlogAiExtraction,
+                        temperature=0.3,
+                    ),
                 ),
+                label=f"BLOG '{item.title[:48]}'",
+                api_key=api_key,
             )
             parsed = BlogAiExtraction.model_validate_json(resp.text)
             return format_blog_output(parsed, item), None
+
+        no_deadline_rule = (
+            "6. No deadline is stated on the page: do NOT mention any deadline, closing date, or expiry date anywhere in your output.\n"
+            if not deadline_ad
+            else ""
+        )
 
         if item.type == "tender":
             prompt = (
@@ -370,70 +501,88 @@ def generate_writer_seo(
                 "STRICT RULES:\n"
                 "1. Use ONLY facts present on the source page. Leave any field empty if not stated.\n"
                 "2. Ignore menus, adverts, related jobs, login/sign up links, share buttons, and cookie notices.\n"
-                "3. Preserve all factual details (scope, eligibility, IFB/NCB numbers, fees, dates, submission steps) "
+                "3. Preserve all factual details (scope, eligibility, IFB/NCB numbers, fees, submission steps) "
                 "using light word/sentence rephrasing so text is original and copyright-safe.\n"
                 "4. NEVER include '#' or '###' markdown headings in any field.\n"
-                "5. Write English fields in English only.\n\n"
+                "5. Write English fields in English only.\n"
+                f"{no_deadline_rule}\n"
                 f"Title: {item.title}\n"
                 f"Organization: {item.organization}\n"
                 f"Location: {item.location}\n"
                 f"Notice/IFB #: {item.notice_number or 'Not stated'} | Budget: {item.estimated_budget or 'Not stated'}\n"
-                f"Deadline (AD): {deadline_ad or 'Not stated'} | Deadline (BS): {item.deadline_bs or 'Not stated'}\n"
+                f"Deadline (AD): {deadline_ad or 'Not stated'} | Deadline (BS): {(item.deadline_bs if deadline_ad else None) or 'Not stated'}\n"
                 f"Source: {item.source_name} ({item.source_url})\n\n"
                 f"Extracted source page text:\n{item.raw_text[:7000]}\n"
             )
-            resp = client.models.generate_content(
-                model=model_name,
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    response_mime_type="application/json",
-                    response_schema=TenderAiExtraction,
-                    temperature=0.2,
+            resp = call_gemini_with_rate_limit(
+                lambda: client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json",
+                        response_schema=TenderAiExtraction,
+                        temperature=0.2,
+                    ),
                 ),
+                label=f"TENDER '{item.title[:48]}'",
+                api_key=api_key,
             )
             parsed = TenderAiExtraction.model_validate_json(resp.text)
             return format_tender_output(parsed, item, deadline_ad=deadline_ad), None
 
         # Job extraction
         dict_skills = extract_dictionary_skills(f"{item.title}\n{item.raw_text}")
+        allowed_cats = ", ".join(JOB_CATEGORIES)
         prompt = (
             "You are JobsGhar's newsroom editor extracting structured facts from a Nepal job posting.\n"
             "STRICT RULES:\n"
             "1. Use ONLY facts present on the source page. Leave any field empty if not stated.\n"
-            "2. Ignore menus, adverts, related jobs, login/sign up links, share buttons, and cookie notices.\n"
-            "3. Preserve ALL factual details (responsibilities, technical skills, tools, qualifications, "
+            "2. Extract the exact `job_title` and `company_name` ONLY if they appear verbatim in the page text. "
+            "Never put the company name as `job_title`, never put the job portal name (JobsNepal, KantipurJob, MeroJob, etc.), "
+            "LinkedIn/Facebook links, or 'Detail' as `company_name`.\n"
+            f"3. Choose `category` as EXACTLY one of: {allowed_cats}.\n"
+            "4. Ignore menus, adverts, related jobs, login/sign up links, share buttons, and cookie notices.\n"
+            "5. Preserve ALL factual details (responsibilities, technical skills, tools, qualifications, "
             "experience years, vacancy count, salary/benefits if stated, application steps) using light "
             "word/sentence rephrasing so text is original and copyright-safe.\n"
-            "4. NEVER include '#' or '###' markdown headings in any field.\n"
-            "5. Put duties in `responsibilities` and eligibility/education/experience/skills in `requirements` "
+            "6. NEVER include '#' or '###' markdown headings in any field.\n"
+            "7. Put duties in `responsibilities` and eligibility/education/experience/skills in `requirements` "
             "(do NOT repeat requirements inside overview or responsibilities).\n"
-            "6. Write English fields in English only.\n\n"
-            f"Title: {item.title}\n"
-            f"Company: {item.organization}\n"
+            "8. Do NOT repeat deadline, location, or job type (Full-time/Part-time/Contract) inside `additional`.\n"
+            "9. Write English fields in English only.\n"
+            + (
+                "10. No deadline is stated on the page: do NOT mention any deadline, closing date, or expiry date anywhere in your output.\n"
+                if not deadline_ad
+                else ""
+            )
+            + "\n"
+            f"Candidate Title: {item.title}\n"
+            f"Candidate Company: {item.organization or 'Not stated'}\n"
             f"Location: {item.location}\n"
-            f"Category: {item.category}\n"
             f"Employment Type: {item.job_type} | Experience: {item.experience_level}\n"
             f"Education: {item.education or 'Not stated'} | Vacancy Count: {item.vacancy_count or 'Not stated'}\n"
             f"Salary: {item.salary or 'Not stated'}\n"
-            f"Deadline (AD): {deadline_ad or 'Not stated'} | Deadline (BS): {item.deadline_bs or 'Not stated'}\n"
+            f"Deadline (AD): {deadline_ad or 'Not stated'} | Deadline (BS): {(item.deadline_bs if deadline_ad else None) or 'Not stated'}\n"
             f"Detected skills: {', '.join(dict_skills) if dict_skills else 'None'}\n"
             f"Source: {item.source_name} ({item.source_url})\n\n"
             f"Extracted source page text:\n{item.raw_text[:7000]}\n"
         )
-        resp = client.models.generate_content(
-            model=model_name,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=JobAiExtraction,
-                temperature=0.2,
+        resp = call_gemini_with_rate_limit(
+            lambda: client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    response_schema=JobAiExtraction,
+                    temperature=0.2,
+                ),
             ),
+            label=f"JOB '{item.title[:48]}'",
+            api_key=api_key,
         )
         parsed = JobAiExtraction.model_validate_json(resp.text)
         return format_job_output(parsed, item, deadline_ad=deadline_ad), None
     except Exception as exc:
         err_detail = _sanitize_error(exc, api_key)
         print(f"[GEMINI ERROR] model={model_name} | {item.type.upper()} '{item.title[:60]}' -> {err_detail}")
-        if item.type == "blog":
-            return _blog_fallback(item), f"Gemini blog error ({type(exc).__name__}); used editorial fallback"
         return None, f"Skipped: Gemini call failed ({err_detail})"

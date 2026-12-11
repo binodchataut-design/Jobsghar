@@ -24,13 +24,22 @@ from config import (
 
 SCAM_PATTERNS = [
     re.compile(r"\bregistration\s+fee\b", re.I),
+    re.compile(r"\bjoining\s+fee\b", re.I),
+    re.compile(r"\bmembership\s+fee\b", re.I),
+    re.compile(r"\bentry\s+fee\b", re.I),
+    re.compile(r"\btraining\s+fee\b", re.I),
     re.compile(r"\bdeposit\s+money\b", re.I),
     re.compile(r"\bpay\s+to\s+apply\b", re.I),
     re.compile(r"\badvance\s+fee\b", re.I),
     re.compile(r"\bprocessing\s+charge\b", re.I),
     re.compile(r"\bsecurity\s+deposit\b.*?\bjob\b", re.I),
     re.compile(r"\bguaranteed\s+visa\b", re.I),
+    re.compile(r"\bcommission[\s-]+only\b", re.I),
+    re.compile(r"\b100%\s+commission\b", re.I),
+    re.compile(r"\bpurely\s+(?:on\s+)?commission\b", re.I),
+    re.compile(r"\bno\s+(?:fixed|basic|base)\s+salary\b", re.I),
     re.compile(r"दर्ता\s*शुल्क\s*पठाउनु", re.I),
+    re.compile(r"सदस्यता\s*शुल्क", re.I),
 ]
 
 REL_TODAY_RE = re.compile(r"\b(?:expires?|ends?|closing|closes?)\s+today\b|\blast\s+day\b", re.I)
@@ -90,6 +99,7 @@ class VerificationResult(BaseModel):
     reason: str = ""
     dedupe_hash: str
     resolved_deadline_ad: str = ""
+    has_explicit_deadline: bool = True
     confidence_score: str = "yellow"  # green | yellow | red
     confidence_notes: list[str] = Field(default_factory=list)
 
@@ -261,6 +271,7 @@ def verify_item(
             if rel_note:
                 notes.append(rel_note)
 
+    has_explicit_deadline = False
     if item.type in ("job", "tender"):
         if deadline_ad:
             try:
@@ -271,12 +282,12 @@ def verify_item(
                         reason=f"Expired deadline ({deadline_ad})",
                         dedupe_hash="",
                     )
+                has_explicit_deadline = True
             except ValueError:
                 deadline_ad = ""
-                notes.append("Could not parse deadline format; defaulted to +14d for review")
+                notes.append("Could not parse deadline format; verify deadline manually")
         if not deadline_ad:
-            deadline_ad = (today + timedelta(days=14)).isoformat()
-            notes.append("No explicit deadline found on source page; set +14d placeholder to verify")
+            notes.append("No deadline stated on source page — verify before publishing")
 
     # 2. Compute deterministic SHA-256 dedupe hashes (URL-canonical + title/org/deadline + loose)
     title_org_hash = compute_dedupe_hash(item.title, item.organization, deadline_ad)
@@ -332,7 +343,7 @@ def verify_item(
     if (item.organization or "").strip().lower() in ("nepal employer", ""):
         notes.append("Employer name not found on source page - set the company name before publishing")
 
-    if not url_ok or prior_rejections >= 3:
+    if not url_ok or prior_rejections >= 3 or (item.type in ("job", "tender") and not has_explicit_deadline):
         confidence = "red"
     elif item.source_trusted and len(notes) == 0:
         confidence = "green"
@@ -346,6 +357,7 @@ def verify_item(
         accepted=True,
         dedupe_hash=canonical_doc_id,
         resolved_deadline_ad=deadline_ad,
+        has_explicit_deadline=has_explicit_deadline,
         confidence_score=confidence,
         confidence_notes=notes,
     )
@@ -360,11 +372,28 @@ _FORBIDDEN_NOISE_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 ]
 
 
+_GENERIC_REQ_RE = re.compile(
+    r"^(?:good|strong|excellent|basic|fluent|proficient|must\s+have|should\s+have|candidate\s+must)?\s*"
+    r"(?:communication|interpersonal|computer|ms\s+office|team\s+player|hardworking|positive\s+attitude|"
+    r"willing\s+to\s+learn|self[\s-]+motivated|english|nepali|smart\s+personality|pleasant\s+personality|"
+    r"two[\s-]+wheeler|driving\s+licen[cs]e|age\s+between|fresher|experienced|graduate|bachelor|plus\s+two|\+2|slc|see)\b",
+    re.I,
+)
+
+
+def _is_generic_requirement(req: str) -> bool:
+    s = " ".join((req or "").split()).strip(" -•*.,;:")
+    if len(s) < 18:
+        return True
+    return bool(_GENERIC_REQ_RE.search(s)) and len(s) < 75
+
+
 def verify_draft_quality(item: ScoutItem, written: object) -> tuple[bool, str]:
     """
     Post-extraction quality gate applied after writer_seo formatting:
-    - Jobs: must have an overview AND at least 2 responsibilities OR 2 requirements;
-      must NOT contain '###', 'Login', 'Sign up', 'Related Jobs', or 'Cookie'.
+    - Jobs: must have valid distinct title & company, an overview, and either >= 2 responsibilities
+      or >= 2 concrete (non-generic) requirements; must NOT contain '###', 'Login', 'Sign up',
+      'Related Jobs', or 'Cookie'.
     - Tenders: must have non-empty overview/summary and must NOT contain forbidden noise.
     - Blogs: allowed to use ## / ### headings; only requires >= 60 chars.
     """
@@ -392,11 +421,23 @@ def verify_draft_quality(item: ScoutItem, written: object) -> tuple[bool, str]:
             return False, "Tender notice summary too short"
         return True, ""
 
-    # Job quality gate: require overview + (>=2 responsibilities OR >=2 requirements)
+    # Validate resolved title & company for jobs
+    from scout import _is_generic_title, _looks_like_company_name, _norm_cmp, _usable_org
+
+    eff_title = str(getattr(written, "extracted_title", "") or "").strip() or (item.title or "").strip()
+    eff_company = str(getattr(written, "extracted_company", "") or "").strip() or (item.organization or "").strip()
+    if not eff_title or _is_generic_title(eff_title) or _looks_like_company_name(eff_title):
+        return False, f"Rejected: unclear or invalid job title ('{eff_title}')"
+    if not eff_company or not _usable_org(eff_company, page_url=item.source_url):
+        return False, f"Rejected: unclear or invalid company name ('{eff_company}')"
+    if _norm_cmp(eff_title) == _norm_cmp(eff_company):
+        return False, f"Rejected: job title equals company name ('{eff_title}')"
+
+    # Job quality gate: require overview + (>=2 responsibilities OR >=2 concrete requirements)
     if not overview:
         # Derive overview from first paragraph if caller passed a pre-built WriterSeoOutput
         first_para = summary_en.split("\n\n")[0].strip() if summary_en else ""
-        if first_para and not first_para.startswith(("Key Responsibilities", "Additional Information", "-")):
+        if first_para and not first_para.startswith(("## ", "Key Responsibilities", "Additional Information", "-")):
             overview = first_para
     if not overview:
         return False, "Rejected: job draft is missing an overview"
@@ -408,6 +449,15 @@ def verify_draft_quality(item: ScoutItem, written: object) -> tuple[bool, str]:
             for ln in section.splitlines()
             if ln.strip().startswith("- ")
         ]
+
+    if len(responsibilities) == 0:
+        concrete_reqs = [r for r in requirements if not _is_generic_requirement(r)]
+        if len(concrete_reqs) < 2:
+            return (
+                False,
+                f"Rejected: job has no responsibilities and only generic requirements "
+                f"(got 0 responsibilities, {len(concrete_reqs)}/{len(requirements)} concrete requirements)",
+            )
 
     if len(responsibilities) < 2 and len(requirements) < 2:
         return (

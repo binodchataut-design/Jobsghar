@@ -72,10 +72,36 @@ EXPIRES_TODAY_RE = re.compile(
     re.I,
 )
 IFB_RE = re.compile(r"\b((?:IFB|NCB|ICB|PSC|ADV|CONTRACT)[\s:/#-]*[A-Z0-9/-]{3,32})\b", re.I)
+_SAL_NUM = r"(?:\d+(?:\.\d+)?\s*(?:k|lakh|lakhs|lac|lacs)\b|\d{1,3}(?:,\d{2,3})+|\d{4,7})"
 SALARY_RE = re.compile(
-    r"(?:NPR|NRs\.?|Rs\.?)\s*[\d,]+(?:\s*[-–to]+\s*(?:NPR|NRs\.?|Rs\.?)?\s*[\d,]+)?",
+    rf"\b(?:NPR|NRs\.?|Rs\.?)\s*{_SAL_NUM}"
+    rf"(?:\s*(?:[-–—]|\bto\b)\s*(?:(?:NPR|NRs\.?|Rs\.?)\s*)?{_SAL_NUM})?"
+    rf"(?:\s*(?:/|per)\s*(?:month|mo|annum|year|yr|day))?",
     re.I,
 )
+
+
+def _extract_salary(text: str) -> str:
+    """Extract a realistic Nepal salary figure or range (e.g. 'Nrs. 20K-25K', 'NPR 40,000 - 60,000')."""
+    for m in SALARY_RE.finditer(text or ""):
+        raw = " ".join(m.group(0).split()).strip(" ,.;:")
+        # Validate the first numeric token is a realistic salary amount
+        num_m = re.search(r"(\d+(?:,\d+)*(?:\.\d+)?)\s*(k|lakh|lakhs|lac|lacs)?", raw, re.I)
+        if not num_m:
+            continue
+        try:
+            val = float(num_m.group(1).replace(",", ""))
+        except ValueError:
+            continue
+        unit = (num_m.group(2) or "").lower()
+        if unit == "k" and val < 5:
+            continue
+        if unit in ("lakh", "lakhs", "lac", "lacs") and val < 0.1:
+            continue
+        if not unit and val < 1000:
+            continue
+        return raw[:80]
+    return ""
 
 MONTH_MAP = {
     "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
@@ -138,12 +164,25 @@ def _extract_deadlines(text: str) -> tuple[str, str | None]:
 # ----------------------------------------------------------------------------------------------
 GENERIC_TITLES = (
     "about company", "about us", "log in", "login", "sign in", "home", "job detail", "job details",
-    "jobs", "job", "search", "vacancy", "vacancies", "career", "careers", "apply now", "apply",
-    "job sewa", "easiest way to get your new job", "find jobs", "latest jobs", "job listing",
+    "detail", "details", "jobs", "job", "search", "vacancy", "vacancies", "career", "careers",
+    "apply now", "apply", "job sewa", "easiest way to get your new job", "find jobs",
+    "latest jobs", "job listing", "view detail", "view details",
 )
 GENERIC_ORGS = (
     "log in", "login", "sign in", "about company", "about us", "view profile", "view all jobs",
-    "visit", "follow", "apply now", "share", "report", "save", "nepal employer", "employer", "company",
+    "visit", "follow", "apply now", "share", "report", "save", "nepal employer", "employer",
+    "company", "detail", "details", "job detail", "job details", "vacancy detail", "view detail",
+    "home", "jobs", "search", "career", "careers", "unknown", "n/a", "confidential",
+)
+PORTAL_NAME_SUBSTRINGS = (
+    "jobsnepal", "jobs nepal", "kantipurjob", "kantipur job", "merojob", "mero job",
+    "kumarijob", "kumari job", "ramrojob", "ramro job", "merorojgari", "mero rojgari",
+    "rollingnexus", "rolling nexus", "necojobs", "neco jobs", "rojgarisanjal", "rojgari sanjal",
+    "jobejee", "jobsghar", "linkedin", "facebook", "post at ", "twitter", "instagram",
+)
+_COMPANY_SUFFIX_RE = re.compile(
+    r"\b(?:pvt\.?\s*ltd\.?|private\s+limited|p\.?\s*ltd\.?|limited|ltd\.?|inc\.?|llc|corp\.?|corporation)\s*$",
+    re.I,
 )
 TENDER_TITLE_RE = re.compile(
     r"(\btender\b|\bsealed\s+quotations?\b|\bquotations?\b|invitation\s+for\s+(?:bids?|quotations?|proposals?|"
@@ -160,6 +199,10 @@ _UI_LINE_WORDS = (
 )
 
 
+def _norm_cmp(s: str) -> str:
+    return re.sub(r"[^a-z0-9\u0900-\u097f]+", " ", (s or "").lower()).strip()
+
+
 def _clean_title(t: str) -> str:
     t = " ".join((t or "").split())
     # "Accountant | MeroJob" / "Accountant - Jobs in Nepal" -> keep the first segment only for <title> style strings
@@ -172,7 +215,13 @@ def _is_generic_title(t: str) -> bool:
         return True
     if low in GENERIC_TITLES:
         return True
+    if any(p in low for p in PORTAL_NAME_SUBSTRINGS):
+        return True
     return any(g in low for g in ("easiest way to get", "job sewa —", "job sewa -", "sign in to", "log in to"))
+
+
+def _looks_like_company_name(t: str) -> bool:
+    return bool(_COMPANY_SUFFIX_RE.search((t or "").strip()))
 
 
 def _slug_of(url: str) -> str:
@@ -186,16 +235,19 @@ def slug_title(url: str) -> str:
     return re.sub(r"[-_]+", " ", _slug_of(url)).strip().title()
 
 
-def pick_title(candidates: list[str], url: str) -> str:
+def pick_title(candidates: list[str], url: str, exclude_org: str = "") -> str:
     """
-    First candidate that is not generic and (when ASCII) shares at least one word with the URL slug.
-    Falls back to a title built from the URL slug. Devanagari titles skip the slug check because the
-    URL slug is a Latin transliteration.
+    First candidate that is not generic, not a company name, not equal to exclude_org, and
+    (when ASCII) shares at least one word with the URL slug. Falls back to a title built from
+    the URL slug. Devanagari titles skip the slug check because the URL slug is a Latin transliteration.
     """
     slug_tokens = [t for t in re.split(r"[-_]+", _slug_of(url).lower()) if len(t) > 2]
+    org_norm = _norm_cmp(exclude_org)
     for raw in candidates:
         c = _clean_title(raw)
-        if not c or _is_generic_title(c):
+        if not c or _is_generic_title(c) or _looks_like_company_name(c):
+            continue
+        if org_norm and _norm_cmp(c) == org_norm:
             continue
         if c.isascii() and len(slug_tokens) >= 2:
             ctoks = re.findall(r"[a-z0-9]+", c.lower())
@@ -212,11 +264,26 @@ def classify_type(title: str, default: str) -> str:
     return default
 
 
-def _usable_org(name: str) -> bool:
-    n = " ".join((name or "").split())
+def _usable_org(name: str, page_url: str = "") -> bool:
+    n = " ".join((name or "").split()).strip(" -–|:.")
     if not (3 <= len(n) <= 100):
         return False
-    return n.lower() not in GENERIC_ORGS and not n.lower().startswith(("log in", "sign in"))
+    low = n.lower()
+    if low in GENERIC_ORGS:
+        return False
+    if low.startswith(("log in", "sign in", "detail", "view ", "apply ", "post at ")):
+        return False
+    if any(p in low for p in PORTAL_NAME_SUBSTRINGS):
+        return False
+    if page_url:
+        host_base = urlparse(page_url).netloc.lower().replace("www.", "").split(".")[0]
+        if host_base and len(host_base) >= 4 and re.sub(r"[^a-z0-9]+", "", low) in (
+            host_base,
+            f"{host_base}com",
+            f"{host_base}comnp",
+        ):
+            return False
+    return True
 
 
 def _org_slug_from_href(href: str) -> str:
@@ -233,32 +300,42 @@ def _org_slug_from_href(href: str) -> str:
 
 
 def _org_from_links(soup: BeautifulSoup, page_url: str) -> str:
-    """Employer name from employer/company/organization links (text, image alt, title attr, or URL slug)."""
+    """Employer name from same-site employer/company/organization links (ignoring LinkedIn/Facebook/external links)."""
     for a in soup.select(
         "a[href*='/employer/'], a[href*='/company/'], a[href*='/organization/'], "
         "a[href*='/organisation/'], a[href*='/companies/']"
     )[:12]:
-        href = a.get("href") or ""
+        href = (a.get("href") or "").strip()
+        if not href:
+            continue
+        full_href = urljoin(page_url, href)
+        if _is_social_host(full_href) or not _same_site(page_url, full_href):
+            continue
         text = " ".join(a.get_text(" ", strip=True).split())
         img = a.find("img")
         alt = (img.get("alt") or "").strip() if img else ""
         for cand in (text, alt, (a.get("title") or "").strip()):
-            if _usable_org(cand) and not cand.endswith(("...", "…")):
+            if _usable_org(cand, page_url=page_url) and not cand.endswith(("...", "…")):
                 return " ".join(cand.split())
-        slug = _org_slug_from_href(urljoin(page_url, href))
-        if _usable_org(slug):
+        slug = _org_slug_from_href(full_href)
+        if _usable_org(slug, page_url=page_url):
             return slug
     return ""
 
 
-def _org_from_text(text: str) -> str:
+def _org_from_text(text: str, page_url: str = "") -> str:
     """JobsNepal-style pages print the employer on the line right after 'Apply before <date>'."""
     lines = [ln.strip() for ln in (text or "").splitlines() if ln.strip()]
     for i, ln in enumerate(lines[:60]):
         if re.match(r"(?i)^(apply\s+before|deadline|closing\s+date|job\s+posted\s+on)\b", ln) and i + 1 < len(lines):
             for nxt in lines[i + 1: i + 3]:
                 low = nxt.lower()
-                if 3 <= len(nxt) <= 80 and not any(w in low for w in _UI_LINE_WORDS) and not re.search(r"\d{4}", nxt):
+                if (
+                    3 <= len(nxt) <= 80
+                    and not any(w in low for w in _UI_LINE_WORDS)
+                    and not re.search(r"\d{4}", nxt)
+                    and _usable_org(nxt, page_url=page_url)
+                ):
                     return nxt
     return ""
 
@@ -667,7 +744,7 @@ def _extract_detail_page(
             if src and not src.startswith("data:"):
                 extracted["logo_hint"] = urljoin(url, src)
                 break
-    if extracted.get("organization") and not _usable_org(str(extracted["organization"])):
+    if extracted.get("organization") and not _usable_org(str(extracted["organization"]), page_url=url):
         extracted.pop("organization")
     if not extracted.get("organization"):
         for sel in (
@@ -677,7 +754,7 @@ def _extract_detail_page(
             node = soup.select_one(sel)
             if node:
                 name = " ".join(node.get_text(" ", strip=True).split())
-                if _usable_org(name) and not name.endswith(("...", "…")):
+                if _usable_org(name, page_url=url) and not name.endswith(("...", "…")):
                     extracted["organization"] = name
                     break
     if not extracted.get("organization"):
@@ -714,17 +791,17 @@ def _extract_detail_page(
 
     extracted["raw_text"] = combined[:8000]
     if not extracted.get("organization"):
-        text_org = _org_from_text(plain_text or combined)
-        if _usable_org(text_org):
+        text_org = _org_from_text(plain_text or combined, page_url=url)
+        if _usable_org(text_org, page_url=url):
             extracted["organization"] = text_org
 
     # Extract notice/IFB number, salary, vacancy count, education hints
     ifb_m = IFB_RE.search(combined)
     if ifb_m:
         extracted["notice_number"] = ifb_m.group(1).strip()[:80]
-    sal_m = SALARY_RE.search(combined)
-    if sal_m:
-        extracted["salary"] = sal_m.group(0).strip()[:80]
+    sal = _extract_salary(combined)
+    if sal:
+        extracted["salary"] = sal
     if not extracted.get("vacancy_count"):
         vac_m = _VACANCY_COUNT_RE.search(combined)
         if vac_m:
@@ -848,10 +925,16 @@ def _ideas_from_headings(headings: list[str], how_many: int, avoid: list[str]) -
             + '\n\nReturn JSON: [{"topic": "...", "category": "...", "keywords": ["...", "..."]}]'
         )
         model_name = os.getenv("GEMINI_TEXT_MODEL", "gemini-3.5-flash-lite")
-        resp = client.models.generate_content(
-            model=model_name,
-            contents=prompt,
-            config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.7),
+        from writer_seo import call_gemini_with_rate_limit
+
+        resp = call_gemini_with_rate_limit(
+            lambda: client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.7),
+            ),
+            label="scout._ideas_from_headings",
+            api_key=api_key,
         )
         data = json.loads(resp.text)
         out: list[dict[str, Any]] = []
@@ -1196,9 +1279,11 @@ def run_scout(
                                 stat.debug_samples.append(f"NOT-A-LISTING {full_url}")
                             continue
 
-                        org = detail.get("organization") or default_org
+                        org = detail.get("organization") or (default_org if src.get("trusted") else "")
                         final_title = pick_title(
-                            list(detail.get("title_candidates") or []) + [title], full_url
+                            list(detail.get("title_candidates") or []) + [title],
+                            full_url,
+                            exclude_org=org,
                         )
                         final_type = classify_type(final_title, item_type)
                         raw_loc = detail.get("location") or src.get("default_location", "Kathmandu")

@@ -149,13 +149,45 @@ def test_card_renders_nepali_and_long_text():
     assert path.exists() and data_url.startswith("data:image/jpeg;base64,")
 
 
-def test_jobs_and_tenders_are_skipped_without_gemini_key(monkeypatch):
+def test_all_items_including_blogs_are_skipped_without_gemini_key(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     from run_pipeline import run_pipeline
     drafts = run_pipeline(mode="test", dry_run=True, offline=True)
-    # Never publish raw portal text: jobs and tenders must be skipped without GEMINI_API_KEY
-    assert all(d.type == "blog" for d in drafts)
-    assert len(drafts) >= 1
+    # Never publish raw portal text or short fallback blogs when GEMINI_API_KEY is missing
+    assert drafts == []
+
+
+def test_bolpatra_projects_url_matches():
+    src = _src("bolpatra-egp")
+    assert scout._url_matches_source(
+        "https://bolpatra.gov.np/projects/d94b9dac-8034-43fa-82b4-f012b570a13b", src
+    )
+
+
+def test_external_social_and_portal_employers_are_ignored():
+    html = (
+        '<a href="https://www.linkedin.com/company/jobsnepal">Jobs Nepal post at LinkedIn</a>'
+        '<a href="/company/detail">Detail</a>'
+        '<a href="/company/kantipurjob-com">Kantipurjob Com</a>'
+        '<a href="/employer/himalayan-bank/12">Himalayan Bank</a>'
+    )
+    soup = BeautifulSoup(html, "lxml")
+    assert _org_from_links(soup, "https://www.jobsnepal.com/accountant-123") == "Himalayan Bank"
+    assert not scout._usable_org("Jobs Nepal post at LinkedIn", "https://www.jobsnepal.com/x")
+    assert not scout._usable_org("Detail", "https://www.jobsnepal.com/x")
+    assert not scout._usable_org("Kantipurjob Com", "https://kantipurjob.com/job/detail/x")
+
+
+def test_company_name_is_never_picked_as_job_title():
+    url = "https://kantipurjob.com/job/detail/investment-manager-1"
+    assert pick_title(["Kantipur Management Pvt Ltd"], url, exclude_org="Kantipur Management Pvt Ltd") == "Investment Manager"
+
+
+def test_salary_regex_rejects_noise_and_handles_ranges():
+    assert scout._extract_salary("2 years, experience required") == ""
+    assert scout._extract_salary("Application fee Nrs. 20 only") == ""
+    assert scout._extract_salary("Offered Salary: Nrs. 20K-25K per month") == "Nrs. 20K-25K per month"
+    assert scout._extract_salary("Salary: NPR 45,000 - 60,000/month") == "NPR 45,000 - 60,000/month"
 
 
 # ---------------------------------------------------------------- end-to-end through run_scout

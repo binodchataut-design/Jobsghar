@@ -60,11 +60,25 @@ def test_blog_validation_never_requires_job_only_fields():
 
 
 def test_run_pipeline_stages_blogs_as_draft_without_social_cards(monkeypatch):
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     monkeypatch.delenv("ENABLE_SOCIAL_CARDS", raising=False)
-    from run_pipeline import run_pipeline
+    import run_pipeline as rp
+    from writer_seo import BlogAiExtraction, format_blog_output
 
-    drafts = run_pipeline(mode="test", dry_run=True, offline=True)
+    def fake_writer(item, deadline_ad):
+        if item.type == "blog":
+            return (
+                format_blog_output(
+                    BlogAiExtraction(
+                        body_markdown="## Overview\n\nOriginal Nepal career guide with practical steps and checklist.\n\n### Steps\n\n- Tailor your CV."
+                    ),
+                    item,
+                ),
+                None,
+            )
+        return None, "Skipped in blog-only test"
+
+    monkeypatch.setattr(rp, "generate_writer_seo", fake_writer)
+    drafts = rp.run_pipeline(mode="test", dry_run=True, offline=True)
     blogs = [d for d in drafts if d.type == "blog"]
     assert len(blogs) >= 1
     assert all(b.status == "draft" for b in blogs)
@@ -305,8 +319,11 @@ def test_normalizers_skills_and_job_quality_gate(monkeypatch):
     skipped_out, skip_reason = generate_writer_seo(good_job, "2099-12-31")
     assert skipped_out is None and skip_reason
 
-    # Fixed Python-built job format: no '#' headings, requirements not repeated in summary_en, empty social captions
+    # Fixed Python-built job format: '##' subheadings, no '###', requirements not repeated in summary_en, empty social captions
     job_ai = JobAiExtraction(
+        job_title="Accounts Officer",
+        company_name="Himalayan Finance Ltd.",
+        category="Banking & Finance",
         overview="Himalayan Finance Ltd. is seeking an Accounts Officer in Chitwan to oversee daily bookkeeping and tax compliance.",
         responsibilities=[
             "Manage daily VAT and TDS filings in Tally Prime.",
@@ -316,21 +333,45 @@ def test_normalizers_skills_and_job_quality_gate(monkeypatch):
             "Bachelor degree in Management (BBS/BBA).",
             "2+ years of accounting experience with Tally Prime and MS Excel.",
         ],
-        additional=["Working hours: Sunday to Friday, 10 AM to 5 PM."],
+        additional=[
+            "Working hours: Sunday to Friday, 10 AM to 5 PM.",
+            "Deadline: 2099-12-31",
+            "Location: Chitwan",
+            "Job Type: Full-time",
+        ],
         about_company="Himalayan Finance Ltd. is a licensed financial institution in Chitwan.",
         how_to_apply="Send your updated CV via MeroJob before 2099-12-31.",
     )
     formatted_job = format_job_output(job_ai, good_job, "2099-12-31")
     assert "###" not in formatted_job.summary_en
-    assert "Key Responsibilities\n- Manage daily VAT" in formatted_job.summary_en
-    assert "Additional Information\n- Working hours" in formatted_job.summary_en
+    assert "## Key Responsibilities\n- Manage daily VAT" in formatted_job.summary_en
+    assert "## Additional Information\n- Working hours" in formatted_job.summary_en
+    assert "Deadline: 2099-12-31" not in formatted_job.summary_en
+    assert "Location: Chitwan" not in formatted_job.summary_en
+    assert "Job Type: Full-time" not in formatted_job.summary_en
     assert "BBS/BBA" not in formatted_job.summary_en  # requirements NOT repeated in summary_en
     assert formatted_job.requirements_text.startswith("- Bachelor degree")
     assert formatted_job.social_caption_fb == "" and formatted_job.social_caption_tg == ""
+    assert formatted_job.extracted_category == "Banking & Finance"
     ok, reason = verify_draft_quality(good_job, formatted_job)
     assert ok is True, reason
 
-    # Fixed Python-built tender format: no '#' headings
+    # Hallucinated job_title/company_name not present in page text must be ignored
+    hallucinated = JobAiExtraction(
+        job_title="Fake Astronaut",
+        company_name="Imaginary Corp",
+        category="Sales & Marketing",
+        overview="Role overview.",
+        responsibilities=["Duty one", "Duty two"],
+        requirements=["Req one", "Req two"],
+    )
+    fmt_h = format_job_output(hallucinated, good_job, "")
+    assert fmt_h.extracted_title == ""
+    assert fmt_h.extracted_company == ""
+    assert fmt_h.extracted_category == "Sales & Marketing"
+    assert "Deadline:" not in fmt_h.meta_description
+
+    # Fixed Python-built tender format: '##' subheadings, no '###'
     good_tender = ScoutItem(
         type="tender",
         title="Supply of Solar Street Lights",
@@ -351,13 +392,13 @@ def test_normalizers_skills_and_job_quality_gate(monkeypatch):
     )
     formatted_tender = format_tender_output(tender_ai, good_tender, "2099-12-31")
     assert "###" not in formatted_tender.summary_en
-    assert "Scope of Work\n- Supply 200 LED" in formatted_tender.summary_en
-    assert "Submission Details\n- Submit e-bid" in formatted_tender.summary_en
+    assert "## Scope of Work\n- Supply 200 LED" in formatted_tender.summary_en
+    assert "## Submission Details\n- Submit e-bid" in formatted_tender.summary_en
     assert formatted_tender.social_caption_fb == "" and formatted_tender.social_caption_tg == ""
     ok_t, reason_t = verify_draft_quality(good_tender, formatted_tender)
     assert ok_t is True, reason_t
 
-    # Blogs keep ## and ### headings
+    # Blogs keep ## and ### headings, and skip when GEMINI_API_KEY is missing
     blog_item = ScoutItem(
         type="blog",
         title="Lok Sewa CV Checklist",
@@ -368,6 +409,8 @@ def test_normalizers_skills_and_job_quality_gate(monkeypatch):
         source_name="JobsGhar Editorial Scout",
         source_trusted=True,
     )
+    blog_skipped, blog_reason = generate_writer_seo(blog_item, "")
+    assert blog_skipped is None and blog_reason
     formatted_blog = format_blog_output(
         BlogAiExtraction(body_markdown="## Overview\n\nComplete checklist for Nepal applicants.\n\n### Steps\n\n- Keep it clean."),
         blog_item,
@@ -375,7 +418,7 @@ def test_normalizers_skills_and_job_quality_gate(monkeypatch):
     assert "## Overview" in formatted_blog.summary_en and "### Steps" in formatted_blog.summary_en
     assert verify_draft_quality(blog_item, formatted_blog)[0] is True
 
-    # Quality gate rejects missing overview, <2 responsibilities & <2 requirements, and forbidden UI/### tokens
+    # Quality gate rejects missing overview, <2 responsibilities & <2 requirements, generic-only reqs, equal title/company, and forbidden tokens
     no_items = WriterSeoOutput(
         summary_en="Only an overview sentence here.",
         overview="Only an overview sentence here.",
@@ -384,9 +427,35 @@ def test_normalizers_skills_and_job_quality_gate(monkeypatch):
     )
     assert verify_draft_quality(good_job, no_items)[0] is False
 
+    generic_only = WriterSeoOutput(
+        summary_en="Generic overview sentence here.",
+        overview="Generic overview sentence here.",
+        responsibilities=[],
+        requirements=["Good communication skills", "Basic computer knowledge"],
+    )
+    ok_g, reason_g = verify_draft_quality(good_job, generic_only)
+    assert ok_g is False and "generic requirements" in reason_g.lower()
+
+    same_title_org = ScoutItem(
+        type="job",
+        title="Acme Nepal",
+        organization="Acme Nepal",
+        source_url="https://merojob.com/acme-1",
+        source_name="MeroJob",
+        deadline_ad="2099-12-31",
+    )
+    plain_written = WriterSeoOutput(
+        summary_en="Role overview.\n\n## Key Responsibilities\n- Duty 1\n- Duty 2",
+        overview="Role overview.",
+        responsibilities=["Duty 1", "Duty 2"],
+        requirements=["Req 1", "Req 2"],
+    )
+    ok_eq, reason_eq = verify_draft_quality(same_title_org, plain_written)
+    assert ok_eq is False and "equals company" in reason_eq.lower()
+
     for bad_token in ("### Heading", "Please Login to apply", "Sign up now", "Related Jobs below", "Accept Cookie"):
         noisy = WriterSeoOutput(
-            summary_en=f"Good overview.\n\nKey Responsibilities\n- First duty\n- Second duty {bad_token}",
+            summary_en=f"Good overview.\n\n## Key Responsibilities\n- First duty\n- Second duty {bad_token}",
             overview="Good overview.",
             responsibilities=["First duty", f"Second duty {bad_token}"],
             requirements=["Req 1", "Req 2"],
@@ -394,6 +463,62 @@ def test_normalizers_skills_and_job_quality_gate(monkeypatch):
         ok_n, reason_n = verify_draft_quality(good_job, noisy)
         assert ok_n is False, f"Expected rejection for {bad_token}"
         assert "forbidden token" in reason_n.lower()
+
+
+def test_fee_commission_filter_and_no_deadline_red_confidence():
+    for bad_phrase in (
+        "Applicants must pay a joining fee of NPR 1500.",
+        "Annual membership fee is required before onboarding.",
+        "This is a commission-only sales role with no fixed salary.",
+    ):
+        item = ScoutItem(
+            type="job",
+            title="Field Marketing Executive",
+            organization="Test Agency",
+            source_url="https://merojob.com/field-marketing-1",
+            source_name="MeroJob",
+            raw_text=bad_phrase,
+            deadline_ad="2099-12-31",
+        )
+        res = verify_item(item, existing_hashes=set(), rejected_domains={}, skip_http_check=True)
+        assert res.accepted is False and "scam filter" in res.reason.lower()
+
+    no_dl = ScoutItem(
+        type="job",
+        title="Civil Engineer",
+        organization="Himalayan Builders",
+        source_url="https://merojob.com/civil-engineer-99",
+        source_name="MeroJob",
+        raw_text="Supervise road and bridge construction sites, prepare BOQ estimates, review AutoCAD drawings, and coordinate with municipal engineers in Kathmandu.",
+        detail_fetched=True,
+        deadline_ad="",
+    )
+    res_no_dl = verify_item(no_dl, existing_hashes=set(), rejected_domains={}, skip_http_check=True)
+    assert res_no_dl.accepted is True
+    assert res_no_dl.resolved_deadline_ad == ""
+    assert res_no_dl.has_explicit_deadline is False
+    assert res_no_dl.confidence_score == "red"
+
+
+def test_gemini_rate_limit_retries_on_429_and_503(monkeypatch):
+    import writer_seo
+
+    monkeypatch.setenv("GEMINI_MIN_INTERVAL_SEC", "0")
+    monkeypatch.setenv("GEMINI_RETRY_BASE_SEC", "0")
+    writer_seo._LAST_GEMINI_CALL_AT = 0.0
+
+    attempts = {"n": 0}
+
+    def flaky():
+        attempts["n"] += 1
+        if attempts["n"] == 1:
+            raise RuntimeError("429 RESOURCE_EXHAUSTED: retry in 5s")
+        if attempts["n"] == 2:
+            raise RuntimeError("503 UNAVAILABLE")
+        return "ok"
+
+    assert writer_seo.call_gemini_with_rate_limit(flaky, label="test") == "ok"
+    assert attempts["n"] == 3
 
 
 
