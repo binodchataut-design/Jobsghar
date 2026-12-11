@@ -11,85 +11,33 @@ import {
 import type { StagingDraft } from '../../types/draft';
 import { CompanyLogo } from '../CompanyLogo';
 import { FormattedText } from '../../lib/richText';
+import {
+  BlogArticleBody,
+  calculateReadingTimeMinutes,
+  countWords,
+  getGuideCategoryPillClass,
+} from '../../lib/blogRenderer';
 import { JobRequirementsBlock } from '../jobDetail/JobRequirementsBlock';
-
-function renderBlogMarkdown(body: string): React.ReactNode {
-  const lines = (body || '').split(/\r?\n/);
-  const nodes: React.ReactNode[] = [];
-  let listBuf: string[] = [];
-
-  const flushList = (key: number) => {
-    if (listBuf.length === 0) return;
-    nodes.push(
-      <ul
-        key={`ul-${key}`}
-        className="list-disc pl-6 space-y-2 text-[16px] sm:text-[17px] leading-[1.75] text-[#1F2A37]/90"
-      >
-        {listBuf.map((item, i) => (
-          <li key={i}>{item}</li>
-        ))}
-      </ul>
-    );
-    listBuf = [];
-  };
-
-  lines.forEach((rawLine, idx) => {
-    const line = rawLine.trim();
-    if (!line) {
-      flushList(idx);
-      return;
-    }
-    if (line.startsWith('### ')) {
-      flushList(idx);
-      nodes.push(
-        <h3
-          key={`h3-${idx}`}
-          className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C] pt-3"
-        >
-          {line.slice(4).trim()}
-        </h3>
-      );
-      return;
-    }
-    if (line.startsWith('## ')) {
-      flushList(idx);
-      nodes.push(
-        <h2
-          key={`h2-${idx}`}
-          className="font-heading text-xl sm:text-2xl font-bold text-[#1E4E8C] pt-4"
-        >
-          {line.slice(3).trim()}
-        </h2>
-      );
-      return;
-    }
-    const bullet = line.match(/^(?:[-•*]|\d+[.)])\s+(.+)$/);
-    if (bullet) {
-      listBuf.push(bullet[1].trim());
-      return;
-    }
-    flushList(idx);
-    nodes.push(
-      <p
-        key={`p-${idx}`}
-        className="text-[16px] sm:text-[17px] leading-[1.75] text-[#1F2A37]/90"
-      >
-        {line}
-      </p>
-    );
-  });
-  flushList(lines.length);
-  return <div className="space-y-3 max-w-[72ch]">{nodes}</div>;
-}
 
 export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
   if (draft.type === 'blog') {
+    const words = countWords(draft.summary_en || '');
+    const readMin = calculateReadingTimeMinutes(draft.summary_en || '');
     return (
       <article className="rounded-2xl border border-[#DCE8F6] bg-white p-5 sm:p-8 space-y-6">
         <div className="space-y-3 border-b border-[#EEF4FB] pb-5">
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#EAF3FC] text-[#1E4E8C] border border-[#DCEBFA]">
-            {draft.category || 'Career Advice'}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${getGuideCategoryPillClass(
+                draft.category || 'Career Advice'
+              )}`}
+            >
+              {draft.category || 'Career Advice'}
+            </span>
+            <span className="text-xs font-medium text-[#5B6B7E]">
+              {words.toLocaleString()} words · {readMin} min read
+            </span>
+          </div>
           <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#1F2A37] leading-tight">
             {draft.title}
           </h1>
@@ -104,7 +52,9 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
           />
         )}
 
-        {renderBlogMarkdown(draft.summary_en)}
+        <div className="max-w-[72ch]">
+          <BlogArticleBody body={draft.summary_en || ''} />
+        </div>
       </article>
     );
   }

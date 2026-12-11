@@ -1116,17 +1116,76 @@ def _select_balanced_blog_topics(
     return picked
 
 
+def _fetch_blog_reference_sources(
+    urls: list[str],
+    fetcher: _ResilientFetcher | None,
+    skip_http: bool = False,
+) -> list[dict[str, str]]:
+    """
+    Fetch primary/official reference URLs for a blog topic before calling Gemini.
+    Automatically retries with Playwright (render=True) if plain HTTP returns a JS shell (< 250 chars).
+    Returns a list of {url, title, text, fetched_on} for URLs that loaded with readable text.
+    """
+    if skip_http or not urls or fetcher is None:
+        return []
+    fetched_on = today_nepal_ad().isoformat()
+    results: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for raw_url in urls[:4]:
+        u = (raw_url or "").strip()
+        if not u or u in seen:
+            continue
+        seen.add(u)
+        try:
+            status, html, _ = fetcher.get(u)
+            txt = ""
+            page_title = u
+            if status == 200 and html:
+                soup = BeautifulSoup(html, "lxml")
+                if soup.title and soup.title.string:
+                    page_title = " ".join(soup.title.string.split())[:140]
+                for tag in soup(["script", "style", "noscript", "svg"]):
+                    tag.decompose()
+                txt = " ".join(soup.get_text(" ", strip=True).split())
+            if len(txt) < 250:
+                status2, html2, _ = fetcher.get(u, render=True)
+                if status2 == 200 and html2:
+                    soup2 = BeautifulSoup(html2, "lxml")
+                    if soup2.title and soup2.title.string:
+                        page_title = " ".join(soup2.title.string.split())[:140]
+                    for tag in soup2(["script", "style", "noscript", "svg"]):
+                        tag.decompose()
+                    txt2 = " ".join(soup2.get_text(" ", strip=True).split())
+                    if len(txt2) > len(txt):
+                        txt = txt2
+            if len(txt) >= 120:
+                results.append(
+                    {
+                        "url": u,
+                        "title": page_title or u,
+                        "text": txt[:6000],
+                        "fetched_on": fetched_on,
+                    }
+                )
+        except Exception:
+            continue
+    return results
+
+
 def scout_blog_topics(
-    max_items: int = 2,
+    max_items: int = 1,
     skip_http: bool = False,
     fetcher: _ResilientFetcher | None = None,
     existing_hashes: set[str] | None = None,
     blog_category_counts: dict[str, int] | None = None,
 ) -> tuple[list[ScoutItem], list[SourceRunStat]]:
     """
-    Crawl Tier-3 blog discovery headings strictly for topic-gap inspiration (never copying articles),
-    record per-source stats, and spread new topics across all BLOG_CATEGORIES (fewest first).
+    Select balanced blog topics across all BLOG_CATEGORIES (fewest drafts + posts first),
+    fetch their official reference_urls, and return ScoutItems with fetched source text.
     """
+    if max_items <= 0:
+        return [], []
+
     cfg = load_sources_config()
     discovered_headings: list[str] = []
     blog_stats: list[SourceRunStat] = []
@@ -1178,72 +1237,70 @@ def scout_blog_topics(
                     if kept == 0 and not stat.last_error:
                         stat.last_error = "No topic headings matched selector"
             blog_stats.append(stat)
+
+        from config import compute_dedupe_hash
+
+        taken = existing_hashes or set()
+
+        def _is_new(title: str) -> bool:
+            return compute_dedupe_hash(title, "JobsGhar Editorial", "") not in taken
+
+        evergreen = [t for t in cfg.get("blog_topics", []) if _is_new(t["topic"])]
+        all_titles = [t["topic"] for t in cfg.get("blog_topics", [])]
+
+        cat_counts = {cat: 0 for cat in BLOG_CATEGORIES}
+        for cat, cnt in (blog_category_counts or {}).items():
+            norm = normalize_blog_category(cat)
+            cat_counts[norm] = cat_counts.get(norm, 0) + int(cnt)
+        least_represented = sorted(BLOG_CATEGORIES, key=lambda c: cat_counts.get(c, 0))[: max(2, max_items)]
+
+        # Prefer curated blog_topics (which carry verified official reference_urls and reader);
+        # only fall back to trend-gap ideas if curated topics are exhausted.
+        if evergreen:
+            topics = _select_balanced_blog_topics(evergreen, max_items, category_counts=cat_counts)
+        else:
+            ideas = _ideas_from_headings(
+                discovered_headings,
+                max_items,
+                all_titles,
+                target_categories=least_represented,
+            )
+            ideas = [i for i in ideas if _is_new(i["topic"])]
+            topics = _select_balanced_blog_topics(ideas, max_items, category_counts=cat_counts)
+
+        healthy_blog_src = next((s.source_id for s in blog_stats if s.links_found > 0), "merojob-blog")
+        if not topics:
+            for st in blog_stats:
+                if not st.last_error:
+                    st.last_error = "All evergreen topics already drafted; add more to blog_topics in sources.yaml"
+
+        items: list[ScoutItem] = []
+        for entry in topics:
+            ref_urls = [str(u).strip() for u in (entry.get("reference_urls") or []) if str(u).strip()]
+            fetched_sources = _fetch_blog_reference_sources(ref_urls, fetcher, skip_http=skip_http)
+            reader = str(entry.get("reader") or "Nepal job seeker").strip()
+            items.append(
+                ScoutItem(
+                    type="blog",
+                    source_id=healthy_blog_src,
+                    title=entry["topic"],
+                    organization="JobsGhar Editorial",
+                    location="Nepal",
+                    category=normalize_blog_category(entry.get("category", "Career Advice")),
+                    source_url=ref_urls[0] if ref_urls else "https://jobsghar.com/resume-builder",
+                    source_name="JobsGhar Editorial Scout",
+                    source_trusted=True,
+                    raw_text=f"Write a thorough, original Nepal career guide for {reader} about: {entry['topic']}.",
+                    keywords_hint=entry.get("keywords", []),
+                    blog_reader=reader,
+                    reference_urls=ref_urls,
+                    fetched_sources=fetched_sources,
+                )
+            )
+        return items, blog_stats
     finally:
         if own_fetcher and fetcher is not None:
             fetcher.close()
-
-    from config import compute_dedupe_hash
-
-    taken = existing_hashes or set()
-
-    def _is_new(title: str) -> bool:
-        return compute_dedupe_hash(title, "JobsGhar Editorial", "") not in taken
-
-    evergreen = [t for t in cfg.get("blog_topics", []) if _is_new(t["topic"])]
-    all_titles = [t["topic"] for t in cfg.get("blog_topics", [])]
-
-    # Identify underrepresented BLOG_CATEGORIES to guide trend-gap ideas
-    cat_counts = {cat: 0 for cat in BLOG_CATEGORIES}
-    for cat, cnt in (blog_category_counts or {}).items():
-        norm = normalize_blog_category(cat)
-        cat_counts[norm] = cat_counts.get(norm, 0) + int(cnt)
-    least_represented = sorted(BLOG_CATEGORIES, key=lambda c: cat_counts.get(c, 0))[: max(2, max_items)]
-
-    # Half of the quota (rounded up) comes from fresh trend-gap ideas when Gemini is available,
-    # combined with evergreen seeds and balanced across all BLOG_CATEGORIES (fewest first).
-    ideas = _ideas_from_headings(
-        discovered_headings,
-        max(1, (max_items + 1) // 2),
-        all_titles,
-        target_categories=least_represented,
-    )
-    ideas = [i for i in ideas if _is_new(i["topic"])]
-    topics = _select_balanced_blog_topics(ideas + evergreen, max_items, category_counts=cat_counts)
-
-    trend_note = (
-        f"Current Nepal portal trending topics observed (for gap awareness only, DO NOT copy): "
-        f"{'; '.join(discovered_headings[:8])}"
-        if discovered_headings
-        else ""
-    )
-
-    # Attribute blog drafts to the first healthy Tier-3 discovery source (or editorial scout)
-    healthy_blog_src = next((s.source_id for s in blog_stats if s.links_found > 0), "merojob-blog")
-    if not topics:
-        for st in blog_stats:
-            if not st.last_error:
-                st.last_error = "All evergreen topics already drafted; add more to blog_topics in sources.yaml"
-    items: list[ScoutItem] = []
-    for entry in topics:
-        items.append(
-            ScoutItem(
-                type="blog",
-                source_id=healthy_blog_src,
-                title=entry["topic"],
-                organization="JobsGhar Editorial",
-                location="Nepal",
-                category=normalize_blog_category(entry.get("category", "Career Advice")),
-                source_url="https://jobsghar.com/resume-builder",
-                source_name="JobsGhar Editorial Scout",
-                source_trusted=True,
-                raw_text=(
-                    f"Write an original, deeply practical Nepal career guide about: {entry['topic']}. "
-                    f"{trend_note}"
-                ).strip(),
-                keywords_hint=entry.get("keywords", []),
-            )
-        )
-    return items, blog_stats
 
 
 POOL_MULTIPLIER = 6  # fetch extra candidates so skipping old/duplicate items still fills quota

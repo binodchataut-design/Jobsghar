@@ -437,6 +437,9 @@ class ScoutItem(BaseModel):
     deadline_ad: str = ""
     deadline_bs: Optional[str] = None
     keywords_hint: list[str] = Field(default_factory=list)
+    blog_reader: str = ""
+    reference_urls: list[str] = Field(default_factory=list)
+    fetched_sources: list[dict[str, str]] = Field(default_factory=list)
     detail_fetched: bool = False
     source_text_truncated: bool = False
     logo_hint: str = ""

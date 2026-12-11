@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from datetime import date
 from pathlib import Path
@@ -27,7 +28,7 @@ from media_extractor import extract_organization_logo, generate_blog_cover_image
 from scout import run_scout
 from social_card import maybe_generate_social_card
 from verifier import load_existing_state, verify_draft_quality, verify_item
-from writer_seo import generate_writer_seo
+from writer_seo import check_blog_figures_against_sources, generate_writer_seo
 
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -41,6 +42,7 @@ def write_draft_to_firestore(draft: DraftDocument) -> str:
     db = get_firestore_client()
     doc_id = draft.dedupe_hash
     raw = draft.model_dump(exclude_none=True)
+    summary_cap = 28000 if draft.type == "blog" else 15000
     payload: dict[str, object] = {
         "type": draft.type,
         "status": draft.status,
@@ -54,7 +56,7 @@ def write_draft_to_firestore(draft: DraftDocument) -> str:
         "location": (draft.location.strip() or "Kathmandu")[:120],
         "category": (draft.category.strip() or "Other")[:80],
         "deadline_ad": (draft.deadline_ad or "")[:10],
-        "summary_en": (draft.summary_en.strip() or draft.title.strip())[:15000],
+        "summary_en": (draft.summary_en.strip() or draft.title.strip())[:summary_cap],
         "summary_np": (draft.summary_np or "").strip()[:4000],
         "requirements": [str(r)[:300] for r in (draft.requirements or []) if r][:30],
         "how_to_apply": (draft.how_to_apply or "").strip()[:1450],
@@ -138,18 +140,24 @@ def run_pipeline(
 ) -> list[DraftDocument]:
     # Quota = ACCEPTED drafts per source (verified, non-duplicate, not expired).
     per_source_limit = per_source if per_source is not None else (3 if mode == "test" else 6)
-    blog_limit = 3 if mode == "test" else 4
+    try:
+        max_blogs_per_day = max(0, int(os.getenv("MAX_BLOGS_PER_DAY", "1").strip()))
+    except ValueError:
+        max_blogs_per_day = 1
     print(
         f"=== JobsGhar Newsroom Pipeline (mode={mode}, per_source={per_source_limit}, "
-        f"dry_run={dry_run}, offline={offline}, only={sorted(only) if only else 'all'}) ==="
+        f"max_blogs_per_day={max_blogs_per_day}, dry_run={dry_run}, offline={offline}, "
+        f"only={sorted(only) if only else 'all'}) ==="
     )
 
-    # 1. Load existing dedupe hashes, known source URLs & source rejection history
+    # 1. Load existing dedupe hashes, known source URLs, source rejection history & today's blog count
     state = load_existing_state(dry_run=dry_run)
     existing_hashes, rejected_domains = state.hashes, state.rejected_domains
+    blog_limit = max(0, max_blogs_per_day - state.blogs_created_today)
     print(
         f"[1/5] Loaded {len(existing_hashes)} existing dedupe hashes, {len(state.source_urls)} known "
-        f"source URLs, {len(rejected_domains)} logged domains"
+        f"source URLs, {len(rejected_domains)} logged domains, "
+        f"blogs created today (Nepal time): {state.blogs_created_today}/{max_blogs_per_day}"
     )
 
     # 2. Scout notices & blog topics across ALL tiers (per-source quota)
@@ -175,11 +183,15 @@ def run_pipeline(
     skipped = 0
 
     accepted_per_source: dict[str, int] = {}
+    blogs_staged_this_run = 0
 
     for item in scout_items:
-        quota = blog_limit if item.type == "blog" else per_source_limit
-        if accepted_per_source.get(item.source_id, 0) >= quota:
-            continue  # source already filled its quota with verified drafts
+        if item.type == "blog":
+            if blogs_staged_this_run >= blog_limit:
+                continue  # daily blog limit already reached
+        else:
+            if accepted_per_source.get(item.source_id, 0) >= per_source_limit:
+                continue  # source already filled its quota with verified drafts
 
         # 3. Deterministic verification
         ver = verify_item(
@@ -199,7 +211,7 @@ def run_pipeline(
 
         notes = list(ver.confidence_notes)
 
-        # 4. Writer & SEO (Gemini Structured Outputs; jobs/tenders skip if AI fails)
+        # 4. Writer & SEO (Gemini Structured Outputs; jobs/tenders/blogs skip if AI fails)
         written, writer_note = generate_writer_seo(item, ver.resolved_deadline_ad)
         if written is None:
             skipped += 1
@@ -211,8 +223,23 @@ def run_pipeline(
             )
             continue
 
-        # 4b. Post-formatting quality gate (rejects stub/incomplete/noisy job & tender drafts)
+        # 4b. Post-formatting quality gate (for blogs: retry ONCE if word count / sections fail)
         quality_ok, quality_reason = verify_draft_quality(item, written)
+        if not quality_ok and item.type == "blog":
+            print(
+                f"  [RETRY] BLOG   | {item.title[:44]} -> {quality_reason}; retrying once..."
+            )
+            retry_written, retry_note = generate_writer_seo(
+                item, ver.resolved_deadline_ad, retry_feedback=quality_reason
+            )
+            if retry_written is not None:
+                written = retry_written
+                writer_note = retry_note
+                quality_ok, quality_reason = verify_draft_quality(item, written)
+            else:
+                quality_ok = False
+                quality_reason = retry_note or quality_reason
+
         if not quality_ok:
             skipped += 1
             skip_reasons_by_source.setdefault(item.source_id, []).append(quality_reason)
@@ -276,9 +303,23 @@ def run_pipeline(
                     ver.resolved_deadline_ad = ""
 
         confidence = ver.confidence_score
-        warning_notes = [n for n in notes if not n.startswith("Posted on ")]
-        if item.type == "tender" and ver.has_explicit_deadline and confidence == "red" and not any("HTTP" in n or "prior" in n for n in warning_notes):
-            confidence = "green" if (item.source_trusted and len(warning_notes) == 0) else "yellow"
+        if item.type == "blog":
+            # Accuracy & figure check for AI blog drafts (NEVER mark an AI blog draft green)
+            if not item.fetched_sources:
+                confidence = "red"
+                if "No source - verify before publishing" not in notes:
+                    notes.append("No source - verify before publishing")
+            else:
+                fig_warnings = check_blog_figures_against_sources(written.summary_en, item.fetched_sources)
+                for fw in fig_warnings:
+                    if fw not in notes:
+                        notes.append(fw)
+                confidence = "yellow"
+            item.posted_at = today_nepal_ad().isoformat()
+        else:
+            warning_notes = [n for n in notes if not n.startswith("Posted on ")]
+            if item.type == "tender" and ver.has_explicit_deadline and confidence == "red" and not any("HTTP" in n or "prior" in n for n in warning_notes):
+                confidence = "green" if (item.source_trusted and len(warning_notes) == 0) else "yellow"
         if writer_note:
             notes.append(writer_note)
         if getattr(written, "text_truncated", False) or getattr(item, "source_text_truncated", False):
@@ -368,7 +409,10 @@ def run_pipeline(
             loose = compute_loose_hash(item.title, item.organization)
             if loose:
                 existing_hashes.add(loose)  # same vacancy on another portal later in this run
-        accepted_per_source[item.source_id] = accepted_per_source.get(item.source_id, 0) + 1
+        if item.type == "blog":
+            blogs_staged_this_run += 1
+        else:
+            accepted_per_source[item.source_id] = accepted_per_source.get(item.source_id, 0) + 1
         staged_drafts.append(draft)
 
         if item.source_id in stats_by_id:

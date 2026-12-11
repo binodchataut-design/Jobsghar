@@ -56,7 +56,7 @@ def test_blog_validation_never_requires_job_only_fields():
     res = verify_item(blog, existing_hashes=set(), rejected_domains={}, skip_http_check=True)
     assert res.accepted is True
     assert res.resolved_deadline_ad == ""
-    assert res.confidence_score == "green"
+    assert res.confidence_score in ("yellow", "red")  # AI blog drafts are never green
 
 
 def test_run_pipeline_stages_blogs_as_draft_without_social_cards(monkeypatch):
@@ -64,13 +64,11 @@ def test_run_pipeline_stages_blogs_as_draft_without_social_cards(monkeypatch):
     import run_pipeline as rp
     from writer_seo import BlogAiExtraction, format_blog_output
 
-    def fake_writer(item, deadline_ad):
+    def fake_writer(item, deadline_ad, retry_feedback=""):
         if item.type == "blog":
             return (
                 format_blog_output(
-                    BlogAiExtraction(
-                        body_markdown="## Overview\n\nOriginal Nepal career guide with practical steps and checklist.\n\n### Steps\n\n- Tailor your CV."
-                    ),
+                    BlogAiExtraction(body_markdown=_make_valid_blog_body(extra_words=950)),
                     item,
                 ),
                 None,
@@ -80,7 +78,7 @@ def test_run_pipeline_stages_blogs_as_draft_without_social_cards(monkeypatch):
     monkeypatch.setattr(rp, "generate_writer_seo", fake_writer)
     drafts = rp.run_pipeline(mode="test", dry_run=True, offline=True)
     blogs = [d for d in drafts if d.type == "blog"]
-    assert len(blogs) >= 1
+    assert len(blogs) == 1
     assert all(b.status == "draft" for b in blogs)
     assert all(d.social_card_url is None for d in drafts)
 
@@ -431,10 +429,10 @@ def test_normalizers_skills_and_job_quality_gate(monkeypatch):
     blog_skipped, blog_reason = generate_writer_seo(blog_item, "")
     assert blog_skipped is None and blog_reason
     formatted_blog = format_blog_output(
-        BlogAiExtraction(body_markdown="## Overview\n\nComplete checklist for Nepal applicants.\n\n### Steps\n\n- Keep it clean."),
+        BlogAiExtraction(body_markdown=_make_valid_blog_body(extra_words=950)),
         blog_item,
     )
-    assert "## Overview" in formatted_blog.summary_en and "### Steps" in formatted_blog.summary_en
+    assert "## Key Points" in formatted_blog.summary_en and "### Step 1:" in formatted_blog.summary_en
     assert verify_draft_quality(blog_item, formatted_blog)[0] is True
 
     # Quality gate rejects jobs with < 200 chars or < 3 non-empty lines, equal title/company, and forbidden tokens
@@ -998,6 +996,191 @@ def test_only_scam_unverified_rejections_count_toward_domain_red_flag(monkeypatc
     state = verifier.load_existing_state(dry_run=False)
     assert state.rejected_domains.get("merojob.com") == 1
     assert state.rejected_domains.get("shady.np") == 3
+
+
+def _make_valid_blog_body(extra_words: int = 920) -> str:
+    filler = " ".join(["practical"] * extra_words)
+    return (
+        "This guide is for private-sector employees in Nepal who want to understand SSF benefits.\n\n"
+        "## Key Points\n"
+        "- Register through your employer portal.\n"
+        "- Verify OPD and IPD coverage limits.\n"
+        "- Keep hospital bills and prescriptions.\n"
+        "- Submit claims online through the contributor portal.\n\n"
+        "## Step-by-Step Process\n"
+        "### Step 1: Check Your Contribution Record\n"
+        f"{filler}\n\n"
+        "## Example: Claiming Medical Coverage in Kathmandu\n"
+        "For example, Sita Gurung works at an IT firm in Lalitpur and verifies her contribution statement before claiming.\n\n"
+        "## Common Mistakes and How to Avoid Them\n"
+        "- Forgetting to update KYC bank details before filing a claim.\n\n"
+        "## Checklist\n"
+        "- Confirm SSID login works.\n"
+        "- Verify KYC status.\n\n"
+        "## Frequently Asked Questions\n"
+        "### Who can apply for SSF medical benefits?\n"
+        "Active contributors who meet the contribution rules on the official notice.\n\n"
+        "## Next Step\n"
+        "Ready to explore verified roles? [Browse Verified Jobs in Nepal on JobsGhar](/jobs).\n\n"
+        "## Sources\n"
+        "- [Social Security Fund Scheme Limits](https://ssf.gov.np/pages/scheme-1-limits)\n"
+        "Information checked on 2026-12-11\n"
+    )
+
+
+def test_blog_figure_check_against_fetched_sources():
+    from writer_seo import check_blog_figures_against_sources
+
+    sources = [
+        {
+            "url": "https://ssf.gov.np/pages/scheme-1-limits",
+            "title": "SSF Limits",
+            "fetched_on": "2026-12-11",
+            "text": "OPD अधिकतम रु. २५००० मध्ये ८०% रकम र IPD अधिकतम रु. १०००००। प्रसुती बिदा ६० दिन र ३८ दिन।",
+        }
+    ]
+    body = (
+        "Under SSF, OPD coverage is up to Rs. 25,000 at 80% reimbursement, and maternity leave covers 60 days.\n"
+        "An unverified claim of Rs. 99,500 or 42% bonus or Section 99 must be flagged.\n\n"
+        "## Sources\n"
+        "- [SSF](https://ssf.gov.np/pages/scheme-1-limits)\n"
+        "Information checked on 2026-12-11\n"
+    )
+    flagged = check_blog_figures_against_sources(body, sources)
+    joined = " | ".join(flagged)
+    # Present in Nepali source text -> NOT flagged
+    assert "25,000" not in joined
+    assert "80%" not in joined
+    assert "60 days" not in joined
+    # Not in source text -> FLAGGED
+    assert any("99,500" in f for f in flagged)
+    assert any("42%" in f for f in flagged)
+    assert any("Section 99" in f for f in flagged)
+
+
+def test_blog_word_count_section_gate_and_retry_once(monkeypatch):
+    import run_pipeline
+    from verifier import verify_blog_draft_quality
+    from writer_seo import WriterSeoOutput
+
+    short_ok, short_reason = verify_blog_draft_quality(_make_valid_blog_body(extra_words=200))
+    assert short_ok is False and "900 words" in short_reason
+
+    table_body = _make_valid_blog_body(extra_words=950) + "\n| Col A | Col B |\n| --- | --- |\n| 1 | 2 |\n"
+    table_ok, table_reason = verify_blog_draft_quality(table_body)
+    assert table_ok is False and "table" in table_reason.lower()
+
+    full_body = _make_valid_blog_body(extra_words=950)
+    full_ok, full_reason = verify_blog_draft_quality(full_body)
+    assert full_ok is True, full_reason
+
+    # Test retry-once in run_pipeline: 1st call returns short draft, 2nd call returns valid >= 900-word draft
+    blog_item = ScoutItem(
+        type="blog",
+        source_id="merojob-blog",
+        title="Social Security Fund Benefits Guide for Nepal Employees",
+        organization="JobsGhar Editorial",
+        location="Nepal",
+        category="Career Advice",
+        source_url="https://ssf.gov.np/pages/scheme-1-limits",
+        source_name="JobsGhar Editorial Scout",
+        source_trusted=True,
+        blog_reader="private-sector employee",
+        fetched_sources=[
+            {"url": "https://ssf.gov.np/pages/scheme-1-limits", "title": "SSF", "text": "OPD 25000 80%", "fetched_on": "2026-12-11"}
+        ],
+    )
+    calls: list[str] = []
+
+    def fake_writer(item, dl, retry_feedback=""):
+        calls.append(retry_feedback)
+        body = _make_valid_blog_body(extra_words=200) if len(calls) == 1 else full_body
+        return WriterSeoOutput(summary_en=body, seo_title=item.title[:50], meta_description="Guide", slug="ssf-guide"), None
+
+    monkeypatch.setenv("MAX_BLOGS_PER_DAY", "1")
+    monkeypatch.setattr(run_pipeline, "run_scout", lambda **kw: ([blog_item], []))
+    monkeypatch.setattr(run_pipeline, "generate_writer_seo", fake_writer)
+    staged = run_pipeline.run_pipeline(mode="test", dry_run=True, offline=True)
+    assert len(calls) == 2 and "900 words" in calls[1]
+    assert len(staged) == 1
+    # AI blog drafts are NEVER green
+    assert staged[0].confidence_score == "yellow"
+
+
+def test_blog_no_source_marked_red_and_daily_limit_enforced(monkeypatch):
+    from datetime import date
+    import run_pipeline
+    import verifier
+    from writer_seo import WriterSeoOutput
+
+    # 1. No source fetched -> confidence is RED with exact note
+    no_src_blog = ScoutItem(
+        type="blog",
+        source_id="merojob-blog",
+        title="How to Write a Nepal CV Without Experience",
+        organization="JobsGhar Editorial",
+        location="Nepal",
+        category="CV & Cover Letter",
+        source_url="https://jobsghar.com/resume-builder",
+        source_name="JobsGhar Editorial Scout",
+        source_trusted=True,
+        fetched_sources=[],
+    )
+    ver = verifier.verify_item(no_src_blog, existing_hashes=set(), rejected_domains={}, skip_http_check=True)
+    assert ver.accepted is True
+    assert ver.confidence_score == "red"
+    assert "No source - verify before publishing" in ver.confidence_notes
+
+    # 2. Daily limit MAX_BLOGS_PER_DAY=1: when 1 blog was already created today (Nepal time), 0 new blogs staged
+    today = date(2026, 12, 11)
+    monkeypatch.setattr(verifier, "today_nepal_ad", lambda: today)
+
+    class FakeDbWithTodayBlog:
+        def list_documents(self, collection: str):
+            if collection == "drafts":
+                return [
+                    ("b1", {"type": "blog", "status": "draft", "category": "Career Advice", "title": "Old Today Blog", "created_at": "2026-12-11T04:00:00Z"}),
+                ]
+            return []
+
+    monkeypatch.setattr(verifier, "get_firestore_client", lambda: FakeDbWithTodayBlog())
+    state = verifier.load_existing_state(dry_run=False)
+    assert state.blogs_created_today == 1
+
+    # Also verify run_pipeline enforces MAX_BLOGS_PER_DAY=1 even if scout returns 2 blog items
+    blog2 = no_src_blog.model_copy(update={"title": "Second Blog Topic Same Day"})
+    full_body = _make_valid_blog_body(extra_words=950)
+    monkeypatch.setenv("MAX_BLOGS_PER_DAY", "1")
+    monkeypatch.setattr(run_pipeline, "run_scout", lambda **kw: ([no_src_blog, blog2], []))
+    monkeypatch.setattr(
+        run_pipeline,
+        "generate_writer_seo",
+        lambda item, dl, retry_feedback="": (
+            WriterSeoOutput(summary_en=full_body, seo_title=item.title[:50], meta_description="Guide", slug="guide"),
+            None,
+        ),
+    )
+    staged = run_pipeline.run_pipeline(mode="prod", dry_run=True, offline=True)
+    assert len(staged) == 1
+    assert staged[0].confidence_score == "red"
+    assert "No source - verify before publishing" in staged[0].confidence_notes
+
+
+def test_sources_yaml_blog_topics_have_reader_and_reference_urls():
+    import yaml
+    from config import AGENTS_DIR, BLOG_CATEGORIES, normalize_blog_category
+
+    cfg = yaml.safe_load(open(AGENTS_DIR / "sources.yaml", encoding="utf-8"))
+    topics = cfg.get("blog_topics", [])
+    assert len(topics) >= 40
+    cats = set()
+    for t in topics:
+        assert t.get("reader"), f"Missing reader on {t.get('topic')}"
+        refs = t.get("reference_urls") or []
+        assert len(refs) >= 1 and all(r.startswith("https://") for r in refs), f"Bad reference_urls on {t.get('topic')}"
+        cats.add(normalize_blog_category(t.get("category", "")))
+    assert cats == set(BLOG_CATEGORIES)
+
 
 
 

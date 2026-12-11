@@ -142,6 +142,27 @@ class ExistingState(BaseModel):
     rejected_domains: dict[str, int] = Field(default_factory=dict)
     source_urls: set[str] = Field(default_factory=set)
     blog_category_counts: dict[str, int] = Field(default_factory=dict)
+    blogs_created_today: int = 0
+
+
+def _is_created_today_nepal(data: dict, today_iso: str) -> bool:
+    """Return True if a Firestore draft doc was created today in Nepal time (UTC+05:45)."""
+    posted_at = str(data.get("posted_at") or "").strip()[:10]
+    if posted_at == today_iso:
+        return True
+    created_at = str(data.get("created_at") or "").strip()
+    if not created_at:
+        return False
+    try:
+        from datetime import datetime, timezone
+
+        dt = datetime.fromisoformat(created_at.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        nepal_dt = dt + timedelta(hours=5, minutes=45)
+        return nepal_dt.date().isoformat() == today_iso
+    except ValueError:
+        return created_at[:10] == today_iso
 
 
 def load_existing_state(dry_run: bool = False) -> ExistingState:
@@ -151,6 +172,7 @@ def load_existing_state(dry_run: bool = False) -> ExistingState:
         return state
 
     db = get_firestore_client()
+    today_iso = today_nepal_ad().isoformat()
 
     def add(title: str, org: str, deadline: str, url: str = "") -> None:
         state.hashes.add(compute_dedupe_hash(title, org, deadline))
@@ -175,6 +197,8 @@ def load_existing_state(dry_run: bool = False) -> ExistingState:
         if data.get("type") == "blog" and data.get("status") != "rejected":
             bcat = normalize_blog_category(str(data.get("category", "")))
             state.blog_category_counts[bcat] = state.blog_category_counts.get(bcat, 0) + 1
+            if _is_created_today_nepal(data, today_iso):
+                state.blogs_created_today += 1
 
     for _, data in db.list_documents("jobs"):
         if data.get("status") == "expired":
@@ -223,8 +247,8 @@ def _verify_blog_item(
     existing_hashes: set[str],
 ) -> VerificationResult:
     """
-    Dedicated validation schema for blog/career/Lok Sewa syllabus drafts.
-    Never rejects blogs for missing job-only fields (company, salary, deadline).
+    Dedicated validation schema for blog/career/Lok Sewa drafts.
+    Never rejects blogs for missing job-only fields, and NEVER marks an AI blog draft green.
     """
     title = (item.title or "").strip()
     if len(title) < 3:
@@ -249,12 +273,19 @@ def _verify_blog_item(
                 dedupe_hash=dedupe_hash,
             )
 
+    notes: list[str] = []
+    if item.fetched_sources:
+        confidence = "yellow"
+    else:
+        confidence = "red"
+        notes.append("No source - verify before publishing")
+
     return VerificationResult(
         accepted=True,
         dedupe_hash=dedupe_hash,
         resolved_deadline_ad="",
-        confidence_score="green" if item.source_trusted else "yellow",
-        confidence_notes=[],
+        confidence_score=confidence,
+        confidence_notes=notes,
     )
 
 
@@ -428,13 +459,59 @@ _FORBIDDEN_NOISE_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 ]
 
 
+_BLOG_MIN_WORDS = 900
+_BLOG_TABLE_RE = re.compile(r"^\s*\|.*\|\s*$\n^\s*\|[\s|:-]+\|\s*$", re.M)
+_BLOG_JOBSGHA_LINK_RE = re.compile(r"\]\((?:https?://(?:www\.)?jobsghar\.com)?/(?:jobs|tenders|resume-builder)\b", re.I)
+
+
+def verify_blog_draft_quality(body: str) -> tuple[bool, str]:
+    """
+    Quality gate for AI-generated blog drafts:
+    - Minimum 900 words.
+    - No markdown tables.
+    - Must include: Key Points, Example, Common Mistakes, Checklist, FAQ, JobsGhar link,
+      Sources section, and 'Information checked on <date>'.
+    """
+    text = (body or "").strip()
+    words = len(re.findall(r"\S+", text))
+    if words < _BLOG_MIN_WORDS:
+        return False, f"Blog draft under {_BLOG_MIN_WORDS} words (got {words})"
+
+    if _BLOG_TABLE_RE.search(text):
+        return False, "Blog draft contains a markdown table (not supported by blog renderer)"
+
+    low = text.lower()
+    missing: list[str] = []
+    if not re.search(r"(?m)^##\s+.*key\s+points", low):
+        missing.append("Key Points section")
+    if not re.search(r"(?m)^##+\s+.*example", low):
+        missing.append("Example section")
+    if not re.search(r"(?m)^##+\s+.*mistake", low):
+        missing.append("Common Mistakes section")
+    if not re.search(r"(?m)^##+\s+.*checklist", low):
+        missing.append("Checklist section")
+    if not re.search(r"(?m)^##+\s+.*(?:frequently\s+asked|faq)", low):
+        missing.append("Frequently Asked Questions section")
+    if not re.search(r"(?m)^##\s+.*sources?", low):
+        missing.append("Sources section")
+    if "information checked on" not in low:
+        missing.append("'Information checked on <date>' line")
+    if not _BLOG_JOBSGHA_LINK_RE.search(text):
+        missing.append("JobsGhar internal link (/jobs, /tenders, or /resume-builder)")
+
+    if missing:
+        return False, "Blog draft missing required elements: " + ", ".join(missing)
+
+    return True, ""
+
+
 def verify_draft_quality(item: ScoutItem, written: object) -> tuple[bool, str]:
     """
     Post-extraction quality gate applied after writer_seo formatting:
     - Jobs: must have valid distinct title & company, summary_en >= 200 chars and >= 3 non-empty lines,
       must NOT contain '###', 'Related Jobs', or 'Cookie', and must pass fee/commission scam checks.
     - Tenders: must have valid title & procuring entity, >= 40 chars, and pass noise & scam checks.
-    - Blogs: allowed to use ## / ### headings; only requires >= 60 chars.
+    - Blogs: >= 900 words, required sections, JobsGhar link, Sources + checked date, no tables.
     """
     summary_en = str(getattr(written, "summary_en", "") or "").strip()
     requirements_text = str(getattr(written, "requirements_text", "") or "").strip()
@@ -442,9 +519,7 @@ def verify_draft_quality(item: ScoutItem, written: object) -> tuple[bool, str]:
     how_to_apply = str(getattr(written, "how_to_apply", "") or "").strip()
 
     if item.type == "blog":
-        if len(summary_en) < 60:
-            return False, "Blog draft body too short"
-        return True, ""
+        return verify_blog_draft_quality(summary_en)
 
     # Check forbidden headings / portal UI chrome in job & tender text
     combined = "\n".join([summary_en, requirements_text, about_company, how_to_apply])

@@ -524,9 +524,74 @@ def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: 
     )
 
 
+_DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+_BLOG_FIGURE_RE = re.compile(
+    r"(?:"
+    r"(?:rs\.?|npr\.?|nrs\.?|रु\.?)\s*\d[\d,]*(?:\.\d+)?(?:\s*(?:lakh|lakhs|crore|crores|thousand|k|m))?"
+    r"|\b\d+(?:\.\d+)?\s*%"
+    r"|\b\d{1,4}(?:\s*[-–to]+\s*\d{1,4})?\s+(?:years?|yrs?|months?|weeks?|days?|marks?|mcqs?|questions?|percent|lakh|lakhs|crore|crores)\b"
+    r"|\b(?:section|rule|article|clause)\s+\d+[a-z]?\b"
+    r"|\b(?:20\d{2}|19\d{2})\b"
+    r")",
+    re.I,
+)
+
+
+def _strip_sources_and_urls_for_figure_check(body: str) -> str:
+    """Remove the Sources section, markdown link targets, and ordered list numbers before checking figures."""
+    parts = re.split(r"(?im)^##\s+sources\b", body or "", maxsplit=1)
+    main_body = parts[0]
+    # Remove markdown link URLs while keeping link labels
+    main_body = re.sub(r"\]\([^)]+\)", "]", main_body)
+    # Remove leading ordered-list item numbers (e.g. "1. ", "2) ") and "Information checked on YYYY-MM-DD"
+    main_body = re.sub(r"(?m)^\s*\d+[.)]\s+", "", main_body)
+    main_body = re.sub(r"information\s+checked\s+on\s+\d{4}-\d{2}-\d{2}", "", main_body, flags=re.I)
+    return main_body
+
+
+def check_blog_figures_against_sources(
+    body_markdown: str,
+    fetched_sources: list[dict[str, str]],
+) -> list[str]:
+    """
+    Check every factual figure (fees, salaries, percentages, ages, marks, durations, legal sections, years)
+    in the generated blog article against the fetched source text.
+    Returns a deduplicated list of 'Check this figure: <figure>' notes for any unverified figure.
+    """
+    norm_sources = " ".join(
+        str(s.get("text") or "").translate(_DEVANAGARI_DIGITS).replace(",", "")
+        for s in (fetched_sources or [])
+    ).lower()
+    probe = _strip_sources_and_urls_for_figure_check(body_markdown).translate(_DEVANAGARI_DIGITS)
+
+    flagged: list[str] = []
+    seen_norm: set[str] = set()
+    for m in _BLOG_FIGURE_RE.finditer(probe):
+        raw_fig = " ".join(m.group(0).split()).strip(" .,:;")
+        nums = re.findall(r"\d+(?:\.\d+)?", raw_fig.replace(",", ""))
+        if not nums:
+            continue
+        # Ignore trivial single-digit counts in everyday phrasing unless currency/percent/section/year
+        is_currency_pct_or_law = bool(
+            re.search(r"(?:rs\.?|npr|nrs|%|section|rule|article|clause|lakh|crore|marks?|mcqs?)", raw_fig, re.I)
+        )
+        if not is_currency_pct_or_law and len(nums) == 1 and len(nums[0]) == 1 and int(float(nums[0])) <= 5:
+            continue
+        key = raw_fig.lower()
+        if key in seen_norm:
+            continue
+        # Verify whether every numeric value in this figure appears in the fetched source text
+        if not norm_sources or not all(n in norm_sources for n in nums):
+            seen_norm.add(key)
+            flagged.append(f"Check this figure: {raw_fig}")
+            if len(flagged) >= 15:
+                break
+    return flagged
+
+
 def format_blog_output(raw: BlogAiExtraction, item: ScoutItem) -> WriterSeoOutput:
-    """Build blog output preserving ## and ### markdown headings (supported on the blog page)."""
-    body = (raw.body_markdown or "").strip()[:14500]
+    """Build blog output preserving ## and ### markdown headings (cap 28,000 chars so 1,800 words never truncate)."""
+    body = (raw.body_markdown or "").strip()[:28000]
     seo_title = (raw.seo_title.strip() or f"{item.title[:46].strip()} | JobsGhar")[:60]
     meta_desc = (raw.meta_description.strip() or f"{item.title} — practical career guide for Nepal on JobsGhar.")[:155]
     slug = slugify(raw.slug or item.title, 72)
@@ -559,9 +624,19 @@ def _sanitize_error(exc: Exception, api_key: str) -> str:
     return msg
 
 
+def _jobsghar_next_step_link(category: str) -> tuple[str, str]:
+    cat_low = (category or "").lower()
+    if "tender" in cat_low or "e-gp" in cat_low:
+        return "Browse Verified Nepal Tenders on JobsGhar", "/tenders"
+    if "cv" in cat_low or "cover letter" in cat_low or "resume" in cat_low:
+        return "Build an ATS-Ready CV with JobsGhar's Free Resume Builder", "/resume-builder"
+    return "Browse Verified Jobs in Nepal on JobsGhar", "/jobs"
+
+
 def generate_writer_seo(
     item: ScoutItem,
     deadline_ad: str,
+    retry_feedback: str = "",
 ) -> tuple[Optional[WriterSeoOutput], Optional[str]]:
     """
     Extract structured fields with Gemini (default: gemini-3.5-flash-lite) and format for JobsGhar.
@@ -585,14 +660,77 @@ def generate_writer_seo(
         client = genai.Client(api_key=api_key)
 
         if item.type == "blog":
+            from config import today_nepal_ad
+
+            today_str = today_nepal_ad().isoformat()
+            reader = item.blog_reader or "Nepal job seekers and professionals"
+            cta_label, cta_path = _jobsghar_next_step_link(item.category)
+            fetched_sources = item.fetched_sources or []
+
+            if fetched_sources:
+                src_blocks = []
+                for idx, src in enumerate(fetched_sources, 1):
+                    src_blocks.append(
+                        f"[Source {idx}]\n"
+                        f"Title: {src.get('title', src.get('url', ''))}\n"
+                        f"URL: {src.get('url', '')}\n"
+                        f"Fetched on: {src.get('fetched_on', today_str)}\n"
+                        f"Text:\n{src.get('text', '')[:5000]}\n"
+                    )
+                sources_context = "\n---\n".join(src_blocks)
+                accuracy_rules = (
+                    "ACCURACY & SOURCE RULES:\n"
+                    "- Fees, salaries, tax rates, dates, age limits, marks, percentages, and legal rules/section numbers "
+                    "may appear ONLY if they are explicitly present in the fetched source text below. "
+                    "Otherwise write 'check the official notice' instead of stating a number.\n"
+                    "- Never mention any report, study, survey, or statistic that is not in the fetched source text.\n"
+                    "- Never copy or closely reword the source text or another website. Explain everything in your own plain words.\n"
+                    "- In `## Sources`, list ONLY the fetched source URLs below as markdown links `- [Title](URL)` "
+                    f"and include the exact line: `Information checked on {today_str}`.\n"
+                )
+            else:
+                sources_context = "(No live source page could be fetched for this run.)"
+                accuracy_rules = (
+                    "ACCURACY RULES (NO SOURCE FETCHED):\n"
+                    "- Because no live official source could be fetched, include NO figures at all: "
+                    "no fees, no salaries, no tax rates, no specific dates, no age limits, no marks, no percentages, "
+                    "and no legal section numbers. Wherever a number would go, write 'check the official notice'.\n"
+                    "- Never mention any report, study, survey, or statistic.\n"
+                    "- In `## Sources`, write that no live official page could be fetched and readers should verify "
+                    f"details on the official portal, and include the exact line: `Information checked on {today_str}`.\n"
+                )
+
+            retry_block = (
+                f"\nIMPORTANT — PREVIOUS DRAFT FAILED QUALITY CHECK: {retry_feedback}\n"
+                "Fix every issue listed above in this rewritten draft (ensure 1,200 to 1,800 words and all 9 sections).\n"
+                if retry_feedback
+                else ""
+            )
+
             prompt = (
-                "You are JobsGhar's editorial writer drafting an original, actionable career, "
-                "Lok Sewa, or e-GP guide for Nepal.\n"
-                "Use ## and ### markdown headings and '- ' bullets in body_markdown. "
-                "Write in clear English only (no Nepali mixed into body_markdown).\n\n"
+                "You are JobsGhar's senior editorial writer creating a thorough, accurate, practical Nepal career/tender guide.\n"
+                "Write in plain, clear English ONLY (no Nepali mixed into body_markdown). "
+                "Target length: 1,200 to 1,800 words (strictly >= 1,050 words). No filler, no fluff, no repetition.\n\n"
+                "REQUIRED STRUCTURE (include EVERY section in this exact order):\n"
+                f"1. Short introduction (2-3 crisp sentences): clearly state this guide is for {reader} and what they will be able to do after reading.\n"
+                "2. `## Key Points` — 4 to 6 concise bullet points.\n"
+                "3. Step-by-step explanation under clear `##` and `###` headings (the main practical meat of the guide).\n"
+                "4. `## Example: ...` — one realistic Nepal example, clearly marked as an example (fictional name/scenario).\n"
+                "5. `## Common Mistakes and How to Avoid Them` — concrete mistakes and practical fixes.\n"
+                "6. `## Checklist` — actionable bullet or numbered checklist the reader can follow.\n"
+                "7. `## Frequently Asked Questions` — 4 to 6 real reader questions with clear answers.\n"
+                f"8. `## Next Step` — short practical next step with the markdown link `[{cta_label}]({cta_path})`.\n"
+                f"9. `## Sources` — working markdown links from the fetched sources and the exact line `Information checked on {today_str}`.\n\n"
+                "FORMATTING RULES:\n"
+                "- Use ONLY: `##`, `###`, `- ` bullets, `1. ` numbered lists, `**bold**`, and `[label](url)` links.\n"
+                "- NEVER use markdown tables (`| col | col |`).\n\n"
+                f"{accuracy_rules}\n"
+                f"{retry_block}\n"
                 f"Topic: {item.title}\n"
+                f"Target reader: {reader}\n"
                 f"Category: {item.category}\n"
-                f"Context:\n{item.raw_text[:5000]}\n"
+                f"Keywords to cover naturally: {', '.join(item.keywords_hint or [])}\n\n"
+                f"Fetched reference sources:\n{sources_context}\n"
             )
             resp = call_gemini_with_rate_limit(
                 lambda: client.models.generate_content(
