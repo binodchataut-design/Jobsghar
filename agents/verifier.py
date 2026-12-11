@@ -273,19 +273,19 @@ def _verify_blog_item(
                 dedupe_hash=dedupe_hash,
             )
 
-    notes: list[str] = []
-    if item.fetched_sources:
-        confidence = "yellow"
-    else:
-        confidence = "red"
-        notes.append("No source - verify before publishing")
+    if not item.fetched_sources:
+        return VerificationResult(
+            accepted=False,
+            reason="Needs source material",
+            dedupe_hash=dedupe_hash,
+        )
 
     return VerificationResult(
         accepted=True,
         dedupe_hash=dedupe_hash,
         resolved_deadline_ad="",
-        confidence_score=confidence,
-        confidence_notes=notes,
+        confidence_score="yellow",
+        confidence_notes=[],
     )
 
 
@@ -459,18 +459,19 @@ _FORBIDDEN_NOISE_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 ]
 
 
-_BLOG_MIN_WORDS = 900
+_BLOG_MIN_WORDS = 1200
 _BLOG_TABLE_RE = re.compile(r"^\s*\|.*\|\s*$\n^\s*\|[\s|:-]+\|\s*$", re.M)
 _BLOG_JOBSGHA_LINK_RE = re.compile(r"\]\((?:https?://(?:www\.)?jobsghar\.com)?/(?:jobs|tenders|resume-builder)\b", re.I)
 
 
-def verify_blog_draft_quality(body: str) -> tuple[bool, str]:
+def verify_blog_draft_quality(body: str, topic: str = "") -> tuple[bool, str]:
     """
     Quality gate for AI-generated blog drafts:
-    - Minimum 900 words.
+    - Minimum 1,200 words.
     - No markdown tables.
     - Must include: Key Points, Example, Common Mistakes, Checklist, FAQ, JobsGhar link,
-      Sources section, and 'Information checked on <date>'.
+      Sources section with at least one cited source, and 'Information checked on <date>'.
+    - For study-plan topics: must include a week-by-week plan broken down by paper/subject.
     """
     text = (body or "").strip()
     words = len(re.findall(r"\S+", text))
@@ -498,6 +499,11 @@ def verify_blog_draft_quality(body: str) -> tuple[bool, str]:
         missing.append("'Information checked on <date>' line")
     if not _BLOG_JOBSGHA_LINK_RE.search(text):
         missing.append("JobsGhar internal link (/jobs, /tenders, or /resume-builder)")
+    if "study plan" in (topic or "").lower():
+        if not (re.search(r"\bweek\s+1\b", low) and re.search(r"\bweek\s+2\b", low)):
+            missing.append("week-by-week breakdown (Week 1, Week 2, ...)")
+        if not re.search(r"\b(?:paper|subject)\b", low):
+            missing.append("paper/subject breakdown")
 
     if missing:
         return False, "Blog draft missing required elements: " + ", ".join(missing)
@@ -511,7 +517,7 @@ def verify_draft_quality(item: ScoutItem, written: object) -> tuple[bool, str]:
     - Jobs: must have valid distinct title & company, summary_en >= 200 chars and >= 3 non-empty lines,
       must NOT contain '###', 'Related Jobs', or 'Cookie', and must pass fee/commission scam checks.
     - Tenders: must have valid title & procuring entity, >= 40 chars, and pass noise & scam checks.
-    - Blogs: >= 900 words, required sections, JobsGhar link, Sources + checked date, no tables.
+    - Blogs: >= 1,200 words, required sections, JobsGhar link, Sources + checked date, no tables.
     """
     summary_en = str(getattr(written, "summary_en", "") or "").strip()
     requirements_text = str(getattr(written, "requirements_text", "") or "").strip()
@@ -519,7 +525,7 @@ def verify_draft_quality(item: ScoutItem, written: object) -> tuple[bool, str]:
     how_to_apply = str(getattr(written, "how_to_apply", "") or "").strip()
 
     if item.type == "blog":
-        return verify_blog_draft_quality(summary_en)
+        return verify_blog_draft_quality(summary_en, topic=item.title)
 
     # Check forbidden headings / portal UI chrome in job & tender text
     combined = "\n".join([summary_en, requirements_text, about_company, how_to_apply])

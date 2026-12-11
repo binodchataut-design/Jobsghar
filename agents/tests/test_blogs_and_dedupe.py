@@ -5,6 +5,19 @@ from verifier import verify_item
 
 def test_blog_topics_rotate_after_first_run(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setattr(
+        scout,
+        "load_local_blog_reference",
+        lambda topic, *args, **kw: [
+            {
+                "url": "https://psc.gov.np/reference",
+                "title": topic,
+                "fetched_at": "2026-12-11",
+                "text": f"Official reference notes for {topic}. " * 10,
+                "local_file": "agents/references/mock.md",
+            }
+        ],
+    )
     first, _ = scout.scout_blog_topics(max_items=3, skip_http=True)
     taken = {compute_dedupe_hash(i.title, "JobsGhar Editorial", "") for i in first}
     second, _ = scout.scout_blog_topics(max_items=3, skip_http=True, existing_hashes=taken)

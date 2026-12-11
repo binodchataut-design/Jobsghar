@@ -284,309 +284,232 @@ blog_topics:
     category: "CV & Cover Letter"
     reader: "Lok Sewa candidate"
     keywords: ["Lok Sewa CV format Nepal", "Nepali bio-data format", "public service CV Nepal"]
-    reference_urls:
-      - "https://psc.gov.np/updateall"
-      - "https://lawcommission.gov.np/"
+    reference_urls: []
   - topic: "ATS-Friendly CV Writing in Nepal: How Banks & INGOs Screen Resumes"
     category: "CV & Cover Letter"
     reader: "bank and INGO job applicant"
     keywords: ["ATS CV Nepal", "banking CV Nepal", "free resume builder Nepal"]
-    reference_urls:
-      - "https://www.rbb.com.np/career"
-      - "https://www.swc.org.np/"
+    reference_urls: []
   - topic: "Cover Letter for Nepali Job Applications: Structure, Examples and Checklist"
     category: "CV & Cover Letter"
     reader: "mid-level and entry-level job seeker"
     keywords: ["cover letter Nepal", "job application letter Nepal", "application email Nepal"]
-    reference_urls:
-      - "https://moyle.gov.np/"
-      - "https://www.rbb.com.np/career"
+    reference_urls: []
   - topic: "Fresh Graduate CV in Nepal: What to Write When You Have No Experience"
     category: "CV & Cover Letter"
     reader: "fresher and recent university graduate"
     keywords: ["fresher CV Nepal", "CV without experience", "first job Nepal"]
-    reference_urls:
-      - "https://moyle.gov.np/"
-      - "https://ctevt.org.np/curriculum/diplomapcl"
+    reference_urls: []
   - topic: "How to Write a Teaching CV for Private Schools and TSC Vacancies in Nepal"
     category: "CV & Cover Letter"
     reader: "teacher and education graduate"
     keywords: ["teacher CV Nepal", "TSC teacher resume", "school job application Nepal"]
-    reference_urls:
-      - "https://tsc.gov.np/"
-      - "https://tsc.gov.np/category/79/"
+    reference_urls: []
   - topic: "CTEVT Diploma & Technical CV Guide: Highlighting Practical Skills for Nepal Employers"
     category: "CV & Cover Letter"
     reader: "CTEVT diploma and technical graduate"
     keywords: ["CTEVT CV format", "technical resume Nepal", "diploma engineer CV Nepal"]
     reference_urls:
       - "https://ctevt.org.np/curriculum/diplomapcl"
-      - "https://moyle.gov.np/"
   - topic: "How to Tailor Your CV for Accounting, Audit & Finance Roles in Nepal"
     category: "CV & Cover Letter"
     reader: "accounting and finance job applicant"
     keywords: ["accountant CV Nepal", "finance resume Nepal", "Tally VAT CV Nepal"]
-    reference_urls:
-      - "https://ird.gov.np/"
-      - "https://ird.gov.np/category/incometax-1/"
+    reference_urls: []
   - topic: "How to Explain Employment Gaps or Career Switches on Your Nepal CV"
     category: "CV & Cover Letter"
     reader: "career switcher and returning worker"
     keywords: ["career gap CV Nepal", "career change resume Nepal", "returning to work Nepal"]
-    reference_urls:
-      - "https://moyle.gov.np/"
-      - "https://ssf.gov.np/"
+    reference_urls: []
   - topic: "Emailing Your Job Application in Nepal: Subject Lines, Attachments and Follow-Up"
     category: "CV & Cover Letter"
     reader: "job seeker applying via email"
     keywords: ["job application email Nepal", "how to send CV by email Nepal", "email etiquette Nepal"]
-    reference_urls:
-      - "https://moyle.gov.np/"
-      - "https://www.rbb.com.np/career"
+    reference_urls: []
 
   # --- Interview Tips ---
   - topic: "Top 10 Nepal Banking, NRB & Officer Interview Questions With Model Answers"
     category: "Interview Tips"
     reader: "bank job applicant"
     keywords: ["Nepal banking interview", "NRB exam tips", "bank officer interview Nepal"]
-    reference_urls:
-      - "https://www.nrb.org.np/hrm/"
-      - "https://www.rbb.com.np/career"
+    reference_urls: []
   - topic: "Common Interview Questions in Nepal and Model Answers for Freshers"
     category: "Interview Tips"
     reader: "fresher preparing for first interview"
     keywords: ["interview questions Nepal", "fresher interview Nepal", "job interview tips Nepal"]
-    reference_urls:
-      - "https://moyle.gov.np/"
-      - "https://ctevt.org.np/curriculum/diplomapcl"
+    reference_urls: []
   - topic: "Lok Sewa Aayog Interview (Antarwarta) Guide: What the Panel Looks For"
     category: "Interview Tips"
     reader: "Lok Sewa candidate who passed written exams"
     keywords: ["Lok Sewa interview Nepal", "PSC antarwarta tips", "government job interview Nepal"]
-    reference_urls:
-      - "https://psc.gov.np/updateall"
-      - "https://lawcommission.gov.np/"
+    reference_urls: []
   - topic: "INGO & NGO Competency-Based Interviews in Nepal: Using the STAR Method"
     category: "Interview Tips"
     reader: "NGO and INGO applicant"
     keywords: ["INGO interview Nepal", "NGO job interview questions", "STAR method Nepal"]
-    reference_urls:
-      - "https://www.swc.org.np/"
-      - "https://www.swc.org.np/pages/436"
+    reference_urls: []
   - topic: "Technical & Coding Interview Preparation for IT Jobs in Nepal"
     category: "Interview Tips"
     reader: "software developer and IT graduate"
     keywords: ["IT interview Nepal", "software engineer interview Kathmandu", "coding interview Nepal"]
-    reference_urls:
-      - "https://ctevt.org.np/curriculum/diplomapcl"
-      - "https://moyle.gov.np/"
+    reference_urls: []
   - topic: "How to Prepare for Online Video Interviews (Zoom & Google Meet) in Nepal"
     category: "Interview Tips"
     reader: "remote and corporate job applicant"
     keywords: ["online interview tips Nepal", "video interview Nepal", "remote job interview"]
-    reference_urls:
-      - "https://moyle.gov.np/"
-      - "https://www.nrb.org.np/"
+    reference_urls: []
   - topic: "Teacher Service Commission (TSC) & School Demo Class Interview Guide in Nepal"
     category: "Interview Tips"
     reader: "teaching job applicant"
     keywords: ["TSC interview Nepal", "demo class tips Nepal", "teaching interview questions"]
-    reference_urls:
-      - "https://tsc.gov.np/"
-      - "https://tsc.gov.np/category/79/"
+    reference_urls: []
   - topic: "What Questions to Ask the Interviewer at the End of a Job Interview in Nepal"
     category: "Interview Tips"
     reader: "job seeker in final interview rounds"
     keywords: ["questions to ask interviewer Nepal", "job interview closing Nepal", "hiring tips"]
-    reference_urls:
-      - "https://moyle.gov.np/"
-      - "https://ssf.gov.np/"
+    reference_urls: []
 
   # --- Career Advice ---
   - topic: "Lok Sewa Aayog Exam Preparation: 90-Day Study Plan for Section Officer & Nayab Subba"
     category: "Career Advice"
     reader: "Lok Sewa candidate"
     keywords: ["Lok Sewa preparation plan", "Section Officer exam Nepal", "Nayab Subba syllabus"]
-    reference_urls:
-      - "https://psc.gov.np/updateall"
-      - "https://lawcommission.gov.np/"
+    reference_urls: []
   - topic: "How to Fill the Lok Sewa Online Application Form Without Mistakes (Step by Step)"
     category: "Career Advice"
     reader: "first-time Lok Sewa applicant"
     keywords: ["Lok Sewa online form", "PSC Nepal application", "Lok Sewa Aayog apply online"]
-    reference_urls:
-      - "https://psc.gov.np/updateall"
-      - "https://psc.gov.np/"
+    reference_urls: []
   - topic: "Bank Job Vacancies in Nepal: Eligibility, Written Exam Pattern and Selection Rounds"
     category: "Career Advice"
     reader: "bank job applicant"
     keywords: ["bank vacancy Nepal", "banking exam Nepal", "NRB and commercial bank jobs"]
-    reference_urls:
-      - "https://www.nrb.org.np/hrm/"
-      - "https://www.rbb.com.np/career"
-      - "https://adbl.gov.np/downloads/syllabus"
+    reference_urls: []
   - topic: "Salary Negotiation in Nepal: How to Research Pay and Discuss Offers Professionally"
     category: "Career Advice"
     reader: "private-sector employee and job applicant"
     keywords: ["salary negotiation Nepal", "job offer Nepal", "take-home pay Nepal"]
-    reference_urls:
-      - "https://moyle.gov.np/"
-      - "https://ird.gov.np/category/incometax-1/"
-      - "https://ssf.gov.np/"
+    reference_urls: []
   - topic: "INGO and NGO Jobs in Nepal: Where to Find Them and How to Stand Out"
     category: "Career Advice"
     reader: "development sector applicant"
     keywords: ["INGO jobs Nepal", "NGO vacancy Nepal", "development sector careers Nepal"]
-    reference_urls:
-      - "https://www.swc.org.np/"
-      - "https://www.swc.org.np/pages/436"
+    reference_urls: []
   - topic: "Teaching Service Commission (TSC) Jobs: Eligibility, License and Application Guide"
     category: "Career Advice"
     reader: "aspiring public school teacher"
     keywords: ["TSC Nepal vacancy", "teacher license Nepal", "teaching service commission jobs"]
-    reference_urls:
-      - "https://tsc.gov.np/"
-      - "https://tsc.gov.np/category/79/"
-      - "https://online.tsc.gov.np/"
+    reference_urls: []
   - topic: "Working in Nepal vs Going Abroad: A Practical Comparison of Careers, Costs and Legal Steps"
     category: "Career Advice"
     reader: "young worker weighing Nepal vs foreign employment"
     keywords: ["jobs in Nepal vs abroad", "foreign employment Nepal", "career choices Nepal"]
     reference_urls:
-      - "https://dofe.gov.np/"
-      - "https://moyle.gov.np/"
+      - "https://dofe.gov.np/faq/"
+      - "https://dofe.gov.np/pages/recognized-country/"
   - topic: "Nepal Police, Army and Armed Police Force Vacancies: Eligibility and Selection Process"
     category: "Career Advice"
     reader: "security services applicant"
     keywords: ["Nepal Army vacancy", "Nepal Police recruitment", "APF vacancy Nepal"]
-    reference_urls:
-      - "https://www.nepalpolice.gov.np/career/vacancy/"
-      - "https://www.nepalarmy.mil.np/"
-      - "https://www.apf.gov.np/notices"
+    reference_urls: []
   - topic: "LinkedIn for Job Seekers in Nepal: Profile Checklist That Recruiters Notice"
     category: "Career Advice"
     reader: "corporate and IT job seeker"
     keywords: ["LinkedIn Nepal jobs", "LinkedIn profile tips", "recruiters Nepal"]
-    reference_urls:
-      - "https://moyle.gov.np/"
-      - "https://www.nbl.com.np/"
+    reference_urls: []
   - topic: "Documents Checklist for Government Job Applications in Nepal (Citizenship, Certificates, Photos)"
     category: "Career Advice"
     reader: "government job applicant"
     keywords: ["documents for Lok Sewa", "government job documents Nepal", "application checklist Nepal"]
-    reference_urls:
-      - "https://psc.gov.np/updateall"
-      - "https://www.rbb.com.np/career"
+    reference_urls: []
   - topic: "Social Security Fund (SSF) in Nepal: What Employees Need to Know About Benefits and Claims"
     category: "Career Advice"
     reader: "private-sector employee in Nepal"
     keywords: ["SSF Nepal benefits", "Social Security Fund Nepal", "employee rights Nepal"]
     reference_urls:
-      - "https://ssf.gov.np/"
       - "https://ssf.gov.np/pages/scheme-1-limits"
   - topic: "Personal PAN and Income Tax Basics for Salaried Employees in Nepal"
     category: "Career Advice"
     reader: "salaried employee and fresher"
     keywords: ["PAN card Nepal", "salary tax Nepal IRD", "personal PAN registration Nepal"]
     reference_urls:
-      - "https://ird.gov.np/"
-      - "https://ird.gov.np/category/incometax-1/"
-      - "https://ird.gov.np/pan-search/"
+      - "https://ird.gov.np/faq/"
   - topic: "Understanding Your Employment Contract and Labour Rights Under Nepal Labour Law"
     category: "Career Advice"
     reader: "private-sector employee"
     keywords: ["Labour Act Nepal", "employment contract Nepal", "leave and probation rights Nepal"]
-    reference_urls:
-      - "https://moyle.gov.np/"
-      - "https://lawcommission.gov.np/"
+    reference_urls: []
 
   # --- Job Search Safety ---
   - topic: "How to Spot Fake Job Offers and Avoid Registration Fee Scams in Nepal"
     category: "Job Search Safety"
     reader: "job seeker browsing online vacancies"
     keywords: ["job scam Nepal", "safe job search Nepal", "verified jobs Nepal"]
-    reference_urls:
-      - "https://dofe.gov.np/"
-      - "https://moyle.gov.np/"
+    reference_urls: []
   - topic: "How to Verify Foreign Employment Agencies and Labour Permits Through DoFE (FEIMS)"
     category: "Job Search Safety"
     reader: "foreign employment applicant"
     keywords: ["DoFE verify manpower Nepal", "FEIMS labour permit check", "safe foreign employment Nepal"]
     reference_urls:
-      - "https://dofe.gov.np/"
-      - "https://moyle.gov.np/"
+      - "https://dofe.gov.np/faq/"
+      - "https://dofe.gov.np/pages/recognized-country/"
   - topic: "How to Check If a Company Hiring in Nepal Is Legally Registered (OCR & IRD PAN Check)"
     category: "Job Search Safety"
     reader: "cautious job applicant"
     keywords: ["verify company Nepal", "OCR company check Nepal", "IRD PAN search employer"]
     reference_urls:
-      - "https://ocr.gov.np/"
-      - "https://ird.gov.np/pan-search/"
+      - "https://ocr.gov.np/pages/registration/"
+      - "https://ocr.gov.np/faq/"
   - topic: "Work-From-Home and Online Task Scams in Nepal: Red Flags and How to Protect Yourself"
     category: "Job Search Safety"
     reader: "student and remote job seeker"
     keywords: ["online job scam Nepal", "work from home fraud Nepal", "safe remote jobs Nepal"]
-    reference_urls:
-      - "https://www.nepalpolice.gov.np/career/vacancy/"
-      - "https://moyle.gov.np/"
+    reference_urls: []
   - topic: "Protecting Your Citizenship Copy, PAN and Bank Details While Applying for Jobs in Nepal"
     category: "Job Search Safety"
     reader: "job applicant sharing documents online"
     keywords: ["document safety job search Nepal", "citizenship misuse prevention", "safe CV sharing"]
-    reference_urls:
-      - "https://ocr.gov.np/"
-      - "https://dofe.gov.np/"
+    reference_urls: []
   - topic: "How to Report Recruitment Fraud or Unpaid Wages to Official Authorities in Nepal"
     category: "Job Search Safety"
     reader: "worker facing recruitment fraud or wage dispute"
     keywords: ["report job scam Nepal", "DoFE complaint Nepal", "labour office complaint Nepal"]
-    reference_urls:
-      - "https://dofe.gov.np/"
-      - "https://moyle.gov.np/"
+    reference_urls: []
 
   # --- Tenders & e-GP ---
   - topic: "How to Register and Submit Electronic Bids on PPMO Bolpatra (e-GP Nepal)"
     category: "Tenders & e-GP"
     reader: "contractor and supplier"
     keywords: ["Bolpatra e-GP Nepal", "PPMO tender guide", "Nepal government tender"]
-    reference_urls:
-      - "https://ppmo.gov.np/"
-      - "https://bolpatra.gov.np/"
+    reference_urls: []
   - topic: "How to Read an IFB: A Contractor's Checklist Before Submitting a Bid in Nepal"
     category: "Tenders & e-GP"
     reader: "construction contractor and bidder"
     keywords: ["IFB Nepal", "tender checklist Nepal", "how to bid on government tenders in Nepal"]
-    reference_urls:
-      - "https://ppmo.gov.np/"
-      - "https://bolpatra.gov.np/"
+    reference_urls: []
   - topic: "Public Procurement Act Basics: Bidder Eligibility, Documents and Compliance in Nepal"
     category: "Tenders & e-GP"
     reader: "new bidder and procurement officer"
     keywords: ["Public Procurement Act Nepal", "bid eligibility Nepal", "tender documents Nepal"]
     reference_urls:
-      - "https://ppmo.gov.np/"
       - "https://blacklist.ppmo.gov.np/act-regulation"
-      - "https://lawcommission.gov.np/"
   - topic: "PPMO Blacklisting in Nepal: Common Causes, Legal Process and How Contractors Avoid It"
     category: "Tenders & e-GP"
     reader: "contractor and supplier"
     keywords: ["PPMO blacklist Nepal", "Public Procurement Act Section 63", "tender compliance Nepal"]
     reference_urls:
       - "https://blacklist.ppmo.gov.np/act-regulation"
-      - "https://ppmo.gov.np/"
   - topic: "Sealed Quotation vs National Competitive Bidding (NCB) in Nepal: Key Differences for Suppliers"
     category: "Tenders & e-GP"
     reader: "SME supplier and vendor"
     keywords: ["sealed quotation Nepal", "NCB tender Nepal", "PPMO procurement methods"]
-    reference_urls:
-      - "https://ppmo.gov.np/"
-      - "https://bolpatra.gov.np/"
+    reference_urls: []
   - topic: "Company Registration, PAN/VAT and Tax Clearance Documents Needed for Nepal Tenders"
     category: "Tenders & e-GP"
     reader: "business owner preparing to bid on tenders"
     keywords: ["tender documents Nepal", "tax clearance IRD Nepal", "OCR registration for tenders"]
     reference_urls:
-      - "https://ocr.gov.np/"
-      - "https://ird.gov.np/"
-      - "https://ppmo.gov.np/"
+      - "https://ocr.gov.np/pages/registration/"
+      - "https://ocr.gov.np/faq/"
+      - "https://ird.gov.np/faq/"
 

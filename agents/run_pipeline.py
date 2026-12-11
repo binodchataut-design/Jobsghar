@@ -25,7 +25,7 @@ from config import (
 )
 from dateparse import normalize_ad_or_bs_date
 from media_extractor import extract_organization_logo, generate_blog_cover_image
-from scout import run_scout
+from scout import list_blog_topics_needing_source, run_scout
 from social_card import maybe_generate_social_card
 from verifier import load_existing_state, verify_draft_quality, verify_item
 from writer_seo import check_blog_figures_against_sources, generate_writer_seo
@@ -473,6 +473,13 @@ def run_pipeline(
                 key = r.split("(")[0].strip()
                 tally[key] = tally.get(key, 0) + 1
             print(f"  {sid:<18} " + "; ".join(f"{k} x{v}" for k, v in tally.items()))
+
+    needs_source = list_blog_topics_needing_source()
+    if needs_source:
+        print(f"\n=== Blog Topics: Needs source material ({len(needs_source)}) ===")
+        for topic_title, ref_path in needs_source:
+            print(f"  - {topic_title}  ->  {ref_path}")
+
     if verbose:
         print("\n=== Verbose: sample of links seen per source ===")
         for st in source_stats:

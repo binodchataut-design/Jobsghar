@@ -28,6 +28,7 @@ from config import (
     normalize_job_type,
     normalize_nepal_location,
     normalize_url,
+    slugify,
     today_nepal_ad,
 )
 from dateparse import extract_deadline, extract_posted_date, normalize_ad_or_bs_date
@@ -41,6 +42,7 @@ except Exception:
     HAS_CURL_CFFI = False
 
 SOURCES_PATH = AGENTS_DIR / "sources.yaml"
+REFERENCES_DIR = AGENTS_DIR / "references"
 
 BROWSER_HEADERS = {
     "User-Agent": (
@@ -1116,6 +1118,87 @@ def _select_balanced_blog_topics(
     return picked
 
 
+def load_local_blog_reference(
+    topic: str,
+    topic_slug: str = "",
+    references_dir: Path | None = None,
+) -> list[dict[str, str]]:
+    """
+    Load optional per-topic reference file `agents/references/<topic-slug>.md` if present.
+    Supports optional top header lines (`Source:`, `Title:`, `Checked:`) followed by official pasted text.
+    Always prioritized BEFORE fetched `reference_urls`.
+    """
+    ref_dir = references_dir or REFERENCES_DIR
+    slug = (topic_slug or slugify(topic, 72)).strip()
+    if not slug:
+        return []
+    path = ref_dir / f"{slug}.md"
+    if not path.is_file():
+        return []
+    raw = path.read_text(encoding="utf-8", errors="ignore").strip()
+    if not raw:
+        return []
+
+    source_url = ""
+    title = f"Official Reference — {topic}"
+    checked_on = today_nepal_ad().isoformat()
+    body_lines: list[str] = []
+    in_header = True
+    for line in raw.splitlines():
+        stripped = line.strip()
+        if in_header and not stripped:
+            in_header = False
+            continue
+        if in_header:
+            low = stripped.lower()
+            if low.startswith(("source:", "url:")):
+                source_url = stripped.split(":", 1)[1].strip()
+                continue
+            if low.startswith("title:"):
+                title = stripped.split(":", 1)[1].strip() or title
+                continue
+            if low.startswith(("checked:", "date:")):
+                checked_on = stripped.split(":", 1)[1].strip()[:10] or checked_on
+                continue
+            in_header = False
+        body_lines.append(line)
+
+    body = "\n".join(body_lines).strip()
+    if len(body) < 120:
+        return []
+    return [
+        {
+            "url": source_url,
+            "title": title,
+            "text": body[:12000],
+            "fetched_on": checked_on,
+            "kind": "local",
+        }
+    ]
+
+
+def list_blog_topics_needing_source(
+    references_dir: Path | None = None,
+    sources_path: Path | None = None,
+) -> list[tuple[str, str]]:
+    """
+    Return [(topic, 'agents/references/<slug>.md'), ...] for every blog topic in sources.yaml
+    that has neither a local reference file nor any topic-specific reference_urls configured.
+    """
+    cfg = load_sources_config(sources_path or SOURCES_PATH)
+    missing: list[tuple[str, str]] = []
+    for entry in cfg.get("blog_topics", []):
+        topic = str(entry.get("topic") or "").strip()
+        if not topic:
+            continue
+        slug = str(entry.get("slug") or slugify(topic, 72)).strip()
+        local_refs = load_local_blog_reference(topic, slug, references_dir=references_dir)
+        ref_urls = [str(u).strip() for u in (entry.get("reference_urls") or []) if str(u).strip()]
+        if not local_refs and not ref_urls:
+            missing.append((topic, f"agents/references/{slug}.md"))
+    return missing
+
+
 def _fetch_blog_reference_sources(
     urls: list[str],
     fetcher: _ResilientFetcher | None,
@@ -1165,6 +1248,7 @@ def _fetch_blog_reference_sources(
                         "title": page_title or u,
                         "text": txt[:6000],
                         "fetched_on": fetched_on,
+                        "kind": "web",
                     }
                 )
         except Exception:
@@ -1180,14 +1264,15 @@ def scout_blog_topics(
     blog_category_counts: dict[str, int] | None = None,
 ) -> tuple[list[ScoutItem], list[SourceRunStat]]:
     """
-    Select balanced blog topics across all BLOG_CATEGORIES (fewest drafts + posts first),
-    fetch their official reference_urls, and return ScoutItems with fetched source text.
+    Select balanced blog topics across all BLOG_CATEGORIES (fewest drafts + posts first).
+    For each candidate topic, checks `agents/references/<topic-slug>.md` FIRST, then fetches
+    its topic-specific `reference_urls`. Topics with neither a local reference file nor a
+    loaded topic-specific page are skipped ('Needs source material').
     """
     if max_items <= 0:
         return [], []
 
     cfg = load_sources_config()
-    discovered_headings: list[str] = []
     blog_stats: list[SourceRunStat] = []
     own_fetcher = fetcher is None
     if own_fetcher and not skip_http:
@@ -1208,34 +1293,8 @@ def scout_blog_topics(
             )
             if not enabled:
                 stat.last_error = "Disabled in sources.yaml"
-                blog_stats.append(stat)
-                continue
-
-            if skip_http:
+            elif skip_http:
                 stat.last_error = "Not fetched (offline mode)"
-            if not skip_http and fetcher is not None:
-                status, html, err = fetcher.get(src["url"])
-                stat.http_status = status
-                stat.response_bytes = len(html.encode("utf-8", errors="ignore")) if html else 0
-                if err:
-                    stat.last_error = err
-                if status == 200 and html:
-                    soup = BeautifulSoup(html, "lxml")
-                    headings = soup.select(src.get("heading_selector", "h1, h2, h3, article a"))
-                    stat.raw_links = len(headings)
-                    kept = 0
-                    for el in headings[:20]:
-                        txt = " ".join(el.get_text(" ", strip=True).split())
-                        if 18 <= len(txt) <= 130 and not any(
-                            b in txt.lower() for b in ("login", "sign up", "register", "cookie", "privacy")
-                        ):
-                            discovered_headings.append(txt)
-                            kept += 1
-                            if kept >= 6:
-                                break
-                    stat.links_found = kept
-                    if kept == 0 and not stat.last_error:
-                        stat.last_error = "No topic headings matched selector"
             blog_stats.append(stat)
 
         from config import compute_dedupe_hash
@@ -1246,57 +1305,64 @@ def scout_blog_topics(
             return compute_dedupe_hash(title, "JobsGhar Editorial", "") not in taken
 
         evergreen = [t for t in cfg.get("blog_topics", []) if _is_new(t["topic"])]
-        all_titles = [t["topic"] for t in cfg.get("blog_topics", [])]
 
         cat_counts = {cat: 0 for cat in BLOG_CATEGORIES}
         for cat, cnt in (blog_category_counts or {}).items():
             norm = normalize_blog_category(cat)
             cat_counts[norm] = cat_counts.get(norm, 0) + int(cnt)
-        least_represented = sorted(BLOG_CATEGORIES, key=lambda c: cat_counts.get(c, 0))[: max(2, max_items)]
 
-        # Prefer curated blog_topics (which carry verified official reference_urls and reader);
-        # only fall back to trend-gap ideas if curated topics are exhausted.
-        if evergreen:
-            topics = _select_balanced_blog_topics(evergreen, max_items, category_counts=cat_counts)
-        else:
-            ideas = _ideas_from_headings(
-                discovered_headings,
-                max_items,
-                all_titles,
-                target_categories=least_represented,
-            )
-            ideas = [i for i in ideas if _is_new(i["topic"])]
-            topics = _select_balanced_blog_topics(ideas, max_items, category_counts=cat_counts)
+        # Rank all remaining topics balanced across BLOG_CATEGORIES (fewest drafts + posts first)
+        ordered_candidates = _select_balanced_blog_topics(evergreen, len(evergreen), category_counts=cat_counts)
 
-        healthy_blog_src = next((s.source_id for s in blog_stats if s.links_found > 0), "merojob-blog")
-        if not topics:
-            for st in blog_stats:
-                if not st.last_error:
-                    st.last_error = "All evergreen topics already drafted; add more to blog_topics in sources.yaml"
-
+        healthy_blog_src = blog_stats[0].source_id if blog_stats else "merojob-blog"
         items: list[ScoutItem] = []
-        for entry in topics:
+        skipped_no_source: list[str] = []
+
+        for entry in ordered_candidates:
+            if len(items) >= max_items:
+                break
+            topic = str(entry["topic"]).strip()
+            slug = str(entry.get("slug") or slugify(topic, 72)).strip()
             ref_urls = [str(u).strip() for u in (entry.get("reference_urls") or []) if str(u).strip()]
-            fetched_sources = _fetch_blog_reference_sources(ref_urls, fetcher, skip_http=skip_http)
+
+            # 1. Local reference file ALWAYS checked and placed first
+            local_refs = load_local_blog_reference(topic, slug)
+            # 2. Topic-specific reference_urls fetched next
+            url_refs = _fetch_blog_reference_sources(ref_urls, fetcher, skip_http=skip_http)
+            fetched_sources = local_refs + url_refs
+
+            if not fetched_sources:
+                skipped_no_source.append(f"{topic} (agents/references/{slug}.md)")
+                continue
+
             reader = str(entry.get("reader") or "Nepal job seeker").strip()
+            primary_url = next((s["url"] for s in fetched_sources if s.get("url")), "") or (
+                ref_urls[0] if ref_urls else "https://jobsghar.com/blog"
+            )
             items.append(
                 ScoutItem(
                     type="blog",
                     source_id=healthy_blog_src,
-                    title=entry["topic"],
+                    title=topic,
                     organization="JobsGhar Editorial",
                     location="Nepal",
                     category=normalize_blog_category(entry.get("category", "Career Advice")),
-                    source_url=ref_urls[0] if ref_urls else "https://jobsghar.com/resume-builder",
+                    source_url=primary_url,
                     source_name="JobsGhar Editorial Scout",
                     source_trusted=True,
-                    raw_text=f"Write a thorough, original Nepal career guide for {reader} about: {entry['topic']}.",
+                    raw_text=f"Write a thorough, original Nepal career guide for {reader} about: {topic}.",
                     keywords_hint=entry.get("keywords", []),
                     blog_reader=reader,
                     reference_urls=ref_urls,
                     fetched_sources=fetched_sources,
                 )
             )
+
+        if blog_stats and skipped_no_source:
+            blog_stats[0].debug_samples.extend(f"NEEDS-SOURCE {s}" for s in skipped_no_source)
+            if not items and not blog_stats[0].last_error:
+                blog_stats[0].last_error = f"Needs source material ({len(skipped_no_source)} topics skipped)"
+
         return items, blog_stats
     finally:
         if own_fetcher and fetcher is not None:

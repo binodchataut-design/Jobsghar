@@ -537,6 +537,58 @@ _BLOG_FIGURE_RE = re.compile(
 )
 
 
+_WORD_NUMBER_MAP: dict[str, str] = {
+    "ten": "10",
+    "eleven": "11",
+    "twelve": "12",
+    "thirteen": "13",
+    "fourteen": "14",
+    "fifteen": "15",
+    "sixteen": "16",
+    "seventeen": "17",
+    "eighteen": "18",
+    "nineteen": "19",
+    "twenty": "20",
+    "twenty-five": "25",
+    "thirty": "30",
+    "thirty-five": "35",
+    "forty": "40",
+    "forty-five": "45",
+    "fifty": "50",
+    "sixty": "60",
+    "seventy": "70",
+    "seventy-five": "75",
+    "eighty": "80",
+    "ninety": "90",
+    "hundred": "100",
+    "thousand": "1000",
+    "lakh": "100000",
+    "crore": "10000000",
+}
+_WORD_NUMBER_PHRASE_RE = re.compile(
+    r"\b("
+    r"(?:(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|eighteen|"
+    r"twenty(?:-five)?|thirty(?:-five)?|forty(?:-five)?|fifty|sixty|seventy(?:-five)?|eighty|ninety)\s+)?"
+    r"(?:percent|per\s+cent|hundred|thousand|lakh|lakhs|crore|crores|"
+    r"(?:ten|twelve|fifteen|eighteen|twenty(?:-five)?|thirty(?:-five)?|forty(?:-five)?|fifty|sixty|seventy|eighty|ninety)\s+"
+    r"(?:years?|months?|weeks?|days?|marks?|mcqs?|questions?|percent|per\s+cent))"
+    r"|hundreds\s+of|thousands\s+of|lakhs\s+of"
+    r")\b",
+    re.I,
+)
+_UNSUPPORTED_CLAIM_RE = re.compile(
+    r"\b("
+    r"most\s+(?:successful\s+)?(?:candidates|applicants|job\s+seekers|students|bidders)"
+    r"|(?:the\s+)?majority\s+of\s+(?:candidates|applicants|employers|recruiters|bidders|students)"
+    r"|almost\s+all\s+(?:candidates|applicants|employers|bidders)"
+    r"|a\s+(?:large|high|significant)\s+(?:percentage|proportion|number)\s+of\s+(?:candidates|applicants|bidders|employers)"
+    r"|many\s+candidates\s+fail"
+    r"|nearly\s+every\s+(?:candidate|applicant|employer)"
+    r")\b",
+    re.I,
+)
+
+
 def _strip_sources_and_urls_for_figure_check(body: str) -> str:
     """Remove the Sources section, markdown link targets, and ordered list numbers before checking figures."""
     parts = re.split(r"(?im)^##\s+sources\b", body or "", maxsplit=1)
@@ -554,9 +606,9 @@ def check_blog_figures_against_sources(
     fetched_sources: list[dict[str, str]],
 ) -> list[str]:
     """
-    Check every factual figure (fees, salaries, percentages, ages, marks, durations, legal sections, years)
+    Check every factual figure (numeric or written as words) and generalization claim
     in the generated blog article against the fetched source text.
-    Returns a deduplicated list of 'Check this figure: <figure>' notes for any unverified figure.
+    Returns a deduplicated list of 'Check this figure: ...' / 'Check this claim: ...' notes.
     """
     norm_sources = " ".join(
         str(s.get("text") or "").translate(_DEVANAGARI_DIGITS).replace(",", "")
@@ -566,26 +618,61 @@ def check_blog_figures_against_sources(
 
     flagged: list[str] = []
     seen_norm: set[str] = set()
+
+    # 1. Numeric figures
     for m in _BLOG_FIGURE_RE.finditer(probe):
         raw_fig = " ".join(m.group(0).split()).strip(" .,:;")
         nums = re.findall(r"\d+(?:\.\d+)?", raw_fig.replace(",", ""))
         if not nums:
             continue
-        # Ignore trivial single-digit counts in everyday phrasing unless currency/percent/section/year
         is_currency_pct_or_law = bool(
             re.search(r"(?:rs\.?|npr|nrs|%|section|rule|article|clause|lakh|crore|marks?|mcqs?)", raw_fig, re.I)
         )
         if not is_currency_pct_or_law and len(nums) == 1 and len(nums[0]) == 1 and int(float(nums[0])) <= 5:
             continue
-        key = raw_fig.lower()
+        key = f"fig:{raw_fig.lower()}"
         if key in seen_norm:
             continue
-        # Verify whether every numeric value in this figure appears in the fetched source text
         if not norm_sources or not all(n in norm_sources for n in nums):
             seen_norm.add(key)
             flagged.append(f"Check this figure: {raw_fig}")
             if len(flagged) >= 15:
-                break
+                return flagged
+
+    # 2. Numbers written as words (e.g. 'eighty percent', 'thirty days', 'thousands of')
+    for m in _WORD_NUMBER_PHRASE_RE.finditer(probe):
+        phrase = " ".join(m.group(0).split()).strip(" .,:;")
+        low = phrase.lower()
+        if low in ("percent", "per cent", "hundred", "thousand", "lakh", "lakhs", "crore", "crores"):
+            continue  # bare unit without a quantity word
+        key = f"wfig:{low}"
+        if key in seen_norm:
+            continue
+        # Check if exact phrase or its digit equivalent exists in source text
+        matched_in_source = low in norm_sources
+        if not matched_in_source:
+            for w, digit in _WORD_NUMBER_MAP.items():
+                if re.search(rf"\b{re.escape(w)}\b", low) and digit in norm_sources:
+                    matched_in_source = True
+                    break
+        if not matched_in_source:
+            seen_norm.add(key)
+            flagged.append(f"Check this figure: {phrase}")
+            if len(flagged) >= 15:
+                return flagged
+
+    # 3. Unsupported generalization claims (e.g. 'most successful candidates')
+    for m in _UNSUPPORTED_CLAIM_RE.finditer(probe):
+        claim = " ".join(m.group(0).split()).strip(" .,:;")
+        key = f"claim:{claim.lower()}"
+        if key in seen_norm:
+            continue
+        if not norm_sources or claim.lower() not in norm_sources:
+            seen_norm.add(key)
+            flagged.append(f"Check this claim: {claim}")
+            if len(flagged) >= 15:
+                return flagged
+
     return flagged
 
 
@@ -667,42 +754,33 @@ def generate_writer_seo(
             cta_label, cta_path = _jobsghar_next_step_link(item.category)
             fetched_sources = item.fetched_sources or []
 
-            if fetched_sources:
-                src_blocks = []
-                for idx, src in enumerate(fetched_sources, 1):
-                    src_blocks.append(
-                        f"[Source {idx}]\n"
-                        f"Title: {src.get('title', src.get('url', ''))}\n"
-                        f"URL: {src.get('url', '')}\n"
-                        f"Fetched on: {src.get('fetched_on', today_str)}\n"
-                        f"Text:\n{src.get('text', '')[:5000]}\n"
-                    )
-                sources_context = "\n---\n".join(src_blocks)
-                accuracy_rules = (
-                    "ACCURACY & SOURCE RULES:\n"
-                    "- Fees, salaries, tax rates, dates, age limits, marks, percentages, and legal rules/section numbers "
-                    "may appear ONLY if they are explicitly present in the fetched source text below. "
-                    "Otherwise write 'check the official notice' instead of stating a number.\n"
-                    "- Never mention any report, study, survey, or statistic that is not in the fetched source text.\n"
-                    "- Never copy or closely reword the source text or another website. Explain everything in your own plain words.\n"
-                    "- In `## Sources`, list ONLY the fetched source URLs below as markdown links `- [Title](URL)` "
-                    f"and include the exact line: `Information checked on {today_str}`.\n"
+            if not fetched_sources:
+                reason = "Needs source material"
+                print(f"[BLOG SKIP] '{item.title[:60]}' -> {reason}")
+                return None, reason
+
+            src_blocks = []
+            for idx, src in enumerate(fetched_sources, 1):
+                origin_tag = " (local reference file — primary)" if src.get("kind") == "local" else ""
+                src_blocks.append(
+                    f"[Source {idx}{origin_tag}]\n"
+                    f"Title: {src.get('title', src.get('url', ''))}\n"
+                    f"URL: {src.get('url', '')}\n"
+                    f"Checked on: {src.get('fetched_on', today_str)}\n"
+                    f"Text:\n{src.get('text', '')[:7000]}\n"
                 )
-            else:
-                sources_context = "(No live source page could be fetched for this run.)"
-                accuracy_rules = (
-                    "ACCURACY RULES (NO SOURCE FETCHED):\n"
-                    "- Because no live official source could be fetched, include NO figures at all: "
-                    "no fees, no salaries, no tax rates, no specific dates, no age limits, no marks, no percentages, "
-                    "and no legal section numbers. Wherever a number would go, write 'check the official notice'.\n"
-                    "- Never mention any report, study, survey, or statistic.\n"
-                    "- In `## Sources`, write that no live official page could be fetched and readers should verify "
-                    f"details on the official portal, and include the exact line: `Information checked on {today_str}`.\n"
-                )
+            sources_context = "\n---\n".join(src_blocks)
+
+            study_plan_rule = (
+                "- STUDY PLAN REQUIREMENT: Include a concrete **week-by-week study plan** (Week 1, Week 2, ...) "
+                "broken down by **paper and subject** using the syllabus details in the provided source text.\n"
+                if "study plan" in item.title.lower()
+                else ""
+            )
 
             retry_block = (
                 f"\nIMPORTANT — PREVIOUS DRAFT FAILED QUALITY CHECK: {retry_feedback}\n"
-                "Fix every issue listed above in this rewritten draft (ensure 1,200 to 1,800 words and all 9 sections).\n"
+                "Fix every issue listed above in this rewritten draft (ensure 1,300 to 1,800 words, strictly >= 1,200 words, and all required sections).\n"
                 if retry_feedback
                 else ""
             )
@@ -710,27 +788,38 @@ def generate_writer_seo(
             prompt = (
                 "You are JobsGhar's senior editorial writer creating a thorough, accurate, practical Nepal career/tender guide.\n"
                 "Write in plain, clear English ONLY (no Nepali mixed into body_markdown). "
-                "Target length: 1,200 to 1,800 words (strictly >= 1,050 words). No filler, no fluff, no repetition.\n\n"
+                "Target length: 1,300 to 1,800 words (strictly >= 1,200 words). No filler, no fluff, no repetition.\n"
+                "Include concrete, topic-specific detail drawn directly from the provided sources (exact rules, steps, "
+                "documents, scheme limits, legal provisions, or syllabus subjects — never vague generalities).\n\n"
                 "REQUIRED STRUCTURE (include EVERY section in this exact order):\n"
                 f"1. Short introduction (2-3 crisp sentences): clearly state this guide is for {reader} and what they will be able to do after reading.\n"
-                "2. `## Key Points` — 4 to 6 concise bullet points.\n"
-                "3. Step-by-step explanation under clear `##` and `###` headings (the main practical meat of the guide).\n"
+                "2. `## Key Points` — 4 to 6 concise, concrete bullet points.\n"
+                "3. Step-by-step explanation under clear `##` and `###` headings grounded in the provided source material.\n"
                 "4. `## Example: ...` — one realistic Nepal example, clearly marked as an example (fictional name/scenario).\n"
                 "5. `## Common Mistakes and How to Avoid Them` — concrete mistakes and practical fixes.\n"
                 "6. `## Checklist` — actionable bullet or numbered checklist the reader can follow.\n"
                 "7. `## Frequently Asked Questions` — 4 to 6 real reader questions with clear answers.\n"
                 f"8. `## Next Step` — short practical next step with the markdown link `[{cta_label}]({cta_path})`.\n"
-                f"9. `## Sources` — working markdown links from the fetched sources and the exact line `Information checked on {today_str}`.\n\n"
-                "FORMATTING RULES:\n"
+                f"9. `## Sources` — list ONLY the specific source(s) from below that you actually used to write this article "
+                f"(as `- [Title](URL)` when a URL is provided, or `- Title` for local notes), followed by the exact line `Information checked on {today_str}`.\n\n"
+                "ACCURACY & FORMATTING RULES:\n"
+                "- Fees, salaries, tax rates, dates, age limits, marks, percentages, and legal rules/section numbers "
+                "may appear ONLY if they are explicitly present in the provided source text below. "
+                "Otherwise write 'check the official notice' instead of stating a number.\n"
+                "- NEVER make unsupported claims such as 'most successful candidates', 'majority of applicants', "
+                "'almost all employers', 'thousands of candidates', or any numbers written as words "
+                "(e.g. 'eighty percent', 'thirty days', 'five thousand') unless that exact claim or number is in the source text.\n"
+                "- Never mention any report, study, survey, or statistic not present in the provided source text.\n"
+                "- Never copy or closely reword a source or another website. Explain everything in your own plain words.\n"
+                f"{study_plan_rule}"
                 "- Use ONLY: `##`, `###`, `- ` bullets, `1. ` numbered lists, `**bold**`, and `[label](url)` links.\n"
                 "- NEVER use markdown tables (`| col | col |`).\n\n"
-                f"{accuracy_rules}\n"
                 f"{retry_block}\n"
                 f"Topic: {item.title}\n"
                 f"Target reader: {reader}\n"
                 f"Category: {item.category}\n"
                 f"Keywords to cover naturally: {', '.join(item.keywords_hint or [])}\n\n"
-                f"Fetched reference sources:\n{sources_context}\n"
+                f"Provided reference sources:\n{sources_context}\n"
             )
             resp = call_gemini_with_rate_limit(
                 lambda: client.models.generate_content(

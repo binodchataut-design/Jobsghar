@@ -52,11 +52,14 @@ def test_blog_validation_never_requires_job_only_fields():
         raw_text="Complete breakdown of Lok Sewa syllabus changes.",
         salary="",
         deadline_ad="",
+        fetched_sources=[
+            {"url": "https://psc.gov.np/syllabus/section-officer", "title": "PSC Syllabus", "text": "Official syllabus", "fetched_on": "2026-12-11"}
+        ],
     )
     res = verify_item(blog, existing_hashes=set(), rejected_domains={}, skip_http_check=True)
     assert res.accepted is True
     assert res.resolved_deadline_ad == ""
-    assert res.confidence_score in ("yellow", "red")  # AI blog drafts are never green
+    assert res.confidence_score == "yellow"  # AI blog drafts are never green
 
 
 def test_run_pipeline_stages_blogs_as_draft_without_social_cards(monkeypatch):
@@ -64,17 +67,33 @@ def test_run_pipeline_stages_blogs_as_draft_without_social_cards(monkeypatch):
     import run_pipeline as rp
     from writer_seo import BlogAiExtraction, format_blog_output
 
+    sourced_blog = ScoutItem(
+        type="blog",
+        source_id="merojob-blog",
+        title="Social Security Fund Benefits Guide for Nepal",
+        organization="JobsGhar Editorial",
+        location="Nepal",
+        category="Career Advice",
+        source_url="https://ssf.gov.np/pages/scheme-1-limits",
+        source_name="JobsGhar Editorial Scout",
+        source_trusted=True,
+        fetched_sources=[
+            {"url": "https://ssf.gov.np/pages/scheme-1-limits", "title": "SSF", "text": "OPD 25000 80%", "fetched_on": "2026-12-11"}
+        ],
+    )
+
     def fake_writer(item, deadline_ad, retry_feedback=""):
         if item.type == "blog":
             return (
                 format_blog_output(
-                    BlogAiExtraction(body_markdown=_make_valid_blog_body(extra_words=950)),
+                    BlogAiExtraction(body_markdown=_make_valid_blog_body(extra_words=1250)),
                     item,
                 ),
                 None,
             )
         return None, "Skipped in blog-only test"
 
+    monkeypatch.setattr(rp, "run_scout", lambda **kw: ([sourced_blog], []))
     monkeypatch.setattr(rp, "generate_writer_seo", fake_writer)
     drafts = rp.run_pipeline(mode="test", dry_run=True, offline=True)
     blogs = [d for d in drafts if d.type == "blog"]
@@ -429,7 +448,7 @@ def test_normalizers_skills_and_job_quality_gate(monkeypatch):
     blog_skipped, blog_reason = generate_writer_seo(blog_item, "")
     assert blog_skipped is None and blog_reason
     formatted_blog = format_blog_output(
-        BlogAiExtraction(body_markdown=_make_valid_blog_body(extra_words=950)),
+        BlogAiExtraction(body_markdown=_make_valid_blog_body(extra_words=1250)),
         blog_item,
     )
     assert "## Key Points" in formatted_blog.summary_en and "### Step 1:" in formatted_blog.summary_en
@@ -801,6 +820,14 @@ def test_age_filter_skips_old_without_consuming_quota_and_marks_nodate_yellow(mo
         source_url="https://jobsghar.com/blog/lok-sewa-kharidar",
         source_name="JobsGhar Editorial",
         posted_at="2020-01-01",
+        fetched_sources=[
+            {
+                "url": "https://psc.gov.np/syllabus",
+                "title": "PSC Syllabus",
+                "fetched_at": "2026-12-11",
+                "text": "Official Kharidar syllabus and exam structure.",
+            }
+        ],
     )
     ver_blog = verify_item(blog_item, existing_hashes=set(), rejected_domains={}, skip_http_check=True)
     assert ver_blog.accepted is True
@@ -998,7 +1025,7 @@ def test_only_scam_unverified_rejections_count_toward_domain_red_flag(monkeypatc
     assert state.rejected_domains.get("shady.np") == 3
 
 
-def _make_valid_blog_body(extra_words: int = 920) -> str:
+def _make_valid_blog_body(extra_words: int = 1220) -> str:
     filler = " ".join(["practical"] * extra_words)
     return (
         "This guide is for private-sector employees in Nepal who want to understand SSF benefits.\n\n"
@@ -1041,7 +1068,8 @@ def test_blog_figure_check_against_fetched_sources():
     ]
     body = (
         "Under SSF, OPD coverage is up to Rs. 25,000 at 80% reimbursement, and maternity leave covers 60 days.\n"
-        "An unverified claim of Rs. 99,500 or 42% bonus or Section 99 must be flagged.\n\n"
+        "An unverified claim of Rs. 99,500 or 42% bonus or Section 99 must be flagged.\n"
+        "Also most successful candidates prepare for forty-five days and save thirty percent.\n\n"
         "## Sources\n"
         "- [SSF](https://ssf.gov.np/pages/scheme-1-limits)\n"
         "Information checked on 2026-12-11\n"
@@ -1052,10 +1080,13 @@ def test_blog_figure_check_against_fetched_sources():
     assert "25,000" not in joined
     assert "80%" not in joined
     assert "60 days" not in joined
-    # Not in source text -> FLAGGED
+    # Not in source text -> FLAGGED (numeric, word-numbers, and unsupported claims)
     assert any("99,500" in f for f in flagged)
     assert any("42%" in f for f in flagged)
     assert any("Section 99" in f for f in flagged)
+    assert any("forty-five days" in f.lower() for f in flagged)
+    assert any("thirty percent" in f.lower() for f in flagged)
+    assert any("most successful candidates" in f.lower() for f in flagged)
 
 
 def test_blog_word_count_section_gate_and_retry_once(monkeypatch):
@@ -1063,18 +1094,26 @@ def test_blog_word_count_section_gate_and_retry_once(monkeypatch):
     from verifier import verify_blog_draft_quality
     from writer_seo import WriterSeoOutput
 
-    short_ok, short_reason = verify_blog_draft_quality(_make_valid_blog_body(extra_words=200))
-    assert short_ok is False and "900 words" in short_reason
+    # Under 1,200 words (even 1,000 words) must be rejected
+    short_ok, short_reason = verify_blog_draft_quality(_make_valid_blog_body(extra_words=950))
+    assert short_ok is False and "1200 words" in short_reason
 
-    table_body = _make_valid_blog_body(extra_words=950) + "\n| Col A | Col B |\n| --- | --- |\n| 1 | 2 |\n"
+    table_body = _make_valid_blog_body(extra_words=1250) + "\n| Col A | Col B |\n| --- | --- |\n| 1 | 2 |\n"
     table_ok, table_reason = verify_blog_draft_quality(table_body)
     assert table_ok is False and "table" in table_reason.lower()
 
-    full_body = _make_valid_blog_body(extra_words=950)
+    full_body = _make_valid_blog_body(extra_words=1250)
     full_ok, full_reason = verify_blog_draft_quality(full_body)
     assert full_ok is True, full_reason
 
-    # Test retry-once in run_pipeline: 1st call returns short draft, 2nd call returns valid >= 900-word draft
+    # Study plan topics require week-by-week and paper/subject breakdown
+    sp_fail, sp_reason = verify_blog_draft_quality(full_body, topic="Lok Sewa 90-Day Study Plan")
+    assert sp_fail is False and "week-by-week" in sp_reason.lower()
+    sp_body = full_body + "\n### Week 1: Paper 1 General Awareness\n### Week 2: Paper 2 Governance Subject\n"
+    sp_ok, sp_ok_reason = verify_blog_draft_quality(sp_body, topic="Lok Sewa 90-Day Study Plan")
+    assert sp_ok is True, sp_ok_reason
+
+    # Test retry-once in run_pipeline: 1st call returns short draft, 2nd call returns valid >= 1200-word draft
     blog_item = ScoutItem(
         type="blog",
         source_id="merojob-blog",
@@ -1101,19 +1140,19 @@ def test_blog_word_count_section_gate_and_retry_once(monkeypatch):
     monkeypatch.setattr(run_pipeline, "run_scout", lambda **kw: ([blog_item], []))
     monkeypatch.setattr(run_pipeline, "generate_writer_seo", fake_writer)
     staged = run_pipeline.run_pipeline(mode="test", dry_run=True, offline=True)
-    assert len(calls) == 2 and "900 words" in calls[1]
+    assert len(calls) == 2 and "1200 words" in calls[1]
     assert len(staged) == 1
     # AI blog drafts are NEVER green
     assert staged[0].confidence_score == "yellow"
 
 
-def test_blog_no_source_marked_red_and_daily_limit_enforced(monkeypatch):
+def test_blog_unsourced_skipped_local_ref_used_first_and_daily_limit(monkeypatch, tmp_path):
     from datetime import date
     import run_pipeline
     import verifier
     from writer_seo import WriterSeoOutput
 
-    # 1. No source fetched -> confidence is RED with exact note
+    # 1. No source fetched -> skipped as 'Needs source material'
     no_src_blog = ScoutItem(
         type="blog",
         source_id="merojob-blog",
@@ -1127,11 +1166,26 @@ def test_blog_no_source_marked_red_and_daily_limit_enforced(monkeypatch):
         fetched_sources=[],
     )
     ver = verifier.verify_item(no_src_blog, existing_hashes=set(), rejected_domains={}, skip_http_check=True)
-    assert ver.accepted is True
-    assert ver.confidence_score == "red"
-    assert "No source - verify before publishing" in ver.confidence_notes
+    assert ver.accepted is False
+    assert ver.reason == "Needs source material"
 
-    # 2. Daily limit MAX_BLOGS_PER_DAY=1: when 1 blog was already created today (Nepal time), 0 new blogs staged
+    # 2. Local reference file agents/references/<topic-slug>.md is loaded FIRST
+    ref_file = tmp_path / "lok-sewa-study-plan.md"
+    ref_file.write_text(
+        "Source: https://psc.gov.np/syllabus/section-officer\n"
+        "Title: Official PSC Section Officer Syllabus\n"
+        "Checked: 2026-12-11\n\n"
+        "Paper 1 covers Administrative Aptitude Test (100 marks). Paper 2 covers Governance Systems (100 marks). "
+        "Paper 3 covers Contemporary Issues (100 marks). Candidates must pass each paper as per the official syllabus.",
+        encoding="utf-8",
+    )
+    local_refs = scout.load_local_blog_reference("Lok Sewa Study Plan", topic_slug="lok-sewa-study-plan", references_dir=tmp_path)
+    assert len(local_refs) == 1
+    assert local_refs[0]["kind"] == "local"
+    assert local_refs[0]["url"] == "https://psc.gov.np/syllabus/section-officer"
+    assert "Administrative Aptitude Test" in local_refs[0]["text"]
+
+    # 3. Daily limit MAX_BLOGS_PER_DAY=1: when 1 blog was already created today (Nepal time), count is 1
     today = date(2026, 12, 11)
     monkeypatch.setattr(verifier, "today_nepal_ad", lambda: today)
 
@@ -1147,11 +1201,12 @@ def test_blog_no_source_marked_red_and_daily_limit_enforced(monkeypatch):
     state = verifier.load_existing_state(dry_run=False)
     assert state.blogs_created_today == 1
 
-    # Also verify run_pipeline enforces MAX_BLOGS_PER_DAY=1 even if scout returns 2 blog items
-    blog2 = no_src_blog.model_copy(update={"title": "Second Blog Topic Same Day"})
-    full_body = _make_valid_blog_body(extra_words=950)
+    # Also verify run_pipeline enforces MAX_BLOGS_PER_DAY=1 even if scout returns 2 sourced blog items
+    src_blog1 = no_src_blog.model_copy(update={"fetched_sources": local_refs})
+    src_blog2 = src_blog1.model_copy(update={"title": "Second Sourced Blog Topic Same Day"})
+    full_body = _make_valid_blog_body(extra_words=1250)
     monkeypatch.setenv("MAX_BLOGS_PER_DAY", "1")
-    monkeypatch.setattr(run_pipeline, "run_scout", lambda **kw: ([no_src_blog, blog2], []))
+    monkeypatch.setattr(run_pipeline, "run_scout", lambda **kw: ([src_blog1, src_blog2], []))
     monkeypatch.setattr(
         run_pipeline,
         "generate_writer_seo",
@@ -1162,11 +1217,11 @@ def test_blog_no_source_marked_red_and_daily_limit_enforced(monkeypatch):
     )
     staged = run_pipeline.run_pipeline(mode="prod", dry_run=True, offline=True)
     assert len(staged) == 1
-    assert staged[0].confidence_score == "red"
-    assert "No source - verify before publishing" in staged[0].confidence_notes
+    assert staged[0].confidence_score == "yellow"
 
 
-def test_sources_yaml_blog_topics_have_reader_and_reference_urls():
+def test_sources_yaml_blog_topics_use_topic_specific_urls_only():
+    from urllib.parse import urlparse
     import yaml
     from config import AGENTS_DIR, BLOG_CATEGORIES, normalize_blog_category
 
@@ -1174,11 +1229,19 @@ def test_sources_yaml_blog_topics_have_reader_and_reference_urls():
     topics = cfg.get("blog_topics", [])
     assert len(topics) >= 40
     cats = set()
+    sourced_count = 0
     for t in topics:
         assert t.get("reader"), f"Missing reader on {t.get('topic')}"
         refs = t.get("reference_urls") or []
-        assert len(refs) >= 1 and all(r.startswith("https://") for r in refs), f"Bad reference_urls on {t.get('topic')}"
+        for r in refs:
+            assert r.startswith("https://")
+            # Must be a topic-specific page, never a bare homepage
+            path = urlparse(r).path.strip("/")
+            assert path != "", f"Bare homepage URL not allowed: {r}"
+        if refs:
+            sourced_count += 1
         cats.add(normalize_blog_category(t.get("category", "")))
+    assert sourced_count >= 7
     assert cats == set(BLOG_CATEGORIES)
 
 
