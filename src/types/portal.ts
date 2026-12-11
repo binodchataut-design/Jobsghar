@@ -30,6 +30,29 @@ export type TenderSector =
 
 export type RecordStatus = 'pending' | 'published' | 'closed' | 'expired';
 
+export const VACANCY_COUNT_OPTIONS = [
+  '1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
+] as const;
+
+export const GENDER_PREFERENCE_OPTIONS = [
+  'All genders',
+  'Female only',
+  'Male only',
+  'Female candidates encouraged',
+] as const;
+
+export const EXPERIENCE_YEARS_OPTIONS = [
+  'No experience needed',
+  '6 months+',
+  '1+ years',
+  '2+ years',
+  '3+ years',
+  '4+ years',
+  '5+ years',
+  '7+ years',
+  '10+ years',
+] as const;
+
 export interface Job {
   id: string;
   slug: string;
@@ -40,6 +63,9 @@ export interface Job {
   location: string;
   jobType: JobType;
   experienceLevel: ExperienceLevel;
+  vacancyCount?: string;
+  genderPreference?: string;
+  experienceYears?: string;
   salary?: string;
   description: string;
   requirementsText?: string;

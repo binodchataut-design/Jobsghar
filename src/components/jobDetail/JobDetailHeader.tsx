@@ -1,13 +1,9 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import {
-  Award,
-  Banknote,
   Check,
-  Clock,
   Copy,
   ExternalLink,
   Heart,
-  MapPin,
   Printer,
   Send,
   Share2,
@@ -358,32 +354,65 @@ export function JobDetailHeader({
             </div>
           </div>
 
-          {/* Info Chips: Location, Salary (if present), Job type, Experience (if specified) */}
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="inline-flex items-center gap-1.5 max-w-full rounded-full bg-[#F4F8FD] border border-[#E2ECF7] px-3 py-1.5 text-xs sm:text-sm text-[#1F2A37] whitespace-nowrap">
-              <MapPin className="w-4 h-4 text-[#2F73BF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span className="truncate">{fullLocationLabel}</span>
-            </span>
+          {/* Key Facts Grid: Location, Salary, Job type, Experience (years · level), Openings, Gender */}
+          {(() => {
+            const expYears = job.experienceYears?.trim() || '';
+            const expLevel = hasExperience ? translatedExperience : '';
+            const expValue =
+              expYears && expLevel
+                ? `${expYears} · ${expLevel}`
+                : expYears || expLevel;
+            const openings = job.vacancyCount?.trim() || '';
+            const gender = job.genderPreference?.trim() || '';
+            const salary = job.salary?.trim() || '';
 
-            {job.salary?.trim() && (
-              <span className="inline-flex items-center gap-1.5 w-full sm:w-auto max-w-full rounded-full bg-[#F4F8FD] border border-[#E2ECF7] px-3 py-1.5 text-xs sm:text-sm font-medium text-[#1F2A37] tabular-nums whitespace-nowrap">
-                <Banknote className="w-4 h-4 text-[#2F73BF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span className="truncate">{job.salary.trim()}</span>
-              </span>
-            )}
+            const facts: Array<{ label: string; value: string; tabular?: boolean }> = [];
+            if (fullLocationLabel && fullLocationLabel !== 'Not specified') {
+              facts.push({ label: copy.factLocation, value: fullLocationLabel });
+            }
+            if (salary && salary !== 'Not specified') {
+              facts.push({ label: copy.factSalary, value: salary, tabular: true });
+            }
+            if (translatedJobType && translatedJobType !== 'Not specified') {
+              facts.push({ label: copy.factJobType, value: translatedJobType });
+            }
+            if (expValue && expValue !== 'Not specified') {
+              facts.push({ label: copy.factExperience, value: expValue });
+            }
+            if (openings && openings !== 'Not specified') {
+              facts.push({ label: copy.factOpenings, value: openings, tabular: true });
+            }
+            if (gender && gender !== 'Not specified') {
+              facts.push({ label: copy.factGender, value: gender });
+            }
 
-            <span className="inline-flex items-center gap-1.5 max-w-full rounded-full bg-[#F4F8FD] border border-[#E2ECF7] px-3 py-1.5 text-xs sm:text-sm text-[#1F2A37] whitespace-nowrap">
-              <Clock className="w-4 h-4 text-[#2F73BF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span className="truncate">{translatedJobType}</span>
-            </span>
-
-            {hasExperience && (
-              <span className="inline-flex items-center gap-1.5 max-w-full rounded-full bg-[#F4F8FD] border border-[#E2ECF7] px-3 py-1.5 text-xs sm:text-sm text-[#1F2A37] whitespace-nowrap">
-                <Award className="w-4 h-4 text-[#2F73BF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span className="truncate">{translatedExperience}</span>
-              </span>
-            )}
-          </div>
+            if (facts.length === 0) return null;
+            return (
+              <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1">
+                {facts.map((fact) => (
+                  <div
+                    key={fact.label}
+                    className="rounded-xl border border-[#E2ECF7] bg-[#F8FBFF]/85 px-3 py-2 min-w-0"
+                  >
+                    <dt
+                      className={`text-[11px] font-medium text-[#5B6B7E] truncate ${
+                        lang === 'ne' ? 'leading-[1.45]' : 'leading-tight'
+                      }`}
+                    >
+                      {fact.label}
+                    </dt>
+                    <dd
+                      className={`mt-0.5 text-xs sm:text-sm font-semibold text-[#1F2A37] break-words ${
+                        fact.tabular ? 'tabular-nums' : ''
+                      } ${lang === 'ne' ? 'leading-[1.45]' : 'leading-snug'}`}
+                    >
+                      {fact.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            );
+          })()}
         </div>
 
         {/* Right Column: Apply Panel (280-320px on desktop, separated by thin vertical divider) */}

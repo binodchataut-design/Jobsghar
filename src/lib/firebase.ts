@@ -189,6 +189,16 @@ function mapJobDoc(id: string, d: Record<string, unknown>): Job {
         ? d.experienceLevel
         : 'Not specified'
     ) as Job['experienceLevel'],
+    vacancyCount:
+      typeof d.vacancyCount === 'string' && d.vacancyCount.trim() ? d.vacancyCount.trim() : undefined,
+    genderPreference:
+      typeof d.genderPreference === 'string' && d.genderPreference.trim()
+        ? d.genderPreference.trim()
+        : undefined,
+    experienceYears:
+      typeof d.experienceYears === 'string' && d.experienceYears.trim()
+        ? d.experienceYears.trim()
+        : undefined,
     salary: typeof d.salary === 'string' && d.salary.trim() ? d.salary : undefined,
     description: typeof d.description === 'string' ? d.description : '',
     requirementsText: reqText,
@@ -549,6 +559,13 @@ export async function createJobAdmin(job: Job, user: User): Promise<void> {
       payload.requirementsText = job.requirementsText.trim().slice(0, 5000);
     }
     if (job.logoUrl?.trim()) payload.logoUrl = job.logoUrl.trim().slice(0, 500);
+    if (job.vacancyCount?.trim()) payload.vacancyCount = job.vacancyCount.trim().slice(0, 40);
+    if (job.genderPreference?.trim()) {
+      payload.genderPreference = job.genderPreference.trim().slice(0, 40);
+    }
+    if (job.experienceYears?.trim()) {
+      payload.experienceYears = job.experienceYears.trim().slice(0, 40);
+    }
     if (job.salary?.trim()) payload.salary = job.salary.trim().slice(0, 80);
     if (job.howToApply?.trim()) payload.howToApply = job.howToApply.trim().slice(0, 1500);
     if (job.applyUrl?.trim()) payload.applyUrl = job.applyUrl.trim().slice(0, 300);
@@ -577,6 +594,13 @@ export async function updateJobAdmin(job: Job): Promise<void> {
       location: (job.location?.trim() || 'Nepal').slice(0, 80),
       jobType: job.jobType || 'Full-time',
       experienceLevel: job.experienceLevel || 'Not specified',
+      vacancyCount: job.vacancyCount?.trim() ? job.vacancyCount.trim().slice(0, 40) : deleteField(),
+      genderPreference: job.genderPreference?.trim()
+        ? job.genderPreference.trim().slice(0, 40)
+        : deleteField(),
+      experienceYears: job.experienceYears?.trim()
+        ? job.experienceYears.trim().slice(0, 40)
+        : deleteField(),
       salary: job.salary?.trim() ? job.salary.trim().slice(0, 80) : deleteField(),
       description: job.description?.trim() ? job.description.trim().slice(0, 15000) : deleteField(),
       requirementsText: job.requirementsText?.trim()

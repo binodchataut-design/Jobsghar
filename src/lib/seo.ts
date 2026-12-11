@@ -680,6 +680,40 @@ function resolvePageMetaInner(
     const employmentType = JOB_EMPLOYMENT_TYPE_MAP[job.jobType] || 'FULL_TIME';
     const isRemote = job.jobType === 'Remote';
 
+    const parsedOpenings = job.vacancyCount
+      ? Number.parseInt(job.vacancyCount.replace(/[^\d]/g, ''), 10)
+      : NaN;
+    const totalJobOpenings =
+      Number.isFinite(parsedOpenings) && parsedOpenings > 0 ? parsedOpenings : undefined;
+
+    const expYearsTrim = job.experienceYears?.trim() || '';
+    const expLevelTrim =
+      job.experienceLevel && job.experienceLevel !== 'Not specified' ? job.experienceLevel : '';
+    let experienceRequirements: string | Record<string, unknown> | undefined;
+    if (expYearsTrim) {
+      if (/no\s+experience/i.test(expYearsTrim)) {
+        experienceRequirements = 'no requirements';
+      } else {
+        const monthsMatch = expYearsTrim.match(/(\d+)\s*months?/i);
+        const yearsMatch = expYearsTrim.match(/(\d+)/);
+        if (monthsMatch) {
+          experienceRequirements = {
+            '@type': 'OccupationalExperienceRequirements',
+            monthsOfExperience: Number.parseInt(monthsMatch[1], 10),
+          };
+        } else if (yearsMatch) {
+          experienceRequirements = {
+            '@type': 'OccupationalExperienceRequirements',
+            monthsOfExperience: Number.parseInt(yearsMatch[1], 10) * 12,
+          };
+        } else {
+          experienceRequirements = expYearsTrim;
+        }
+      }
+    } else if (expLevelTrim) {
+      experienceRequirements = expLevelTrim;
+    }
+
     const jobPostingJsonLd: Record<string, unknown> | null = canEmitJobPostingJsonLd
       ? {
           '@context': 'https://schema.org',
@@ -696,6 +730,8 @@ function resolvePageMetaInner(
           validThrough: `${job.deadline}T23:59:59+05:45`,
           employmentType,
           ...(directApplyHttps ? { directApply: true } : {}),
+          ...(totalJobOpenings !== undefined ? { totalJobOpenings } : {}),
+          ...(experienceRequirements !== undefined ? { experienceRequirements } : {}),
           hiringOrganization: {
             '@type': 'Organization',
             name: trimmedCompany,

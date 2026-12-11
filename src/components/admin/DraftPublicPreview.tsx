@@ -201,59 +201,88 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
   }
 
   // Public Job Detail Page exact preview
+  const expYears = draft.experience_years?.trim() || '';
+  const expLevel =
+    draft.experience_level && draft.experience_level !== 'Not specified'
+      ? draft.experience_level
+      : '';
+  const expValue =
+    expYears && expLevel ? `${expYears} · ${expLevel}` : expYears || expLevel;
+  const keyFacts: Array<{ label: string; value: string; tabular?: boolean }> = [];
+  if (draft.location?.trim() && draft.location !== 'Not specified') {
+    keyFacts.push({ label: 'Location', value: draft.location.trim() });
+  }
+  if (draft.salary?.trim() && draft.salary !== 'Not specified') {
+    keyFacts.push({ label: 'Salary', value: draft.salary.trim(), tabular: true });
+  }
+  if (draft.job_type?.trim() && draft.job_type !== 'Not specified') {
+    keyFacts.push({ label: 'Job type', value: draft.job_type.trim() });
+  }
+  if (expValue) {
+    keyFacts.push({ label: 'Experience', value: expValue });
+  }
+  if (draft.vacancy_count?.trim() && draft.vacancy_count !== 'Not specified') {
+    keyFacts.push({ label: 'Openings', value: draft.vacancy_count.trim(), tabular: true });
+  }
+  if (draft.gender?.trim() && draft.gender !== 'Not specified') {
+    keyFacts.push({ label: 'Gender', value: draft.gender.trim() });
+  }
+
   return (
     <article className="rounded-2xl border border-[#DCE8F6] bg-white p-5 sm:p-8 space-y-6">
-      <div className="flex items-start gap-4 border-b border-[#EEF4FB] pb-5">
-        <CompanyLogo
-          company={draft.organization}
-          logoUrl={draft.logo_url}
-          size="lg"
-        />
-        <div className="min-w-0 flex-1 space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EAF3FC] text-[#1E4E8C] border border-[#DCEBFA]">
-              {draft.category || 'Other'}
-            </span>
-            {draft.job_type && (
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F8FBFF] text-[#1F2A37] border border-[#E2ECF7]">
-                {draft.job_type}
+      <div className="space-y-4 border-b border-[#EEF4FB] pb-5">
+        <div className="flex items-start gap-4">
+          <CompanyLogo
+            company={draft.organization}
+            logoUrl={draft.logo_url}
+            size="lg"
+          />
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EAF3FC] text-[#1E4E8C] border border-[#DCEBFA]">
+                {draft.category || 'Other'}
               </span>
-            )}
-            {draft.experience_level && draft.experience_level !== 'Not specified' && (
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F8FBFF] text-[#5B6B7E] border border-[#E2ECF7]">
-                {draft.experience_level}
-              </span>
-            )}
-          </div>
-          <h1 className="font-heading text-2xl sm:text-[28px] font-bold text-[#1F2A37] leading-tight">
-            {draft.title}
-          </h1>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-[#5B6B7E]">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-[#1E4E8C]">
-              <Briefcase className="w-4 h-4" />
-              <span>{draft.organization}</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-[#2F73BF]" />
-              <span>{draft.location || 'Kathmandu'}</span>
-            </span>
-            {draft.salary && (
-              <span className="inline-flex items-center gap-1.5">
-                <Wallet className="w-4 h-4 text-[#2F73BF]" />
-                <span>{draft.salary}</span>
-              </span>
-            )}
-            {draft.deadline_ad && (
-              <span className="inline-flex items-center gap-1.5 font-medium text-[#8A5200]">
-                <Calendar className="w-4 h-4 text-[#F5A623]" />
-                <span>
-                  Deadline: {draft.deadline_ad}
-                  {draft.deadline_bs ? ` (${draft.deadline_bs} BS)` : ''}
+              {draft.deadline_ad && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#FFF7E6] text-[#8A5200]">
+                  <Calendar className="w-3.5 h-3.5 text-[#F5A623]" />
+                  <span>
+                    Deadline: {draft.deadline_ad}
+                    {draft.deadline_bs ? ` (${draft.deadline_bs} BS)` : ''}
+                  </span>
                 </span>
-              </span>
-            )}
+              )}
+            </div>
+            <h1 className="font-heading text-2xl sm:text-[28px] font-bold text-[#1E4E8C] leading-tight">
+              {draft.title}
+            </h1>
+            <p className="inline-flex items-center gap-1.5 text-sm sm:text-base font-medium text-[#1F2A37]">
+              <Briefcase className="w-4 h-4 text-[#2F73BF]" />
+              <span>{draft.organization}</span>
+            </p>
           </div>
         </div>
+
+        {keyFacts.length > 0 && (
+          <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1">
+            {keyFacts.map((fact) => (
+              <div
+                key={fact.label}
+                className="rounded-xl border border-[#E2ECF7] bg-[#F8FBFF]/85 px-3 py-2 min-w-0"
+              >
+                <dt className="text-[11px] font-medium text-[#5B6B7E] leading-tight truncate">
+                  {fact.label}
+                </dt>
+                <dd
+                  className={`mt-0.5 text-xs sm:text-sm font-semibold text-[#1F2A37] leading-snug break-words ${
+                    fact.tabular ? 'tabular-nums' : ''
+                  }`}
+                >
+                  {fact.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
       </div>
 
       {/* Job Overview (exact FormattedText component used on JobDetailPage) */}

@@ -7,7 +7,7 @@ import os
 import re
 import time
 import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin, urlparse
@@ -18,9 +18,11 @@ from bs4 import BeautifulSoup
 
 from config import (
     AGENTS_DIR,
+    BLOG_CATEGORIES,
     ScoutItem,
     SourceRunStat,
     ad_to_bs_iso,
+    normalize_blog_category,
     normalize_experience_level,
     normalize_job_category,
     normalize_job_type,
@@ -28,7 +30,7 @@ from config import (
     normalize_url,
     today_nepal_ad,
 )
-from dateparse import extract_deadline
+from dateparse import extract_deadline, extract_posted_date
 
 try:
     from curl_cffi import requests as curl_requests  # type: ignore
@@ -790,6 +792,10 @@ def _extract_detail_page(
                     openings = obj.get("totalJobOpenings")
                     if openings is not None and str(openings).strip():
                         extracted["vacancy_count"] = str(openings).strip()[:20]
+                    if isinstance(obj.get("datePosted"), str) and obj["datePosted"].strip():
+                        dp = obj["datePosted"].strip()[:10]
+                        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", dp) and dp <= today_nepal_ad().isoformat():
+                            extracted["posted_at"] = dp
                     if isinstance(obj.get("validThrough"), str) and obj["validThrough"].strip():
                         extracted["deadline_ad"] = obj["validThrough"].strip()[:10]
                     if isinstance(obj.get("description"), str) and obj["description"].strip():
@@ -912,6 +918,14 @@ def _extract_detail_page(
         if edu_m:
             extracted["education"] = edu_m.group(1).strip()[:120]
 
+    # Extract posting / publication date (without confusing it with deadline)
+    if not extracted.get("posted_at"):
+        p_ad, _ = extract_posted_date(plain_text or combined, today=today_nepal_ad())
+        if not p_ad:
+            p_ad, _ = extract_posted_date(fallback_text, today=today_nepal_ad())
+        if p_ad:
+            extracted["posted_at"] = p_ad
+
     # Extract deadlines from both detail text and listing card fallback
     ad_dl, bs_dl = _extract_deadlines(plain_text or combined)
     if not ad_dl:
@@ -1001,7 +1015,12 @@ def _build_offline_test_fixtures() -> list[ScoutItem]:
     ]
 
 
-def _ideas_from_headings(headings: list[str], how_many: int, avoid: list[str]) -> list[dict[str, Any]]:
+def _ideas_from_headings(
+    headings: list[str],
+    how_many: int,
+    avoid: list[str],
+    target_categories: list[str] | None = None,
+) -> list[dict[str, Any]]:
     """
     Turn competitor blog headings into ORIGINAL JobsGhar topic ideas (gap analysis) with Gemini.
     Returns [] when no API key / API failure, so the evergreen pool is used instead.
@@ -1014,12 +1033,19 @@ def _ideas_from_headings(headings: list[str], how_many: int, avoid: list[str]) -
         from google.genai import types  # type: ignore
 
         client = genai.Client(api_key=api_key)
+        allowed_blog_cats = ", ".join(BLOG_CATEGORIES)
+        prio_note = (
+            f" Prioritize these underrepresented categories first: {', '.join(target_categories)}."
+            if target_categories
+            else ""
+        )
         prompt = (
             "You are the editor of JobsGhar, a Nepal-only job, tender and free CV-builder portal. "
             f"Below are headings recently published by competitor Nepali job portals:\n- "
             + "\n- ".join(headings[:24])
             + f"\n\nPropose {how_many} NEW blog topics for JobsGhar that Nepali job seekers search for "
             "(Lok Sewa, bank jobs, tenders/e-GP, CVs, interviews, safe job search, salaries, abroad vs home). "
+            f"Choose each category from EXACTLY these 5 values: {allowed_blog_cats}.{prio_note} "
             "Each must have an ORIGINAL angle and title - never reuse or lightly reword a competitor heading. "
             "Do not repeat these existing titles:\n- "
             + "\n- ".join(avoid[:40])
@@ -1044,7 +1070,7 @@ def _ideas_from_headings(headings: list[str], how_many: int, avoid: list[str]) -
                 out.append(
                     {
                         "topic": row["topic"].strip(),
-                        "category": str(row.get("category") or "Career Advice")[:60],
+                        "category": normalize_blog_category(str(row.get("category") or "Career Advice")),
                         "keywords": [str(k)[:60] for k in (row.get("keywords") or [])][:6],
                         "origin": "trend-gap",
                     }
@@ -1056,15 +1082,46 @@ def _ideas_from_headings(headings: list[str], how_many: int, avoid: list[str]) -
         return []
 
 
+def _select_balanced_blog_topics(
+    candidates: list[dict[str, Any]],
+    max_items: int,
+    category_counts: dict[str, int] | None = None,
+) -> list[dict[str, Any]]:
+    """
+    Pick up to `max_items` blog topics spread across all BLOG_CATEGORIES,
+    always choosing from the category with the fewest existing drafts + published posts first.
+    """
+    counts: dict[str, int] = {cat: 0 for cat in BLOG_CATEGORIES}
+    for cat, cnt in (category_counts or {}).items():
+        norm = normalize_blog_category(cat)
+        counts[norm] = counts.get(norm, 0) + int(cnt)
+
+    remaining = [
+        {**c, "category": normalize_blog_category(str(c.get("category") or "Career Advice"))}
+        for c in candidates
+    ]
+    picked: list[dict[str, Any]] = []
+    while remaining and len(picked) < max_items:
+        best_idx = min(
+            range(len(remaining)),
+            key=lambda i: (counts.get(remaining[i]["category"], 0), i),
+        )
+        chosen = remaining.pop(best_idx)
+        picked.append(chosen)
+        counts[chosen["category"]] = counts.get(chosen["category"], 0) + 1
+    return picked
+
+
 def scout_blog_topics(
     max_items: int = 2,
     skip_http: bool = False,
     fetcher: _ResilientFetcher | None = None,
     existing_hashes: set[str] | None = None,
+    blog_category_counts: dict[str, int] | None = None,
 ) -> tuple[list[ScoutItem], list[SourceRunStat]]:
     """
     Crawl Tier-3 blog discovery headings strictly for topic-gap inspiration (never copying articles),
-    record per-source stats, and combine with evergreen Nepali career seeds.
+    record per-source stats, and spread new topics across all BLOG_CATEGORIES (fewest first).
     """
     cfg = load_sources_config()
     discovered_headings: list[str] = []
@@ -1131,11 +1188,23 @@ def scout_blog_topics(
     evergreen = [t for t in cfg.get("blog_topics", []) if _is_new(t["topic"])]
     all_titles = [t["topic"] for t in cfg.get("blog_topics", [])]
 
+    # Identify underrepresented BLOG_CATEGORIES to guide trend-gap ideas
+    cat_counts = {cat: 0 for cat in BLOG_CATEGORIES}
+    for cat, cnt in (blog_category_counts or {}).items():
+        norm = normalize_blog_category(cat)
+        cat_counts[norm] = cat_counts.get(norm, 0) + int(cnt)
+    least_represented = sorted(BLOG_CATEGORIES, key=lambda c: cat_counts.get(c, 0))[: max(2, max_items)]
+
     # Half of the quota (rounded up) comes from fresh trend-gap ideas when Gemini is available,
-    # the rest from the evergreen pool, so blogs keep appearing after the first run.
-    ideas = _ideas_from_headings(discovered_headings, max(1, (max_items + 1) // 2), all_titles)
+    # combined with evergreen seeds and balanced across all BLOG_CATEGORIES (fewest first).
+    ideas = _ideas_from_headings(
+        discovered_headings,
+        max(1, (max_items + 1) // 2),
+        all_titles,
+        target_categories=least_represented,
+    )
     ideas = [i for i in ideas if _is_new(i["topic"])]
-    topics: list[dict[str, Any]] = (ideas + evergreen)[:max_items]
+    topics = _select_balanced_blog_topics(ideas + evergreen, max_items, category_counts=cat_counts)
 
     trend_note = (
         f"Current Nepal portal trending topics observed (for gap awareness only, DO NOT copy): "
@@ -1159,7 +1228,7 @@ def scout_blog_topics(
                 title=entry["topic"],
                 organization="JobsGhar Editorial",
                 location="Nepal",
-                category=entry.get("category", "Career Advice"),
+                category=normalize_blog_category(entry.get("category", "Career Advice")),
                 source_url="https://jobsghar.com/resume-builder",
                 source_name="JobsGhar Editorial Scout",
                 source_trusted=True,
@@ -1173,7 +1242,7 @@ def scout_blog_topics(
     return items, blog_stats
 
 
-POOL_MULTIPLIER = 4  # fetch more candidates than the quota; duplicates/expired ones get dropped later
+POOL_MULTIPLIER = 6  # fetch extra candidates so skipping old/duplicate items still fills quota
 
 
 def _discover_source_candidates(
@@ -1318,6 +1387,7 @@ def run_scout(
     offline: bool = False,
     known_urls: set[str] | None = None,
     existing_hashes: set[str] | None = None,
+    blog_category_counts: dict[str, int] | None = None,
     only: set[str] | None = None,
     verbose: bool = False,
 ) -> tuple[list[ScoutItem], list[SourceRunStat]]:
@@ -1332,6 +1402,8 @@ def run_scout(
         sources = [s for s in sources if s.get("id") in only]
     delay = float(os.getenv("AGENT_REQUEST_DELAY_SEC", "0.6"))
     timeout = float(os.getenv("AGENT_HTTP_TIMEOUT_SEC", "14"))
+    max_age_days = int(os.getenv("MAX_POSTING_AGE_DAYS", "1"))
+    today_ad = today_nepal_ad()
     headroom = per_source_limit + 2
 
     discovered: list[ScoutItem] = []
@@ -1380,6 +1452,23 @@ def run_scout(
                                 stat.debug_samples.append(f"NOT-A-LISTING {full_url}")
                             continue
 
+                        # Only fresh jobs and tenders: skip older items BEFORE Gemini without using up quota
+                        posted_at = str(detail.get("posted_at") or "").strip()
+                        if posted_at and max_age_days >= 0:
+                            try:
+                                age_days = (today_ad - date.fromisoformat(posted_at)).days
+                                if age_days > max_age_days:
+                                    stat.skipped_old += 1
+                                    if verbose:
+                                        stat.debug_samples.append(
+                                            f"SKIPPED-OLD ({posted_at}, {age_days}d) {full_url}"
+                                        )
+                                    continue
+                            except ValueError:
+                                posted_at = ""
+                        if not posted_at:
+                            stat.no_posted_date += 1
+
                         is_single_org_source = bool(src.get("trusted")) and src.get("id") != "bolpatra-egp"
                         org = detail.get("organization") or (default_org if is_single_org_source else "")
                         final_title = pick_title(
@@ -1423,6 +1512,7 @@ def run_scout(
                                 vacancy_count=str(detail.get("vacancy_count") or "")[:20],
                                 salary=detail.get("salary", ""),
                                 notice_number=detail.get("notice_number", ""),
+                                posted_at=posted_at,
                                 deadline_ad=detail.get("deadline_ad", ""),
                                 deadline_bs=detail.get("deadline_bs"),
                                 detail_fetched=bool(detail.get("detail_fetched")),
@@ -1435,10 +1525,13 @@ def run_scout(
 
                     stat.links_found = kept
                     if kept == 0 and candidates and not stat.last_error:
-                        stat.last_error = (
-                            f"{len(candidates)} links found but none looked like a vacancy page "
-                            f"({not_listing} rejected as non-listing pages)"
-                        )
+                        if stat.skipped_old > 0:
+                            stat.last_error = f"All {stat.skipped_old} listings were older than {max_age_days} day(s)"
+                        else:
+                            stat.last_error = (
+                                f"{len(candidates)} links found but none looked like a vacancy page "
+                                f"({not_listing} rejected as non-listing pages)"
+                            )
                 except Exception as exc:
                     all_stats.append(
                         SourceRunStat(
@@ -1461,6 +1554,7 @@ def run_scout(
                         skip_http=False,
                         fetcher=fetcher,
                         existing_hashes=existing_hashes,
+                        blog_category_counts=blog_category_counts,
                     )
                     all_stats.extend(blog_stats)
                 except Exception as blog_exc:
@@ -1469,7 +1563,10 @@ def run_scout(
             fetcher.close()
     else:
         blog_items, blog_stats = scout_blog_topics(
-            max_items=blog_limit, skip_http=True, existing_hashes=existing_hashes
+            max_items=blog_limit,
+            skip_http=True,
+            existing_hashes=existing_hashes,
+            blog_category_counts=blog_category_counts,
         )
         all_stats.extend(blog_stats)
 

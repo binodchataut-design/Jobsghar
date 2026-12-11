@@ -689,4 +689,202 @@ def test_rojgarisanjal_is_disabled_in_sources_yaml():
     assert rs["enabled"] is False
 
 
+def test_extract_posted_date_labels_bs_relative_and_ignores_deadline():
+    from datetime import date
+    from dateparse import extract_posted_date
+
+    ref = date(2026, 12, 11)
+    assert extract_posted_date("Posted on: Dec 10, 2026 | Apply before: Dec 25, 2026", today=ref)[0] == "2026-12-10"
+    assert extract_posted_date("Published: 2026-12-11", today=ref)[0] == "2026-12-11"
+    assert extract_posted_date("Published 3 hours ago in Kathmandu", today=ref)[0] == "2026-12-11"
+    assert extract_posted_date("Posted today", today=ref)[0] == "2026-12-11"
+    assert extract_posted_date("Posted yesterday", today=ref)[0] == "2026-12-10"
+    assert extract_posted_date("Posted 4 days ago", today=ref)[0] == "2026-12-07"
+    # Nepali BS label (2083-08-25 BS -> Dec 2026 AD)
+    bs_ad, _ = extract_posted_date("प्रकाशित मिति: २०८३-०८-२५ | दरखास्त अन्तिम मिति: २०८३-०९-१०", today=ref)
+    assert bs_ad is not None and bs_ad.startswith("2026-12-")
+    # Must NOT confuse a deadline with a posting date
+    assert extract_posted_date("Apply before: 2026-12-25. Closing date: Dec 30, 2026.", today=ref)[0] == ""
+
+
+def test_age_filter_skips_old_without_consuming_quota_and_marks_nodate_yellow(monkeypatch):
+    from datetime import date, timedelta
+    from verifier import verify_item
+
+    today = date(2026, 12, 11)
+    monkeypatch.setattr(scout, "today_nepal_ad", lambda: today)
+    monkeypatch.setenv("MAX_POSTING_AGE_DAYS", "1")
+    monkeypatch.setenv("AGENT_REQUEST_DELAY_SEC", "0")
+
+    old_date = (today - timedelta(days=5)).isoformat()
+    fresh_date = (today - timedelta(days=1)).isoformat()
+
+    listing_html = """<html><body><main>
+      <a href="https://examplejobs.np/job/old-role-1">Old Accountant Role</a>
+      <a href="https://examplejobs.np/job/fresh-role-2">Fresh Accountant Role</a>
+      <a href="https://examplejobs.np/job/nodate-role-3">Office Operations Officer</a>
+    </main></body></html>"""
+
+    body_pad = (
+        "<h2>Job Description</h2>"
+        "<p>Manage financial ledgers, monthly VAT and TDS filings, bank reconciliations, and audit preparation in Kathmandu.</p>"
+        "<h2>Requirements</h2>"
+        "<ul><li>Bachelor degree in Management (BBS/BBA)</li><li>2+ years accounting experience in Nepal</li></ul>"
+        "<p>Apply before 2026-12-28.</p>"
+    )
+
+    pages = {
+        "https://examplejobs.np/jobs": listing_html,
+        "https://examplejobs.np/job/old-role-1": f"""<html><head>
+          <script type="application/ld+json">{{"@type":"JobPosting","title":"Old Accountant","datePosted":"{old_date}","validThrough":"2026-12-28","hiringOrganization":{{"name":"Himalayan Bank"}}}}</script>
+        </head><body><main><h1>Old Accountant</h1>{body_pad}</main></body></html>""",
+        "https://examplejobs.np/job/fresh-role-2": f"""<html><head>
+          <script type="application/ld+json">{{"@type":"JobPosting","title":"Fresh Accountant","datePosted":"{fresh_date}","validThrough":"2026-12-28","hiringOrganization":{{"name":"Nabil Bank"}}}}</script>
+        </head><body><main><h1>Fresh Accountant</h1>{body_pad}</main></body></html>""",
+        "https://examplejobs.np/job/nodate-role-3": f"""<html><body><main>
+          <h1>Office Officer</h1>
+          <a href="/company/everest-group">Everest Group Pvt Ltd</a>
+          {body_pad}
+        </main></body></html>""",
+    }
+
+    class FakeFetcher:
+        def __init__(self, timeout=10.0):
+            pass
+
+        def get(self, url, render=False):
+            return (200, pages[url], None) if url in pages else (404, "", "HTTP 404")
+
+        def close(self):
+            pass
+
+    src_cfg = {
+        "id": "examplejobs",
+        "name": "ExampleJobs",
+        "tier": 2,
+        "type": "job",
+        "url": "https://examplejobs.np/jobs",
+        "url_include_patterns": ["/job/"],
+        "listing_selector": "main",
+        "detail_selector": "main",
+        "trusted": True,
+        "enabled": True,
+    }
+    monkeypatch.setattr(scout, "_ResilientFetcher", FakeFetcher)
+    monkeypatch.setattr(
+        scout,
+        "load_sources_config",
+        lambda path=scout.SOURCES_PATH: {"sources": [src_cfg], "blog_topics": [], "blog_discovery_sources": []},
+    )
+
+    items, stats = scout.run_scout(per_source_limit=2, blog_limit=0, allow_offline_fallback=False)
+    urls = [i.source_url for i in items]
+    # Old role was skipped BEFORE Gemini and did NOT consume quota -> both fresh and nodate kept
+    assert "https://examplejobs.np/job/old-role-1" not in urls
+    assert "https://examplejobs.np/job/fresh-role-2" in urls
+    assert "https://examplejobs.np/job/nodate-role-3" in urls
+    assert len(stats) == 1
+    assert stats[0].skipped_old == 1
+    assert stats[0].no_posted_date == 1
+
+    # Verify no-date item gets confidence 'yellow' and the exact note
+    nodate_item = next(i for i in items if i.source_url == "https://examplejobs.np/job/nodate-role-3")
+    nodate_item.deadline_ad = "2026-12-28"
+    ver = verify_item(nodate_item, existing_hashes=set(), rejected_domains={}, skip_http_check=True)
+    assert ver.accepted is True
+    assert ver.confidence_score == "yellow"
+    assert "Posting date not shown, check the source" in ver.confidence_notes
+
+    # Blogs must NOT be rejected by MAX_POSTING_AGE_DAYS
+    blog_item = ScoutItem(
+        type="blog",
+        title="How to Prepare for Lok Sewa Kharidar Exam",
+        organization="JobsGhar Editorial",
+        source_url="https://jobsghar.com/blog/lok-sewa-kharidar",
+        source_name="JobsGhar Editorial",
+        posted_at="2020-01-01",
+    )
+    ver_blog = verify_item(blog_item, existing_hashes=set(), rejected_domains={}, skip_http_check=True)
+    assert ver_blog.accepted is True
+
+
+def test_optional_job_fields_extraction_and_no_gender_inference():
+    from writer_seo import JobAiExtraction, format_job_output
+
+    # 1. Explicit fields stated on page
+    item_explicit = ScoutItem(
+        type="job",
+        title="Branch Operations Officer",
+        organization="Nabil Bank Limited",
+        source_url="https://merojob.com/branch-ops",
+        source_name="MeroJob",
+        raw_text=(
+            "Nabil Bank Limited is hiring 3 Branch Operations Officers. "
+            "Female candidates are encouraged to apply. Minimum 3–5 years of banking experience required."
+        ),
+    )
+    ai_explicit = JobAiExtraction(
+        job_title="Branch Operations Officer",
+        company_name="Nabil Bank Limited",
+        category="Banking & Finance",
+        vacancy_count="3 positions",
+        gender="Female candidates encouraged",
+        experience_years="3–5 years",
+        full_details="Nabil Bank Limited is hiring.\n\n## Key Responsibilities\n- Manage branch operations.\n- Coordinate customer service.",
+    )
+    out_explicit = format_job_output(ai_explicit, item_explicit, "2099-12-30")
+    assert out_explicit.extracted_vacancy_count == "3"
+    assert out_explicit.extracted_gender == "Female candidates encouraged"
+    assert out_explicit.extracted_experience_years == "3–5 years"
+
+    # 2. Gender NOT mentioned on page -> must stay empty even if AI tries to infer from title 'Staff Nurse'
+    item_no_gender = ScoutItem(
+        type="job",
+        title="Staff Nurse",
+        organization="Grande International Hospital",
+        source_url="https://merojob.com/staff-nurse",
+        source_name="MeroJob",
+        raw_text="Grande International Hospital invites applications for Staff Nurse. PCL Nursing required.",
+    )
+    ai_guessed = JobAiExtraction(
+        job_title="Staff Nurse",
+        company_name="Grande International Hospital",
+        category="Healthcare",
+        vacancy_count="",
+        gender="Female only",  # hallucinated from title
+        experience_years="",
+        full_details="Grande International Hospital is hiring a Staff Nurse.\n\n## Requirements\n- PCL Nursing\n- NMC registration",
+    )
+    out_no_gender = format_job_output(ai_guessed, item_no_gender, "2099-12-30")
+    assert out_no_gender.extracted_vacancy_count == ""
+    assert out_no_gender.extracted_gender == ""
+    assert out_no_gender.extracted_experience_years == ""
+
+
+def test_blog_topics_balanced_across_categories():
+    from config import BLOG_CATEGORIES
+
+    candidates = [
+        {"title": "Resume Guide 1", "category": "CV & Cover Letter", "keywords": []},
+        {"title": "Resume Guide 2", "category": "CV & Cover Letter", "keywords": []},
+        {"title": "Safety Guide", "category": "Job Search Safety", "keywords": []},
+        {"title": "Tender Bidding Guide", "category": "Tenders & e-GP", "keywords": []},
+        {"title": "Interview Guide", "category": "Interview Tips", "keywords": []},
+        {"title": "Career Advice Guide", "category": "Career Advice", "keywords": []},
+    ]
+    # Pretend CV & Cover Letter and Career Advice already have many posts, while others have 0
+    existing_counts = {
+        "CV & Cover Letter": 10,
+        "Career Advice": 8,
+        "Interview Tips": 0,
+        "Job Search Safety": 0,
+        "Tenders & e-GP": 0,
+    }
+    picked = scout._select_balanced_blog_topics(candidates, max_items=3, category_counts=existing_counts)
+    picked_cats = {p["category"] for p in picked}
+    assert picked_cats == {"Interview Tips", "Job Search Safety", "Tenders & e-GP"}
+    assert all(c in BLOG_CATEGORIES for c in picked_cats)
+
+
+
 

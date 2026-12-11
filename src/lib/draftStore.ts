@@ -288,6 +288,9 @@ function mapDraftDoc(id: string, raw: Record<string, unknown>): StagingDraft {
     about_company: raw.about_company ? String(raw.about_company) : undefined,
     job_type: raw.job_type ? String(raw.job_type) : undefined,
     experience_level: raw.experience_level ? String(raw.experience_level) : undefined,
+    vacancy_count: raw.vacancy_count ? String(raw.vacancy_count) : undefined,
+    gender: raw.gender ? String(raw.gender) : undefined,
+    experience_years: raw.experience_years ? String(raw.experience_years) : undefined,
     salary: raw.salary ? String(raw.salary) : undefined,
     notice_number: raw.notice_number ? String(raw.notice_number) : undefined,
     estimated_budget: raw.estimated_budget ? String(raw.estimated_budget) : undefined,
@@ -407,6 +410,9 @@ export async function createDraftAdmin(
   if (input.about_company) payload.about_company = input.about_company.slice(0, 2800);
   if (input.job_type) payload.job_type = input.job_type.slice(0, 40);
   if (input.experience_level) payload.experience_level = input.experience_level.slice(0, 40);
+  if (input.vacancy_count) payload.vacancy_count = input.vacancy_count.slice(0, 40);
+  if (input.gender) payload.gender = input.gender.slice(0, 40);
+  if (input.experience_years) payload.experience_years = input.experience_years.slice(0, 40);
   if (input.salary) payload.salary = input.salary.slice(0, 80);
   if (input.notice_number) payload.notice_number = input.notice_number.slice(0, 80);
   if (input.estimated_budget) payload.estimated_budget = input.estimated_budget.slice(0, 80);
@@ -460,6 +466,10 @@ export async function updateDraftAdmin(draft: StagingDraft): Promise<void> {
   if (draft.job_type !== undefined) payload.job_type = draft.job_type.slice(0, 40);
   if (draft.experience_level !== undefined)
     payload.experience_level = draft.experience_level.slice(0, 40);
+  if (draft.vacancy_count !== undefined) payload.vacancy_count = draft.vacancy_count.slice(0, 40);
+  if (draft.gender !== undefined) payload.gender = draft.gender.slice(0, 40);
+  if (draft.experience_years !== undefined)
+    payload.experience_years = draft.experience_years.slice(0, 40);
   if (draft.salary !== undefined) payload.salary = draft.salary.slice(0, 80);
   if (draft.notice_number !== undefined) payload.notice_number = draft.notice_number.slice(0, 80);
   if (draft.estimated_budget !== undefined)
@@ -579,6 +589,9 @@ export async function approveAndPublishDraftAdmin(
       location: normalizeNepalLocation(draft.location),
       jobType: normalizeJobType(draft.job_type),
       experienceLevel: normalizeExperienceLevel(draft.experience_level),
+      vacancyCount: draft.vacancy_count?.trim().slice(0, 40) || undefined,
+      genderPreference: draft.gender?.trim().slice(0, 40) || undefined,
+      experienceYears: draft.experience_years?.trim().slice(0, 40) || undefined,
       salary: draft.salary?.trim().slice(0, 80) || undefined,
       description: fullDescription,
       requirementsText: reqText || undefined,

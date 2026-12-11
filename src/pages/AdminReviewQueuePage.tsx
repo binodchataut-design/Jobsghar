@@ -35,8 +35,11 @@ import type {
 } from '../types/draft';
 import {
   BLOG_CATEGORIES,
+  EXPERIENCE_YEARS_OPTIONS,
+  GENDER_PREFERENCE_OPTIONS,
   JOB_CATEGORIES,
   TENDER_SECTORS,
+  VACANCY_COUNT_OPTIONS,
 } from '../types/portal';
 import { CONFIGURED_AGENT_SOURCES } from '../lib/agentSources';
 import {
@@ -293,6 +296,9 @@ export function AdminReviewQueuePage({
           about_company: raw.about_company ? String(raw.about_company) : undefined,
           job_type: raw.job_type ? String(raw.job_type) : undefined,
           experience_level: raw.experience_level ? String(raw.experience_level) : undefined,
+          vacancy_count: raw.vacancy_count ? String(raw.vacancy_count) : undefined,
+          gender: raw.gender ? String(raw.gender) : undefined,
+          experience_years: raw.experience_years ? String(raw.experience_years) : undefined,
           salary: raw.salary ? String(raw.salary) : undefined,
           notice_number: raw.notice_number ? String(raw.notice_number) : undefined,
           estimated_budget: raw.estimated_budget ? String(raw.estimated_budget) : undefined,
@@ -1265,6 +1271,101 @@ export function AdminReviewQueuePage({
                         <option value="Senior Level">Senior Level</option>
                         <option value="Executive">Executive</option>
                         <option value="Not specified">Not specified</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                        Number of positions (optional)
+                      </label>
+                      {(() => {
+                        const vc = editDraft.vacancy_count || '';
+                        const isStd = (VACANCY_COUNT_OPTIONS as readonly string[]).includes(vc);
+                        const isMore = Boolean(vc) && !isStd;
+                        return (
+                          <div className="space-y-1.5">
+                            <select
+                              value={isMore ? '__more__' : vc}
+                              onChange={(e) => {
+                                const v = e.target.value;
+                                setEditDraft({
+                                  ...editDraft,
+                                  vacancy_count: v === '__more__' ? '11' : v,
+                                });
+                              }}
+                              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] bg-white text-sm"
+                            >
+                              <option value="">Not specified</option>
+                              {VACANCY_COUNT_OPTIONS.map((n) => (
+                                <option key={n} value={n}>
+                                  {n}
+                                </option>
+                              ))}
+                              <option value="__more__">More than 10</option>
+                            </select>
+                            {isMore && (
+                              <input
+                                type="number"
+                                min={11}
+                                max={9999}
+                                value={vc}
+                                onChange={(e) =>
+                                  setEditDraft({ ...editDraft, vacancy_count: e.target.value })
+                                }
+                                placeholder="Enter number (e.g. 15)"
+                                aria-label="Number of positions (more than 10)"
+                                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
+                              />
+                            )}
+                          </div>
+                        );
+                      })()}
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                        Gender (optional)
+                      </label>
+                      <select
+                        value={editDraft.gender || ''}
+                        onChange={(e) => setEditDraft({ ...editDraft, gender: e.target.value })}
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] bg-white text-sm"
+                      >
+                        <option value="">Not specified</option>
+                        {GENDER_PREFERENCE_OPTIONS.map((g) => (
+                          <option key={g} value={g}>
+                            {g}
+                          </option>
+                        ))}
+                        {editDraft.gender &&
+                          !(GENDER_PREFERENCE_OPTIONS as readonly string[]).includes(
+                            editDraft.gender
+                          ) && <option value={editDraft.gender}>{editDraft.gender}</option>}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                        Years of experience (optional)
+                      </label>
+                      <select
+                        value={editDraft.experience_years || ''}
+                        onChange={(e) =>
+                          setEditDraft({ ...editDraft, experience_years: e.target.value })
+                        }
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] bg-white text-sm"
+                      >
+                        <option value="">Not specified</option>
+                        {EXPERIENCE_YEARS_OPTIONS.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                        {editDraft.experience_years &&
+                          !(EXPERIENCE_YEARS_OPTIONS as readonly string[]).includes(
+                            editDraft.experience_years
+                          ) && (
+                            <option value={editDraft.experience_years}>
+                              {editDraft.experience_years}
+                            </option>
+                          )}
                       </select>
                     </div>
                     <div>

@@ -226,6 +226,7 @@ def test_run_scout_files_tender_separately_and_finds_employers(monkeypatch):
 
     monkeypatch.setattr(scout, "_ResilientFetcher", Fake)
     monkeypatch.setenv("AGENT_REQUEST_DELAY_SEC", "0")
+    monkeypatch.setenv("MAX_POSTING_AGE_DAYS", "-1")
     monkeypatch.setattr(
         scout, "load_sources_config",
         lambda path=scout.SOURCES_PATH: {"sources": [_src("jobsnepal")], "blog_topics": [], "blog_discovery_sources": []},

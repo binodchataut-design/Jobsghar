@@ -18,6 +18,7 @@ from config import (
     compute_dedupe_hash,
     compute_loose_hash,
     get_firestore_client,
+    normalize_blog_category,
     normalize_url,
     today_nepal_ad,
 )
@@ -139,10 +140,11 @@ class ExistingState(BaseModel):
     hashes: set[str] = Field(default_factory=set)
     rejected_domains: dict[str, int] = Field(default_factory=dict)
     source_urls: set[str] = Field(default_factory=set)
+    blog_category_counts: dict[str, int] = Field(default_factory=dict)
 
 
 def load_existing_state(dry_run: bool = False) -> ExistingState:
-    """One pass over drafts / jobs / tenders / posts via Firestore REST: dedupe hashes, URLs, rejections."""
+    """One pass over drafts / jobs / tenders / posts via Firestore REST: dedupe hashes, URLs, rejections, blog counts."""
     state = ExistingState()
     if dry_run:
         return state
@@ -169,6 +171,9 @@ def load_existing_state(dry_run: bool = False) -> ExistingState:
             str(data.get("deadline_ad", "")),
             str(data.get("source_url", "")),
         )
+        if data.get("type") == "blog" and data.get("status") != "rejected":
+            bcat = normalize_blog_category(str(data.get("category", "")))
+            state.blog_category_counts[bcat] = state.blog_category_counts.get(bcat, 0) + 1
 
     for _, data in db.list_documents("jobs"):
         if data.get("status") == "expired":
@@ -192,6 +197,8 @@ def load_existing_state(dry_run: bool = False) -> ExistingState:
 
     for _, data in db.list_documents("posts"):
         state.hashes.add(compute_dedupe_hash(str(data.get("title", "")), "JobsGhar Editorial", ""))
+        bcat = normalize_blog_category(str(data.get("category", "")))
+        state.blog_category_counts[bcat] = state.blog_category_counts.get(bcat, 0) + 1
 
     for _, data in db.list_documents("source_quality_log"):
         dom = str(data.get("domain", "")).lower().strip()
@@ -261,6 +268,30 @@ def verify_item(
     notes: list[str] = []
     today = today_nepal_ad()
     norm_url = normalize_url(item.source_url)
+
+    # 0. Freshness filter (safety net in addition to scout): skip old jobs/tenders before Gemini
+    max_age_env = os.getenv("MAX_POSTING_AGE_DAYS", "1").strip()
+    try:
+        max_age_days = int(max_age_env)
+    except ValueError:
+        max_age_days = 1
+
+    posted_at_str = (item.posted_at or "").strip()
+    if posted_at_str:
+        try:
+            posted_date = date.fromisoformat(posted_at_str)
+            age_days = (today - posted_date).days
+            if max_age_days >= 0 and age_days > max_age_days:
+                return VerificationResult(
+                    accepted=False,
+                    reason=f"Skipped: older than {max_age_days} day(s) (posted {posted_at_str})",
+                    dedupe_hash="",
+                )
+        except ValueError:
+            posted_at_str = ""
+
+    if not posted_at_str:
+        notes.append("Posting date not shown, check the source")
 
     # 1. Resolve deadline: AD ISO -> explicit BS -> relative text ('14 days left', 'Expires today') -> +14d placeholder
     deadline_ad = (item.deadline_ad or "").strip()

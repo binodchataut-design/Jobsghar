@@ -194,3 +194,73 @@ def extract_deadline(text: str, today: Optional[date] = None) -> DeadlineResult:
     # 4. Only past dates exist and none was labelled as a deadline -> unknown (do not call it expired)
     bs = next((x.bs_str for x in dates if x.is_bs), None)
     return DeadlineResult("", bs, False, "")
+
+
+POSTED_TODAY_RE = re.compile(
+    r"\b(?:posted|published|updated|issued)\s*(?:on|:)?\s*today\b|\bjust\s+now\b|"
+    r"\b\d{1,2}\s+(?:hours?|hrs?|minutes?|mins?)\s+ago\b",
+    re.I,
+)
+POSTED_YESTERDAY_RE = re.compile(
+    r"\b(?:posted|published|updated|issued)?\s*yesterday\b|\b1\s+day\s+ago\b",
+    re.I,
+)
+POSTED_DAYS_AGO_RE = re.compile(r"\b(\d{1,3})\s+days?\s+ago\b", re.I)
+POSTED_WEEKS_AGO_RE = re.compile(r"\b(\d{1,2})\s+weeks?\s+ago\b", re.I)
+POSTED_MONTHS_AGO_RE = re.compile(r"\b(\d{1,2})\s+months?\s+ago\b", re.I)
+
+
+def extract_posted_date(text: str, today: Optional[date] = None) -> tuple[str, str]:
+    """
+    Extract the posting / publication date (AD ISO YYYY-MM-DD) from page text without confusing it
+    with a deadline. Supports explicit AD/BS labels ('Posted on', 'Published', 'प्रकाशित मिति')
+    and relative phrases ('today', '3 hours ago', 'yesterday', '2 days ago', '1 week ago').
+    Returns (iso_ad_date, note) or ('', '') if no posting date can be found.
+    """
+    ref = today or today_nepal_ad()
+    body = normalize_text(text)
+    dates = _collect_dates(body)
+
+    # 1. Explicit date right after a posted/published keyword (must be <= today and not a deadline)
+    anchored: list[FoundDate] = []
+    for kw in POSTED_KEYWORDS.finditer(body):
+        window_start, window_end = kw.end(), kw.end() + 60
+        for fd in dates:
+            if window_start <= fd.pos <= window_end:
+                between = body[kw.end() : fd.pos]
+                if DEADLINE_KEYWORDS.search(between):
+                    continue
+                if fd.iso_ad <= ref.isoformat():
+                    anchored.append(fd)
+                break
+    if anchored:
+        best = anchored[0]
+        return best.iso_ad, f"Posted date read next to label ({best.iso_ad})"
+
+    # 2. Relative posting phrases ('today', 'x hours ago', 'yesterday', 'x days ago', etc.)
+    if POSTED_TODAY_RE.search(body):
+        return ref.isoformat(), f"Posted date parsed from relative text (today -> {ref.isoformat()})"
+
+    if POSTED_YESTERDAY_RE.search(body):
+        d = (ref - timedelta(days=1)).isoformat()
+        return d, f"Posted date parsed from relative text (yesterday -> {d})"
+
+    m = POSTED_DAYS_AGO_RE.search(body)
+    if m:
+        n = min(365, max(0, int(m.group(1))))
+        d = (ref - timedelta(days=n)).isoformat()
+        return d, f"Posted date parsed from relative text ('{m.group(0)}' -> {d})"
+
+    m = POSTED_WEEKS_AGO_RE.search(body)
+    if m:
+        n = min(52, max(1, int(m.group(1))))
+        d = (ref - timedelta(days=n * 7)).isoformat()
+        return d, f"Posted date parsed from relative text ('{m.group(0)}' -> {d})"
+
+    m = POSTED_MONTHS_AGO_RE.search(body)
+    if m:
+        n = min(24, max(1, int(m.group(1))))
+        d = (ref - timedelta(days=n * 30)).isoformat()
+        return d, f"Posted date parsed from relative text ('{m.group(0)}' -> {d})"
+
+    return "", ""

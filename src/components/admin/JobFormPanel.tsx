@@ -13,6 +13,9 @@ import {
   JOB_CATEGORIES,
   JOB_TYPES,
   EXPERIENCE_LEVELS,
+  VACANCY_COUNT_OPTIONS,
+  GENDER_PREFERENCE_OPTIONS,
+  EXPERIENCE_YEARS_OPTIONS,
   NEPAL_DISTRICTS,
   getJobRequirementsText,
 } from '../../types/portal';
@@ -122,6 +125,9 @@ export function JobFormPanel({
       ? editingJob.experienceLevel
       : ''
   );
+  const [vacancyCount, setVacancyCount] = useState(editingJob?.vacancyCount || '');
+  const [genderPreference, setGenderPreference] = useState(editingJob?.genderPreference || '');
+  const [experienceYears, setExperienceYears] = useState(editingJob?.experienceYears || '');
   const [salary, setSalary] = useState(editingJob?.salary || '');
   const [description, setDescription] = useState(editingJob?.description || '');
   const [requirementsText, setRequirementsText] = useState(() =>
@@ -357,6 +363,9 @@ export function JobFormPanel({
       location: location || 'Nepal',
       jobType: jobType || 'Full-time',
       experienceLevel: experienceLevel || 'Not specified',
+      vacancyCount: vacancyCount.trim() || undefined,
+      genderPreference: genderPreference.trim() || undefined,
+      experienceYears: experienceYears.trim() || undefined,
       salary: salary.trim() || undefined,
       description: description.trim(),
       requirementsText: requirementsText.trim() || undefined,
@@ -766,6 +775,101 @@ export function JobFormPanel({
               {fieldErrors.experienceLevel}
             </p>
           )}
+        </div>
+      </div>
+
+      {/* Optional details: Number of positions, Gender, Years of experience */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="space-y-1.5">
+          <label htmlFor="job-openings" className="block text-sm font-medium text-[#1F2A37]">
+            Number of positions{' '}
+            <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
+          </label>
+          {(() => {
+            const isStd = (VACANCY_COUNT_OPTIONS as readonly string[]).includes(vacancyCount);
+            const isMore = Boolean(vacancyCount) && !isStd;
+            return (
+              <div className="space-y-2">
+                <select
+                  id="job-openings"
+                  value={isMore ? '__more__' : vacancyCount}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    if (v === '__more__') setVacancyCount('11');
+                    else setVacancyCount(v);
+                  }}
+                  className={fieldInputClass(false, 'bg-[#F8FBFF]')}
+                >
+                  <option value="">Not specified</option>
+                  {VACANCY_COUNT_OPTIONS.map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                  <option value="__more__">More than 10</option>
+                </select>
+                {isMore && (
+                  <input
+                    type="number"
+                    min={11}
+                    max={9999}
+                    value={vacancyCount}
+                    onChange={(e) => setVacancyCount(e.target.value)}
+                    placeholder="Enter number (e.g. 15)"
+                    aria-label="Number of positions (more than 10)"
+                    className={fieldInputClass(false)}
+                  />
+                )}
+              </div>
+            );
+          })()}
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="job-gender" className="block text-sm font-medium text-[#1F2A37]">
+            Gender <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
+          </label>
+          <select
+            id="job-gender"
+            value={genderPreference}
+            onChange={(e) => setGenderPreference(e.target.value)}
+            className={fieldInputClass(false, 'bg-[#F8FBFF]')}
+          >
+            <option value="">Not specified</option>
+            {GENDER_PREFERENCE_OPTIONS.map((g) => (
+              <option key={g} value={g}>
+                {g}
+              </option>
+            ))}
+            {genderPreference &&
+              !(GENDER_PREFERENCE_OPTIONS as readonly string[]).includes(genderPreference) && (
+                <option value={genderPreference}>{genderPreference}</option>
+              )}
+          </select>
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="job-exp-years" className="block text-sm font-medium text-[#1F2A37]">
+            Years of experience{' '}
+            <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
+          </label>
+          <select
+            id="job-exp-years"
+            value={experienceYears}
+            onChange={(e) => setExperienceYears(e.target.value)}
+            className={fieldInputClass(false, 'bg-[#F8FBFF]')}
+          >
+            <option value="">Not specified</option>
+            {EXPERIENCE_YEARS_OPTIONS.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+            {experienceYears &&
+              !(EXPERIENCE_YEARS_OPTIONS as readonly string[]).includes(experienceYears) && (
+                <option value={experienceYears}>{experienceYears}</option>
+              )}
+          </select>
         </div>
       </div>
 

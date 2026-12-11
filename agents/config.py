@@ -250,6 +250,31 @@ JOB_CATEGORIES = (
 )
 JOB_TYPES = ("Full-time", "Part-time", "Contract", "Internship", "Remote")
 EXPERIENCE_LEVELS = ("Entry Level", "Mid Level", "Senior Level", "Executive", "Not specified")
+BLOG_CATEGORIES = (
+    "CV & Cover Letter",
+    "Interview Tips",
+    "Career Advice",
+    "Job Search Safety",
+    "Tenders & e-GP",
+)
+
+
+def normalize_blog_category(cat: str) -> str:
+    """Map raw blog category to one of JobsGhar's 5 official BLOG_CATEGORIES."""
+    raw = (cat or "").strip()
+    lower = raw.lower()
+    for official in BLOG_CATEGORIES:
+        if official.lower() == lower:
+            return official
+    if re.search(r"cv|resume|bio-?data|cover letter", lower):
+        return "CV & Cover Letter"
+    if re.search(r"interview|exam|viva|lok sewa|syllabus", lower):
+        return "Interview Tips"
+    if re.search(r"scam|safe|fraud|verify", lower):
+        return "Job Search Safety"
+    if re.search(r"tender|bolpatra|e-?gp|ppmo|bid", lower):
+        return "Tenders & e-GP"
+    return "Career Advice"
 
 
 def normalize_job_category(cat: str, text_hint: str = "") -> str:
@@ -403,9 +428,12 @@ class ScoutItem(BaseModel):
     experience_level: str = "Mid Level"
     education: str = ""
     vacancy_count: str = ""
+    gender: str = ""
+    experience_years: str = ""
     salary: str = ""
     notice_number: str = ""
     estimated_budget: str = ""
+    posted_at: str = ""
     deadline_ad: str = ""
     deadline_bs: Optional[str] = None
     keywords_hint: list[str] = Field(default_factory=list)
@@ -428,6 +456,8 @@ class SourceRunStat(BaseModel):
     response_bytes: int = 0
     raw_links: int = 0
     links_found: int = 0
+    skipped_old: int = 0
+    no_posted_date: int = 0
     drafts_created: int = 0
     discovery_method: str = "html"
     last_run_at: str = ""
@@ -461,6 +491,8 @@ class DraftDocument(BaseModel):
     experience_level: Optional[str] = None
     education: Optional[str] = None
     vacancy_count: Optional[str] = None
+    gender: Optional[str] = None
+    experience_years: Optional[str] = None
     skills: list[str] = Field(default_factory=list)
     salary: Optional[str] = None
     notice_number: Optional[str] = None

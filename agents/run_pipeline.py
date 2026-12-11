@@ -68,6 +68,9 @@ def write_draft_to_firestore(draft: DraftDocument) -> str:
         "about_company": 2800,
         "job_type": 40,
         "experience_level": 40,
+        "vacancy_count": 40,
+        "gender": 40,
+        "experience_years": 40,
         "salary": 120,
         "notice_number": 80,
         "estimated_budget": 80,
@@ -104,6 +107,8 @@ def write_source_stats_to_firestore(stats: list[SourceRunStat]) -> None:
             "response_bytes": int(s.response_bytes),
             "raw_links": int(s.raw_links),
             "links_found": int(s.links_found),
+            "skipped_old": int(s.skipped_old),
+            "no_posted_date": int(s.no_posted_date),
             "drafts_created": int(s.drafts_created),
             "discovery_method": (s.discovery_method or "html")[:32],
             "last_run_at": s.last_run_at,
@@ -152,6 +157,7 @@ def run_pipeline(
         offline=offline,
         known_urls=state.source_urls,
         existing_hashes=existing_hashes,
+        blog_category_counts=state.blog_category_counts,
         only=only,
         verbose=verbose,
     )
@@ -220,8 +226,15 @@ def run_pipeline(
             if written.extracted_company:
                 item.organization = written.extracted_company
                 notes = [n for n in notes if not n.startswith("Employer name not found")]
-        if item.type == "job" and written.extracted_category:
-            item.category = written.extracted_category
+        if item.type == "job":
+            if written.extracted_category:
+                item.category = written.extracted_category
+            if written.extracted_vacancy_count:
+                item.vacancy_count = written.extracted_vacancy_count
+            if written.extracted_gender:
+                item.gender = written.extracted_gender
+            if written.extracted_experience_years:
+                item.experience_years = written.extracted_experience_years
         if item.type == "tender":
             if written.extracted_notice_number and not item.notice_number:
                 item.notice_number = written.extracted_notice_number
@@ -294,6 +307,9 @@ def run_pipeline(
             about_company=written.about_company or None,
             job_type=item.job_type or None,
             experience_level=item.experience_level or None,
+            vacancy_count=item.vacancy_count or None,
+            gender=item.gender or None,
+            experience_years=item.experience_years or None,
             salary=item.salary or None,
             notice_number=item.notice_number or None,
             estimated_budget=item.estimated_budget or None,
@@ -349,20 +365,27 @@ def run_pipeline(
     if not dry_run and source_stats:
         write_source_stats_to_firestore(source_stats)
 
-    # Print per-source diagnostic report
+    # Print per-source diagnostic report (including kept, skipped as old, no posting date)
     print("\n=== Per-Source Run Report ===")
     print(
-        f"{'TIER':<4} | {'SOURCE':<24} | {'HTTP':<4} | {'BYTES':>8} | "
-        f"{'RAW':>4} | {'KEPT':>4} | {'DRAFTS':>6} | STATUS / ERROR"
+        f"{'TIER':<4} | {'SOURCE':<24} | {'HTTP':<4} | {'RAW':>4} | "
+        f"{'KEPT':>4} | {'OLD':>4} | {'NODATE':>6} | {'DRAFTS':>6} | STATUS / ERROR"
     )
-    print("-" * 110)
+    print("-" * 120)
+    jt_sources_with_date = 0
+    jt_sources_total = 0
     for s in source_stats:
+        if s.type in ("job", "tender") and s.enabled:
+            jt_sources_total += 1
+            if (s.links_found > s.no_posted_date) or s.skipped_old > 0:
+                jt_sources_with_date += 1
         status_note = s.last_error if s.last_error else f"OK ({s.discovery_method})"
         print(
-            f"T{s.tier:<3} | {s.name[:24]:<24} | {s.http_status:<4} | {s.response_bytes:>8} | "
-            f"{s.raw_links:>4} | {s.links_found:>4} | {s.drafts_created:>6} | {status_note[:42]}"
+            f"T{s.tier:<3} | {s.name[:24]:<24} | {s.http_status:<4} | {s.raw_links:>4} | "
+            f"{s.links_found:>4} | {s.skipped_old:>4} | {s.no_posted_date:>6} | {s.drafts_created:>6} | {status_note[:38]}"
         )
-    print("-" * 110)
+    print("-" * 120)
+    print(f"Posting dates readable on {jt_sources_with_date}/{jt_sources_total} active job/tender sources.")
 
     if skip_reasons_by_source:
         print("\n=== Why items were skipped (per source) ===")

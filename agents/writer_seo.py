@@ -119,6 +119,18 @@ class JobAiExtraction(BaseModel):
         default_factory=list,
         description="Explicit technical/domain skill keywords stated on the page.",
     )
+    vacancy_count: str = Field(
+        default="",
+        description="Number of open positions ONLY if explicitly stated on the page (e.g. '1', '3', '15'); empty string if not stated. Never guess.",
+    )
+    gender: str = Field(
+        default="",
+        description="Gender preference ONLY if explicitly stated on the notice ('All genders', 'Female only', 'Male only', or 'Female candidates encouraged'). Never infer from job title or pronouns; empty string if not stated.",
+    )
+    experience_years: str = Field(
+        default="",
+        description="Required years of experience ONLY if explicitly stated on the notice (e.g. 'No experience needed', '6 months+', '1+ years', '2+ years', '3–5 years'); empty string if not stated. Never guess.",
+    )
     seo_title: str = Field(default="", description="SEO title <= 60 chars ending with '| JobsGhar'.")
     meta_description: str = Field(default="", description="Factual meta description <= 155 chars.")
     slug: str = Field(default="", description="Lowercase slug using a-z, 0-9, and hyphens only.")
@@ -192,6 +204,9 @@ class WriterSeoOutput(BaseModel):
     extracted_category: str = ""
     extracted_deadline_ad: str = ""
     extracted_notice_number: str = ""
+    extracted_vacancy_count: str = ""
+    extracted_gender: str = ""
+    extracted_experience_years: str = ""
     text_truncated: bool = False
 
 
@@ -253,6 +268,84 @@ def _clean_full_details(text: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", normalized).strip()
 
 
+def _normalize_vacancy_count(raw_val: str) -> str:
+    s = " ".join((raw_val or "").split()).strip()
+    if not s or s.lower() in ("not specified", "n/a", "none", "unknown", "unspecified", "-"):
+        return ""
+    m = re.search(r"\b(\d{1,4})\b", s)
+    if not m:
+        return ""
+    n = int(m.group(1))
+    if n <= 0 or n > 5000:
+        return ""
+    return str(n)
+
+
+_GENDER_EXPLICIT_PAGE_RE = re.compile(
+    r"\b(?:female|male|women|woman|men|gender|all\s+genders|both\s+genders|ladies|gentlemen)\b|महिला|पुरुष|लिङ्ग",
+    re.I,
+)
+
+
+def _normalize_gender(raw_val: str, page_text: str = "") -> str:
+    s = " ".join((raw_val or "").split()).strip()
+    if not s:
+        return ""
+    low = s.lower()
+    if low in ("not specified", "n/a", "none", "unknown", "unspecified", "-"):
+        return ""
+    # Never infer gender when the notice text does not mention gender at all
+    if page_text and not _GENDER_EXPLICIT_PAGE_RE.search(page_text):
+        return ""
+    if "encourage" in low and ("female" in low or "women" in low):
+        return "Female candidates encouraged"
+    if low in ("female only", "female", "women only", "women") or ("female" in low and "only" in low):
+        return "Female only"
+    if low in ("male only", "male", "men only", "men") or ("male" in low and "only" in low):
+        return "Male only"
+    if low in ("all genders", "all", "any", "both", "both genders", "male/female", "male or female", "open to all"):
+        return "All genders"
+    return ""
+
+
+_STANDARD_EXP_YEARS = {
+    "no experience needed": "No experience needed",
+    "no experience": "No experience needed",
+    "fresher": "No experience needed",
+    "0 years": "No experience needed",
+    "6 months+": "6 months+",
+    "6 months": "6 months+",
+    "1+ years": "1+ years",
+    "1+ year": "1+ years",
+    "1 year": "1+ years",
+    "2+ years": "2+ years",
+    "2 years": "2+ years",
+    "3+ years": "3+ years",
+    "3 years": "3+ years",
+    "4+ years": "4+ years",
+    "4 years": "4+ years",
+    "5+ years": "5+ years",
+    "5 years": "5+ years",
+    "7+ years": "7+ years",
+    "7 years": "7+ years",
+    "10+ years": "10+ years",
+    "10 years": "10+ years",
+}
+
+
+def _normalize_experience_years(raw_val: str) -> str:
+    s = " ".join((raw_val or "").split()).strip()
+    if not s:
+        return ""
+    low = s.lower()
+    if low in ("not specified", "n/a", "none", "unknown", "unspecified", "-"):
+        return ""
+    if low in _STANDARD_EXP_YEARS:
+        return _STANDARD_EXP_YEARS[low]
+    # Keep custom stated ranges like "3–5 years" or "2-3 years" (max 40 chars)
+    return s[:40]
+
+
 def format_job_output(raw: JobAiExtraction, item: ScoutItem, deadline_ad: str = "") -> WriterSeoOutput:
     """Store the whole job notice in summary_en (up to 15000 chars) and leave secondary fields empty."""
     from scout import _is_generic_title, _looks_like_company_name, _usable_org
@@ -280,6 +373,15 @@ def format_job_output(raw: JobAiExtraction, item: ScoutItem, deadline_ad: str = 
         resolved_company = ""
 
     resolved_category = _resolve_valid_category(raw.category)
+    resolved_vacancy_count = _normalize_vacancy_count(raw.vacancy_count) or _normalize_vacancy_count(
+        item.vacancy_count or ""
+    )
+    resolved_gender = _normalize_gender(raw.gender, source_blob) or _normalize_gender(
+        item.gender or "", source_blob
+    )
+    resolved_experience_years = _normalize_experience_years(raw.experience_years) or _normalize_experience_years(
+        item.experience_years or ""
+    )
 
     eff_title = resolved_title or item.title
     eff_company = resolved_company or item.organization
@@ -326,6 +428,9 @@ def format_job_output(raw: JobAiExtraction, item: ScoutItem, deadline_ad: str = 
         extracted_title=resolved_title,
         extracted_company=resolved_company,
         extracted_category=resolved_category,
+        extracted_vacancy_count=resolved_vacancy_count,
+        extracted_gender=resolved_gender,
+        extracted_experience_years=resolved_experience_years,
         text_truncated=text_truncated,
     )
 
@@ -549,7 +654,12 @@ def generate_writer_seo(
             "- `job_title` and `company_name` ONLY if they appear verbatim in the page text (never put the "
             "company name as `job_title`, never put the job portal name, LinkedIn/Facebook, or 'Detail' as `company_name`).\n"
             f"- `category` as EXACTLY one of: {allowed_cats}.\n"
-            "- `skills`: explicit technical/domain skill keywords stated on the page.\n\n"
+            "- `skills`: explicit technical/domain skill keywords stated on the page.\n"
+            "- `vacancy_count`: number of open positions ONLY when explicitly stated (e.g. '1', '3', '15'); empty string otherwise. Never guess.\n"
+            "- `gender`: ONLY when explicitly stated on the notice ('All genders', 'Female only', 'Male only', or "
+            "'Female candidates encouraged'). NEVER guess and NEVER infer gender from the job title or pronouns; leave empty otherwise.\n"
+            "- `experience_years`: required years of experience ONLY when explicitly stated (e.g. 'No experience needed', "
+            "'6 months+', '1+ years', '2+ years', '3–5 years'); empty string otherwise. Never guess.\n\n"
             f"Candidate Title: {item.title}\n"
             f"Candidate Company: {item.organization or 'Not stated'}\n"
             f"Location: {item.location}\n"

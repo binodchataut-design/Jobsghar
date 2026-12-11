@@ -28,6 +28,8 @@ export interface StagingDraft {
   experience_level?: string; // Entry Level | Mid Level | Senior Level | Executive | Not specified
   education?: string; // Optional extracted education requirement
   vacancy_count?: string; // Optional number of openings
+  gender?: string; // Optional gender preference
+  experience_years?: string; // Optional required years of experience
   skills?: string[]; // Optional skill tags aligned with skillDictionary.ts
   responsibilities?: string[]; // Optional structured responsibility bullets
   benefits?: string[]; // Optional benefits / additional info bullets
