@@ -133,7 +133,7 @@ def test_firestore_rest_client_sign_in_refresh_and_upsert(monkeypatch, capsys):
     requests_made: list[tuple[str, str, dict | None]] = []
 
     class FakeResp:
-        def __init__(self, status_code: int, payload: dict):
+        def __init__(self, status_code: int, payload: dict | list):
             self.status_code = status_code
             self._payload = payload
             self.text = str(payload)
@@ -148,9 +148,6 @@ def test_firestore_rest_client_sign_in_refresh_and_upsert(monkeypatch, capsys):
         def get(self, url, headers=None, params=None):
             requests_made.append(("GET", url, params))
             assert headers and headers["Authorization"].startswith("Bearer tok-")
-            if url.endswith("/drafts"):
-                assert params == {"pageSize": 300}
-                return FakeResp(200, {"documents": []})
             return FakeResp(404, {})
 
         def post(self, url, json=None, data=None, headers=None):
@@ -167,6 +164,10 @@ def test_firestore_rest_client_sign_in_refresh_and_upsert(monkeypatch, capsys):
                 )
             if "securetoken.googleapis.com" in url:
                 return FakeResp(200, {"id_token": "tok-2", "refresh_token": "ref-2"})
+            if ":runQuery" in url:
+                assert headers and headers["Authorization"].startswith("Bearer tok-")
+                assert json == {"structuredQuery": {"from": [{"collectionId": "drafts"}]}}
+                return FakeResp(200, [{"readTime": "2026-12-11T00:00:00Z"}])
             if ":commit" in url:
                 assert headers and headers["Authorization"].startswith("Bearer tok-")
                 return FakeResp(200, {"writeResults": [{}]})
@@ -186,6 +187,7 @@ def test_firestore_rest_client_sign_in_refresh_and_upsert(monkeypatch, capsys):
     assert "email=bot@jobsghar.com" in out
     assert "secret" not in out and "tok-1" not in out
     assert client.list_documents("drafts") == []
+    assert any(m == "POST" and ":runQuery" in u for m, u, _ in requests_made)
     assert client.get_document("drafts", "missing") is None
 
     # Simulate > 50 minutes elapsed so token refreshes automatically

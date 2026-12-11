@@ -651,28 +651,20 @@ class FirestoreRestClient:
         }
 
     def list_documents(self, collection: str, page_size: int = 300) -> list[tuple[str, dict[str, Any]]]:
-        """List all documents in a top-level collection via Firestore REST v1 API."""
-        results: list[tuple[str, dict[str, Any]]] = []
-        page_token: Optional[str] = None
-        base = f"{self.documents_base_url}/{collection}"
-        while True:
-            params: dict[str, Any] = {"pageSize": page_size}
-            if page_token:
-                params["pageToken"] = page_token
-            resp = self._http.get(base, headers=self._auth_headers(), params=params)
-            if resp.status_code == 404:
-                break
-            if resp.status_code != 200:
-                raise RuntimeError(
-                    f"Firestore READ failed on {base} (uid={self.uid or 'unknown'}, HTTP {resp.status_code}): {resp.text}"
-                )
-            body = resp.json()
-            for doc in body.get("documents", []):
-                results.append(_decode_firestore_doc(doc))
-            page_token = body.get("nextPageToken")
-            if not page_token:
-                break
-        return results
+        """
+        Read every document in a top-level collection with `:runQuery`.
+        The plain REST list request returns HTTP 403 on this database even when the rules
+        allow the read, while `:runQuery` is accepted.
+        """
+        url = f"{self.documents_base_url}:runQuery?key={self.api_key}"
+        query = {"structuredQuery": {"from": [{"collectionId": collection}]}}
+        resp = self._http.post(url, headers=self._auth_headers(), json=query)
+        if resp.status_code != 200:
+            raise RuntimeError(
+                f"Firestore READ failed on {collection} "
+                f"(uid={self.uid or 'unknown'}, HTTP {resp.status_code}): {resp.text}"
+            )
+        return [_decode_firestore_doc(row["document"]) for row in resp.json() if "document" in row]
 
     def get_document(self, collection: str, doc_id: str) -> Optional[dict[str, Any]]:
         url = f"{self.documents_base_url}/{collection}/{doc_id}"
