@@ -347,15 +347,22 @@ export function AdminReviewQueuePage({
 
   const handleApproveAndPublish = async () => {
     if (!editDraft || !user) return;
-    if (
-      (editDraft.type === 'job' || editDraft.type === 'tender') &&
-      !/^\d{4}-\d{2}-\d{2}$/.test((editDraft.deadline_ad || '').trim())
-    ) {
-      setToast({
-        type: 'error',
-        text: `Please enter a valid ${editDraft.type === 'tender' ? 'closing date' : 'deadline'} (YYYY-MM-DD) before approving.`,
-      });
-      return;
+    const cleanDeadline = (editDraft.deadline_ad || '').trim();
+    if (editDraft.type === 'job' || editDraft.type === 'tender') {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(cleanDeadline)) {
+        setToast({
+          type: 'error',
+          text: `Please enter a valid ${editDraft.type === 'tender' ? 'closing date' : 'deadline'} (YYYY-MM-DD) before approving.`,
+        });
+        return;
+      }
+      if (Number(cleanDeadline.slice(0, 4)) >= 2070) {
+        setToast({
+          type: 'error',
+          text: `The ${editDraft.type === 'tender' ? 'closing date' : 'deadline'} (${cleanDeadline}) looks like a Nepali BS date. Please enter the AD date (YYYY-MM-DD) before approving.`,
+        });
+        return;
+      }
     }
     setBusyAction('approve');
     setToast(null);

@@ -565,7 +565,7 @@ def test_bolpatra_tender_title_and_entity_required():
     # Real title + real procuring entity + closing date + notice number -> accepted
     good_raw = (
         "Project: Nunthala Nursingha Mandir Road Upgrade. Procuring Entity: Kathmandu Metropolitan City. "
-        "IFB No: KMC-NCB-2083-14. Closing Date: 2099-12-20."
+        "IFB No: KMC-NCB-2083-14. Closing Date: 2030-12-20."
     )
     rich_tender = ScoutItem(
         type="tender",
@@ -579,7 +579,7 @@ def test_bolpatra_tender_title_and_entity_required():
     good_ai = TenderAiExtraction(
         tender_title="Nunthala Nursingha Mandir Road Upgrade",
         procuring_entity="Kathmandu Metropolitan City",
-        closing_date_ad="2099-12-20",
+        closing_date_ad="2030-12-20",
         notice_number="KMC-NCB-2083-14",
         full_details=(
             "Kathmandu Metropolitan City invites bids for Nunthala Nursingha Mandir Road Upgrade.\n\n"
@@ -589,7 +589,7 @@ def test_bolpatra_tender_title_and_entity_required():
     fmt_good = format_tender_output(good_ai, rich_tender, "")
     assert fmt_good.extracted_title == "Nunthala Nursingha Mandir Road Upgrade"
     assert fmt_good.extracted_company == "Kathmandu Metropolitan City"
-    assert fmt_good.extracted_deadline_ad == "2099-12-20"
+    assert fmt_good.extracted_deadline_ad == "2030-12-20"
     assert fmt_good.extracted_notice_number == "KMC-NCB-2083-14"
     ok_good, reason_good = verify_draft_quality(rich_tender, fmt_good)
     assert ok_good is True, reason_good
@@ -884,6 +884,121 @@ def test_blog_topics_balanced_across_categories():
     picked_cats = {p["category"] for p in picked}
     assert picked_cats == {"Interview Tips", "Job Search Safety", "Tenders & e-GP"}
     assert all(c in BLOG_CATEGORIES for c in picked_cats)
+
+
+def test_bs_closing_date_2083_05_07_converted_to_ad_and_skipped_as_expired(monkeypatch):
+    from datetime import date
+    from dateparse import normalize_ad_or_bs_date
+    import run_pipeline
+    from verifier import verify_item
+    from writer_seo import TenderAiExtraction, format_tender_output
+
+    # 1. Direct helper: 2083-05-07 BS -> 2026-08-23 AD, original kept in bs slot
+    ad, bs = normalize_ad_or_bs_date("2083-05-07")
+    assert ad == "2026-08-23"
+    assert bs == "2083-05-07"
+
+    # 2. format_tender_output converts Gemini BS closing_date_ad to AD and extracts project_location
+    tender = ScoutItem(
+        type="tender",
+        source_id="bolpatra-egp",
+        title="Road Upgrading Project",
+        organization="Pokhara Metropolitan City",
+        location="Kathmandu",
+        source_url="https://bolpatra.gov.np/projects/999",
+        source_name="Nepal e-GP / Bolpatra",
+        source_trusted=True,
+        raw_text=(
+            "Pokhara Metropolitan City invites bids for Road Upgrading Project in Pokhara, Kaski. "
+            "Bid submission closing date: 2083-05-07."
+        ),
+    )
+    ai_tender = TenderAiExtraction(
+        tender_title="Road Upgrading Project",
+        procuring_entity="Pokhara Metropolitan City",
+        project_location="Pokhara",
+        closing_date_ad="2083-05-07",
+        notice_number="",
+        full_details=(
+            "Pokhara Metropolitan City invites sealed bids for Road Upgrading Project in Pokhara.\n\n"
+            "## Scope of Work\n- Asphalt surfacing and drainage works.\n- Closing date: 2083-05-07 BS."
+        ),
+    )
+    out = format_tender_output(ai_tender, tender, "")
+    assert out.extracted_deadline_ad == "2026-08-23"
+    assert out.extracted_deadline_bs == "2083-05-07"
+    assert out.extracted_location == "Kaski"
+
+    # 3. verifier rejects BS deadline_ad if already expired
+    tender_with_bs = tender.model_copy(update={"deadline_ad": "2083-05-07"})
+    monkeypatch.setattr("verifier.today_nepal_ad", lambda: date(2026, 12, 11))
+    ver = verify_item(tender_with_bs, existing_hashes=set(), rejected_domains={}, skip_http_check=True)
+    assert ver.accepted is False
+    assert "Expired deadline (2026-08-23)" in ver.reason
+
+    # 4. run_pipeline re-checks expiry AFTER Gemini returns 2083-05-07 and skips the tender
+    monkeypatch.setattr(run_pipeline, "today_nepal_ad", lambda: date(2026, 12, 11))
+    monkeypatch.setattr(run_pipeline, "run_scout", lambda **kw: ([tender], []))
+    monkeypatch.setattr(run_pipeline, "generate_writer_seo", lambda item, dl: (out, None))
+    staged = run_pipeline.run_pipeline(mode="test", dry_run=True, offline=True)
+    assert staged == []
+
+
+def test_bolpatra_posting_date_ignores_updated_and_adds_posted_on_note(monkeypatch):
+    from datetime import date
+    from dateparse import extract_posted_date
+    from verifier import verify_item
+
+    ref = date(2026, 12, 11)
+    # Footer 'Last updated' or 'Bid Opening Date' or bare 'just now' must NOT fake a posting date
+    assert extract_posted_date("Last updated: 2026-12-11 | Bid Opening Date: 2026-12-11 | Synced just now", today=ref)[0] == ""
+    # Real notice publication date IS extracted
+    assert extract_posted_date("Date of Publication: 2026-12-10 | Bid Closing Date: 2026-12-28", today=ref)[0] == "2026-12-10"
+
+    # Trusted fresh item gets 'Posted on YYYY-MM-DD' note AND stays green
+    monkeypatch.setattr("verifier.today_nepal_ad", lambda: ref)
+    monkeypatch.setenv("MAX_POSTING_AGE_DAYS", "1")
+    fresh_tender = ScoutItem(
+        type="tender",
+        source_id="bolpatra-egp",
+        title="Bridge Construction Notice",
+        organization="Department of Roads",
+        location="Pokhara",
+        source_url="https://bolpatra.gov.np/projects/1234",
+        source_name="Nepal e-GP / Bolpatra",
+        source_trusted=True,
+        posted_at="2026-12-10",
+        deadline_ad="2026-12-28",
+        raw_text="Published: 2026-12-10. Department of Roads invites bids for bridge construction in Pokhara.",
+    )
+    ver = verify_item(fresh_tender, existing_hashes=set(), rejected_domains={}, skip_http_check=True)
+    assert ver.accepted is True
+    assert ver.confidence_score == "green"
+    assert "Posted on 2026-12-10" in ver.confidence_notes
+
+
+def test_only_scam_unverified_rejections_count_toward_domain_red_flag(monkeypatch):
+    import verifier
+
+    class FakeDb:
+        def list_documents(self, collection: str):
+            if collection == "source_quality_log":
+                return [
+                    ("sq1", {"domain": "merojob.com", "reason": "Duplicate"}),
+                    ("sq2", {"domain": "merojob.com", "reason": "Low Quality"}),
+                    ("sq3", {"domain": "merojob.com", "reason": "Expired"}),
+                    ("sq4", {"domain": "merojob.com", "reason": "Scam / Unverified"}),
+                    ("sq5", {"domain": "shady.np", "reason": "Scam / Unverified"}),
+                    ("sq6", {"domain": "shady.np", "reason": "Scam / Unverified"}),
+                    ("sq7", {"domain": "shady.np", "reason": "Scam / Unverified"}),
+                ]
+            return []
+
+    monkeypatch.setattr(verifier, "get_firestore_client", lambda: FakeDb())
+    state = verifier.load_existing_state(dry_run=False)
+    assert state.rejected_domains.get("merojob.com") == 1
+    assert state.rejected_domains.get("shady.np") == 3
+
 
 
 

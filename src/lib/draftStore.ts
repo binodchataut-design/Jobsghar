@@ -554,10 +554,18 @@ export async function approveAndPublishDraftAdmin(
 ): Promise<{ liveDocId: string; livePath: string }> {
   const todayAd = getTodayNepalAd();
   const cleanDeadline = (draft.deadline_ad || '').trim();
-  if ((draft.type === 'job' || draft.type === 'tender') && !/^\d{4}-\d{2}-\d{2}$/.test(cleanDeadline)) {
-    throw new Error(
-      `Please enter a valid ${draft.type === 'tender' ? 'closing date' : 'deadline'} (YYYY-MM-DD) before approving.`
-    );
+  if (draft.type === 'job' || draft.type === 'tender') {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(cleanDeadline)) {
+      throw new Error(
+        `Please enter a valid ${draft.type === 'tender' ? 'closing date' : 'deadline'} (YYYY-MM-DD) before approving.`
+      );
+    }
+    const deadlineYear = Number(cleanDeadline.slice(0, 4));
+    if (deadlineYear >= 2070) {
+      throw new Error(
+        `The ${draft.type === 'tender' ? 'closing date' : 'deadline'} (${cleanDeadline}) looks like a Nepali BS date. Please enter the AD date (YYYY-MM-DD) before approving.`
+      );
+    }
   }
   const slug = slugifyText(draft.slug || draft.title);
   const liveId = `${draft.type}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;

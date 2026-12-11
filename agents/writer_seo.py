@@ -8,7 +8,14 @@ import time
 from typing import Any, Callable, Optional, TypeVar
 from pydantic import BaseModel, Field
 
-from config import JOB_CATEGORIES, ScoutItem, extract_dictionary_skills, slugify
+from config import (
+    JOB_CATEGORIES,
+    ScoutItem,
+    extract_dictionary_skills,
+    normalize_nepal_location,
+    slugify,
+)
+from dateparse import normalize_ad_or_bs_date
 
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
@@ -148,7 +155,11 @@ class TenderAiExtraction(BaseModel):
     )
     closing_date_ad: str = Field(
         default="",
-        description="Bid closing / submission deadline in YYYY-MM-DD (AD) if stated on the page; empty string if not stated.",
+        description="Bid closing / submission deadline in YYYY-MM-DD (AD) if stated on the page; empty string if not stated. If the notice only gives a Nepali BS date, convert to AD or provide the BS date.",
+    )
+    project_location: str = Field(
+        default="",
+        description="District, municipality, or project site location stated in the tender notice (e.g. 'Pokhara', 'Kaski', 'Butwal', 'Morang'); empty string if not stated.",
     )
     notice_number: str = Field(
         default="",
@@ -202,7 +213,9 @@ class WriterSeoOutput(BaseModel):
     extracted_title: str = ""
     extracted_company: str = ""
     extracted_category: str = ""
+    extracted_location: str = ""
     extracted_deadline_ad: str = ""
+    extracted_deadline_bs: Optional[str] = None
     extracted_notice_number: str = ""
     extracted_vacancy_count: str = ""
     extracted_gender: str = ""
@@ -453,14 +466,22 @@ def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: 
         resolved_entity = ""
 
     ai_dl = (raw.closing_date_ad or "").strip()
-    resolved_dl = ai_dl if re.fullmatch(r"\d{4}-\d{2}-\d{2}", ai_dl) else ""
+    resolved_dl, resolved_dl_bs = normalize_ad_or_bs_date(ai_dl)
+
+    ai_loc = " ".join((raw.project_location or "").split()).strip(" -–|,:")
+    if ai_loc and appears_in_page_text(ai_loc, source_blob):
+        resolved_location = normalize_nepal_location(ai_loc)
+    else:
+        resolved_location = ""
 
     ai_notice = " ".join((raw.notice_number or "").split()).strip()[:80]
     resolved_notice = ai_notice if (ai_notice and appears_in_page_text(ai_notice, source_blob)) else ""
 
     eff_title = resolved_title or item.title
     eff_entity = resolved_entity or item.organization
-    eff_dl = deadline_ad or resolved_dl
+    eff_loc = resolved_location or item.location
+    norm_item_dl, _ = normalize_ad_or_bs_date(deadline_ad)
+    eff_dl = norm_item_dl or resolved_dl
 
     full_cleaned = _clean_full_details(raw.full_details)
     text_truncated = len(full_cleaned) > 15000 or bool(getattr(item, "source_text_truncated", False))
@@ -470,11 +491,11 @@ def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: 
     seo_title = (raw.seo_title.strip() or f"{eff_title[:46].strip()} | JobsGhar")[:60]
     meta_desc = (
         raw.meta_description.strip()
-        or f"{eff_entity} — {eff_title} ({item.location}).{dl_text} Tender notice on JobsGhar."
+        or f"{eff_entity} — {eff_title} ({eff_loc}).{dl_text} Tender notice on JobsGhar."
     )[:155]
     slug = slugify(raw.slug or f"{eff_entity}-{eff_title}", 72)
     keywords = list(
-        dict.fromkeys(_clean_items(raw.keywords, limit=8) + [item.category, f"{item.location} Nepal", "Nepal Tender"])
+        dict.fromkeys(_clean_items(raw.keywords, limit=8) + [item.category, f"{eff_loc} Nepal", "Nepal Tender"])
     )[:12]
 
     return WriterSeoOutput(
@@ -495,7 +516,9 @@ def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: 
         responsibilities=[],
         extracted_title=resolved_title,
         extracted_company=resolved_entity,
+        extracted_location=resolved_location,
         extracted_deadline_ad=resolved_dl,
+        extracted_deadline_bs=resolved_dl_bs,
         extracted_notice_number=resolved_notice,
         text_truncated=text_truncated,
     )
@@ -607,7 +630,9 @@ def generate_writer_seo(
                 "5. Keep Nepali text in Nepali and English text in English.\n"
                 "6. Leave out site menus, adverts, related jobs/tenders, share/login buttons, and cookie notices.\n"
                 f"{no_deadline_rule}"
-                "Also extract exact `tender_title`, `procuring_entity`, `closing_date_ad` (YYYY-MM-DD if stated), "
+                "Also extract exact `tender_title`, `procuring_entity`, `project_location` (the district, municipality, "
+                "or project site stated in the notice — not Kathmandu unless the project is actually in Kathmandu), "
+                "`closing_date_ad` (YYYY-MM-DD in AD if stated; never put a BS date as AD), "
                 "and `notice_number` verbatim from the page text (never use 'Nepal e-GP', 'Public Procurement', "
                 "or 'PPMO' unless PPMO itself is the procuring entity).\n\n"
                 f"Candidate Title: {item.title or 'Not stated'}\n"

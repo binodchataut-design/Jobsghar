@@ -30,7 +30,7 @@ from config import (
     normalize_url,
     today_nepal_ad,
 )
-from dateparse import extract_deadline, extract_posted_date
+from dateparse import extract_deadline, extract_posted_date, normalize_ad_or_bs_date
 
 try:
     from curl_cffi import requests as curl_requests  # type: ignore
@@ -793,11 +793,15 @@ def _extract_detail_page(
                     if openings is not None and str(openings).strip():
                         extracted["vacancy_count"] = str(openings).strip()[:20]
                     if isinstance(obj.get("datePosted"), str) and obj["datePosted"].strip():
-                        dp = obj["datePosted"].strip()[:10]
-                        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", dp) and dp <= today_nepal_ad().isoformat():
-                            extracted["posted_at"] = dp
+                        dp_ad, _ = normalize_ad_or_bs_date(obj["datePosted"].strip()[:10])
+                        if dp_ad and dp_ad <= today_nepal_ad().isoformat():
+                            extracted["posted_at"] = dp_ad
                     if isinstance(obj.get("validThrough"), str) and obj["validThrough"].strip():
-                        extracted["deadline_ad"] = obj["validThrough"].strip()[:10]
+                        vt_ad, vt_bs = normalize_ad_or_bs_date(obj["validThrough"].strip()[:10])
+                        if vt_ad:
+                            extracted["deadline_ad"] = vt_ad
+                        if vt_bs:
+                            extracted["deadline_bs"] = vt_bs
                     if isinstance(obj.get("description"), str) and obj["description"].strip():
                         desc_soup = BeautifulSoup(obj["description"], "lxml")
                         extracted["jsonld_desc"] = _html_to_markdown(desc_soup)
@@ -918,13 +922,13 @@ def _extract_detail_page(
         if edu_m:
             extracted["education"] = edu_m.group(1).strip()[:120]
 
-    # Extract posting / publication date (without confusing it with deadline)
+    # Extract the notice's own posting / publication date (strictly from the notice detail text)
     if not extracted.get("posted_at"):
-        p_ad, _ = extract_posted_date(plain_text or combined, today=today_nepal_ad())
-        if not p_ad:
-            p_ad, _ = extract_posted_date(fallback_text, today=today_nepal_ad())
-        if p_ad:
-            extracted["posted_at"] = p_ad
+        notice_body = plain_text or combined
+        if notice_body:
+            p_ad, _ = extract_posted_date(notice_body, today=today_nepal_ad())
+            if p_ad:
+                extracted["posted_at"] = p_ad
 
     # Extract deadlines from both detail text and listing card fallback
     ad_dl, bs_dl = _extract_deadlines(plain_text or combined)

@@ -51,6 +51,13 @@ POSTED_KEYWORDS = re.compile(
     r"issued|प्रकाशित\s*मिति|सूचना\s*प्रकाशित)",
     re.I,
 )
+# Strict publication-only labels for extract_posted_date (excludes 'updated', 'opening date', 'start date')
+PUBLICATION_DATE_KEYWORDS = re.compile(
+    r"(posted\s+on|date\s+posted|job\s+posted|posted\b|first\s+published|published\s+on|"
+    r"publish(?:ed|ing|cation)?\s+date|date\s+of\s+publication|published\b|notice\s+date|"
+    r"date\s+of\s+notice|issued\s+on|issue\s+date|सूचना\s*प्रकाशित\s*मिति|प्रकाशित\s*मिति|सूचना\s*प्रकाशित)",
+    re.I,
+)
 
 REL_TODAY = re.compile(r"\b(?:expires?|ends?|closing|closes?)\s+today\b|\blast\s+day\s+today\b", re.I)
 REL_TOMORROW = re.compile(r"\b(?:expires?|ends?|closing)\s+tomorrow\b|\b1\s+day\s+(?:left|remaining|to\s+go)\b", re.I)
@@ -58,8 +65,8 @@ REL_DAYS = re.compile(r"\b(\d{1,3})\s+days?\s+(?:left|remaining|from\s+now|to\s+
 REL_WEEKS = re.compile(r"\b(\d{1,2})\s+weeks?\s+(?:left|remaining|from\s+now)\b", re.I)
 REL_MONTHS = re.compile(r"\b(\d{1,2})\s+months?\s+(?:left|remaining|from\s+now)\b", re.I)
 
-# Nepali BS years currently in use (2082-2095 ~ AD 2025-2039)
-BS_YEAR_MIN, BS_YEAR_MAX = 2082, 2095
+# Nepali BS years (2070-2099 ~ AD 2013-2043): any year >= 2070 is treated as BS, never AD
+BS_YEAR_MIN, BS_YEAR_MAX = 2070, 2099
 
 
 @dataclass
@@ -92,12 +99,35 @@ def _safe_date(y: int, m: int, d: int) -> Optional[date]:
         return None
 
 
+def normalize_ad_or_bs_date(raw_date: str) -> tuple[str, Optional[str]]:
+    """
+    Normalize a YYYY-MM-DD (or YYYY/MM/DD, YYYY.MM.DD) date string.
+    - If year >= 2070, treat as Nepali BS, convert to AD ISO via bs_to_ad_iso, and keep original in bs_str.
+    - Never return a BS date (year >= 2070) in the AD slot.
+    Returns (iso_ad, bs_str_or_none).
+    """
+    cleaned = normalize_text((raw_date or "").strip())
+    m = re.match(r"^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})", cleaned)
+    if not m:
+        return "", None
+    y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    if y >= BS_YEAR_MIN:
+        bs_str = f"{y:04d}-{mo:02d}-{d:02d}"
+        ad_iso = bs_to_ad_iso(bs_str) if y <= BS_YEAR_MAX else None
+        return (ad_iso or ""), bs_str
+    if 2000 <= y < BS_YEAR_MIN:
+        dt = _safe_date(y, mo, d)
+        if dt:
+            return dt.isoformat(), None
+    return "", None
+
+
 def _collect_dates(text: str) -> list[FoundDate]:
     found: list[FoundDate] = []
 
     for m in ISO_RE.finditer(text):
         y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
-        if BS_YEAR_MIN <= y <= BS_YEAR_MAX:
+        if y >= BS_YEAR_MIN:
             continue  # handled below as BS
         dt = _safe_date(y, mo, d)
         if dt:
@@ -105,22 +135,35 @@ def _collect_dates(text: str) -> list[FoundDate]:
 
     for m in DMY_RE.finditer(text):
         d, mo, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if y >= BS_YEAR_MIN:
+            if y <= BS_YEAR_MAX and 1 <= mo <= 12 and 1 <= d <= 32:
+                bs_str = f"{y}-{mo:02d}-{d:02d}"
+                ad = bs_to_ad_iso(bs_str)
+                if ad:
+                    found.append(FoundDate(ad, m.start(), is_bs=True, bs_str=bs_str))
+            continue
         dt = _safe_date(y, mo, d)
         if dt:
             found.append(FoundDate(dt.isoformat(), m.start()))
 
     for m in MDY_NAME_RE.finditer(text):
-        dt = _safe_date(int(m.group(3)), MONTHS[m.group(1)[:3].lower()], int(m.group(2)))
+        y = int(m.group(3))
+        if y >= BS_YEAR_MIN:
+            continue
+        dt = _safe_date(y, MONTHS[m.group(1)[:3].lower()], int(m.group(2)))
         if dt:
             found.append(FoundDate(dt.isoformat(), m.start()))
 
     for m in DMY_NAME_RE.finditer(text):
-        dt = _safe_date(int(m.group(3)), MONTHS[m.group(2)[:3].lower()], int(m.group(1)))
+        y = int(m.group(3))
+        if y >= BS_YEAR_MIN:
+            continue
+        dt = _safe_date(y, MONTHS[m.group(2)[:3].lower()], int(m.group(1)))
         if dt:
             found.append(FoundDate(dt.isoformat(), m.start()))
 
-    # Bikram Sambat dates (2082-2095)
-    for m in re.finditer(r"(?<!\d)(20[89]\d)[-/.](\d{1,2})[-/.](\d{1,2})(?!\d)", text):
+    # Bikram Sambat dates (2070-2099)
+    for m in re.finditer(r"(?<!\d)(20[7-9]\d)[-/.](\d{1,2})[-/.](\d{1,2})(?!\d)", text):
         y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
         if not (BS_YEAR_MIN <= y <= BS_YEAR_MAX and 1 <= mo <= 12 and 1 <= d <= 32):
             continue
@@ -197,12 +240,13 @@ def extract_deadline(text: str, today: Optional[date] = None) -> DeadlineResult:
 
 
 POSTED_TODAY_RE = re.compile(
-    r"\b(?:posted|published|updated|issued)\s*(?:on|:)?\s*today\b|\bjust\s+now\b|"
-    r"\b\d{1,2}\s+(?:hours?|hrs?|minutes?|mins?)\s+ago\b",
+    r"\b(?:posted|published|issued)\s*(?:on|:)?\s*today\b|"
+    r"\b(?:posted|published|issued)\s+\d{1,2}\s+(?:hours?|hrs?|minutes?|mins?)\s+ago\b|"
+    r"\b\d{1,2}\s+(?:hours?|hrs?)\s+ago\b",
     re.I,
 )
 POSTED_YESTERDAY_RE = re.compile(
-    r"\b(?:posted|published|updated|issued)?\s*yesterday\b|\b1\s+day\s+ago\b",
+    r"\b(?:posted|published|issued)\s*(?:on|:)?\s*yesterday\b|\b1\s+day\s+ago\b",
     re.I,
 )
 POSTED_DAYS_AGO_RE = re.compile(r"\b(\d{1,3})\s+days?\s+ago\b", re.I)
@@ -212,18 +256,19 @@ POSTED_MONTHS_AGO_RE = re.compile(r"\b(\d{1,2})\s+months?\s+ago\b", re.I)
 
 def extract_posted_date(text: str, today: Optional[date] = None) -> tuple[str, str]:
     """
-    Extract the posting / publication date (AD ISO YYYY-MM-DD) from page text without confusing it
-    with a deadline. Supports explicit AD/BS labels ('Posted on', 'Published', 'प्रकाशित मिति')
-    and relative phrases ('today', '3 hours ago', 'yesterday', '2 days ago', '1 week ago').
-    Returns (iso_ad_date, note) or ('', '') if no posting date can be found.
+    Extract the notice's own posting / publication date (AD ISO YYYY-MM-DD) from page text without
+    confusing it with a deadline, 'last updated' footer timestamp, or bid opening date.
+    Supports explicit AD/BS publication labels ('Posted on', 'Published', 'प्रकाशित मिति')
+    and relative phrases ('posted today', '3 hours ago', 'posted yesterday', '2 days ago').
+    Returns (iso_ad_date, note) or ('', '') if no publication date can be found.
     """
     ref = today or today_nepal_ad()
     body = normalize_text(text)
     dates = _collect_dates(body)
 
-    # 1. Explicit date right after a posted/published keyword (must be <= today and not a deadline)
+    # 1. Explicit date right after a publication/posted keyword (must be <= today and not a deadline)
     anchored: list[FoundDate] = []
-    for kw in POSTED_KEYWORDS.finditer(body):
+    for kw in PUBLICATION_DATE_KEYWORDS.finditer(body):
         window_start, window_end = kw.end(), kw.end() + 60
         for fd in dates:
             if window_start <= fd.pos <= window_end:
@@ -237,7 +282,7 @@ def extract_posted_date(text: str, today: Optional[date] = None) -> tuple[str, s
         best = anchored[0]
         return best.iso_ad, f"Posted date read next to label ({best.iso_ad})"
 
-    # 2. Relative posting phrases ('today', 'x hours ago', 'yesterday', 'x days ago', etc.)
+    # 2. Relative posting phrases ('posted today', 'x hours ago', 'posted yesterday', 'x days ago', etc.)
     if POSTED_TODAY_RE.search(body):
         return ref.isoformat(), f"Posted date parsed from relative text (today -> {ref.isoformat()})"
 

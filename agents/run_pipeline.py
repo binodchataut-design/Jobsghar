@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 # Allow running as `python agents/run_pipeline.py` from repo root
@@ -19,7 +20,9 @@ from config import (
     compute_loose_hash,
     get_firestore_client,
     normalize_url,
+    today_nepal_ad,
 )
+from dateparse import normalize_ad_or_bs_date
 from media_extractor import extract_organization_logo, generate_blog_cover_image
 from scout import run_scout
 from social_card import maybe_generate_social_card
@@ -236,16 +239,46 @@ def run_pipeline(
             if written.extracted_experience_years:
                 item.experience_years = written.extracted_experience_years
         if item.type == "tender":
+            if written.extracted_location:
+                item.location = written.extracted_location
             if written.extracted_notice_number and not item.notice_number:
                 item.notice_number = written.extracted_notice_number
+            if written.extracted_deadline_bs and not item.deadline_bs:
+                item.deadline_bs = written.extracted_deadline_bs
             if written.extracted_deadline_ad and not ver.resolved_deadline_ad:
-                ver.resolved_deadline_ad = written.extracted_deadline_ad
-                ver.has_explicit_deadline = True
-                notes = [n for n in notes if not n.startswith("No deadline stated")]
+                dl_ad, dl_bs = normalize_ad_or_bs_date(written.extracted_deadline_ad)
+                if dl_bs and not item.deadline_bs:
+                    item.deadline_bs = dl_bs
+                if dl_ad:
+                    ver.resolved_deadline_ad = dl_ad
+                    ver.has_explicit_deadline = True
+                    notes = [n for n in notes if not n.startswith("No deadline stated")]
+
+        # Never store a BS date (year >= 2070) in deadline_ad, and re-run expiry check after Gemini
+        if item.type in ("job", "tender") and ver.resolved_deadline_ad:
+            safe_ad, safe_bs = normalize_ad_or_bs_date(ver.resolved_deadline_ad)
+            if safe_bs and not item.deadline_bs:
+                item.deadline_bs = safe_bs
+            ver.resolved_deadline_ad = safe_ad
+            if safe_ad:
+                try:
+                    if date.fromisoformat(safe_ad) < today_nepal_ad():
+                        skipped += 1
+                        bs_tag = f" / BS {item.deadline_bs}" if item.deadline_bs else ""
+                        reason = f"Expired deadline ({safe_ad}{bs_tag})"
+                        skip_reasons_by_source.setdefault(item.source_id, []).append(reason)
+                        print(
+                            f"  [SKIP] {item.type.upper():6s} | {item.source_name[:18]:<18} | "
+                            f"{item.title[:44]} -> {reason}"
+                        )
+                        continue
+                except ValueError:
+                    ver.resolved_deadline_ad = ""
 
         confidence = ver.confidence_score
-        if item.type == "tender" and ver.has_explicit_deadline and confidence == "red" and not any("HTTP" in n or "prior rejections" in n for n in notes):
-            confidence = "green" if (item.source_trusted and len(notes) == 0) else "yellow"
+        warning_notes = [n for n in notes if not n.startswith("Posted on ")]
+        if item.type == "tender" and ver.has_explicit_deadline and confidence == "red" and not any("HTTP" in n or "prior" in n for n in warning_notes):
+            confidence = "green" if (item.source_trusted and len(warning_notes) == 0) else "yellow"
         if writer_note:
             notes.append(writer_note)
         if getattr(written, "text_truncated", False) or getattr(item, "source_text_truncated", False):
@@ -298,6 +331,7 @@ def run_pipeline(
             organization=item.organization,
             location=item.location,
             category=item.category,
+            posted_at=item.posted_at or None,
             deadline_ad=ver.resolved_deadline_ad,
             deadline_bs=resolved_bs,
             summary_en=written.summary_en,

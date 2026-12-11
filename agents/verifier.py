@@ -22,6 +22,7 @@ from config import (
     normalize_url,
     today_nepal_ad,
 )
+from dateparse import normalize_ad_or_bs_date
 
 SCAM_PATTERNS = [
     re.compile(r"\bregistration\s+fee\b", re.I),
@@ -201,6 +202,9 @@ def load_existing_state(dry_run: bool = False) -> ExistingState:
         state.blog_category_counts[bcat] = state.blog_category_counts.get(bcat, 0) + 1
 
     for _, data in db.list_documents("source_quality_log"):
+        reason = str(data.get("reason", "")).strip()
+        if reason.lower() != "scam / unverified":
+            continue
         dom = str(data.get("domain", "")).lower().strip()
         if dom:
             state.rejected_domains[dom] = state.rejected_domains.get(dom, 0) + 1
@@ -278,23 +282,36 @@ def verify_item(
 
     posted_at_str = (item.posted_at or "").strip()
     if posted_at_str:
-        try:
-            posted_date = date.fromisoformat(posted_at_str)
-            age_days = (today - posted_date).days
-            if max_age_days >= 0 and age_days > max_age_days:
-                return VerificationResult(
-                    accepted=False,
-                    reason=f"Skipped: older than {max_age_days} day(s) (posted {posted_at_str})",
-                    dedupe_hash="",
-                )
-        except ValueError:
-            posted_at_str = ""
+        posted_ad, _ = normalize_ad_or_bs_date(posted_at_str)
+        posted_at_str = posted_ad
+        if posted_at_str:
+            try:
+                posted_date = date.fromisoformat(posted_at_str)
+                age_days = (today - posted_date).days
+                if max_age_days >= 0 and age_days > max_age_days:
+                    return VerificationResult(
+                        accepted=False,
+                        reason=f"Skipped: older than {max_age_days} day(s) (posted {posted_at_str})",
+                        dedupe_hash="",
+                    )
+                item.posted_at = posted_at_str
+                notes.append(f"Posted on {posted_at_str}")
+            except ValueError:
+                posted_at_str = ""
 
     if not posted_at_str:
         notes.append("Posting date not shown, check the source")
 
-    # 1. Resolve deadline: AD ISO -> explicit BS -> relative text ('14 days left', 'Expires today') -> +14d placeholder
+    # 1. Resolve deadline: AD ISO (converting BS >= 2070) -> explicit BS -> relative text
     deadline_ad = (item.deadline_ad or "").strip()
+    if deadline_ad:
+        norm_ad, norm_bs = normalize_ad_or_bs_date(deadline_ad)
+        if norm_bs:
+            item.deadline_bs = item.deadline_bs or norm_bs
+            if norm_ad:
+                notes.append(f"Deadline converted from Nepali BS date ({norm_bs} -> {norm_ad})")
+        deadline_ad = norm_ad
+
     if not deadline_ad and item.deadline_bs:
         converted = bs_to_ad_iso(item.deadline_bs)
         if converted:
@@ -313,13 +330,16 @@ def verify_item(
         if deadline_ad:
             try:
                 dl_date = date.fromisoformat(deadline_ad)
-                if dl_date < today:
+                if dl_date.year >= 2070:
+                    deadline_ad = ""
+                elif dl_date < today:
                     return VerificationResult(
                         accepted=False,
                         reason=f"Expired deadline ({deadline_ad})",
                         dedupe_hash="",
                     )
-                has_explicit_deadline = True
+                else:
+                    has_explicit_deadline = True
             except ValueError:
                 deadline_ad = ""
                 notes.append("Could not parse deadline format; verify deadline manually")
@@ -375,14 +395,15 @@ def verify_item(
     domain = urlparse(norm_url or item.source_url).netloc.lower().replace("www.", "")
     prior_rejections = rejected_domains.get(domain, 0)
     if prior_rejections >= 3:
-        notes.append(f"Domain {domain} has {prior_rejections} prior rejections in source_quality_log")
+        notes.append(f"Domain {domain} has {prior_rejections} prior 'Scam / Unverified' rejections")
 
     if (item.organization or "").strip().lower() in ("nepal employer", ""):
         notes.append("Employer name not found on source page - set the company name before publishing")
 
+    warning_notes = [n for n in notes if not n.startswith("Posted on ")]
     if not url_ok or prior_rejections >= 3 or (item.type in ("job", "tender") and not has_explicit_deadline):
         confidence = "red"
-    elif item.source_trusted and len(notes) == 0:
+    elif item.source_trusted and len(warning_notes) == 0:
         confidence = "green"
     elif item.source_trusted:
         confidence = "yellow"
