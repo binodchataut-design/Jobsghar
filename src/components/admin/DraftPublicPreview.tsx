@@ -110,9 +110,12 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
   }
 
   if (draft.type === 'tender') {
+    const eligLines =
+      draft.requirements && draft.requirements.length > 0
+        ? draft.requirements
+        : ['See the tender details above for eligibility requirements.'];
     const eligText =
-      draft.requirements_text?.trim() ||
-      (draft.requirements || []).map((r) => `- ${r}`).join('\n');
+      draft.requirements_text?.trim() || eligLines.map((r) => `- ${r}`).join('\n');
 
     return (
       <article className="rounded-2xl border border-[#DCE8F6] bg-white p-5 sm:p-8 space-y-6">
@@ -165,32 +168,32 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
           <FormattedText text={draft.summary_en || ''} variant="article" />
         </section>
 
-        {eligText && (
-          <section className="space-y-3 pt-2 border-t border-[#EEF4FB]">
-            <h2 className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C]">
-              Eligibility Requirements
-            </h2>
-            <JobRequirementsBlock requirementsText={eligText} requirements={draft.requirements} />
-          </section>
-        )}
+        <section className="space-y-3 pt-2 border-t border-[#EEF4FB]">
+          <h2 className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C]">
+            Eligibility Requirements
+          </h2>
+          <JobRequirementsBlock requirementsText={eligText} requirements={eligLines} />
+        </section>
 
-        {draft.how_to_apply && (
+        {draft.source_url && (
           <section className="space-y-3 pt-2 border-t border-[#EEF4FB]">
-            <h2 className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C]">
-              How to Submit Bid
-            </h2>
-            <FormattedText text={draft.how_to_apply} variant="article" />
-            {draft.source_url && (
-              <a
-                href={draft.source_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold"
-              >
-                <span>Open Official Tender Notice</span>
-                <ExternalLink className="w-4 h-4" />
-              </a>
+            {draft.how_to_apply && (
+              <>
+                <h2 className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C]">
+                  How to Submit Bid
+                </h2>
+                <FormattedText text={draft.how_to_apply} variant="article" />
+              </>
             )}
+            <a
+              href={draft.source_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold"
+            >
+              <span>Open Official Tender Notice</span>
+              <ExternalLink className="w-4 h-4" />
+            </a>
           </section>
         )}
       </article>

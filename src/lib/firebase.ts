@@ -424,7 +424,7 @@ export async function seedSampleCatalogToFirestore(
       location: job.location.slice(0, 80),
       jobType: job.jobType,
       experienceLevel: job.experienceLevel,
-      description: job.description.slice(0, 5000),
+      description: job.description.slice(0, 15000),
       requirementsText: (job.requirementsText || '').slice(0, 5000),
       deadline: job.deadline,
       publishedAt: job.publishedAt,
@@ -453,7 +453,7 @@ export async function seedSampleCatalogToFirestore(
       location: tender.location.slice(0, 80),
       publishedDate: tender.publishedDate,
       closingDate: tender.closingDate,
-      description: tender.description.slice(0, 5000),
+      description: tender.description.slice(0, 15000),
       eligibility: tender.eligibility.slice(0, 20),
       noticeUrl: tender.noticeUrl.slice(0, 300),
       status: tender.status,
@@ -544,7 +544,7 @@ export async function createJobAdmin(job: Job, user: User): Promise<void> {
       updatedAt: serverTimestamp(),
     };
     if (deadlineAuto) payload.deadlineAuto = true;
-    if (job.description?.trim()) payload.description = job.description.trim().slice(0, 5000);
+    if (job.description?.trim()) payload.description = job.description.trim().slice(0, 15000);
     if (job.requirementsText?.trim()) {
       payload.requirementsText = job.requirementsText.trim().slice(0, 5000);
     }
@@ -578,7 +578,7 @@ export async function updateJobAdmin(job: Job): Promise<void> {
       jobType: job.jobType || 'Full-time',
       experienceLevel: job.experienceLevel || 'Not specified',
       salary: job.salary?.trim() ? job.salary.trim().slice(0, 80) : deleteField(),
-      description: job.description?.trim() ? job.description.trim().slice(0, 5000) : deleteField(),
+      description: job.description?.trim() ? job.description.trim().slice(0, 15000) : deleteField(),
       requirementsText: job.requirementsText?.trim()
         ? job.requirementsText.trim().slice(0, 5000)
         : deleteField(),
@@ -833,7 +833,7 @@ export async function createTenderAdmin(tender: Tender, user: User): Promise<voi
       location: tender.location.trim().slice(0, 80),
       publishedDate: tender.publishedDate,
       closingDate: tender.closingDate,
-      description: tender.description.trim().slice(0, 5000),
+      description: tender.description.trim().slice(0, 15000),
       eligibility: tender.eligibility.map((r) => r.trim()).filter(Boolean).slice(0, 20),
       noticeUrl: tender.noticeUrl.trim().slice(0, 300),
       status: tender.status,
@@ -869,7 +869,7 @@ export async function updateTenderAdmin(tender: Tender): Promise<void> {
       estimatedBudget: tender.estimatedBudget?.trim()
         ? tender.estimatedBudget.trim().slice(0, 80)
         : deleteField(),
-      description: tender.description.trim().slice(0, 5000),
+      description: tender.description.trim().slice(0, 15000),
       eligibility: tender.eligibility.map((r) => r.trim()).filter(Boolean).slice(0, 20),
       noticeUrl: tender.noticeUrl.trim().slice(0, 300),
       status: tender.status,

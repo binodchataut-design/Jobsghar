@@ -560,15 +560,14 @@ export async function approveAndPublishDraftAdmin(
       (/^https:\/\//.test(draft.logo_url) || /^\/logo\/[a-zA-Z0-9_-]{3,140}$/.test(draft.logo_url))
         ? draft.logo_url
         : undefined;
-    const descEnglishOnly = draft.summary_en.trim().slice(0, 4950);
+    const fullDescription = draft.summary_en.trim().slice(0, 15000);
     const reqText = (
       draft.requirements_text?.trim() ||
       draft.requirements.map((r) => `- ${r}`).join('\n')
     ).slice(0, 4950);
-    const applyText = (
-      draft.how_to_apply.trim() ||
-      `Apply at original source (${draft.source_name}): ${draft.source_url}`
-    ).slice(0, 1480);
+    const applyText = draft.how_to_apply.trim()
+      ? draft.how_to_apply.trim().slice(0, 1480)
+      : undefined;
 
     const jobRecord: Job = {
       id: liveId,
@@ -581,7 +580,7 @@ export async function approveAndPublishDraftAdmin(
       jobType: normalizeJobType(draft.job_type),
       experienceLevel: normalizeExperienceLevel(draft.experience_level),
       salary: draft.salary?.trim().slice(0, 80) || undefined,
-      description: descEnglishOnly,
+      description: fullDescription,
       requirementsText: reqText || undefined,
       aboutCompany: draft.about_company?.trim().slice(0, 2950) || undefined,
       howToApply: applyText,
@@ -596,7 +595,7 @@ export async function approveAndPublishDraftAdmin(
     await createJobAdmin(jobRecord, user);
     livePath = `/jobs/${slug}`;
   } else if (draft.type === 'tender') {
-    const descEnglishOnly = draft.summary_en.trim().slice(0, 4950);
+    const fullDescription = draft.summary_en.trim().slice(0, 15000);
     const tenderRecord: Tender = {
       id: liveId,
       slug,
@@ -609,11 +608,11 @@ export async function approveAndPublishDraftAdmin(
       noticeNumber: draft.notice_number?.trim().slice(0, 80) || undefined,
       estimatedBudget: draft.estimated_budget?.trim().slice(0, 80) || undefined,
       description:
-        descEnglishOnly.length >= 20 ? descEnglishOnly : `${descEnglishOnly} Official notice.`,
+        fullDescription.length >= 20 ? fullDescription : `${fullDescription} Official notice.`,
       eligibility:
         draft.requirements.length > 0
           ? draft.requirements.slice(0, 20)
-          : ['See official tender notice for complete eligibility requirements.'],
+          : ['See the tender details above for eligibility requirements.'],
       noticeUrl: /^https?:\/\//.test(draft.source_url)
         ? draft.source_url.slice(0, 300)
         : 'https://bolpatra.gov.np/',

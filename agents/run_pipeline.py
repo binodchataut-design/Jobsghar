@@ -235,6 +235,10 @@ def run_pipeline(
             confidence = "green" if (item.source_trusted and len(notes) == 0) else "yellow"
         if writer_note:
             notes.append(writer_note)
+        if getattr(written, "text_truncated", False) or getattr(item, "source_text_truncated", False):
+            trunc_note = "Text was cut, check the source page"
+            if trunc_note not in notes:
+                notes.append(trunc_note)
 
         # 5. Media extraction & optional social card (gated behind ENABLE_SOCIAL_CARDS, default false)
         logo_url = None

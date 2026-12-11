@@ -410,6 +410,7 @@ class ScoutItem(BaseModel):
     deadline_bs: Optional[str] = None
     keywords_hint: list[str] = Field(default_factory=list)
     detail_fetched: bool = False
+    source_text_truncated: bool = False
     logo_hint: str = ""
     org_is_site_owner: bool = False
 

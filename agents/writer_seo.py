@@ -99,33 +99,21 @@ class JobAiExtraction(BaseModel):
             + "."
         ),
     )
-    overview: str = Field(
+    full_details: str = Field(
         default="",
-        description="2-3 clear English sentences summarizing the role from facts on the page only.",
+        description=(
+            "The WHOLE job notice in source order using '##' headings and '- ' bullets: description, "
+            "duties, requirements/eligibility, how to apply / notice instructions, about the organization, "
+            "and all other facts on the page. Keep Nepali in Nepali and English in English."
+        ),
     )
     responsibilities: list[str] = Field(
         default_factory=list,
-        description="Concrete job responsibilities/duties stated on the page (light rephrasing, no '#' headings).",
+        description="Optional in-memory list of duties for skill detection.",
     )
     requirements: list[str] = Field(
         default_factory=list,
-        description="Concrete eligibility, education, experience, and skill requirements stated on the page.",
-    )
-    additional: list[str] = Field(
-        default_factory=list,
-        description="Additional factual details stated on the page (salary, benefits, vacancy count, working hours). Do NOT repeat deadline, location, or job type. Leave empty if not stated.",
-    )
-    about_company: str = Field(
-        default="",
-        description="Short factual company profile if stated on the page; empty string if not stated.",
-    )
-    how_to_apply: str = Field(
-        default="",
-        description="Application instructions from the page (documents, email/portal steps); empty if not stated.",
-    )
-    summary_np: str = Field(
-        default="",
-        description="Concise 2-sentence Nepali (Devanagari) summary.",
+        description="Optional in-memory list of requirements for skill detection.",
     )
     skills: list[str] = Field(
         default_factory=list,
@@ -154,33 +142,14 @@ class TenderAiExtraction(BaseModel):
         default="",
         description="Official IFB / NCB / ICB / Contract / Notice ID if stated on the page; empty string if not stated.",
     )
-    overview: str = Field(
+    full_details: str = Field(
         default="",
-        description="2-3 clear English sentences summarizing the tender notice from facts on the page only.",
-    )
-    scope_of_work: list[str] = Field(
-        default_factory=list,
-        description="Concrete scope of work / supply / service items stated in the notice.",
-    )
-    eligibility: list[str] = Field(
-        default_factory=list,
-        description="Concrete bidder eligibility requirements stated in the notice (registration, PAN/VAT, experience, bid security).",
-    )
-    submission_details: list[str] = Field(
-        default_factory=list,
-        description="Concrete submission instructions, IFB/NCB number, fees, or portal steps stated in the notice.",
-    )
-    about_company: str = Field(
-        default="",
-        description="Short factual procuring entity description if stated; empty string if not stated.",
-    )
-    how_to_apply: str = Field(
-        default="",
-        description="How to obtain bidding documents and submit bids; empty if not stated.",
-    )
-    summary_np: str = Field(
-        default="",
-        description="Concise 2-sentence Nepali (Devanagari) summary of the tender.",
+        description=(
+            "The WHOLE tender notice in source order using '##' headings and '- ' bullets: overview, "
+            "scope of work, eligibility/requirements, submission/application instructions, about the "
+            "procuring entity, and all other facts, dates, numbers, and conditions on the page. "
+            "Keep Nepali in Nepali and English in English."
+        ),
     )
     seo_title: str = Field(default="", description="SEO title <= 60 chars ending with '| JobsGhar'.")
     meta_description: str = Field(default="", description="Factual meta description <= 155 chars.")
@@ -223,6 +192,7 @@ class WriterSeoOutput(BaseModel):
     extracted_category: str = ""
     extracted_deadline_ad: str = ""
     extracted_notice_number: str = ""
+    text_truncated: bool = False
 
 
 _LEADING_HASH_RE = re.compile(r"^\s*#+\s*", re.M)
@@ -275,8 +245,16 @@ def _resolve_valid_category(raw_cat: str) -> str:
     return ""
 
 
+def _clean_full_details(text: str) -> str:
+    """Normalize line endings, convert ###/#### headings to ##, and collapse excess blank lines."""
+    normalized = (text or "").replace("\r\n", "\n").replace("\r", "\n")
+    normalized = re.sub(r"^\s*#{3,6}\s+", "## ", normalized, flags=re.M)
+    normalized = normalized.replace("###", "")
+    return re.sub(r"\n{3,}", "\n\n", normalized).strip()
+
+
 def format_job_output(raw: JobAiExtraction, item: ScoutItem, deadline_ad: str = "") -> WriterSeoOutput:
-    """Build exact fixed JobsGhar job description and requirements in Python with '##' subheadings."""
+    """Store the whole job notice in summary_en (up to 15000 chars) and leave secondary fields empty."""
     from scout import _is_generic_title, _looks_like_company_name, _usable_org
 
     source_blob = f"{item.title}\n{item.organization}\n{item.raw_text}"
@@ -307,32 +285,17 @@ def format_job_output(raw: JobAiExtraction, item: ScoutItem, deadline_ad: str = 
     eff_company = resolved_company or item.organization
     eff_category = resolved_category or item.category
 
-    overview = _strip_hash_headings(" ".join((raw.overview or "").split()))
-    responsibilities = _clean_items(raw.responsibilities, limit=15)
-    requirements = _clean_items(raw.requirements, limit=15)
-    additional = [
-        a for a in _clean_items(raw.additional, limit=10) if not _REDUNDANT_ADDITIONAL_RE.match(a)
-    ]
+    full_cleaned = _clean_full_details(raw.full_details)
+    text_truncated = len(full_cleaned) > 15000 or bool(getattr(item, "source_text_truncated", False))
+    summary_en = full_cleaned[:15000]
 
-    parts: list[str] = []
-    if overview:
-        parts.append(overview)
-    if responsibilities:
-        parts.append("## Key Responsibilities\n" + "\n".join(f"- {r}" for r in responsibilities))
-    if additional:
-        parts.append("## Additional Information\n" + "\n".join(f"- {a}" for a in additional))
-
-    summary_en = "\n\n".join(parts).strip()[:4800]
-    requirements_text = "\n".join(f"- {r}" for r in requirements)[:4800]
-    about_company = _strip_hash_headings(raw.about_company or "")[:2800]
-    how_to_apply = _strip_hash_headings(raw.how_to_apply or "")[:1450]
-    if not how_to_apply:
-        how_to_apply = (
-            f"Apply at the original source ({item.source_name}): {item.source_url}"
-        )[:1450]
-
-    dict_skills = extract_dictionary_skills(f"{eff_title}\n{summary_en}\n{requirements_text}")
+    # Keep responsibilities/requirements in memory only for skill detection
+    mem_resps = _clean_items(raw.responsibilities, limit=15)
+    mem_reqs = _clean_items(raw.requirements, limit=15)
+    skill_probe = "\n".join([eff_title, summary_en, " ".join(mem_resps), " ".join(mem_reqs)])
+    dict_skills = extract_dictionary_skills(skill_probe)
     skills = list(dict.fromkeys(_clean_items(raw.skills, limit=12) + dict_skills))[:15]
+
     dl_text = f" Deadline: {deadline_ad}." if deadline_ad else ""
     seo_title = (raw.seo_title.strip() or f"{eff_title[:46].strip()} | JobsGhar")[:60]
     meta_desc = (
@@ -346,28 +309,29 @@ def format_job_output(raw: JobAiExtraction, item: ScoutItem, deadline_ad: str = 
 
     return WriterSeoOutput(
         summary_en=summary_en,
-        summary_np=(raw.summary_np or "").strip()[:4000],
-        requirements=requirements,
-        requirements_text=requirements_text,
+        summary_np="",
+        requirements=[],
+        requirements_text="",
         skills=skills,
-        about_company=about_company,
-        how_to_apply=how_to_apply,
+        about_company="",
+        how_to_apply="",
         seo_title=seo_title,
         meta_description=meta_desc,
         slug=slug,
         keywords=keywords,
         social_caption_fb="",
         social_caption_tg="",
-        overview=overview,
-        responsibilities=responsibilities,
+        overview="",
+        responsibilities=mem_resps,
         extracted_title=resolved_title,
         extracted_company=resolved_company,
         extracted_category=resolved_category,
+        text_truncated=text_truncated,
     )
 
 
 def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: str = "") -> WriterSeoOutput:
-    """Build exact fixed JobsGhar tender description and eligibility in Python with '##' subheadings."""
+    """Store the whole tender notice in summary_en (up to 15000 chars) and leave secondary fields empty."""
     from scout import _is_generic_title, _usable_org
 
     source_blob = f"{item.title}\n{item.organization}\n{item.raw_text}"
@@ -393,27 +357,9 @@ def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: 
     eff_entity = resolved_entity or item.organization
     eff_dl = deadline_ad or resolved_dl
 
-    overview = _strip_hash_headings(" ".join((raw.overview or "").split()))
-    scope = _clean_items(raw.scope_of_work, limit=15)
-    eligibility = _clean_items(raw.eligibility, limit=15)
-    submission = _clean_items(raw.submission_details, limit=10)
-
-    parts: list[str] = []
-    if overview:
-        parts.append(overview)
-    if scope:
-        parts.append("## Scope of Work\n" + "\n".join(f"- {s}" for s in scope))
-    if submission:
-        parts.append("## Submission Details\n" + "\n".join(f"- {d}" for d in submission))
-
-    summary_en = "\n\n".join(parts).strip()[:4800]
-    requirements_text = "\n".join(f"- {e}" for e in eligibility)[:4800]
-    about_company = _strip_hash_headings(raw.about_company or "")[:2800]
-    how_to_apply = _strip_hash_headings(raw.how_to_apply or "")[:1450]
-    if not how_to_apply:
-        how_to_apply = (
-            f"Download bidding documents and submit bids at the original source ({item.source_name}): {item.source_url}"
-        )[:1450]
+    full_cleaned = _clean_full_details(raw.full_details)
+    text_truncated = len(full_cleaned) > 15000 or bool(getattr(item, "source_text_truncated", False))
+    summary_en = full_cleaned[:15000]
 
     dl_text = f" Closing: {eff_dl}." if eff_dl else ""
     seo_title = (raw.seo_title.strip() or f"{eff_title[:46].strip()} | JobsGhar")[:60]
@@ -428,24 +374,25 @@ def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: 
 
     return WriterSeoOutput(
         summary_en=summary_en,
-        summary_np=(raw.summary_np or "").strip()[:4000],
-        requirements=eligibility,
-        requirements_text=requirements_text,
+        summary_np="",
+        requirements=[],
+        requirements_text="",
         skills=[],
-        about_company=about_company,
-        how_to_apply=how_to_apply,
+        about_company="",
+        how_to_apply="",
         seo_title=seo_title,
         meta_description=meta_desc,
         slug=slug,
         keywords=keywords,
         social_caption_fb="",
         social_caption_tg="",
-        overview=overview,
-        responsibilities=scope,
+        overview="",
+        responsibilities=[],
         extracted_title=resolved_title,
         extracted_company=resolved_entity,
         extracted_deadline_ad=resolved_dl,
         extracted_notice_number=resolved_notice,
+        text_truncated=text_truncated,
     )
 
 
@@ -489,8 +436,7 @@ def generate_writer_seo(
     deadline_ad: str,
 ) -> tuple[Optional[WriterSeoOutput], Optional[str]]:
     """
-    Extract structured fields with Gemini (default: gemini-3.5-flash-lite) and build fixed
-    JobsGhar text in Python.
+    Extract structured fields with Gemini (default: gemini-3.5-flash-lite) and format for JobsGhar.
     - Enforces >= 5s spacing between Gemini calls and retries up to 3x on HTTP 429 / 503.
     - NEVER falls back to raw portal text or short stub blogs. If GEMINI_API_KEY is missing
       or Gemini fails after retries, prints the full error (never the key) and returns
@@ -537,33 +483,35 @@ def generate_writer_seo(
             return format_blog_output(parsed, item), None
 
         no_deadline_rule = (
-            "6. No deadline is stated on the page: do NOT mention any deadline, closing date, or expiry date anywhere in your output.\n"
+            "7. No deadline is stated on the page: do NOT invent or mention any deadline or closing date.\n"
             if not deadline_ad
             else ""
         )
 
         if item.type == "tender":
             prompt = (
-                "You are JobsGhar's newsroom editor extracting structured facts from a Nepal tender notice.\n"
-                "STRICT RULES:\n"
-                "1. Use ONLY facts present on the source page. Leave any field empty if not stated.\n"
-                "2. Extract the exact `tender_title` (project/procurement title), `procuring_entity` (municipality, "
-                "ministry, office, or organization inviting bids), `closing_date_ad` (YYYY-MM-DD if stated), and "
-                "`notice_number` (IFB/NCB/ICB/Contract ID if stated) verbatim from the page text. "
-                "NEVER use 'Nepal e-GP', 'Public Procurement', or 'PPMO' unless PPMO itself is the procuring entity.\n"
-                "3. Ignore menus, adverts, related jobs, login/sign up links, share buttons, and cookie notices.\n"
-                "4. Preserve all factual details (scope, eligibility, IFB/NCB numbers, fees, submission steps) "
-                "using light word/sentence rephrasing so text is original and copyright-safe.\n"
-                "5. NEVER include '#' or '###' markdown headings in any field.\n"
-                "6. Write English fields in English only.\n"
-                f"{no_deadline_rule}\n"
+                "You are JobsGhar's newsroom editor preparing a complete, faithful Nepal tender notice.\n"
+                "STRICT RULES FOR `full_details`:\n"
+                "1. Put the WHOLE tender notice into `full_details`: description/overview, scope of work, "
+                "eligibility/requirements, how to apply / bid submission instructions, about the procuring "
+                "entity, and any other information on the page.\n"
+                "2. Keep EVERY fact, number, date, IFB/NCB ID, fee, list item, and condition from the page. "
+                "Do NOT summarise, shorten, or add anything that is not on the page.\n"
+                "3. Only lightly change wording and sentence structure so it is clean and copyright-safe.\n"
+                "4. Keep the source order and format sections with `## ` headings and `- ` bullets (never use `###`).\n"
+                "5. Keep Nepali text in Nepali and English text in English.\n"
+                "6. Leave out site menus, adverts, related jobs/tenders, share/login buttons, and cookie notices.\n"
+                f"{no_deadline_rule}"
+                "Also extract exact `tender_title`, `procuring_entity`, `closing_date_ad` (YYYY-MM-DD if stated), "
+                "and `notice_number` verbatim from the page text (never use 'Nepal e-GP', 'Public Procurement', "
+                "or 'PPMO' unless PPMO itself is the procuring entity).\n\n"
                 f"Candidate Title: {item.title or 'Not stated'}\n"
                 f"Candidate Procuring Entity: {item.organization or 'Not stated'}\n"
                 f"Location: {item.location}\n"
                 f"Notice/IFB #: {item.notice_number or 'Not stated'} | Budget: {item.estimated_budget or 'Not stated'}\n"
                 f"Deadline (AD): {deadline_ad or 'Not stated'} | Deadline (BS): {(item.deadline_bs if deadline_ad else None) or 'Not stated'}\n"
                 f"Source: {item.source_name} ({item.source_url})\n\n"
-                f"Extracted source page text:\n{item.raw_text[:7000]}\n"
+                f"Extracted source page text:\n{item.raw_text[:20000]}\n"
             )
             resp = call_gemini_with_rate_limit(
                 lambda: client.models.generate_content(
@@ -585,28 +533,23 @@ def generate_writer_seo(
         dict_skills = extract_dictionary_skills(f"{item.title}\n{item.raw_text}")
         allowed_cats = ", ".join(JOB_CATEGORIES)
         prompt = (
-            "You are JobsGhar's newsroom editor extracting structured facts from a Nepal job posting.\n"
-            "STRICT RULES:\n"
-            "1. Use ONLY facts present on the source page. Leave any field empty if not stated.\n"
-            "2. Extract the exact `job_title` and `company_name` ONLY if they appear verbatim in the page text. "
-            "Never put the company name as `job_title`, never put the job portal name (JobsNepal, KantipurJob, MeroJob, etc.), "
-            "LinkedIn/Facebook links, or 'Detail' as `company_name`.\n"
-            f"3. Choose `category` as EXACTLY one of: {allowed_cats}.\n"
-            "4. Ignore menus, adverts, related jobs, login/sign up links, share buttons, and cookie notices.\n"
-            "5. Preserve ALL factual details (responsibilities, technical skills, tools, qualifications, "
-            "experience years, vacancy count, salary/benefits if stated, application steps) using light "
-            "word/sentence rephrasing so text is original and copyright-safe.\n"
-            "6. NEVER include '#' or '###' markdown headings in any field.\n"
-            "7. Put duties in `responsibilities` and eligibility/education/experience/skills in `requirements` "
-            "(do NOT repeat requirements inside overview or responsibilities).\n"
-            "8. Do NOT repeat deadline, location, or job type (Full-time/Part-time/Contract) inside `additional`.\n"
-            "9. Write English fields in English only.\n"
-            + (
-                "10. No deadline is stated on the page: do NOT mention any deadline, closing date, or expiry date anywhere in your output.\n"
-                if not deadline_ad
-                else ""
-            )
-            + "\n"
+            "You are JobsGhar's newsroom editor preparing a complete, faithful Nepal job notice.\n"
+            "STRICT RULES FOR `full_details`:\n"
+            "1. Put the WHOLE job notice into `full_details`: description, duties/responsibilities, "
+            "requirements/eligibility, how to apply / notice instructions, about the organization, "
+            "and any other information on the page.\n"
+            "2. Keep EVERY fact, number, date, list item, and condition from the page. "
+            "Do NOT summarise, shorten, or add anything that is not on the page.\n"
+            "3. Only lightly change wording and sentence structure so it is clean and copyright-safe.\n"
+            "4. Keep the source order and format sections with `## ` headings and `- ` bullets (never use `###`).\n"
+            "5. Keep Nepali text in Nepali and English text in English.\n"
+            "6. Leave out site menus, adverts, related jobs, share/login buttons, and cookie notices.\n"
+            f"{no_deadline_rule}"
+            "Also extract:\n"
+            "- `job_title` and `company_name` ONLY if they appear verbatim in the page text (never put the "
+            "company name as `job_title`, never put the job portal name, LinkedIn/Facebook, or 'Detail' as `company_name`).\n"
+            f"- `category` as EXACTLY one of: {allowed_cats}.\n"
+            "- `skills`: explicit technical/domain skill keywords stated on the page.\n\n"
             f"Candidate Title: {item.title}\n"
             f"Candidate Company: {item.organization or 'Not stated'}\n"
             f"Location: {item.location}\n"
@@ -616,7 +559,7 @@ def generate_writer_seo(
             f"Deadline (AD): {deadline_ad or 'Not stated'} | Deadline (BS): {(item.deadline_bs if deadline_ad else None) or 'Not stated'}\n"
             f"Detected skills: {', '.join(dict_skills) if dict_skills else 'None'}\n"
             f"Source: {item.source_name} ({item.source_url})\n\n"
-            f"Extracted source page text:\n{item.raw_text[:7000]}\n"
+            f"Extracted source page text:\n{item.raw_text[:20000]}\n"
         )
         resp = call_gemini_with_rate_limit(
             lambda: client.models.generate_content(

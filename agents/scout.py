@@ -610,35 +610,104 @@ _EDUCATION_RE = re.compile(
 )
 
 
+_BLOCK_TAGS = frozenset({
+    "p", "div", "section", "article", "blockquote", "dl", "dt", "dd",
+    "table", "thead", "tbody", "tfoot", "ul", "ol", "pre", "figure", "figcaption", "hr",
+})
+_HEADING_TAGS = frozenset({"h1", "h2", "h3", "h4", "h5", "h6"})
+_SKIP_TAGS = frozenset({"script", "style", "noscript", "template", "svg"})
+
+
 def _html_to_markdown(node: Any) -> str:
-    """Convert an HTML detail container into clean structured Markdown preserving headings & bullets."""
+    """
+    Convert an HTML detail container into clean structured Markdown while preserving ALL
+    visible text in exact document order (including text inside div, span, br, dd, dt, etc.)
+    and keeping repeated list items intact.
+    """
     if node is None:
         return ""
+    from bs4 import Comment, NavigableString, Tag
+
     lines: list[str] = []
-    for el in node.find_all(["h2", "h3", "h4", "p", "li", "tr"], recursive=True):
-        # Avoid duplicating text inside nested <p> inside <li>
-        if el.name == "p" and el.find_parent("li") is not None:
-            continue
-        txt = " ".join(el.get_text(" ", strip=True).split())
-        if not txt:
-            continue
-        if el.name in ("h2", "h3", "h4"):
-            lines.append(f"\n### {txt}")
-        elif el.name == "li":
-            lines.append(f"- {txt}")
-        elif el.name == "tr":
-            cells = [" ".join(c.get_text(" ", strip=True).split()) for c in el.find_all(["th", "td"])]
+    inline_buf: list[str] = []
+
+    def flush_inline() -> None:
+        if not inline_buf:
+            return
+        text = " ".join("".join(inline_buf).split())
+        inline_buf.clear()
+        if text:
+            lines.append(text)
+
+    def walk(el: Any) -> None:
+        if isinstance(el, Comment):
+            return
+        if isinstance(el, NavigableString):
+            s = str(el)
+            if s.strip():
+                inline_buf.append(s if s.startswith((" ", "\n", "\t")) else f" {s}")
+            return
+        if not isinstance(el, Tag):
+            return
+        name = (el.name or "").lower()
+        if name in _SKIP_TAGS:
+            return
+        if name == "br":
+            flush_inline()
+            return
+        if name in _HEADING_TAGS:
+            flush_inline()
+            txt = " ".join(el.get_text(" ", strip=True).split())
+            if txt:
+                lines.append(f"\n## {txt}")
+            return
+        if name == "li":
+            flush_inline()
+            nested_lists = el.find_all(["ul", "ol"], recursive=False)
+            if nested_lists:
+                direct_parts: list[str] = []
+                for child in el.children:
+                    if isinstance(child, Tag) and (child.name or "").lower() in ("ul", "ol"):
+                        continue
+                    if isinstance(child, Comment):
+                        continue
+                    t = child.get_text(" ", strip=True) if isinstance(child, Tag) else str(child)
+                    if t.strip():
+                        direct_parts.append(t.strip())
+                direct_txt = " ".join(" ".join(direct_parts).split())
+                if direct_txt:
+                    lines.append(f"- {direct_txt}")
+                for nl in nested_lists:
+                    walk(nl)
+            else:
+                txt = " ".join(el.get_text(" ", strip=True).split())
+                if txt:
+                    lines.append(f"- {txt}")
+            return
+        if name == "tr":
+            flush_inline()
+            cells = [" ".join(c.get_text(" ", strip=True).split()) for c in el.find_all(["th", "td"], recursive=False)]
             cells = [c for c in cells if c]
             if len(cells) >= 2:
                 lines.append(f"- **{cells[0]}**: {' — '.join(cells[1:])}")
             elif cells:
                 lines.append(cells[0])
-        else:
-            lines.append(txt)
+            return
+        if name in _BLOCK_TAGS:
+            flush_inline()
+            for child in el.children:
+                walk(child)
+            flush_inline()
+            return
+        # Inline tags (span, a, strong, em, label, etc.)
+        for child in el.children:
+            walk(child)
+
+    walk(node)
+    flush_inline()
     if not lines:
         return re.sub(r"\n{3,}", "\n\n", node.get_text("\n", strip=True)).strip()
-    deduped = list(dict.fromkeys(lines))
-    return re.sub(r"\n{3,}", "\n\n", "\n".join(deduped)).strip()
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
 
 
 def _extract_detail_page(
@@ -809,7 +878,9 @@ def _extract_detail_page(
     else:
         combined = md_text or plain_text or fallback_text
 
-    extracted["raw_text"] = combined[:8000]
+    extracted["raw_text"] = combined[:20000]
+    if len(combined) > 20000:
+        extracted["source_text_truncated"] = "1"
     if not extracted.get("organization"):
         text_org = _org_from_text(plain_text or combined, page_url=url)
         if _usable_org(text_org, page_url=url):
@@ -1345,7 +1416,7 @@ def run_scout(
                                 source_url=normalize_url(full_url) or full_url,
                                 source_name=src["name"],
                                 source_trusted=bool(src.get("trusted", False)),
-                                raw_text=page_text[:8000] if detail.get("detail_fetched") else card_text[:4000],
+                                raw_text=page_text[:20000] if detail.get("detail_fetched") else card_text[:4000],
                                 job_type=norm_job_type,
                                 experience_level=norm_exp,
                                 education=str(detail.get("education") or "")[:120],
@@ -1355,6 +1426,7 @@ def run_scout(
                                 deadline_ad=detail.get("deadline_ad", ""),
                                 deadline_bs=detail.get("deadline_bs"),
                                 detail_fetched=bool(detail.get("detail_fetched")),
+                                source_text_truncated=bool(detail.get("source_text_truncated")),
                                 logo_hint=detail.get("logo_hint", ""),
                                 org_is_site_owner=bool(src.get("trusted", False)) and org == default_org,
                             )

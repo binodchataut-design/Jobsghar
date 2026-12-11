@@ -277,8 +277,8 @@ export function JobFormPanel({
       errs.deadline = 'Please pick a valid application deadline date, or leave blank.';
     }
 
-    if (description.trim().length > 5000) {
-      errs.description = 'Job description must be 5,000 characters or shorter.';
+    if (description.trim().length > 15000) {
+      errs.description = 'Job description must be 15,000 characters or shorter.';
     }
 
     if (requirementsText.trim().length > 5000) {
@@ -841,7 +841,7 @@ export function JobFormPanel({
         id="job-desc"
         label="Job Description"
         optional
-        maxLength={5000}
+        maxLength={15000}
         value={description}
         error={fieldErrors.description}
         onChange={(val) => {

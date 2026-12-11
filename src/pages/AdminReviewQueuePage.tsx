@@ -33,6 +33,11 @@ import type {
   DraftStatus,
   StagingDraft,
 } from '../types/draft';
+import {
+  BLOG_CATEGORIES,
+  JOB_CATEGORIES,
+  TENDER_SECTORS,
+} from '../types/portal';
 import { CONFIGURED_AGENT_SOURCES } from '../lib/agentSources';
 import {
   auth,
@@ -46,6 +51,9 @@ import {
   deleteDraftAdmin,
   fetchAgentSourceStatsAdmin,
   fetchAllDraftsAdmin,
+  normalizeBlogCategory,
+  normalizeJobCategory,
+  normalizeTenderSector,
   rejectDraftAdmin,
   updateDraftAdmin,
   type AgentSourceStat,
@@ -196,6 +204,12 @@ export function AdminReviewQueuePage({
     });
   }, [drafts, typeFilter, confidenceFilter, statusFilter]);
 
+  const normalizeCategoryForType = (type: DraftContentType, cat: string): string => {
+    if (type === 'tender') return normalizeTenderSector(cat);
+    if (type === 'blog') return normalizeBlogCategory(cat);
+    return normalizeJobCategory(cat);
+  };
+
   // Keep selection valid
   useEffect(() => {
     if (filteredDrafts.length === 0) {
@@ -205,14 +219,25 @@ export function AdminReviewQueuePage({
     }
     const found = filteredDrafts.find((d) => d.id === selectedId);
     if (!found) {
-      setSelectedId(filteredDrafts[0].id);
-      setEditDraft({ ...filteredDrafts[0], requirements: [...filteredDrafts[0].requirements], keywords: [...filteredDrafts[0].keywords] });
+      const first = filteredDrafts[0];
+      setSelectedId(first.id);
+      setEditDraft({
+        ...first,
+        category: normalizeCategoryForType(first.type, first.category),
+        requirements: [...first.requirements],
+        keywords: [...first.keywords],
+      });
     }
   }, [filteredDrafts, selectedId]);
 
   const selectDraft = (d: StagingDraft) => {
     setSelectedId(d.id);
-    setEditDraft({ ...d, requirements: [...d.requirements], keywords: [...d.keywords] });
+    setEditDraft({
+      ...d,
+      category: normalizeCategoryForType(d.type, d.category),
+      requirements: [...d.requirements],
+      keywords: [...d.keywords],
+    });
     setRejectOpen(false);
   };
 
@@ -1163,12 +1188,22 @@ export function AdminReviewQueuePage({
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#1F2A37] mb-1">Category / Sector</label>
-                  <input
-                    type="text"
-                    value={editDraft.category}
+                  <select
+                    value={normalizeCategoryForType(editDraft.type, editDraft.category)}
                     onChange={(e) => setEditDraft({ ...editDraft, category: e.target.value })}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
-                  />
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] bg-white text-sm"
+                  >
+                    {(editDraft.type === 'tender'
+                      ? TENDER_SECTORS
+                      : editDraft.type === 'blog'
+                        ? BLOG_CATEGORIES
+                        : JOB_CATEGORIES
+                    ).map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
@@ -1292,84 +1327,116 @@ export function AdminReviewQueuePage({
                 )}
               </div>
 
-              {/* Summaries EN & NP */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
-                    Original English Description
-                  </label>
-                  <textarea
-                    rows={6}
-                    value={editDraft.summary_en}
-                    onChange={(e) => setEditDraft({ ...editDraft, summary_en: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
-                  />
+              {/* Full Details (full-width large editor) */}
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-semibold text-[#1F2A37]">Full Details</label>
+                  <span className="text-[11px] font-mono text-[#5B6B7E]">
+                    {editDraft.summary_en.length.toLocaleString()} / 15,000
+                  </span>
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
-                    Nepali Summary (नेपाली — internal reference, not mixed into English body)
-                  </label>
-                  <textarea
-                    rows={6}
-                    value={editDraft.summary_np}
-                    onChange={(e) => setEditDraft({ ...editDraft, summary_np: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm font-nepali leading-[1.45]"
-                  />
-                </div>
+                <textarea
+                  rows={18}
+                  maxLength={15000}
+                  value={editDraft.summary_en}
+                  onChange={(e) => setEditDraft({ ...editDraft, summary_en: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE8F6] text-sm leading-relaxed"
+                />
               </div>
 
-              {/* Requirements & How to Apply */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
-                    Requirements / Eligibility (one per line)
-                  </label>
-                  <textarea
-                    rows={5}
-                    value={editDraft.requirements.join('\n')}
-                    onChange={(e) => {
-                      const lines = e.target.value
-                        .split('\n')
-                        .map((s) => s.replace(/^[-•*]\s*/, '').trim())
-                        .filter(Boolean);
-                      setEditDraft({
-                        ...editDraft,
-                        requirements: lines,
-                        requirements_text: lines.map((r) => `- ${r}`).join('\n'),
-                      });
-                    }}
-                    className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
-                    How to Apply / Notice Instructions
-                  </label>
-                  <textarea
-                    rows={5}
-                    value={editDraft.how_to_apply}
-                    onChange={(e) => setEditDraft({ ...editDraft, how_to_apply: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs"
-                  />
-                </div>
-              </div>
+              {/* Optional legacy secondary fields: shown only on non-blog drafts that have content */}
+              {editDraft.type !== 'blog' && (() => {
+                const orig = drafts.find((d) => d.id === editDraft.id);
+                const showNepali = Boolean(orig?.summary_np?.trim() || editDraft.summary_np.trim());
+                const showReqs = Boolean(
+                  (orig?.requirements && orig.requirements.length > 0) ||
+                    orig?.requirements_text?.trim() ||
+                    editDraft.requirements.length > 0 ||
+                    editDraft.requirements_text?.trim()
+                );
+                const showHowToApply = Boolean(orig?.how_to_apply?.trim() || editDraft.how_to_apply.trim());
+                const showAboutOrg = Boolean(orig?.about_company?.trim() || editDraft.about_company?.trim());
 
-              {editDraft.type !== 'blog' && (
-                <div>
-                  <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
-                    About Organization / Employer (optional)
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={editDraft.about_company || ''}
-                    onChange={(e) =>
-                      setEditDraft({ ...editDraft, about_company: e.target.value })
-                    }
-                    placeholder="Short factual organization profile (leave blank if not stated on source page)"
-                    className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs"
-                  />
-                </div>
-              )}
+                if (!showNepali && !showReqs && !showHowToApply && !showAboutOrg) return null;
+
+                return (
+                  <div className="space-y-3">
+                    {showNepali && (
+                      <div>
+                        <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                          Nepali Summary (नेपाली — internal reference, not mixed into English body)
+                        </label>
+                        <textarea
+                          rows={5}
+                          value={editDraft.summary_np}
+                          onChange={(e) => setEditDraft({ ...editDraft, summary_np: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm font-nepali leading-[1.45]"
+                        />
+                      </div>
+                    )}
+
+                    {(showReqs || showHowToApply) && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {showReqs && (
+                          <div>
+                            <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                              Requirements / Eligibility (one per line)
+                            </label>
+                            <textarea
+                              rows={5}
+                              value={editDraft.requirements.join('\n')}
+                              onChange={(e) => {
+                                const lines = e.target.value
+                                  .split('\n')
+                                  .map((s) => s.replace(/^[-•*]\s*/, '').trim())
+                                  .filter(Boolean);
+                                setEditDraft({
+                                  ...editDraft,
+                                  requirements: lines,
+                                  requirements_text: lines.map((r) => `- ${r}`).join('\n'),
+                                });
+                              }}
+                              className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs"
+                            />
+                          </div>
+                        )}
+                        {showHowToApply && (
+                          <div>
+                            <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                              How to Apply / Notice Instructions
+                            </label>
+                            <textarea
+                              rows={5}
+                              value={editDraft.how_to_apply}
+                              onChange={(e) =>
+                                setEditDraft({ ...editDraft, how_to_apply: e.target.value })
+                              }
+                              className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {showAboutOrg && (
+                      <div>
+                        <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                          About Organization / Employer (optional)
+                        </label>
+                        <textarea
+                          rows={3}
+                          value={editDraft.about_company || ''}
+                          onChange={(e) =>
+                            setEditDraft({ ...editDraft, about_company: e.target.value })
+                          }
+                          placeholder="Short factual organization profile (leave blank if not stated on source page)"
+                          className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs"
+                        />
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* SEO Fields */}
               <div className="pt-3 border-t border-[#EEF4FB] space-y-3">

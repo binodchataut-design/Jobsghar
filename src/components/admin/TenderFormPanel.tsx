@@ -89,6 +89,9 @@ export function TenderFormPanel({
     if (description.trim().length < 20) {
       errs.push('Please write a tender description of at least 20 characters.');
     }
+    if (description.trim().length > 15000) {
+      errs.push('Tender description must be 15,000 characters or shorter.');
+    }
     const cleanElig = eligibility.map((e) => e.trim()).filter(Boolean);
     if (cleanElig.length === 0) {
       errs.push('Please add at least one eligibility requirement line.');
@@ -364,6 +367,7 @@ export function TenderFormPanel({
         id="tender-desc"
         label="Tender Description"
         required
+        maxLength={15000}
         value={description}
         onChange={setDescription}
         placeholder="Describe the scope of work, procurement items, and bid details..."

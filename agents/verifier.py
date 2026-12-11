@@ -371,45 +371,23 @@ def verify_item(
 
 _FORBIDDEN_NOISE_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("###", re.compile(r"###")),
-    ("Login", re.compile(r"\blogin\b", re.I)),
-    ("Sign up", re.compile(r"\bsign\s*up\b", re.I)),
     ("Related Jobs", re.compile(r"\brelated\s+jobs\b", re.I)),
     ("Cookie", re.compile(r"\bcookie\b", re.I)),
 ]
 
 
-_GENERIC_REQ_RE = re.compile(
-    r"^(?:good|strong|excellent|basic|fluent|proficient|must\s+have|should\s+have|candidate\s+must)?\s*"
-    r"(?:communication|interpersonal|computer|ms\s+office|team\s+player|hardworking|positive\s+attitude|"
-    r"willing\s+to\s+learn|self[\s-]+motivated|english|nepali|smart\s+personality|pleasant\s+personality|"
-    r"two[\s-]+wheeler|driving\s+licen[cs]e|age\s+between|fresher|experienced|graduate|bachelor|plus\s+two|\+2|slc|see)\b",
-    re.I,
-)
-
-
-def _is_generic_requirement(req: str) -> bool:
-    s = " ".join((req or "").split()).strip(" -•*.,;:")
-    if len(s) < 18:
-        return True
-    return bool(_GENERIC_REQ_RE.search(s)) and len(s) < 75
-
-
 def verify_draft_quality(item: ScoutItem, written: object) -> tuple[bool, str]:
     """
     Post-extraction quality gate applied after writer_seo formatting:
-    - Jobs: must have valid distinct title & company, an overview, and either >= 2 responsibilities
-      or >= 2 concrete (non-generic) requirements; must NOT contain '###', 'Login', 'Sign up',
-      'Related Jobs', or 'Cookie'.
-    - Tenders: must have non-empty overview/summary and must NOT contain forbidden noise.
+    - Jobs: must have valid distinct title & company, summary_en >= 200 chars and >= 3 non-empty lines,
+      must NOT contain '###', 'Related Jobs', or 'Cookie', and must pass fee/commission scam checks.
+    - Tenders: must have valid title & procuring entity, >= 40 chars, and pass noise & scam checks.
     - Blogs: allowed to use ## / ### headings; only requires >= 60 chars.
     """
     summary_en = str(getattr(written, "summary_en", "") or "").strip()
-    requirements = [r for r in (getattr(written, "requirements", []) or []) if str(r).strip()]
     requirements_text = str(getattr(written, "requirements_text", "") or "").strip()
     about_company = str(getattr(written, "about_company", "") or "").strip()
     how_to_apply = str(getattr(written, "how_to_apply", "") or "").strip()
-    overview = str(getattr(written, "overview", "") or "").strip()
-    responsibilities = [r for r in (getattr(written, "responsibilities", []) or []) if str(r).strip()]
 
     if item.type == "blog":
         if len(summary_en) < 60:
@@ -449,37 +427,13 @@ def verify_draft_quality(item: ScoutItem, written: object) -> tuple[bool, str]:
     if _norm_cmp(eff_title) == _norm_cmp(eff_company):
         return False, f"Rejected: job title equals company name ('{eff_title}')"
 
-    # Job quality gate: require overview + (>=2 responsibilities OR >=2 concrete requirements)
-    if not overview:
-        # Derive overview from first paragraph if caller passed a pre-built WriterSeoOutput
-        first_para = summary_en.split("\n\n")[0].strip() if summary_en else ""
-        if first_para and not first_para.startswith(("## ", "Key Responsibilities", "Additional Information", "-")):
-            overview = first_para
-    if not overview:
-        return False, "Rejected: job draft is missing an overview"
-
-    if not responsibilities and "Key Responsibilities" in summary_en:
-        section = summary_en.split("Key Responsibilities", 1)[1].split("Additional Information", 1)[0]
-        responsibilities = [
-            ln.strip()[2:].strip()
-            for ln in section.splitlines()
-            if ln.strip().startswith("- ")
-        ]
-
-    if len(responsibilities) == 0:
-        concrete_reqs = [r for r in requirements if not _is_generic_requirement(r)]
-        if len(concrete_reqs) < 2:
-            return (
-                False,
-                f"Rejected: job has no responsibilities and only generic requirements "
-                f"(got 0 responsibilities, {len(concrete_reqs)}/{len(requirements)} concrete requirements)",
-            )
-
-    if len(responsibilities) < 2 and len(requirements) < 2:
+    # Job full_details quality gate: >= 200 characters and >= 3 non-empty lines
+    non_empty_lines = [ln for ln in summary_en.splitlines() if ln.strip()]
+    if len(summary_en) < 200 or len(non_empty_lines) < 3:
         return (
             False,
-            f"Rejected: job draft needs at least 2 responsibilities or 2 requirements "
-            f"(got {len(responsibilities)} responsibilities, {len(requirements)} requirements)",
+            f"Rejected: job full details too short "
+            f"(got {len(summary_en)} chars, {len(non_empty_lines)} non-empty lines; need >= 200 chars and >= 3 lines)",
         )
 
     return True, ""

@@ -162,7 +162,7 @@ service cloud.firestore {
           && data.experienceLevel in ['Entry Level', 'Mid Level', 'Senior Level', 'Executive', 'Not specified']
         ))
         && (!('salary' in data) || (data.salary is string && data.salary.size() <= 80))
-        && (!('description' in data) || (data.description is string && data.description.size() <= 5000))
+        && (!('description' in data) || (data.description is string && data.description.size() <= 15000))
         && (!('requirementsText' in data) || (data.requirementsText is string && data.requirementsText.size() <= 5000))
         && (!('requirements' in data) || (data.requirements is list && data.requirements.size() >= 1 && data.requirements.size() <= 25 && data.requirements[0] is string))
         && (!('howToApply' in data) || (data.howToApply is string && data.howToApply.size() <= 1500))
@@ -185,6 +185,7 @@ service cloud.firestore {
         && (!('featured' in data) || data.featured == false)
         && data.authorId == 'public'
         && (!('submittedVia' in data) || data.submittedVia == 'public-form')
+        && (!('description' in data) || data.description.size() <= 5000)
         && !('applyEmail' in data)
         && !('requirements' in data)
         && (!('deadline' in data) || isValidFutureDeadline90d(data.deadline))
@@ -235,7 +236,7 @@ service cloud.firestore {
         && isValidDateStr(data.closingDate)
         && (!('noticeNumber' in data) || (data.noticeNumber is string && data.noticeNumber.size() <= 80))
         && (!('estimatedBudget' in data) || (data.estimatedBudget is string && data.estimatedBudget.size() <= 80))
-        && data.description is string && data.description.size() >= 20 && data.description.size() <= 5000
+        && data.description is string && data.description.size() >= 20 && data.description.size() <= 15000
         && data.eligibility is list && data.eligibility.size() >= 1 && data.eligibility.size() <= 20 && data.eligibility[0] is string
         && data.noticeUrl is string && data.noticeUrl.size() >= 8 && data.noticeUrl.size() <= 300
         && isValidStatus(data.status)

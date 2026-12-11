@@ -321,51 +321,59 @@ def test_normalizers_skills_and_job_quality_gate(monkeypatch):
     skipped_out, skip_reason = generate_writer_seo(good_job, "2099-12-31")
     assert skipped_out is None and skip_reason
 
-    # Fixed Python-built job format: '##' subheadings, no '###', requirements not repeated in summary_en, empty social captions
+    # Full-details job format: whole notice stored in summary_en, secondary fields empty, '###' normalized to '##'
+    job_full_details = (
+        "Himalayan Finance Ltd. is seeking an Accounts Officer in Chitwan to oversee daily bookkeeping and tax compliance.\n\n"
+        "## Key Responsibilities\n"
+        "- Manage daily VAT and TDS filings in Tally Prime.\n"
+        "- Prepare monthly financial statements and bank reconciliations.\n\n"
+        "## Requirements\n"
+        "- Bachelor degree in Management (BBS/BBA).\n"
+        "- 2+ years of accounting experience with Tally Prime and MS Excel.\n\n"
+        "## How to Apply\n"
+        "Please login to the portal and submit your updated CV before 2099-12-31."
+    )
     job_ai = JobAiExtraction(
         job_title="Accounts Officer",
         company_name="Himalayan Finance Ltd.",
         category="Banking & Finance",
-        overview="Himalayan Finance Ltd. is seeking an Accounts Officer in Chitwan to oversee daily bookkeeping and tax compliance.",
-        responsibilities=[
-            "Manage daily VAT and TDS filings in Tally Prime.",
-            "Prepare monthly financial statements and bank reconciliations.",
-        ],
-        requirements=[
-            "Bachelor degree in Management (BBS/BBA).",
-            "2+ years of accounting experience with Tally Prime and MS Excel.",
-        ],
-        additional=[
-            "Working hours: Sunday to Friday, 10 AM to 5 PM.",
-            "Deadline: 2099-12-31",
-            "Location: Chitwan",
-            "Job Type: Full-time",
-        ],
-        about_company="Himalayan Finance Ltd. is a licensed financial institution in Chitwan.",
-        how_to_apply="Send your updated CV via MeroJob before 2099-12-31.",
+        full_details=job_full_details,
+        responsibilities=["Manage daily VAT and TDS filings in Tally Prime."],
+        requirements=["Bachelor degree in Management (BBS/BBA)."],
     )
     formatted_job = format_job_output(job_ai, good_job, "2099-12-31")
     assert "###" not in formatted_job.summary_en
-    assert "## Key Responsibilities\n- Manage daily VAT" in formatted_job.summary_en
-    assert "## Additional Information\n- Working hours" in formatted_job.summary_en
-    assert "Deadline: 2099-12-31" not in formatted_job.summary_en
-    assert "Location: Chitwan" not in formatted_job.summary_en
-    assert "Job Type: Full-time" not in formatted_job.summary_en
-    assert "BBS/BBA" not in formatted_job.summary_en  # requirements NOT repeated in summary_en
-    assert formatted_job.requirements_text.startswith("- Bachelor degree")
+    assert "## Key Responsibilities" in formatted_job.summary_en
+    assert "BBS/BBA" in formatted_job.summary_en
+    assert "login to the portal" in formatted_job.summary_en
+    assert formatted_job.summary_np == ""
+    assert formatted_job.requirements == []
+    assert formatted_job.requirements_text == ""
+    assert formatted_job.about_company == ""
+    assert formatted_job.how_to_apply == ""
     assert formatted_job.social_caption_fb == "" and formatted_job.social_caption_tg == ""
     assert formatted_job.extracted_category == "Banking & Finance"
+    assert formatted_job.text_truncated is False
     ok, reason = verify_draft_quality(good_job, formatted_job)
     assert ok is True, reason
+
+    # Truncation flag set when full_details > 15000 chars or source_text_truncated is True
+    long_ai = JobAiExtraction(
+        job_title="Accounts Officer",
+        company_name="Himalayan Finance Ltd.",
+        category="Banking & Finance",
+        full_details="Line one\nLine two\n" + ("A" * 15500),
+    )
+    fmt_long = format_job_output(long_ai, good_job, "2099-12-31")
+    assert len(fmt_long.summary_en) == 15000
+    assert fmt_long.text_truncated is True
 
     # Hallucinated job_title/company_name not present in page text must be ignored
     hallucinated = JobAiExtraction(
         job_title="Fake Astronaut",
         company_name="Imaginary Corp",
         category="Sales & Marketing",
-        overview="Role overview.",
-        responsibilities=["Duty one", "Duty two"],
-        requirements=["Req one", "Req two"],
+        full_details="Line 1\nLine 2\nLine 3 " + ("detail " * 40),
     )
     fmt_h = format_job_output(hallucinated, good_job, "")
     assert fmt_h.extracted_title == ""
@@ -373,7 +381,7 @@ def test_normalizers_skills_and_job_quality_gate(monkeypatch):
     assert fmt_h.extracted_category == "Sales & Marketing"
     assert "Deadline:" not in fmt_h.meta_description
 
-    # Fixed Python-built tender format: '##' subheadings, no '###'
+    # Full-details tender format: whole notice stored in summary_en, secondary fields empty
     good_tender = ScoutItem(
         type="tender",
         title="Supply of Solar Street Lights",
@@ -387,15 +395,24 @@ def test_normalizers_skills_and_job_quality_gate(monkeypatch):
         deadline_ad="2099-12-31",
     )
     tender_ai = TenderAiExtraction(
-        overview="Pokhara Metropolitan City invites electronic bids for supplying solar street lights across Wards 1-10.",
-        scope_of_work=["Supply 200 LED solar street light poles.", "Install and commission with 2-year warranty."],
-        eligibility=["Valid company registration and PAN/VAT certificate.", "Latest tax clearance certificate."],
-        submission_details=["Submit e-bid via bolpatra.gov.np before 12:00 PM."],
+        full_details=(
+            "Pokhara Metropolitan City invites electronic bids for supplying solar street lights across Wards 1-10.\n\n"
+            "## Scope of Work\n"
+            "- Supply 200 LED solar street light poles.\n"
+            "- Install and commission with 2-year warranty.\n\n"
+            "## Submission Details\n"
+            "- Submit e-bid via bolpatra.gov.np before 12:00 PM."
+        ),
     )
     formatted_tender = format_tender_output(tender_ai, good_tender, "2099-12-31")
     assert "###" not in formatted_tender.summary_en
     assert "## Scope of Work\n- Supply 200 LED" in formatted_tender.summary_en
     assert "## Submission Details\n- Submit e-bid" in formatted_tender.summary_en
+    assert formatted_tender.summary_np == ""
+    assert formatted_tender.requirements == []
+    assert formatted_tender.requirements_text == ""
+    assert formatted_tender.about_company == ""
+    assert formatted_tender.how_to_apply == ""
     assert formatted_tender.social_caption_fb == "" and formatted_tender.social_caption_tg == ""
     ok_t, reason_t = verify_draft_quality(good_tender, formatted_tender)
     assert ok_t is True, reason_t
@@ -420,23 +437,22 @@ def test_normalizers_skills_and_job_quality_gate(monkeypatch):
     assert "## Overview" in formatted_blog.summary_en and "### Steps" in formatted_blog.summary_en
     assert verify_draft_quality(blog_item, formatted_blog)[0] is True
 
-    # Quality gate rejects missing overview, <2 responsibilities & <2 requirements, generic-only reqs, equal title/company, and forbidden tokens
-    no_items = WriterSeoOutput(
-        summary_en="Only an overview sentence here.",
-        overview="Only an overview sentence here.",
-        responsibilities=["Only one"],
-        requirements=["Only one"],
-    )
-    assert verify_draft_quality(good_job, no_items)[0] is False
+    # Quality gate rejects jobs with < 200 chars or < 3 non-empty lines, equal title/company, and forbidden tokens
+    too_short = WriterSeoOutput(summary_en="Short line 1\nShort line 2\nShort line 3")
+    assert verify_draft_quality(good_job, too_short)[0] is False
 
-    generic_only = WriterSeoOutput(
-        summary_en="Generic overview sentence here.",
-        overview="Generic overview sentence here.",
-        responsibilities=[],
-        requirements=["Good communication skills", "Basic computer knowledge"],
+    too_few_lines = WriterSeoOutput(summary_en="One long line without enough line breaks " + ("word " * 50))
+    assert verify_draft_quality(good_job, too_few_lines)[0] is False
+
+    # 'Login' and 'Sign up' are now allowed in real notices (e.g. 'login to apply')
+    login_notice = WriterSeoOutput(
+        summary_en=(
+            "Himalayan Finance Ltd. is hiring an Accounts Officer in Chitwan for full-time accounting operations.\n"
+            "## How to Apply\n"
+            "- Please login or sign up on the official career portal and upload your CV and transcripts before the deadline."
+        )
     )
-    ok_g, reason_g = verify_draft_quality(good_job, generic_only)
-    assert ok_g is False and "generic requirements" in reason_g.lower()
+    assert verify_draft_quality(good_job, login_notice)[0] is True
 
     same_title_org = ScoutItem(
         type="job",
@@ -447,20 +463,14 @@ def test_normalizers_skills_and_job_quality_gate(monkeypatch):
         deadline_ad="2099-12-31",
     )
     plain_written = WriterSeoOutput(
-        summary_en="Role overview.\n\n## Key Responsibilities\n- Duty 1\n- Duty 2",
-        overview="Role overview.",
-        responsibilities=["Duty 1", "Duty 2"],
-        requirements=["Req 1", "Req 2"],
+        summary_en="Role overview with enough text.\n## Key Responsibilities\n- Duty 1 with details " + ("x" * 160),
     )
     ok_eq, reason_eq = verify_draft_quality(same_title_org, plain_written)
     assert ok_eq is False and "equals company" in reason_eq.lower()
 
-    for bad_token in ("### Heading", "Please Login to apply", "Sign up now", "Related Jobs below", "Accept Cookie"):
+    for bad_token in ("### Heading", "Related Jobs below", "Accept Cookie"):
         noisy = WriterSeoOutput(
-            summary_en=f"Good overview.\n\n## Key Responsibilities\n- First duty\n- Second duty {bad_token}",
-            overview="Good overview.",
-            responsibilities=["First duty", f"Second duty {bad_token}"],
-            requirements=["Req 1", "Req 2"],
+            summary_en=f"Good overview with full details.\n\n## Key Responsibilities\n- First duty {bad_token} " + ("detail " * 30),
         )
         ok_n, reason_n = verify_draft_quality(good_job, noisy)
         assert ok_n is False, f"Expected rejection for {bad_token}"
@@ -546,8 +556,7 @@ def test_bolpatra_tender_title_and_entity_required():
     bad_ai = TenderAiExtraction(
         tender_title="Nunthala Nursingha Mandir Road Upgrade",
         procuring_entity="",
-        overview="Bidding documents for Nunthala Nursingha Mandir Road Upgrade project.",
-        scope_of_work=["Road upgrade works"],
+        full_details="Bidding documents for Nunthala Nursingha Mandir Road Upgrade project.\n\n## Scope\n- Road upgrade works",
     )
     fmt_bad = format_tender_output(bad_ai, bare_tender, "")
     ok_bad, reason_bad = verify_draft_quality(bare_tender, fmt_bad)
@@ -572,8 +581,10 @@ def test_bolpatra_tender_title_and_entity_required():
         procuring_entity="Kathmandu Metropolitan City",
         closing_date_ad="2099-12-20",
         notice_number="KMC-NCB-2083-14",
-        overview="Kathmandu Metropolitan City invites bids for Nunthala Nursingha Mandir Road Upgrade.",
-        scope_of_work=["Road construction and drainage upgrade."],
+        full_details=(
+            "Kathmandu Metropolitan City invites bids for Nunthala Nursingha Mandir Road Upgrade.\n\n"
+            "## Scope of Work\n- Road construction and drainage upgrade."
+        ),
     )
     fmt_good = format_tender_output(good_ai, rich_tender, "")
     assert fmt_good.extracted_title == "Nunthala Nursingha Mandir Road Upgrade"
@@ -582,6 +593,27 @@ def test_bolpatra_tender_title_and_entity_required():
     assert fmt_good.extracted_notice_number == "KMC-NCB-2083-14"
     ok_good, reason_good = verify_draft_quality(rich_tender, fmt_good)
     assert ok_good is True, reason_good
+
+
+def test_html_to_markdown_keeps_div_span_br_and_repeated_list_items():
+    from bs4 import BeautifulSoup
+
+    html = """<div class="job-detail">
+      <h2>Vacancy Details</h2>
+      <div>First div text with <span>inline span info</span><br/>Line after break</div>
+      <ul>
+        <li>Submit citizenship copy</li>
+        <li>Submit citizenship copy</li>
+      </ul>
+      <div>नेपाली सूचना: दरखास्त फाराम बुझाउनुहोस्।</div>
+    </div>"""
+    soup = BeautifulSoup(html, "lxml")
+    md = scout._html_to_markdown(soup.select_one(".job-detail"))
+    assert "## Vacancy Details" in md
+    assert "First div text with inline span info" in md
+    assert "Line after break" in md
+    assert md.count("- Submit citizenship copy") == 2
+    assert "नेपाली सूचना: दरखास्त फाराम बुझाउनुहोस्।" in md
 
 
 def test_fee_and_commission_filter_runs_on_ai_output():
