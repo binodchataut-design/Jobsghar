@@ -18,7 +18,6 @@ import {
   Inbox,
   Loader2,
   Pencil,
-  Play,
   RefreshCw,
   Save,
   ShieldCheck,
@@ -43,7 +42,6 @@ import {
 } from '../lib/firebase';
 import {
   approveAndPublishDraftAdmin,
-  buildSampleTestDrafts,
   createDraftAdmin,
   deleteDraftAdmin,
   fetchAgentSourceStatsAdmin,
@@ -232,36 +230,6 @@ export function AdminReviewQueuePage({
     }
   };
 
-  const handleTriggerTestRun = async () => {
-    setBusyAction('test-run');
-    setToast(null);
-    try {
-      const samples = buildSampleTestDrafts();
-      let added = 0;
-      let skipped = 0;
-      for (const s of samples) {
-        const res = await createDraftAdmin(s);
-        if (res.duplicate) skipped++;
-        else added++;
-      }
-      setStatusFilter('pending');
-      setTypeFilter('all');
-      setConfidenceFilter('all');
-      await loadDrafts();
-      setToast({
-        type: 'success',
-        text:
-          added > 0
-            ? `Test run complete: added ${added} new draft(s) (skipped ${skipped} duplicate(s)).`
-            : `All ${skipped} sample drafts already exist in the queue or live collections (0 duplicates created).`,
-      });
-    } catch (err) {
-      setToast({ type: 'error', text: formatDraftError(err) });
-    } finally {
-      setBusyAction(null);
-    }
-  };
-
   const handleImportJson = async () => {
     setImportError('');
     try {
@@ -348,6 +316,16 @@ export function AdminReviewQueuePage({
 
   const handleApproveAndPublish = async () => {
     if (!editDraft || !user) return;
+    if (
+      (editDraft.type === 'job' || editDraft.type === 'tender') &&
+      !/^\d{4}-\d{2}-\d{2}$/.test((editDraft.deadline_ad || '').trim())
+    ) {
+      setToast({
+        type: 'error',
+        text: `Please enter a valid ${editDraft.type === 'tender' ? 'closing date' : 'deadline'} (YYYY-MM-DD) before approving.`,
+      });
+      return;
+    }
     setBusyAction('approve');
     setToast(null);
     try {
@@ -549,20 +527,6 @@ export function AdminReviewQueuePage({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            disabled={busyAction !== null}
-            onClick={() => void handleTriggerTestRun()}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F5A623] hover:opacity-90 text-[#1F2A37] text-xs sm:text-sm font-bold cursor-pointer disabled:opacity-60"
-          >
-            {busyAction === 'test-run' ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Play className="w-4 h-4" />
-            )}
-            <span>Trigger Test Run</span>
-          </button>
-
           <button
             type="button"
             disabled={busyAction !== null}
@@ -820,11 +784,7 @@ export function AdminReviewQueuePage({
             No drafts match these filters
           </h2>
           <p className="text-sm text-[#5B6B7E] max-w-md mx-auto">
-            Click <strong>Trigger Test Run</strong> above to seed 3 sample drafts, or run{' '}
-            <code className="px-1.5 py-0.5 rounded bg-[#EAF3FC] text-[#1E4E8C]">
-              python agents/run_pipeline.py --test
-            </code>{' '}
-            to populate live agent drafts.
+            Run the Newsroom agents workflow in GitHub Actions.
           </p>
         </div>
       ) : (

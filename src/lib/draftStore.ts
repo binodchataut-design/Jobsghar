@@ -29,8 +29,7 @@ import {
   type Tender,
   type TenderSector,
 } from '../types/portal';
-import { addDaysAd, getTodayNepalAd } from './bsDate';
-import { toBase64Utf8 } from './base64';
+import { getTodayNepalAd } from './bsDate';
 import {
   createJobAdmin,
   createPostAdmin,
@@ -544,7 +543,12 @@ export async function approveAndPublishDraftAdmin(
   user: User
 ): Promise<{ liveDocId: string; livePath: string }> {
   const todayAd = getTodayNepalAd();
-  const fallbackDeadline = addDaysAd(todayAd, 21);
+  const cleanDeadline = (draft.deadline_ad || '').trim();
+  if ((draft.type === 'job' || draft.type === 'tender') && !/^\d{4}-\d{2}-\d{2}$/.test(cleanDeadline)) {
+    throw new Error(
+      `Please enter a valid ${draft.type === 'tender' ? 'closing date' : 'deadline'} (YYYY-MM-DD) before approving.`
+    );
+  }
   const slug = slugifyText(draft.slug || draft.title);
   const liveId = `${draft.type}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 
@@ -582,9 +586,7 @@ export async function approveAndPublishDraftAdmin(
       aboutCompany: draft.about_company?.trim().slice(0, 2950) || undefined,
       howToApply: applyText,
       applyUrl: /^https:\/\//.test(draft.source_url) ? draft.source_url : undefined,
-      deadline: /^\d{4}-\d{2}-\d{2}$/.test(draft.deadline_ad)
-        ? draft.deadline_ad
-        : fallbackDeadline,
+      deadline: cleanDeadline,
       publishedAt: todayAd,
       status: 'published',
       featured: false,
@@ -603,9 +605,7 @@ export async function approveAndPublishDraftAdmin(
       sector: normalizeTenderSector(draft.category),
       location: normalizeNepalLocation(draft.location),
       publishedDate: todayAd,
-      closingDate: /^\d{4}-\d{2}-\d{2}$/.test(draft.deadline_ad)
-        ? draft.deadline_ad
-        : fallbackDeadline,
+      closingDate: cleanDeadline,
       noticeNumber: draft.notice_number?.trim().slice(0, 80) || undefined,
       estimatedBudget: draft.estimated_budget?.trim().slice(0, 80) || undefined,
       description:
@@ -690,214 +690,6 @@ export async function rejectDraftAdmin(
 
 export async function deleteDraftAdmin(draftId: string): Promise<void> {
   await deleteDoc(doc(db, 'drafts', draftId));
-}
-
-function makeMonogramSvgDataUrl(initials: string, bg = '#1E4E8C'): string {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><rect width="160" height="160" rx="28" fill="${bg}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#FFFFFF" font-family="Poppins, Inter, sans-serif" font-size="60" font-weight="700">${initials}</text></svg>`;
-  return `data:image/svg+xml;base64,${toBase64Utf8(svg)}`;
-}
-
-function makePreviewSocialCardSvg(
-  badge: string,
-  title: string,
-  org: string,
-  location: string,
-  deadline: string
-): string {
-  const safeTitle = title.replace(/[<>&"]/g, '').slice(0, 52);
-  const safeOrg = org.replace(/[<>&"]/g, '').slice(0, 42);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="540" height="675" viewBox="0 0 540 675">
-    <rect width="540" height="675" fill="#EAF3FC"/>
-    <rect width="540" height="120" fill="#1E4E8C"/>
-    <rect x="120" y="38" width="300" height="44" rx="22" fill="#F5A623"/>
-    <text x="270" y="66" text-anchor="middle" fill="#1F2A37" font-family="Inter, sans-serif" font-size="16" font-weight="800">${badge}</text>
-    <rect x="195" y="150" width="150" height="120" rx="20" fill="#FFFFFF" stroke="#DCEBFA" stroke-width="3"/>
-    <text x="270" y="220" text-anchor="middle" fill="#1E4E8C" font-family="Poppins, sans-serif" font-size="40" font-weight="700">${safeOrg.slice(0, 2).toUpperCase()}</text>
-    <text x="270" y="330" text-anchor="middle" fill="#1F2A37" font-family="Poppins, sans-serif" font-size="22" font-weight="700">${safeTitle}</text>
-    <rect x="60" y="380" width="420" height="48" rx="14" fill="#FFFFFF" stroke="#DCEBFA"/>
-    <text x="270" y="410" text-anchor="middle" fill="#1E4E8C" font-family="Inter, sans-serif" font-size="16" font-weight="600">${safeOrg}</text>
-    <rect x="60" y="444" width="200" height="44" rx="14" fill="#FFFFFF" stroke="#DCEBFA"/>
-    <text x="160" y="472" text-anchor="middle" fill="#5B6B7E" font-family="Inter, sans-serif" font-size="14" font-weight="600">${location}</text>
-    <rect x="280" y="444" width="200" height="44" rx="14" fill="#FFF7E6" stroke="#F5A623"/>
-    <text x="380" y="472" text-anchor="middle" fill="#8A5200" font-family="Inter, sans-serif" font-size="14" font-weight="700">Deadline: ${deadline}</text>
-    <rect y="565" width="540" height="110" fill="#1E4E8C"/>
-    <text x="270" y="612" text-anchor="middle" fill="#FFFFFF" font-family="Poppins, sans-serif" font-size="24" font-weight="700">JobsGhar · jobsghar.com</text>
-    <text x="270" y="644" text-anchor="middle" fill="#DCEBFA" font-family="Inter, sans-serif" font-size="14">Your Career's New Home in Nepal</text>
-  </svg>`;
-  return `data:image/svg+xml;base64,${toBase64Utf8(svg)}`;
-}
-
-function makeBlogCoverSvgDataUrl(): string {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
-    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1E4E8C"/><stop offset="100%" stop-color="#2F73BF"/></linearGradient></defs>
-    <rect width="960" height="540" fill="url(#g)"/>
-    <circle cx="820" cy="110" r="140" fill="#F5A623" opacity="0.22"/>
-    <circle cx="140" cy="460" r="180" fill="#EAF3FC" opacity="0.14"/>
-    <rect x="260" y="100" width="440" height="340" rx="28" fill="#FFFFFF" opacity="0.96"/>
-    <rect x="310" y="150" width="180" height="22" rx="11" fill="#1E4E8C"/>
-    <rect x="310" y="196" width="340" height="14" rx="7" fill="#DCEBFA"/>
-    <rect x="310" y="226" width="300" height="14" rx="7" fill="#DCEBFA"/>
-    <rect x="310" y="274" width="140" height="18" rx="9" fill="#F5A623"/>
-    <rect x="310" y="312" width="340" height="14" rx="7" fill="#EAF3FC"/>
-    <rect x="310" y="342" width="280" height="14" rx="7" fill="#EAF3FC"/>
-  </svg>`;
-  return `data:image/svg+xml;base64,${toBase64Utf8(svg)}`;
-}
-
-/**
- * Generates 3 deterministic, rich test drafts (1 Job, 1 Tender, 1 Blog) so clicking
- * "Trigger Test Run" twice never creates duplicates (keyed by SHA-256 dedupe_hash).
- */
-export function buildSampleTestDrafts(): Array<Omit<StagingDraft, 'id' | 'created_at' | 'reviewed_at'>> {
-  const today = getTodayNepalAd();
-  const d1 = addDaysAd(today, 18);
-  const d2 = addDaysAd(today, 25);
-
-  return [
-    {
-      type: 'job',
-      status: 'pending',
-      confidence_score: 'green',
-      confidence_notes: [
-        'Official Lok Sewa / Nepal public institution notice verified (HTTP 200)',
-        'Full responsibilities, qualifications, and employer profile extracted',
-      ],
-      source_url: 'https://psc.gov.np/',
-      source_name: 'Public Service Commission / Lok Sewa Aayog',
-      dedupe_hash: '',
-      title: 'Section Officer (Administration & Public Management)',
-      organization: 'Public Service Commission (Lok Sewa Aayog)',
-      location: 'Kathmandu',
-      category: 'Government',
-      deadline_ad: d1,
-      deadline_bs: '2083-01-15',
-      job_type: 'Full-time',
-      experience_level: 'Entry Level',
-      salary: 'As per Nepal Government Officer Level III pay scale',
-      notice_number: 'PSC-ADV-2082/83-16681',
-      summary_en:
-        '### Role Overview\nPublic Service Commission (Lok Sewa Aayog) invites online applications from eligible Nepali citizens for Gazetted Third-Class Section Officer positions under Nepal Administration, Foreign Affairs, and Audit services.\n\n### Key Responsibilities\n- Draft policy notes, official correspondence, and program implementation reports\n- Coordinate public service delivery across federal, provincial, and local offices\n- Supervise administrative staff, budgets, and statutory compliance',
-      summary_np:
-        'लोक सेवा आयोगले नेपाल प्रशासन, परराष्ट्र र लेखापरीक्षण सेवाअन्तर्गत राजपत्रांकित तृतीय श्रेणी (शाखा अधिकृत) पदका लागि खुला तथा समावेशी प्रतियोगितात्मक परीक्षाको दरखास्त आह्वान गरेको छ।',
-      requirements: [
-        'Bachelor degree in any discipline from a recognized university',
-        'Nepali citizenship; age 21–35 years (up to 40 for female & differently-abled applicants)',
-        'Written examination in English and Nepali plus IT skill test and interview',
-      ],
-      requirements_text:
-        '### Academic & Age Eligibility\n- Minimum Bachelor degree (or equivalent) from a recognized university\n- Age between 21 and 35 years as of closing date (40 years for female candidates)\n\n### Examination Stages\n- Stage 1: Preliminary Objective Exam (GK & IQ)\n- Stage 2: Written Papers (Governance, Contemporary Issues, Service-specific)\n- Stage 3: Computer Skill Test, Group Test & Interview',
-      about_company:
-        'The Public Service Commission (Lok Sewa Aayog) is the constitutional body of Nepal responsible for conducting fair, merit-based civil service examinations and advising the Government of Nepal on civil service appointments.',
-      how_to_apply:
-        'Register and submit your online application with citizenship, transcript, and passport photo via psconline1.psc.gov.np before the regular closing date.',
-      seo_title: 'Lok Sewa Section Officer Vacancy Nepal | JobsGhar',
-      meta_description:
-        'Apply for Lok Sewa Aayog Section Officer (Gazetted 3rd Class) in Nepal. Check eligibility, exam stages, deadline, and official portal steps.',
-      slug: 'lok-sewa-section-officer-vacancy-nepal',
-      keywords: ['Lok Sewa vacancy', 'Section Officer Nepal', 'PSC Nepal jobs'],
-      logo_url: makeMonogramSvgDataUrl('PS', '#1E4E8C'),
-      social_card_url: makePreviewSocialCardSvg(
-        'HIRING IN NEPAL',
-        'Section Officer (Gazetted 3rd Class)',
-        'Public Service Commission (Lok Sewa)',
-        'Kathmandu',
-        d1
-      ),
-      social_caption_fb: `Hiring in Nepal: Lok Sewa Aayog has opened Section Officer (Gazetted 3rd Class) applications.\nDeadline: ${d1}\nCheck full eligibility, syllabus overview & official portal link on jobsghar.com #LokSewa #GovernmentJobsNepal #JobsGhar`,
-      social_caption_tg: `Lok Sewa Aayog — Section Officer (Kathmandu)\nDeadline: ${d1}\nFull eligibility & official portal on jobsghar.com`,
-    },
-    {
-      type: 'tender',
-      status: 'pending',
-      confidence_score: 'yellow',
-      confidence_notes: [
-        'Official Nepal e-GP / Bolpatra notice verified (HTTP 200)',
-        'City "Pokhara" auto-normalized to official district "Kaski" on publish',
-      ],
-      source_url: 'https://bolpatra.gov.np/',
-      source_name: 'Nepal e-GP / Bolpatra',
-      dedupe_hash: '',
-      title: 'Supply and Installation of Municipal Solar Street Lights (Ward 1–10)',
-      organization: 'Pokhara Metropolitan City',
-      location: 'Pokhara',
-      category: 'Energy & Hydropower',
-      deadline_ad: d2,
-      deadline_bs: '2083-01-22',
-      notice_number: 'IFB-PMC-NCB-2082/83-042',
-      estimated_budget: 'NPR 18,500,000 (excl. VAT)',
-      summary_en:
-        '### Scope of Work\nPokhara Metropolitan City invites sealed electronic bids (National Competitive Bidding) via the PPMO e-GP portal for supplying, delivering, installing, and commissioning LED solar street lighting systems across Wards 1 to 10.\n\n### Bid Submission Notes\n- Bidding is conducted strictly electronically through bolpatra.gov.np\n- Pre-bid meeting scheduled 10 days prior to the bid closing date',
-      summary_np:
-        'पोखरा महानगरपालिकाले वडा नं. १ देखि १० सम्म सौर्य सडक बत्ती आपूर्ति, जडान तथा सञ्चालनका लागि PPMO e-GP (बोलपत्र) मार्फत विद्युतीय बोलपत्र आह्वान गरेको छ।',
-      requirements: [
-        'Valid firm/company registration, PAN/VAT registration, and latest tax clearance',
-        'Minimum 2 years experience in municipal solar or electrical installation works',
-        'Bid security deposit as specified in the official e-GP bidding document',
-      ],
-      how_to_apply:
-        'Download the complete bidding document and submit sealed electronic bids exclusively on https://bolpatra.gov.np/ before the closing time.',
-      seo_title: 'Pokhara Solar Street Light Tender (e-GP) | JobsGhar',
-      meta_description:
-        'Pokhara Metropolitan City NCB tender for solar street lights (Kaski). Review IFB number, eligibility, closing date, and official Bolpatra link.',
-      slug: 'pokhara-solar-street-lights-egp-tender',
-      keywords: ['Pokhara tender', 'Bolpatra e-GP Nepal', 'solar street light tender'],
-      logo_url: makeMonogramSvgDataUrl('PM', '#2F73BF'),
-      social_card_url: makePreviewSocialCardSvg(
-        'GOVERNMENT / NGO TENDER',
-        'Municipal Solar Street Lights (Ward 1–10)',
-        'Pokhara Metropolitan City',
-        'Kaski (Pokhara)',
-        d2
-      ),
-      social_caption_fb: `Tender Notice: Pokhara Metropolitan City — Supply & Installation of Solar Street Lights (Kaski).\nClosing Date: ${d2}\nReview eligibility & official Bolpatra notice link on jobsghar.com #NepalTenders #Bolpatra #JobsGhar`,
-      social_caption_tg: `Tender: Solar Street Lights — Pokhara Metropolitan City (Kaski)\nClosing: ${d2}\nOfficial e-GP notice via jobsghar.com`,
-    },
-    {
-      type: 'blog',
-      status: 'pending',
-      confidence_score: 'green',
-      confidence_notes: [
-        'Original Nepal career guide drafted from topic-gap discovery',
-        '16:9 cover image attached — will be saved to /img/{id} automatically on publish',
-      ],
-      source_url: 'https://jobsghar.com/resume-builder',
-      source_name: 'JobsGhar Editorial Scout',
-      dedupe_hash: '',
-      title: 'ATS-Friendly CV Writing in Nepal: How Banks & INGOs Screen Resumes',
-      organization: 'JobsGhar Editorial',
-      location: 'Nepal',
-      category: 'CV & Cover Letter',
-      deadline_ad: '',
-      summary_en:
-        '### Why Many Strong Applicants Get Filtered Out Early\nMajor commercial banks, development banks, and INGOs in Nepal receive hundreds of applications per vacancy. Before a human recruiter reads your CV, applicant tracking systems (ATS) and rapid keyword screening look for clear job titles, measurable experience, and clean single-column formatting.\n\n### Practical Formatting Rules for Nepal Job Seekers\n- Use a single-column layout with real selectable text (never upload a screenshot or scanned image of your CV)\n- Match truthful keywords from the vacancy notice (such as Tally, VAT/TDS, KYC/AML, MEAL, or React) in your Skills and Experience bullets\n- Keep your CV to 1–2 A4 pages with clear dates, employer names, and district/location\n\n### Free Tools on JobsGhar\nYou can pick an ATS-friendly template at `/resume-builder` and check your CV keywords against any open vacancy before applying.',
-      summary_np:
-        'नेपालका वाणिज्य बैंक, एनजीओ/आइएनजीओ तथा ठूला कम्पनीहरूले आवेदन छनोट गर्दा प्रयोग गर्ने ATS प्रणालीका लागि उपयुक्त, सफा र प्रभावकारी बायोडाटा (CV) कसरी तयार गर्ने भन्ने व्यावहारिक गाइड।',
-      requirements: [
-        'Choose a single-column ATS-friendly template with selectable PDF text',
-        'Mirror accurate job-title and skill keywords from the vacancy notice',
-        'Highlight quantified achievements and exact years of experience',
-        'Always verify spelling, phone number, and email before exporting',
-      ],
-      how_to_apply: 'Build an ATS-friendly CV for free at https://jobsghar.com/resume-builder',
-      seo_title: 'ATS-Friendly CV Writing Guide for Nepal | JobsGhar',
-      meta_description:
-        'Learn how Nepali banks and INGOs screen CVs with ATS. Practical formatting checklist, keyword tips, and free ATS templates on JobsGhar.',
-      slug: 'ats-friendly-cv-writing-guide-nepal',
-      keywords: ['ATS CV Nepal', 'banking CV format Nepal', 'free resume builder Nepal'],
-      cover_image_url: makeBlogCoverSvgDataUrl(),
-      social_card_url: makePreviewSocialCardSvg(
-        'CAREER GUIDE · NEPAL',
-        'ATS-Friendly CV Writing in Nepal',
-        'JobsGhar Editorial',
-        'Nepal',
-        'Free Guide'
-      ),
-      social_caption_fb:
-        'New Guide on JobsGhar: How Nepali banks and INGOs screen resumes with ATS — and how to format a clean CV that gets shortlisted. Read free at jobsghar.com/blog #CVTipsNepal #JobsInNepal #JobsGhar',
-      social_caption_tg:
-        'Career Guide: ATS-Friendly CV Writing in Nepal (Banks & INGOs) — read on jobsghar.com/blog',
-    },
-  ];
 }
 
 export interface AgentSourceStat {

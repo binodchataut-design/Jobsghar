@@ -238,7 +238,8 @@ sources:
 
   - id: rojgarisanjal
     name: "Rojgari Sanjal"
-    enabled: true
+    # Disabled 2026-12-10: detail pages only expose thin generic duties and no deadlines in scraped HTML.
+    enabled: false
     type: job
     tier: 2
     trusted: false

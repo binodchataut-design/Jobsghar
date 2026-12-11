@@ -213,17 +213,26 @@ def run_pipeline(
             )
             continue
 
-        # Apply verified Gemini title / company / category overrides (verified against page text)
-        if item.type == "job":
+        # Apply verified Gemini title / company / category / tender fields (verified against page text)
+        if item.type in ("job", "tender"):
             if written.extracted_title:
                 item.title = written.extracted_title
             if written.extracted_company:
                 item.organization = written.extracted_company
                 notes = [n for n in notes if not n.startswith("Employer name not found")]
-            if written.extracted_category:
-                item.category = written.extracted_category
+        if item.type == "job" and written.extracted_category:
+            item.category = written.extracted_category
+        if item.type == "tender":
+            if written.extracted_notice_number and not item.notice_number:
+                item.notice_number = written.extracted_notice_number
+            if written.extracted_deadline_ad and not ver.resolved_deadline_ad:
+                ver.resolved_deadline_ad = written.extracted_deadline_ad
+                ver.has_explicit_deadline = True
+                notes = [n for n in notes if not n.startswith("No deadline stated")]
 
         confidence = ver.confidence_score
+        if item.type == "tender" and ver.has_explicit_deadline and confidence == "red" and not any("HTTP" in n or "prior rejections" in n for n in notes):
+            confidence = "green" if (item.source_trusted and len(notes) == 0) else "yellow"
         if writer_note:
             notes.append(writer_note)
 

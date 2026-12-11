@@ -179,7 +179,9 @@ PORTAL_NAME_SUBSTRINGS = (
     "kumarijob", "kumari job", "ramrojob", "ramro job", "merorojgari", "mero rojgari",
     "rollingnexus", "rolling nexus", "necojobs", "neco jobs", "rojgarisanjal", "rojgari sanjal",
     "jobejee", "jobsghar", "linkedin", "facebook", "post at ", "twitter", "instagram",
+    "nepal e-gp", "public procurement", "bolpatra",
 )
+_UUID_SLUG_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I)
 _COMPANY_SUFFIX_RE = re.compile(
     r"\b(?:pvt\.?\s*ltd\.?|private\s+limited|p\.?\s*ltd\.?|limited|ltd\.?|inc\.?|llc|corp\.?|corporation)\s*$",
     re.I,
@@ -213,6 +215,8 @@ def _is_generic_title(t: str) -> bool:
     low = t.lower().strip(" -–|:.")
     if len(low) < 4:
         return True
+    if _UUID_SLUG_RE.match(low):
+        return True
     if low in GENERIC_TITLES:
         return True
     if any(p in low for p in PORTAL_NAME_SUBSTRINGS):
@@ -232,16 +236,21 @@ def _slug_of(url: str) -> str:
 
 
 def slug_title(url: str) -> str:
-    return re.sub(r"[-_]+", " ", _slug_of(url)).strip().title()
+    raw = _slug_of(url)
+    if _UUID_SLUG_RE.match(raw):
+        return ""
+    return re.sub(r"[-_]+", " ", raw).strip().title()
 
 
 def pick_title(candidates: list[str], url: str, exclude_org: str = "") -> str:
     """
     First candidate that is not generic, not a company name, not equal to exclude_org, and
-    (when ASCII) shares at least one word with the URL slug. Falls back to a title built from
-    the URL slug. Devanagari titles skip the slug check because the URL slug is a Latin transliteration.
+    (when ASCII and URL slug is not a UUID) shares at least one word with the URL slug.
+    Falls back to a title built from the URL slug (or empty string for UUID URLs).
     """
-    slug_tokens = [t for t in re.split(r"[-_]+", _slug_of(url).lower()) if len(t) > 2]
+    raw_slug = _slug_of(url)
+    is_uuid = bool(_UUID_SLUG_RE.match(raw_slug))
+    slug_tokens = [] if is_uuid else [t for t in re.split(r"[-_]+", raw_slug.lower()) if len(t) > 2]
     org_norm = _norm_cmp(exclude_org)
     for raw in candidates:
         c = _clean_title(raw)
@@ -254,7 +263,7 @@ def pick_title(candidates: list[str], url: str, exclude_org: str = "") -> str:
             if not any(tok[:4] == ct[:4] for tok in slug_tokens for ct in ctoks):
                 continue
         return c[:180]
-    return slug_title(url)[:180] or "Vacancy"
+    return slug_title(url)[:180] or ("" if is_uuid else "Vacancy")
 
 
 def classify_type(title: str, default: str) -> str:
@@ -720,49 +729,11 @@ def _extract_detail_page(
         except Exception:
             continue
 
-    for h1 in soup.find_all("h1")[:3]:
-        h1_txt = " ".join(h1.get_text(" ", strip=True).split())
-        if 4 <= len(h1_txt) <= 160:
-            title_candidates.append(h1_txt)
     og_title = soup.find("meta", property="og:title")
-    if og_title and og_title.get("content"):
-        title_candidates.append(re.split(r"\s+[|\-–—]\s+", str(og_title["content"]).strip())[0])
-    if soup.title and soup.title.string:
-        title_candidates.append(re.split(r"\s+[|\-–—]\s+", soup.title.string.strip())[0])
-    extracted["title_candidates"] = list(dict.fromkeys(title_candidates))
-    if title_candidates and not extracted.get("title"):
-        extracted["title"] = title_candidates[0]
+    og_title_val = re.split(r"\s+[|\-–—]\s+", str(og_title["content"]).strip())[0] if (og_title and og_title.get("content")) else ""
+    doc_title_val = re.split(r"\s+[|\-–—]\s+", soup.title.string.strip())[0] if (soup.title and soup.title.string) else ""
 
-    # Employer logo / company name before stripping chrome
-    if not extracted.get("logo_hint"):
-        for img in soup.select(
-            ".company-logo img, .employer-logo img, .org-logo img, img.company-logo, "
-            "img[class*='company'], img[class*='employer'], [class*='company-logo'] img, "
-            "[class*='employer-logo'] img"
-        )[:3]:
-            src = (img.get("data-src") or img.get("src") or "").strip()
-            if src and not src.startswith("data:"):
-                extracted["logo_hint"] = urljoin(url, src)
-                break
-    if extracted.get("organization") and not _usable_org(str(extracted["organization"]), page_url=url):
-        extracted.pop("organization")
-    if not extracted.get("organization"):
-        for sel in (
-            ".company-name", ".employer-name", ".org-name", "[class*='company-name']",
-            "[class*='employer-name']",
-        ):
-            node = soup.select_one(sel)
-            if node:
-                name = " ".join(node.get_text(" ", strip=True).split())
-                if _usable_org(name, page_url=url) and not name.endswith(("...", "…")):
-                    extracted["organization"] = name
-                    break
-    if not extracted.get("organization"):
-        link_org = _org_from_links(soup, url)
-        if link_org:
-            extracted["organization"] = link_org
-
-    # Strip nav, sidebars, related/similar/recommended jobs, pagination, scripts
+    # Strip nav, sidebars, related/similar/recommended jobs, pagination, scripts BEFORE employer/title extraction
     for tag in soup.select(_NOISE_SELECTORS):
         tag.decompose()
 
@@ -781,6 +752,55 @@ def _extract_detail_page(
             or soup.body
         )
 
+    heading_scope = main_node if main_node is not None else soup
+    for h in heading_scope.find_all(["h1", "h2"])[:5]:
+        h_txt = " ".join(h.get_text(" ", strip=True).split())
+        if 4 <= len(h_txt) <= 180:
+            title_candidates.append(h_txt)
+    if og_title_val:
+        title_candidates.append(og_title_val)
+    if doc_title_val:
+        title_candidates.append(doc_title_val)
+    extracted["title_candidates"] = list(dict.fromkeys(title_candidates))
+    if title_candidates and not extracted.get("title"):
+        extracted["title"] = title_candidates[0]
+
+    # Employer logo & company name strictly from the job's own detail container / header (never sidebar/related links)
+    org_scope = main_node if main_node is not None else soup
+    header_scope = (
+        org_scope.select_one(
+            ".job-header, .job-detail-header, .vacancy-header, .company-header, .job-top, header"
+        )
+        or org_scope
+    )
+    if not extracted.get("logo_hint"):
+        for img in header_scope.select(
+            ".company-logo img, .employer-logo img, .org-logo img, img.company-logo, "
+            "img[class*='company'], img[class*='employer'], [class*='company-logo'] img, "
+            "[class*='employer-logo'] img"
+        )[:3]:
+            src = (img.get("data-src") or img.get("src") or "").strip()
+            if src and not src.startswith("data:"):
+                extracted["logo_hint"] = urljoin(url, src)
+                break
+    if extracted.get("organization") and not _usable_org(str(extracted["organization"]), page_url=url):
+        extracted.pop("organization")
+    if not extracted.get("organization"):
+        for sel in (
+            ".company-name", ".employer-name", ".org-name", "[class*='company-name']",
+            "[class*='employer-name']",
+        ):
+            node = header_scope.select_one(sel)
+            if node:
+                name = " ".join(node.get_text(" ", strip=True).split())
+                if _usable_org(name, page_url=url) and not name.endswith(("...", "…")):
+                    extracted["organization"] = name
+                    break
+    if not extracted.get("organization"):
+        link_org = _org_from_links(header_scope, url)
+        if link_org:
+            extracted["organization"] = link_org
+
     md_text = _html_to_markdown(main_node) if main_node else fallback_text
     plain_text = main_node.get_text("\n", strip=True) if main_node else fallback_text
 
@@ -794,6 +814,16 @@ def _extract_detail_page(
         text_org = _org_from_text(plain_text or combined, page_url=url)
         if _usable_org(text_org, page_url=url):
             extracted["organization"] = text_org
+
+    # Extract focused required-years hint (e.g. '3+ years of experience') for experience_level classification
+    yr_m = re.search(
+        r"(?:experience|minimum|at\s+least)[^.\n]{0,45}\b(\d{1,2}\s*(?:\+|-\s*\d+|\s*to\s*\d+)?\s*(?:years?|yrs?))\b"
+        r"|\b(\d{1,2}\s*(?:\+|-\s*\d+|\s*to\s*\d+)?\s*(?:years?|yrs?))\s+(?:of\s+)?(?:relevant\s+|work\s+|professional\s+)?experience\b",
+        combined,
+        re.I,
+    )
+    if yr_m:
+        extracted["years_hint"] = (yr_m.group(1) or yr_m.group(2) or "").strip()
 
     # Extract notice/IFB number, salary, vacancy count, education hints
     ifb_m = IFB_RE.search(combined)
@@ -1279,7 +1309,8 @@ def run_scout(
                                 stat.debug_samples.append(f"NOT-A-LISTING {full_url}")
                             continue
 
-                        org = detail.get("organization") or (default_org if src.get("trusted") else "")
+                        is_single_org_source = bool(src.get("trusted")) and src.get("id") != "bolpatra-egp"
+                        org = detail.get("organization") or (default_org if is_single_org_source else "")
                         final_title = pick_title(
                             list(detail.get("title_candidates") or []) + [title],
                             full_url,
@@ -1299,7 +1330,8 @@ def run_scout(
                         norm_job_type = normalize_job_type(detail.get("job_type", "Full-time"))
                         norm_exp = normalize_experience_level(
                             detail.get("experience_level", ""),
-                            f"{final_title} {page_text[:600]}",
+                            final_title,
+                            detail.get("years_hint", ""),
                         )
 
                         discovered.append(

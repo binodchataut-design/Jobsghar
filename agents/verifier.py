@@ -26,6 +26,9 @@ SCAM_PATTERNS = [
     re.compile(r"\bregistration\s+fee\b", re.I),
     re.compile(r"\bjoining\s+fee\b", re.I),
     re.compile(r"\bmembership\s+fee\b", re.I),
+    re.compile(r"\bannual\s+(?:membership\s+)?fee\b", re.I),
+    re.compile(r"\bmembership\b[^\n]{0,40}\b(?:fee|rs\.?|npr|nrs\.?|charge|cost|pay|discount)\b", re.I),
+    re.compile(r"\b(?:rs\.?|npr|nrs\.?)\s*[\d,]+\s*(?:for\s+)?(?:annual\s+)?membership\b", re.I),
     re.compile(r"\bentry\s+fee\b", re.I),
     re.compile(r"\btraining\s+fee\b", re.I),
     re.compile(r"\bdeposit\s+money\b", re.I),
@@ -37,9 +40,12 @@ SCAM_PATTERNS = [
     re.compile(r"\bcommission[\s-]+only\b", re.I),
     re.compile(r"\b100%\s+commission\b", re.I),
     re.compile(r"\bpurely\s+(?:on\s+)?commission\b", re.I),
+    re.compile(r"\bcommission\s+(?:income|basis|based|structure|earning|earnings)\b", re.I),
+    re.compile(r"\b(?:earn|earning|income)\s+(?:via|through|on)\s+commission\b", re.I),
     re.compile(r"\bno\s+(?:fixed|basic|base)\s+salary\b", re.I),
     re.compile(r"दर्ता\s*शुल्क\s*पठाउनु", re.I),
     re.compile(r"सदस्यता\s*शुल्क", re.I),
+    re.compile(r"वार्षिक\s*शुल्क", re.I),
 ]
 
 REL_TODAY_RE = re.compile(r"\b(?:expires?|ends?|closing|closes?)\s+today\b|\blast\s+day\b", re.I)
@@ -416,16 +422,26 @@ def verify_draft_quality(item: ScoutItem, written: object) -> tuple[bool, str]:
         if pattern.search(combined):
             return False, f"Rejected: {item.type} text contains forbidden token '{label}'"
 
+    # Also run fee / membership / commission scam filter on the AI-generated output
+    for pattern in SCAM_PATTERNS:
+        if pattern.search(combined):
+            return False, f"Rejected by fee/commission filter on AI output ({pattern.pattern})"
+
+    from scout import _is_generic_title, _looks_like_company_name, _norm_cmp, _usable_org
+
+    eff_title = str(getattr(written, "extracted_title", "") or "").strip() or (item.title or "").strip()
+    eff_company = str(getattr(written, "extracted_company", "") or "").strip() or (item.organization or "").strip()
+
     if item.type == "tender":
+        if not eff_title or _is_generic_title(eff_title):
+            return False, f"Rejected: unclear or missing tender title ('{eff_title}')"
+        if not eff_company or not _usable_org(eff_company, page_url=item.source_url):
+            return False, f"Rejected: missing procuring entity ('{eff_company}')"
         if len(summary_en) < 40:
             return False, "Tender notice summary too short"
         return True, ""
 
     # Validate resolved title & company for jobs
-    from scout import _is_generic_title, _looks_like_company_name, _norm_cmp, _usable_org
-
-    eff_title = str(getattr(written, "extracted_title", "") or "").strip() or (item.title or "").strip()
-    eff_company = str(getattr(written, "extracted_company", "") or "").strip() or (item.organization or "").strip()
     if not eff_title or _is_generic_title(eff_title) or _looks_like_company_name(eff_title):
         return False, f"Rejected: unclear or invalid job title ('{eff_title}')"
     if not eff_company or not _usable_org(eff_company, page_url=item.source_url):

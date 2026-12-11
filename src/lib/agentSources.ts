@@ -73,7 +73,7 @@ export const CONFIGURED_AGENT_SOURCES: ConfiguredAgentSource[] = [
   { id: 'rollingnexus', name: 'Rolling Nexus', url: 'https://rollingnexus.com/jobs', tier: 2, kind: 'job', enabled: true },
   { id: 'necojobs', name: 'NecoJobs', url: 'https://www.necojobs.com.np/', tier: 2, kind: 'job', enabled: true },
   { id: 'kantipurjob', name: 'Kantipur Job', url: 'https://kantipurjob.com/searchjob', tier: 2, kind: 'job', enabled: true },
-  { id: 'rojgarisanjal', name: 'Rojgari Sanjal', url: 'https://rojgarisanjal.com/', tier: 2, kind: 'job', enabled: true },
+  { id: 'rojgarisanjal', name: 'Rojgari Sanjal', url: 'https://rojgarisanjal.com/', tier: 2, kind: 'job', enabled: false },
 
   // Tier 3: Blog Topic & Trend Discovery (headings only; never copy articles)
   {

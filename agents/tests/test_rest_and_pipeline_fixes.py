@@ -521,4 +521,138 @@ def test_gemini_rate_limit_retries_on_429_and_503(monkeypatch):
     assert attempts["n"] == 3
 
 
+def test_bolpatra_tender_title_and_entity_required():
+    from verifier import verify_draft_quality
+    from writer_seo import TenderAiExtraction, format_tender_output
+
+    url = "https://bolpatra.gov.np/projects/d94b9dac-8034-43fa-82b4-f012b570a13b"
+    assert scout.pick_title(["Nepal e-GP · Public Procurement"], url) == ""
+    assert scout.pick_title(
+        ["Nepal e-GP · Public Procurement", "Nunthala Nursingha Mandir Road Upgrade"], url
+    ) == "Nunthala Nursingha Mandir Road Upgrade"
+
+    # Missing procuring entity -> rejected by quality gate
+    bare_tender = ScoutItem(
+        type="tender",
+        title="Nunthala Nursingha Mandir Road Upgrade",
+        organization="",
+        source_url=url,
+        source_name="Nepal e-GP / Bolpatra",
+        raw_text="Nunthala Nursingha Mandir Road Upgrade bidding documents.",
+        deadline_ad="",
+    )
+    bad_ai = TenderAiExtraction(
+        tender_title="Nunthala Nursingha Mandir Road Upgrade",
+        procuring_entity="",
+        overview="Bidding documents for Nunthala Nursingha Mandir Road Upgrade project.",
+        scope_of_work=["Road upgrade works"],
+    )
+    fmt_bad = format_tender_output(bad_ai, bare_tender, "")
+    ok_bad, reason_bad = verify_draft_quality(bare_tender, fmt_bad)
+    assert ok_bad is False and "procuring entity" in reason_bad.lower()
+
+    # Real title + real procuring entity + closing date + notice number -> accepted
+    good_raw = (
+        "Project: Nunthala Nursingha Mandir Road Upgrade. Procuring Entity: Kathmandu Metropolitan City. "
+        "IFB No: KMC-NCB-2083-14. Closing Date: 2099-12-20."
+    )
+    rich_tender = ScoutItem(
+        type="tender",
+        title="",
+        organization="",
+        source_url=url,
+        source_name="Nepal e-GP / Bolpatra",
+        raw_text=good_raw,
+        deadline_ad="",
+    )
+    good_ai = TenderAiExtraction(
+        tender_title="Nunthala Nursingha Mandir Road Upgrade",
+        procuring_entity="Kathmandu Metropolitan City",
+        closing_date_ad="2099-12-20",
+        notice_number="KMC-NCB-2083-14",
+        overview="Kathmandu Metropolitan City invites bids for Nunthala Nursingha Mandir Road Upgrade.",
+        scope_of_work=["Road construction and drainage upgrade."],
+    )
+    fmt_good = format_tender_output(good_ai, rich_tender, "")
+    assert fmt_good.extracted_title == "Nunthala Nursingha Mandir Road Upgrade"
+    assert fmt_good.extracted_company == "Kathmandu Metropolitan City"
+    assert fmt_good.extracted_deadline_ad == "2099-12-20"
+    assert fmt_good.extracted_notice_number == "KMC-NCB-2083-14"
+    ok_good, reason_good = verify_draft_quality(rich_tender, fmt_good)
+    assert ok_good is True, reason_good
+
+
+def test_fee_and_commission_filter_runs_on_ai_output():
+    from verifier import verify_draft_quality
+    from writer_seo import WriterSeoOutput
+
+    job = ScoutItem(
+        type="job",
+        title="Real Estate Agent",
+        organization="Reaek Nepal",
+        source_url="https://www.jobsnepal.com/realtor-1",
+        source_name="JobsNepal",
+        deadline_ad="2099-12-31",
+    )
+    for text in (
+        "Good overview.\n\n## Key Responsibilities\n- List properties\n- Connect buyers\n\n## Additional Information\n- Regular annual membership fee is Rs. 5,000",
+        "Good overview.\n\n## Key Responsibilities\n- Promote listings\n- Close deals\n\n## Additional Information\n- Unlimited commission income with no basic salary",
+    ):
+        out = WriterSeoOutput(
+            summary_en=text,
+            overview="Good overview.",
+            responsibilities=["List properties", "Connect buyers"],
+            requirements=["Bachelor degree", "2 years sales"],
+        )
+        ok, reason = verify_draft_quality(job, out)
+        assert ok is False and "fee/commission" in reason.lower()
+
+
+def test_employer_taken_from_job_header_not_sidebar_links():
+    html = """<html><body>
+      <aside class="sidebar">
+        <a href="/organization/agriculture-sector-development-programme-asdp">Agriculture Sector Development Programme Asdp</a>
+      </aside>
+      <main class="job-detail">
+        <div class="job-header">
+          <h1>Operations Agent</h1>
+          <a href="/organization/kantipur-management-private-limited">Kantipur Management Private Limited</a>
+        </div>
+        <p>Lead daily call center operations and supervise team KPIs in Kathmandu. Apply before 2099-12-30.</p>
+      </main>
+    </body></html>"""
+
+    class FakeFetcher:
+        def get(self, url, render=False):
+            return 200, html, None
+
+    detail = scout._extract_detail_page(
+        FakeFetcher(),
+        "https://kantipurjob.com/job/detail/operations-agent",
+        "",
+        detail_selector=".job-detail, main",
+    )
+    assert detail.get("organization") == "Kantipur Management Private Limited"
+
+
+def test_experience_level_uses_title_and_years_only():
+    from config import normalize_experience_level
+
+    # Title 'Officer, Communications...' must NOT become Executive even if page mentions Executive Director
+    assert normalize_experience_level("", "Officer, Communications, Documentation and Public Relations", "") == "Mid Level"
+    assert normalize_experience_level("", "Officer, Communications", "5+ years") == "Senior Level"
+    assert normalize_experience_level("", "Chief Executive Officer (CEO)", "") == "Executive"
+    assert normalize_experience_level("", "Account Executive", "2 years") == "Mid Level"
+    assert normalize_experience_level("", "Junior Developer", "0-1 year") == "Entry Level"
+
+
+def test_rojgarisanjal_is_disabled_in_sources_yaml():
+    import yaml
+    from config import AGENTS_DIR
+
+    cfg = yaml.safe_load(open(AGENTS_DIR / "sources.yaml", encoding="utf-8"))
+    rs = next(s for s in cfg["sources"] if s["id"] == "rojgarisanjal")
+    assert rs["enabled"] is False
+
+
 

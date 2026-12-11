@@ -138,6 +138,22 @@ class JobAiExtraction(BaseModel):
 
 
 class TenderAiExtraction(BaseModel):
+    tender_title: str = Field(
+        default="",
+        description="Exact project or tender notice title stated on the page (must appear in the page text; never 'Nepal e-GP' or 'Public Procurement').",
+    )
+    procuring_entity: str = Field(
+        default="",
+        description="Exact procuring entity / municipality / office / organization inviting bids (must appear in the page text; never default to PPMO unless PPMO itself is the procuring entity).",
+    )
+    closing_date_ad: str = Field(
+        default="",
+        description="Bid closing / submission deadline in YYYY-MM-DD (AD) if stated on the page; empty string if not stated.",
+    )
+    notice_number: str = Field(
+        default="",
+        description="Official IFB / NCB / ICB / Contract / Notice ID if stated on the page; empty string if not stated.",
+    )
     overview: str = Field(
         default="",
         description="2-3 clear English sentences summarizing the tender notice from facts on the page only.",
@@ -205,6 +221,8 @@ class WriterSeoOutput(BaseModel):
     extracted_title: str = ""
     extracted_company: str = ""
     extracted_category: str = ""
+    extracted_deadline_ad: str = ""
+    extracted_notice_number: str = ""
 
 
 _LEADING_HASH_RE = re.compile(r"^\s*#+\s*", re.M)
@@ -350,6 +368,31 @@ def format_job_output(raw: JobAiExtraction, item: ScoutItem, deadline_ad: str = 
 
 def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: str = "") -> WriterSeoOutput:
     """Build exact fixed JobsGhar tender description and eligibility in Python with '##' subheadings."""
+    from scout import _is_generic_title, _usable_org
+
+    source_blob = f"{item.title}\n{item.organization}\n{item.raw_text}"
+    ai_title = " ".join((raw.tender_title or "").split()).strip(" -–|:")
+    if ai_title and appears_in_page_text(ai_title, source_blob) and not _is_generic_title(ai_title):
+        resolved_title = ai_title[:180]
+    else:
+        resolved_title = ""
+
+    ai_entity = " ".join((raw.procuring_entity or "").split()).strip(" -–|:")
+    if ai_entity and appears_in_page_text(ai_entity, source_blob) and _usable_org(ai_entity, page_url=item.source_url):
+        resolved_entity = ai_entity[:160]
+    else:
+        resolved_entity = ""
+
+    ai_dl = (raw.closing_date_ad or "").strip()
+    resolved_dl = ai_dl if re.fullmatch(r"\d{4}-\d{2}-\d{2}", ai_dl) else ""
+
+    ai_notice = " ".join((raw.notice_number or "").split()).strip()[:80]
+    resolved_notice = ai_notice if (ai_notice and appears_in_page_text(ai_notice, source_blob)) else ""
+
+    eff_title = resolved_title or item.title
+    eff_entity = resolved_entity or item.organization
+    eff_dl = deadline_ad or resolved_dl
+
     overview = _strip_hash_headings(" ".join((raw.overview or "").split()))
     scope = _clean_items(raw.scope_of_work, limit=15)
     eligibility = _clean_items(raw.eligibility, limit=15)
@@ -372,13 +415,13 @@ def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: 
             f"Download bidding documents and submit bids at the original source ({item.source_name}): {item.source_url}"
         )[:1450]
 
-    dl_text = f" Closing: {deadline_ad}." if deadline_ad else ""
-    seo_title = (raw.seo_title.strip() or f"{item.title[:46].strip()} | JobsGhar")[:60]
+    dl_text = f" Closing: {eff_dl}." if eff_dl else ""
+    seo_title = (raw.seo_title.strip() or f"{eff_title[:46].strip()} | JobsGhar")[:60]
     meta_desc = (
         raw.meta_description.strip()
-        or f"{item.organization} — {item.title} ({item.location}).{dl_text} Tender notice on JobsGhar."
+        or f"{eff_entity} — {eff_title} ({item.location}).{dl_text} Tender notice on JobsGhar."
     )[:155]
-    slug = slugify(raw.slug or f"{item.organization}-{item.title}", 72)
+    slug = slugify(raw.slug or f"{eff_entity}-{eff_title}", 72)
     keywords = list(
         dict.fromkeys(_clean_items(raw.keywords, limit=8) + [item.category, f"{item.location} Nepal", "Nepal Tender"])
     )[:12]
@@ -399,6 +442,10 @@ def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: 
         social_caption_tg="",
         overview=overview,
         responsibilities=scope,
+        extracted_title=resolved_title,
+        extracted_company=resolved_entity,
+        extracted_deadline_ad=resolved_dl,
+        extracted_notice_number=resolved_notice,
     )
 
 
@@ -500,14 +547,18 @@ def generate_writer_seo(
                 "You are JobsGhar's newsroom editor extracting structured facts from a Nepal tender notice.\n"
                 "STRICT RULES:\n"
                 "1. Use ONLY facts present on the source page. Leave any field empty if not stated.\n"
-                "2. Ignore menus, adverts, related jobs, login/sign up links, share buttons, and cookie notices.\n"
-                "3. Preserve all factual details (scope, eligibility, IFB/NCB numbers, fees, submission steps) "
+                "2. Extract the exact `tender_title` (project/procurement title), `procuring_entity` (municipality, "
+                "ministry, office, or organization inviting bids), `closing_date_ad` (YYYY-MM-DD if stated), and "
+                "`notice_number` (IFB/NCB/ICB/Contract ID if stated) verbatim from the page text. "
+                "NEVER use 'Nepal e-GP', 'Public Procurement', or 'PPMO' unless PPMO itself is the procuring entity.\n"
+                "3. Ignore menus, adverts, related jobs, login/sign up links, share buttons, and cookie notices.\n"
+                "4. Preserve all factual details (scope, eligibility, IFB/NCB numbers, fees, submission steps) "
                 "using light word/sentence rephrasing so text is original and copyright-safe.\n"
-                "4. NEVER include '#' or '###' markdown headings in any field.\n"
-                "5. Write English fields in English only.\n"
+                "5. NEVER include '#' or '###' markdown headings in any field.\n"
+                "6. Write English fields in English only.\n"
                 f"{no_deadline_rule}\n"
-                f"Title: {item.title}\n"
-                f"Organization: {item.organization}\n"
+                f"Candidate Title: {item.title or 'Not stated'}\n"
+                f"Candidate Procuring Entity: {item.organization or 'Not stated'}\n"
                 f"Location: {item.location}\n"
                 f"Notice/IFB #: {item.notice_number or 'Not stated'} | Budget: {item.estimated_budget or 'Not stated'}\n"
                 f"Deadline (AD): {deadline_ad or 'Not stated'} | Deadline (BS): {(item.deadline_bs if deadline_ad else None) or 'Not stated'}\n"

@@ -293,15 +293,35 @@ def normalize_job_type(raw: str) -> str:
     return "Full-time"
 
 
-def normalize_experience_level(raw: str, text_hint: str = "") -> str:
-    probe = f"{raw} {text_hint}".lower()
-    if re.search(r"\b(ceo|cfo|cto|coo|director|vp|vice president|head of|executive|chief)\b", probe):
+_YEARS_RE = re.compile(r"\b(\d{1,2})\s*(?:\+|-\s*\d+|\s*to\s*\d+)?\s*(?:years?|yrs?)\b", re.I)
+
+
+def normalize_experience_level(raw: str, title: str = "", years_text: str = "") -> str:
+    """Decide experience level strictly from explicit level/title and required years (never arbitrary page text)."""
+    role_probe = f"{raw} {title}".lower()
+    if re.search(
+        r"\b(ceo|cfo|cto|coo|chief\s+executive|executive\s+director|managing\s+director|"
+        r"country\s+director|director|vice\s+president|vp\b|head\s+of|general\s+manager|c-level)\b",
+        role_probe,
+    ):
         return "Executive"
-    if re.search(r"\b(senior|sr\.?|lead|principal|manager|5\+\s*years|6\+\s*years|7\+\s*years|8\+\s*years)\b", probe):
+    if re.search(r"\b(senior|sr\.?|lead|principal|manager|chief)\b", role_probe):
         return "Senior Level"
-    if re.search(r"\b(entry|fresher|junior|jr\.?|intern|trainee|0-1\s*year|no experience)\b", probe):
+    if re.search(r"\b(entry|fresher|junior|jr\.?|intern|trainee|assistant\s+trainee)\b", role_probe):
         return "Entry Level"
-    if re.search(r"\b(mid|intermediate|officer|executive|2\+\s*years|3\+\s*years|4\+\s*years)\b", probe):
+
+    # Check required years from explicit experience field / years snippet
+    years_probe = f"{raw} {years_text}".lower()
+    m_yr = _YEARS_RE.search(years_probe)
+    if m_yr:
+        yrs = int(m_yr.group(1))
+        if yrs >= 5:
+            return "Senior Level"
+        if yrs >= 2:
+            return "Mid Level"
+        return "Entry Level"
+
+    if re.search(r"\b(mid|intermediate|officer|coordinator|specialist|engineer|accountant|executive)\b", role_probe):
         return "Mid Level"
     return "Not specified"
 
