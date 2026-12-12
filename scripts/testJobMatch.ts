@@ -454,5 +454,27 @@ test('19. evaluateCvHealth handles empty CV text safely', () => {
   assert.ok(emptyHealth.checklist.every((item) => item.status === 'warn'));
 });
 
+// 20. matchJobsForCv excludes Skilled & Field (Kaam) jobs
+test('20. matchJobsForCv excludes Skilled & Field jobs from office CV matches', () => {
+  const driverCv =
+    'Heavy vehicle driver with 6 years delivery driving experience in Kathmandu, MS Excel, fleet logistics coordination.';
+  const fieldJob = makeJob({
+    id: 'field-driver',
+    title: 'Driver needed - Kathmandu',
+    category: 'Skilled & Field',
+    requirementsText: 'Valid driving license, 5 years driving experience in Kathmandu',
+  });
+  const officeJob = makeJob({
+    id: 'office-coord',
+    title: 'Logistics Coordinator',
+    category: 'Other',
+    requirementsText: 'Transport scheduling, fleet coordination, MS Excel in Kathmandu',
+  });
+  const ranked = matchJobsForCv(extractCvSignals(driverCv), [fieldJob, officeJob], '2026-12-12');
+  assert.ok(ranked.every((entry) => entry.job.id !== 'field-driver'));
+  assert.equal(ranked.length, 1);
+  assert.equal(ranked[0].job.id, 'office-coord');
+});
+
 console.log(`\nAll ${passed} tests passed!`);
 

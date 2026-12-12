@@ -1,4 +1,4 @@
-export type PrimaryNavKey = 'home' | 'jobs' | 'business' | 'guides' | 'freeCv';
+export type PrimaryNavKey = 'home' | 'jobs' | 'kaam' | 'business' | 'guides' | 'freeCv';
 
 export interface PrimaryNavItem {
   key: PrimaryNavKey;
@@ -16,6 +16,7 @@ export function getPrimaryNavItems(includeMobileHome = false): PrimaryNavItem[] 
     items.push({ key: 'home', to: '/', mobileOnly: true });
   }
   items.push({ key: 'jobs', to: '/jobs' });
+  items.push({ key: 'kaam', to: '/kaam' });
   items.push({ key: 'business', to: '/tenders' });
   items.push({ key: 'guides', to: '/blog' });
   items.push({ key: 'freeCv', to: '/resume-builder', highlight: 'freeCv' });

@@ -2,7 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  Check,
   CheckCircle2,
+  Copy,
   Lock,
   MessageCircle,
   Minus,
@@ -26,6 +28,7 @@ import {
 import { Link } from '../lib/router';
 import { PageHeader } from '../components/PageHeader';
 import { AnimatedCheckBadge, SlideInBlock } from '../components/MotionPrimitives';
+import { FacebookIcon, ViberIcon, WhatsAppIcon } from '../components/jobDetail/JobDetailHeader';
 
 const FIELD_DRAFT_KEY = 'jobsghar_field_job_draft_v1';
 const SUBMISSION_HISTORY_KEY = 'jobsghar_public_job_submissions_v1';
@@ -264,8 +267,12 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldErrorKey, string>>>({});
   const [technicalError, setTechnicalError] = useState('');
+  const [linkCopied, setLinkCopied] = useState(false);
   const [submittedJob, setSubmittedJob] = useState<{
+    slug: string;
     title: string;
+    workTypeLabel: string;
+    placeLabel: string;
     businessName: string;
     referenceNumber: string;
     locationLabel: string;
@@ -691,12 +698,16 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
         jobType: resolvedJobType,
       });
       setSubmittedJob({
+        slug: saved.slug,
         title: publicTitle,
+        workTypeLabel: lang === 'ne' ? roleLabelNe : roleLabelEn,
+        placeLabel: placeInTitle,
         businessName: cleanBusiness,
         referenceNumber: saved.jobId.slice(-8),
         locationLabel: locationSummary,
         salaryLabel: formattedSalary,
       });
+      setLinkCopied(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       console.error('[JobsGhar] Failed to save Skilled & Field job submission:', err);
@@ -710,8 +721,25 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
   };
 
   if (submittedJob) {
-    const shareText = `JobsGhar मा नयाँ काम: ${submittedJob.title} (${submittedJob.businessName}, ${submittedJob.locationLabel} • ${submittedJob.salaryLabel}) — https://jobsghar.com/jobs`;
-    const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+    const jobUrl = `https://jobsghar.com/jobs/${submittedJob.slug}`;
+    const shareMessage = copy.shareMessage(submittedJob.workTypeLabel, submittedJob.placeLabel);
+    const fullShareText = `${shareMessage} — ${jobUrl}`;
+    const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(fullShareText)}`;
+    const viberShareUrl = `viber://forward?text=${encodeURIComponent(fullShareText)}`;
+    const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(jobUrl)}&quote=${encodeURIComponent(shareMessage)}`;
+    const messengerShareUrl = `fb-messenger://share/?link=${encodeURIComponent(jobUrl)}`;
+
+    const handleCopyShareLink = async () => {
+      try {
+        if (typeof navigator !== 'undefined' && navigator.clipboard) {
+          await navigator.clipboard.writeText(jobUrl);
+          setLinkCopied(true);
+          window.setTimeout(() => setLinkCopied(false), 2400);
+        }
+      } catch {
+        // Ignore clipboard denial
+      }
+    };
 
     return (
       <div className="page-container py-10 sm:py-14">
@@ -738,22 +766,76 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             </p>
           </SlideInBlock>
 
+          {/* 5-channel Share Panel */}
+          <SlideInBlock
+            delay={0.08}
+            className="rounded-2xl border border-[#0F766E]/25 bg-[#F0FDF9] p-4 sm:p-5 text-left space-y-3"
+          >
+            <div className="space-y-0.5 text-center">
+              <p className="font-heading text-sm sm:text-base font-bold text-[#0F766E] leading-[1.45]">
+                {copy.shareHeadingNe}
+              </p>
+              <p className="text-xs sm:text-sm font-medium text-[#1F2A37]/80">
+                {copy.shareHeadingEn}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <a
+                href={whatsappShareUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition-colors"
+              >
+                <WhatsAppIcon />
+                <span>{copy.whatsappShareEn}</span>
+              </a>
+
+              <a
+                href={viberShareUrl}
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#7360F2] hover:bg-[#5F4CE0] text-white text-xs sm:text-sm font-semibold transition-colors"
+              >
+                <ViberIcon />
+                <span>{copy.viberShareEn}</span>
+              </a>
+
+              <a
+                href={facebookShareUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#1877F2] hover:bg-[#1464D0] text-white text-xs sm:text-sm font-semibold transition-colors"
+              >
+                <FacebookIcon />
+                <span>{copy.facebookShareEn}</span>
+              </a>
+
+              <a
+                href={messengerShareUrl}
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#0084FF] hover:bg-[#006FE0] text-white text-xs sm:text-sm font-semibold transition-colors"
+              >
+                <MessageCircle className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                <span>{copy.messengerShareEn}</span>
+              </a>
+
+              <button
+                type="button"
+                onClick={() => void handleCopyShareLink()}
+                className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-white border border-[#0F766E]/35 hover:border-[#0F766E] text-[#0F766E] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+              >
+                {linkCopied ? (
+                  <Check className="w-4 h-4 text-emerald-700 shrink-0" strokeWidth={2} aria-hidden="true" />
+                ) : (
+                  <Copy className="w-4 h-4 shrink-0" strokeWidth={1.85} aria-hidden="true" />
+                )}
+                <span>{linkCopied ? copy.copiedShareEn : copy.copyShareEn}</span>
+              </button>
+            </div>
+          </SlideInBlock>
+
           <SlideInBlock
             delay={0.14}
-            className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3"
+            className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3"
           >
-            <a
-              href={whatsappShareUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-semibold transition-all"
-            >
-              <MessageCircle className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-              <span>
-                {copy.whatsappShareNe} • {copy.whatsappShareEn}
-              </span>
-            </a>
-
             {recentCount < MAX_SUBMISSIONS_PER_HOUR && (
               <button
                 type="button"
@@ -766,8 +848,8 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
               </button>
             )}
 
-            <Link to="/jobs" className="btn-secondary min-h-[48px] justify-center">
-              <span>{copy.browseJobsEn}</span>
+            <Link to="/kaam" className="btn-secondary min-h-[48px] justify-center">
+              <span>{lang === 'ne' ? copy.browseJobsNe : copy.browseJobsEn}</span>
               <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             </Link>
           </SlideInBlock>

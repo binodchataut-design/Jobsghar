@@ -43,39 +43,40 @@ function test(name: string, fn: () => void) {
 
 console.log('Running jobsView & nav tests...');
 
-test('primary nav items include jobs, business, guides, freeCv', () => {
+test('primary nav items include jobs, kaam, business, guides, freeCv', () => {
   const desktop = getPrimaryNavItems(false).map((i) => i.key);
-  assert.deepEqual(desktop, ['jobs', 'business', 'guides', 'freeCv']);
+  assert.deepEqual(desktop, ['jobs', 'kaam', 'business', 'guides', 'freeCv']);
   const mobile = getPrimaryNavItems(true).map((i) => i.key);
-  assert.deepEqual(mobile, ['home', 'jobs', 'business', 'guides', 'freeCv']);
+  assert.deepEqual(mobile, ['home', 'jobs', 'kaam', 'business', 'guides', 'freeCv']);
 });
 
-test('quick category tabs include Skilled & Field first and real categories', () => {
-  assert.equal(QUICK_CATEGORY_TABS[0], 'Skilled & Field');
+test('quick category tabs exclude Skilled & Field and include real office categories', () => {
+  assert.ok(!QUICK_CATEGORY_TABS.includes('Skilled & Field'));
   assert.ok(QUICK_CATEGORY_TABS.includes('Government'));
   assert.ok(QUICK_CATEGORY_TABS.includes('NGO/INGO'));
   assert.ok(QUICK_CATEGORY_TABS.includes('Banking & Finance'));
 });
 
-test('groupHomeJobs separates up to 3 featured and trims latest non-featured to multiples of 3 (up to 9)', () => {
+test('groupHomeJobs separates office featured/latest from Skilled & Field and trims latest to multiples of 3', () => {
   const jobs: Job[] = [
     makeJob('f1', { featured: true, publishedAt: '2026-12-11' }),
     makeJob('f2', { featured: true, publishedAt: '2026-12-10' }),
     makeJob('f3', { featured: true, publishedAt: '2026-12-09' }),
     makeJob('f4', { featured: true, publishedAt: '2026-12-08' }),
     makeJob('exp', { featured: true, deadline: '2020-01-01' }),
-    ...Array.from({ length: 8 }, (_, i) =>
+    ...Array.from({ length: 9 }, (_, i) =>
       makeJob(`n${i}`, { publishedAt: `2026-12-0${(i % 9) + 1}` })
     ),
-    makeJob('sf1', { category: 'Skilled & Field', publishedAt: '2026-12-12' }),
+    makeJob('sf1', { category: 'Skilled & Field', featured: true, publishedAt: '2026-12-12' }),
   ];
 
   const grouped = groupHomeJobs(jobs, '2026-12-12');
   assert.equal(grouped.featured.length, 3);
-  assert.ok(grouped.featured.every((j) => j.featured));
-  assert.equal(grouped.latest.length, 9); // 9 total non-featured -> 9 (multiple of 3)
-  assert.ok(grouped.latest.every((j) => !j.featured));
+  assert.ok(grouped.featured.every((j) => j.featured && j.category !== 'Skilled & Field'));
+  assert.equal(grouped.latest.length, 9); // 9 total non-featured office -> 9 (multiple of 3)
+  assert.ok(grouped.latest.every((j) => !j.featured && j.category !== 'Skilled & Field'));
   assert.equal(grouped.skilledField.length, 1);
+  assert.equal(grouped.skilledField[0].id, 'sf1');
 
   // 7 non-featured -> trims to 6 (multiple of 3)
   const grouped7 = groupHomeJobs(
@@ -100,12 +101,10 @@ test('splitFeaturedForPageOne pins max 5 open featured jobs on page 1 only', () 
   assert.equal(p2.regular.length, 7);
 });
 
-test('getHomeVisibleCategories always includes Skilled & Field even at 0 count', () => {
-  const cats = getHomeVisibleCategories({ IT: 4, 'Banking & Finance': 2, 'Skilled & Field': 0 }, 6);
-  assert.equal(cats[0].cat, 'Skilled & Field');
-  assert.equal(cats[0].count, 0);
+test('getHomeVisibleCategories excludes Skilled & Field even when count > 0', () => {
+  const cats = getHomeVisibleCategories({ IT: 4, 'Banking & Finance': 2, 'Skilled & Field': 9 }, 6);
   assert.deepEqual(
-    cats.slice(1).map((c) => c.cat),
+    cats.map((c) => c.cat),
     ['IT', 'Banking & Finance']
   );
 });

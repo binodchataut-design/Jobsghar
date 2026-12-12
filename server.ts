@@ -27,6 +27,7 @@ import {
   slugToTenderSector,
   tenderSectorToSlug,
 } from './src/lib/landingData.ts';
+import { compareSkilledFieldJobs, isSkilledFieldJob } from './src/lib/skilledField.ts';
 import type {
   BlogPost,
   InitialAppData,
@@ -389,6 +390,18 @@ function canonicalRedirectMiddleware(
   if (hostRedirectBase) {
     return res.redirect(301, `${hostRedirectBase}${nextPath}${rawQuery}`);
   }
+  if (nextPath === '/jobs/category/skilled-field') {
+    return res.redirect(301, `/kaam${rawQuery}`);
+  }
+  if (nextPath === '/post-job/field') {
+    return res.redirect(301, `/kaam/post${rawQuery}`);
+  }
+  if (nextPath === '/jobs' && rawQuery) {
+    const qs = new URLSearchParams(rawQuery);
+    if (qs.get('category') === 'Skilled & Field') {
+      return res.redirect(301, '/kaam');
+    }
+  }
   if (pathChanged) {
     return res.redirect(301, `${nextPath}${rawQuery}`);
   }
@@ -450,7 +463,8 @@ function buildScopedInitialData(params: {
   }
 
   if (cleanPath === '/') {
-    const homeJobs = [...jobs]
+    const sortedOfficeHome = [...jobs]
+      .filter((j) => !isSkilledFieldJob(j))
       .sort((a, b) => {
         const aExp = isJobExpired(a.deadline, todayAd) ? 1 : 0;
         const bExp = isJobExpired(b.deadline, todayAd) ? 1 : 0;
@@ -459,6 +473,13 @@ function buildScopedInitialData(params: {
         return b.publishedAt.localeCompare(a.publishedAt);
       })
       .slice(0, 12);
+
+    const openFieldHome = [...jobs]
+      .filter((j) => j.status === 'published' && !isJobExpired(j.deadline, todayAd) && isSkilledFieldJob(j))
+      .sort(compareSkilledFieldJobs)
+      .slice(0, 3);
+
+    const homeJobs = [...sortedOfficeHome, ...openFieldHome];
 
     const homeTenders = [...tenders]
       .sort((a, b) => {
@@ -497,6 +518,7 @@ function buildScopedInitialData(params: {
 
     const sortedJobs = jobs
       .filter((job) => {
+        if (isSkilledFieldJob(job)) return false;
         if (!hasFilter) return true;
         if (q) {
           const hay = `${job.title} ${job.company} ${job.category} ${job.location} ${job.description}`.toLowerCase();
@@ -592,17 +614,44 @@ function buildScopedInitialData(params: {
     };
   }
 
+  if (cleanPath === '/kaam') {
+    const fieldJobs = jobs
+      .filter(
+        (j) =>
+          j.status === 'published' &&
+          !isJobExpired(j.deadline, todayAd) &&
+          isSkilledFieldJob(j)
+      )
+      .sort(compareSkilledFieldJobs);
+
+    const { sliced, pagination } = paginateSlice(fieldJobs, pageNum, 20);
+    return {
+      jobs: sliced,
+      tenders: [],
+      posts: [],
+      todayAd,
+      origin,
+      source,
+      facetCounts,
+      siteSettings,
+      pagination,
+      scope: 'list',
+    };
+  }
+
   if (cleanPath.startsWith('/jobs/')) {
     const slug = decodeURIComponent(cleanPath.slice('/jobs/'.length));
     const job = !slug.includes('/') ? jobs.find((j) => j.slug === slug) : undefined;
     let related: Job[] = [];
     if (job) {
+      const currentIsField = isSkilledFieldJob(job);
       const openPool = jobs
         .filter(
           (j) =>
             j.slug !== job.slug &&
             j.status === 'published' &&
-            !isJobExpired(j.deadline, todayAd)
+            !isJobExpired(j.deadline, todayAd) &&
+            isSkilledFieldJob(j) === currentIsField
         )
         .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 
@@ -878,11 +927,12 @@ function buildLandingSitemapEntries(params: {
   const staticPaths = [
     '/',
     ...(counts.totalOpenJobs > 0 ? ['/jobs'] : []),
+    '/kaam',
+    '/kaam/post',
     ...(counts.totalOpenTenders > 0 ? ['/tenders'] : []),
     ...(counts.totalPublishedPosts > 0 ? ['/blog'] : []),
     '/resume-builder',
     '/post-job',
-    '/post-job/field',
     '/about',
     '/contact',
     '/privacy',

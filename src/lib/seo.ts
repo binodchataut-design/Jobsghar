@@ -480,7 +480,7 @@ function resolvePageMetaInner(
     const totalJobs =
       pagination?.totalItems ??
       facetCounts?.totalOpenJobs ??
-      jobs.filter((j) => j.status === 'published').length;
+      jobs.filter((j) => j.status === 'published' && j.category !== 'Skilled & Field').length;
     const totalPages = pagination?.totalPages ?? Math.max(1, Math.ceil(totalJobs / 20));
     const pager = buildPaginationUrls(base, '/jobs', page, totalPages);
     return {
@@ -669,12 +669,21 @@ function resolvePageMetaInner(
       trimmedCompany.length > 0 &&
       trimmedDescription.length >= 20;
 
-    const breadcrumbJsonLd = makeBreadcrumbJsonLd(base, [
-      { name: 'Home', path: '/' },
-      { name: 'Jobs', path: '/jobs' },
-      { name: job.category, path: `/jobs/category/${jobCategoryToSlug(job.category)}` },
-      { name: trimmedTitle || job.slug, path: `/jobs/${job.slug}` },
-    ]);
+    const breadcrumbJsonLd = makeBreadcrumbJsonLd(
+      base,
+      job.category === 'Skilled & Field'
+        ? [
+            { name: 'Home', path: '/' },
+            { name: 'Kaam', path: '/kaam' },
+            { name: trimmedTitle || job.slug, path: `/jobs/${job.slug}` },
+          ]
+        : [
+            { name: 'Home', path: '/' },
+            { name: 'Jobs', path: '/jobs' },
+            { name: job.category, path: `/jobs/category/${jobCategoryToSlug(job.category)}` },
+            { name: trimmedTitle || job.slug, path: `/jobs/${job.slug}` },
+          ]
+    );
 
     const parsedSalary = parseBaseSalaryNpr(job.salary);
     const employmentType = JOB_EMPLOYMENT_TYPE_MAP[job.jobType] || 'FULL_TIME';
@@ -780,6 +789,67 @@ function resolvePageMetaInner(
       robots: expired ? 'noindex, nofollow' : 'index, follow',
       ogType: 'article',
       jsonLd: jobPostingJsonLd ? [jobPostingJsonLd, breadcrumbJsonLd] : breadcrumbJsonLd,
+    };
+  }
+
+  if (cleanPath === '/kaam') {
+    const qs = new URLSearchParams(
+      search ? (search.startsWith('?') ? search.slice(1) : search) : ''
+    );
+    const hasFilterParams = ['role', 'location', 'urgent'].some((k) => qs.has(k));
+    if (hasFilterParams) {
+      return {
+        title: 'Search Kaam (काम) – Field & Skilled Jobs in Nepal | JobsGhar',
+        description:
+          'Browse drivers, helpers, electricians, plumbers, cooks, security guards, delivery riders, and skilled field work across Nepal with direct Call and WhatsApp contact.',
+        canonicalUrl: `${base}/kaam`,
+        robots: 'noindex, follow',
+        ogType: 'website',
+      };
+    }
+
+    const totalFieldJobs =
+      pagination?.totalItems ??
+      jobs.filter(
+        (j) =>
+          j.status === 'published' &&
+          !isJobExpired(j.deadline, todayAd) &&
+          j.category === 'Skilled & Field'
+      ).length;
+    const totalPages = pagination?.totalPages ?? Math.max(1, Math.ceil(totalFieldJobs / 20));
+    const pager = buildPaginationUrls(base, '/kaam', page, totalPages);
+    return {
+      title:
+        page > 1
+          ? `Kaam (काम) – Field & Skilled Jobs in Nepal – Page ${page} | JobsGhar`
+          : 'Kaam (काम) – Field & Skilled Jobs in Nepal | JobsGhar',
+      description:
+        'Find direct call & WhatsApp field and skilled jobs in Nepal — drivers, helpers, electricians, plumbers, cooks, security guards, riders, masons and more on JobsGhar.',
+      canonicalUrl: pager.canonicalUrl,
+      prevUrl: pager.prevUrl,
+      nextUrl: pager.nextUrl,
+      robots: 'index, follow',
+      ogType: 'website',
+      jsonLd: makeBreadcrumbJsonLd(base, [
+        { name: 'Home', path: '/' },
+        { name: 'Kaam', path: '/kaam' },
+      ]),
+    };
+  }
+
+  if (cleanPath === '/kaam/workers') {
+    return {
+      title: 'Workers Board – Coming Soon | Kaam – JobsGhar',
+      description:
+        'Available skilled and field workers board across Nepal, restricted to PAN-verified employers. Coming soon on JobsGhar Kaam.',
+      canonicalUrl,
+      robots: 'index, follow',
+      ogType: 'website',
+      jsonLd: makeBreadcrumbJsonLd(base, [
+        { name: 'Home', path: '/' },
+        { name: 'Kaam', path: '/kaam' },
+        { name: 'Workers Board', path: '/kaam/workers' },
+      ]),
     };
   }
 
@@ -1108,12 +1178,12 @@ function resolvePageMetaInner(
     };
   }
 
-  if (cleanPath === '/post-job/field') {
+  if (cleanPath === '/kaam/post' || cleanPath === '/post-job/field') {
     return {
-      title: 'Post a Skilled & Field Job for Free in Nepal | JobsGhar',
+      title: 'Post a Field & Skilled Job for Free in Nepal | Kaam – JobsGhar',
       description:
         'Quick 2-minute Nepali & English job posting form for drivers, helpers, electricians, plumbers, cooks, security guards, and field staff in Nepal.',
-      canonicalUrl,
+      canonicalUrl: `${base}/kaam/post`,
       robots: 'index, follow',
       ogType: 'website',
     };

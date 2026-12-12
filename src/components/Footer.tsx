@@ -142,6 +142,11 @@ export function Footer({
                   </Link>
                 </li>
                 <li>
+                  <Link to="/kaam" className="hover:text-white transition-colors">
+                    {copy.kaam}
+                  </Link>
+                </li>
+                <li>
                   <Link to="/tenders" className="hover:text-white transition-colors">
                     {copy.tenders}
                   </Link>
@@ -217,7 +222,7 @@ export function Footer({
         >
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <span className="text-white/80 font-medium">{copy.jobsByCategory}</span>
-            {JOB_CATEGORIES.map((cat) => (
+            {JOB_CATEGORIES.filter((cat) => cat !== 'Skilled & Field').map((cat) => (
               <Link
                 key={cat}
                 to={`/jobs/category/${jobCategoryToSlug(cat)}`}

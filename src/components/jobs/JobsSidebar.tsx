@@ -103,9 +103,9 @@ export function JobsSidebar({
           </div>
         </Link>
 
-        {/* 4. Skilled & Field Jobs - call employers directly */}
+        {/* 4. Kaam (Skilled & Field) - call employers directly */}
         <Link
-          to="/jobs/category/skilled-field"
+          to="/kaam"
           className="group block rounded-2xl bg-[#F0FDF9] border border-[#0F766E]/25 hover:border-[#0F766E] p-4 shadow-[0_2px_10px_rgba(15,118,110,0.06)] hover:shadow-[0_6px_18px_rgba(15,118,110,0.12)] transition-all"
         >
           <div className="flex items-start gap-3">

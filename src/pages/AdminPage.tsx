@@ -90,6 +90,8 @@ import { BlogFormPanel } from '../components/admin/BlogFormPanel';
 import { PagesSettingsPanel, type PagesSubTab } from '../components/admin/PagesSettingsPanel';
 import { ResumeAdminPanel } from '../components/admin/ResumeAdminPanel';
 import { PanVerificationPanel, IRD_PAN_SEARCH_URL } from '../components/admin/PanVerificationPanel';
+import { fetchFieldJobTapCountsAdmin } from '../lib/contactTaps';
+import { isSkilledFieldJob } from '../lib/skilledField';
 
 type AdminTab = 'dashboard' | 'pending' | 'jobs' | 'tenders' | 'blog' | 'resume' | 'pages';
 
@@ -184,6 +186,8 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
   const [contactDetails, setContactDetails] = useState<SubmissionContact | null>(null);
   const [contactError, setContactError] = useState('');
   const [contactPanCopied, setContactPanCopied] = useState(false);
+  const [fieldTapCounts, setFieldTapCounts] = useState<Record<string, number>>({});
+  const tapCountsSigRef = useRef('');
 
   // Delete / reject confirmation modal
   const [deleteTarget, setDeleteTarget] = useState<{
@@ -247,6 +251,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
     setLogosError(null);
     setPostsError(null);
     setCmsError(null);
+    tapCountsSigRef.current = '';
 
     const jobsPromise = fetchAllJobsAdmin()
       .then((items) => {
@@ -357,6 +362,8 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
       setPostsError(null);
       setCmsError(null);
       setLastRefreshedAt(null);
+      setFieldTapCounts({});
+      tapCountsSigRef.current = '';
     }
   }, [user, loadAdminRecords]);
 
@@ -449,6 +456,32 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
       active = false;
     };
   }, [user, fieldFormContactTargets, pendingFieldContacts]);
+
+  useEffect(() => {
+    if (!user || !jobsLoaded) return;
+    if (activeTab !== 'jobs' && activeTab !== 'pending') return;
+
+    const fieldIds = jobs.filter((j) => isSkilledFieldJob(j)).map((j) => j.id);
+    if (fieldIds.length === 0) return;
+
+    const sig = fieldIds.join(',');
+    if (tapCountsSigRef.current === sig) return;
+    tapCountsSigRef.current = sig;
+
+    let active = true;
+    fetchFieldJobTapCountsAdmin(fieldIds)
+      .then((counts) => {
+        if (!active) return;
+        setFieldTapCounts(counts);
+      })
+      .catch(() => {
+        // Admin-only aggregate counter should fail silently without blocking UI
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [user, jobsLoaded, activeTab, jobs]);
 
   // Dashboard metrics (Pending Jobs count comes directly from pendingJobsList)
   const metrics = useMemo(() => {
@@ -1633,6 +1666,11 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                       <span className="inline-block px-2 py-0.5 rounded-md bg-white border border-[#E2ECF7] text-[#5B6B7E] text-xs font-mono">
                                         Ref: {job.id.slice(-8)}
                                       </span>
+                                      {isSkilledFieldJob(job) && typeof fieldTapCounts[job.id] === 'number' && (
+                                        <span className="inline-block px-2 py-0.5 rounded-md bg-[#F0FDF9] border border-[#0F766E]/25 text-[#0F766E] text-xs font-semibold tabular-nums">
+                                          Taps: {fieldTapCounts[job.id]}
+                                        </span>
+                                      )}
                                     </div>
                                     <p className="text-sm font-medium text-[#1F2A37]">
                                       {job.company}
@@ -1857,6 +1895,11 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                           </span>
                                         </>
                                       )}
+                                      {isSkilledFieldJob(job) && typeof fieldTapCounts[job.id] === 'number' && (
+                                        <span className="inline-block px-2 py-0.5 rounded-md bg-[#F0FDF9] border border-[#0F766E]/25 text-[#0F766E] text-xs font-semibold tabular-nums">
+                                          Taps: {fieldTapCounts[job.id]}
+                                        </span>
+                                      )}
                                       {isJobIncomplete(job) && (
                                         <span className="inline-block px-2 py-0.5 rounded-md bg-[#FEF3DC] text-[#9A5B00] text-xs font-semibold">
                                           Incomplete listing
@@ -1999,6 +2042,11 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                       {job.panVerified ? 'PAN verified' : 'PAN unverified'}
                                     </span>
                                   </>
+                                )}
+                                {isSkilledFieldJob(job) && typeof fieldTapCounts[job.id] === 'number' && (
+                                  <span className="inline-block px-2 py-0.5 rounded-md bg-[#F0FDF9] border border-[#0F766E]/25 text-[#0F766E] text-xs font-semibold tabular-nums">
+                                    Taps: {fieldTapCounts[job.id]}
+                                  </span>
                                 )}
                                 {isJobIncomplete(job) && (
                                   <span className="inline-block px-2 py-0.5 rounded-md bg-[#FEF3DC] text-[#9A5B00] text-xs font-semibold">

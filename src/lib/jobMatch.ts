@@ -829,7 +829,10 @@ export function matchJobsForCv(
   }
 
   const openJobs = jobs.filter(
-    (job) => job.status === 'published' && !isJobExpired(job.deadline, todayAd)
+    (job) =>
+      job.status === 'published' &&
+      job.category !== 'Skilled & Field' &&
+      !isJobExpired(job.deadline, todayAd)
   );
 
   const ranked: RankedJobMatch[] = openJobs.map((job) => {

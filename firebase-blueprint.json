@@ -653,6 +653,19 @@
         }
       },
       "required": ["email", "role"]
+    },
+    "ContactTap": {
+      "title": "ContactTap",
+      "description": "Write-only contact button tap telemetry for Skilled & Field (Kaam) job postings; readable only by verified admins.",
+      "type": "object",
+      "properties": {
+        "jobId": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "jobSlug": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "channel": { "type": "string", "enum": ["call", "whatsapp", "viber"] },
+        "anonId": { "type": "string", "minLength": 8, "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["jobId", "jobSlug", "channel", "anonId", "createdAt"]
     }
   },
   "firestore": {
@@ -691,6 +704,10 @@
     "/admins/{adminId}": {
       "schema": { "$ref": "#/entities/Admin" },
       "description": "Verified administrator UIDs for RBAC."
+    },
+    "/contactTaps/{tapId}": {
+      "schema": { "$ref": "#/entities/ContactTap" },
+      "description": "Publicly creatable contact-tap log entries linked to published jobs; readable only by verified admins."
     }
   }
 }

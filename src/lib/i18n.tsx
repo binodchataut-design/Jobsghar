@@ -16,6 +16,14 @@ import type {
 
 export type SiteLanguage = 'en' | 'ne';
 
+/**
+ * Single source of truth for the Field & skilled work section name so it can be renamed in one place.
+ */
+export const KAAM_SECTION_NAME = {
+  en: 'Kaam',
+  ne: 'काम',
+} as const;
+
 const LANG_STORAGE_KEY = 'jobsghar_lang';
 
 interface LanguageContextValue {
@@ -402,11 +410,12 @@ export const SITE_COPY = {
       home: 'Home',
       jobs: 'Jobs',
       jobsAll: 'All jobs',
-      jobsSkilled: 'Skilled & Field Jobs',
-      jobsSkilledHint: 'Drivers, Helpers, Electricians, Cooks, Guards',
+      jobsKaamLine: `Field & skilled work -> ${KAAM_SECTION_NAME.en}`,
       jobsGov: 'Government jobs',
       jobsNgo: 'NGO/INGO jobs',
       jobsMenuAria: 'Jobs submenu',
+      kaam: KAAM_SECTION_NAME.en,
+      kaamHelper: 'Field & skilled work',
       tenders: 'Business',
       businessHelper:
         'Private company EOI, RFQ and bid notices, consultancy and supply opportunities',
@@ -421,6 +430,7 @@ export const SITE_COPY = {
       employersHeading: 'For employers',
       companyHeading: 'Company',
       jobs: 'Jobs',
+      kaam: `${KAAM_SECTION_NAME.en} (field jobs)`,
       tenders: 'Business',
       resumeBuilder: 'Free CV Builder',
       blog: 'Guides',
@@ -625,10 +635,10 @@ export const SITE_COPY = {
       closingCtaPostJob: 'Post a job free',
       featuredJobsHeading: 'Featured jobs',
       skilledCategoryEmptyHint: 'Be the first - post a field job',
-      skilledStripTitle: 'Skilled & Field Jobs',
+      skilledStripTitle: `${KAAM_SECTION_NAME.en} - field & skilled work`,
       skilledStripEmpty:
         'Hiring drivers, cooks, guards, electricians, or helpers? Post a field job free in 2 minutes.',
-      skilledStripCta: 'Browse field jobs',
+      skilledStripCta: `See all ${KAAM_SECTION_NAME.en}`,
       skilledStripPostCta: 'Post a field job',
     },
     jobs: {
@@ -659,13 +669,15 @@ export const SITE_COPY = {
       postJobFree: 'Post a job for free',
       featuredHeading: 'Featured jobs',
       allJobsTab: 'All jobs',
+      kaamNoticePrompt: 'Looking for driver, helper, electrician or other field work?',
+      kaamNoticeCta: `Go to ${KAAM_SECTION_NAME.en}`,
       sidebarCvTitle: 'Build your free CV',
       sidebarCvDesc: 'Create a clean ATS-friendly CV in minutes, no login.',
       sidebarCheckCvTitle: 'Check your CV against jobs',
       sidebarCheckCvDesc: 'Upload or use your saved CV to see your best matching open jobs.',
       sidebarPostJobTitle: 'Post a free job',
       sidebarPostJobDesc: 'Reach candidates across Nepal without an account.',
-      sidebarSkilledTitle: 'Skilled & Field Jobs',
+      sidebarSkilledTitle: `${KAAM_SECTION_NAME.en} — Field & Skilled`,
       sidebarSkilledDesc: 'Call employers directly — drivers, cooks, guards & more.',
     },
     jobsLanding: {
@@ -756,6 +768,8 @@ export const SITE_COPY = {
         'The job listing you are looking for may have been removed or the URL is incorrect.',
       browseAllJobs: 'Browse all jobs',
       backBtn: 'Back',
+      kaamBreadcrumb: KAAM_SECTION_NAME.en,
+      backToKaam: `Back to ${KAAM_SECTION_NAME.en}`,
       expiredTitle: 'This job has expired',
       expiredBodyPrefix: 'The application deadline (',
       expiredBodySuffix:
@@ -1101,12 +1115,21 @@ export const SITE_COPY = {
       successTitleNe: 'प्राप्त भयो। हामी तपाईंको PAN जाँच गरेर २४ घण्टाभित्र प्रकाशन गर्नेछौं।',
       successTitleEn: 'Received. We verify your PAN and publish within 24 hours.',
       referenceLabel: 'सन्दर्भ नम्बर • Ref:',
-      whatsappShareNe: 'WhatsApp मा सेयर गर्नुहोस्',
-      whatsappShareEn: 'Share on WhatsApp',
+      shareHeadingNe: 'कामदार छिटो पाउन सेयर गर्नुहोस्',
+      shareHeadingEn: 'Share this job to get calls faster',
+      shareMessage: (workType: string, place: string) =>
+        `Hiring: ${workType} in ${place}. Apply on JobsGhar`,
+      whatsappShareNe: 'WhatsApp मा सेयर',
+      whatsappShareEn: 'WhatsApp',
+      viberShareEn: 'Viber',
+      facebookShareEn: 'Facebook',
+      messengerShareEn: 'Messenger',
+      copyShareEn: 'Copy link',
+      copiedShareEn: 'Copied!',
       postAnotherNe: 'अर्को काम राख्नुहोस्',
       postAnotherEn: 'Post another',
-      browseJobsNe: 'रोजगारी हेर्नुहोस्',
-      browseJobsEn: 'Browse Live Jobs',
+      browseJobsNe: `${KAAM_SECTION_NAME.ne} हेर्नुहोस्`,
+      browseJobsEn: `Browse ${KAAM_SECTION_NAME.en}`,
       workTypes: {
         driver: { ne: 'ड्राइभर', en: 'Driver' },
         helper: { ne: 'हेल्पर / सहयोगी', en: 'Helper' },
@@ -1164,6 +1187,59 @@ export const SITE_COPY = {
         mathLoading: 'सुरक्षा जाँच तयार हुँदैछ। फेरि प्रयास गर्नुहोस्। (Security check loading, try again.)',
         mathWrong: (a: string, b: string) =>
           `कृपया सही उत्तर लेख्नुहोस् (${a} + ${b})। (Please enter the right sum for ${a} + ${b}.)`,
+      },
+    },
+    kaam: {
+      eyebrow: `${KAAM_SECTION_NAME.ne} · ${KAAM_SECTION_NAME.en} · Field & skilled work`,
+      heroTitle: `${KAAM_SECTION_NAME.ne} · ${KAAM_SECTION_NAME.en}`,
+      heroHelper: 'Field & skilled work across Nepal',
+      heroSubtitle:
+        'Direct call and WhatsApp jobs — drivers, helpers, electricians, plumbers, cooks, security guards, delivery riders, masons and more. Free, no login needed.',
+      needWorkBtn: 'मलाई काम चाहियो — I need work',
+      needWorkersBtn: 'मलाई कामदार चाहियो — I need workers',
+      vacanciesHeading: 'Open field & skilled vacancies',
+      allWorkTypesChip: 'All roles',
+      districtAria: 'Filter by district',
+      allDistricts: 'All Districts',
+      urgentOnlyLabel: 'Urgent only',
+      resetFilters: 'Reset',
+      showingCount: (shown: number, total: number) =>
+        total === 0
+          ? '0 vacancies found'
+          : `Showing ${shown} of ${total} ${total === 1 ? 'vacancy' : 'vacancies'}`,
+      emptyTitle: `No matching ${KAAM_SECTION_NAME.en} openings right now`,
+      emptyBody:
+        'Try choosing another work type or district, or post a field job free in 2 minutes so workers can call you directly.',
+      emptyPostCta: 'Post a free field job',
+      workersTeaserTitle: 'Workers board',
+      workersTeaserBody: 'Hiring? Soon: browse available workers (PAN-verified employers only)',
+      workersTeaserBtn: 'Notify me',
+      howHeading: `How ${KAAM_SECTION_NAME.en} works`,
+      howSteps: [
+        {
+          title: '1. Find a job',
+          body: 'Filter by work type or district and see clear pay, location, and urgent start tags right away.',
+        },
+        {
+          title: '2. Call through JobsGhar',
+          body: 'Tap Call or WhatsApp directly — no login, no agent fee, and no long application forms.',
+        },
+        {
+          title: '3. Tell us how it went',
+          body: 'Every employer is PAN-checked before publishing. Report any suspicious listing in one tap.',
+        },
+      ],
+      workersPage: {
+        eyebrow: `${KAAM_SECTION_NAME.en} · Workers Board`,
+        title: 'Workers Board — Coming Soon',
+        subtitle:
+          'Browse available drivers, helpers, electricians, cooks, guards and skilled workers across Nepal.',
+        body1:
+          'Worker profiles and the "Available today" board are coming soon to JobsGhar Kaam.',
+        body2:
+          'To protect workers from spam and fake offers, browsing worker profiles will be restricted to PAN-verified employers only.',
+        cta: 'Post a free field job now',
+        backToKaam: `Back to ${KAAM_SECTION_NAME.en}`,
       },
     },
     blog: {
@@ -1838,11 +1914,12 @@ export const SITE_COPY = {
       home: 'गृहपृष्ठ',
       jobs: 'रोजगारी',
       jobsAll: 'सबै रोजगारी',
-      jobsSkilled: 'सीपमूलक तथा फिल्ड काम',
-      jobsSkilledHint: 'ड्राइभर, सहायक, इलेक्ट्रिसियन, कुक, गार्ड',
+      jobsKaamLine: `फिल्ड तथा सीपमूलक काम -> ${KAAM_SECTION_NAME.ne}`,
       jobsGov: 'सरकारी रोजगारी',
       jobsNgo: 'NGO/INGO रोजगारी',
       jobsMenuAria: 'रोजगारी उप-मेनु',
+      kaam: KAAM_SECTION_NAME.ne,
+      kaamHelper: 'फिल्ड तथा सीपमूलक काम',
       tenders: 'व्यवसाय',
       businessHelper:
         'निजी कम्पनीका EOI, RFQ, बोलपत्र, परामर्श तथा आपूर्ति अवसरहरू',
@@ -1857,6 +1934,7 @@ export const SITE_COPY = {
       employersHeading: 'रोजगारदाताका लागि',
       companyHeading: 'संस्था',
       jobs: 'रोजगारी',
+      kaam: `${KAAM_SECTION_NAME.ne} (फिल्ड काम)`,
       tenders: 'व्यवसाय',
       resumeBuilder: 'निःशुल्क बायोडाटा निर्माण',
       blog: 'गाइड',
@@ -2063,10 +2141,10 @@ export const SITE_COPY = {
       closingCtaPostJob: 'निःशुल्क जागिर राख्नुहोस्',
       featuredJobsHeading: 'विशेष रोजगारी',
       skilledCategoryEmptyHint: 'पहिलो बन्नुहोस् — फिल्ड काम पोस्ट गर्नुहोस्',
-      skilledStripTitle: 'सीपमूलक तथा फिल्ड काम',
+      skilledStripTitle: `${KAAM_SECTION_NAME.ne} (${KAAM_SECTION_NAME.en}) — फिल्ड तथा सीपमूलक काम`,
       skilledStripEmpty:
         'ड्राइभर, कुक, गार्ड, इलेक्ट्रिसियन वा सहायक चाहिन्छ? २ मिनेटमा निःशुल्क पोस्ट गर्नुहोस्।',
-      skilledStripCta: 'फिल्ड काम हेर्नुहोस्',
+      skilledStripCta: `सबै ${KAAM_SECTION_NAME.ne} हेर्नुहोस्`,
       skilledStripPostCta: 'फिल्ड काम पोस्ट गर्नुहोस्',
     },
     jobs: {
@@ -2096,13 +2174,15 @@ export const SITE_COPY = {
       postJobFree: 'निःशुल्क विज्ञापन राख्नुहोस्',
       featuredHeading: 'विशेष रोजगारी',
       allJobsTab: 'सबै रोजगारी',
+      kaamNoticePrompt: 'ड्राइभर, हेल्पर, इलेक्ट्रिसियन वा अन्य फिल्ड काम खोज्दै हुनुहुन्छ?',
+      kaamNoticeCta: `${KAAM_SECTION_NAME.ne} (${KAAM_SECTION_NAME.en}) मा जानुहोस्`,
       sidebarCvTitle: 'निःशुल्क CV बनाउनुहोस्',
       sidebarCvDesc: 'लगइन बिना नै मिनेटमा सफा ATS CV बनाउनुहोस्।',
       sidebarCheckCvTitle: 'रोजगारीसँग CV जाँच्नुहोस्',
       sidebarCheckCvDesc: 'आफ्नो CV अपलोड वा प्रयोग गरी मिल्ने खुला रोजगारीहरू तुरुन्त हेर्नुहोस्।',
       sidebarPostJobTitle: 'निःशुल्क रोजगारी पोस्ट गर्नुहोस्',
       sidebarPostJobDesc: 'खाता नबनाई नेपालभरका उम्मेदवारसम्म पुग्नुहोस्।',
-      sidebarSkilledTitle: 'सीपमूलक तथा फिल्ड काम',
+      sidebarSkilledTitle: `${KAAM_SECTION_NAME.ne} (${KAAM_SECTION_NAME.en}) — फिल्ड काम`,
       sidebarSkilledDesc: 'रोजगारदातालाई सिधै फोन गर्नुहोस् — ड्राइभर, कुक, गार्ड र थप।',
     },
     jobsLanding: {
@@ -2192,6 +2272,8 @@ export const SITE_COPY = {
       notFoundBody: 'तपाईंले खोज्नुभएको रोजगारी सूचना हटाइएको वा लिंक गलत हुन सक्छ।',
       browseAllJobs: 'सबै रोजगारी हेर्नुहोस्',
       backBtn: 'फर्कनुहोस्',
+      kaamBreadcrumb: KAAM_SECTION_NAME.ne,
+      backToKaam: `${KAAM_SECTION_NAME.ne} मा फर्कनुहोस्`,
       expiredTitle: 'यो रोजगारीको म्याद सकिएको छ',
       expiredBodyPrefix: 'आवेदन दिने अन्तिम मिति (',
       expiredBodySuffix:
@@ -2531,12 +2613,21 @@ export const SITE_COPY = {
       successTitleNe: 'प्राप्त भयो। हामी तपाईंको PAN जाँच गरेर २४ घण्टाभित्र प्रकाशन गर्नेछौं।',
       successTitleEn: 'Received. We verify your PAN and publish within 24 hours.',
       referenceLabel: 'सन्दर्भ नम्बर • Ref:',
-      whatsappShareNe: 'WhatsApp मा सेयर गर्नुहोस्',
-      whatsappShareEn: 'Share on WhatsApp',
+      shareHeadingNe: 'कामदार छिटो पाउन सेयर गर्नुहोस्',
+      shareHeadingEn: 'Share this job to get calls faster',
+      shareMessage: (workType: string, place: string) =>
+        `Hiring: ${workType} in ${place}. Apply on JobsGhar`,
+      whatsappShareNe: 'WhatsApp मा सेयर',
+      whatsappShareEn: 'WhatsApp',
+      viberShareEn: 'Viber',
+      facebookShareEn: 'Facebook',
+      messengerShareEn: 'Messenger',
+      copyShareEn: 'Copy link',
+      copiedShareEn: 'Copied!',
       postAnotherNe: 'अर्को काम राख्नुहोस्',
       postAnotherEn: 'Post another',
-      browseJobsNe: 'रोजगारी हेर्नुहोस्',
-      browseJobsEn: 'Browse Live Jobs',
+      browseJobsNe: `${KAAM_SECTION_NAME.ne} हेर्नुहोस्`,
+      browseJobsEn: `Browse ${KAAM_SECTION_NAME.en}`,
       workTypes: {
         driver: { ne: 'ड्राइभर', en: 'Driver' },
         helper: { ne: 'हेल्पर / सहयोगी', en: 'Helper' },
@@ -2594,6 +2685,59 @@ export const SITE_COPY = {
         mathLoading: 'सुरक्षा जाँच तयार हुँदैछ। फेरि प्रयास गर्नुहोस्। (Security check loading, try again.)',
         mathWrong: (a: string, b: string) =>
           `कृपया सही उत्तर लेख्नुहोस् (${a} + ${b})। (Please enter the right sum for ${a} + ${b}.)`,
+      },
+    },
+    kaam: {
+      eyebrow: `${KAAM_SECTION_NAME.ne} · ${KAAM_SECTION_NAME.en} · Field & skilled work`,
+      heroTitle: `${KAAM_SECTION_NAME.ne} (${KAAM_SECTION_NAME.en})`,
+      heroHelper: 'फिल्ड तथा सीपमूलक काम · Field & skilled work',
+      heroSubtitle:
+        'नेपालभरि सिधै फोन र WhatsApp बाट सम्पर्क गर्न मिल्ने काम — ड्राइभर, हेल्पर, इलेक्ट्रिसियन, प्लम्बर, कुक, गार्ड, डेलिभरी राइडर र मिस्त्री। निःशुल्क, लगइन नचाहिने।',
+      needWorkBtn: 'मलाई काम चाहियो — I need work',
+      needWorkersBtn: 'मलाई कामदार चाहियो — I need workers',
+      vacanciesHeading: 'खुला फिल्ड तथा सीपमूलक कामहरू',
+      allWorkTypesChip: 'सबै काम',
+      districtAria: 'जिल्लाअनुसार छान्नुहोस्',
+      allDistricts: 'सबै जिल्ला',
+      urgentOnlyLabel: 'तुरुन्तै सुरु मात्र',
+      resetFilters: 'रिसेट',
+      showingCount: (shown: number, total: number) =>
+        total === 0
+          ? 'कुनै काम उपलब्ध छैन'
+          : `${toNepaliDigits(total)} मध्ये ${toNepaliDigits(shown)} काम देखाइँदैछ`,
+      emptyTitle: 'अहिले मिल्ने काम उपलब्ध छैन',
+      emptyBody:
+        'अर्को जिल्ला वा कामको प्रकार छान्नुहोस्, वा २ मिनेटमा निःशुल्क फिल्ड काम पोस्ट गर्नुहोस् ताकि कामदारले सिधै फोन गर्न सकून्।',
+      emptyPostCta: 'निःशुल्क फिल्ड काम पोस्ट गर्नुहोस्',
+      workersTeaserTitle: 'कामदार बोर्ड',
+      workersTeaserBody:
+        'कामदार चाहियो? चाँडै उपलब्ध कामदारहरू हेर्न सकिनेछ (PAN प्रमाणित रोजगारदाताका लागि मात्र)',
+      workersTeaserBtn: 'जानकारी लिनुहोस्',
+      howHeading: `${KAAM_SECTION_NAME.ne} कसरी चल्छ?`,
+      howSteps: [
+        {
+          title: '१. काम खोज्नुहोस्',
+          body: 'कामको प्रकार वा जिल्ला छान्नुहोस् र तलब, स्थान तथा तुरुन्तै सुरु हुने जानकारी तुरुन्त हेर्नुहोस्।',
+        },
+        {
+          title: '२. JobsGhar बाट फोन गर्नुहोस्',
+          body: 'सिधै फोन वा WhatsApp बटन थिच्नुहोस् — लगइन, एजेन्ट शुल्क वा लामो फारम चाहिँदैन।',
+        },
+        {
+          title: '३. अनुभव बताउनुहोस्',
+          body: 'प्रकाशनअघि रोजगारदाताको PAN जाँच गरिन्छ। शंकास्पद काम एकै क्लिकमा रिपोर्ट गर्न सकिन्छ।',
+        },
+      ],
+      workersPage: {
+        eyebrow: `${KAAM_SECTION_NAME.ne} · कामदार बोर्ड`,
+        title: 'कामदार बोर्ड — चाँडै आउँदैछ',
+        subtitle:
+          'नेपालभरिका ड्राइभर, हेल्पर, इलेक्ट्रिसियन, कुक, गार्ड र सीपमूलक कामदारहरू हेर्ने सुविधा।',
+        body1: 'JobsGhar काम (Kaam) मा कामदार प्रोफाइल र "आज उपलब्ध" बोर्ड चाँडै सुरु हुँदैछ।',
+        body2:
+          'कामदारलाई नक्कली विज्ञापन र स्प्यामबाट जोगाउन, कामदार प्रोफाइल हेर्ने सुविधा PAN प्रमाणित रोजगारदाताका लागि मात्र खुला गरिनेछ।',
+        cta: 'अहिले नै निःशुल्क फिल्ड काम पोस्ट गर्नुहोस्',
+        backToKaam: `${KAAM_SECTION_NAME.ne} मा फर्कनुहोस्`,
       },
     },
     blog: {

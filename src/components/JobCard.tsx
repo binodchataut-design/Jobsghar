@@ -24,6 +24,7 @@ import {
 } from '../lib/i18n';
 import { CompanyLogo } from './CompanyLogo';
 import { WhatsAppIcon } from './jobDetail/JobDetailHeader';
+import { recordContactTap } from '../lib/contactTaps';
 
 export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
   const { lang } = useSiteLanguage();
@@ -166,7 +167,10 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
           {telHref && (
             <a
               href={telHref}
-              onClick={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                recordContactTap(job, 'call');
+              }}
               className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] text-white text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
             >
               <Phone className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
@@ -178,7 +182,10 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
               href={waHref}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                recordContactTap(job, 'whatsapp');
+              }}
               className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-emerald-700 focus-visible:outline-offset-2"
             >
               <WhatsAppIcon />

@@ -483,6 +483,25 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(contactId);
     }
 
+    function isValidContactTap(data) {
+      return data.keys().hasAll(['jobId', 'jobSlug', 'channel', 'anonId', 'createdAt'])
+        && data.keys().hasOnly(['jobId', 'jobSlug', 'channel', 'anonId', 'createdAt'])
+        && isValidId(data.jobId)
+        && data.jobSlug is string && data.jobSlug.size() >= 3 && data.jobSlug.size() <= 160 && data.jobSlug.matches('^[a-z0-9\\-]+$')
+        && data.channel in ['call', 'whatsapp', 'viber']
+        && data.anonId is string && data.anonId.size() >= 8 && data.anonId.size() <= 64 && data.anonId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.createdAt == request.time;
+    }
+
+    match /contactTaps/{tapId} {
+      allow get, list: if isAdmin();
+      allow create: if isRandomPublicId(tapId)
+        && isValidContactTap(incoming())
+        && exists(/databases/$(database)/documents/jobs/$(incoming().jobId))
+        && get(/databases/$(database)/documents/jobs/$(incoming().jobId)).data.status == 'published';
+      allow update, delete: if false;
+    }
+
     match /tenders/{tenderId} {
       allow get: if isValidId(tenderId) && (existing().status == 'published' || isStaff());
       allow list: if existing().status == 'published' || isStaff();

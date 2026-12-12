@@ -304,6 +304,7 @@ export interface FacetCounts {
   tenderSectors: Record<string, number>;
   blogCategories: Record<string, number>;
   totalOpenJobs: number;
+  totalOpenKaamJobs?: number;
   totalOpenTenders: number;
   totalPublishedPosts: number;
 }

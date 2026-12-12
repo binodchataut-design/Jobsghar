@@ -24,7 +24,7 @@ import { Link, useRouter } from '../lib/router';
 import { isJobExpired } from '../lib/bsDate';
 import { JOBS_PAGE_INTRO } from '../lib/landingData';
 import { splitFeaturedForPageOne } from '../lib/jobsView';
-import { compareSkilledFieldJobs, isSkilledFieldJob } from '../lib/skilledField';
+import { isSkilledFieldJob } from '../lib/skilledField';
 import {
   SITE_COPY,
   formatStatNumber,
@@ -105,15 +105,17 @@ export function JobsPage({
     navigate('/jobs', { replace: true });
   };
 
-  const isSkilledFieldFilter = category === 'Skilled & Field';
+  useEffect(() => {
+    if (category === 'Skilled & Field') {
+      navigate('/kaam', { replace: true });
+    }
+  }, [category, navigate]);
 
   const filteredJobs = useMemo(() => {
     const queryLower = q.trim().toLowerCase();
     return jobs
       .filter((job) => {
-        if (isSkilledFieldJob(job) && isJobExpired(job.deadline, todayAd)) {
-          return false;
-        }
+        if (isSkilledFieldJob(job)) return false;
         if (queryLower) {
           const hay =
             `${job.title} ${job.company} ${job.category} ${job.location} ${formatJobLocation(job.location)} ${job.description || ''}`.toLowerCase();
@@ -126,15 +128,12 @@ export function JobsPage({
         return true;
       })
       .sort((a, b) => {
-        if (isSkilledFieldFilter) {
-          return compareSkilledFieldJobs(a, b);
-        }
         const aExp = isJobExpired(a.deadline, todayAd) ? 1 : 0;
         const bExp = isJobExpired(b.deadline, todayAd) ? 1 : 0;
         if (aExp !== bExp) return aExp - bExp;
         return b.publishedAt.localeCompare(a.publishedAt);
       });
-  }, [jobs, q, category, isSkilledFieldFilter, location, jobType, experienceLevel, todayAd]);
+  }, [jobs, q, category, location, jobType, experienceLevel, todayAd]);
 
   const hasFilters = Boolean(q || category || location || jobType || experienceLevel);
   const pageSize = 20;
@@ -252,7 +251,7 @@ export function JobsPage({
               className="w-full min-w-0 min-h-[44px] appearance-none bg-transparent text-[13px] sm:text-sm font-medium text-[#1F2A37] focus:outline-none cursor-pointer truncate"
             >
               <option value="">{copy.allCategories}</option>
-              {JOB_CATEGORIES.map((c) => (
+              {JOB_CATEGORIES.filter((c) => c !== 'Skilled & Field').map((c) => (
                 <option key={c} value={c}>
                   {translateJobCategory(c, lang)}
                 </option>
@@ -385,6 +384,25 @@ export function JobsPage({
       {/* Quick Category Tabs */}
       <JobsQuickTabs activeCategory={category as JobCategory | ''} />
 
+      {/* Slim Kaam Redirect Callout */}
+      <div className="mb-5 rounded-2xl bg-[#F0FDF9] border border-[#0F766E]/25 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="w-8 h-8 rounded-lg bg-[#0F766E] text-white flex items-center justify-center shrink-0">
+            <Phone className="w-4 h-4" aria-hidden="true" />
+          </span>
+          <p className="text-xs sm:text-sm font-medium text-[#1F2A37] leading-[1.45]">
+            {copy.kaamNoticePrompt}
+          </p>
+        </div>
+        <Link
+          to="/kaam"
+          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-4 py-1.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors"
+        >
+          <span>{copy.kaamNoticeCta}</span>
+          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+        </Link>
+      </div>
+
       {/* Result Count Above List */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4 text-sm">
         <p className="text-[#5B6B7E] tabular-nums">{resultCountLabel}</p>
@@ -406,65 +424,7 @@ export function JobsPage({
           {showSkeletons ? (
             <JobCardSkeletonGrid count={6} />
           ) : visibleJobs.length === 0 ? (
-            isSkilledFieldFilter ? (
-              <section className="rounded-2xl bg-[#EAF3FC]/75 border border-[#CFE2F7] p-6 sm:p-8 space-y-5">
-                <div className="flex items-start gap-3.5">
-                  <span className="w-11 h-11 rounded-xl bg-[#1E4E8C] text-white flex items-center justify-center shrink-0">
-                    <Phone className="w-5 h-5" aria-hidden="true" />
-                  </span>
-                  <div className="space-y-2 min-w-0">
-                    <h2
-                      className={`font-heading text-lg sm:text-xl font-bold text-[#1E4E8C] ${
-                        lang === 'ne' ? 'leading-[1.45]' : 'leading-snug'
-                      }`}
-                    >
-                      {SITE_COPY[lang].jobsLanding.skilledEmptyTitle}
-                    </h2>
-                    <p
-                      className={`text-sm sm:text-base text-[#1F2A37] ${
-                        lang === 'ne' ? 'leading-[1.6]' : 'leading-relaxed'
-                      }`}
-                    >
-                      {SITE_COPY[lang].jobsLanding.skilledEmptyBody}
-                    </p>
-                    {lang === 'en' ? (
-                      <div lang="ne" className="pt-1 space-y-0.5 text-sm text-[#5B6B7E] leading-[1.55]">
-                        <p className="font-semibold text-[#1E4E8C]/90">
-                          {SITE_COPY.ne.jobsLanding.skilledEmptyTitle}
-                        </p>
-                        <p>{SITE_COPY.ne.jobsLanding.skilledEmptyBody}</p>
-                      </div>
-                    ) : (
-                      <div lang="en" className="pt-1 space-y-0.5 text-sm text-[#5B6B7E] leading-relaxed">
-                        <p className="font-semibold text-[#1E4E8C]/90">
-                          {SITE_COPY.en.jobsLanding.skilledEmptyTitle}
-                        </p>
-                        <p>{SITE_COPY.en.jobsLanding.skilledEmptyBody}</p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap gap-3">
-                  <Link
-                    to="/post-job/field"
-                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] text-white text-sm font-semibold whitespace-nowrap transition-colors"
-                  >
-                    <span>{SITE_COPY[lang].jobsLanding.skilledEmptyCta}</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </Link>
-                  {(q || location || jobType || experienceLevel) && (
-                    <button
-                      type="button"
-                      onClick={handleClear}
-                      className="btn-secondary cursor-pointer"
-                    >
-                      <span>{copy.clearFilters}</span>
-                    </button>
-                  )}
-                </div>
-              </section>
-            ) : hasFilters ? (
+            hasFilters ? (
               <EmptyState
                 variant="search"
                 title={copy.noResultsTitle}
@@ -486,7 +446,7 @@ export function JobsPage({
               const { featured, regular } = splitFeaturedForPageOne(
                 visibleJobs,
                 todayAd,
-                safePage === 1 && !isSkilledFieldFilter
+                safePage === 1
               );
               const sampleJobSlug = visibleJobs[0]?.slug;
               const combined = [...featured, ...regular];

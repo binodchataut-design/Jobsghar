@@ -152,7 +152,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
 
   useEffect(() => {
     if (isSkilledRedirect) {
-      navigate('/post-job/field', { replace: true });
+      navigate('/kaam/post', { replace: true });
     }
   }, [isSkilledRedirect, navigate]);
 
@@ -643,7 +643,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
 
             {/* Card 2: Skilled & Field worker */}
             <Link
-              to="/post-job/field"
+              to="/kaam/post"
               className="group text-left ui-card p-6 sm:p-8 border-2 border-[#2F73BF]/40 bg-gradient-to-br from-[#F8FBFF] to-[#EAF3FC]/80 hover:border-[#1E4E8C] hover:shadow-[0_10px_30px_rgba(30,78,140,0.12)] transition-all flex flex-col justify-between gap-6 min-h-[240px]"
             >
               <div className="space-y-4">

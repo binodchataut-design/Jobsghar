@@ -3,6 +3,7 @@ import type { Job } from '../../types/portal';
 import { SITE_COPY, type SiteLanguage } from '../../lib/i18n';
 import { trackJobApplyClick } from '../../lib/analytics';
 import { isSkilledFieldJob } from '../../lib/skilledField';
+import { recordContactTap } from '../../lib/contactTaps';
 import { CompanyLogo } from '../CompanyLogo';
 import { WhatsAppIcon } from './JobDetailHeader';
 
@@ -103,14 +104,15 @@ export function JobStickyBars({
               ) : isSkilledField && telHref ? (
                 <a
                   href={telHref}
-                  onClick={() =>
+                  onClick={() => {
                     trackJobApplyClick({
                       jobSlug: job.slug,
                       category: job.category,
                       location: job.location,
                       placement: 'main',
-                    })
-                  }
+                    });
+                    recordContactTap(job, 'call');
+                  }}
                   className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] text-white text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98]"
                 >
                   <Phone className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
@@ -138,14 +140,15 @@ export function JobStickyBars({
             <>
               <a
                 href={telHref}
-                onClick={() =>
+                onClick={() => {
                   trackJobApplyClick({
                     jobSlug: job.slug,
                     category: job.category,
                     location: job.location,
                     placement: 'main',
-                  })
-                }
+                  });
+                  recordContactTap(job, 'call');
+                }}
                 className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap transition-all"
               >
                 <Phone className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
@@ -157,14 +160,15 @@ export function JobStickyBars({
                   href={waHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() =>
+                  onClick={() => {
                     trackJobApplyClick({
                       jobSlug: job.slug,
                       category: job.category,
                       location: job.location,
                       placement: 'main',
-                    })
-                  }
+                    });
+                    recordContactTap(job, 'whatsapp');
+                  }}
                   className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap transition-all"
                 >
                   <WhatsAppIcon />

@@ -28,6 +28,12 @@ export function registerClientRouteLoaders(): void {
   registerRouteLoader('PostFieldJobPage', () =>
     import('../pages/PostFieldJobPage').then((m) => m.PostFieldJobPage)
   );
+  registerRouteLoader('KaamPage', () =>
+    import('../pages/KaamPage').then((m) => m.KaamPage)
+  );
+  registerRouteLoader('KaamWorkersPage', () =>
+    import('../pages/KaamWorkersPage').then((m) => m.KaamWorkersPage)
+  );
   registerRouteLoader('AdminQuickEdit', () =>
     import('../components/AdminQuickEdit').then((m) => m.AdminQuickEdit)
   );

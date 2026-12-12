@@ -123,6 +123,14 @@ function RouteChunkFallback() {
   );
 }
 
+function ClientRedirect({ to }: { to: string }) {
+  const { navigate } = useRouter();
+  useEffect(() => {
+    navigate(to, { replace: true });
+  }, [navigate, to]);
+  return <RouteChunkFallback />;
+}
+
 function AppShell({
   initialData,
   initialCleanPath,
@@ -452,6 +460,24 @@ function AppShell({
     pageContent = !slug.includes('/') ? (
       <JobDetailPage slug={slug} jobs={jobs} todayAd={todayAd} origin={origin} />
     ) : null;
+  } else if (cleanPath === '/kaam') {
+    const KaamComp = getRegisteredComponent('KaamPage');
+    pageContent = KaamComp ? (
+      <KaamComp
+        jobs={jobs}
+        todayAd={todayAd}
+        ssrPagination={activeSsrPagination}
+        hydratedFullData={hydratedFullData}
+      />
+    ) : (
+      <RouteChunkFallback />
+    );
+  } else if (cleanPath === '/kaam/post') {
+    const PostFieldComp = getRegisteredComponent('PostFieldJobPage');
+    pageContent = PostFieldComp ? <PostFieldComp todayAd={todayAd} /> : <RouteChunkFallback />;
+  } else if (cleanPath === '/kaam/workers') {
+    const KaamWorkersComp = getRegisteredComponent('KaamWorkersPage');
+    pageContent = KaamWorkersComp ? <KaamWorkersComp /> : <RouteChunkFallback />;
   } else if (cleanPath === '/tenders') {
     pageContent = (
       <TendersPage
@@ -536,8 +562,7 @@ function AppShell({
       <RouteChunkFallback />
     );
   } else if (cleanPath === '/post-job/field') {
-    const PostFieldComp = getRegisteredComponent('PostFieldJobPage');
-    pageContent = PostFieldComp ? <PostFieldComp todayAd={todayAd} /> : <RouteChunkFallback />;
+    pageContent = <ClientRedirect to="/kaam/post" />;
   } else if (cleanPath === '/post-job') {
     const PostJobComp = getRegisteredComponent('PostJobPage');
     pageContent = PostJobComp ? <PostJobComp todayAd={todayAd} /> : <RouteChunkFallback />;
@@ -600,6 +625,19 @@ function AppShell({
   }
 
   const QuickEditComp = isVerifiedAdmin ? getRegisteredComponent('AdminQuickEdit') : undefined;
+  const activeJobCategory = useMemo(() => {
+    if (
+      cleanPath.startsWith('/jobs/') &&
+      !cleanPath.startsWith('/jobs/category/') &&
+      !cleanPath.startsWith('/jobs/location/')
+    ) {
+      const slug = decodeURIComponent(cleanPath.slice('/jobs/'.length));
+      if (!slug.includes('/')) {
+        return jobs.find((j) => j.slug === slug)?.category;
+      }
+    }
+    return undefined;
+  }, [cleanPath, jobs]);
 
   return (
     <AdConfigProvider value={adConfigValue}>
@@ -608,7 +646,7 @@ function AppShell({
           hideProgress={cleanPath === '/resume-builder/print'}
           backToTopLabel={SITE_COPY[lang].common.backToTop}
         />
-        <Navbar siteSettings={siteSettings} />
+        <Navbar siteSettings={siteSettings} activeJobCategory={activeJobCategory} />
         <main className="flex-1">
           <RouteFade routeKey={cleanPath}>{pageContent}</RouteFade>
         </main>

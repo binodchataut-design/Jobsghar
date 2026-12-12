@@ -9,13 +9,14 @@
  */
 
 import { render } from '../src/entry-server';
-import { getTodayNepalAd, isJobExpired, isTenderClosed } from '../src/lib/bsDate';
+import { getTodayNepalAd } from '../src/lib/bsDate';
 import { normalizeHex } from '../src/lib/cvColor';
 import { CV_SECTOR_SAMPLES } from '../src/lib/cvSamples';
 import { CV_TEMPLATES } from '../src/lib/cvTemplates';
 import { getEffectiveTemplates } from '../src/lib/cvTemplateStore';
 import {
   blogCategoryToSlug,
+  computeFacetCounts,
   districtToSlug,
   jobCategoryToSlug,
   tenderSectorToSlug,
@@ -78,38 +79,12 @@ function buildTestAppData(): InitialAppData {
     authorId: 'checker',
   }));
 
-  const jobCategories: Record<string, number> = {};
-  const jobDistricts: Record<string, number> = {};
-  const tenderSectors: Record<string, number> = {};
-  const blogCategories: Record<string, number> = {};
-
-  const openJobs = SAMPLE_JOBS.filter(
-    (j) => j.status === 'published' && !isJobExpired(j.deadline, todayAd)
+  const facetCounts: FacetCounts = computeFacetCounts(
+    SAMPLE_JOBS,
+    SAMPLE_TENDERS,
+    posts,
+    todayAd
   );
-  const openTenders = SAMPLE_TENDERS.filter(
-    (t) => t.status === 'published' && !isTenderClosed(t.closingDate, todayAd)
-  );
-
-  for (const j of openJobs) {
-    jobCategories[j.category] = (jobCategories[j.category] || 0) + 1;
-    jobDistricts[j.location] = (jobDistricts[j.location] || 0) + 1;
-  }
-  for (const t of openTenders) {
-    tenderSectors[t.sector] = (tenderSectors[t.sector] || 0) + 1;
-  }
-  for (const p of posts) {
-    blogCategories[p.category] = (blogCategories[p.category] || 0) + 1;
-  }
-
-  const facetCounts: FacetCounts = {
-    totalOpenJobs: openJobs.length,
-    totalOpenTenders: openTenders.length,
-    totalPublishedPosts: posts.length,
-    jobCategories,
-    jobDistricts,
-    tenderSectors,
-    blogCategories,
-  };
 
   return {
     origin: ORIGIN,
@@ -134,6 +109,9 @@ function main() {
   const corePublicRoutes = [
     '/',
     '/jobs',
+    '/kaam',
+    '/kaam/post',
+    '/kaam/workers',
     '/tenders',
     '/blog',
     '/resume-builder',
@@ -265,6 +243,8 @@ function main() {
   const sitemapStaticPaths = [
     '/',
     '/jobs',
+    '/kaam',
+    '/kaam/post',
     '/tenders',
     '/blog',
     '/resume-builder',

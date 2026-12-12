@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Briefcase, ChevronDown, FileText, Megaphone, Menu, Phone, X } from 'lucide-react';
-import type { SiteSettings } from '../types/portal';
+import { ArrowRight, Briefcase, ChevronDown, FileText, Megaphone, Menu, X } from 'lucide-react';
+import type { JobCategory, SiteSettings } from '../types/portal';
 import { ANNOUNCEMENT_COLOR_STYLES, mergeSiteSettings } from '../lib/siteDefaults';
 import { Link, useRouter } from '../lib/router';
 import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
@@ -9,7 +9,13 @@ import { JobsGharLogoIcon } from './Icons';
 import { LanguageSwitch } from './LanguageSwitch';
 import { DhakaZigzagBorder } from './DhakaPattern';
 
-export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
+export function Navbar({
+  siteSettings,
+  activeJobCategory,
+}: {
+  siteSettings?: SiteSettings;
+  activeJobCategory?: JobCategory | null;
+}) {
   const { pathname } = useRouter();
   const { lang } = useSiteLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -32,6 +38,8 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
         return copy.home;
       case 'jobs':
         return copy.jobs;
+      case 'kaam':
+        return copy.kaam;
       case 'business':
         return copy.tenders;
       case 'guides':
@@ -48,8 +56,17 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
   const isInternalBannerLink = bannerLink.startsWith('/');
   const isExternalBannerLink = /^https?:\/\//i.test(bannerLink);
 
-  const isActive = (to: string) => {
+  const isViewingFieldJobDetail =
+    pathname.startsWith('/jobs/') && activeJobCategory === 'Skilled & Field';
+
+  const isActive = (to: string, key?: PrimaryNavKey) => {
     if (to === '/') return pathname === '/';
+    if (key === 'kaam' || to === '/kaam') {
+      return pathname === '/kaam' || pathname.startsWith('/kaam/') || isViewingFieldJobDetail;
+    }
+    if (key === 'jobs' || to === '/jobs') {
+      return (pathname === '/jobs' || pathname.startsWith('/jobs/')) && !isViewingFieldJobDetail;
+    }
     return pathname === to || pathname.startsWith(`${to}/`);
   };
 
@@ -196,7 +213,7 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
             aria-label={common.primaryNavAria}
           >
             {desktopItems.map((item) => {
-              const active = isActive(item.to);
+              const active = isActive(item.to, item.key);
               const label = getLabel(item.key);
 
               if (item.highlight === 'freeCv') {
@@ -282,23 +299,6 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
                           {copy.jobsAll}
                         </Link>
                         <Link
-                          to="/jobs/category/skilled-field"
-                          onClick={() => setJobsMenuOpen(false)}
-                          className="flex items-start gap-2.5 rounded-xl px-3 py-2 bg-[#F0FDF9] hover:bg-[#CCFBF1]/60 border border-[#0F766E]/20 transition-colors"
-                        >
-                          <span className="w-7 h-7 rounded-lg bg-[#0F766E] text-white flex items-center justify-center shrink-0 mt-0.5">
-                            <Phone className="w-3.5 h-3.5" aria-hidden="true" />
-                          </span>
-                          <span className="min-w-0">
-                            <span className="block text-sm font-semibold text-[#0F766E]">
-                              {copy.jobsSkilled}
-                            </span>
-                            <span className="block text-xs text-[#1F2A37]/75 leading-snug">
-                              {copy.jobsSkilledHint}
-                            </span>
-                          </span>
-                        </Link>
-                        <Link
                           to="/jobs/category/government"
                           onClick={() => setJobsMenuOpen(false)}
                           className="block rounded-xl px-3 py-2 text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-[#1E4E8C] transition-colors"
@@ -312,6 +312,50 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
                         >
                           {copy.jobsNgo}
                         </Link>
+                        <div className="pt-1 mt-1 border-t border-[#E2ECF7]">
+                          <Link
+                            to="/kaam"
+                            onClick={() => setJobsMenuOpen(false)}
+                            className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#0F766E] hover:bg-[#F0FDF9] transition-colors"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="w-2 h-2 rounded-full bg-[#0F766E] shrink-0"
+                            />
+                            <span>{copy.jobsKaamLine}</span>
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+
+              if (item.key === 'kaam') {
+                return (
+                  <div key={item.to} className="relative group">
+                    <Link
+                      to={item.to}
+                      ariaCurrent={active ? 'page' : undefined}
+                      className={`inline-flex items-center gap-1.5 text-[15px] font-medium whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors focus-visible:outline-2 focus-visible:outline-[#0F766E] focus-visible:outline-offset-4 rounded-sm ${
+                        active
+                          ? 'text-[#0F766E] border-[#0F766E] font-semibold'
+                          : 'text-[#1F2A37] border-transparent hover:text-[#0F766E] hover:border-[#0F766E]/45'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="w-2 h-2 rounded-full bg-[#0F766E] shrink-0"
+                      />
+                      <span>{label}</span>
+                    </Link>
+                    <div
+                      role="note"
+                      className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 motion-reduce:transition-none absolute left-1/2 -translate-x-1/2 top-full pt-2.5 z-50 w-52"
+                    >
+                      <div className="rounded-xl bg-white border border-[#0F766E]/25 shadow-[0_8px_24px_rgba(15,118,110,0.12)] px-3.5 py-2 text-xs text-[#5B6B7E] leading-[1.45] text-center">
+                        <p className="font-semibold text-[#0F766E]">{label}</p>
+                        <p>{copy.kaamHelper}</p>
                       </div>
                     </div>
                   </div>
@@ -423,7 +467,7 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
           >
             <nav className="flex flex-col space-y-1" aria-label={common.mobileNavAria}>
               {regularMobileItems.map((item) => {
-                const active = isActive(item.to);
+                const active = isActive(item.to, item.key);
                 const label = getLabel(item.key);
                 if (item.key === 'jobs') {
                   return (
@@ -466,21 +510,6 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
                             {copy.jobsAll}
                           </Link>
                           <Link
-                            to="/jobs/category/skilled-field"
-                            onClick={() => setMobileOpen(false)}
-                            className="flex items-start gap-2 min-h-[44px] px-3 py-2 rounded-xl bg-[#F0FDF9] border border-[#0F766E]/20"
-                          >
-                            <Phone className="w-4 h-4 text-[#0F766E] shrink-0 mt-0.5" aria-hidden="true" />
-                            <span>
-                              <span className="block text-sm font-semibold text-[#0F766E]">
-                                {copy.jobsSkilled}
-                              </span>
-                              <span className="block text-xs text-[#1F2A37]/75">
-                                {copy.jobsSkilledHint}
-                              </span>
-                            </span>
-                          </Link>
-                          <Link
                             to="/jobs/category/government"
                             onClick={() => setMobileOpen(false)}
                             className="flex items-center min-h-[44px] px-3 py-2 rounded-xl text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC]/60"
@@ -493,6 +522,17 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
                             className="flex items-center min-h-[44px] px-3 py-2 rounded-xl text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC]/60"
                           >
                             {copy.jobsNgo}
+                          </Link>
+                          <Link
+                            to="/kaam"
+                            onClick={() => setMobileOpen(false)}
+                            className="flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-xl text-sm font-semibold text-[#0F766E] hover:bg-[#F0FDF9]"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="w-2 h-2 rounded-full bg-[#0F766E] shrink-0"
+                            />
+                            <span>{copy.jobsKaamLine}</span>
                           </Link>
                         </div>
                       )}
@@ -507,11 +547,26 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
                     onClick={() => setMobileOpen(false)}
                     className={`flex flex-col justify-center min-h-[48px] px-3.5 py-2.5 rounded-xl text-[15px] leading-[1.45] transition-colors focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2 ${
                       active
-                        ? 'bg-[#EAF3FC] text-[#1E4E8C] font-semibold border-l-[3px] border-[#2F73BF]'
+                        ? item.key === 'kaam'
+                          ? 'bg-[#F0FDF9] text-[#0F766E] font-semibold border-l-[3px] border-[#0F766E]'
+                          : 'bg-[#EAF3FC] text-[#1E4E8C] font-semibold border-l-[3px] border-[#2F73BF]'
                         : 'text-[#1F2A37] font-medium hover:bg-[#EAF3FC]/60'
                     }`}
                   >
-                    <span>{label}</span>
+                    <span className="inline-flex items-center gap-2">
+                      {item.key === 'kaam' && (
+                        <span
+                          aria-hidden="true"
+                          className="w-2 h-2 rounded-full bg-[#0F766E] shrink-0"
+                        />
+                      )}
+                      <span>{label}</span>
+                    </span>
+                    {item.key === 'kaam' && (
+                      <span className="text-xs font-normal text-[#0F766E] leading-[1.45] mt-0.5">
+                        {copy.kaamHelper}
+                      </span>
+                    )}
                     {item.key === 'business' && (
                       <span className="text-xs font-normal text-[#5B6B7E] leading-[1.45] mt-0.5">
                         {copy.businessHelper}

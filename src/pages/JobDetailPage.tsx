@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ChevronDown,
+  ChevronRight,
   ExternalLink,
   FileText,
   Flag,
@@ -26,9 +27,11 @@ import {
 import {
   compareSkilledFieldJobs,
   extractSkilledFieldPlace,
+  extractSkilledFieldWorkType,
   hasSkilledFieldWhatsApp,
   isSkilledFieldJob,
 } from '../lib/skilledField';
+import { recordContactTap } from '../lib/contactTaps';
 import {
   SITE_COPY,
   formatLocalizedDualDate,
@@ -209,10 +212,14 @@ export function JobDetailPage({
 
   const openOtherJobs = useMemo(() => {
     if (!job) return [];
+    const currentIsField = isSkilledFieldJob(job);
     return jobs
       .filter(
         (j) =>
-          j.slug !== job.slug && j.status === 'published' && !isJobExpired(j.deadline, todayAd)
+          j.slug !== job.slug &&
+          j.status === 'published' &&
+          !isJobExpired(j.deadline, todayAd) &&
+          isSkilledFieldJob(j) === currentIsField
       )
       .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
   }, [jobs, job, todayAd]);
@@ -346,8 +353,12 @@ export function JobDetailPage({
     : skilledPlaceLabel || `${translatedDistrict}, ${common.nepal}`;
   const showOpenUntilFilled = !expired && Boolean(job.deadlineAuto);
 
-  const translatedCategory = translateJobCategory(job.category, lang);
-  const categoryPath = `/jobs/category/${jobCategoryToSlug(job.category)}`;
+  const translatedCategory = isSkilledField
+    ? copy.kaamBreadcrumb
+    : translateJobCategory(job.category, lang);
+  const categoryPath = isSkilledField
+    ? '/kaam'
+    : `/jobs/category/${jobCategoryToSlug(job.category)}`;
   const districtSlug = !isNationwide ? districtToSlug(rawLocation) : '';
   const districtPath =
     districtSlug && slugToDistrict(districtSlug) ? `/jobs/location/${districtSlug}` : '/jobs';
@@ -502,19 +513,45 @@ export function JobDetailPage({
         showMobileBarSpace ? 'pb-24 md:pb-10' : 'pb-10'
       }`}
     >
-      {/* Back link above header */}
+      {/* Kaam Breadcrumb + Back link above header */}
+      {isSkilledField && (
+        <nav
+          aria-label={common.breadcrumbAria}
+          className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E] mb-2"
+        >
+          <Link to="/" className="hover:text-[#0F766E] transition-colors">
+            {common.home}
+          </Link>
+          <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <Link to="/kaam" className="hover:text-[#0F766E] transition-colors font-medium">
+            {copy.kaamBreadcrumb}
+          </Link>
+          <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <span
+            className={`font-semibold text-[#0F766E] truncate max-w-[260px] ${
+              lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
+            }`}
+          >
+            {extractSkilledFieldWorkType(job, lang)}
+          </span>
+        </nav>
+      )}
       <div className={`flex ${expired ? 'mb-3.5' : 'mb-2.5'}`}>
         <Link
-          to="/jobs"
+          to={isSkilledField ? '/kaam' : '/jobs'}
           onClick={handleBackClick}
-          className="group inline-flex items-center gap-1.5 min-h-[44px] -my-3 text-sm font-medium text-[#2F73BF] hover:text-[#1E4E8C] transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2"
+          className={`group inline-flex items-center gap-1.5 min-h-[44px] -my-3 text-sm font-medium transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2 ${
+            isSkilledField
+              ? 'text-[#0F766E] hover:text-[#0D655E]'
+              : 'text-[#2F73BF] hover:text-[#1E4E8C]'
+          }`}
         >
           <ArrowLeft
             className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
             strokeWidth={1.75}
             aria-hidden="true"
           />
-          <span>{copy.backBtn}</span>
+          <span>{isSkilledField ? copy.backToKaam : copy.backBtn}</span>
         </Link>
       </div>
 
@@ -711,6 +748,7 @@ export function JobDetailPage({
                         </h2>
                         <a
                           href={telHref}
+                          onClick={() => recordContactTap(job, 'call')}
                           className="text-sm sm:text-base font-bold text-[#1E4E8C] tabular-nums hover:underline"
                         >
                           {safeContactPhone}
@@ -728,14 +766,15 @@ export function JobDetailPage({
                       >
                         <a
                           href={telHref}
-                          onClick={() =>
+                          onClick={() => {
                             trackJobApplyClick({
                               jobSlug: job.slug,
                               category: job.category,
                               location: job.location,
                               placement: 'main',
-                            })
-                          }
+                            });
+                            recordContactTap(job, 'call');
+                          }}
                           className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
                         >
                           <Phone className="w-5 h-5 shrink-0" strokeWidth={2} aria-hidden="true" />
@@ -747,14 +786,15 @@ export function JobDetailPage({
                             href={waHref}
                             target="_blank"
                             rel="noopener noreferrer"
-                            onClick={() =>
+                            onClick={() => {
                               trackJobApplyClick({
                                 jobSlug: job.slug,
                                 category: job.category,
                                 location: job.location,
                                 placement: 'main',
-                              })
-                            }
+                              });
+                              recordContactTap(job, 'whatsapp');
+                            }}
                             className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
                           >
                             <WhatsAppIcon />
@@ -765,14 +805,15 @@ export function JobDetailPage({
                         {viberChatHref && (
                           <a
                             href={viberChatHref}
-                            onClick={() =>
+                            onClick={() => {
                               trackJobApplyClick({
                                 jobSlug: job.slug,
                                 category: job.category,
                                 location: job.location,
                                 placement: 'main',
-                              })
-                            }
+                              });
+                              recordContactTap(job, 'viber');
+                            }}
                             className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-[#7360F2] hover:bg-[#5F4CE0] active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
                           >
                             <ViberIcon />
@@ -1066,10 +1107,12 @@ export function JobDetailPage({
                         {copy.latestOpenJobs}
                       </h2>
                       <Link
-                        to="/jobs"
+                        to={isSkilledField ? '/kaam' : '/jobs'}
                         className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C]"
                       >
-                        <span className="link-underline">{copy.seeAllJobs}</span>
+                        <span className="link-underline">
+                          {isSkilledField ? copy.backToKaam : copy.seeAllJobs}
+                        </span>
                         <ArrowRight
                           className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
                           strokeWidth={1.75}

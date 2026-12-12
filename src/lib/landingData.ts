@@ -734,9 +734,11 @@ export function getRelatedJobCategories(category: JobCategory): JobCategory[] {
     Hospitality: ['Sales & Marketing', 'Health', 'Education', 'Banking & Finance'],
     Government: ['Engineering', 'Health', 'Education', 'Banking & Finance'],
     'Skilled & Field': ['Hospitality', 'Engineering', 'Sales & Marketing', 'Other'],
-    Other: ['Skilled & Field', 'Sales & Marketing', 'IT', 'NGO/INGO'],
+    Other: ['Sales & Marketing', 'Hospitality', 'IT', 'NGO/INGO'],
   };
-  return pairs[category] || JOB_CATEGORIES.filter((c) => c !== category).slice(0, 4);
+  return (pairs[category] || JOB_CATEGORIES.filter((c) => c !== category && c !== 'Skilled & Field'))
+    .filter((c) => c !== 'Skilled & Field')
+    .slice(0, 4);
 }
 
 export function getRelatedTenderSectors(sector: TenderSector): TenderSector[] {
@@ -755,8 +757,13 @@ export function computeFacetCounts(
   const blogCategories: Record<string, number> = {};
 
   let totalOpenJobs = 0;
+  let totalOpenKaamJobs = 0;
   for (const job of jobs) {
     if (job.status !== 'published' || isJobExpired(job.deadline, todayAd)) continue;
+    if (job.category === 'Skilled & Field') {
+      totalOpenKaamJobs++;
+      continue;
+    }
     totalOpenJobs++;
     jobCategories[job.category] = (jobCategories[job.category] || 0) + 1;
     if (job.location && job.location !== 'Nepal') {
@@ -784,6 +791,7 @@ export function computeFacetCounts(
     tenderSectors,
     blogCategories,
     totalOpenJobs,
+    totalOpenKaamJobs,
     totalOpenTenders,
     totalPublishedPosts,
   };

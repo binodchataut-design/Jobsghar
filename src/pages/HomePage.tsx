@@ -34,6 +34,15 @@ import {
 } from '../lib/bsDate';
 import { jobCategoryToSlug, tenderSectorToSlug } from '../lib/landingData';
 import { getHomeVisibleCategories, groupHomeJobs } from '../lib/jobsView';
+import {
+  extractSkilledFieldPlace,
+  extractSkilledFieldWorkType,
+  formatSkilledFieldPay,
+  isSkilledFieldJob,
+  isSkilledFieldUrgent,
+} from '../lib/skilledField';
+import { buildTelHref, sanitizeContactPhone } from '../lib/phone';
+import { recordContactTap } from '../lib/contactTaps';
 import { calculateReadingTimeMinutes, getGuideCategoryPillClass } from '../lib/blogRenderer';
 import {
   SITE_COPY,
@@ -352,13 +361,14 @@ export function HomePage({
   const openJobsList = jobs.filter(
     (j) => j.status === 'published' && !isJobExpired(j.deadline, todayAd)
   );
+  const openOfficeJobsList = openJobsList.filter((j) => !isSkilledFieldJob(j));
   const openTendersList = tenders.filter(
     (t) => t.status === 'published' && !isTenderClosed(t.closingDate, todayAd)
   );
 
   const fallbackDistrictCounts: Record<string, number> = {};
   const fallbackCategoryCounts: Record<string, number> = {};
-  for (const job of openJobsList) {
+  for (const job of openOfficeJobsList) {
     if (job.location && job.location !== 'Nepal') {
       fallbackDistrictCounts[job.location] = (fallbackDistrictCounts[job.location] || 0) + 1;
     }
@@ -375,7 +385,7 @@ export function HomePage({
   const categoryCountsMap = facetCounts?.jobCategories || fallbackCategoryCounts;
   const tenderSectorCountsMap = facetCounts?.tenderSectors || fallbackTenderSectorCounts;
 
-  const totalOpenJobs = facetCounts?.totalOpenJobs ?? openJobsList.length;
+  const totalOpenJobs = facetCounts?.totalOpenJobs ?? openOfficeJobsList.length;
   const totalOpenTenders = facetCounts?.totalOpenTenders ?? openTendersList.length;
   const activeDistrictCount = Object.values(districtCountsMap).filter((n) => n > 0).length;
 
@@ -498,10 +508,10 @@ export function HomePage({
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3">
                   {visibleCategories.map(({ cat, count }, idx) => {
                     const catStyle = CATEGORY_STYLE_MAP[cat] || CATEGORY_STYLE_MAP.Other;
-                    const isEmptySkilled = cat === 'Skilled & Field' && count === 0;
-                    const cardHref = isEmptySkilled
-                      ? '/post-job?category=Skilled%20%26%20Field'
-                      : `/jobs/category/${jobCategoryToSlug(cat)}`;
+                    const cardHref =
+                      cat === 'Skilled & Field'
+                        ? '/kaam'
+                        : `/jobs/category/${jobCategoryToSlug(cat)}`;
                     return (
                       <RevealGridItem key={cat} index={idx}>
                         <Link
@@ -526,11 +536,9 @@ export function HomePage({
                               {translateJobCategory(cat, lang)}
                             </p>
                             <p className="text-[12px] text-[#5B6B7E] mt-0.5 tabular-nums truncate">
-                              {isEmptySkilled
-                                ? copy.skilledCategoryEmptyHint
-                                : `${formatStatNumber(count, lang)} ${
-                                    count === 1 ? copy.openJobSingular : copy.openJobsPlural
-                                  }`}
+                              {`${formatStatNumber(count, lang)} ${
+                                count === 1 ? copy.openJobSingular : copy.openJobsPlural
+                              }`}
                             </p>
                           </div>
                           <span
@@ -618,42 +626,30 @@ export function HomePage({
               </div>
             </div>
 
-            {/* Slim Teal Skilled & Field Jobs Strip */}
-            <div className="rounded-2xl bg-[#F0FDF9] border border-[#0F766E]/25 px-4 py-3.5 sm:px-5 sm:py-4">
+            {/* Slim Teal Kaam (Field & Skilled) Strip */}
+            <div className="rounded-2xl bg-[#F0FDF9] border border-[#0F766E]/25 px-4 py-4 sm:px-5 sm:py-4.5 space-y-3.5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span className="w-9 h-9 rounded-xl bg-[#0F766E] text-white flex items-center justify-center shrink-0">
                     <Phone className="w-4 h-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <p className="font-heading text-sm font-bold text-[#0F766E]">
+                    <p
+                      className={`font-heading text-sm sm:text-base font-bold text-[#0F766E] ${
+                        lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
+                      }`}
+                    >
                       {copy.skilledStripTitle}
                     </p>
-                    {skilledFieldHomeJobs.length === 0 ? (
+                    {skilledFieldHomeJobs.length === 0 && (
                       <p className="text-xs text-[#1F2A37]/80">{copy.skilledStripEmpty}</p>
-                    ) : (
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-0.5">
-                        {skilledFieldHomeJobs.map((fj) => (
-                          <Link
-                            key={fj.id}
-                            to={`/jobs/${fj.slug}`}
-                            className="text-xs font-semibold text-[#1F2A37] hover:text-[#0F766E] underline underline-offset-2 truncate max-w-[200px]"
-                          >
-                            {fj.title}
-                          </Link>
-                        ))}
-                      </div>
                     )}
                   </div>
                 </div>
 
                 <Link
-                  to={
-                    skilledFieldHomeJobs.length === 0
-                      ? '/post-job?category=Skilled%20%26%20Field'
-                      : '/jobs/category/skilled-field'
-                  }
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors"
+                  to={skilledFieldHomeJobs.length === 0 ? '/kaam/post' : '/kaam'}
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors"
                 >
                   <span>
                     {skilledFieldHomeJobs.length === 0
@@ -663,6 +659,72 @@ export function HomePage({
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </Link>
               </div>
+
+              {skilledFieldHomeJobs.length > 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                  {skilledFieldHomeJobs.map((fj) => {
+                    const payLabel = formatSkilledFieldPay(fj, lang);
+                    const workTypeLabel = extractSkilledFieldWorkType(fj, lang);
+                    const placeLabel =
+                      extractSkilledFieldPlace(fj, lang) || translateLocation(fj.location, lang);
+                    const safePhone = sanitizeContactPhone(fj.contactPhone);
+                    const telHref = safePhone ? buildTelHref(safePhone) : '';
+                    const urgent = isSkilledFieldUrgent(fj);
+                    return (
+                      <div
+                        key={fj.id}
+                        className="rounded-xl bg-white border border-[#0F766E]/20 p-3 flex items-center justify-between gap-2.5 shadow-[0_1px_4px_rgba(15,118,110,0.06)] min-w-0"
+                      >
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <p className="font-heading text-sm font-extrabold text-[#1E4E8C] tabular-nums truncate">
+                              {payLabel}
+                            </p>
+                            {urgent && (
+                              <span className="inline-block rounded-full px-2 py-0.5 text-[10px] font-bold bg-[#FEF3DC] text-[#9A5B00] shrink-0">
+                                {SITE_COPY[lang].jobCard.urgentBadge}
+                              </span>
+                            )}
+                          </div>
+                          <Link
+                            to={`/jobs/${fj.slug}`}
+                            className={`block font-heading text-xs sm:text-sm font-bold text-[#1F2A37] hover:text-[#0F766E] truncate ${
+                              lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
+                            }`}
+                          >
+                            {workTypeLabel}
+                          </Link>
+                          {placeLabel && (
+                            <p className="inline-flex items-center gap-1 text-xs text-[#5B6B7E] truncate max-w-full">
+                              <MapPin className="w-3 h-3 text-[#0F766E] shrink-0" aria-hidden="true" />
+                              <span className="truncate">{placeLabel}</span>
+                            </p>
+                          )}
+                        </div>
+
+                        {telHref ? (
+                          <a
+                            href={telHref}
+                            onClick={() => recordContactTap(fj, 'call')}
+                            aria-label={`${SITE_COPY[lang].jobCard.callBtn}: ${workTypeLabel}`}
+                            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
+                          >
+                            <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            <span>{SITE_COPY[lang].jobCard.callBtn}</span>
+                          </a>
+                        ) : (
+                          <Link
+                            to={`/jobs/${fj.slug}`}
+                            className="inline-flex items-center justify-center min-h-[44px] px-3 py-2 rounded-xl bg-[#F0FDF9] border border-[#0F766E]/25 text-[#0F766E] text-xs font-semibold whitespace-nowrap shrink-0 hover:bg-[#CCFBF1] transition-colors"
+                          >
+                            {SITE_COPY[lang].jobCard.viewBtn}
+                          </Link>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </section>
         );

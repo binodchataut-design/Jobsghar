@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, Briefcase, ChevronRight, FileText, MapPin, Phone, Star } from 'lucide-react';
 import type { FacetCounts, Job, PaginationMeta } from '../types/portal.ts';
 import { JOB_CATEGORIES } from '../types/portal.ts';
-import { Link } from '../lib/router.tsx';
+import { Link, useRouter } from '../lib/router.tsx';
 import { isJobExpired } from '../lib/bsDate.ts';
 import { splitFeaturedForPageOne } from '../lib/jobsView.ts';
-import { compareSkilledFieldJobs } from '../lib/skilledField.ts';
+import { compareSkilledFieldJobs, isSkilledFieldJob } from '../lib/skilledField.ts';
 import {
   JOB_CATEGORY_INTROS,
   JOB_CATEGORY_NEPALI_INTROS,
@@ -66,6 +66,7 @@ export function JobsLandingPage({
   hydratedFullData: boolean;
 }) {
   const { lang } = useSiteLanguage();
+  const { navigate } = useRouter();
   const copy = SITE_COPY[lang].jobsLanding;
   const common = SITE_COPY[lang].common;
   const notFoundCopy = SITE_COPY[lang].notFound;
@@ -74,6 +75,12 @@ export function JobsLandingPage({
   const category = mode === 'category' ? slugToJobCategory(slug) : null;
   const district = mode === 'location' ? slugToDistrict(slug) : null;
   const isSkilledField = mode === 'category' && category === 'Skilled & Field';
+
+  useEffect(() => {
+    if (isSkilledField) {
+      navigate('/kaam', { replace: true });
+    }
+  }, [isSkilledField, navigate]);
 
   if ((mode === 'category' && !category) || (mode === 'location' && !district)) {
     return (
@@ -105,6 +112,7 @@ export function JobsLandingPage({
         return true;
       }
       if (mode === 'location' && district) {
+        if (isSkilledFieldJob(job)) return false;
         return job.location.toLowerCase() === district.toLowerCase();
       }
       return false;
@@ -174,7 +182,7 @@ export function JobsLandingPage({
   const relatedCategories =
     mode === 'category' && category
       ? getRelatedJobCategories(category)
-      : JOB_CATEGORIES.slice(0, 6);
+      : JOB_CATEGORIES.filter((c) => c !== 'Skilled & Field').slice(0, 6);
 
   const relatedDistricts =
     mode === 'location' && district
@@ -331,7 +339,7 @@ export function JobsLandingPage({
 
                 <div className="flex flex-wrap gap-3">
                   <Link
-                    to="/post-job/field"
+                    to="/kaam/post"
                     className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] text-white text-sm font-semibold whitespace-nowrap transition-colors"
                   >
                     <span>{copy.skilledEmptyCta}</span>

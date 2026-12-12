@@ -5,7 +5,6 @@ import { normalizeNepalDigitsForChat, sanitizeContactPhone } from './phone';
 import { compareSkilledFieldJobs } from './skilledField';
 
 export const QUICK_CATEGORY_TABS: JobCategory[] = [
-  'Skilled & Field',
   'Government',
   'NGO/INGO',
   'Banking & Finance',
@@ -26,8 +25,9 @@ export function groupHomeJobs(jobs: Job[], todayAd: string): HomeJobsGrouped {
     .filter((j) => !isJobExpired(j.deadline, todayAd))
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 
-  const featured = openNewest.filter((j) => j.featured).slice(0, 3);
-  const nonFeatured = openNewest.filter((j) => !j.featured);
+  const openOfficeNewest = openNewest.filter((j) => j.category !== 'Skilled & Field');
+  const featured = openOfficeNewest.filter((j) => j.featured).slice(0, 3);
+  const nonFeatured = openOfficeNewest.filter((j) => !j.featured);
 
   const capped = nonFeatured.slice(0, 9);
   const latestCount =
@@ -71,9 +71,7 @@ export function getHomeVisibleCategories(
   categoryCountsMap: Partial<Record<JobCategory, number>>,
   maxTotal = 6
 ): HomeCategoryEntry[] {
-  const skilledCount = categoryCountsMap['Skilled & Field'] ?? 0;
-
-  const others = JOB_CATEGORIES.map((cat, idx) => ({
+  return JOB_CATEGORIES.map((cat, idx) => ({
     cat,
     idx,
     count: categoryCountsMap[cat] ?? 0,
@@ -83,10 +81,8 @@ export function getHomeVisibleCategories(
       if (b.count !== a.count) return b.count - a.count;
       return a.idx - b.idx;
     })
-    .slice(0, Math.max(0, maxTotal - 1))
+    .slice(0, Math.max(0, maxTotal))
     .map(({ cat, count }) => ({ cat, count }));
-
-  return [{ cat: 'Skilled & Field', count: skilledCount }, ...others];
 }
 
 export function isNepalMobilePhone(raw?: string): boolean {
