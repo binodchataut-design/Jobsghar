@@ -21,6 +21,7 @@ from config import (
     compute_loose_hash,
     get_firestore_client,
     normalize_url,
+    normalize_job_category,
     today_nepal_ad,
 )
 from dateparse import normalize_ad_or_bs_date

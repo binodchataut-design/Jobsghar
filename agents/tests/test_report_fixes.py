@@ -239,3 +239,21 @@ def test_run_scout_files_tender_separately_and_finds_employers(monkeypatch):
     assert nurse.type == "job" and nurse.organization == "CEAPRED"
     assert nurse.deadline_ad == "2026-12-20"      # not the 01 Dec "Posted" date
     assert tender.deadline_ad == "2026-12-16"
+
+
+def test_run_pipeline_cli_test_dry_run_offline_prints_staged_line():
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    repo_root = Path(__file__).resolve().parents[2]
+    proc = subprocess.run(
+        [sys.executable, "agents/run_pipeline.py", "--test", "--dry-run", "--offline"],
+        cwd=str(repo_root),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, f"Pipeline exited {proc.returncode}:\n{proc.stdout}\n{proc.stderr}"
+    assert "Staged:" in proc.stdout
+    assert "Firestore write: SKIPPED (--dry-run)" in proc.stdout

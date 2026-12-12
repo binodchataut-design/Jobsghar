@@ -54,10 +54,19 @@ jobs:
           cache-dependency-path: agents/requirements.txt
 
       - name: Install agent dependencies
-        run: pip install -r agents/requirements.txt pytest
+        run: pip install -r agents/requirements.txt pytest pyflakes
 
       - name: "Install headless browser (needed for JavaScript-only sites such as e-GP and Lok Sewa)"
         run: python -m playwright install --with-deps chromium
+
+      - name: Check for undefined names (pyflakes)
+        run: |
+          OUT=$(python -m pyflakes agents/*.py || true)
+          if [ -n "$OUT" ]; then echo "$OUT"; fi
+          if echo "$OUT" | grep -q "undefined name"; then
+            echo "::error::pyflakes found undefined name(s)"
+            exit 1
+          fi
 
       - name: Self-tests (no internet needed)
         run: python -m pytest agents/tests -q
