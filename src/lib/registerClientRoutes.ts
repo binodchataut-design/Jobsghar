@@ -34,6 +34,12 @@ export function registerClientRouteLoaders(): void {
   registerRouteLoader('KaamWorkersPage', () =>
     import('../pages/KaamWorkersPage').then((m) => m.KaamWorkersPage)
   );
+  registerRouteLoader('KaamProfilePage', () =>
+    import('../pages/KaamProfilePage').then((m) => m.KaamProfilePage)
+  );
+  registerRouteLoader('KaamEmployerPage', () =>
+    import('../pages/KaamEmployerPage').then((m) => m.KaamEmployerPage)
+  );
   registerRouteLoader('AdminQuickEdit', () =>
     import('../components/AdminQuickEdit').then((m) => m.AdminQuickEdit)
   );

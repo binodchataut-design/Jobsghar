@@ -30,6 +30,8 @@ import {
   Check,
   ShieldCheck,
   User as UserIcon,
+  Building2,
+  Users,
 } from 'lucide-react';
 import { useRouter } from '../lib/router';
 import {
@@ -79,6 +81,8 @@ import type {
   SitePageSlug,
   SiteSettings,
   SubmissionContact,
+  EmployerProfile,
+  WorkerStatus,
 } from '../types/portal';
 import { formatJobLocation, isJobIncomplete } from '../types/portal';
 import { CompanyLogo } from '../components/CompanyLogo';
@@ -90,10 +94,27 @@ import { BlogFormPanel } from '../components/admin/BlogFormPanel';
 import { PagesSettingsPanel, type PagesSubTab } from '../components/admin/PagesSettingsPanel';
 import { ResumeAdminPanel } from '../components/admin/ResumeAdminPanel';
 import { PanVerificationPanel, IRD_PAN_SEARCH_URL } from '../components/admin/PanVerificationPanel';
+import { EmployersQueuePanel, WorkersQueuePanel } from '../components/admin/KaamAdminQueues';
 import { fetchFieldJobTapCountsAdmin } from '../lib/contactTaps';
+import {
+  fetchAllEmployersAdmin,
+  fetchAllWorkersAdmin,
+  updateEmployerVerifiedAdmin,
+  updateWorkerStatusAdmin,
+  type WorkerWithContact,
+} from '../lib/kaamAdmin';
 import { isSkilledFieldJob } from '../lib/skilledField';
 
-type AdminTab = 'dashboard' | 'pending' | 'jobs' | 'tenders' | 'blog' | 'resume' | 'pages';
+type AdminTab =
+  | 'dashboard'
+  | 'pending'
+  | 'jobs'
+  | 'employers'
+  | 'workers'
+  | 'tenders'
+  | 'blog'
+  | 'resume'
+  | 'pages';
 
 function formatTimeHHMM(date: Date): string {
   const hh = String(date.getHours()).padStart(2, '0');
@@ -139,6 +160,11 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
   }));
   const [jobsLoaded, setJobsLoaded] = useState(false);
   const [tendersLoaded, setTendersLoaded] = useState(false);
+  const [employers, setEmployers] = useState<EmployerProfile[]>([]);
+  const [workers, setWorkers] = useState<WorkerWithContact[]>([]);
+  const [employersError, setEmployersError] = useState<{ reason: string; technicalLine: string } | null>(null);
+  const [workersError, setWorkersError] = useState<{ reason: string; technicalLine: string } | null>(null);
+  const [kaamBusyId, setKaamBusyId] = useState<string | null>(null);
 
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -251,6 +277,8 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
     setLogosError(null);
     setPostsError(null);
     setCmsError(null);
+    setEmployersError(null);
+    setWorkersError(null);
     tapCountsSigRef.current = '';
 
     const jobsPromise = fetchAllJobsAdmin()
@@ -331,7 +359,41 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
         );
       });
 
-    await Promise.allSettled([jobsPromise, tendersPromise, logosPromise, postsPromise, cmsPromise]);
+    const employersPromise = fetchAllEmployersAdmin()
+      .then((items) => {
+        if (fetchSeqRef.current !== seq) return;
+        setEmployers(items);
+        setEmployersError(null);
+      })
+      .catch((err) => {
+        const detail = describeFirestoreFailure(err, 'admin');
+        console.error(`[JobsGhar Admin] Request failed: employers — ${detail.reason}`, err);
+        if (fetchSeqRef.current !== seq) return;
+        setEmployersError(detail);
+      });
+
+    const workersPromise = fetchAllWorkersAdmin()
+      .then((items) => {
+        if (fetchSeqRef.current !== seq) return;
+        setWorkers(items);
+        setWorkersError(null);
+      })
+      .catch((err) => {
+        const detail = describeFirestoreFailure(err, 'admin');
+        console.error(`[JobsGhar Admin] Request failed: workers — ${detail.reason}`, err);
+        if (fetchSeqRef.current !== seq) return;
+        setWorkersError(detail);
+      });
+
+    await Promise.allSettled([
+      jobsPromise,
+      tendersPromise,
+      logosPromise,
+      postsPromise,
+      cmsPromise,
+      employersPromise,
+      workersPromise,
+    ]);
     if (fetchSeqRef.current === seq) {
       setRefreshing(false);
     }
@@ -346,6 +408,8 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
       setTenders([]);
       setSavedLogos([]);
       setPosts([]);
+      setEmployers([]);
+      setWorkers([]);
       setJobsLoaded(false);
       setTendersLoaded(false);
       setPostsLoaded(false);
@@ -361,6 +425,8 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
       setLogosError(null);
       setPostsError(null);
       setCmsError(null);
+      setEmployersError(null);
+      setWorkersError(null);
       setLastRefreshedAt(null);
       setFieldTapCounts({});
       tapCountsSigRef.current = '';
@@ -389,6 +455,16 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
       document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [user, loadAdminRecords]);
+
+  const pendingEmployersCount = useMemo(
+    () => employers.filter((e) => !e.verified).length,
+    [employers]
+  );
+
+  const pendingWorkersCount = useMemo(
+    () => workers.filter((w) => w.status === 'pending').length,
+    [workers]
+  );
 
   const pendingJobsList = useMemo(() => {
     return jobs
@@ -530,7 +606,13 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
       return;
     }
 
-    if (tabParam === 'pending' || tabParam === 'dashboard' || tabParam === 'resume') {
+    if (
+      tabParam === 'pending' ||
+      tabParam === 'dashboard' ||
+      tabParam === 'resume' ||
+      tabParam === 'employers' ||
+      tabParam === 'workers'
+    ) {
       setActiveTab(tabParam);
       handledSearchRef.current = search;
       navigate('/admin', { replace: true });
@@ -922,6 +1004,46 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
     }
   };
 
+  const handleSetEmployerVerified = async (uid: string, verified: boolean) => {
+    setKaamBusyId(uid);
+    setError('');
+    setFeedback('');
+    try {
+      await updateEmployerVerifiedAdmin(uid, verified);
+      setEmployers((prev) =>
+        prev.map((emp) => (emp.id === uid ? { ...emp, verified } : emp))
+      );
+      setFeedback(
+        verified ? 'Employer PAN marked as verified.' : 'Employer verification removed.'
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not update employer verification.');
+    } finally {
+      setKaamBusyId(null);
+    }
+  };
+
+  const handleSetWorkerStatus = async (uid: string, status: WorkerStatus) => {
+    setKaamBusyId(uid);
+    setError('');
+    setFeedback('');
+    try {
+      await updateWorkerStatusAdmin(uid, status);
+      setWorkers((prev) =>
+        prev.map((w) => (w.id === uid ? { ...w, status } : w))
+      );
+      setFeedback(
+        status === 'active'
+          ? 'Worker profile approved and active.'
+          : 'Worker profile hidden.'
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not update worker profile status.');
+    } finally {
+      setKaamBusyId(null);
+    }
+  };
+
   const handleApprovePending = async (job: Job): Promise<boolean> => {
     if (job.submittedVia === 'field-form' && !job.panVerified) {
       setFeedback('');
@@ -1198,6 +1320,58 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 >
                   <Briefcase className="w-4 h-4" />
                   <span>Jobs ({jobs.length})</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'employers'}
+                  onClick={() => switchTab('employers')}
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    activeTab === 'employers'
+                      ? 'bg-[#1E4E8C] text-white shadow-xs'
+                      : 'text-[#1E4E8C] hover:bg-white/70'
+                  }`}
+                >
+                  <Building2 className="w-4 h-4" />
+                  <span>Employers</span>
+                  <span
+                    className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold tabular-nums ${
+                      pendingEmployersCount > 0
+                        ? 'bg-[#F5A623] text-[#1F2A37]'
+                        : activeTab === 'employers'
+                          ? 'bg-white/20 text-white'
+                          : 'bg-[#DCE8F6] text-[#1E4E8C]'
+                    }`}
+                  >
+                    {pendingEmployersCount}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'workers'}
+                  onClick={() => switchTab('workers')}
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    activeTab === 'workers'
+                      ? 'bg-[#1E4E8C] text-white shadow-xs'
+                      : 'text-[#1E4E8C] hover:bg-white/70'
+                  }`}
+                >
+                  <Users className="w-4 h-4" />
+                  <span>Workers</span>
+                  <span
+                    className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold tabular-nums ${
+                      pendingWorkersCount > 0
+                        ? 'bg-[#F5A623] text-[#1F2A37]'
+                        : activeTab === 'workers'
+                          ? 'bg-white/20 text-white'
+                          : 'bg-[#DCE8F6] text-[#1E4E8C]'
+                    }`}
+                  >
+                    {pendingWorkersCount}
+                  </span>
                 </button>
 
                 <button
@@ -2653,6 +2827,29 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   </div>
                 )}
               </div>
+            )}
+
+            {/* EMPLOYERS QUEUE TAB */}
+            {activeTab === 'employers' && (
+              <EmployersQueuePanel
+                employers={employers}
+                busyId={kaamBusyId}
+                loadError={employersError}
+                onRetry={() => void loadAdminRecords()}
+                onSetVerified={handleSetEmployerVerified}
+              />
+            )}
+
+            {/* WORKERS QUEUE TAB */}
+            {activeTab === 'workers' && (
+              <WorkersQueuePanel
+                workers={workers}
+                todayAd={todayAd}
+                busyId={kaamBusyId}
+                loadError={workersError}
+                onRetry={() => void loadAdminRecords()}
+                onSetStatus={handleSetWorkerStatus}
+              />
             )}
 
             {/* RESUME TAB */}

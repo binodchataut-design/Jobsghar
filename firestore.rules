@@ -26,8 +26,13 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isAdmin() {
+    function isNonAnonymousUser() {
       return isSignedIn()
+        && (!('firebase' in request.auth.token) || request.auth.token.firebase.sign_in_provider != 'anonymous');
+    }
+
+    function isAdmin() {
+      return isNonAnonymousUser()
         && (
           request.auth.uid == 'I4e7AtUovOapkSXontSlzdni3E72'
           || (
@@ -41,7 +46,7 @@ service cloud.firestore {
     }
 
     function isAgent() {
-      return isSignedIn()
+      return isNonAnonymousUser()
         && (
           request.auth.uid == 'Yp8pGScqUReH5lLhJ1PlSOx8Eui2'
           || request.auth.token.agent == true
@@ -51,6 +56,12 @@ service cloud.firestore {
 
     function isStaff() {
       return isAdmin() || isAgent();
+    }
+
+    function isVerifiedEmployer() {
+      return isNonAnonymousUser()
+        && exists(/databases/$(database)/documents/employers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/employers/$(request.auth.uid)).data.verified == true;
     }
 
     function isValidDateStr(val) {
@@ -906,13 +917,197 @@ service cloud.firestore {
     }
 
     match /agents/{agentId} {
-      allow get: if isSignedIn() && isValidId(agentId) && request.auth.uid == agentId;
+      allow get: if isNonAnonymousUser() && isValidId(agentId) && request.auth.uid == agentId;
       allow list, create, update, delete: if false;
     }
 
     match /admins/{adminId} {
-      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow get: if isNonAnonymousUser() && isValidId(adminId) && request.auth.uid == adminId;
       allow list, create, update, delete: if false;
+    }
+
+    function isValidWorkerWorkTypes(workTypes) {
+      return workTypes is list
+        && workTypes.size() >= 1
+        && workTypes.size() <= 12
+        && workTypes[0] is string
+        && workTypes.hasOnly([
+          'driver', 'helper', 'electrician', 'plumber', 'cook',
+          'securityGuard', 'deliveryRider', 'mason', 'carpenter',
+          'welder', 'cleaner', 'other'
+        ]);
+    }
+
+    function isValidWorker(data) {
+      return data.keys().hasAll([
+          'firstName', 'workTypes', 'district', 'area', 'experience',
+          'payType', 'payAmount', 'payNegotiable', 'note', 'whatsappViber',
+          'status', 'availableToday', 'availableDate', 'paused', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'firstName', 'workTypes', 'district', 'area', 'experience',
+          'payType', 'payAmount', 'payNegotiable', 'note', 'whatsappViber',
+          'status', 'availableToday', 'availableDate', 'paused', 'createdAt', 'updatedAt'
+        ])
+        && data.firstName is string && data.firstName.size() >= 2 && data.firstName.size() <= 40
+        && isValidWorkerWorkTypes(data.workTypes)
+        && isAllowedDistrict(data.district)
+        && data.area is string && data.area.size() <= 80
+        && data.experience is string && data.experience in ['notNeeded', 'oneYear', 'threeYears']
+        && data.payType is string && data.payType in ['daily', 'monthly']
+        && data.payNegotiable is bool
+        && (
+          (!data.payNegotiable && data.payAmount is int && data.payAmount >= 100 && data.payAmount <= 500000)
+          || (data.payNegotiable && (data.payAmount == null || (data.payAmount is int && data.payAmount >= 0 && data.payAmount <= 500000)))
+        )
+        && data.note is string && data.note.size() <= 140
+        && data.whatsappViber is bool
+        && data.status is string && data.status in ['pending', 'active', 'hidden']
+        && data.availableToday is bool
+        && data.availableDate is string && (data.availableDate == '' || isValidDateStr(data.availableDate))
+        && (!data.availableToday || isValidDateStr(data.availableDate))
+        && data.paused is bool;
+    }
+
+    function isValidWorkerContact(data) {
+      return data.keys().hasAll(['phone', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['phone', 'createdAt', 'updatedAt'])
+        && data.phone is string
+        && data.phone.size() >= 7
+        && data.phone.size() <= 20
+        && data.phone.matches('^[0-9+\\-\\s]{7,20}$');
+    }
+
+    match /workers/{uid} {
+      allow get: if isValidId(uid) && (
+        isAdmin()
+        || (isSignedIn() && request.auth.uid == uid)
+        || (isVerifiedEmployer() && existing().status == 'active' && existing().paused != true)
+      );
+      allow list: if isAdmin()
+        || (isVerifiedEmployer() && existing().status == 'active' && existing().paused != true);
+      allow create: if isSignedIn()
+        && isValidId(uid)
+        && request.auth.uid == uid
+        && isValidWorker(incoming())
+        && incoming().status == 'pending'
+        && incoming().availableToday == false
+        && incoming().availableDate == ''
+        && incoming().paused == false
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(uid) && (
+        (
+          isAdmin()
+          && isValidWorker(incoming())
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        )
+        || (
+          isSignedIn()
+          && request.auth.uid == uid
+          && existing().status != 'hidden'
+          && isValidWorker(incoming())
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (!incoming().availableToday || incoming().status == 'active')
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'firstName', 'workTypes', 'district', 'area', 'experience',
+            'payType', 'payAmount', 'payNegotiable', 'note', 'whatsappViber',
+            'availableToday', 'availableDate', 'paused', 'status', 'updatedAt'
+          ])
+          && (
+            incoming().status == existing().status
+            || (
+              incoming().status == 'pending'
+              && incoming().diff(existing()).affectedKeys().hasAny(['workTypes', 'district', 'note'])
+            )
+          )
+        )
+      );
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+
+    match /workerContacts/{uid} {
+      allow get: if isValidId(uid) && (
+        isAdmin()
+        || (isSignedIn() && request.auth.uid == uid)
+      );
+      allow list: if isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(uid)
+        && request.auth.uid == uid
+        && isValidWorkerContact(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(uid)
+        && request.auth.uid == uid
+        && isValidWorkerContact(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['phone', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+
+    function isValidEmployer(data) {
+      return data.keys().hasAll([
+          'businessName', 'contactName', 'phone', 'panNumber', 'district',
+          'verified', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'businessName', 'contactName', 'phone', 'panNumber', 'district',
+          'verified', 'createdAt', 'updatedAt'
+        ])
+        && data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 120
+        && data.contactName is string && data.contactName.size() >= 2 && data.contactName.size() <= 80
+        && data.phone is string
+        && data.phone.size() >= 7
+        && data.phone.size() <= 20
+        && data.phone.matches('^[0-9+\\-\\s]{7,20}$')
+        && data.panNumber is string
+        && data.panNumber.size() == 9
+        && data.panNumber.matches('^[0-9]{9}$')
+        && isAllowedDistrict(data.district)
+        && data.verified is bool;
+    }
+
+    match /employers/{uid} {
+      allow get: if isValidId(uid) && (
+        isAdmin()
+        || (isNonAnonymousUser() && request.auth.uid == uid)
+      );
+      allow list: if isAdmin();
+      allow create: if isNonAnonymousUser()
+        && isValidId(uid)
+        && request.auth.uid == uid
+        && isValidEmployer(incoming())
+        && incoming().verified == false
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(uid) && (
+        (
+          isAdmin()
+          && isValidEmployer(incoming())
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['verified', 'updatedAt'])
+        )
+        || (
+          isNonAnonymousUser()
+          && request.auth.uid == uid
+          && isValidEmployer(incoming())
+          && incoming().verified == false
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'businessName', 'contactName', 'phone', 'panNumber',
+            'district', 'verified', 'updatedAt'
+          ])
+        )
+      );
+      allow delete: if isAdmin() && isValidId(uid);
     }
   }
 }

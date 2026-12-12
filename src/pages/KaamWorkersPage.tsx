@@ -47,20 +47,28 @@ export function KaamWorkersPage() {
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 pt-1">
             <Link
-              to="/kaam/post"
+              to="/kaam/employer"
               className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-sm font-semibold transition-colors"
             >
+              <span>{copy.verifyBusinessCta}</span>
+              <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+            </Link>
+
+            <Link
+              to="/kaam/post"
+              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] border border-[#D4E6FA] text-[#1E4E8C] text-sm font-semibold transition-colors"
+            >
               <span>{copy.cta}</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             </Link>
 
             <Link
               to="/kaam"
               className="btn-secondary min-h-[48px] justify-center"
             >
-              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{copy.backToKaam}</span>
             </Link>
           </div>

@@ -122,7 +122,12 @@ function main() {
     '/terms',
   ];
 
-  const toolRoutes = ['/resume-builder/editor', '/resume-builder/print'];
+  const toolRoutes = [
+    '/resume-builder/editor',
+    '/resume-builder/print',
+    '/kaam/profile',
+    '/kaam/employer',
+  ];
 
   const sampleDynamicRoutes: string[] = [];
   if (data.jobs[0]) sampleDynamicRoutes.push(`/jobs/${data.jobs[0].slug}`);
@@ -172,6 +177,12 @@ function main() {
     }
     if (route === '/resume-builder/print' && !/noindex/i.test(out.headTags)) {
       errors.push('/resume-builder/print must render noindex');
+    }
+    if (route === '/kaam/profile' && !/noindex/i.test(out.headTags)) {
+      errors.push('/kaam/profile must render noindex');
+    }
+    if (route === '/kaam/employer' && !/noindex/i.test(out.headTags)) {
+      errors.push('/kaam/employer must render noindex');
     }
 
     const hrefs = extractInternalHrefs(out.html);

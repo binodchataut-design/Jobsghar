@@ -853,6 +853,28 @@ function resolvePageMetaInner(
     };
   }
 
+  if (cleanPath === '/kaam/profile') {
+    return {
+      title: 'Worker Profile – Kaam | JobsGhar',
+      description:
+        'Create and manage your free JobsGhar Kaam worker profile and daily availability status.',
+      canonicalUrl: `${base}/kaam/profile`,
+      robots: 'noindex, nofollow',
+      ogType: 'website',
+    };
+  }
+
+  if (cleanPath === '/kaam/employer') {
+    return {
+      title: 'Employer PAN Verification – Kaam | JobsGhar',
+      description:
+        'Sign in with Google and verify your 9-digit Nepal business PAN to access the Kaam Workers Board.',
+      canonicalUrl: `${base}/kaam/employer`,
+      robots: 'noindex, nofollow',
+      ogType: 'website',
+    };
+  }
+
   if (cleanPath === '/tenders') {
     const qs = new URLSearchParams(
       search ? (search.startsWith('?') ? search.slice(1) : search) : ''

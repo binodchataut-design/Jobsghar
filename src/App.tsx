@@ -478,6 +478,12 @@ function AppShell({
   } else if (cleanPath === '/kaam/workers') {
     const KaamWorkersComp = getRegisteredComponent('KaamWorkersPage');
     pageContent = KaamWorkersComp ? <KaamWorkersComp /> : <RouteChunkFallback />;
+  } else if (cleanPath === '/kaam/profile') {
+    const KaamProfileComp = getRegisteredComponent('KaamProfilePage');
+    pageContent = KaamProfileComp ? <KaamProfileComp /> : <RouteChunkFallback />;
+  } else if (cleanPath === '/kaam/employer') {
+    const KaamEmployerComp = getRegisteredComponent('KaamEmployerPage');
+    pageContent = KaamEmployerComp ? <KaamEmployerComp /> : <RouteChunkFallback />;
   } else if (cleanPath === '/tenders') {
     pageContent = (
       <TendersPage

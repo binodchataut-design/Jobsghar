@@ -11,6 +11,63 @@ export type JobCategory =
   | 'Skilled & Field'
   | 'Other';
 
+export type KaamWorkTypeKey =
+  | 'driver'
+  | 'helper'
+  | 'electrician'
+  | 'plumber'
+  | 'cook'
+  | 'securityGuard'
+  | 'deliveryRider'
+  | 'mason'
+  | 'carpenter'
+  | 'welder'
+  | 'cleaner'
+  | 'other';
+
+export type WorkerExperienceKey = 'notNeeded' | 'oneYear' | 'threeYears';
+export type WorkerPayType = 'daily' | 'monthly';
+export type WorkerStatus = 'pending' | 'active' | 'hidden';
+
+export interface WorkerProfile {
+  id: string;
+  firstName: string;
+  workTypes: KaamWorkTypeKey[];
+  district: string;
+  area: string;
+  experience: WorkerExperienceKey;
+  payType: WorkerPayType;
+  payAmount: number | null;
+  payNegotiable: boolean;
+  note: string;
+  whatsappViber: boolean;
+  status: WorkerStatus;
+  availableToday: boolean;
+  availableDate: string;
+  paused: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface WorkerContact {
+  id: string;
+  phone: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface EmployerProfile {
+  id: string;
+  businessName: string;
+  contactName: string;
+  phone: string;
+  panNumber: string;
+  district: string;
+  verified: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export type JobType = 'Full-time' | 'Part-time' | 'Contract' | 'Internship' | 'Remote';
 
 export type ExperienceLevel =

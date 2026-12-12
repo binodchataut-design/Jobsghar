@@ -666,6 +666,83 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["jobId", "jobSlug", "channel", "anonId", "createdAt"]
+    },
+    "WorkerProfile": {
+      "title": "WorkerProfile",
+      "description": "Public Kaam skilled/field worker profile (strictly excludes phone number).",
+      "type": "object",
+      "properties": {
+        "firstName": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "workTypes": { "type": "array", "description": "Selected work type keys (1-12 items)" },
+        "district": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "area": { "type": "string", "maxLength": 80 },
+        "experience": { "type": "string", "enum": ["notNeeded", "oneYear", "threeYears"] },
+        "payType": { "type": "string", "enum": ["daily", "monthly"] },
+        "payAmount": { "type": "integer" },
+        "payNegotiable": { "type": "boolean" },
+        "note": { "type": "string", "maxLength": 140 },
+        "whatsappViber": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "active", "hidden"] },
+        "availableToday": { "type": "boolean" },
+        "availableDate": { "type": "string", "maxLength": 10 },
+        "paused": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "firstName",
+        "workTypes",
+        "district",
+        "area",
+        "experience",
+        "payType",
+        "payAmount",
+        "payNegotiable",
+        "note",
+        "whatsappViber",
+        "status",
+        "availableToday",
+        "availableDate",
+        "paused",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkerContact": {
+      "title": "WorkerContact",
+      "description": "Private mobile phone record for a worker profile, isolated from public workers collection.",
+      "type": "object",
+      "properties": {
+        "phone": { "type": "string", "minLength": 7, "maxLength": 20, "pattern": "^[0-9+\\-\\s]{7,20}$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["phone", "createdAt", "updatedAt"]
+    },
+    "EmployerProfile": {
+      "title": "EmployerProfile",
+      "description": "Private Kaam employer verification record with 9-digit IRD PAN (readable only by owner and admin).",
+      "type": "object",
+      "properties": {
+        "businessName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "contactName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 20, "pattern": "^[0-9+\\-\\s]{7,20}$" },
+        "panNumber": { "type": "string", "minLength": 9, "maxLength": 9, "pattern": "^[0-9]{9}$" },
+        "district": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "verified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "businessName",
+        "contactName",
+        "phone",
+        "panNumber",
+        "district",
+        "verified",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -708,6 +785,18 @@
     "/contactTaps/{tapId}": {
       "schema": { "$ref": "#/entities/ContactTap" },
       "description": "Publicly creatable contact-tap log entries linked to published jobs; readable only by verified admins."
+    },
+    "/workers/{uid}": {
+      "schema": { "$ref": "#/entities/WorkerProfile" },
+      "description": "Kaam field/skilled worker profiles (no phone number stored here). Readable by owner or admin (and active non-paused profiles by verified employers)."
+    },
+    "/workerContacts/{uid}": {
+      "schema": { "$ref": "#/entities/WorkerContact" },
+      "description": "Private phone number for workers/{uid}. Owner and admin access only."
+    },
+    "/employers/{uid}": {
+      "schema": { "$ref": "#/entities/EmployerProfile" },
+      "description": "Private Kaam employer verification records with 9-digit PAN. Owner can read/create/edit (resets verified to false); admin can read all and set verified."
     }
   }
 }
