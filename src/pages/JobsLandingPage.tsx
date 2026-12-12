@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { ChevronRight, MapPin, Briefcase, FileText, ArrowRight } from 'lucide-react';
+import { ArrowRight, Briefcase, ChevronRight, FileText, MapPin, Phone, Star } from 'lucide-react';
 import type { FacetCounts, Job, PaginationMeta } from '../types/portal.ts';
 import { JOB_CATEGORIES } from '../types/portal.ts';
 import { Link } from '../lib/router.tsx';
 import { isJobExpired } from '../lib/bsDate.ts';
+import { splitFeaturedForPageOne } from '../lib/jobsView.ts';
 import {
   JOB_CATEGORY_INTROS,
   JOB_CATEGORY_NEPALI_INTROS,
@@ -24,7 +25,9 @@ import {
   useSiteLanguage,
 } from '../lib/i18n';
 import { JobCategoryIcon } from '../lib/domainIcons';
-import { JobCard } from '../components/JobCard.tsx';
+import { JobRow } from '../components/JobRow';
+import { JobsQuickTabs } from '../components/jobs/JobsQuickTabs';
+import { JobsMobileActionStrip, JobsSidebar } from '../components/jobs/JobsSidebar';
 import { PaginationNav } from '../components/PaginationNav.tsx';
 import { AdSlot } from '../components/AdSlot.tsx';
 import { PageHeader } from '../components/PageHeader';
@@ -276,86 +279,166 @@ export function JobsLandingPage({
         )}
       </PageHeader>
 
-      {/* Open Jobs or Thin-Page Helpful Suggestions */}
-      {totalOpenCount === 0 || visibleJobs.length === 0 ? (
-        <section className="ui-card p-8 sm:p-10 space-y-6">
-          <div className="space-y-2 max-w-2xl">
-            <h2 className="section-title">
-              {`${copy.noOpenPrefix} ${currentCatOrLocLabel} ${copy.noOpenSuffix}`}
-            </h2>
-            <p className="muted-text leading-relaxed">{copy.noOpenBody}</p>
-          </div>
+      {/* Quick Category Tabs */}
+      <JobsQuickTabs activeCategory={mode === 'category' ? (category ?? '') : ''} />
 
-          <div className="flex flex-wrap gap-3">
-            <Link to="/jobs" className="btn-primary">
-              <span>{copy.browseAllOpenJobs}</span>
-              <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-            </Link>
-            <Link to="/resume-builder" className="btn-secondary">
-              <FileText className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-              <span>{copy.buildYourCv}</span>
-            </Link>
-            <Link
-              to="/post-job"
-              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 active:scale-[0.98] text-[#1F2A37] text-sm font-semibold whitespace-nowrap transition-all"
-            >
-              <span>{copy.postJobFree}</span>
-            </Link>
-          </div>
-        </section>
-      ) : (
-        <section className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#5B6B7E]">
-            <p className="tabular-nums">
-              {copy.showingPage}{' '}
-              <span className="font-semibold text-[#1F2A37]">
-                {formatStatNumber(safePage, lang)}
-              </span>{' '}
-              {lang === 'ne' ? '/' : copy.of}{' '}
-              <span className="font-semibold text-[#1F2A37]">
-                {formatStatNumber(totalPages, lang)}
-              </span>{' '}
-              ({formatStatNumber(totalOpenCount, lang)}{' '}
-              {totalOpenCount === 1 ? copy.openListingSingular : copy.openListingsPlural})
-            </p>
-            <Link
-              to={
-                mode === 'category'
-                  ? `/jobs?category=${encodeURIComponent(category!)}`
-                  : `/jobs?location=${encodeURIComponent(district!)}`
-              }
-              className="text-xs font-semibold text-[#2F73BF] hover:text-[#1E4E8C] link-underline"
-            >
-              {copy.filterWithSearch} &rarr;
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
-            {visibleJobs.map((job, idx) => {
-              const slotNum = (idx + 1) / 6;
-              const showFeedAd =
-                totalOpenCount >= 3 &&
-                visibleJobs.length >= 3 &&
-                (idx + 1) % 6 === 0 &&
-                slotNum <= 3;
-              return (
-                <div key={job.id} className="contents">
-                  <RevealGridItem index={idx} className="h-full">
-                    <JobCard job={job} todayAd={todayAd} />
-                  </RevealGridItem>
-                  {showFeedAd && <AdSlot placement="jobs_feed" className="col-span-full" />}
+      {/* Open Jobs + Sidebar or Empty State */}
+      <div className="lg:grid lg:grid-cols-12 lg:gap-7 items-start">
+        <div className="lg:col-span-8 space-y-5">
+          {totalOpenCount === 0 || visibleJobs.length === 0 ? (
+            isSkilledField ? (
+              <section className="rounded-2xl bg-[#F0FDF9] border border-[#0F766E]/25 p-6 sm:p-8 space-y-5">
+                <div className="flex items-start gap-3.5">
+                  <span className="w-11 h-11 rounded-xl bg-[#0F766E] text-white flex items-center justify-center shrink-0">
+                    <Phone className="w-5 h-5" aria-hidden="true" />
+                  </span>
+                  <div className="space-y-1.5">
+                    <h2 className="font-heading text-lg sm:text-xl font-bold text-[#0F766E]">
+                      {copy.skilledEmptyTitle}
+                    </h2>
+                    <p className="text-sm sm:text-base text-[#1F2A37]/85 leading-relaxed">
+                      {copy.skilledEmptyBody}
+                    </p>
+                  </div>
                 </div>
-              );
-            })}
-          </div>
 
-          <PaginationNav
-            basePath={basePath}
-            currentPage={safePage}
-            totalPages={totalPages}
-          />
-        </section>
-      )}
+                <div className="flex flex-wrap gap-3">
+                  <Link
+                    to="/post-job?category=Skilled%20%26%20Field"
+                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-sm font-semibold whitespace-nowrap transition-colors"
+                  >
+                    <span>{copy.skilledEmptyCta}</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </Link>
+                  <Link to="/jobs" className="btn-secondary">
+                    <span>{copy.browseAllOpenJobs}</span>
+                  </Link>
+                </div>
+              </section>
+            ) : (
+              <section className="ui-card p-8 sm:p-10 space-y-6">
+                <div className="space-y-2 max-w-2xl">
+                  <h2 className="section-title">
+                    {`${copy.noOpenPrefix} ${currentCatOrLocLabel} ${copy.noOpenSuffix}`}
+                  </h2>
+                  <p className="muted-text leading-relaxed">{copy.noOpenBody}</p>
+                </div>
+
+                <div className="flex flex-wrap gap-3">
+                  <Link to="/jobs" className="btn-primary">
+                    <span>{copy.browseAllOpenJobs}</span>
+                    <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  </Link>
+                  <Link to="/resume-builder" className="btn-secondary">
+                    <FileText className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                    <span>{copy.buildYourCv}</span>
+                  </Link>
+                  <Link
+                    to="/post-job"
+                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 active:scale-[0.98] text-[#1F2A37] text-sm font-semibold whitespace-nowrap transition-all"
+                  >
+                    <span>{copy.postJobFree}</span>
+                  </Link>
+                </div>
+              </section>
+            )
+          ) : (
+            (() => {
+              const { featured, regular } = splitFeaturedForPageOne(
+                visibleJobs,
+                todayAd,
+                safePage === 1
+              );
+              const sampleJobSlug = visibleJobs[0]?.slug;
+              const combined = [...featured, ...regular];
+              const mobileStripAfterIndex = Math.min(4, combined.length - 1);
+
+              return (
+                <section className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#5B6B7E]">
+                    <p className="tabular-nums">
+                      {copy.showingPage}{' '}
+                      <span className="font-semibold text-[#1F2A37]">
+                        {formatStatNumber(safePage, lang)}
+                      </span>{' '}
+                      {lang === 'ne' ? '/' : copy.of}{' '}
+                      <span className="font-semibold text-[#1F2A37]">
+                        {formatStatNumber(totalPages, lang)}
+                      </span>{' '}
+                      ({formatStatNumber(totalOpenCount, lang)}{' '}
+                      {totalOpenCount === 1 ? copy.openListingSingular : copy.openListingsPlural})
+                    </p>
+                    <Link
+                      to={
+                        mode === 'category'
+                          ? `/jobs?category=${encodeURIComponent(category!)}`
+                          : `/jobs?location=${encodeURIComponent(district!)}`
+                      }
+                      className="text-xs font-semibold text-[#2F73BF] hover:text-[#1E4E8C] link-underline"
+                    >
+                      {copy.filterWithSearch} &rarr;
+                    </Link>
+                  </div>
+
+                  {featured.length > 0 && (
+                    <div className="rounded-2xl bg-[#FFFDF4] border border-[#F5A623]/35 p-3 sm:p-4 space-y-2.5">
+                      <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#9A5B00]">
+                        <Star className="w-3.5 h-3.5 fill-[#F5A623] text-[#D97706]" aria-hidden="true" />
+                        <span>{SITE_COPY[lang].jobs.featuredHeading}</span>
+                      </div>
+                      <div className="space-y-2.5">
+                        {featured.map((job, idx) => (
+                          <div key={job.id} className="space-y-2.5">
+                            <RevealGridItem index={idx}>
+                              <JobRow job={job} todayAd={todayAd} featured />
+                            </RevealGridItem>
+                            {idx === mobileStripAfterIndex && (
+                              <JobsMobileActionStrip sampleJobSlug={sampleJobSlug} />
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="space-y-3">
+                    {regular.map((job, rIdx) => {
+                      const globalIdx = featured.length + rIdx;
+                      const slotNum = (globalIdx + 1) / 6;
+                      const showFeedAd =
+                        totalOpenCount >= 3 &&
+                        visibleJobs.length >= 3 &&
+                        (globalIdx + 1) % 6 === 0 &&
+                        slotNum <= 3;
+                      return (
+                        <div key={job.id} className="space-y-3">
+                          <RevealGridItem index={globalIdx}>
+                            <JobRow job={job} todayAd={todayAd} />
+                          </RevealGridItem>
+                          {globalIdx === mobileStripAfterIndex && (
+                            <JobsMobileActionStrip sampleJobSlug={sampleJobSlug} />
+                          )}
+                          {showFeedAd && <AdSlot placement="jobs_feed" />}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <PaginationNav
+                    basePath={basePath}
+                    currentPage={safePage}
+                    totalPages={totalPages}
+                  />
+                </section>
+              );
+            })()
+          )}
+        </div>
+
+        <div className="lg:col-span-4">
+          <JobsSidebar sampleJobSlug={visibleJobs[0]?.slug} />
+        </div>
+      </div>
 
       {/* Related Categories & Nearby Districts */}
       <RevealSection>

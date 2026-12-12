@@ -148,7 +148,11 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
   const [logoSizeKb, setLogoSizeKb] = useState<number | null>(null);
 
   // Optional fields start blank; sensible defaults are applied on submit
-  const [category, setCategory] = useState<JobCategory | ''>('');
+  const [category, setCategory] = useState<JobCategory | ''>(() => {
+    if (typeof window === 'undefined') return '';
+    const raw = new URLSearchParams(window.location.search).get('category') || '';
+    return JOB_CATEGORIES.includes(raw as JobCategory) ? (raw as JobCategory) : '';
+  });
   const [location, setLocation] = useState('');
   const [jobType, setJobType] = useState<JobType | ''>('');
   const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel | ''>('');

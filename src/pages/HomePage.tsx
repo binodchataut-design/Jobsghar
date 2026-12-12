@@ -8,6 +8,8 @@ import {
   CheckCircle2,
   ShieldCheck,
   Calendar,
+  Phone,
+  Star,
 } from 'lucide-react';
 import type {
   BlogPost,
@@ -31,6 +33,7 @@ import {
   toNepaliDigits,
 } from '../lib/bsDate';
 import { jobCategoryToSlug, tenderSectorToSlug } from '../lib/landingData';
+import { getHomeVisibleCategories, groupHomeJobs } from '../lib/jobsView';
 import { calculateReadingTimeMinutes, getGuideCategoryPillClass } from '../lib/blogRenderer';
 import {
   SITE_COPY,
@@ -43,7 +46,7 @@ import {
   useSiteLanguage,
 } from '../lib/i18n';
 import { JobCategoryIcon, TenderSectorIcon } from '../lib/domainIcons';
-import { JobCard } from '../components/JobCard';
+import { HomeJobCard } from '../components/HomeJobCard';
 import { TenderRow } from '../components/TenderRow';
 import { AdSlot } from '../components/AdSlot';
 import { SECTION_H2_CLASS, SectionHeading } from '../components/SectionHeading';
@@ -376,15 +379,11 @@ export function HomePage({
   const totalOpenTenders = facetCounts?.totalOpenTenders ?? openTendersList.length;
   const activeDistrictCount = Object.values(districtCountsMap).filter((n) => n > 0).length;
 
-  const sortedOpenJobs = [...openJobsList].sort((a, b) => {
-    if (a.featured !== b.featured) return a.featured ? -1 : 1;
-    return b.publishedAt.localeCompare(a.publishedAt);
-  });
-  const topOpenJobs = sortedOpenJobs.slice(0, 6);
-  const latestJobs =
-    topOpenJobs.length > 1 && topOpenJobs.length % 2 === 1
-      ? topOpenJobs.slice(0, topOpenJobs.length - 1)
-      : topOpenJobs;
+  const {
+    featured: featuredHomeJobs,
+    latest: latestJobs,
+    skilledField: skilledFieldHomeJobs,
+  } = groupHomeJobs(openJobsList, todayAd);
 
   const latestTenders = [...tenders]
     .sort((a, b) => {
@@ -401,17 +400,7 @@ export function HomePage({
   const totalPublishedPostsCount = facetCounts?.totalPublishedPosts ?? publishedPosts.length;
   const latestPosts = publishedPosts.slice(0, 3);
 
-  const visibleCategories = JOB_CATEGORIES.map((cat, idx) => ({
-    cat,
-    idx,
-    count: categoryCountsMap[cat] ?? 0,
-  }))
-    .filter((c) => c.count > 0)
-    .sort((a, b) => {
-      if (b.count !== a.count) return b.count - a.count;
-      return a.idx - b.idx;
-    })
-    .slice(0, 6);
+  const visibleCategories = getHomeVisibleCategories(categoryCountsMap, 6);
 
   const sortedTenderSectors = TENDER_SECTORS.map((sector, idx) => ({
     sector,
@@ -509,10 +498,14 @@ export function HomePage({
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3">
                   {visibleCategories.map(({ cat, count }, idx) => {
                     const catStyle = CATEGORY_STYLE_MAP[cat] || CATEGORY_STYLE_MAP.Other;
+                    const isEmptySkilled = cat === 'Skilled & Field' && count === 0;
+                    const cardHref = isEmptySkilled
+                      ? '/post-job?category=Skilled%20%26%20Field'
+                      : `/jobs/category/${jobCategoryToSlug(cat)}`;
                     return (
                       <RevealGridItem key={cat} index={idx}>
                         <Link
-                          to={`/jobs/category/${jobCategoryToSlug(cat)}`}
+                          to={cardHref}
                           className={`group relative overflow-hidden rounded-xl bg-white border border-[#E2ECF7] ${catStyle.hoverBorder} px-2.5 py-2.5 sm:px-3.5 sm:py-3 min-h-[56px] flex items-center gap-2.5 sm:gap-3 min-w-0 shadow-[0_2px_8px_rgba(30,78,140,0.04)] hover:shadow-[0_8px_22px_rgba(30,78,140,0.1)] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] focus-visible:ring-offset-2`}
                         >
                           <span
@@ -533,9 +526,11 @@ export function HomePage({
                               {translateJobCategory(cat, lang)}
                             </p>
                             <p className="text-[12px] text-[#5B6B7E] mt-0.5 tabular-nums truncate">
-                              {`${formatStatNumber(count, lang)} ${
-                                count === 1 ? copy.openJobSingular : copy.openJobsPlural
-                              }`}
+                              {isEmptySkilled
+                                ? copy.skilledCategoryEmptyHint
+                                : `${formatStatNumber(count, lang)} ${
+                                    count === 1 ? copy.openJobSingular : copy.openJobsPlural
+                                  }`}
                             </p>
                           </div>
                           <span
@@ -561,52 +556,114 @@ export function HomePage({
         return (
           <section
             key="latestJobs"
-            className="page-container py-9 sm:py-14 border-t border-[#E2ECF7]"
+            className="page-container py-9 sm:py-14 border-t border-[#E2ECF7] space-y-8"
           >
-            <RevealSection>
-              <SectionHeading
-                title={copy.latestJobsTitle}
-                subtitle={copy.latestJobsSubtitle}
-                viewAllTo="/jobs"
-                viewAllLabel={copy.viewAllJobs}
-              />
-            </RevealSection>
-
-            {latestJobs.length === 0 ? (
-              <RevealSection>
-                <EmptyState
-                  variant="jobs"
-                  title={copy.noOpenJobsTitle}
-                  description={copy.noOpenJobsBody}
-                  actionLabel={copy.postJobCtaDefault}
-                  actionTo="/post-job"
-                />
-              </RevealSection>
-            ) : (
-              <>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-stretch">
-                  {latestJobs.map((job, idx) => (
-                    <RevealGridItem
-                      key={job.id}
-                      index={idx}
-                      className={`h-full ${idx >= 4 ? 'hidden sm:block' : ''}`}
-                    >
-                      <JobCard job={job} todayAd={todayAd} />
+            {featuredHomeJobs.length > 0 && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C] flex items-center gap-2">
+                    <Star className="w-5 h-5 fill-[#F5A623] text-[#D97706]" aria-hidden="true" />
+                    <span>{copy.featuredJobsHeading}</span>
+                  </h2>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 items-stretch">
+                  {featuredHomeJobs.map((job, idx) => (
+                    <RevealGridItem key={job.id} index={idx} className="h-full">
+                      <HomeJobCard job={job} todayAd={todayAd} featured />
                     </RevealGridItem>
                   ))}
                 </div>
-                <div className="sm:hidden mt-4">
-                  <Link to="/jobs" className="btn-secondary w-full group">
-                    <span>{copy.viewAllJobs}</span>
-                    <ArrowRight
-                      className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </div>
-              </>
+              </div>
             )}
+
+            <div className="space-y-4">
+              <RevealSection>
+                <SectionHeading
+                  title={copy.latestJobsTitle}
+                  subtitle={copy.latestJobsSubtitle}
+                  viewAllTo="/jobs"
+                  viewAllLabel={copy.viewAllJobs}
+                />
+              </RevealSection>
+
+              {latestJobs.length === 0 && featuredHomeJobs.length === 0 ? (
+                <RevealSection>
+                  <EmptyState
+                    variant="jobs"
+                    title={copy.noOpenJobsTitle}
+                    description={copy.noOpenJobsBody}
+                    actionLabel={copy.postJobCtaDefault}
+                    actionTo="/post-job"
+                  />
+                </RevealSection>
+              ) : latestJobs.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 items-stretch">
+                  {latestJobs.map((job, idx) => (
+                    <RevealGridItem key={job.id} index={idx} className="h-full">
+                      <HomeJobCard job={job} todayAd={todayAd} />
+                    </RevealGridItem>
+                  ))}
+                </div>
+              ) : null}
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <Link to="/jobs" className="btn-secondary group">
+                  <span>{copy.viewAllJobs}</span>
+                  <ArrowRight
+                    className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                </Link>
+              </div>
+            </div>
+
+            {/* Slim Teal Skilled & Field Jobs Strip */}
+            <div className="rounded-2xl bg-[#F0FDF9] border border-[#0F766E]/25 px-4 py-3.5 sm:px-5 sm:py-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-9 h-9 rounded-xl bg-[#0F766E] text-white flex items-center justify-center shrink-0">
+                    <Phone className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-heading text-sm font-bold text-[#0F766E]">
+                      {copy.skilledStripTitle}
+                    </p>
+                    {skilledFieldHomeJobs.length === 0 ? (
+                      <p className="text-xs text-[#1F2A37]/80">{copy.skilledStripEmpty}</p>
+                    ) : (
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-0.5">
+                        {skilledFieldHomeJobs.map((fj) => (
+                          <Link
+                            key={fj.id}
+                            to={`/jobs/${fj.slug}`}
+                            className="text-xs font-semibold text-[#1F2A37] hover:text-[#0F766E] underline underline-offset-2 truncate max-w-[200px]"
+                          >
+                            {fj.title}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <Link
+                  to={
+                    skilledFieldHomeJobs.length === 0
+                      ? '/post-job?category=Skilled%20%26%20Field'
+                      : '/jobs/category/skilled-field'
+                  }
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors"
+                >
+                  <span>
+                    {skilledFieldHomeJobs.length === 0
+                      ? copy.skilledStripPostCta
+                      : copy.skilledStripCta}
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
           </section>
         );
 

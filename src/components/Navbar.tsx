@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Briefcase, FileText, Megaphone, Menu, X } from 'lucide-react';
+import { ArrowRight, Briefcase, ChevronDown, FileText, Megaphone, Menu, Phone, X } from 'lucide-react';
 import type { SiteSettings } from '../types/portal';
 import { ANNOUNCEMENT_COLOR_STYLES, mergeSiteSettings } from '../lib/siteDefaults';
 import { Link, useRouter } from '../lib/router';
@@ -13,8 +13,11 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
   const { pathname } = useRouter();
   const { lang } = useSiteLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileJobsOpen, setMobileJobsOpen] = useState(false);
+  const [jobsMenuOpen, setJobsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef<HTMLElement | null>(null);
+  const jobsMenuRef = useRef<HTMLDivElement | null>(null);
 
   const settings = mergeSiteSettings(siteSettings);
   const copy = SITE_COPY[lang].nav;
@@ -61,10 +64,35 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Close mobile drawer on route change
+  // Close mobile drawer and jobs dropdown on route change
   useEffect(() => {
     setMobileOpen(false);
+    setJobsMenuOpen(false);
+    setMobileJobsOpen(false);
   }, [pathname]);
+
+  // Close desktop jobs dropdown on Escape or outside click
+  useEffect(() => {
+    if (!jobsMenuOpen || typeof window === 'undefined') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setJobsMenuOpen(false);
+      }
+    };
+    const onPointerDown = (e: MouseEvent | TouchEvent) => {
+      if (jobsMenuRef.current && !jobsMenuRef.current.contains(e.target as Node)) {
+        setJobsMenuOpen(false);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('touchstart', onPointerDown, { passive: true });
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('touchstart', onPointerDown);
+    };
+  }, [jobsMenuOpen]);
 
   // Close on Escape, tap outside, and lock page scroll while mobile drawer is open
   useEffect(() => {
@@ -202,6 +230,94 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
                 );
               }
 
+              if (item.key === 'jobs') {
+                return (
+                  <div
+                    key={item.to}
+                    ref={jobsMenuRef}
+                    className="relative"
+                    onMouseEnter={() => setJobsMenuOpen(true)}
+                    onMouseLeave={() => setJobsMenuOpen(false)}
+                    onFocus={() => setJobsMenuOpen(true)}
+                    onBlur={(e) => {
+                      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                        setJobsMenuOpen(false);
+                      }
+                    }}
+                  >
+                    <div className="inline-flex items-center gap-0.5">
+                      <Link
+                        to={item.to}
+                        ariaCurrent={active ? 'page' : undefined}
+                        className={`inline-flex items-center gap-1 text-[15px] font-medium whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-4 rounded-sm ${
+                          active
+                            ? 'text-[#1E4E8C] border-[#2F73BF] font-semibold'
+                            : 'text-[#1F2A37] border-transparent hover:text-[#1E4E8C] hover:border-[#2F73BF]/40'
+                        }`}
+                      >
+                        <span>{label}</span>
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                            jobsMenuOpen ? 'rotate-180' : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    </div>
+
+                    <div
+                      aria-label={copy.jobsMenuAria}
+                      className={`absolute left-0 top-full pt-2 z-50 w-72 transition-opacity duration-150 motion-reduce:transition-none ${
+                        jobsMenuOpen
+                          ? 'opacity-100 pointer-events-auto'
+                          : 'opacity-0 pointer-events-none'
+                      }`}
+                    >
+                      <div className="rounded-2xl bg-white border border-[#E2ECF7] shadow-[0_10px_28px_rgba(30,78,140,0.14)] p-2 space-y-1">
+                        <Link
+                          to="/jobs"
+                          onClick={() => setJobsMenuOpen(false)}
+                          className="block rounded-xl px-3 py-2 text-sm font-semibold text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-[#1E4E8C] transition-colors"
+                        >
+                          {copy.jobsAll}
+                        </Link>
+                        <Link
+                          to="/jobs/category/skilled-field"
+                          onClick={() => setJobsMenuOpen(false)}
+                          className="flex items-start gap-2.5 rounded-xl px-3 py-2 bg-[#F0FDF9] hover:bg-[#CCFBF1]/60 border border-[#0F766E]/20 transition-colors"
+                        >
+                          <span className="w-7 h-7 rounded-lg bg-[#0F766E] text-white flex items-center justify-center shrink-0 mt-0.5">
+                            <Phone className="w-3.5 h-3.5" aria-hidden="true" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-sm font-semibold text-[#0F766E]">
+                              {copy.jobsSkilled}
+                            </span>
+                            <span className="block text-xs text-[#1F2A37]/75 leading-snug">
+                              {copy.jobsSkilledHint}
+                            </span>
+                          </span>
+                        </Link>
+                        <Link
+                          to="/jobs/category/government"
+                          onClick={() => setJobsMenuOpen(false)}
+                          className="block rounded-xl px-3 py-2 text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-[#1E4E8C] transition-colors"
+                        >
+                          {copy.jobsGov}
+                        </Link>
+                        <Link
+                          to="/jobs/category/ngo-ingo"
+                          onClick={() => setJobsMenuOpen(false)}
+                          className="block rounded-xl px-3 py-2 text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-[#1E4E8C] transition-colors"
+                        >
+                          {copy.jobsNgo}
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+
               if (item.key === 'business') {
                 return (
                   <div key={item.to} className="relative group">
@@ -309,6 +425,80 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
               {regularMobileItems.map((item) => {
                 const active = isActive(item.to);
                 const label = getLabel(item.key);
+                if (item.key === 'jobs') {
+                  return (
+                    <div key={item.to} className="space-y-1">
+                      <div className="flex items-center gap-1">
+                        <Link
+                          to={item.to}
+                          ariaCurrent={active ? 'page' : undefined}
+                          onClick={() => setMobileOpen(false)}
+                          className={`flex-1 flex items-center min-h-[48px] px-3.5 py-2.5 rounded-xl text-[15px] leading-[1.45] transition-colors focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2 ${
+                            active
+                              ? 'bg-[#EAF3FC] text-[#1E4E8C] font-semibold border-l-[3px] border-[#2F73BF]'
+                              : 'text-[#1F2A37] font-medium hover:bg-[#EAF3FC]/60'
+                          }`}
+                        >
+                          {label}
+                        </Link>
+                        <button
+                          type="button"
+                          aria-expanded={mobileJobsOpen}
+                          aria-label={copy.jobsMenuAria}
+                          onClick={() => setMobileJobsOpen((v) => !v)}
+                          className="inline-flex items-center justify-center min-w-[44px] min-h-[48px] rounded-xl text-[#1E4E8C] hover:bg-[#EAF3FC]/70 cursor-pointer"
+                        >
+                          <ChevronDown
+                            className={`w-4 h-4 transition-transform ${
+                              mobileJobsOpen ? 'rotate-180' : ''
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      </div>
+                      {mobileJobsOpen && (
+                        <div className="pl-3 space-y-1">
+                          <Link
+                            to="/jobs"
+                            onClick={() => setMobileOpen(false)}
+                            className="flex items-center min-h-[44px] px-3 py-2 rounded-xl text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC]/60"
+                          >
+                            {copy.jobsAll}
+                          </Link>
+                          <Link
+                            to="/jobs/category/skilled-field"
+                            onClick={() => setMobileOpen(false)}
+                            className="flex items-start gap-2 min-h-[44px] px-3 py-2 rounded-xl bg-[#F0FDF9] border border-[#0F766E]/20"
+                          >
+                            <Phone className="w-4 h-4 text-[#0F766E] shrink-0 mt-0.5" aria-hidden="true" />
+                            <span>
+                              <span className="block text-sm font-semibold text-[#0F766E]">
+                                {copy.jobsSkilled}
+                              </span>
+                              <span className="block text-xs text-[#1F2A37]/75">
+                                {copy.jobsSkilledHint}
+                              </span>
+                            </span>
+                          </Link>
+                          <Link
+                            to="/jobs/category/government"
+                            onClick={() => setMobileOpen(false)}
+                            className="flex items-center min-h-[44px] px-3 py-2 rounded-xl text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC]/60"
+                          >
+                            {copy.jobsGov}
+                          </Link>
+                          <Link
+                            to="/jobs/category/ngo-ingo"
+                            onClick={() => setMobileOpen(false)}
+                            className="flex items-center min-h-[44px] px-3 py-2 rounded-xl text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC]/60"
+                          >
+                            {copy.jobsNgo}
+                          </Link>
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
                 return (
                   <Link
                     key={item.to}

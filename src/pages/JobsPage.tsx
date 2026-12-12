@@ -8,8 +8,9 @@ import {
   MapPin,
   RotateCcw,
   Search,
+  Star,
 } from 'lucide-react';
-import type { Job, PaginationMeta } from '../types/portal';
+import type { Job, JobCategory, PaginationMeta } from '../types/portal';
 import {
   JOB_CATEGORIES,
   JOB_TYPES,
@@ -20,6 +21,7 @@ import {
 import { useRouter } from '../lib/router';
 import { isJobExpired } from '../lib/bsDate';
 import { JOBS_PAGE_INTRO } from '../lib/landingData';
+import { splitFeaturedForPageOne } from '../lib/jobsView';
 import {
   SITE_COPY,
   formatStatNumber,
@@ -29,7 +31,9 @@ import {
   translateLocation,
   useSiteLanguage,
 } from '../lib/i18n';
-import { JobCard } from '../components/JobCard';
+import { JobRow } from '../components/JobRow';
+import { JobsQuickTabs } from '../components/jobs/JobsQuickTabs';
+import { JobsMobileActionStrip, JobsSidebar } from '../components/jobs/JobsSidebar';
 import { PaginationNav } from '../components/PaginationNav';
 import { AdSlot } from '../components/AdSlot';
 import { EmptyState } from '../components/EmptyState';
@@ -367,7 +371,10 @@ export function JobsPage({
         </div>
       </div>
 
-      {/* Result Count Above Grid */}
+      {/* Quick Category Tabs */}
+      <JobsQuickTabs activeCategory={category as JobCategory | ''} />
+
+      {/* Result Count Above List */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4 text-sm">
         <p className="text-[#5B6B7E] tabular-nums">{resultCountLabel}</p>
         {hasFilters && (
@@ -382,52 +389,99 @@ export function JobsPage({
         )}
       </div>
 
-      {/* Results Grid */}
-      {showSkeletons ? (
-        <JobCardSkeletonGrid count={6} />
-      ) : visibleJobs.length === 0 ? (
-        hasFilters ? (
-          <EmptyState
-            variant="search"
-            title={copy.noResultsTitle}
-            description={copy.noResultsBody}
-            actionLabel={copy.clearFilters}
-            onAction={handleClear}
-          />
-        ) : (
-          <EmptyState
-            variant="jobs"
-            title={copy.noOpenJobsTitle}
-            description={copy.noOpenJobsBody}
-            actionLabel={copy.postJobFree}
-            actionTo="/post-job"
-          />
-        )
-      ) : (
-        <>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-stretch">
-            {visibleJobs.map((job, idx) => {
-              const slotNum = (idx + 1) / 6;
-              const showFeedAd =
-                visibleJobs.length >= 3 && (idx + 1) % 6 === 0 && slotNum <= 3;
-              return (
-                <div key={job.id} className="contents">
-                  <RevealGridItem index={idx} className="h-full">
-                    <JobCard job={job} todayAd={todayAd} />
-                  </RevealGridItem>
-                  {showFeedAd && <AdSlot placement="jobs_feed" className="col-span-full" />}
-                </div>
+      {/* Results List + Sticky Sidebar */}
+      <div className="lg:grid lg:grid-cols-12 lg:gap-7 items-start">
+        <div className="lg:col-span-8 space-y-4">
+          {showSkeletons ? (
+            <JobCardSkeletonGrid count={6} />
+          ) : visibleJobs.length === 0 ? (
+            hasFilters ? (
+              <EmptyState
+                variant="search"
+                title={copy.noResultsTitle}
+                description={copy.noResultsBody}
+                actionLabel={copy.clearFilters}
+                onAction={handleClear}
+              />
+            ) : (
+              <EmptyState
+                variant="jobs"
+                title={copy.noOpenJobsTitle}
+                description={copy.noOpenJobsBody}
+                actionLabel={copy.postJobFree}
+                actionTo="/post-job"
+              />
+            )
+          ) : (
+            (() => {
+              const { featured, regular } = splitFeaturedForPageOne(
+                visibleJobs,
+                todayAd,
+                safePage === 1
               );
-            })}
-          </div>
-          <PaginationNav
-            basePath="/jobs"
-            currentPage={safePage}
-            totalPages={totalPages}
-            extraQuery={extraQuery}
-          />
-        </>
-      )}
+              const sampleJobSlug = visibleJobs[0]?.slug;
+              const combined = [...featured, ...regular];
+              const mobileStripAfterIndex = Math.min(4, combined.length - 1);
+
+              return (
+                <>
+                  {featured.length > 0 && (
+                    <div className="rounded-2xl bg-[#FFFDF4] border border-[#F5A623]/35 p-3 sm:p-4 space-y-2.5">
+                      <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#9A5B00]">
+                        <Star className="w-3.5 h-3.5 fill-[#F5A623] text-[#D97706]" aria-hidden="true" />
+                        <span>{copy.featuredHeading}</span>
+                      </div>
+                      <div className="space-y-2.5">
+                        {featured.map((job, idx) => (
+                          <div key={job.id} className="space-y-2.5">
+                            <RevealGridItem index={idx}>
+                              <JobRow job={job} todayAd={todayAd} featured />
+                            </RevealGridItem>
+                            {idx === mobileStripAfterIndex && (
+                              <JobsMobileActionStrip sampleJobSlug={sampleJobSlug} />
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="space-y-3">
+                    {regular.map((job, rIdx) => {
+                      const globalIdx = featured.length + rIdx;
+                      const slotNum = (globalIdx + 1) / 6;
+                      const showFeedAd =
+                        visibleJobs.length >= 3 && (globalIdx + 1) % 6 === 0 && slotNum <= 3;
+                      return (
+                        <div key={job.id} className="space-y-3">
+                          <RevealGridItem index={globalIdx}>
+                            <JobRow job={job} todayAd={todayAd} />
+                          </RevealGridItem>
+                          {globalIdx === mobileStripAfterIndex && (
+                            <JobsMobileActionStrip sampleJobSlug={sampleJobSlug} />
+                          )}
+                          {showFeedAd && <AdSlot placement="jobs_feed" />}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <PaginationNav
+                    basePath="/jobs"
+                    currentPage={safePage}
+                    totalPages={totalPages}
+                    extraQuery={extraQuery}
+                  />
+                </>
+              );
+            })()
+          )}
+        </div>
+
+        <div className="lg:col-span-4">
+          <JobsSidebar sampleJobSlug={visibleJobs[0]?.slug} />
+        </div>
+      </div>
     </div>
   );
 }
