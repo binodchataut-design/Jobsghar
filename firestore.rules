@@ -872,6 +872,11 @@ service cloud.firestore {
       allow read, write: if isStaff();
     }
 
+    match /newsroom_runs/{runId} {
+      allow read: if isAdmin();
+      allow write: if isStaff();
+    }
+
     match /agents/{agentId} {
       allow get: if isSignedIn() && isValidId(agentId) && request.auth.uid == agentId;
       allow list, create, update, delete: if false;

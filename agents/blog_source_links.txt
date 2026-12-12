@@ -1,0 +1,5 @@
+# Optional manual reference links per blog topic.
+# Format: <topic title or slug> | <url>
+# Example:
+# How to Format a Lok Sewa Bio-Data & CV in Nepal (Complete Checklist) | https://psc.gov.np/some-page
+# Non-official domains added here are allowed, but marked as "unofficial source" and cited as such.

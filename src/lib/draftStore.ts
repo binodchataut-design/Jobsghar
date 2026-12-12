@@ -767,3 +767,31 @@ export async function fetchAgentSourceStatsAdmin(): Promise<Record<string, Agent
   return map;
 }
 
+export interface NewsroomRunSummary {
+  finished_at: string;
+  mode: string;
+  only_blogs: boolean;
+  jobs_staged: number;
+  tenders_staged: number;
+  blogs_staged: number;
+  total_staged: number;
+  skipped: number;
+}
+
+export async function fetchLatestNewsroomRunAdmin(): Promise<NewsroomRunSummary | null> {
+  const snap = await getDoc(doc(db, 'newsroom_runs', 'latest'));
+  if (!snap.exists()) return null;
+  const d = snap.data();
+  return {
+    finished_at: String(d.finished_at || ''),
+    mode: String(d.mode || 'prod'),
+    only_blogs: Boolean(d.only_blogs),
+    jobs_staged: Number(d.jobs_staged || 0),
+    tenders_staged: Number(d.tenders_staged || 0),
+    blogs_staged: Number(d.blogs_staged || 0),
+    total_staged: Number(d.total_staged || 0),
+    skipped: Number(d.skipped || 0),
+  };
+}
+
+

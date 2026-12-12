@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -26,10 +27,10 @@ from config import (
 )
 from dateparse import normalize_ad_or_bs_date
 from media_extractor import extract_organization_logo, generate_blog_cover_image
-from scout import list_blog_topics_needing_source, run_scout
+from scout import get_last_blog_topic_report, list_blog_topics_needing_source, run_scout
 from social_card import maybe_generate_social_card
 from verifier import load_existing_state, verify_draft_quality, verify_item
-from writer_seo import check_blog_figures_against_sources, generate_writer_seo
+from writer_seo import check_blog_figures_against_sources, expand_blog_draft, generate_writer_seo
 
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -132,6 +133,37 @@ def write_source_stats_to_firestore(stats: list[SourceRunStat]) -> None:
         )
 
 
+def write_newsroom_run_to_firestore(
+    *,
+    mode: str,
+    only_blogs: bool,
+    jobs_staged: int,
+    tenders_staged: int,
+    blogs_staged: int,
+    total_staged: int,
+    skipped: int,
+) -> None:
+    """Persist the latest newsroom run summary to Firestore `newsroom_runs/latest`."""
+    db = get_firestore_client()
+    payload = {
+        "finished_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "mode": mode[:16],
+        "only_blogs": bool(only_blogs),
+        "jobs_staged": int(jobs_staged),
+        "tenders_staged": int(tenders_staged),
+        "blogs_staged": int(blogs_staged),
+        "total_staged": int(total_staged),
+        "skipped": int(skipped),
+    }
+    db.upsert_document(
+        "newsroom_runs",
+        "latest",
+        payload,
+        server_timestamp_fields=["updated_at"],
+        merge=False,
+    )
+
+
 def run_pipeline(
     *,
     mode: str = "test",
@@ -140,6 +172,7 @@ def run_pipeline(
     per_source: int | None = None,
     only: set[str] | None = None,
     verbose: bool = False,
+    only_blogs: bool = False,
 ) -> list[DraftDocument]:
     # Quota = ACCEPTED drafts per source (verified, non-duplicate, not expired).
     per_source_limit = per_source if per_source is not None else (3 if mode == "test" else 6)
@@ -150,7 +183,7 @@ def run_pipeline(
     print(
         f"=== JobsGhar Newsroom Pipeline (mode={mode}, per_source={per_source_limit}, "
         f"max_blogs_per_day={max_blogs_per_day}, dry_run={dry_run}, offline={offline}, "
-        f"only={sorted(only) if only else 'all'}) ==="
+        f"only={sorted(only) if only else ('blogs-only' if only_blogs else 'all')}) ==="
     )
 
     # 1. Load existing dedupe hashes, known source URLs, source rejection history & today's blog count
@@ -174,6 +207,7 @@ def run_pipeline(
         blog_category_counts=state.blog_category_counts,
         only=only,
         verbose=verbose,
+        only_blogs=only_blogs,
     )
     stats_by_id: dict[str, SourceRunStat] = {s.source_id: s for s in source_stats}
     skip_reasons_by_source: dict[str, list[str]] = {}
@@ -226,22 +260,55 @@ def run_pipeline(
             )
             continue
 
-        # 4b. Post-formatting quality gate (for blogs: retry ONCE if word count / sections fail)
+        # 4b. Post-formatting quality gate
+        # For blogs:
+        #   - 800..1,199 words -> up to 2 expansion passes (keep existing draft, deepen thinnest sections)
+        #   - < 800 words (or >= 1,200 missing sections) -> full-rewrite retry once
         quality_ok, quality_reason = verify_draft_quality(item, written)
-        if not quality_ok and item.type == "blog":
-            print(
-                f"  [RETRY] BLOG   | {item.title[:44]} -> {quality_reason}; retrying once..."
-            )
-            retry_written, retry_note = generate_writer_seo(
-                item, ver.resolved_deadline_ad, retry_feedback=quality_reason
-            )
-            if retry_written is not None:
-                written = retry_written
-                writer_note = retry_note
-                quality_ok, quality_reason = verify_draft_quality(item, written)
-            else:
-                quality_ok = False
-                quality_reason = retry_note or quality_reason
+        if item.type == "blog":
+            def _blog_words(w: object) -> int:
+                return len(re.findall(r"\S+", str(getattr(w, "summary_en", "") or "").strip()))
+
+            w_count = _blog_words(written)
+            print(f"  [BLOG]   | {item.title[:44]} -> attempt 1: {w_count} words")
+
+            if not quality_ok and 800 <= w_count < 1200:
+                for pass_no in (1, 2):
+                    print(
+                        f"  [EXPAND] | {item.title[:44]} -> pass {pass_no}/2 ({w_count} words)..."
+                    )
+                    exp_written, exp_note = expand_blog_draft(
+                        item, written, feedback=quality_reason
+                    )
+                    if exp_written is None:
+                        quality_ok = False
+                        quality_reason = exp_note or quality_reason
+                        break
+                    written = exp_written
+                    writer_note = exp_note
+                    w_count = _blog_words(written)
+                    print(
+                        f"  [BLOG]   | {item.title[:44]} -> expansion pass {pass_no}: {w_count} words"
+                    )
+                    quality_ok, quality_reason = verify_draft_quality(item, written)
+                    if quality_ok:
+                        break
+            elif not quality_ok:
+                print(
+                    f"  [RETRY]  | {item.title[:44]} -> {quality_reason}; full-rewrite retry..."
+                )
+                retry_written, retry_note = generate_writer_seo(
+                    item, ver.resolved_deadline_ad, retry_feedback=quality_reason
+                )
+                if retry_written is not None:
+                    written = retry_written
+                    writer_note = retry_note
+                    w_count = _blog_words(written)
+                    print(f"  [BLOG]   | {item.title[:44]} -> retry attempt: {w_count} words")
+                    quality_ok, quality_reason = verify_draft_quality(item, written)
+                else:
+                    quality_ok = False
+                    quality_reason = retry_note or quality_reason
 
         if not quality_ok:
             skipped += 1
@@ -502,6 +569,25 @@ def run_pipeline(
                 tally[key] = tally.get(key, 0) + 1
             print(f"  {sid:<18} " + "; ".join(f"{k} x{v}" for k, v in tally.items()))
 
+    blog_report = get_last_blog_topic_report()
+    if blog_report:
+        writable_rows = [r for r in blog_report if r.get("writable")]
+        non_writable_rows = [r for r in blog_report if not r.get("writable")]
+        ordered_rows = writable_rows[:10] + non_writable_rows[:10]
+        print(
+            f"\n=== Blog Topic Sources ({len(writable_rows)} writable / {len(blog_report)} evaluated) ==="
+        )
+        print(f"{'TOPIC':<48} | {'SOURCES':>7} | {'CHARS':>6} | WRITABLE")
+        print("-" * 78)
+        for row in ordered_rows:
+            print(
+                f"{str(row['topic'])[:48]:<48} | {int(row['sources_found']):>7} | "
+                f"{int(row['chars']):>6} | {'yes' if row['writable'] else 'no'}"
+            )
+            for fail in row.get("failures", []):
+                print(f"    ! failed URL: {fail}")
+        print("-" * 78)
+
     needs_source = list_blog_topics_needing_source()
     if needs_source:
         print(f"\n=== Blog Topics: Needs source material ({len(needs_source)}) ===")
@@ -538,6 +624,15 @@ def run_pipeline(
         f"Firestore write: {'SKIPPED (--dry-run)' if dry_run else 'WRITTEN'}"
     )
     if not dry_run:
+        write_newsroom_run_to_firestore(
+            mode=mode,
+            only_blogs=only_blogs,
+            jobs_staged=jobs_count,
+            tenders_staged=tenders_count,
+            blogs_staged=blogs_count,
+            total_staged=len(staged_drafts),
+            skipped=skipped,
+        )
         print(
             f"Firestore sync complete: {jobs_count} jobs, {tenders_count} tenders, "
             f"{blogs_count} blogs upserted ({len(source_stats)} source stats synced)"
@@ -570,6 +665,11 @@ def main() -> None:
         help="Comma-separated source ids to run (e.g. --only merojob,jobsnepal) to debug a single portal.",
     )
     parser.add_argument(
+        "--only-blogs",
+        action="store_true",
+        help="Run only blog topic scouting and drafting without scanning job/tender portals.",
+    )
+    parser.add_argument(
         "--verbose",
         action="store_true",
         help="Print sample links and rejected non-listing pages for each source.",
@@ -594,6 +694,7 @@ def main() -> None:
         per_source=args.per_source,
         only={x.strip() for x in args.only.split(",") if x.strip()} or None,
         verbose=args.verbose,
+        only_blogs=args.only_blogs,
     )
 
 

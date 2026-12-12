@@ -43,6 +43,21 @@ except Exception:
 
 SOURCES_PATH = AGENTS_DIR / "sources.yaml"
 REFERENCES_DIR = AGENTS_DIR / "references"
+AUTO_REFERENCES_DIR = REFERENCES_DIR / "auto"
+BLOG_SOURCE_DOMAINS_PATH = AGENTS_DIR / "blog_source_domains.txt"
+BLOG_SOURCE_LINKS_PATH = AGENTS_DIR / "blog_source_links.txt"
+BLOG_MIN_SOURCE_CHARS = 1500
+DEFAULT_OFFICIAL_BLOG_DOMAINS = {
+    "gov.np",
+    "dofe.gov.np",
+    "psc.gov.np",
+    "ppmo.gov.np",
+    "ird.gov.np",
+    "nrb.org.np",
+    "lawcommission.gov.np",
+    "giwmscdnone.gov.np",
+    "ilo.org",
+}
 
 BROWSER_HEADERS = {
     "User-Agent": (
@@ -1212,15 +1227,142 @@ def load_local_blog_reference(
     ]
 
 
+def load_blog_source_allowlist(domains_path: Path | None = None) -> set[str]:
+    """Load official/allowlisted blog source domains from agents/blog_source_domains.txt."""
+    path = domains_path or BLOG_SOURCE_DOMAINS_PATH
+    domains = set(DEFAULT_OFFICIAL_BLOG_DOMAINS)
+    if path.is_file():
+        for raw in path.read_text(encoding="utf-8", errors="ignore").splitlines():
+            line = raw.strip().lower()
+            if not line or line.startswith("#"):
+                continue
+            if line.startswith("www."):
+                line = line[4:]
+            domains.add(line)
+    return domains
+
+
+def is_official_blog_domain(url_or_host: str, allowlist: set[str] | None = None) -> bool:
+    """Return True if the URL's host ends with .gov.np or matches the official allowlist."""
+    raw = (url_or_host or "").strip()
+    if not raw:
+        return False
+    host = (urlparse(raw).hostname or raw).lower().strip()
+    if host.startswith("www."):
+        host = host[4:]
+    if not host or "." not in host:
+        return False
+    if host == "gov.np" or host.endswith(".gov.np"):
+        return True
+    allowed = allowlist if allowlist is not None else load_blog_source_allowlist()
+    return any(host == d or host.endswith("." + d) for d in allowed)
+
+
+def load_blog_source_links(links_path: Path | None = None) -> dict[str, list[str]]:
+    """
+    Parse `agents/blog_source_links.txt` lines of the form:
+      <topic title or slug> | <url>
+    Returns a map keyed by normalized lowercase topic title AND slug -> list of URLs.
+    """
+    path = links_path or BLOG_SOURCE_LINKS_PATH
+    mapping: dict[str, list[str]] = {}
+    if not path.is_file():
+        return mapping
+    for raw in path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "|" not in line:
+            continue
+        topic_part, url_part = line.split("|", 1)
+        key_raw = topic_part.strip().lower()
+        url = url_part.strip()
+        if not key_raw or not url.lower().startswith(("http://", "https://")):
+            continue
+        slug_key = slugify(key_raw, 72)
+        for k in (key_raw, slug_key):
+            if k:
+                urls = mapping.setdefault(k, [])
+                if url not in urls:
+                    urls.append(url)
+    return mapping
+
+
+def _is_robots_allowed(
+    url: str,
+    fetcher: _ResilientFetcher | None,
+    cache: dict[str, Any],
+) -> bool:
+    """Check robots.txt politely using RobotFileParser. Returns True if allowed or robots.txt unavailable."""
+    if fetcher is None:
+        return True
+    parsed = urlparse(url)
+    if not parsed.scheme or not parsed.netloc:
+        return False
+    origin = f"{parsed.scheme}://{parsed.netloc}"
+    if origin not in cache:
+        from urllib.robotparser import RobotFileParser
+
+        rp = RobotFileParser()
+        try:
+            st, txt, _ = fetcher.get(f"{origin}/robots.txt", render=False)
+            if st == 200 and txt:
+                rp.parse(txt.splitlines())
+                cache[origin] = rp
+            else:
+                cache[origin] = None
+        except Exception:
+            cache[origin] = None
+    rp_obj = cache.get(origin)
+    if rp_obj is None:
+        return True
+    try:
+        return bool(rp_obj.can_fetch("*", url))
+    except Exception:
+        return True
+
+
+def save_auto_blog_reference(
+    topic: str,
+    slug: str,
+    sources: list[dict[str, Any]],
+    auto_dir: Path | None = None,
+) -> Path | None:
+    """Save fetched reference text to `agents/references/auto/<slug>.md` with URLs & date header."""
+    if not slug or not sources:
+        return None
+    target_dir = auto_dir or AUTO_REFERENCES_DIR
+    target_dir.mkdir(parents=True, exist_ok=True)
+    fetched_on = today_nepal_ad().isoformat()
+    urls = [str(s.get("url") or "").strip() for s in sources if s.get("url")]
+    header = [
+        f"Title: {topic}",
+        f"Checked: {fetched_on}",
+        f"Sources: {', '.join(urls)}" if urls else "Sources: none",
+        "",
+    ]
+    blocks = []
+    for s in sources:
+        u = str(s.get("url") or "").strip()
+        tag = " [unofficial source]" if s.get("unofficial") else ""
+        txt = str(s.get("text") or "").strip()
+        if txt:
+            blocks.append(f"## {u}{tag}\n\n{txt}")
+    content = "\n".join(header) + "\n\n".join(blocks) + "\n"
+    out_path = target_dir / f"{slug}.md"
+    out_path.write_text(content, encoding="utf-8")
+    return out_path
+
+
 def list_blog_topics_needing_source(
     references_dir: Path | None = None,
     sources_path: Path | None = None,
+    links_path: Path | None = None,
 ) -> list[tuple[str, str]]:
     """
     Return [(topic, 'agents/references/<slug>.md'), ...] for every blog topic in sources.yaml
-    that has neither a local reference file nor any topic-specific reference_urls configured.
+    that has neither a local reference file nor any configured/manual reference URLs.
     """
     cfg = load_sources_config(sources_path or SOURCES_PATH)
+    manual_links = load_blog_source_links(links_path)
     missing: list[tuple[str, str]] = []
     for entry in cfg.get("blog_topics", []):
         topic = str(entry.get("topic") or "").strip()
@@ -1228,8 +1370,10 @@ def list_blog_topics_needing_source(
             continue
         slug = str(entry.get("slug") or slugify(topic, 72)).strip()
         local_refs = load_local_blog_reference(topic, slug, references_dir=references_dir)
+        auto_refs = load_local_blog_reference(topic, slug, references_dir=(references_dir or REFERENCES_DIR) / "auto")
         ref_urls = [str(u).strip() for u in (entry.get("reference_urls") or []) if str(u).strip()]
-        if not local_refs and not ref_urls:
+        extra_urls = manual_links.get(topic.lower(), []) + manual_links.get(slug.lower(), [])
+        if not local_refs and not auto_refs and not ref_urls and not extra_urls:
             missing.append((topic, f"agents/references/{slug}.md"))
     return missing
 
@@ -1238,44 +1382,75 @@ def _fetch_blog_reference_sources(
     urls: list[str],
     fetcher: _ResilientFetcher | None,
     skip_http: bool = False,
-) -> list[dict[str, str]]:
+    *,
+    allowlist: set[str] | None = None,
+    manual_urls: set[str] | None = None,
+    robots_cache: dict[str, Any] | None = None,
+) -> tuple[list[dict[str, Any]], list[str]]:
     """
     Fetch primary/official reference URLs for a blog topic before calling Gemini.
-    Automatically retries with Playwright (render=True) if plain HTTP returns a JS shell (< 250 chars).
-    Returns a list of {url, title, text, fetched_on} for URLs that loaded with readable text.
+    - `sources.yaml` URLs are fetched ONLY if on the official allowlist.
+    - `blog_source_links.txt` (`manual_urls`) are allowed even if unofficial, but marked `unofficial: True`.
+    - Respects robots.txt; never bypasses blocks.
+    Returns `(sources, failed_reasons)`.
     """
-    if skip_http or not urls or fetcher is None:
-        return []
+    if not urls:
+        return [], []
+    if skip_http or fetcher is None:
+        return [], [f"{u} (offline)" for u in urls[:4]]
+
     fetched_on = today_nepal_ad().isoformat()
-    results: list[dict[str, str]] = []
+    results: list[dict[str, Any]] = []
+    failures: list[str] = []
     seen: set[str] = set()
+    allowed = allowlist if allowlist is not None else load_blog_source_allowlist()
+    manual = manual_urls or set()
+    rb_cache = robots_cache if robots_cache is not None else {}
+
     for raw_url in urls[:4]:
         u = (raw_url or "").strip()
         if not u or u in seen:
             continue
         seen.add(u)
+        official = is_official_blog_domain(u, allowlist=allowed)
+        is_manual = u in manual
+        if not official and not is_manual:
+            failures.append(f"{u} (not on allowlist)")
+            continue
+        if not _is_robots_allowed(u, fetcher, rb_cache):
+            failures.append(f"{u} (blocked by robots.txt)")
+            continue
         try:
-            status, html, _ = fetcher.get(u)
+            status, html, err = fetcher.get(u)
             txt = ""
             page_title = u
+            if status in (403, 429, 503):
+                failures.append(f"{u} (blocked HTTP {status})")
+                continue
             if status == 200 and html:
                 soup = BeautifulSoup(html, "lxml")
                 if soup.title and soup.title.string:
                     page_title = " ".join(soup.title.string.split())[:140]
-                for tag in soup(["script", "style", "noscript", "svg"]):
+                for tag in soup(["script", "style", "noscript", "svg", "nav", "footer"]):
                     tag.decompose()
                 txt = " ".join(soup.get_text(" ", strip=True).split())
             if len(txt) < 250:
-                status2, html2, _ = fetcher.get(u, render=True)
+                status2, html2, err2 = fetcher.get(u, render=True)
+                if status2 in (403, 429, 503):
+                    failures.append(f"{u} (blocked HTTP {status2})")
+                    continue
                 if status2 == 200 and html2:
                     soup2 = BeautifulSoup(html2, "lxml")
                     if soup2.title and soup2.title.string:
                         page_title = " ".join(soup2.title.string.split())[:140]
-                    for tag in soup2(["script", "style", "noscript", "svg"]):
+                    for tag in soup2(["script", "style", "noscript", "svg", "nav", "footer"]):
                         tag.decompose()
                     txt2 = " ".join(soup2.get_text(" ", strip=True).split())
                     if len(txt2) > len(txt):
                         txt = txt2
+                elif status != 200:
+                    failures.append(f"{u} (blocked/error: HTTP {status2 or status} {err2 or err or ''})".strip())
+                    continue
             if len(txt) >= 120:
                 results.append(
                     {
@@ -1284,11 +1459,23 @@ def _fetch_blog_reference_sources(
                         "text": txt[:6000],
                         "fetched_on": fetched_on,
                         "kind": "web",
+                        "unofficial": "true" if not official else "",
                     }
                 )
-        except Exception:
+            else:
+                failures.append(f"{u} (empty: {len(txt)} chars)")
+        except Exception as exc:
+            failures.append(f"{u} (blocked/error: {type(exc).__name__})")
             continue
-    return results
+    return results, failures
+
+
+_LAST_BLOG_TOPIC_REPORT: list[dict[str, Any]] = []
+
+
+def get_last_blog_topic_report() -> list[dict[str, Any]]:
+    """Return per-topic source diagnostics from the most recent scout_blog_topics() run."""
+    return list(_LAST_BLOG_TOPIC_REPORT)
 
 
 def scout_blog_topics(
@@ -1300,14 +1487,22 @@ def scout_blog_topics(
 ) -> tuple[list[ScoutItem], list[SourceRunStat]]:
     """
     Select balanced blog topics across all BLOG_CATEGORIES (fewest drafts + posts first).
-    For each candidate topic, checks `agents/references/<topic-slug>.md` FIRST, then fetches
-    its topic-specific `reference_urls`. Topics with neither a local reference file nor a
-    loaded topic-specific page are skipped ('Needs source material').
+    For each candidate topic:
+      1) Check `agents/references/<topic-slug>.md` first.
+      2) Otherwise fetch allowlisted `reference_urls` and `agents/blog_source_links.txt` URLs
+         (saving >= 1,500 chars to `agents/references/auto/<slug>.md`), or fall back to existing `auto/<slug>.md`.
+      3) Topic is writable only if combined source text is >= 1,500 chars.
     """
+    global _LAST_BLOG_TOPIC_REPORT
+    _LAST_BLOG_TOPIC_REPORT = []
+
     if max_items <= 0:
         return [], []
 
     cfg = load_sources_config()
+    allowlist = load_blog_source_allowlist()
+    manual_links_map = load_blog_source_links()
+    robots_cache: dict[str, Any] = {}
     blog_stats: list[SourceRunStat] = []
     own_fetcher = fetcher is None
     if own_fetcher and not skip_http:
@@ -1346,7 +1541,6 @@ def scout_blog_topics(
             norm = normalize_blog_category(cat)
             cat_counts[norm] = cat_counts.get(norm, 0) + int(cnt)
 
-        # Rank all remaining topics balanced across BLOG_CATEGORIES (fewest drafts + posts first)
         ordered_candidates = _select_balanced_blog_topics(evergreen, len(evergreen), category_counts=cat_counts)
 
         healthy_blog_src = blog_stats[0].source_id if blog_stats else "merojob-blog"
@@ -1354,44 +1548,80 @@ def scout_blog_topics(
         skipped_no_source: list[str] = []
 
         for entry in ordered_candidates:
-            if len(items) >= max_items:
-                break
             topic = str(entry["topic"]).strip()
             slug = str(entry.get("slug") or slugify(topic, 72)).strip()
-            ref_urls = [str(u).strip() for u in (entry.get("reference_urls") or []) if str(u).strip()]
+            yaml_urls = [str(u).strip() for u in (entry.get("reference_urls") or []) if str(u).strip()]
+            manual_urls_list = list(dict.fromkeys(
+                manual_links_map.get(topic.lower(), []) + manual_links_map.get(slug.lower(), [])
+            ))
+            ref_urls = list(dict.fromkeys(yaml_urls + manual_urls_list))
 
-            # 1. Local reference file ALWAYS checked and placed first
+            # 1. Manual local reference file ALWAYS checked and placed first
             local_refs = load_local_blog_reference(topic, slug)
-            # 2. Topic-specific reference_urls fetched next
-            url_refs = _fetch_blog_reference_sources(ref_urls, fetcher, skip_http=skip_http)
-            fetched_sources = local_refs + url_refs
+            url_refs: list[dict[str, Any]] = []
+            failures: list[str] = []
 
-            if not fetched_sources:
+            if not local_refs:
+                # 2. Fetch allowlisted reference_urls + manual blog_source_links.txt URLs
+                url_refs, failures = _fetch_blog_reference_sources(
+                    ref_urls,
+                    fetcher,
+                    skip_http=skip_http,
+                    allowlist=allowlist,
+                    manual_urls=set(manual_urls_list),
+                    robots_cache=robots_cache,
+                )
+                fetched_chars = sum(len(str(s.get("text") or "")) for s in url_refs)
+                if fetched_chars >= BLOG_MIN_SOURCE_CHARS:
+                    save_auto_blog_reference(topic, slug, url_refs)
+                else:
+                    # Fall back to previously saved auto reference if available
+                    auto_refs = load_local_blog_reference(topic, slug, references_dir=AUTO_REFERENCES_DIR)
+                    if auto_refs and sum(len(str(s.get("text") or "")) for s in auto_refs) >= BLOG_MIN_SOURCE_CHARS:
+                        url_refs = auto_refs
+
+            fetched_sources = local_refs + url_refs
+            total_chars = sum(len(str(s.get("text") or "")) for s in fetched_sources)
+            writable = total_chars >= BLOG_MIN_SOURCE_CHARS
+
+            _LAST_BLOG_TOPIC_REPORT.append(
+                {
+                    "topic": topic,
+                    "slug": slug,
+                    "sources_found": len(fetched_sources),
+                    "chars": total_chars,
+                    "writable": writable,
+                    "failures": failures,
+                }
+            )
+
+            if not writable:
                 skipped_no_source.append(f"{topic} (agents/references/{slug}.md)")
                 continue
 
-            reader = str(entry.get("reader") or "Nepal job seeker").strip()
-            primary_url = next((s["url"] for s in fetched_sources if s.get("url")), "") or (
-                ref_urls[0] if ref_urls else "https://jobsghar.com/blog"
-            )
-            items.append(
-                ScoutItem(
-                    type="blog",
-                    source_id=healthy_blog_src,
-                    title=topic,
-                    organization="JobsGhar Editorial",
-                    location="Nepal",
-                    category=normalize_blog_category(entry.get("category", "Career Advice")),
-                    source_url=primary_url,
-                    source_name="JobsGhar Editorial Scout",
-                    source_trusted=True,
-                    raw_text=f"Write a thorough, original Nepal career guide for {reader} about: {topic}.",
-                    keywords_hint=entry.get("keywords", []),
-                    blog_reader=reader,
-                    reference_urls=ref_urls,
-                    fetched_sources=fetched_sources,
+            if len(items) < max_items:
+                reader = str(entry.get("reader") or "Nepal job seeker").strip()
+                primary_url = next((s["url"] for s in fetched_sources if s.get("url")), "") or (
+                    ref_urls[0] if ref_urls else "https://jobsghar.com/blog"
                 )
-            )
+                items.append(
+                    ScoutItem(
+                        type="blog",
+                        source_id=healthy_blog_src,
+                        title=topic,
+                        organization="JobsGhar Editorial",
+                        location="Nepal",
+                        category=normalize_blog_category(entry.get("category", "Career Advice")),
+                        source_url=primary_url,
+                        source_name="JobsGhar Editorial Scout",
+                        source_trusted=True,
+                        raw_text=f"Write a thorough, original Nepal career guide for {reader} about: {topic}.",
+                        keywords_hint=entry.get("keywords", []),
+                        blog_reader=reader,
+                        reference_urls=[str(s.get("url") or "") for s in fetched_sources if s.get("url")] or ref_urls,
+                        fetched_sources=fetched_sources,
+                    )
+                )
 
         if blog_stats and skipped_no_source:
             blog_stats[0].debug_samples.extend(f"NEEDS-SOURCE {s}" for s in skipped_no_source)
@@ -1566,6 +1796,7 @@ def run_scout(
     blog_category_counts: dict[str, int] | None = None,
     only: set[str] | None = None,
     verbose: bool = False,
+    only_blogs: bool = False,
 ) -> tuple[list[ScoutItem], list[SourceRunStat]]:
     """
     Fetch listings across ALL enabled Tier 1, Tier 2, and Tier 3 sources using deterministic
@@ -1573,8 +1804,8 @@ def run_scout(
     Each source is isolated in a try/except block so one failing portal never blocks the rest.
     """
     cfg = load_sources_config()
-    sources = sorted(cfg.get("sources", []), key=lambda s: int(s.get("tier", 2)))
-    if only:
+    sources = [] if only_blogs else sorted(cfg.get("sources", []), key=lambda s: int(s.get("tier", 2)))
+    if only and not only_blogs:
         sources = [s for s in sources if s.get("id") in only]
     delay = float(os.getenv("AGENT_REQUEST_DELAY_SEC", "0.6"))
     timeout = float(os.getenv("AGENT_HTTP_TIMEOUT_SEC", "14"))
@@ -1729,7 +1960,7 @@ def run_scout(
                     )
                 time.sleep(delay * 0.5)
 
-            if not only or any(o.endswith("-blog") for o in only):
+            if only_blogs or not only or any(o.endswith("-blog") for o in only):
                 try:
                     blog_items, blog_stats = scout_blog_topics(
                         max_items=blog_limit,
@@ -1752,7 +1983,7 @@ def run_scout(
         )
         all_stats.extend(blog_stats)
 
-    if allow_offline_fallback and not discovered:
+    if allow_offline_fallback and not discovered and not only_blogs:
         discovered.extend(_build_offline_test_fixtures())
 
     results = list(discovered)

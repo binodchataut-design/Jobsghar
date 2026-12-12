@@ -54,12 +54,14 @@ import {
   deleteDraftAdmin,
   fetchAgentSourceStatsAdmin,
   fetchAllDraftsAdmin,
+  fetchLatestNewsroomRunAdmin,
   normalizeBlogCategory,
   normalizeJobCategory,
   normalizeTenderSector,
   rejectDraftAdmin,
   updateDraftAdmin,
   type AgentSourceStat,
+  type NewsroomRunSummary,
 } from '../lib/draftStore';
 import { Link } from '../lib/router';
 import { ConfirmDialog } from '../components/admin/ConfirmDialog';
@@ -79,6 +81,43 @@ function formatDraftError(err: unknown): string {
     return 'Permission denied. Publish the updated firestore.rules in Firebase Console first.';
   }
   return msg || 'Operation failed. Please try again.';
+}
+
+function formatNepalDateTime(iso: string): string {
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return iso || 'Unknown';
+  try {
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Kathmandu',
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    }).format(new Date(ms));
+  } catch {
+    return iso;
+  }
+}
+
+function getNextScheduledNepalRunLabel(): string {
+  // Schedule is every 6 hours at 00:00, 06:00, 12:00, 18:00 Nepal time (UTC+05:45)
+  const nptOffsetMs = (5 * 60 + 45) * 60 * 1000;
+  const nowNpt = new Date(Date.now() + nptOffsetMs);
+  const h = nowNpt.getUTCHours();
+  const nextSlot = h < 6 ? 6 : h < 12 ? 12 : h < 18 ? 18 : 24;
+  const displayHour = nextSlot % 24;
+  const hh = String(displayHour).padStart(2, '0');
+  const dayNote = nextSlot === 24 ? ' (midnight)' : '';
+  return `${hh}:00 Nepal time${dayNote}`;
+}
+
+function isRunOlderThan8Hours(iso: string | undefined): boolean {
+  if (!iso) return true;
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return true;
+  return Date.now() - ms > 8 * 3600 * 1000;
 }
 
 function ConfidencePill({ score }: { score: DraftConfidence }) {
@@ -142,6 +181,7 @@ export function AdminReviewQueuePage({
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [sourcesPanelOpen, setSourcesPanelOpen] = useState(false);
   const [sourceStats, setSourceStats] = useState<Record<string, AgentSourceStat>>({});
+  const [latestRun, setLatestRun] = useState<NewsroomRunSummary | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -173,12 +213,14 @@ export function AdminReviewQueuePage({
   const loadDrafts = useCallback(async () => {
     setLoading(true);
     try {
-      const [items, stats] = await Promise.all([
+      const [items, stats, runSummary] = await Promise.all([
         fetchAllDraftsAdmin(),
         fetchAgentSourceStatsAdmin().catch(() => ({} as Record<string, AgentSourceStat>)),
+        fetchLatestNewsroomRunAdmin().catch(() => null),
       ]);
       setDrafts(items);
       setSourceStats(stats);
+      setLatestRun(runSummary);
     } catch (err) {
       setToast({ type: 'error', text: formatDraftError(err) });
     } finally {
@@ -563,6 +605,25 @@ export function AdminReviewQueuePage({
           <p className="text-xs sm:text-sm text-[#5B6B7E]">
             Automated agent drafts stage here first. Nothing goes live until you review and approve.
           </p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs text-[#5B6B7E]">
+            <span>
+              <strong className="font-semibold text-[#1F2A37]">Last newsroom run:</strong>{' '}
+              {latestRun?.finished_at
+                ? `${formatNepalDateTime(latestRun.finished_at)} Nepal time - ${latestRun.jobs_staged} jobs, ${latestRun.tenders_staged} RFQ, ${latestRun.blogs_staged} blogs staged`
+                : 'Not recorded yet'}
+            </span>
+            <span className="text-[#DCE8F6]" aria-hidden="true">|</span>
+            <span>
+              <strong className="font-semibold text-[#1F2A37]">Next scheduled run:</strong> about{' '}
+              {getNextScheduledNepalRunLabel()}
+            </span>
+          </div>
+          {isRunOlderThan8Hours(latestRun?.finished_at) && (
+            <p className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium mt-1">
+              <AlertTriangle className="w-3.5 h-3.5 text-[#F5A623] shrink-0" />
+              <span>Newsroom has not run recently - check GitHub Actions</span>
+            </p>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

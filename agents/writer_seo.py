@@ -738,6 +738,97 @@ def _jobsghar_next_step_link(category: str) -> tuple[str, str]:
     return "Browse Verified Jobs in Nepal on JobsGhar", "/jobs"
 
 
+def _build_blog_sources_context(fetched_sources: list[dict[str, Any]], today_str: str) -> str:
+    src_blocks = []
+    for idx, src in enumerate(fetched_sources, 1):
+        tags: list[str] = []
+        if src.get("kind") == "local":
+            tags.append("local reference file — primary")
+        if src.get("unofficial"):
+            tags.append("unofficial source — cite as unofficial source")
+        origin_tag = f" ({'; '.join(tags)})" if tags else ""
+        src_blocks.append(
+            f"[Source {idx}{origin_tag}]\n"
+            f"Title: {src.get('title', src.get('url', ''))}\n"
+            f"URL: {src.get('url', '')}\n"
+            f"Checked on: {src.get('fetched_on', today_str)}\n"
+            f"Text:\n{str(src.get('text', ''))[:7000]}\n"
+        )
+    return "\n---\n".join(src_blocks)
+
+
+def expand_blog_draft(
+    item: ScoutItem,
+    existing_draft: WriterSeoOutput,
+    feedback: str = "",
+) -> tuple[Optional[WriterSeoOutput], Optional[str]]:
+    """
+    Deepen an existing 800-1,199 word blog draft without rewriting from scratch.
+    Sends Gemini the existing draft + the exact same source material and asks it to
+    expand the thinnest sections (worked examples, checklists, step-by-step, common
+    mistakes, FAQ) using ONLY facts present in the sources.
+    """
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    model_name = os.getenv("GEMINI_TEXT_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
+    if not api_key:
+        return None, "Skipped: GEMINI_API_KEY is not set"
+
+    fetched_sources = item.fetched_sources or []
+    if not fetched_sources:
+        return None, "Needs source material"
+
+    try:
+        from google import genai  # type: ignore
+        from google.genai import types  # type: ignore
+        from config import today_nepal_ad
+
+        today_str = today_nepal_ad().isoformat()
+        reader = item.blog_reader or "Nepal job seekers and professionals"
+        cta_label, cta_path = _jobsghar_next_step_link(item.category)
+        sources_context = _build_blog_sources_context(fetched_sources, today_str)
+        current_words = len(re.findall(r"\S+", (existing_draft.summary_en or "").strip()))
+
+        prompt = (
+            "You are JobsGhar's senior editorial writer expanding an existing draft that is slightly too short.\n"
+            f"The current draft is {current_words} words. Expand it to 1,400 to 1,700 words (strictly >= 1,200 words).\n"
+            "Do NOT rewrite from scratch or discard good sections. Keep the structure and deepen ONLY the thinnest sections: "
+            "the step-by-step explanation, worked Nepal example, common mistakes, checklist, and Frequently Asked Questions.\n"
+            "STRICT FACTUALITY RULES:\n"
+            "- Use ONLY facts, rules, steps, dates, fees, and numbers explicitly present in the provided source text below.\n"
+            "- NEVER invent statistics, studies, salaries, fees, dates, or unsupported claims.\n"
+            "- Keep all required sections: intro, `## Key Points`, step-by-step `##`/`###` headings, `## Example: ...`, "
+            "`## Common Mistakes and How to Avoid Them`, `## Checklist`, `## Frequently Asked Questions`, "
+            f"`## Next Step` with `[{cta_label}]({cta_path})`, and `## Sources` (marking any unofficial source as `(unofficial source)`) "
+            f"ending with `Information checked on {today_str}`.\n"
+            "- NEVER use markdown tables (`| col | col |`).\n"
+            + (f"- Issues to fix from previous check: {feedback}\n" if feedback else "")
+            + f"\nTopic: {item.title}\nTarget reader: {reader}\nCategory: {item.category}\n\n"
+            f"EXISTING DRAFT TO EXPAND:\n{existing_draft.summary_en}\n\n"
+            f"PROVIDED REFERENCE SOURCES:\n{sources_context}\n"
+        )
+
+        client = genai.Client(api_key=api_key)
+        resp = call_gemini_with_rate_limit(
+            lambda: client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    response_schema=BlogAiExtraction,
+                    temperature=0.3,
+                ),
+            ),
+            label=f"BLOG EXPAND '{item.title[:40]}'",
+            api_key=api_key,
+        )
+        parsed = BlogAiExtraction.model_validate_json(resp.text)
+        return format_blog_output(parsed, item), None
+    except Exception as exc:
+        err_detail = f"{type(exc).__name__}: {str(exc)[:240]}"
+        print(f"[GEMINI ERROR] BLOG EXPAND '{item.title[:56]}': {err_detail}")
+        return None, f"Gemini error: {err_detail}"
+
+
 def generate_writer_seo(
     item: ScoutItem,
     deadline_ad: str,
@@ -777,17 +868,7 @@ def generate_writer_seo(
                 print(f"[BLOG SKIP] '{item.title[:60]}' -> {reason}")
                 return None, reason
 
-            src_blocks = []
-            for idx, src in enumerate(fetched_sources, 1):
-                origin_tag = " (local reference file — primary)" if src.get("kind") == "local" else ""
-                src_blocks.append(
-                    f"[Source {idx}{origin_tag}]\n"
-                    f"Title: {src.get('title', src.get('url', ''))}\n"
-                    f"URL: {src.get('url', '')}\n"
-                    f"Checked on: {src.get('fetched_on', today_str)}\n"
-                    f"Text:\n{src.get('text', '')[:7000]}\n"
-                )
-            sources_context = "\n---\n".join(src_blocks)
+            sources_context = _build_blog_sources_context(fetched_sources, today_str)
 
             study_plan_rule = (
                 "- STUDY PLAN REQUIREMENT: Include a concrete **week-by-week study plan** (Week 1, Week 2, ...) "
@@ -798,7 +879,7 @@ def generate_writer_seo(
 
             retry_block = (
                 f"\nIMPORTANT — PREVIOUS DRAFT FAILED QUALITY CHECK: {retry_feedback}\n"
-                "Fix every issue listed above in this rewritten draft (ensure 1,300 to 1,800 words, strictly >= 1,200 words, and all required sections).\n"
+                "Fix every issue listed above in this rewritten draft (ensure 1,400 to 1,700 words, strictly >= 1,200 words, and all required sections).\n"
                 if retry_feedback
                 else ""
             )
@@ -806,7 +887,7 @@ def generate_writer_seo(
             prompt = (
                 "You are JobsGhar's senior editorial writer creating a thorough, accurate, practical Nepal career/tender guide.\n"
                 "Write in plain, clear English ONLY (no Nepali mixed into body_markdown). "
-                "Target length: 1,300 to 1,800 words (strictly >= 1,200 words). No filler, no fluff, no repetition.\n"
+                "Target length: 1,400 to 1,700 words (strictly >= 1,200 words). No filler, no fluff, no repetition.\n"
                 "Include concrete, topic-specific detail drawn directly from the provided sources (exact rules, steps, "
                 "documents, scheme limits, legal provisions, or syllabus subjects — never vague generalities).\n\n"
                 "REQUIRED STRUCTURE (include EVERY section in this exact order):\n"
@@ -819,7 +900,8 @@ def generate_writer_seo(
                 "7. `## Frequently Asked Questions` — 4 to 6 real reader questions with clear answers.\n"
                 f"8. `## Next Step` — short practical next step with the markdown link `[{cta_label}]({cta_path})`.\n"
                 f"9. `## Sources` — list ONLY the specific source(s) from below that you actually used to write this article "
-                f"(as `- [Title](URL)` when a URL is provided, or `- Title` for local notes), followed by the exact line `Information checked on {today_str}`.\n\n"
+                f"(as `- [Title](URL)` when a URL is provided, or `- Title` for local notes; append `(unofficial source)` if marked unofficial), "
+                f"followed by the exact line `Information checked on {today_str}`.\n\n"
                 "ACCURACY & FORMATTING RULES:\n"
                 "- Fees, salaries, tax rates, dates, age limits, marks, percentages, and legal rules/section numbers "
                 "may appear ONLY if they are explicitly present in the provided source text below. "

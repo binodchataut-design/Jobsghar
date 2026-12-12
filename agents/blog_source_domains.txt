@@ -1,0 +1,12 @@
+# Official & primary reference domains allowed for blog source fetching.
+# Any *.gov.np domain is also automatically allowed.
+# Add one domain per line (comments starting with # are ignored).
+gov.np
+dofe.gov.np
+psc.gov.np
+ppmo.gov.np
+ird.gov.np
+nrb.org.np
+lawcommission.gov.np
+giwmscdnone.gov.np
+ilo.org

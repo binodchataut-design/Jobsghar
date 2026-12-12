@@ -13,7 +13,7 @@ def test_blog_topics_rotate_after_first_run(monkeypatch):
                 "url": "https://psc.gov.np/reference",
                 "title": topic,
                 "fetched_at": "2026-12-11",
-                "text": f"Official reference notes for {topic}. " * 10,
+                "text": f"Official reference notes for {topic}. " * 50,
                 "local_file": "agents/references/mock.md",
             }
         ],
