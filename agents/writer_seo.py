@@ -101,7 +101,7 @@ class JobAiExtraction(BaseModel):
     category: str = Field(
         default="Other",
         description=(
-            "Choose the single best JobsGhar category from these 10 exact values: "
+            "Choose the single best JobsGhar category from these 11 exact values: "
             + ", ".join(JOB_CATEGORIES)
             + "."
         ),
@@ -137,6 +137,10 @@ class JobAiExtraction(BaseModel):
     experience_years: str = Field(
         default="",
         description="Required years of experience ONLY if explicitly stated on the notice (e.g. 'No experience needed', '6 months+', '1+ years', '2+ years', '3–5 years'); empty string if not stated. Never guess.",
+    )
+    contact_phone: str = Field(
+        default="",
+        description="Employer contact phone number ONLY if explicitly printed in the notice (7-20 chars, digits, spaces, +, - only). Never guess; empty string if not stated.",
     )
     seo_title: str = Field(default="", description="SEO title <= 60 chars ending with '| JobsGhar'.")
     meta_description: str = Field(default="", description="Factual meta description <= 155 chars.")
@@ -220,6 +224,7 @@ class WriterSeoOutput(BaseModel):
     extracted_vacancy_count: str = ""
     extracted_gender: str = ""
     extracted_experience_years: str = ""
+    extracted_contact_phone: str = ""
     text_truncated: bool = False
 
 
@@ -396,6 +401,18 @@ def format_job_output(raw: JobAiExtraction, item: ScoutItem, deadline_ad: str = 
         item.experience_years or ""
     )
 
+    from config import sanitize_contact_phone
+
+    raw_phone = sanitize_contact_phone(raw.contact_phone) or sanitize_contact_phone(
+        getattr(item, "contact_phone", "") or ""
+    )
+    resolved_contact_phone = ""
+    if raw_phone:
+        phone_digits = re.sub(r"\D", "", raw_phone)
+        source_digits = re.sub(r"\D", "", source_blob)
+        if len(phone_digits) >= 7 and phone_digits in source_digits:
+            resolved_contact_phone = raw_phone
+
     eff_title = resolved_title or item.title
     eff_company = resolved_company or item.organization
     eff_category = resolved_category or item.category
@@ -444,6 +461,7 @@ def format_job_output(raw: JobAiExtraction, item: ScoutItem, deadline_ad: str = 
         extracted_vacancy_count=resolved_vacancy_count,
         extracted_gender=resolved_gender,
         extracted_experience_years=resolved_experience_years,
+        extracted_contact_phone=resolved_contact_phone,
         text_truncated=text_truncated,
     )
 
@@ -905,13 +923,14 @@ def generate_writer_seo(
             "Also extract:\n"
             "- `job_title` and `company_name` ONLY if they appear verbatim in the page text (never put the "
             "company name as `job_title`, never put the job portal name, LinkedIn/Facebook, or 'Detail' as `company_name`).\n"
-            f"- `category` as EXACTLY one of: {allowed_cats}.\n"
+            f"- `category` as EXACTLY one of: {allowed_cats} (use 'Skilled & Field' for drivers, delivery riders, security guards, cooks/kitchen helpers, waiters, cleaners, helpers, electricians, plumbers, mechanics, carpenters, masons, welders, tailors, factory/warehouse workers, and peons; keep 'IT', 'Banking & Finance', etc. for office roles).\n"
             "- `skills`: explicit technical/domain skill keywords stated on the page.\n"
             "- `vacancy_count`: number of open positions ONLY when explicitly stated (e.g. '1', '3', '15'); empty string otherwise. Never guess.\n"
             "- `gender`: ONLY when explicitly stated on the notice ('All genders', 'Female only', 'Male only', or "
             "'Female candidates encouraged'). NEVER guess and NEVER infer gender from the job title or pronouns; leave empty otherwise.\n"
             "- `experience_years`: required years of experience ONLY when explicitly stated (e.g. 'No experience needed', "
-            "'6 months+', '1+ years', '2+ years', '3–5 years'); empty string otherwise. Never guess.\n\n"
+            "'6 months+', '1+ years', '2+ years', '3–5 years'); empty string otherwise. Never guess.\n"
+            "- `contact_phone`: employer phone number ONLY if explicitly printed in the notice (7-20 chars: digits, spaces, +, -); empty string otherwise. Never guess.\n\n"
             f"Candidate Title: {item.title}\n"
             f"Candidate Company: {item.organization or 'Not stated'}\n"
             f"Location: {item.location}\n"

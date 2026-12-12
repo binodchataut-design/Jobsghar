@@ -139,7 +139,7 @@ service cloud.firestore {
           'slug', 'title', 'company', 'logoUrl', 'category', 'location',
           'jobType', 'experienceLevel', 'salary', 'description',
           'requirementsText', 'requirements',
-          'howToApply', 'applyEmail', 'applyUrl',
+          'howToApply', 'applyEmail', 'applyUrl', 'contactPhone',
           'aboutCompany', 'companyWebsite',
           'deadline', 'deadlineAuto', 'publishedAt',
           'status', 'featured', 'submittedVia', 'authorId', 'createdAt', 'updatedAt'
@@ -150,7 +150,7 @@ service cloud.firestore {
         && (!('logoUrl' in data) || isValidLogoUrl(data.logoUrl))
         && (!('category' in data) || (
           data.category is string && data.category.size() >= 2 && data.category.size() <= 50
-          && data.category in ['IT', 'Banking & Finance', 'Education', 'Health', 'NGO/INGO', 'Engineering', 'Sales & Marketing', 'Hospitality', 'Government', 'Other']
+          && data.category in ['IT', 'Banking & Finance', 'Education', 'Health', 'NGO/INGO', 'Engineering', 'Sales & Marketing', 'Hospitality', 'Government', 'Skilled & Field', 'Other']
         ))
         && (!('location' in data) || (data.location == 'Nepal' || isAllowedDistrict(data.location)))
         && (!('jobType' in data) || (
@@ -168,6 +168,7 @@ service cloud.firestore {
         && (!('howToApply' in data) || (data.howToApply is string && data.howToApply.size() <= 1500))
         && (!('applyEmail' in data) || (data.applyEmail is string && data.applyEmail.size() <= 120))
         && (!('applyUrl' in data) || isValidHttpsUrl(data.applyUrl))
+        && (!('contactPhone' in data) || (data.contactPhone is string && data.contactPhone.size() >= 7 && data.contactPhone.size() <= 20 && data.contactPhone.matches('^[0-9+\\-\\s]+$')))
         && (!('aboutCompany' in data) || (data.aboutCompany is string && data.aboutCompany.size() <= 3000))
         && (!('companyWebsite' in data) || isValidHttpsUrl(data.companyWebsite))
         && (!('deadline' in data) || isValidDateStr(data.deadline))

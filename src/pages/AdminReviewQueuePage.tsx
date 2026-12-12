@@ -303,6 +303,7 @@ export function AdminReviewQueuePage({
           notice_number: raw.notice_number ? String(raw.notice_number) : undefined,
           estimated_budget: raw.estimated_budget ? String(raw.estimated_budget) : undefined,
           how_to_apply: String(raw.how_to_apply || ''),
+          contact_phone: raw.contact_phone ? String(raw.contact_phone) : undefined,
           seo_title: String(raw.seo_title || raw.title).slice(0, 60),
           meta_description: String(raw.meta_description || raw.summary_en || raw.title).slice(0, 155),
           slug: String(raw.slug || ''),
@@ -1384,6 +1385,21 @@ export function AdminReviewQueuePage({
                         value={editDraft.salary || ''}
                         onChange={(e) => setEditDraft({ ...editDraft, salary: e.target.value })}
                         placeholder="e.g. NPR 60,000 - 80,000 / month"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                        Employer phone (optional)
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={20}
+                        value={editDraft.contact_phone || ''}
+                        onChange={(e) =>
+                          setEditDraft({ ...editDraft, contact_phone: e.target.value })
+                        }
+                        placeholder="e.g. 9801234567"
                         className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
                       />
                     </div>

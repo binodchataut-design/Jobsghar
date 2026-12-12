@@ -39,6 +39,7 @@ type AdminJobFieldKey =
   | 'description'
   | 'requirementsText'
   | 'applyUrl'
+  | 'contactPhone'
   | 'howToApply'
   | 'companyWebsite'
   | 'aboutCompany';
@@ -57,6 +58,7 @@ const ADMIN_FIELD_IDS: Record<AdminJobFieldKey, string> = {
   description: 'job-desc',
   requirementsText: 'job-requirements',
   applyUrl: 'job-url',
+  contactPhone: 'job-contact-phone',
   howToApply: 'job-apply',
   companyWebsite: 'job-company-website',
   aboutCompany: 'job-about-company',
@@ -134,6 +136,7 @@ export function JobFormPanel({
     editingJob ? getJobRequirementsText(editingJob) : ''
   );
   const [applyUrl, setApplyUrl] = useState(editingJob?.applyUrl || '');
+  const [contactPhone, setContactPhone] = useState(editingJob?.contactPhone || '');
   const [howToApply, setHowToApply] = useState(editingJob?.howToApply || '');
   const [companyWebsite, setCompanyWebsite] = useState(editingJob?.companyWebsite || '');
   const [aboutCompany, setAboutCompany] = useState(editingJob?.aboutCompany || '');
@@ -301,6 +304,18 @@ export function JobFormPanel({
       errs.applyUrl = 'Apply Link must start with https:// (10 to 300 characters), or leave blank.';
     }
 
+    const cleanPhone = contactPhone.trim();
+    if (
+      cleanPhone &&
+      (cleanPhone.length < 7 ||
+        cleanPhone.length > 20 ||
+        !/^[0-9+\-\s]+$/.test(cleanPhone) ||
+        cleanPhone.replace(/\D/g, '').length < 7)
+    ) {
+      errs.contactPhone =
+        'Employer phone must be 7 to 20 characters using digits, spaces, +, or - only.';
+    }
+
     if (howToApply.trim().length > 1500) {
       errs.howToApply = 'How to Apply instructions must be 1,500 characters or shorter.';
     }
@@ -371,6 +386,7 @@ export function JobFormPanel({
       requirementsText: requirementsText.trim() || undefined,
       howToApply: howToApply.trim() || undefined,
       applyUrl: applyUrl.trim() || undefined,
+      contactPhone: contactPhone.trim() || undefined,
       aboutCompany: aboutCompany.trim() || undefined,
       companyWebsite: companyWebsite.trim() || undefined,
       deadline: resolvedDeadline,
@@ -997,6 +1013,34 @@ export function JobFormPanel({
           ) : (
             <p className="text-xs text-[#5B6B7E]">
               Paste the link to your online application page, or add instructions below.
+            </p>
+          )}
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="job-contact-phone" className="block text-sm font-medium text-[#1F2A37]">
+            Employer phone (optional)
+          </label>
+          <input
+            id="job-contact-phone"
+            type="text"
+            maxLength={20}
+            value={contactPhone}
+            aria-invalid={Boolean(fieldErrors.contactPhone)}
+            onChange={(e) => {
+              setContactPhone(e.target.value);
+              clearFieldError('contactPhone');
+            }}
+            placeholder="e.g., 9801234567 or +977 9801234567"
+            className={fieldInputClass(Boolean(fieldErrors.contactPhone))}
+          />
+          {fieldErrors.contactPhone ? (
+            <p role="alert" className="text-xs text-rose-600">
+              {fieldErrors.contactPhone}
+            </p>
+          ) : (
+            <p className="text-xs text-[#5B6B7E]">
+              Shows 1-tap Call, WhatsApp & Viber buttons on the job page (7–20 chars: digits, spaces, +, -).
             </p>
           )}
         </div>

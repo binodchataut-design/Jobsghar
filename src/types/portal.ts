@@ -8,6 +8,7 @@ export type JobCategory =
   | 'Sales & Marketing'
   | 'Hospitality'
   | 'Government'
+  | 'Skilled & Field'
   | 'Other';
 
 export type JobType = 'Full-time' | 'Part-time' | 'Contract' | 'Internship' | 'Remote';
@@ -73,6 +74,7 @@ export interface Job {
   requirements?: string[];
   howToApply?: string;
   applyUrl?: string;
+  contactPhone?: string;
   aboutCompany?: string;
   companyWebsite?: string;
   deadline: string; // YYYY-MM-DD (AD)
@@ -334,6 +336,7 @@ export const JOB_CATEGORIES: JobCategory[] = [
   'Sales & Marketing',
   'Hospitality',
   'Government',
+  'Skilled & Field',
   'Other',
 ];
 

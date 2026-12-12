@@ -8,6 +8,7 @@ import {
   FileText,
   Flag,
   ListChecks,
+  Phone,
   Send,
   ShieldAlert,
   ShieldCheck,
@@ -16,6 +17,12 @@ import type { Job } from '../types/portal';
 import { formatJobLocation, getJobRequirementsText } from '../types/portal';
 import { Link, useRouter } from '../lib/router';
 import { daysBetweenAd, isJobExpired, isJobNew, parseAdDateUtc } from '../lib/bsDate';
+import {
+  buildTelHref,
+  buildViberChatHref,
+  buildWhatsAppChatHref,
+  sanitizeContactPhone,
+} from '../lib/phone';
 import {
   SITE_COPY,
   formatLocalizedDualDate,
@@ -35,7 +42,11 @@ import { trackJobApplyClick, trackJobShareClick } from '../lib/analytics';
 import { RevealSection } from '../components/MotionPrimitives';
 import { LazyIllustration } from '../components/LazyIllustration';
 import { IconBadge } from '../components/IconBadge';
-import { JobDetailHeader } from '../components/jobDetail/JobDetailHeader';
+import {
+  JobDetailHeader,
+  ViberIcon,
+  WhatsAppIcon,
+} from '../components/jobDetail/JobDetailHeader';
 import { JobSectionTabs, type JobSectionTab } from '../components/jobDetail/JobSectionTabs';
 import { JobRequirementsBlock } from '../components/jobDetail/JobRequirementsBlock';
 import { JobCvCheckerCard } from '../components/jobDetail/JobCvCheckerCard';
@@ -646,6 +657,101 @@ export function JobDetailPage({
                 companyOpenJobsCount={companyOpenJobsCount}
                 scrollMarginTopPx={sectionScrollMarginTopPx}
               />
+
+              {/* One-tap Direct Contact (Call, WhatsApp, Viber) above Apply section */}
+              {(() => {
+                const safePhone = !expired ? sanitizeContactPhone(job.contactPhone) : undefined;
+                if (!safePhone) return null;
+                const telHref = buildTelHref(safePhone);
+                const waHref = buildWhatsAppChatHref(safePhone);
+                const viberChatHref = buildViberChatHref(safePhone);
+                return (
+                  <RevealSection>
+                    <section
+                      aria-label={copy.directContactHeading}
+                      className="bg-white rounded-2xl border border-[#D3E4F6] shadow-[0_4px_16px_rgba(30,78,140,0.06)] p-6 sm:p-8 space-y-4"
+                    >
+                      <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-[#1E4E8C]">
+                        <IconBadge size="sm" tone="amber">
+                          <Phone className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
+                        </IconBadge>
+                        <span>{copy.directContactHeading}</span>
+                      </h2>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <a
+                          href={telHref}
+                          onClick={() =>
+                            trackJobApplyClick({
+                              jobSlug: job.slug,
+                              category: job.category,
+                              location: job.location,
+                              placement: 'main',
+                            })
+                          }
+                          className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-[#F5A623] hover:opacity-95 active:scale-[0.98] text-[#1F2A37] text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                        >
+                          <Phone className="w-5 h-5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                          <span>{copy.callEmployer}</span>
+                        </a>
+
+                        <a
+                          href={waHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() =>
+                            trackJobApplyClick({
+                              jobSlug: job.slug,
+                              category: job.category,
+                              location: job.location,
+                              placement: 'main',
+                            })
+                          }
+                          className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                        >
+                          <WhatsAppIcon />
+                          <span>{copy.whatsappEmployer}</span>
+                        </a>
+
+                        <a
+                          href={viberChatHref}
+                          onClick={() =>
+                            trackJobApplyClick({
+                              jobSlug: job.slug,
+                              category: job.category,
+                              location: job.location,
+                              placement: 'main',
+                            })
+                          }
+                          className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-[#7360F2] hover:bg-[#5F4CE0] active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                        >
+                          <ViberIcon />
+                          <span>{copy.viberEmployer}</span>
+                        </a>
+                      </div>
+
+                      <div className="rounded-xl bg-[#FFF9EB] border border-[#F5A623]/40 p-4 text-sm sm:text-base text-[#1F2A37] leading-[1.6] space-y-1.5">
+                        <p className="flex items-start gap-2.5">
+                          <ShieldAlert
+                            className="w-5 h-5 text-[#9A5B00] shrink-0 mt-0.5"
+                            strokeWidth={2}
+                            aria-hidden="true"
+                          />
+                          <span>{copy.skilledSafetyWarning}</span>
+                        </p>
+                        <p className="pl-7">
+                          <Link
+                            to="/blog/how-to-spot-fake-job-offers-and-stay-safe"
+                            className="text-sm font-semibold text-[#1E4E8C] underline underline-offset-2 hover:text-[#2F73BF]"
+                          >
+                            {copy.skilledSafetyGuideLink}
+                          </Link>
+                        </p>
+                      </div>
+                    </section>
+                  </RevealSection>
+                );
+              })()}
 
               {/* How to Apply Card */}
               {hasApplyInfo && (

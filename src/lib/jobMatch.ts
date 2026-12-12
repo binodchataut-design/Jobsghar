@@ -418,6 +418,7 @@ const CATEGORY_HINT_SKILLS: Partial<Record<JobCategory, string[]>> = {
   Education: ['teaching'],
   Hospitality: ['hospitality'],
   Government: ['lok-sewa', 'public-admin'],
+  'Skilled & Field': ['driving', 'office-admin'],
   Other: ['office-admin'],
 };
 

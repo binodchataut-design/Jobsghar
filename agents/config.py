@@ -246,7 +246,8 @@ def normalize_nepal_location(loc: str) -> str:
 
 JOB_CATEGORIES = (
     "IT", "Banking & Finance", "Education", "Health", "NGO/INGO",
-    "Engineering", "Sales & Marketing", "Hospitality", "Government", "Other",
+    "Engineering", "Sales & Marketing", "Hospitality", "Government",
+    "Skilled & Field", "Other",
 )
 JOB_TYPES = ("Full-time", "Part-time", "Contract", "Internship", "Remote")
 EXPERIENCE_LEVELS = ("Entry Level", "Mid Level", "Senior Level", "Executive", "Not specified")
@@ -257,6 +258,19 @@ BLOG_CATEGORIES = (
     "Job Search Safety",
     "Tenders & e-GP",
 )
+
+
+def sanitize_contact_phone(raw: str) -> str:
+    """Return trimmed phone string (7-20 chars, digits/spaces/+/- only, >=7 digits) or ''."""
+    cleaned = " ".join((raw or "").strip().split())
+    if not cleaned or len(cleaned) < 7 or len(cleaned) > 20:
+        return ""
+    if not re.match(r"^[0-9+\-\s]+$", cleaned):
+        return ""
+    digits = re.sub(r"\D", "", cleaned)
+    if len(digits) < 7:
+        return ""
+    return cleaned
 
 
 def normalize_blog_category(cat: str) -> str:
@@ -277,8 +291,17 @@ def normalize_blog_category(cat: str) -> str:
     return "Career Advice"
 
 
+_SKILLED_FIELD_RE = re.compile(
+    r"\b(?:driver|rider|delivery|security\s+guard|guard|cook|kitchen\s+helper|"
+    r"helper|cleaner|sweeper|electrician|plumber|mechanic|carpenter|mason|"
+    r"welder|tailor|waiter|peon|office\s+boy|operator|labour|labor|warehouse|"
+    r"factory)\b|ड्राइभर|सुरक्षा\s*गार्ड|कुक|सहायक|इलेक्ट्रिसियन|प्लम्बर",
+    re.I,
+)
+
+
 def normalize_job_category(cat: str, text_hint: str = "") -> str:
-    """Map raw category or job text to one of JobsGhar's 10 official JobCategory values."""
+    """Map raw category or job text to one of JobsGhar's 11 official JobCategory values."""
     raw = (cat or "").strip()
     for official in JOB_CATEGORIES:
         if official != "Other" and raw.lower() == official.lower():
@@ -286,7 +309,7 @@ def normalize_job_category(cat: str, text_hint: str = "") -> str:
     probe = f"{raw} {text_hint}".lower()
     if re.search(r"\b(software|developer|react|node|python|java|php|qa|devops|cyber|it\b|web|data|cloud|network|ui/ux)\b", probe):
         return "IT"
-    if re.search(r"\b(bank|finance|account|audit|microfinance|insurance|credit|teller|tax|vat|tds|tally|chartered)\b", probe):
+    if re.search(r"\b(bank|finance|accounts?|accountant|audit|microfinance|insurance|credit|teller|tax|vat|tds|tally|chartered)\b", probe):
         return "Banking & Finance"
     if re.search(r"\b(teach|school|college|university|academic|principal|lecturer|pedagog|education|faculty)\b", probe):
         return "Education"
@@ -298,10 +321,12 @@ def normalize_job_category(cat: str, text_hint: str = "") -> str:
         return "Engineering"
     if re.search(r"\b(sales|marketing|seo|social media|brand|business development|digital growth|merchandising)\b", probe):
         return "Sales & Marketing"
-    if re.search(r"\b(hotel|chef|waiter|hospitality|restaurant|tour|travel|ticketing|housekeeping|front desk)\b", probe):
+    if re.search(r"\b(hotel|chef|hospitality|restaurant|tour|travel|ticketing|housekeeping|front desk)\b", probe):
         return "Hospitality"
     if re.search(r"\b(government|lok sewa|psc\b|ministry|municipality|gaunpalika|public service|civil service)\b", probe):
         return "Government"
+    if _SKILLED_FIELD_RE.search(probe):
+        return "Skilled & Field"
     return "Other"
 
 
@@ -436,6 +461,7 @@ class ScoutItem(BaseModel):
     posted_at: str = ""
     deadline_ad: str = ""
     deadline_bs: Optional[str] = None
+    contact_phone: str = ""
     keywords_hint: list[str] = Field(default_factory=list)
     blog_reader: str = ""
     reference_urls: list[str] = Field(default_factory=list)

@@ -31,8 +31,6 @@ export function Navbar({ siteSettings }: { siteSettings?: SiteSettings }) {
         return copy.jobs;
       case 'business':
         return copy.tenders;
-      case 'students':
-        return copy.students;
       case 'guides':
         return copy.blog;
       case 'freeCv':

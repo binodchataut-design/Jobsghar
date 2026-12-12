@@ -24,6 +24,7 @@ export function getCategoryBadgeTone(category: JobCategory): IconBadgeTone {
       return 'indigo';
     case 'Banking & Finance':
     case 'Hospitality':
+    case 'Skilled & Field':
       return 'amber';
     case 'Health':
     case 'NGO/INGO':

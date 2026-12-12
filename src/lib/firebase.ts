@@ -41,6 +41,7 @@ import type {
 } from '../types/portal';
 import { STARTER_BLOG_DRAFTS } from './blogStarterPosts';
 import { addDaysAd, getTodayNepalAd } from './bsDate';
+import { sanitizeContactPhone } from './phone';
 import { describeFirestoreFailure } from './firestoreErrors';
 export { describeFirestoreFailure };
 import {
@@ -206,6 +207,9 @@ function mapJobDoc(id: string, d: Record<string, unknown>): Job {
     howToApply:
       typeof d.howToApply === 'string' && d.howToApply.trim() ? d.howToApply : undefined,
     applyUrl: typeof d.applyUrl === 'string' && d.applyUrl.trim() ? d.applyUrl : undefined,
+    contactPhone: sanitizeContactPhone(
+      typeof d.contactPhone === 'string' ? d.contactPhone : undefined
+    ),
     aboutCompany:
       typeof d.aboutCompany === 'string' && d.aboutCompany.trim()
         ? d.aboutCompany
@@ -569,6 +573,8 @@ export async function createJobAdmin(job: Job, user: User): Promise<void> {
     if (job.salary?.trim()) payload.salary = job.salary.trim().slice(0, 80);
     if (job.howToApply?.trim()) payload.howToApply = job.howToApply.trim().slice(0, 1500);
     if (job.applyUrl?.trim()) payload.applyUrl = job.applyUrl.trim().slice(0, 300);
+    const safePhone = sanitizeContactPhone(job.contactPhone);
+    if (safePhone) payload.contactPhone = safePhone;
     if (job.aboutCompany?.trim()) payload.aboutCompany = job.aboutCompany.trim().slice(0, 3000);
     if (job.companyWebsite?.trim()) payload.companyWebsite = job.companyWebsite.trim().slice(0, 300);
     await setDoc(doc(db, 'jobs', job.slug), payload);
@@ -585,6 +591,7 @@ export async function updateJobAdmin(job: Job): Promise<void> {
     const rawDeadline = job.deadline?.trim() || '';
     const deadlineAuto = Boolean(job.deadlineAuto || !rawDeadline);
     const deadline = rawDeadline || addDaysAd(publishedAt, 30);
+    const safePhone = sanitizeContactPhone(job.contactPhone);
 
     const payload: Record<string, unknown> = {
       title: job.title.trim().slice(0, 140),
@@ -610,6 +617,7 @@ export async function updateJobAdmin(job: Job): Promise<void> {
       howToApply: job.howToApply?.trim() ? job.howToApply.trim().slice(0, 1500) : deleteField(),
       applyEmail: deleteField(),
       applyUrl: job.applyUrl?.trim() ? job.applyUrl.trim().slice(0, 300) : deleteField(),
+      contactPhone: safePhone ? safePhone : deleteField(),
       aboutCompany: job.aboutCompany?.trim()
         ? job.aboutCompany.trim().slice(0, 3000)
         : deleteField(),

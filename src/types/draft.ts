@@ -37,6 +37,7 @@ export interface StagingDraft {
   notice_number?: string; // Optional Tender IFB / Lok Sewa advertisement number
   estimated_budget?: string; // Optional Tender estimated budget
   how_to_apply: string; // Complete application instructions (<= 1450 chars)
+  contact_phone?: string; // Optional employer contact phone (7-20 chars, digits/spaces/+/-)
 
   // SEO fields
   seo_title: string; // max 60 chars

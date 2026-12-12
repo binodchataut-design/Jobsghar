@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ChevronRight, MapPin, Briefcase, FileText, ArrowRight } from 'lucide-react';
 import type { FacetCounts, Job, PaginationMeta } from '../types/portal.ts';
 import { JOB_CATEGORIES } from '../types/portal.ts';
@@ -27,8 +28,19 @@ import { JobCard } from '../components/JobCard.tsx';
 import { PaginationNav } from '../components/PaginationNav.tsx';
 import { AdSlot } from '../components/AdSlot.tsx';
 import { PageHeader } from '../components/PageHeader';
+import { LanguageSwitch } from '../components/LanguageSwitch';
 import { RevealGridItem, RevealSection } from '../components/MotionPrimitives';
 import { LazyIllustration } from '../components/LazyIllustration';
+
+const SKILLED_ROLE_KEYWORDS: Record<string, RegExp> = {
+  driver: /driver|driving|chauffer|ड्राइभर|चालक/i,
+  rider: /rider|delivery|courier|राइडर|डेलिभरी/i,
+  security: /security|guard|watchman|सुरक्षा|गार्ड/i,
+  cook: /cook|kitchen|chef|waiter|steward|dishwash|कुक|भान्सा|वेटर/i,
+  helper: /helper|cleaner|sweeper|housekeep|peon|office boy|सहायक|हेल्पर|सफाइ/i,
+  'electrician-plumber': /electrician|plumber|mechanic|carpenter|mason|welder|tailor|इलेक्ट्रिसियन|प्लम्बर|मेकानिक|वेल्डर|टेलर/i,
+  factory: /factory|warehouse|operator|labour|labor|loader|pack|कारखाना|गोदाम/i,
+};
 
 export function JobsLandingPage({
   mode,
@@ -53,9 +65,11 @@ export function JobsLandingPage({
   const copy = SITE_COPY[lang].jobsLanding;
   const common = SITE_COPY[lang].common;
   const notFoundCopy = SITE_COPY[lang].notFound;
+  const [roleFilter, setRoleFilter] = useState<string>('');
 
   const category = mode === 'category' ? slugToJobCategory(slug) : null;
   const district = mode === 'location' ? slugToDistrict(slug) : null;
+  const isSkilledField = mode === 'category' && category === 'Skilled & Field';
 
   if ((mode === 'category' && !category) || (mode === 'location' && !district)) {
     return (
@@ -76,12 +90,15 @@ export function JobsLandingPage({
   }
 
   const pageSize = 20;
+  const roleRegex = roleFilter ? SKILLED_ROLE_KEYWORDS[roleFilter] : undefined;
   const matchingOpenJobs = jobs
     .filter((job) => {
       if (job.status !== 'published') return false;
       if (isJobExpired(job.deadline, todayAd)) return false;
       if (mode === 'category' && category) {
-        return job.category === category;
+        if (job.category !== category) return false;
+        if (roleRegex && !roleRegex.test(`${job.title} ${job.description}`)) return false;
+        return true;
       }
       if (mode === 'location' && district) {
         return job.location.toLowerCase() === district.toLowerCase();
@@ -100,19 +117,22 @@ export function JobsLandingPage({
         ? facetCounts?.jobDistricts[district]
         : undefined;
 
-  const totalOpenCount = hydratedFullData
-    ? matchingOpenJobs.length
-    : (ssrPagination?.totalItems ?? facetOpenCount ?? matchingOpenJobs.length);
+  const totalOpenCount =
+    hydratedFullData || roleFilter
+      ? matchingOpenJobs.length
+      : (ssrPagination?.totalItems ?? facetOpenCount ?? matchingOpenJobs.length);
 
-  const totalPages = hydratedFullData
-    ? Math.max(1, Math.ceil(totalOpenCount / pageSize))
-    : Math.max(1, ssrPagination?.totalPages ?? Math.ceil(totalOpenCount / pageSize));
+  const totalPages =
+    hydratedFullData || roleFilter
+      ? Math.max(1, Math.ceil(totalOpenCount / pageSize))
+      : Math.max(1, ssrPagination?.totalPages ?? Math.ceil(totalOpenCount / pageSize));
 
   const safePage = Math.min(Math.max(1, currentPage), totalPages);
 
-  const visibleJobs = hydratedFullData
-    ? matchingOpenJobs.slice((safePage - 1) * pageSize, safePage * pageSize)
-    : matchingOpenJobs.slice(0, pageSize);
+  const visibleJobs =
+    hydratedFullData || roleFilter
+      ? matchingOpenJobs.slice((safePage - 1) * pageSize, safePage * pageSize)
+      : matchingOpenJobs.slice(0, pageSize);
 
   const basePath =
     mode === 'category' && category
@@ -124,7 +144,9 @@ export function JobsLandingPage({
 
   const pageHeading =
     mode === 'category' && category
-      ? `${displayCategory} ${copy.categoryHeadingSuffix}`
+      ? category === 'Skilled & Field' && lang === 'en'
+        ? `${displayCategory} in Nepal`
+        : `${displayCategory} ${copy.categoryHeadingSuffix}`
       : `${copy.locationHeadingPrefix ? `${copy.locationHeadingPrefix} ` : ''}${displayDistrict}${copy.locationHeadingSuffix}`;
 
   const districtIntro =
@@ -195,17 +217,64 @@ export function JobsLandingPage({
               </span>
             </span>
 
-            <Link
-              to="/post-job"
-              className="text-xs font-semibold text-[#1E4E8C] hover:text-[#2F73BF] link-underline"
-            >
-              {copy.hiringCta}
-            </Link>
+            <div className="flex flex-wrap items-center gap-3">
+              {isSkilledField && <LanguageSwitch variant="light" />}
+              <Link
+                to="/post-job"
+                className="text-xs font-semibold text-[#1E4E8C] hover:text-[#2F73BF] link-underline"
+              >
+                {copy.hiringCta}
+              </Link>
+            </div>
           </div>
         }
         title={pageHeading}
-        subtitle={lang === 'ne' ? introNepali : introEnglish}
-      />
+        subtitle={isSkilledField ? undefined : lang === 'ne' ? introNepali : introEnglish}
+      >
+        {isSkilledField && (
+          <div className="space-y-4">
+            <div className="space-y-1.5 max-w-3xl text-base leading-[1.6] text-[#1F2A37]">
+              <p lang="ne" className="font-medium leading-[1.6]">
+                {JOB_CATEGORY_NEPALI_INTROS['Skilled & Field']}
+              </p>
+              {lang === 'en' && (
+                <p className="text-base text-[#5B6B7E] leading-[1.6]">{introEnglish}</p>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setRoleFilter('')}
+                className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold border transition-colors cursor-pointer ${
+                  roleFilter === ''
+                    ? 'bg-[#1E4E8C] text-white border-[#1E4E8C]'
+                    : 'bg-white text-[#1F2A37] border-[#DCE8F6] hover:bg-[#EAF3FC]'
+                }`}
+              >
+                {copy.skilledFieldAllChip}
+              </button>
+              {copy.skilledFieldChips.map((chip) => {
+                const active = roleFilter === chip.key;
+                return (
+                  <button
+                    key={chip.key}
+                    type="button"
+                    onClick={() => setRoleFilter(active ? '' : chip.key)}
+                    className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold border transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#1E4E8C] text-white border-[#1E4E8C]'
+                        : 'bg-white text-[#1F2A37] border-[#DCE8F6] hover:bg-[#EAF3FC]'
+                    }`}
+                  >
+                    {chip.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </PageHeader>
 
       {/* Open Jobs or Thin-Page Helpful Suggestions */}
       {totalOpenCount === 0 || visibleJobs.length === 0 ? (

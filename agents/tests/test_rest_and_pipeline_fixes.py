@@ -1245,6 +1245,86 @@ def test_sources_yaml_blog_topics_use_topic_specific_urls_only():
     assert cats == set(BLOG_CATEGORIES)
 
 
+def test_skilled_and_field_category_classification():
+    from config import JOB_CATEGORIES, normalize_job_category
+
+    assert len(JOB_CATEGORIES) == 11
+    assert JOB_CATEGORIES[-2] == "Skilled & Field"
+    assert JOB_CATEGORIES[-1] == "Other"
+
+    # English & Nepali Skilled & Field roles
+    for title in [
+        "Light Vehicle Driver",
+        "Delivery Rider",
+        "Security Guard",
+        "Cook and Kitchen Helper",
+        "Waiter",
+        "Office Cleaner",
+        "Electrician",
+        "Plumber",
+        "Auto Mechanic",
+        "Carpenter",
+        "Mason",
+        "Welder",
+        "Tailor",
+        "Factory Machine Operator",
+        "Warehouse Helper",
+        "Office Peon",
+        "ड्राइभर आवश्यकता",
+        "सुरक्षा गार्ड",
+        "कुक तथा भान्सा सहायक",
+        "इलेक्ट्रिसियन",
+        "प्लम्बर",
+    ]:
+        assert normalize_job_category("", title) == "Skilled & Field", title
+
+    # Office roles must keep their existing categories
+    assert normalize_job_category("", "IT Support Officer") == "IT"
+    assert normalize_job_category("", "Senior Accounts Officer") == "Banking & Finance"
+    assert normalize_job_category("", "Civil Engineer") == "Engineering"
+
+
+def test_contact_phone_extraction_requires_printed_digits():
+    from config import sanitize_contact_phone
+    from writer_seo import JobAiExtraction, format_job_output
+
+    assert sanitize_contact_phone("9801234567") == "9801234567"
+    assert sanitize_contact_phone("+977 984-1234567") == "+977 984-1234567"
+    assert sanitize_contact_phone("123") == ""
+    assert sanitize_contact_phone("call@company.com") == ""
+
+    item = ScoutItem(
+        type="job",
+        title="Light Vehicle Driver",
+        organization="Everest Logistics",
+        location="Kathmandu",
+        source_url="https://example.com/driver",
+        source_name="Example",
+        raw_text="Need a Light Vehicle Driver at Everest Logistics in Kathmandu. Call 9801234567 between 9 AM and 5 PM.",
+        deadline_ad="2099-12-30",
+    )
+    ai_printed = JobAiExtraction(
+        job_title="Light Vehicle Driver",
+        company_name="Everest Logistics",
+        category="Skilled & Field",
+        full_details="## Overview\nNeed a Light Vehicle Driver.\n- Call 9801234567.",
+        contact_phone="9801234567",
+    )
+    out_printed = format_job_output(ai_printed, item, "2099-12-30")
+    assert out_printed.extracted_contact_phone == "9801234567"
+
+    # Hallucinated phone not on page must be dropped
+    ai_guessed = JobAiExtraction(
+        job_title="Light Vehicle Driver",
+        company_name="Everest Logistics",
+        category="Skilled & Field",
+        full_details="## Overview\nNeed a Light Vehicle Driver.",
+        contact_phone="9899999999",
+    )
+    out_guessed = format_job_output(ai_guessed, item, "2099-12-30")
+    assert out_guessed.extracted_contact_phone == ""
+
+
 
 
 

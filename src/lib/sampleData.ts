@@ -213,6 +213,46 @@ export const SAMPLE_JOBS: Job[] = [
     status: 'published',
     featured: false,
   },
+  {
+    id: 'light-vehicle-driver-kathmandu-8812',
+    slug: 'light-vehicle-driver-kathmandu-8812',
+    title: 'Light Vehicle Driver (Office & Delivery)',
+    company: 'Sagarmatha Supply & Logistics Pvt. Ltd.',
+    category: 'Skilled & Field',
+    location: 'Kathmandu',
+    jobType: 'Full-time',
+    experienceLevel: 'Not specified',
+    salary: 'NPR 22,000 – 26,000 / month',
+    description:
+      'Need an experienced light vehicle driver for daily parcel and office supply delivery inside Kathmandu Valley. Valid category B driving license required. Duty hours 9 AM to 6 PM.',
+    requirementsText:
+      '- Valid Nepal Category B driving license.\n- Good knowledge of Kathmandu, Lalitpur, and Bhaktapur roads.',
+    howToApply: 'Call or message on WhatsApp/Viber between 9 AM and 6 PM.',
+    contactPhone: '9801234567',
+    deadline: '2026-12-30',
+    publishedAt: '2026-12-10',
+    status: 'published',
+    featured: false,
+  },
+  {
+    id: 'electrician-plumber-lalitpur-8813',
+    slug: 'electrician-plumber-lalitpur-8813',
+    title: 'Building Electrician & Plumber Helper',
+    company: 'Patan Maintenance Services',
+    category: 'Skilled & Field',
+    location: 'Lalitpur',
+    jobType: 'Full-time',
+    experienceLevel: 'Not specified',
+    salary: 'NPR 20,000 – 25,000 / month',
+    description:
+      'Looking for an electrician and plumbing helper for apartment and office maintenance work in Lalitpur. Tools and safety gear provided.',
+    howToApply: 'Call directly during office hours to fix an interview at our Pulchowk office.',
+    contactPhone: '+977 9841234567',
+    deadline: '2026-12-29',
+    publishedAt: '2026-12-09',
+    status: 'published',
+    featured: false,
+  },
 ];
 
 export const SAMPLE_TENDERS: Tender[] = [

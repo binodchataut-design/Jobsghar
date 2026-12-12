@@ -11,6 +11,7 @@ import {
   Package,
   TrendingUp,
   Utensils,
+  Wrench,
   Zap,
 } from 'lucide-react';
 import type { JobCategory, TenderSector } from '../types/portal';
@@ -54,6 +55,8 @@ export function JobCategoryIcon({
       return <Utensils {...props} />;
     case 'Government':
       return <Building {...props} />;
+    case 'Skilled & Field':
+      return <Wrench {...props} />;
     default:
       return <Briefcase {...props} />;
   }

@@ -174,6 +174,7 @@ export async function fetchPublishedJobsPublicRest(): Promise<Job[]> {
       requirements: legacyReqs.length > 0 ? legacyReqs : undefined,
       howToApply: getOptStr(f, 'howToApply'),
       applyUrl: getOptStr(f, 'applyUrl'),
+      contactPhone: getOptStr(f, 'contactPhone'),
       aboutCompany: getOptStr(f, 'aboutCompany'),
       companyWebsite: getOptStr(f, 'companyWebsite'),
       deadline,

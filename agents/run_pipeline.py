@@ -79,6 +79,7 @@ def write_draft_to_firestore(draft: DraftDocument) -> str:
         "salary": 120,
         "notice_number": 80,
         "estimated_budget": 80,
+        "contact_phone": 20,
         "logo_url": 2000,
         "cover_image_url": 250000,
         "social_card_url": 400000,
@@ -265,6 +266,8 @@ def run_pipeline(
                 item.gender = written.extracted_gender
             if written.extracted_experience_years:
                 item.experience_years = written.extracted_experience_years
+            if written.extracted_contact_phone:
+                item.contact_phone = written.extracted_contact_phone
         if item.type == "tender":
             if written.extracted_location:
                 item.location = written.extracted_location
@@ -389,6 +392,7 @@ def run_pipeline(
             notice_number=item.notice_number or None,
             estimated_budget=item.estimated_budget or None,
             how_to_apply=written.how_to_apply,
+            contact_phone=item.contact_phone or None,
             seo_title=written.seo_title,
             meta_description=written.meta_description,
             slug=written.slug,
@@ -498,6 +502,12 @@ def run_pipeline(
             f"{d.title[:44]:<44} | {d.source_name}"
         )
     print("-" * 110)
+    skilled_field_count = sum(
+        1
+        for d in staged_drafts
+        if d.type == "job" and normalize_job_category(d.category) == "Skilled & Field"
+    )
+    print(f"Skilled & Field drafts this run: {skilled_field_count}")
     print(
         f"Staged: {len(staged_drafts)} | Skipped: {skipped} | "
         f"Drafts JSON: {out_json} | Stats JSON: {stats_json} | "

@@ -30,6 +30,7 @@ import {
   type TenderSector,
 } from '../types/portal';
 import { getTodayNepalAd } from './bsDate';
+import { sanitizeContactPhone } from './phone';
 import {
   createJobAdmin,
   createPostAdmin,
@@ -160,6 +161,13 @@ export function normalizeJobCategory(cat: string): JobCategory {
   if (/sales|marketing|business development|brand|digital/.test(lower)) return 'Sales & Marketing';
   if (/hotel|tourism|hospitality|chef|travel|resort/.test(lower)) return 'Hospitality';
   if (/gov|lok sewa|psc|municipality|ministry|public service/.test(lower)) return 'Government';
+  if (
+    /skilled\s*&?\s*field|driver|rider|delivery|security\s*guard|cook|kitchen\s*helper|helper|cleaner|electrician|plumber|mechanic|carpenter|mason|welder|tailor|waiter|peon|factory|warehouse|labour|labor|ड्राइभर|सुरक्षा\s*गार्ड|कुक|सहायक|इलेक्ट्रिसियन|प्लम्बर/.test(
+      lower
+    )
+  ) {
+    return 'Skilled & Field';
+  }
   return 'Other';
 }
 
@@ -295,6 +303,7 @@ function mapDraftDoc(id: string, raw: Record<string, unknown>): StagingDraft {
     notice_number: raw.notice_number ? String(raw.notice_number) : undefined,
     estimated_budget: raw.estimated_budget ? String(raw.estimated_budget) : undefined,
     how_to_apply: String(raw.how_to_apply || ''),
+    contact_phone: raw.contact_phone ? String(raw.contact_phone) : undefined,
     seo_title: String(raw.seo_title || ''),
     meta_description: String(raw.meta_description || ''),
     slug: String(raw.slug || ''),
@@ -416,6 +425,7 @@ export async function createDraftAdmin(
   if (input.salary) payload.salary = input.salary.slice(0, 80);
   if (input.notice_number) payload.notice_number = input.notice_number.slice(0, 80);
   if (input.estimated_budget) payload.estimated_budget = input.estimated_budget.slice(0, 80);
+  if (input.contact_phone) payload.contact_phone = input.contact_phone.trim().slice(0, 20);
   if (input.logo_url) payload.logo_url = input.logo_url;
   if (input.cover_image_url) payload.cover_image_url = input.cover_image_url;
   if (input.social_card_url) payload.social_card_url = input.social_card_url;
@@ -474,6 +484,8 @@ export async function updateDraftAdmin(draft: StagingDraft): Promise<void> {
   if (draft.notice_number !== undefined) payload.notice_number = draft.notice_number.slice(0, 80);
   if (draft.estimated_budget !== undefined)
     payload.estimated_budget = draft.estimated_budget.slice(0, 80);
+  if (draft.contact_phone !== undefined)
+    payload.contact_phone = draft.contact_phone.trim().slice(0, 20);
   if (draft.logo_url !== undefined) payload.logo_url = draft.logo_url;
   if (draft.cover_image_url !== undefined) payload.cover_image_url = draft.cover_image_url;
   if (draft.social_card_url !== undefined) payload.social_card_url = draft.social_card_url;
@@ -606,6 +618,7 @@ export async function approveAndPublishDraftAdmin(
       aboutCompany: draft.about_company?.trim().slice(0, 2950) || undefined,
       howToApply: applyText,
       applyUrl: /^https:\/\//.test(draft.source_url) ? draft.source_url : undefined,
+      contactPhone: sanitizeContactPhone(draft.contact_phone),
       deadline: cleanDeadline,
       publishedAt: todayAd,
       status: 'published',

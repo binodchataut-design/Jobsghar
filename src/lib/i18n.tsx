@@ -182,6 +182,7 @@ export const JOB_CATEGORY_NE: Record<JobCategory, string> = {
   'Sales & Marketing': 'बिक्री तथा मार्केटिङ',
   Hospitality: 'आतिथ्य तथा पर्यटन',
   Government: 'सरकारी',
+  'Skilled & Field': 'सीपमूलक तथा फिल्ड काम',
   Other: 'अन्य',
 };
 
@@ -310,7 +311,10 @@ export const PROVINCE_NE: Record<string, string> = {
 };
 
 export function translateJobCategory(category: JobCategory | string, lang: SiteLanguage): string {
-  if (lang === 'en') return category;
+  if (lang === 'en') {
+    if (category === 'Skilled & Field') return 'Skilled & Field Jobs';
+    return category;
+  }
   return JOB_CATEGORY_NE[category as JobCategory] || category;
 }
 
@@ -400,7 +404,6 @@ export const SITE_COPY = {
       tenders: 'Business',
       businessHelper:
         'Private company EOI, RFQ and bid notices, consultancy and supply opportunities',
-      students: 'Students',
       blog: 'Guides',
       resumeBuilder: 'Free CV',
       freeBadge: 'Free',
@@ -457,6 +460,7 @@ export const SITE_COPY = {
       openUntilFilled: 'Open until filled',
       closedPrefix: 'Closed',
       closesPrefix: 'Closes',
+      callBtn: 'Call',
     },
     home: {
       heroBadge: 'Free for everyone',
@@ -656,6 +660,16 @@ export const SITE_COPY = {
       exploreCategoriesTitle: 'Explore jobs by category',
       nearbyDistrictsPrefix: 'Nearby districts to',
       popularDistrictsTitle: 'Popular districts in Nepal',
+      skilledFieldAllChip: 'All roles',
+      skilledFieldChips: [
+        { key: 'driver', label: 'Driver' },
+        { key: 'rider', label: 'Rider' },
+        { key: 'security', label: 'Security' },
+        { key: 'cook', label: 'Cook/Kitchen' },
+        { key: 'helper', label: 'Helper' },
+        { key: 'electrician-plumber', label: 'Electrician/Plumber' },
+        { key: 'factory', label: 'Factory' },
+      ],
       categoryIntroFallback:
         'Explore reviewed vacancies across Nepal in this category, complete with clear deadlines and direct application details.',
       districtIntroTemplate: (districtLabel: string, openCount: number) =>
@@ -721,6 +735,13 @@ export const SITE_COPY = {
       readLess: 'Read less',
       moreJobsFromCompany: (company: string) => `More jobs from ${company}`,
       howToApplyHeading: 'How to Apply',
+      directContactHeading: 'Direct Contact (1-Tap)',
+      callEmployer: 'Call',
+      whatsappEmployer: 'WhatsApp',
+      viberEmployer: 'Viber',
+      skilledSafetyWarning:
+        'Never pay money to get a job. Meet at the workplace. Ask for the agreed pay in writing.',
+      skilledSafetyGuideLink: 'Read our safe job search guide',
       applyDirectHint:
         "Submit your application directly on the employer's online application page below.",
       applyOnline: 'Apply Online',
@@ -1577,7 +1598,6 @@ export const SITE_COPY = {
       tenders: 'व्यवसाय',
       businessHelper:
         'निजी कम्पनीका EOI, RFQ, बोलपत्र, परामर्श तथा आपूर्ति अवसरहरू',
-      students: 'विद्यार्थी',
       blog: 'गाइड',
       resumeBuilder: 'निःशुल्क CV',
       freeBadge: 'निःशुल्क',
@@ -1635,6 +1655,7 @@ export const SITE_COPY = {
       openUntilFilled: 'पदपूर्ति नभएसम्म खुला',
       closedPrefix: 'बन्द भयो',
       closesPrefix: 'अन्तिम मिति',
+      callBtn: 'फोन गर्नुहोस्',
     },
     home: {
       heroBadge: 'सबैका लागि निःशुल्क',
@@ -1834,6 +1855,16 @@ export const SITE_COPY = {
       exploreCategoriesTitle: 'क्षेत्रअनुसार रोजगारी खोज्नुहोस्',
       nearbyDistrictsPrefix: 'नजिकका जिल्लाहरू:',
       popularDistrictsTitle: 'नेपालका प्रमुख जिल्लाहरू',
+      skilledFieldAllChip: 'सबै काम',
+      skilledFieldChips: [
+        { key: 'driver', label: 'ड्राइभर' },
+        { key: 'rider', label: 'राइडर' },
+        { key: 'security', label: 'सुरक्षा गार्ड' },
+        { key: 'cook', label: 'कुक / भान्सा' },
+        { key: 'helper', label: 'हेल्पर / सहयोगी' },
+        { key: 'electrician-plumber', label: 'इलेक्ट्रिसियन / प्लम्बर' },
+        { key: 'factory', label: 'कारखाना / गोदाम' },
+      ],
       categoryIntroFallback:
         'यस क्षेत्रमा नेपालभरि उपलब्ध समीक्षा गरिएका रोजगारी अवसरहरू, स्पष्ट अन्तिम मिति र सीधै आवेदन विवरण सहित हेर्नुहोस्।',
       districtIntroTemplate: (districtLabel: string, openCount: number) =>
@@ -1898,6 +1929,13 @@ export const SITE_COPY = {
       readLess: 'कम देखाउनुहोस्',
       moreJobsFromCompany: (company: string) => `${company} का थप रोजगारीहरू`,
       howToApplyHeading: 'आवेदन दिने तरिका',
+      directContactHeading: 'सिधा सम्पर्क (एकै ट्यापमा)',
+      callEmployer: 'फोन गर्नुहोस्',
+      whatsappEmployer: 'ह्वाट्सएप',
+      viberEmployer: 'भाइबर',
+      skilledSafetyWarning:
+        'काम पाउन कहिल्यै पैसा नतिर्नुहोस्। कार्यस्थलमै गएर भेट्नुहोस्। तय भएको तलब लिखित रूपमा माग्नुहोस्।',
+      skilledSafetyGuideLink: 'सुरक्षित रोजगारी खोजी गाइड पढ्नुहोस्',
       applyDirectHint: 'तल दिइएको रोजगारदाताको अनलाइन लिंकमार्फत सीधै आवेदन दिनुहोस्।',
       applyOnline: 'अनलाइन आवेदन दिनुहोस्',
       applyHelperPrepPrefix: 'आफ्नो बायोडाटा तयार पार्नुहोस् (',

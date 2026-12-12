@@ -1,10 +1,4 @@
-/**
- * Feature flag for Phase 2 ("Students" menu item → /students).
- * While false, nothing about Students is rendered anywhere in the header or menu.
- */
-export const SHOW_STUDENTS_MENU = false;
-
-export type PrimaryNavKey = 'home' | 'jobs' | 'business' | 'students' | 'guides' | 'freeCv';
+export type PrimaryNavKey = 'home' | 'jobs' | 'business' | 'guides' | 'freeCv';
 
 export interface PrimaryNavItem {
   key: PrimaryNavKey;
@@ -23,9 +17,6 @@ export function getPrimaryNavItems(includeMobileHome = false): PrimaryNavItem[] 
   }
   items.push({ key: 'jobs', to: '/jobs' });
   items.push({ key: 'business', to: '/tenders' });
-  if (SHOW_STUDENTS_MENU) {
-    items.push({ key: 'students', to: '/students' });
-  }
   items.push({ key: 'guides', to: '/blog' });
   items.push({ key: 'freeCv', to: '/resume-builder', highlight: 'freeCv' });
   return items;
