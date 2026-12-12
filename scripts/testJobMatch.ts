@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import {
+  buildCvImprovementReport,
+  estimateMissingSkillGains,
   extractCvSignals,
   extractJobSignals,
   matchJobsForCv,
   scoreMatch,
 } from '../src/lib/jobMatch';
+import { evaluateCvHealth } from '../src/lib/cvHealth';
 import { createEmptyCvData } from '../src/lib/cvGuide';
 import { CV_SECTOR_SAMPLES, buildSamplePreviewCv } from '../src/lib/cvSamples';
 import { SAMPLE_JOBS } from '../src/lib/sampleData';
@@ -275,4 +278,181 @@ test('14. Unrelated CV (Driver vs Software Engineer) gets low score', () => {
   assert.ok(res.score < 35, `Expected <35, got ${res.score}`);
 });
 
+// 15. Breakdown sub-scores are 0-100 and align with total score
+test('15. scoreMatch returns consistent 0-100 breakdown sub-scores', () => {
+  const job = makeJob({});
+  const strongCv = `Senior Accountant - Kathmandu
+  Bachelor of Business Studies (BBS), 4 years experience in accounting.
+  Skills: Tally Prime, MS Excel, VAT, TDS, IRD, NFRS, Financial Reporting, Bank Reconciliation, Audit.
+  Languages: English, Nepali.`;
+  const strongRes = scoreMatch(extractCvSignals(strongCv), extractJobSignals(job));
+  for (const val of Object.values(strongRes.breakdown)) {
+    assert.ok(val >= 0 && val <= 100, `Breakdown value out of 0-100 range: ${val}`);
+  }
+  assert.equal(strongRes.breakdown.role, 100);
+  assert.equal(strongRes.breakdown.experience, 100);
+  assert.equal(strongRes.breakdown.education, 100);
+  assert.equal(strongRes.breakdown.languages, 100);
+  assert.equal(strongRes.breakdown.location, 100);
+  assert.ok(strongRes.breakdown.skills >= 80);
+
+  const weightedApprox =
+    strongRes.breakdown.role * 0.3 +
+    strongRes.breakdown.skills * 0.45 +
+    strongRes.breakdown.experience * 0.1 +
+    strongRes.breakdown.education * 0.1 +
+    strongRes.breakdown.languages * 0.02 +
+    strongRes.breakdown.location * 0.03;
+  assert.ok(
+    Math.abs(weightedApprox - strongRes.score) <= 3,
+    `Expected weighted breakdown (${weightedApprox}) to align with score (${strongRes.score})`
+  );
+
+  const emptyRes = scoreMatch(extractCvSignals(createEmptyCvData()), extractJobSignals(job));
+  assert.deepEqual(emptyRes.breakdown, {
+    role: 0,
+    skills: 0,
+    experience: 0,
+    education: 0,
+    languages: 0,
+    location: 0,
+  });
+});
+
+// 16. Missing skill gain estimates compute exact score delta labeled as estimate
+test('16. Missing skill gain estimates match scoreMatch delta and include estimate label', () => {
+  const job = makeJob({
+    title: 'Full Stack Developer',
+    category: 'IT',
+    requirementsText:
+      'Bachelor in CSIT with 3+ years experience in React, Node.js, TypeScript, PostgreSQL, Docker, AWS, and REST API development.',
+    description: 'Build scalable web applications in Kathmandu.',
+  });
+  const cvSig = extractCvSignals(
+    `Junior Web Developer - Kathmandu. Bachelor in BIT, 1 year experience in HTML, CSS, JavaScript, React.`
+  );
+  const jobSig = extractJobSignals(job);
+  const baseline = scoreMatch(cvSig, jobSig);
+
+  const report = buildCvImprovementReport(cvSig, jobSig, baseline, job.title, 'en');
+  assert.ok(report.missingSkillGains.length > 0, 'Expected missing skill gain estimates');
+  for (const item of report.missingSkillGains) {
+    assert.ok(item.estimatedGain >= 0);
+    assert.ok(
+      item.estimateLabel.includes(`about +${item.estimatedGain}%`) &&
+        item.estimateLabel.toLowerCase().includes('estimate'),
+      `Unexpected estimateLabel: ${item.estimateLabel}`
+    );
+    assert.equal(item.newScore, baseline.score + item.estimatedGain);
+  }
+
+  const nodeGain = report.missingSkillGains.find((g) => g.skill === 'Node.js');
+  assert.ok(nodeGain && nodeGain.estimatedGain > 0, 'Adding Node.js should yield a positive gain estimate');
+
+  const directGains = estimateMissingSkillGains(cvSig, jobSig, baseline, 'ne');
+  assert.ok(directGains[0].estimateLabel.includes('अनुमानित'));
+});
+
+// 17. CV health check scores complete English CV highly and extracts structural signals
+test('17. evaluateCvHealth accurately evaluates complete English CV', () => {
+  const goodCv = `Sita Sharma
+Kathmandu, Nepal
+Email: sita.sharma@example.com | Phone: +977 9841234567
+
+Summary
+Detail-oriented Senior Accountant with 4 years of experience in Nepal tax compliance, VAT filing, bank reconciliation, and NFRS financial statements across trading and service companies.
+
+Work Experience
+Senior Accountant — Everest Trading Pvt. Ltd. (2022 - Present)
+- Prepared monthly VAT and TDS returns in compliance with IRD Nepal deadlines for timely tax submissions.
+- Reconciled multi-bank ledgers and managed accounts payable and receivable accurately each month.
+- Supported statutory external audits and delivered monthly management profit and loss reports to directors.
+
+Junior Accountant — Lumbini Services Pvt. Ltd. (2020 - 2022)
+- Recorded daily vouchers, petty cash transactions, and payroll schedules in Tally Prime and MS Excel.
+- Assisted senior finance staff with quarterly stock valuation, vendor reconciliations, and ledger closing.
+
+Education
+Bachelor of Business Studies (BBS), Tribhuvan University (2016 - 2020)
+
+Skills
+Tally Prime, MS Excel, VAT, TDS, IRD Compliance, Financial Reporting, Bank Reconciliation, NFRS`;
+
+  const health = evaluateCvHealth(goodCv, 'en');
+  assert.equal(health.hasEmail, true);
+  assert.equal(health.hasPhone, true);
+  assert.deepEqual(health.sections, {
+    contact: true,
+    summary: true,
+    experience: true,
+    education: true,
+    skills: true,
+  });
+  assert.equal(health.wordCountVerdict, 'good');
+  assert.equal(health.hasDates, true);
+  assert.equal(health.hasBullets, true);
+  assert.ok(health.bulletCount >= 4);
+  assert.ok(
+    health.experienceYears !== null && health.experienceYears >= 4 && health.experienceYears < 10,
+    `Expected ~4-6 experience years (excluding BBS 2016-2020), got ${health.experienceYears}`
+  );
+  assert.ok(health.score >= 95, `Expected >=95, got ${health.score}`);
+  assert.equal(health.checklist.filter((c) => c.status === 'warn').length, 0);
+});
+
+// 18. CV health check supports Nepali Devanagari CV text and word-count thresholds
+test('18. evaluateCvHealth handles Nepali Devanagari CV text and avoids year-range false phone', () => {
+  const nepaliCv = `राम बहादुर थापा
+सम्पर्क: ९८४१२३४५६७ | इमेल: ram.thapa@example.com
+
+परिचय
+३ वर्षको अनुभव भएको लेखापाल। कर विवरण, भ्याट र दैनिक लेखा व्यवस्थापनमा दक्ष।
+
+कार्य अनुभव
+लेखापाल — हिमालयन ट्रेडर्स (२०७८ - हाल)
+- दैनिक लेखा तथा भ्याट विवरण समयमै तयार गर्ने।
+- बैंक मिलान, तलब सिट र लेखापरीक्षण तयारी गर्ने।
+
+शैक्षिक योग्यता
+स्नातक (BBS), त्रिभुवन विश्वविद्यालय (२०७३ - २०७७)
+
+सीपहरू
+ट्याली, भ्याट, एक्सेल, नेपाली टाइपिङ`;
+
+  const neHealth = evaluateCvHealth(nepaliCv, 'ne');
+  assert.equal(neHealth.hasEmail, true);
+  assert.equal(neHealth.hasPhone, true);
+  assert.equal(neHealth.sections.summary, true);
+  assert.equal(neHealth.sections.experience, true);
+  assert.equal(neHealth.sections.education, true);
+  assert.equal(neHealth.sections.skills, true);
+  assert.equal(neHealth.hasDates, true);
+  assert.equal(neHealth.hasBullets, true);
+  assert.equal(neHealth.wordCountVerdict, 'too_short'); // ~60 words
+  assert.ok(neHealth.experienceYears !== null && neHealth.experienceYears >= 3);
+
+  // Ensure a year range like 2020-2024 is not treated as a phone number
+  const noPhoneCv = `Education\nBBS (2020-2024)\nExperience\n2021 - 2023`;
+  assert.equal(evaluateCvHealth(noPhoneCv, 'en').hasPhone, false);
+
+  // Over 900 words triggers 'too_long'
+  const longCv = `${nepaliCv}\n` + 'Experience responsibility delivered report analysis. '.repeat(200);
+  assert.equal(evaluateCvHealth(longCv, 'en').wordCountVerdict, 'too_long');
+});
+
+// 19. Empty CV health check returns 0 and all warnings
+test('19. evaluateCvHealth handles empty CV text safely', () => {
+  const emptyHealth = evaluateCvHealth('   ', 'en');
+  assert.equal(emptyHealth.score, 0);
+  assert.equal(emptyHealth.wordCount, 0);
+  assert.equal(emptyHealth.wordCountVerdict, 'too_short');
+  assert.equal(emptyHealth.hasEmail, false);
+  assert.equal(emptyHealth.hasPhone, false);
+  assert.equal(emptyHealth.hasDates, false);
+  assert.equal(emptyHealth.hasBullets, false);
+  assert.equal(emptyHealth.experienceYears, null);
+  assert.ok(emptyHealth.checklist.every((item) => item.status === 'warn'));
+});
+
 console.log(`\nAll ${passed} tests passed!`);
+

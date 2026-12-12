@@ -49,6 +49,15 @@ export interface MatchReasons {
   location: string;
 }
 
+export interface MatchBreakdown {
+  role: number; // 0-100
+  skills: number; // 0-100
+  experience: number; // 0-100
+  education: number; // 0-100
+  languages: number; // 0-100
+  location: number; // 0-100
+}
+
 export interface MatchResult {
   score: number; // 0-100
   band: MatchBand;
@@ -57,6 +66,7 @@ export interface MatchResult {
   missing: string[]; // human-readable missing skill labels
   extras: string[]; // human-readable CV skills not required by job
   reasons: MatchReasons;
+  breakdown: MatchBreakdown;
 }
 
 export interface RankedJobMatch {
@@ -579,6 +589,14 @@ export function scoreMatch(cvSignals: CvSignals, jobSignals: JobSignals): MatchR
         education: 'No education listed',
         location: 'No location listed',
       },
+      breakdown: {
+        role: 0,
+        skills: 0,
+        experience: 0,
+        education: 0,
+        languages: 0,
+        location: 0,
+      },
     };
   }
 
@@ -770,6 +788,16 @@ export function scoreMatch(cvSignals: CvSignals, jobSignals: JobSignals): MatchR
     ),
   ]).slice(0, 12);
 
+  const maxSkillsPts = jobSignals.requiredSkills.length > 0 ? 45 : 40;
+  const breakdown: MatchBreakdown = {
+    role: Math.min(100, Math.max(0, Math.round((roleScore / 30) * 100))),
+    skills: Math.min(100, Math.max(0, Math.round((skillsScore / maxSkillsPts) * 100))),
+    experience: Math.min(100, Math.max(0, Math.round((expScore / 10) * 100))),
+    education: Math.min(100, Math.max(0, Math.round((eduScore / 10) * 100))),
+    languages: Math.min(100, Math.max(0, Math.round((langPoints / 2) * 100))),
+    location: Math.min(100, Math.max(0, Math.round((locPoints / 3) * 100))),
+  };
+
   return {
     score: totalScore,
     band,
@@ -784,6 +812,7 @@ export function scoreMatch(cvSignals: CvSignals, jobSignals: JobSignals): MatchR
       education: eduReason,
       location: locReason,
     },
+    breakdown,
   };
 }
 
@@ -823,18 +852,78 @@ export interface GroupedMatchSection {
   missing: string[];
 }
 
+export interface MissingSkillGainEstimate {
+  skillId: string;
+  skill: string;
+  estimatedGain: number;
+  newScore: number;
+  estimateLabel: string;
+}
+
 export interface CvImprovementReport {
   skills: GroupedMatchSection;
   experience: GroupedMatchSection;
   education: GroupedMatchSection;
   languages: GroupedMatchSection;
   location: GroupedMatchSection;
+  missingSkillGains: MissingSkillGainEstimate[];
   suggestions: string[];
 }
 
+function toNepaliNumeral(n: number): string {
+  const digits = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+  return String(n).replace(/\d/g, (d) => digits[Number(d)] ?? d);
+}
+
 /**
- * Generates grouped found/missing chips and 3-6 rule-based improvement suggestions
- * (strictly from missing signals, no AI/LLM calls).
+ * Re-runs scoreMatch() with each missing required skill temporarily added
+ * and returns the estimated point gain ("about +N% (estimate)").
+ */
+export function estimateMissingSkillGains(
+  cvSignals: CvSignals,
+  jobSignals: JobSignals,
+  baselineMatch: MatchResult,
+  lang: 'en' | 'ne' = 'en'
+): MissingSkillGainEstimate[] {
+  const cvSkillSet = new Set(cvSignals.skills);
+  const missingIds = jobSignals.requiredSkills.filter((id) => !cvSkillSet.has(id));
+  if (missingIds.length === 0) return [];
+
+  const jobKeywordSet = new Set(jobSignals.keywords);
+
+  return missingIds.map((skillId) => {
+    const label = getSkillLabel(skillId);
+    const dictEntry = SKILL_BY_ID[skillId];
+    const extraTokens = uniqueStrings([
+      ...tokenizeText(label),
+      ...(dictEntry?.aliases.flatMap((alias) => tokenizeText(alias)) || []),
+    ]).filter((tok) => jobKeywordSet.has(tok));
+
+    const augmentedCv: CvSignals = {
+      ...cvSignals,
+      skills: uniqueStrings([...cvSignals.skills, skillId]),
+      keywords: uniqueStrings([...cvSignals.keywords, ...tokenizeText(label), ...extraTokens]),
+    };
+
+    const nextMatch = scoreMatch(augmentedCv, jobSignals);
+    const estimatedGain = Math.max(0, nextMatch.score - baselineMatch.score);
+    const ne = lang === 'ne';
+
+    return {
+      skillId,
+      skill: label,
+      estimatedGain,
+      newScore: nextMatch.score,
+      estimateLabel: ne
+        ? `अनुमानित करिब +${toNepaliNumeral(estimatedGain)}%`
+        : `about +${estimatedGain}% (estimate)`,
+    };
+  });
+}
+
+/**
+ * Generates grouped found/missing chips, per-skill gain estimates, and 3-6 rule-based
+ * improvement suggestions (strictly from missing signals, no AI/LLM calls).
  */
 export function buildCvImprovementReport(
   cvSignals: CvSignals,
@@ -848,13 +937,12 @@ export function buildCvImprovementReport(
   const cvLangSet = new Set(cvSignals.languages);
   const cvRoleSet = new Set(cvSignals.roleTokens);
 
-  // 1. Skills
+  // 1. Skills & estimated gains per missing skill
   const foundSkills = jobSignals.requiredSkills
     .filter((id) => cvSkillSet.has(id))
     .map(getSkillLabel);
-  const missingSkills = jobSignals.requiredSkills
-    .filter((id) => !cvSkillSet.has(id))
-    .map(getSkillLabel);
+  const missingSkillGains = estimateMissingSkillGains(cvSignals, jobSignals, match, lang);
+  const missingSkills = missingSkillGains.map((item) => item.skill);
 
   // 2. Experience
   const expFound: string[] = [];
@@ -924,11 +1012,12 @@ export function buildCvImprovementReport(
   // Rule-based suggestions (3 to 6 short, actionable items)
   const suggestions: string[] = [];
 
-  for (const sk of missingSkills.slice(0, 3)) {
+  for (const item of missingSkillGains.slice(0, 3)) {
+    const gainNote = item.estimatedGain > 0 ? ` — ${item.estimateLabel}` : '';
     suggestions.push(
       ne
-        ? `तपाईंले ${sk} प्रयोग गर्नुभएको छ भने सीप खण्डमा थप्नुहोस्।`
-        : `Add ${sk} if you have used it.`
+        ? `तपाईंले ${item.skill} प्रयोग गर्नुभएको छ भने सीप खण्डमा थप्नुहोस्${gainNote}।`
+        : `Add ${item.skill} if you have used it${gainNote}.`
     );
   }
 
@@ -1006,7 +1095,9 @@ export function buildCvImprovementReport(
     education: { found: eduFound, missing: eduMissing },
     languages: { found: langFound, missing: langMissing },
     location: { found: locFound, missing: locMissing },
+    missingSkillGains,
     suggestions: suggestions.slice(0, 6),
   };
 }
+
 

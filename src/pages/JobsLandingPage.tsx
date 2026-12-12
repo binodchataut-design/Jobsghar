@@ -429,7 +429,11 @@ export function JobsLandingPage({
                               <JobRow job={job} todayAd={todayAd} featured />
                             </RevealGridItem>
                             {idx === mobileStripAfterIndex && (
-                              <JobsMobileActionStrip sampleJobSlug={sampleJobSlug} />
+                              <JobsMobileActionStrip
+                                sampleJobSlug={sampleJobSlug}
+                                jobs={jobs}
+                                todayAd={todayAd}
+                              />
                             )}
                           </div>
                         ))}
@@ -452,7 +456,11 @@ export function JobsLandingPage({
                             <JobRow job={job} todayAd={todayAd} />
                           </RevealGridItem>
                           {globalIdx === mobileStripAfterIndex && (
-                            <JobsMobileActionStrip sampleJobSlug={sampleJobSlug} />
+                            <JobsMobileActionStrip
+                              sampleJobSlug={sampleJobSlug}
+                              jobs={jobs}
+                              todayAd={todayAd}
+                            />
                           )}
                           {showFeedAd && <AdSlot placement="jobs_feed" />}
                         </div>
@@ -472,7 +480,11 @@ export function JobsLandingPage({
         </div>
 
         <div className="lg:col-span-4">
-          <JobsSidebar sampleJobSlug={visibleJobs[0]?.slug} />
+          <JobsSidebar
+            sampleJobSlug={visibleJobs[0]?.slug}
+            jobs={jobs}
+            todayAd={todayAd}
+          />
         </div>
       </div>
 
