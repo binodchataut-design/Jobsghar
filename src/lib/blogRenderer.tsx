@@ -80,6 +80,55 @@ function renderInlineBoldAndLinks(text: string): React.ReactNode[] {
   });
 }
 
+export interface BlogHeading {
+  id: string;
+  text: string;
+}
+
+function stripInlineMarkdown(text: string): string {
+  return text
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .trim();
+}
+
+function headingToId(text: string, index: number, used: Set<string>): string {
+  const base =
+    stripInlineMarkdown(text)
+      .toLowerCase()
+      .replace(/[^a-z0-9\u0900-\u097f]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 60) || `section-${index + 1}`;
+  let candidate = base;
+  let suffix = 2;
+  while (used.has(candidate)) {
+    candidate = `${base}-${suffix}`;
+    suffix += 1;
+  }
+  used.add(candidate);
+  return candidate;
+}
+
+export function extractBlogHeadings(body: string): BlogHeading[] {
+  const lines = body.split(/\r?\n/);
+  const used = new Set<string>();
+  const headings: BlogHeading[] = [];
+  lines.forEach((rawLine) => {
+    const trimmed = rawLine.trim();
+    if (trimmed.startsWith('## ')) {
+      const rawText = trimmed.slice(3).trim();
+      const plainText = stripInlineMarkdown(rawText);
+      if (plainText) {
+        headings.push({
+          id: headingToId(rawText, headings.length, used),
+          text: plainText,
+        });
+      }
+    }
+  });
+  return headings;
+}
+
 export function BlogArticleBody({
   body,
   afterThirdParagraph,
@@ -89,6 +138,8 @@ export function BlogArticleBody({
 }) {
   const lines = body.split(/\r?\n/);
   const blocks: React.ReactNode[] = [];
+  const usedHeadingIds = new Set<string>();
+  let h2Count = 0;
   let listType: 'ul' | 'ol' | null = null;
   let listItems: string[] = [];
   let paragraphCount = 0;
@@ -140,12 +191,16 @@ export function BlogArticleBody({
 
     if (trimmed.startsWith('## ')) {
       flushList(idx);
+      const rawHeading = trimmed.slice(3).trim();
+      const headingId = headingToId(rawHeading, h2Count, usedHeadingIds);
+      h2Count += 1;
       blocks.push(
         <h2
+          id={headingId}
           key={`h2-${idx}`}
-          className="font-heading text-xl sm:text-2xl font-bold text-[#1E4E8C] pt-4"
+          className="font-heading text-xl sm:text-2xl font-bold text-[#1E4E8C] pt-4 scroll-mt-24"
         >
-          {renderInlineBoldAndLinks(trimmed.slice(3).trim())}
+          {renderInlineBoldAndLinks(rawHeading)}
         </h2>
       );
       return;

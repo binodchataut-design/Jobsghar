@@ -1,29 +1,19 @@
-import { useState, useEffect, useRef } from 'react';
-import {
-  ArrowLeft,
-  Calendar,
-  Clock,
-  User as UserIcon,
-  Share2,
-  Check,
-  Copy,
-  ChevronRight,
-  FileText,
-  Briefcase,
-} from 'lucide-react';
-import type { BlogPost } from '../types/portal.ts';
+import { useState, useEffect, useMemo, useRef } from 'react';
+import { ArrowLeft, ChevronRight, FileText, Briefcase } from 'lucide-react';
+import type { BlogPost, Job } from '../types/portal.ts';
 import { Link } from '../lib/router.tsx';
 import {
   BlogArticleBody,
   calculateReadingTimeMinutes,
   countWords,
+  extractBlogHeadings,
   getGuideCategoryPillClass,
 } from '../lib/blogRenderer.tsx';
 import { blogCategoryToSlug } from '../lib/landingData.ts';
+import { isJobExpired } from '../lib/bsDate.ts';
 import {
   SITE_COPY,
   formatLocalizedDate,
-  formatStatNumber,
   translateBlogCategory,
   useSiteLanguage,
 } from '../lib/i18n';
@@ -31,15 +21,25 @@ import { AdSlot } from '../components/AdSlot.tsx';
 import { trackBlogRead75, trackJobShareClick } from '../lib/analytics.ts';
 import { LazyIllustration } from '../components/LazyIllustration.tsx';
 import { RevealGridItem, RevealSection } from '../components/MotionPrimitives.tsx';
+import { BlogDetailHero } from '../components/blog/BlogDetailHero.tsx';
+import { BlogCoverImage } from '../components/blog/BlogCoverImage.tsx';
+import { BlogReadingProgress } from '../components/blog/BlogReadingProgress.tsx';
+import { BlogSidebar } from '../components/blog/BlogSidebar.tsx';
+import { BlogArticleActions } from '../components/blog/BlogArticleActions.tsx';
+import { BlogComments } from '../components/blog/BlogComments.tsx';
 
 export function BlogDetailPage({
   slug,
   posts,
   origin,
+  jobs = [],
+  todayAd = '',
 }: {
   slug: string;
   posts: BlogPost[];
   origin: string;
+  jobs?: Job[];
+  todayAd?: string;
 }) {
   const { lang } = useSiteLanguage();
   const copy = SITE_COPY[lang].blog;
@@ -72,6 +72,16 @@ export function BlogDetailPage({
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, [post]);
+
+  const headings = useMemo(() => (post ? extractBlogHeadings(post.body) : []), [post]);
+
+  const newestOpenJobs = useMemo(() => {
+    const referenceToday = todayAd || new Date().toISOString().slice(0, 10);
+    return jobs
+      .filter((j) => j.status === 'published' && !isJobExpired(j.deadline, referenceToday))
+      .sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''))
+      .slice(0, 3);
+  }, [jobs, todayAd]);
 
   if (!post) {
     return (
@@ -132,206 +142,159 @@ export function BlogDetailPage({
     .slice(0, 3);
 
   return (
-    <div className="page-container py-8 sm:py-10">
-      <div className="max-w-4xl mx-auto space-y-8">
-        <nav
-          aria-label={common.breadcrumbAria}
-          className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E]"
-        >
-          <Link to="/" className="hover:text-[#1E4E8C] transition-colors">
-            {common.home}
-          </Link>
-          <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          <Link to="/blog" className="hover:text-[#1E4E8C] transition-colors">
-            {common.blog}
-          </Link>
-          <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          <Link
-            to={`/blog/category/${blogCategoryToSlug(post.category)}`}
-            className="hover:text-[#1E4E8C] transition-colors"
-          >
-            {catLabel}
-          </Link>
-        </nav>
+    <>
+      <BlogReadingProgress articleRef={articleRef} lang={lang} />
 
-        <article
-          ref={articleRef}
-          className="ui-card shadow-[0_4px_20px_rgba(30,78,140,0.06)] overflow-hidden"
-        >
-          {post.coverImageUrl && (
-            <div className="aspect-[16/8] w-full bg-[#EAF3FC] overflow-hidden border-b border-[#E2ECF7]">
-              <img
-                src={post.coverImageUrl}
-                alt={post.title}
-                width={1200}
-                height={600}
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
+      <div className="page-container py-6 sm:py-8 lg:py-10">
+        <div className="space-y-6 sm:space-y-8">
+          {/* Breadcrumbs */}
+          <nav
+            aria-label={common.breadcrumbAria}
+            className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E]"
+          >
+            <Link
+              to="/"
+              className="hover:text-[#1E4E8C] transition-colors rounded focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2"
+            >
+              {common.home}
+            </Link>
+            <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Link
+              to="/blog"
+              className="hover:text-[#1E4E8C] transition-colors rounded focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2"
+            >
+              {common.blog}
+            </Link>
+            <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Link
+              to={`/blog/category/${blogCategoryToSlug(post.category)}`}
+              className="hover:text-[#1E4E8C] transition-colors rounded focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2"
+            >
+              {catLabel}
+            </Link>
+          </nav>
+
+          {/* 1. Top Brand Hero */}
+          <BlogDetailHero post={post} readingMin={readingMin} lang={lang} />
+
+          {/* 2. Two-column desktop / single-column mobile layout */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            {/* Main article column (~8/12) */}
+            <div className="lg:col-span-8 min-w-0 space-y-6">
+              {/* Cover image (or branded Dhaka-on-blue placeholder) */}
+              <BlogCoverImage
+                coverImageUrl={post.coverImageUrl}
+                title={post.title}
+                category={post.category}
+                lang={lang}
+              />
+
+              <article
+                ref={articleRef}
+                className="ui-card shadow-[0_4px_20px_rgba(30,78,140,0.06)] overflow-hidden p-5 sm:p-8 lg:p-10 space-y-7"
+              >
+                <div className="max-w-[70ch]">
+                  <BlogArticleBody
+                    body={post.body}
+                    afterThirdParagraph={
+                      longEnoughForAds ? (
+                        <AdSlot placement="blog_middle" className="my-6" />
+                      ) : undefined
+                    }
+                  />
+                </div>
+
+                {/* Existing End CTAs (CV and jobs) */}
+                <section className="rounded-2xl bg-[#EAF3FC] border border-[#D3E4F6] p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <h2 className="card-title text-[#1E4E8C]">{copy.endCtaHeading}</h2>
+                    <p className="text-sm text-[#1F2A37] leading-relaxed">{copy.endCtaBody}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-3 shrink-0">
+                    <Link
+                      to="/resume-builder"
+                      className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-95 active:scale-[0.98] text-[#1F2A37] text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                    >
+                      <FileText className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                      <span>{copy.buildYourCv}</span>
+                    </Link>
+                    <Link
+                      to="/jobs"
+                      className="btn-primary bg-[#1E4E8C] hover:bg-[#2F73BF] min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2"
+                    >
+                      <Briefcase className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                      <span>{copy.browseJobsLower}</span>
+                    </Link>
+                  </div>
+                </section>
+
+                {/* Bottom actions: Share + Back to all guides + Was this helpful? */}
+                <BlogArticleActions
+                  slug={post.slug}
+                  whatsappHref={whatsappHref}
+                  facebookHref={facebookHref}
+                  copied={copied}
+                  onCopy={handleCopy}
+                  lang={lang}
+                />
+
+                {/* Comments placeholder (renders nothing yet) */}
+                <BlogComments postSlug={post.slug} />
+              </article>
+            </div>
+
+            {/* Sticky right sidebar (~4/12 on lg+, stacked below article on phone) */}
+            <div className="lg:col-span-4 min-w-0 lg:sticky lg:top-24">
+              <BlogSidebar
+                headings={headings}
+                openJobs={newestOpenJobs}
+                longEnoughForAds={longEnoughForAds}
+                lang={lang}
               />
             </div>
-          )}
+          </div>
 
-          <div className="p-6 sm:p-10 space-y-7">
-            <header className="space-y-4 pb-6 border-b border-[#E2ECF7]">
-              <Link
-                to={`/blog/category/${blogCategoryToSlug(post.category)}`}
-                className={`inline-block px-3 py-1 rounded-full text-[13px] font-semibold transition-opacity hover:opacity-90 ${getGuideCategoryPillClass(
-                  post.category
-                )}`}
-              >
-                {catLabel}
-              </Link>
-
-              <h1 className="page-title">{post.title}</h1>
-
-              <p className="text-base text-[#5B6B7E] leading-relaxed">{post.excerpt}</p>
-
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-[#5B6B7E] pt-1">
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#1F2A37]">
-                  <UserIcon className="w-4 h-4 text-[#2F73BF]" strokeWidth={1.75} aria-hidden="true" />
-                  <span>{post.authorName || copy.authorFallback}</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 tabular-nums">
-                  <Calendar className="w-4 h-4 text-[#2F73BF]" strokeWidth={1.75} aria-hidden="true" />
-                  <span>
-                    {copy.publishedPrefix} {formatLocalizedDate(post.publishedAt, lang)}
-                  </span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 tabular-nums">
-                  <Clock className="w-4 h-4 text-[#2F73BF]" strokeWidth={1.75} aria-hidden="true" />
-                  <span>
-                    {formatStatNumber(readingMin, lang)} {common.minRead}
-                  </span>
-                </span>
-              </div>
-            </header>
-
-            <BlogArticleBody
-              body={post.body}
-              afterThirdParagraph={
-                longEnoughForAds ? <AdSlot placement="blog_middle" className="my-6" /> : undefined
-              }
-            />
-
-            {/* End CTAs */}
-            <section className="rounded-2xl bg-[#EAF3FC] border border-[#D3E4F6] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <h2 className="card-title text-[#1E4E8C]">{copy.endCtaHeading}</h2>
-                <p className="text-sm text-[#1F2A37]">{copy.endCtaBody}</p>
-              </div>
-              <div className="flex flex-wrap gap-3 shrink-0">
-                <Link
-                  to="/resume-builder"
-                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-95 active:scale-[0.98] text-[#1F2A37] text-sm font-semibold transition-all"
-                >
-                  <FileText className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                  <span>{copy.buildYourCv}</span>
-                </Link>
-                <Link to="/jobs" className="btn-primary bg-[#1E4E8C] hover:bg-[#2F73BF]">
-                  <Briefcase className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                  <span>{copy.browseJobsLower}</span>
-                </Link>
+          {/* Related Articles */}
+          {relatedPosts.length > 0 && (
+            <section className="space-y-4 pt-2">
+              <RevealSection>
+                <h2 className="section-title text-xl sm:text-2xl text-[#1E4E8C]">
+                  {copy.relatedArticles}
+                </h2>
+              </RevealSection>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {relatedPosts.map((rel, idx) => (
+                  <RevealGridItem key={rel.id} index={idx} className="h-full">
+                    <Link
+                      to={`/blog/${rel.slug}`}
+                      className="group ui-card-interactive p-5 flex flex-col justify-between space-y-3 h-full focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2"
+                    >
+                      <div className="space-y-2 flex flex-col">
+                        <span
+                          className={`inline-flex items-center self-start px-3 py-1 rounded-full text-[13px] font-semibold ${getGuideCategoryPillClass(
+                            rel.category
+                          )}`}
+                        >
+                          {translateBlogCategory(rel.category, lang)}
+                        </span>
+                        <h3 className="card-title text-base group-hover:text-[#1E4E8C] transition-colors">
+                          {rel.title}
+                        </h3>
+                        <p className="text-[13px] text-[#5B6B7E] line-clamp-2 leading-relaxed">
+                          {rel.excerpt}
+                        </p>
+                      </div>
+                      <span className="text-[13px] font-semibold text-[#1E4E8C] tabular-nums">
+                        {formatLocalizedDate(rel.publishedAt, lang)}
+                      </span>
+                    </Link>
+                  </RevealGridItem>
+                ))}
               </div>
             </section>
-
-            {/* Share Buttons */}
-            <footer className="pt-4 border-t border-[#E2ECF7] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div className="flex items-center gap-2 text-sm font-medium text-[#5B6B7E]">
-                <Share2 className="w-4 h-4 text-[#2F73BF]" strokeWidth={1.75} aria-hidden="true" />
-                <span>{copy.shareThisGuide}</span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2.5">
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() =>
-                    trackJobShareClick({
-                      method: 'whatsapp',
-                      contentType: 'blog',
-                      itemSlug: post.slug,
-                    })
-                  }
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.98] text-emerald-700 text-xs font-semibold transition-all"
-                >
-                  {common.whatsapp}
-                </a>
-                <a
-                  href={facebookHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() =>
-                    trackJobShareClick({
-                      method: 'facebook',
-                      contentType: 'blog',
-                      itemSlug: post.slug,
-                    })
-                  }
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] active:scale-[0.98] text-[#1E4E8C] text-xs font-semibold transition-all"
-                >
-                  {common.facebook}
-                </a>
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] active:scale-[0.98] text-[#1E4E8C] text-xs font-semibold transition-all cursor-pointer"
-                >
-                  {copied ? (
-                    <Check className="w-4 h-4 text-emerald-700" strokeWidth={1.75} aria-hidden="true" />
-                  ) : (
-                    <Copy className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                  )}
-                  <span>{copied ? common.linkCopied : common.copyLink}</span>
-                </button>
-              </div>
-            </footer>
-          </div>
-        </article>
-
-        {longEnoughForAds && <AdSlot placement="blog_end" />}
-
-        {/* Related Articles */}
-        {relatedPosts.length > 0 && (
-          <section className="space-y-4">
-            <RevealSection>
-              <h2 className="section-title text-xl sm:text-2xl text-[#1E4E8C]">
-                {copy.relatedArticles}
-              </h2>
-            </RevealSection>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {relatedPosts.map((rel, idx) => (
-                <RevealGridItem key={rel.id} index={idx} className="h-full">
-                  <Link
-                    to={`/blog/${rel.slug}`}
-                    className="group ui-card-interactive p-5 flex flex-col justify-between space-y-3 h-full"
-                  >
-                    <div className="space-y-2 flex flex-col">
-                      <span
-                        className={`inline-flex items-center self-start px-3 py-1 rounded-full text-[13px] font-semibold ${getGuideCategoryPillClass(
-                          rel.category
-                        )}`}
-                      >
-                        {translateBlogCategory(rel.category, lang)}
-                      </span>
-                      <h3 className="card-title text-base group-hover:text-[#1E4E8C] transition-colors">
-                        {rel.title}
-                      </h3>
-                      <p className="text-[13px] text-[#5B6B7E] line-clamp-2 leading-relaxed">
-                        {rel.excerpt}
-                      </p>
-                    </div>
-                    <span className="text-[13px] font-semibold text-[#1E4E8C] tabular-nums">
-                      {formatLocalizedDate(rel.publishedAt, lang)}
-                    </span>
-                  </Link>
-                </RevealGridItem>
-              ))}
-            </div>
-          </section>
-        )}
+          )}
+        </div>
       </div>
-    </div>
+    </>
   );
 }

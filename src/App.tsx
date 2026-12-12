@@ -514,7 +514,13 @@ function AppShell({
     const BlogDetailComp = getRegisteredComponent('BlogDetailPage');
     pageContent = !slug.includes('/') ? (
       BlogDetailComp ? (
-        <BlogDetailComp slug={slug} posts={posts} origin={origin} />
+        <BlogDetailComp
+          slug={slug}
+          posts={posts}
+          origin={origin}
+          jobs={jobs}
+          todayAd={todayAd}
+        />
       ) : (
         <RouteChunkFallback />
       )

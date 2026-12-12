@@ -27,6 +27,8 @@ export interface SplitRouteComponents {
     slug: string;
     posts: BlogPost[];
     origin: string;
+    jobs?: Job[];
+    todayAd?: string;
   }>;
   PostJobPage?: ComponentType<{ todayAd: string }>;
   AdminQuickEdit?: ComponentType<{
