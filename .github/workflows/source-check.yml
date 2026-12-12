@@ -1,0 +1,59 @@
+name: Source check
+
+# Read-only diagnostic workflow for JobsGhar newsroom sources.
+# Run manually from GitHub Actions -> "Source check" -> Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Comma-separated source ids (empty = all). Example: merojob,jobsnepal"
+        type: string
+        default: ""
+      extra_urls:
+        description: "Comma-separated extra website URLs to test (empty = none)"
+        type: string
+        default: ""
+
+jobs:
+  source-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AGENT_HTTP_TIMEOUT_SEC: "15"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: agents/requirements.txt
+
+      - name: Install agent dependencies
+        run: pip install -r agents/requirements.txt pytest
+
+      - name: Install Playwright Chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Run read-only source diagnostic
+        run: |
+          set -euo pipefail
+          ARGS="--out-report source-check-report.txt --out-json source-check.json"
+          if [ -n "${{ inputs.only }}" ]; then
+            ARGS="$ARGS --only ${{ inputs.only }}"
+          fi
+          if [ -n "${{ inputs.extra_urls }}" ]; then
+            ARGS="$ARGS --extra-urls ${{ inputs.extra_urls }}"
+          fi
+          echo "python agents/source_check.py $ARGS"
+          python agents/source_check.py $ARGS
+
+      - name: Upload source-check report and JSON
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: source-check-report
+          path: |
+            source-check-report.txt
+            source-check.json
+          retention-days: 14
