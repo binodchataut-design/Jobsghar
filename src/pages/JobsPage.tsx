@@ -1,5 +1,14 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Briefcase, Search, RotateCcw } from 'lucide-react';
+import {
+  Award,
+  Briefcase,
+  ChevronDown,
+  Clock,
+  Layers,
+  MapPin,
+  RotateCcw,
+  Search,
+} from 'lucide-react';
 import type { Job, PaginationMeta } from '../types/portal';
 import {
   JOB_CATEGORIES,
@@ -160,10 +169,35 @@ export function JobsPage({
       />
 
       {/* Search & Filters Card */}
-      <div className="ui-card p-5 sm:p-6 mb-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-          <div className="lg:col-span-4 flex items-center gap-2.5 px-3.5 min-h-[44px] rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] focus-within:border-[#2F73BF] focus-within:bg-white transition-colors">
-            <Search className="w-4 h-4 text-[#5B6B7E] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+      <div className="relative overflow-hidden rounded-2xl border border-[#CFE2F7] bg-[linear-gradient(135deg,#FFFFFF_0%,#F6FAFF_62%,#FFFDF7_100%)] shadow-[0_6px_22px_rgba(30,78,140,0.07)] p-2.5 sm:p-3 mb-5">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-[linear-gradient(90deg,#2F73BF_0%,#0EA5E9_52%,#F5A623_100%)]"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full bg-[#FEF3C7]/60"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-8 -bottom-8 w-28 h-28 rounded-full bg-[#DCEBFA]/50"
+        />
+
+        <div className="relative z-10 grid grid-cols-2 lg:grid-cols-12 gap-2">
+          {/* Search Input */}
+          <div
+            className={`col-span-2 lg:col-span-4 flex items-center gap-2 pl-2 pr-3 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-[#2F73BF] focus-within:ring-2 focus-within:ring-[#2F73BF]/15 focus-within:bg-white ${
+              q.trim()
+                ? 'bg-[#F4F9FF] border-[#2F73BF]/60 shadow-[0_2px_8px_rgba(47,115,191,0.1)]'
+                : 'bg-white/95 border-[#DCE8F6] hover:border-[#9CC3EC] shadow-[0_1px_3px_rgba(30,78,140,0.04)]'
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className="w-7 h-7 rounded-lg bg-[linear-gradient(135deg,#2F73BF_0%,#1E4E8C_100%)] text-white flex items-center justify-center shrink-0 shadow-[0_2px_6px_rgba(30,78,140,0.22)]"
+            >
+              <Search className="w-3.5 h-3.5" strokeWidth={2.25} />
+            </span>
             <input
               type="text"
               value={q}
@@ -174,11 +208,24 @@ export function JobsPage({
               }}
               placeholder={copy.searchPlaceholder}
               aria-label={copy.searchAria}
-              className="w-full min-w-0 bg-transparent text-sm text-[#1F2A37] placeholder:text-[#5B6B7E] focus:outline-none"
+              className="w-full min-w-0 bg-transparent text-[13px] sm:text-sm text-[#1F2A37] placeholder:text-[#5B6B7E] focus:outline-none"
             />
           </div>
 
-          <div className="lg:col-span-2">
+          {/* Category Select */}
+          <div
+            className={`col-span-1 lg:col-span-2 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-[#2F73BF] focus-within:ring-2 focus-within:ring-[#2F73BF]/15 ${
+              category
+                ? 'bg-[#F0F7FF] border-[#2F73BF]/60 shadow-[0_2px_8px_rgba(47,115,191,0.1)]'
+                : 'bg-white/95 border-[#DCE8F6] hover:border-[#9CC3EC] shadow-[0_1px_3px_rgba(30,78,140,0.04)]'
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className="w-6 h-6 rounded-md bg-[#EAF3FC] text-[#2F73BF] flex items-center justify-center shrink-0"
+            >
+              <Layers className="w-3.5 h-3.5" strokeWidth={2} />
+            </span>
             <select
               value={category}
               onChange={(e) => {
@@ -187,7 +234,7 @@ export function JobsPage({
                 syncUrl({ q, category: val, location, type: jobType, level: experienceLevel });
               }}
               aria-label={copy.categoryAria}
-              className="w-full min-h-[44px] px-3 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#2F73BF] cursor-pointer"
+              className="w-full min-w-0 min-h-[44px] appearance-none bg-transparent text-[13px] sm:text-sm font-medium text-[#1F2A37] focus:outline-none cursor-pointer truncate"
             >
               <option value="">{copy.allCategories}</option>
               {JOB_CATEGORIES.map((c) => (
@@ -196,9 +243,27 @@ export function JobsPage({
                 </option>
               ))}
             </select>
+            <ChevronDown
+              className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-[#5B6B7E]"
+              strokeWidth={2}
+              aria-hidden="true"
+            />
           </div>
 
-          <div className="lg:col-span-2">
+          {/* District Select */}
+          <div
+            className={`col-span-1 lg:col-span-2 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-[#2F73BF] focus-within:ring-2 focus-within:ring-[#2F73BF]/15 ${
+              location
+                ? 'bg-emerald-50/70 border-emerald-500/60 shadow-[0_2px_8px_rgba(16,185,129,0.1)]'
+                : 'bg-white/95 border-[#DCE8F6] hover:border-[#9CC3EC] shadow-[0_1px_3px_rgba(30,78,140,0.04)]'
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className="w-6 h-6 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"
+            >
+              <MapPin className="w-3.5 h-3.5" strokeWidth={2} />
+            </span>
             <select
               value={location}
               onChange={(e) => {
@@ -207,7 +272,7 @@ export function JobsPage({
                 syncUrl({ q, category, location: val, type: jobType, level: experienceLevel });
               }}
               aria-label={copy.districtAria}
-              className="w-full min-h-[44px] px-3 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#2F73BF] cursor-pointer"
+              className="w-full min-w-0 min-h-[44px] appearance-none bg-transparent text-[13px] sm:text-sm font-medium text-[#1F2A37] focus:outline-none cursor-pointer truncate"
             >
               <option value="">{copy.allDistricts}</option>
               <option value="Nepal">{common.nationwide}</option>
@@ -217,9 +282,27 @@ export function JobsPage({
                 </option>
               ))}
             </select>
+            <ChevronDown
+              className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-[#5B6B7E]"
+              strokeWidth={2}
+              aria-hidden="true"
+            />
           </div>
 
-          <div className="lg:col-span-2">
+          {/* Job Type Select */}
+          <div
+            className={`col-span-1 lg:col-span-2 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-[#2F73BF] focus-within:ring-2 focus-within:ring-[#2F73BF]/15 ${
+              jobType
+                ? 'bg-[#FFF9ED] border-[#F5A623]/75 shadow-[0_2px_8px_rgba(245,166,35,0.12)]'
+                : 'bg-white/95 border-[#DCE8F6] hover:border-[#9CC3EC] shadow-[0_1px_3px_rgba(30,78,140,0.04)]'
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className="w-6 h-6 rounded-md bg-[#FFF4DF] text-[#D97706] flex items-center justify-center shrink-0"
+            >
+              <Clock className="w-3.5 h-3.5" strokeWidth={2} />
+            </span>
             <select
               value={jobType}
               onChange={(e) => {
@@ -228,7 +311,7 @@ export function JobsPage({
                 syncUrl({ q, category, location, type: val, level: experienceLevel });
               }}
               aria-label={copy.jobTypeAria}
-              className="w-full min-h-[44px] px-3 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#2F73BF] cursor-pointer"
+              className="w-full min-w-0 min-h-[44px] appearance-none bg-transparent text-[13px] sm:text-sm font-medium text-[#1F2A37] focus:outline-none cursor-pointer truncate"
             >
               <option value="">{copy.allJobTypes}</option>
               {JOB_TYPES.map((t) => (
@@ -237,9 +320,27 @@ export function JobsPage({
                 </option>
               ))}
             </select>
+            <ChevronDown
+              className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-[#5B6B7E]"
+              strokeWidth={2}
+              aria-hidden="true"
+            />
           </div>
 
-          <div className="lg:col-span-2">
+          {/* Experience Level Select */}
+          <div
+            className={`col-span-1 lg:col-span-2 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-[#2F73BF] focus-within:ring-2 focus-within:ring-[#2F73BF]/15 ${
+              experienceLevel
+                ? 'bg-indigo-50/70 border-indigo-400/70 shadow-[0_2px_8px_rgba(99,102,241,0.1)]'
+                : 'bg-white/95 border-[#DCE8F6] hover:border-[#9CC3EC] shadow-[0_1px_3px_rgba(30,78,140,0.04)]'
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className="w-6 h-6 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0"
+            >
+              <Award className="w-3.5 h-3.5" strokeWidth={2} />
+            </span>
             <select
               value={experienceLevel}
               onChange={(e) => {
@@ -248,7 +349,7 @@ export function JobsPage({
                 syncUrl({ q, category, location, type: jobType, level: val });
               }}
               aria-label={copy.experienceAria}
-              className="w-full min-h-[44px] px-3 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm text-[#1F2A37] focus:outline-none focus:border-[#2F73BF] cursor-pointer"
+              className="w-full min-w-0 min-h-[44px] appearance-none bg-transparent text-[13px] sm:text-sm font-medium text-[#1F2A37] focus:outline-none cursor-pointer truncate"
             >
               <option value="">{copy.allExperience}</option>
               {EXPERIENCE_LEVELS.map((lvl) => (
@@ -257,6 +358,11 @@ export function JobsPage({
                 </option>
               ))}
             </select>
+            <ChevronDown
+              className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-[#5B6B7E]"
+              strokeWidth={2}
+              aria-hidden="true"
+            />
           </div>
         </div>
       </div>

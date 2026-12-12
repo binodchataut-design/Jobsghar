@@ -85,13 +85,20 @@ export function ResumeBuilderPage() {
     copy.workspace.defaultResumeTitle;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-12">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-7 space-y-8">
       {/* Gallery Header */}
       <PageHeader
+        compact
         icon={<FileText className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
         title={copy.title}
         subtitle={RESUME_BUILDER_INTRO[lang]}
-        illustration={<LazyIllustration name="resumeHeader" eager />}
+        illustration={
+          <LazyIllustration
+            name="resumeHeader"
+            eager
+            className="!w-[116px] lg:!w-[122px] !h-[92px] [&>svg]:w-full [&>svg]:h-full"
+          />
+        }
       >
         <p className="text-xs sm:text-sm text-[#5B6B7E]">{g.browserPrivacyLine}</p>
       </PageHeader>

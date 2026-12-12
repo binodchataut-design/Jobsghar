@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowRight,
   Check,
   Eye,
   Image,
@@ -30,8 +31,6 @@ import {
 import { A4_HEIGHT_PX, A4_MARGIN_PX, A4_WIDTH_PX } from '../../lib/cvPagination';
 import { SITE_COPY, formatStatNumber, type SiteLanguage } from '../../lib/i18n';
 import { Link } from '../../lib/router';
-import { SectionHeading } from '../SectionHeading';
-import { IconBadge } from '../IconBadge';
 import { EmptyState } from '../EmptyState';
 import { RevealSection } from '../MotionPrimitives';
 import { CvPreviewSheet } from './CvPreviewSheet';
@@ -334,11 +333,19 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
   }, [allCards, selectedCardId, activeTemplate]);
 
   const handleSelectGroup = (group: 'government' | 'modern') => {
-    setGroupFilter(group);
-    if (typeof document !== 'undefined') {
-      const targetId = group === 'government' ? 'cv-gov-group-section' : 'cv-modern-group-section';
+    const nextGroup = groupFilter === group ? 'all' : group;
+    setGroupFilter(nextGroup);
+    if (nextGroup !== 'all' && typeof document !== 'undefined') {
+      const targetId =
+        nextGroup === 'government' ? 'cv-gov-group-section' : 'cv-modern-group-section';
+      const prefersReduced =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       window.setTimeout(() => {
-        document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById(targetId)?.scrollIntoView({
+          behavior: prefersReduced ? 'auto' : 'smooth',
+          block: 'start',
+        });
       }, 40);
     }
   };
@@ -595,7 +602,6 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
   };
 
   const resolvedGalleryTitle = cvSettings?.galleryTitle?.[lang]?.trim() || g.title;
-  const resolvedGalleryHelp = cvSettings?.galleryHelp?.[lang]?.trim() || g.helpText;
   const resolvedAtsTip = cvSettings?.atsTip?.[lang]?.trim() || g.atsTipLine;
   const resolvedGovTitle = cvSettings?.governmentCard?.title?.[lang]?.trim() || g.govGroupTitle;
   const resolvedGovSubtitle =
@@ -637,108 +643,181 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
   );
 
   return (
-    <section aria-labelledby="cv-template-gallery-heading" className="space-y-8 print:hidden">
-      {/* Section Heading + IconBadge + Short ATS Tip */}
-      <div className="space-y-2.5">
-        <div className="flex items-start gap-3.5">
-          <IconBadge size="sm" tone="blue" className="mt-0.5">
-            <LayoutTemplate className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-          </IconBadge>
-          <div id="cv-template-gallery-heading" className="min-w-0 flex-1">
-            <SectionHeading
-              title={resolvedGalleryTitle}
-              subtitle={resolvedGalleryHelp}
-              langClass={nepaliClass}
-              titleColorClass="text-[#1E4E8C]"
-              className="mb-0"
-            />
-          </div>
-        </div>
-        <p className={`text-xs sm:text-sm text-[#5B6B7E] pl-0 sm:pl-[54px] ${nepaliClass}`}>
-          {resolvedAtsTip}
-        </p>
-      </div>
-
-      {/* Two Highlight Group Cards */}
+    <section aria-labelledby="cv-template-gallery-heading" className="space-y-6 print:hidden">
+      {/* Compact Heading + Left/Right Style Selector */}
       <div className="space-y-3">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* (a) Lok Sewa & Government */}
+        <div
+          id="cv-template-gallery-heading"
+          className="relative flex flex-col sm:flex-row items-center justify-center gap-2"
+        >
+          <h2
+            className={`inline-flex items-center justify-center gap-2 font-heading text-lg sm:text-xl font-bold text-[#1E4E8C] text-center ${
+              lang === 'ne' ? 'font-nepali leading-[1.45] tracking-normal' : 'leading-snug'
+            }`}
+          >
+            <LayoutTemplate
+              className="w-4 h-4 text-[#2F73BF] shrink-0"
+              strokeWidth={2}
+              aria-hidden="true"
+            />
+            <span>{resolvedGalleryTitle}</span>
+          </h2>
+
+          {groupFilter !== 'all' && (
+            <button
+              type="button"
+              onClick={() => setGroupFilter('all')}
+              className={`sm:absolute sm:right-0 min-h-[44px] px-2 inline-flex items-center text-xs sm:text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C] underline underline-offset-4 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${nepaliClass}`}
+            >
+              {g.showAllTemplates}
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {/* Left: Lok Sewa & Government */}
           <button
             type="button"
             onClick={() => handleSelectGroup('government')}
             aria-pressed={groupFilter === 'government'}
-            className={`text-left rounded-2xl bg-white p-5 border border-l-4 border-l-[#F5A623] shadow-[0_4px_18px_rgba(30,78,140,0.06)] transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${
+            className={`group relative overflow-hidden text-left rounded-xl px-4 py-3 border transition-all duration-200 motion-reduce:transition-none cursor-pointer min-h-[58px] shadow-[0_2px_8px_rgba(30,78,140,0.04)] hover:shadow-[0_10px_24px_rgba(30,78,140,0.09)] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${
               groupFilter === 'government'
-                ? 'border-[#2F73BF] ring-2 ring-[#2F73BF]/85 shadow-[0_8px_24px_rgba(47,115,191,0.14)]'
-                : 'border-[#E2ECF7] hover:border-[#B8D4F2]'
+                ? 'bg-[#FFFDF8] border-[#2F73BF] ring-1 ring-[#2F73BF]/35'
+                : 'bg-white border-[#DCE8F6] hover:border-[#F5A623]/65'
             }`}
           >
-            <div className="flex items-start gap-3.5">
-              <IconBadge size="md" tone="amber">
-                <Landmark className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-              </IconBadge>
-              <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className={`font-heading text-base font-bold text-[#1F2A37] ${nepaliClass}`}>
-                    {resolvedGovTitle}
-                  </span>
-                  <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded-full bg-[#FFF7E6] border border-[#F5A623]/40 text-[#8A5200] text-[11px] font-semibold ${nepaliClass}`}
-                  >
-                    {g.govGroupBadge}
-                  </span>
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute -right-5 -top-5 w-24 h-24 rounded-full bg-[#FEF3C7]/80 transition-all duration-300 motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${
+                groupFilter === 'government'
+                  ? 'opacity-90 scale-110'
+                  : 'opacity-50 group-hover:opacity-95 group-hover:scale-125'
+              }`}
+            />
+            <div className="relative z-10 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <span
+                  aria-hidden="true"
+                  className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-[linear-gradient(135deg,#F5A623_0%,#D97706_100%)] text-white shadow-[0_4px_12px_rgba(217,119,6,0.26)] transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-hover:rotate-0"
+                >
+                  <Landmark className="w-5 h-5" strokeWidth={1.85} />
+                </span>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <span
+                      className={`font-heading text-sm sm:text-[15px] font-bold text-[#1F2A37] group-hover:text-[#1E4E8C] transition-colors ${
+                        lang === 'ne' ? 'font-nepali leading-[1.45] tracking-normal' : 'leading-snug'
+                      }`}
+                    >
+                      {resolvedGovTitle}
+                    </span>
+                    <span
+                      className={`text-xs font-medium text-[#9A5B00] whitespace-nowrap shrink-0 ${nepaliClass}`}
+                    >
+                      · {g.govGroupBadge}
+                    </span>
+                  </div>
+                  <p className={`text-xs text-[#5B6B7E] mt-0.5 ${nepaliClass}`}>
+                    {resolvedGovSubtitle}
+                  </p>
                 </div>
-                <p className={`text-xs sm:text-sm text-[#5B6B7E] ${nepaliClass}`}>
-                  {resolvedGovSubtitle}
-                </p>
-                <p className="text-xs font-semibold text-[#1E4E8C] tabular-nums pt-0.5">
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <span
+                  className={`text-xs font-semibold text-[#1E4E8C] tabular-nums whitespace-nowrap ${nepaliClass}`}
+                >
                   {g.templatesCount(formatStatNumber(govCards.length, lang))}
-                </p>
+                </span>
+                {groupFilter === 'government' ? (
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#2F73BF] text-white shrink-0"
+                  >
+                    <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
+                  </span>
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#FFF7E6] text-[#9A5B00] group-hover:bg-[#FEF3C7] group-hover:translate-x-0.5 transition-all duration-200 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 shrink-0"
+                  >
+                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
+                  </span>
+                )}
               </div>
             </div>
           </button>
 
-          {/* (b) Modern & Professional */}
+          {/* Right: Modern & Professional */}
           <button
             type="button"
             onClick={() => handleSelectGroup('modern')}
             aria-pressed={groupFilter === 'modern'}
-            className={`text-left rounded-2xl bg-white p-5 border shadow-[0_4px_18px_rgba(30,78,140,0.06)] transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${
+            className={`group relative overflow-hidden text-left rounded-xl px-4 py-3 border transition-all duration-200 motion-reduce:transition-none cursor-pointer min-h-[58px] shadow-[0_2px_8px_rgba(30,78,140,0.04)] hover:shadow-[0_10px_24px_rgba(30,78,140,0.09)] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${
               groupFilter === 'modern'
-                ? 'border-[#2F73BF] ring-2 ring-[#2F73BF]/85 shadow-[0_8px_24px_rgba(47,115,191,0.14)]'
-                : 'border-[#E2ECF7] hover:border-[#B8D4F2]'
+                ? 'bg-[#F4F9FF] border-[#2F73BF] ring-1 ring-[#2F73BF]/35'
+                : 'bg-white border-[#DCE8F6] hover:border-[#2F73BF]/60'
             }`}
           >
-            <div className="flex items-start gap-3.5">
-              <IconBadge size="md" tone="blue">
-                <Sparkles className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-              </IconBadge>
-              <div className="min-w-0 flex-1 space-y-1">
-                <span className={`block font-heading text-base font-bold text-[#1F2A37] ${nepaliClass}`}>
-                  {resolvedModernTitle}
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute -right-5 -top-5 w-24 h-24 rounded-full bg-[#DCEBFA]/85 transition-all duration-300 motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${
+                groupFilter === 'modern'
+                  ? 'opacity-90 scale-110'
+                  : 'opacity-50 group-hover:opacity-95 group-hover:scale-125'
+              }`}
+            />
+            <div className="relative z-10 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <span
+                  aria-hidden="true"
+                  className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-[linear-gradient(135deg,#2F73BF_0%,#1E4E8C_100%)] text-white shadow-[0_4px_12px_rgba(30,78,140,0.26)] transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-hover:rotate-0"
+                >
+                  <Sparkles className="w-5 h-5" strokeWidth={1.85} />
                 </span>
-                <p className={`text-xs sm:text-sm text-[#5B6B7E] ${nepaliClass}`}>
-                  {resolvedModernSubtitle}
-                </p>
-                <p className="text-xs font-semibold text-[#1E4E8C] tabular-nums pt-0.5">
+                <div className="min-w-0">
+                  <span
+                    className={`block font-heading text-sm sm:text-[15px] font-bold text-[#1F2A37] group-hover:text-[#1E4E8C] transition-colors ${
+                      lang === 'ne' ? 'font-nepali leading-[1.45] tracking-normal' : 'leading-snug'
+                    }`}
+                  >
+                    {resolvedModernTitle}
+                  </span>
+                  <p className={`text-xs text-[#5B6B7E] mt-0.5 ${nepaliClass}`}>
+                    {resolvedModernSubtitle}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <span
+                  className={`text-xs font-semibold text-[#1E4E8C] tabular-nums whitespace-nowrap ${nepaliClass}`}
+                >
                   {g.templatesCount(formatStatNumber(modernTemplates.length, lang))}
-                </p>
+                </span>
+                {groupFilter === 'modern' ? (
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#2F73BF] text-white shrink-0"
+                  >
+                    <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
+                  </span>
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#F4F8FD] text-[#5B6B7E] group-hover:bg-[#EAF3FC] group-hover:text-[#1E4E8C] group-hover:translate-x-0.5 transition-all duration-200 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 shrink-0"
+                  >
+                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
+                  </span>
+                )}
               </div>
             </div>
           </button>
         </div>
 
-        {groupFilter !== 'all' && (
-          <div>
-            <button
-              type="button"
-              onClick={() => setGroupFilter('all')}
-              className={`min-h-[44px] px-2 text-xs sm:text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C] underline underline-offset-4 cursor-pointer ${nepaliClass}`}
-            >
-              {g.showAllTemplates}
-            </button>
-          </div>
-        )}
+        <p className={`text-xs text-[#5B6B7E] ${nepaliClass}`}>
+          {resolvedAtsTip}
+        </p>
       </div>
 
       {/* GROUP 1 (FIRST): Lok Sewa & Government */}

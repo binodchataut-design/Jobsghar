@@ -19,6 +19,7 @@ export function PageHeader({
   actions,
   illustration,
   children,
+  compact = false,
   className = '',
 }: {
   icon: React.ReactNode;
@@ -29,11 +30,14 @@ export function PageHeader({
   actions?: React.ReactNode;
   illustration?: React.ReactNode;
   children?: React.ReactNode;
+  compact?: boolean;
   className?: string;
 }) {
   return (
     <header
-      className={`relative overflow-hidden rounded-2xl border border-[#E2ECF7] bg-[linear-gradient(180deg,#EAF3FC_0%,#F6FAFF_68%,#FFFFFF_100%)] p-5 sm:p-8 ${className}`}
+      className={`relative overflow-hidden rounded-2xl border border-[#E2ECF7] bg-[linear-gradient(180deg,#EAF3FC_0%,#F6FAFF_68%,#FFFFFF_100%)] ${
+        compact ? 'p-4 sm:px-7 sm:py-5' : 'p-5 sm:p-8'
+      } ${className}`}
     >
       <DhakaPatternOverlay stroke="#2F73BF" className="opacity-[0.05]" />
       {/* Subtle decorative Himalayan ridge motif */}
@@ -41,7 +45,9 @@ export function PageHeader({
         aria-hidden="true"
         viewBox="0 0 1200 72"
         preserveAspectRatio="none"
-        className="pointer-events-none select-none absolute inset-x-0 bottom-0 w-full h-11 sm:h-14 opacity-60"
+        className={`pointer-events-none select-none absolute inset-x-0 bottom-0 w-full opacity-60 ${
+          compact ? 'h-8 sm:h-10' : 'h-11 sm:h-14'
+        }`}
       >
         <path
           d="M0 72V54L120 34L245 48L395 20L540 44L690 16L845 42L995 24L1115 44L1200 30V72H0Z"
@@ -53,7 +59,7 @@ export function PageHeader({
         />
       </svg>
 
-      <div className="relative z-10 space-y-4">
+      <div className={`relative z-10 ${compact ? 'space-y-2' : 'space-y-4'}`}>
         {topBar}
 
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
@@ -90,7 +96,7 @@ export function PageHeader({
           <div className="flex flex-wrap items-center gap-2.5 pt-1">{actions}</div>
         )}
 
-        {children && <div className="pt-1">{children}</div>}
+        {children && <div className={compact ? 'pt-0' : 'pt-1'}>{children}</div>}
       </div>
     </header>
   );

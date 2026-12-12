@@ -14,8 +14,10 @@ import type {
   FacetCounts,
   HomeSectionKey,
   Job,
+  JobCategory,
   SiteSettings,
   Tender,
+  TenderSector,
 } from '../types/portal';
 import { JOB_CATEGORIES, NEPAL_DISTRICTS, TENDER_SECTORS } from '../types/portal';
 import { DEFAULT_SITE_SETTINGS, mergeSiteSettings } from '../lib/siteDefaults';
@@ -53,18 +55,167 @@ import {
 } from '../components/MotionPrimitives';
 import { HeroScene } from '../components/HeroScene';
 import { DhakaPatternOverlay } from '../components/DhakaPattern';
-import {
-  IconBadge,
-  getCategoryBadgeTone,
-  getTenderSectorBadgeTone,
-} from '../components/IconBadge';
 import { ModernResumePreviewCard } from '../components/ModernResumePreviewCard';
 import { EmployerPreviewCard } from '../components/EmployerPreviewCard';
 
+const CATEGORY_STYLE_MAP: Record<
+  JobCategory,
+  { iconBg: string; tintBg: string; hoverBorder: string }
+> = {
+  IT: {
+    iconBg:
+      'bg-[linear-gradient(135deg,#6366F1_0%,#2563EB_100%)] text-white shadow-[0_4px_12px_rgba(37,99,235,0.26)]',
+    tintBg: 'bg-[#EEF2FF]/80',
+    hoverBorder: 'hover:border-[#6366F1]/45',
+  },
+  Engineering: {
+    iconBg:
+      'bg-[linear-gradient(135deg,#F59E0B_0%,#D97706_100%)] text-white shadow-[0_4px_12px_rgba(217,119,6,0.26)]',
+    tintBg: 'bg-[#FEF3C7]/70',
+    hoverBorder: 'hover:border-[#F59E0B]/50',
+  },
+  'Banking & Finance': {
+    iconBg:
+      'bg-[linear-gradient(135deg,#10B981_0%,#059669_100%)] text-white shadow-[0_4px_12px_rgba(5,150,105,0.25)]',
+    tintBg: 'bg-[#D1FAE5]/70',
+    hoverBorder: 'hover:border-[#10B981]/50',
+  },
+  Health: {
+    iconBg:
+      'bg-[linear-gradient(135deg,#F43F5E_0%,#E11D48_100%)] text-white shadow-[0_4px_12px_rgba(225,29,72,0.25)]',
+    tintBg: 'bg-[#FFE4E6]/75',
+    hoverBorder: 'hover:border-[#F43F5E]/45',
+  },
+  'NGO/INGO': {
+    iconBg:
+      'bg-[linear-gradient(135deg,#0EA5E9_0%,#0284C7_100%)] text-white shadow-[0_4px_12px_rgba(2,132,199,0.25)]',
+    tintBg: 'bg-[#E0F2FE]/80',
+    hoverBorder: 'hover:border-[#0EA5E9]/50',
+  },
+  Education: {
+    iconBg:
+      'bg-[linear-gradient(135deg,#8B5CF6_0%,#6D28D9_100%)] text-white shadow-[0_4px_12px_rgba(109,40,217,0.25)]',
+    tintBg: 'bg-[#EDE9FE]/80',
+    hoverBorder: 'hover:border-[#8B5CF6]/45',
+  },
+  'Sales & Marketing': {
+    iconBg:
+      'bg-[linear-gradient(135deg,#FB7185_0%,#EC4899_100%)] text-white shadow-[0_4px_12px_rgba(236,72,153,0.24)]',
+    tintBg: 'bg-[#FCE7F3]/75',
+    hoverBorder: 'hover:border-[#EC4899]/45',
+  },
+  Hospitality: {
+    iconBg:
+      'bg-[linear-gradient(135deg,#F5A623_0%,#EA580C_100%)] text-white shadow-[0_4px_12px_rgba(234,88,12,0.24)]',
+    tintBg: 'bg-[#FFEDD5]/75',
+    hoverBorder: 'hover:border-[#F5A623]/55',
+  },
+  Government: {
+    iconBg:
+      'bg-[linear-gradient(135deg,#2F73BF_0%,#1E4E8C_100%)] text-white shadow-[0_4px_12px_rgba(30,78,140,0.26)]',
+    tintBg: 'bg-[#DCEBFA]/80',
+    hoverBorder: 'hover:border-[#2F73BF]/50',
+  },
+  'Skilled & Field': {
+    iconBg:
+      'bg-[linear-gradient(135deg,#14B8A6_0%,#0F766E_100%)] text-white shadow-[0_4px_12px_rgba(15,118,110,0.25)]',
+    tintBg: 'bg-[#CCFBF1]/75',
+    hoverBorder: 'hover:border-[#14B8A6]/50',
+  },
+  Other: {
+    iconBg:
+      'bg-[linear-gradient(135deg,#64748B_0%,#475569_100%)] text-white shadow-[0_4px_12px_rgba(71,85,105,0.22)]',
+    tintBg: 'bg-[#E2E8F0]/80',
+    hoverBorder: 'hover:border-[#64748B]/45',
+  },
+};
+
+const TENDER_SECTOR_STYLE_MAP: Record<
+  TenderSector,
+  { iconBg: string; tintBg: string; hoverBorder: string }
+> = {
+  'Construction & Infrastructure': {
+    iconBg:
+      'bg-[linear-gradient(135deg,#F59E0B_0%,#D97706_100%)] text-white shadow-[0_4px_12px_rgba(217,119,6,0.26)]',
+    tintBg: 'bg-[#FEF3C7]/70',
+    hoverBorder: 'hover:border-[#F59E0B]/50',
+  },
+  'IT & Telecom': {
+    iconBg:
+      'bg-[linear-gradient(135deg,#6366F1_0%,#2563EB_100%)] text-white shadow-[0_4px_12px_rgba(37,99,235,0.26)]',
+    tintBg: 'bg-[#EEF2FF]/80',
+    hoverBorder: 'hover:border-[#6366F1]/45',
+  },
+  'Health & Medical': {
+    iconBg:
+      'bg-[linear-gradient(135deg,#F43F5E_0%,#E11D48_100%)] text-white shadow-[0_4px_12px_rgba(225,29,72,0.25)]',
+    tintBg: 'bg-[#FFE4E6]/75',
+    hoverBorder: 'hover:border-[#F43F5E]/45',
+  },
+  'Consulting & Services': {
+    iconBg:
+      'bg-[linear-gradient(135deg,#2F73BF_0%,#1E4E8C_100%)] text-white shadow-[0_4px_12px_rgba(30,78,140,0.26)]',
+    tintBg: 'bg-[#DCEBFA]/80',
+    hoverBorder: 'hover:border-[#2F73BF]/50',
+  },
+  'Supply & Procurement': {
+    iconBg:
+      'bg-[linear-gradient(135deg,#10B981_0%,#059669_100%)] text-white shadow-[0_4px_12px_rgba(5,150,105,0.25)]',
+    tintBg: 'bg-[#D1FAE5]/70',
+    hoverBorder: 'hover:border-[#10B981]/50',
+  },
+  'Energy & Hydropower': {
+    iconBg:
+      'bg-[linear-gradient(135deg,#0EA5E9_0%,#0284C7_100%)] text-white shadow-[0_4px_12px_rgba(2,132,199,0.25)]',
+    tintBg: 'bg-[#E0F2FE]/80',
+    hoverBorder: 'hover:border-[#0EA5E9]/50',
+  },
+  Education: {
+    iconBg:
+      'bg-[linear-gradient(135deg,#8B5CF6_0%,#6D28D9_100%)] text-white shadow-[0_4px_12px_rgba(109,40,217,0.25)]',
+    tintBg: 'bg-[#EDE9FE]/80',
+    hoverBorder: 'hover:border-[#8B5CF6]/45',
+  },
+};
+
+const WHY_CARD_STYLES: Record<
+  string,
+  { iconBg: string; tintBg: string; hoverBorder: string; tagColor: string }
+> = {
+  'free-everyone': {
+    iconBg:
+      'bg-[linear-gradient(135deg,#2F73BF_0%,#1E4E8C_100%)] text-white shadow-[0_4px_12px_rgba(30,78,140,0.26)]',
+    tintBg: 'bg-[#DCEBFA]/75',
+    hoverBorder: 'hover:border-[#2F73BF]/50',
+    tagColor: 'text-[#1E4E8C]',
+  },
+  'no-login': {
+    iconBg:
+      'bg-[linear-gradient(135deg,#10B981_0%,#059669_100%)] text-white shadow-[0_4px_12px_rgba(5,150,105,0.25)]',
+    tintBg: 'bg-[#D1FAE5]/70',
+    hoverBorder: 'hover:border-[#10B981]/50',
+    tagColor: 'text-[#047857]',
+  },
+  'free-cv': {
+    iconBg:
+      'bg-[linear-gradient(135deg,#6366F1_0%,#2563EB_100%)] text-white shadow-[0_4px_12px_rgba(37,99,235,0.25)]',
+    tintBg: 'bg-[#EEF2FF]/80',
+    hoverBorder: 'hover:border-[#6366F1]/45',
+    tagColor: 'text-[#4338CA]',
+  },
+  'employers-free': {
+    iconBg:
+      'bg-[linear-gradient(135deg,#F5A623_0%,#D97706_100%)] text-white shadow-[0_4px_12px_rgba(217,119,6,0.25)]',
+    tintBg: 'bg-[#FEF3C7]/70',
+    hoverBorder: 'hover:border-[#F5A623]/55',
+    tagColor: 'text-[#9A5B00]',
+  },
+};
+
 function WhyCardIcon({ id }: { id: string }) {
   const props = {
-    className: 'w-6 h-6',
-    strokeWidth: 1.75,
+    className: 'w-5 h-5',
+    strokeWidth: 1.85,
     'aria-hidden': true as const,
   };
   if (id === 'free-everyone') return <ShieldCheck {...props} />;
@@ -129,6 +280,7 @@ export function HomePage({
   const settings = mergeSiteSettings(siteSettings);
   const copy = SITE_COPY[lang].home;
   const common = SITE_COPY[lang].common;
+  const tenderSectorCopy = SITE_COPY[lang].tendersSector;
 
   const [shouldAnimateHero] = useState(() => !heroEntrancePlayed);
   const [liveNepalAd, setLiveNepalAd] = useState(() => todayAd);
@@ -342,7 +494,7 @@ export function HomePage({
       case 'categories':
         if (!settings.homeShowCategories) return null;
         return (
-          <section key="categories" className="page-container py-9 sm:py-12">
+          <section key="categories" className="page-container py-7 sm:py-9">
             {visibleCategories.length > 0 && (
               <>
                 <RevealSection>
@@ -350,38 +502,57 @@ export function HomePage({
                     title={copy.categoriesTitle}
                     viewAllTo="/jobs"
                     viewAllLabel={copy.allJobsLink}
-                    className="mb-5"
+                    className="mb-4"
                   />
                 </RevealSection>
 
-                <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
-                  {visibleCategories.map(({ cat, count }, idx) => (
-                    <RevealGridItem key={cat} index={idx}>
-                      <Link
-                        to={`/jobs/category/${jobCategoryToSlug(cat)}`}
-                        className="group ui-card-interactive p-3 sm:p-5 flex items-center gap-2.5 sm:gap-3.5 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] focus-visible:ring-offset-2"
-                      >
-                        <IconBadge size="md" tone={getCategoryBadgeTone(cat)}>
-                          <JobCategoryIcon category={cat} size={24} className="!text-current" />
-                        </IconBadge>
-                        <div className="min-w-0 flex-1">
-                          <p className="font-medium text-[13px] sm:text-[15px] text-[#1F2A37] group-hover:text-[#1E4E8C] leading-snug truncate transition-colors">
-                            {translateJobCategory(cat, lang)}
-                          </p>
-                          <p className="text-[13px] text-[#5B6B7E] mt-0.5 tabular-nums truncate">
-                            {`${formatStatNumber(count, lang)} ${
-                              count === 1 ? copy.openJobSingular : copy.openJobsPlural
-                            }`}
-                          </p>
-                        </div>
-                      </Link>
-                    </RevealGridItem>
-                  ))}
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3">
+                  {visibleCategories.map(({ cat, count }, idx) => {
+                    const catStyle = CATEGORY_STYLE_MAP[cat] || CATEGORY_STYLE_MAP.Other;
+                    return (
+                      <RevealGridItem key={cat} index={idx}>
+                        <Link
+                          to={`/jobs/category/${jobCategoryToSlug(cat)}`}
+                          className={`group relative overflow-hidden rounded-xl bg-white border border-[#E2ECF7] ${catStyle.hoverBorder} px-2.5 py-2.5 sm:px-3.5 sm:py-3 min-h-[56px] flex items-center gap-2.5 sm:gap-3 min-w-0 shadow-[0_2px_8px_rgba(30,78,140,0.04)] hover:shadow-[0_8px_22px_rgba(30,78,140,0.1)] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] focus-visible:ring-offset-2`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`pointer-events-none absolute -right-4 -top-4 w-16 h-16 rounded-full opacity-55 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300 motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${catStyle.tintBg}`}
+                          />
+                          <span
+                            className={`relative z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-hover:rotate-0 ${catStyle.iconBg}`}
+                          >
+                            <JobCategoryIcon category={cat} size={20} className="!text-white" />
+                          </span>
+                          <div className="relative z-10 min-w-0 flex-1">
+                            <p
+                              className={`font-heading font-semibold text-[13px] sm:text-[14px] text-[#1F2A37] group-hover:text-[#1E4E8C] truncate transition-colors ${
+                                lang === 'ne' ? 'font-nepali leading-[1.45] tracking-normal' : 'leading-snug'
+                              }`}
+                            >
+                              {translateJobCategory(cat, lang)}
+                            </p>
+                            <p className="text-[12px] text-[#5B6B7E] mt-0.5 tabular-nums truncate">
+                              {`${formatStatNumber(count, lang)} ${
+                                count === 1 ? copy.openJobSingular : copy.openJobsPlural
+                              }`}
+                            </p>
+                          </div>
+                          <span
+                            aria-hidden="true"
+                            className="relative z-10 hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#F4F8FD] text-[#5B6B7E] group-hover:bg-[#EAF3FC] group-hover:text-[#1E4E8C] group-hover:translate-x-0.5 transition-all duration-200 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 shrink-0"
+                          >
+                            <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
+                          </span>
+                        </Link>
+                      </RevealGridItem>
+                    );
+                  })}
                 </div>
               </>
             )}
 
-            <AdSlot placement="home_banner" className="mt-6" />
+            <AdSlot placement="home_banner" className="mt-5" />
           </section>
         );
 
@@ -499,24 +670,53 @@ export function HomePage({
                   viewAllLabel={copy.allSectorsLink}
                   className="mb-4"
                 />
-                <div className="flex flex-wrap gap-2.5">
-                  {visibleTenderSectors.map(({ sector, count }) => (
-                    <Link
-                      key={sector}
-                      to={`/tenders/sector/${tenderSectorToSlug(sector)}`}
-                      className="group inline-flex items-center gap-2.5 pr-3.5 pl-1.5 py-1.5 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#E2ECF7] hover:border-[#2F73BF] hover:-translate-y-[3px] text-[13px] sm:text-sm font-medium text-[#1E4E8C] transition-all duration-150"
-                    >
-                      <IconBadge size="sm" tone={getTenderSectorBadgeTone(sector)}>
-                        <TenderSectorIcon sector={sector} size={24} className="!text-current" />
-                      </IconBadge>
-                      <span>{translateTenderSector(sector, lang)}</span>
-                      {count > 0 && (
-                        <span className="text-[13px] text-[#5B6B7E] tabular-nums">
-                          ({formatStatNumber(count, lang)})
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3">
+                  {visibleTenderSectors.map(({ sector, count }) => {
+                    const sectorStyle =
+                      TENDER_SECTOR_STYLE_MAP[sector] ||
+                      TENDER_SECTOR_STYLE_MAP['Consulting & Services'];
+                    return (
+                      <Link
+                        key={sector}
+                        to={`/tenders/sector/${tenderSectorToSlug(sector)}`}
+                        className={`group relative overflow-hidden rounded-xl bg-white border border-[#E2ECF7] ${sectorStyle.hoverBorder} px-2.5 py-2.5 sm:px-3.5 sm:py-3 min-h-[56px] flex items-center gap-2.5 sm:gap-3 min-w-0 shadow-[0_2px_8px_rgba(30,78,140,0.04)] hover:shadow-[0_8px_22px_rgba(30,78,140,0.1)] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] focus-visible:ring-offset-2`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`pointer-events-none absolute -right-4 -top-4 w-16 h-16 rounded-full opacity-55 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300 motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${sectorStyle.tintBg}`}
+                        />
+                        <span
+                          className={`relative z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-hover:rotate-0 ${sectorStyle.iconBg}`}
+                        >
+                          <TenderSectorIcon sector={sector} size={20} className="!text-white" />
                         </span>
-                      )}
-                    </Link>
-                  ))}
+                        <div className="relative z-10 min-w-0 flex-1">
+                          <p
+                            className={`font-heading font-semibold text-[13px] sm:text-[14px] text-[#1F2A37] group-hover:text-[#1E4E8C] truncate transition-colors ${
+                              lang === 'ne' ? 'font-nepali leading-[1.45] tracking-normal' : 'leading-snug'
+                            }`}
+                          >
+                            {translateTenderSector(sector, lang)}
+                          </p>
+                          {count > 0 && (
+                            <p className="text-[12px] text-[#5B6B7E] mt-0.5 tabular-nums truncate">
+                              {`${formatStatNumber(count, lang)} ${
+                                count === 1
+                                  ? tenderSectorCopy.openNoticeSingular
+                                  : tenderSectorCopy.openNoticesPlural
+                              }`}
+                            </p>
+                          )}
+                        </div>
+                        <span
+                          aria-hidden="true"
+                          className="relative z-10 hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#F4F8FD] text-[#5B6B7E] group-hover:bg-[#EAF3FC] group-hover:text-[#1E4E8C] group-hover:translate-x-0.5 transition-all duration-200 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 shrink-0"
+                        >
+                          <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
+                        </span>
+                      </Link>
+                    );
+                  })}
                 </div>
               </RevealSection>
             </div>
@@ -531,53 +731,63 @@ export function HomePage({
             className="relative overflow-hidden bg-[linear-gradient(180deg,#F8FBFF_0%,#FFFFFF_100%)] border-t border-[#E2ECF7]"
           >
             <DhakaPatternOverlay stroke="#2F73BF" className="opacity-[0.03]" />
-            <div className="relative z-10 page-container py-12 sm:py-16">
-              <RevealSection className="text-center max-w-[700px] mx-auto">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF3FC] border border-[#D3E4F6] px-3.5 py-1 text-xs font-semibold text-[#1E4E8C] tracking-wide">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#F5A623]" aria-hidden="true" />
-                  <span>{copy.whyEyebrow}</span>
-                </span>
-                <h2 className={`${SECTION_H2_CLASS} mt-3 text-balance`}>{copy.whyTitle}</h2>
+            <div className="relative z-10 page-container py-10 sm:py-12">
+              <RevealSection className="text-center max-w-[680px] mx-auto">
+                <p className="text-xs font-semibold text-[#2F73BF] tracking-wide">
+                  {copy.whyEyebrow}
+                </p>
+                <h2 className={`${SECTION_H2_CLASS} mt-1.5 text-balance`}>{copy.whyTitle}</h2>
                 <span
                   aria-hidden="true"
                   className="block mx-auto mt-2.5 h-[3px] w-12 rounded-full bg-[#F5A623]"
                 />
-                <p className="mt-3.5 text-base leading-relaxed text-[#5B6B7E]">{copy.whyIntro}</p>
+                <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#5B6B7E]">
+                  {copy.whyIntro}
+                </p>
               </RevealSection>
 
-              <div className="mt-9 sm:mt-11 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+              <div className="mt-7 sm:mt-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 items-stretch">
                 {copy.whyCards.map((card, idx) => {
-                  const tones = ['blue', 'teal', 'indigo', 'amber'] as const;
-                  const tone = tones[idx % tones.length];
+                  const style =
+                    WHY_CARD_STYLES[card.id] || WHY_CARD_STYLES['free-everyone'];
                   return (
                     <RevealGridItem key={card.id} index={idx} className="h-full">
-                      <div className="group ui-card-interactive border-t-2 border-t-[#D3E4F6] hover:border-t-[#F5A623] p-6 flex flex-col items-start h-full">
-                        <div className="flex items-center justify-between w-full">
-                          <IconBadge size="md" tone={tone}>
+                      <div
+                        className={`group relative overflow-hidden rounded-xl bg-white border border-[#E2ECF7] ${style.hoverBorder} p-4 sm:p-5 flex flex-col items-start h-full shadow-[0_2px_8px_rgba(30,78,140,0.04)] hover:shadow-[0_10px_24px_rgba(30,78,140,0.09)] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-200 motion-reduce:transition-none`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`pointer-events-none absolute -right-5 -top-5 w-20 h-20 rounded-full opacity-50 group-hover:opacity-90 group-hover:scale-125 transition-all duration-300 motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${style.tintBg}`}
+                        />
+                        <div className="relative z-10 flex items-center justify-between gap-3 w-full">
+                          <span
+                            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-hover:rotate-0 ${style.iconBg}`}
+                          >
                             <WhyCardIcon id={card.id} />
-                          </IconBadge>
-                          <span className="font-heading text-xs font-bold text-[#2F73BF]/50 tabular-nums">
-                            {`0${idx + 1}`}
                           </span>
-                        </div>
-                        <h3 className="card-title mt-4 group-hover:text-[#1E4E8C] transition-colors">
-                          {card.title}
-                        </h3>
-                        <p className="mt-2 text-sm sm:text-[15px] leading-relaxed text-[#5B6B7E] flex-1">
-                          {card.description}
-                        </p>
-                        <div className="mt-4 pt-3 w-full border-t border-[#F0F4F9] flex items-center justify-between">
-                          <span className="inline-flex items-center rounded-full bg-[#EAF3FC] border border-[#D3E4F6] px-2.5 py-0.5 text-xs font-semibold text-[#1E4E8C]">
+                          <span
+                            className={`text-xs font-semibold whitespace-nowrap ${style.tagColor}`}
+                          >
                             {card.pill}
                           </span>
                         </div>
+                        <h3
+                          className={`relative z-10 font-heading text-[15px] sm:text-base font-bold text-[#1F2A37] group-hover:text-[#1E4E8C] mt-3.5 transition-colors ${
+                            lang === 'ne' ? 'font-nepali leading-[1.45] tracking-normal' : 'leading-snug'
+                          }`}
+                        >
+                          {card.title}
+                        </h3>
+                        <p className="relative z-10 mt-1.5 text-[13.5px] sm:text-sm leading-relaxed text-[#5B6B7E] flex-1">
+                          {card.description}
+                        </p>
                       </div>
                     </RevealGridItem>
                   );
                 })}
               </div>
 
-              <RevealSection className="mt-9 sm:mt-11 flex flex-wrap items-center justify-center gap-3">
+              <RevealSection className="mt-7 sm:mt-9 flex flex-wrap items-center justify-center gap-3">
                 <Link to="/jobs" className="btn-primary group">
                   <span>{copy.whyBrowseJobsCta}</span>
                   <ArrowRight
@@ -878,21 +1088,41 @@ export function HomePage({
         <div className="relative z-10 max-w-[980px] mx-auto px-4 sm:px-6 pt-[28px] sm:pt-[40px] pb-[56px] sm:pb-[72px] text-center">
           {/* 1) Date greeting pill */}
           <div
-            className={`mb-3 sm:mb-4 flex justify-center ${
+            className={`mb-2.5 sm:mb-3 flex justify-center ${
               shouldAnimateHero ? 'hero-stagger-item hero-delay-0' : ''
             }`}
           >
-            <p className="inline-flex items-center justify-center gap-1.5 h-8 px-[14px] rounded-full bg-white/80 border border-[#D3E4F6] text-[13px] sm:text-[14px] font-medium text-[#1E4E8C] leading-[1.4] tracking-normal whitespace-nowrap max-w-full">
-              <Calendar
-                className="w-4 h-4 text-[#2F73BF] shrink-0"
-                strokeWidth={1.75}
+            <p className="inline-flex items-center justify-center gap-1.5 h-[26px] sm:h-[28px] pl-1 pr-2.5 sm:pr-3 rounded-full bg-white/90 backdrop-blur-sm border border-[#CFE2F7] shadow-[0_2px_10px_rgba(30,78,140,0.07)] text-[12px] sm:text-[12.5px] font-medium text-[#1E4E8C] leading-[1.4] tracking-normal whitespace-nowrap max-w-full">
+              <span
                 aria-hidden="true"
-              />
+                className="inline-flex items-center justify-center w-[18px] h-[18px] sm:w-5 sm:h-5 rounded-full bg-[linear-gradient(135deg,#EAF3FC_0%,#DCEBFA_100%)] shrink-0"
+              >
+                <Calendar
+                  className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#2F73BF]"
+                  strokeWidth={2.25}
+                />
+              </span>
               {heroDateParts.prefix ? (
-                <span>
-                  {heroDateParts.prefix}
+                <span className="truncate">
+                  {heroDateParts.prefix.includes('·') ? (
+                    <>
+                      <span className="font-semibold text-[#1E4E8C]">
+                        {heroDateParts.prefix.split('·')[0].trim()}
+                      </span>
+                      <span aria-hidden="true" className="text-[#F5A623] font-bold mx-1">
+                        ·
+                      </span>
+                      <span className="text-[#334155]">
+                        {heroDateParts.prefix.split('·').slice(1).join('·').trim()}
+                      </span>
+                    </>
+                  ) : (
+                    heroDateParts.prefix
+                  )}
                   {heroDateParts.weekdaySuffix && (
-                    <span className="hidden sm:inline">{heroDateParts.weekdaySuffix}</span>
+                    <span className="hidden sm:inline text-[#5B6B7E]">
+                      {heroDateParts.weekdaySuffix}
+                    </span>
                   )}
                 </span>
               ) : (

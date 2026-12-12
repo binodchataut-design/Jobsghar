@@ -260,7 +260,7 @@ export function Footer({
           <p>{copyrightDisplay}</p>
           <div className="flex items-center gap-2.5">
             <span className="text-[#EAF3FC]/80">{copy.languageLabel}:</span>
-            <LanguageSwitch variant="dark" />
+            <LanguageSwitch variant="dark" compact />
           </div>
         </div>
       </div>
