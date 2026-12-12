@@ -324,3 +324,72 @@ def test_only_blogs_cap_reached_prints_message_and_readiness_table_and_max_blogs
     assert "=== Blog Attempts Report ===" in out2
     assert "Fact check: ok" in out2
     assert "Final status: staged (draft)" in out2
+
+
+def test_status_write_and_expiry_403_warn_without_crashing(monkeypatch, tmp_path, capsys):
+    import expiry
+    from config import SourceRunStat
+
+    monkeypatch.setattr(run_pipeline, "OUTPUT_DIR", tmp_path)
+    monkeypatch.setattr(run_pipeline, "list_blog_topics_needing_source", lambda: [])
+    monkeypatch.setattr(
+        run_pipeline,
+        "load_existing_state",
+        lambda dry_run=True: verifier.ExistingState(),
+    )
+    monkeypatch.setattr(
+        run_pipeline,
+        "run_scout",
+        lambda **kw: (
+            [],
+            [
+                SourceRunStat(
+                    source_id="merojob",
+                    name="MeroJob",
+                    tier=2,
+                    type="job",
+                    url="https://merojob.com",
+                    enabled=True,
+                )
+            ],
+        ),
+    )
+
+    def raise_403_stats(*a, **kw):
+        raise RuntimeError("Firestore WRITE failed on agent_source_stats/merojob (HTTP 403): PERMISSION_DENIED")
+
+    def raise_403_run(*a, **kw):
+        raise RuntimeError("Firestore WRITE failed on newsroom_runs/latest (HTTP 403): PERMISSION_DENIED")
+
+    monkeypatch.setattr(run_pipeline, "write_source_stats_to_firestore", raise_403_stats)
+    monkeypatch.setattr(run_pipeline, "write_newsroom_run_to_firestore", raise_403_run)
+
+    staged = run_pipeline.run_pipeline(mode="test", dry_run=False, offline=True)
+    out = capsys.readouterr().out
+    assert staged == []
+    assert "WARNING: could not save source stats" in out
+    assert "WARNING: could not save newsroom run status" in out
+    assert "Drafts were saved. If the error is 403, publish firestore.rules in Firebase Console." in out
+    assert "Firestore sync complete: 0 jobs, 0 tenders, 0 blogs upserted (0 source stats synced)" in out
+
+    # Expiry: 403 warns and returns stats; non-403 still raises
+    class FakeExpiryDb403:
+        def list_documents(self, col: str):
+            raise RuntimeError("Firestore READ failed on jobs (HTTP 403): PERMISSION_DENIED")
+
+    monkeypatch.setattr(expiry, "get_firestore_client", lambda: FakeExpiryDb403())
+    res = expiry.run_expiry(dry_run=False)
+    exp_out = capsys.readouterr().out
+    assert res["jobs_checked"] == 0
+    assert "WARNING: expiry check could not update Firestore" in exp_out
+
+    class FakeExpiryDb500:
+        def list_documents(self, col: str):
+            raise RuntimeError("Network timeout")
+
+    monkeypatch.setattr(expiry, "get_firestore_client", lambda: FakeExpiryDb500())
+    try:
+        expiry.run_expiry(dry_run=False)
+        assert False, "Expected non-403 error to raise"
+    except RuntimeError as exc:
+        assert "Network timeout" in str(exc)

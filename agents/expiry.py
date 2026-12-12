@@ -22,43 +22,56 @@ def run_expiry(dry_run: bool = False) -> dict[str, int]:
 
     db = get_firestore_client()
 
-    # Check live published jobs
-    for doc_id, data in db.list_documents("jobs"):
-        if data.get("status") != "published":
-            continue
-        stats["jobs_checked"] += 1
-        dl = str(data.get("deadline", "")).strip()
-        try:
-            if dl and date.fromisoformat(dl) < today:
-                db.patch_document(
-                    "jobs",
-                    doc_id,
-                    {"status": "expired"},
-                    server_timestamp_fields=["updatedAt"],
-                )
-                stats["jobs_expired"] += 1
-                print(f"  [job expired] {doc_id} ({data.get('title')}) — deadline {dl}")
-        except ValueError:
-            continue
+    def _is_permission_error(exc: Exception) -> bool:
+        msg = str(exc)
+        return "403" in msg or "PERMISSION_DENIED" in msg or "Missing or insufficient permissions" in msg
 
-    # Check live published tenders
-    for doc_id, data in db.list_documents("tenders"):
-        if data.get("status") != "published":
-            continue
-        stats["tenders_checked"] += 1
-        dl = str(data.get("closingDate", "")).strip()
-        try:
-            if dl and date.fromisoformat(dl) < today:
-                db.patch_document(
-                    "tenders",
-                    doc_id,
-                    {"status": "expired"},
-                    server_timestamp_fields=["updatedAt"],
-                )
-                stats["tenders_expired"] += 1
-                print(f"  [tender expired] {doc_id} ({data.get('title')}) — closing {dl}")
-        except ValueError:
-            continue
+    try:
+        # Check live published jobs
+        for doc_id, data in db.list_documents("jobs"):
+            if data.get("status") != "published":
+                continue
+            stats["jobs_checked"] += 1
+            dl = str(data.get("deadline", "")).strip()
+            try:
+                if dl and date.fromisoformat(dl) < today:
+                    db.patch_document(
+                        "jobs",
+                        doc_id,
+                        {"status": "expired"},
+                        server_timestamp_fields=["updatedAt"],
+                    )
+                    stats["jobs_expired"] += 1
+                    print(f"  [job expired] {doc_id} ({data.get('title')}) — deadline {dl}")
+            except ValueError:
+                continue
+
+        # Check live published tenders
+        for doc_id, data in db.list_documents("tenders"):
+            if data.get("status") != "published":
+                continue
+            stats["tenders_checked"] += 1
+            dl = str(data.get("closingDate", "")).strip()
+            try:
+                if dl and date.fromisoformat(dl) < today:
+                    db.patch_document(
+                        "tenders",
+                        doc_id,
+                        {"status": "expired"},
+                        server_timestamp_fields=["updatedAt"],
+                    )
+                    stats["tenders_expired"] += 1
+                    print(f"  [tender expired] {doc_id} ({data.get('title')}) — closing {dl}")
+            except ValueError:
+                continue
+    except Exception as exc:
+        if _is_permission_error(exc):
+            print(
+                f"WARNING: expiry check could not update Firestore ({exc}). "
+                "If the error is 403, publish firestore.rules in Firebase Console."
+            )
+            return stats
+        raise
 
     print(
         f"[expiry] Done: jobs expired {stats['jobs_expired']}/{stats['jobs_checked']}, "

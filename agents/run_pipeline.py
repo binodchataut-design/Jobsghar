@@ -561,8 +561,16 @@ def run_pipeline(
     tenders_count = sum(1 for d in staged_drafts if d.type == "tender")
     blogs_count = sum(1 for d in staged_drafts if d.type == "blog")
 
+    stats_synced = 0
     if not dry_run and source_stats:
-        write_source_stats_to_firestore(source_stats)
+        try:
+            write_source_stats_to_firestore(source_stats)
+            stats_synced = len(source_stats)
+        except Exception as exc:
+            print(
+                f"WARNING: could not save source stats ({exc}). "
+                "Drafts were saved. If the error is 403, publish firestore.rules in Firebase Console."
+            )
 
     # Compute median age in hours per source from discovered items' posted_at
     now_utc = datetime.now(timezone.utc)
@@ -682,18 +690,24 @@ def run_pipeline(
         f"Firestore write: {'SKIPPED (--dry-run)' if dry_run else 'WRITTEN'}"
     )
     if not dry_run:
-        write_newsroom_run_to_firestore(
-            mode=mode,
-            only_blogs=only_blogs,
-            jobs_staged=jobs_count,
-            tenders_staged=tenders_count,
-            blogs_staged=blogs_count,
-            total_staged=len(staged_drafts),
-            skipped=skipped,
-        )
+        try:
+            write_newsroom_run_to_firestore(
+                mode=mode,
+                only_blogs=only_blogs,
+                jobs_staged=jobs_count,
+                tenders_staged=tenders_count,
+                blogs_staged=blogs_count,
+                total_staged=len(staged_drafts),
+                skipped=skipped,
+            )
+        except Exception as exc:
+            print(
+                f"WARNING: could not save newsroom run status ({exc}). "
+                "Drafts were saved. If the error is 403, publish firestore.rules in Firebase Console."
+            )
         print(
             f"Firestore sync complete: {jobs_count} jobs, {tenders_count} tenders, "
-            f"{blogs_count} blogs upserted ({len(source_stats)} source stats synced)"
+            f"{blogs_count} blogs upserted ({stats_synced} source stats synced)"
         )
     return staged_drafts
 
