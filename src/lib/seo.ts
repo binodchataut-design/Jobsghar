@@ -797,9 +797,9 @@ function resolvePageMetaInner(
     ].some((k) => qs.has(k));
     if (hasFilterParams) {
       return {
-        title: 'Search Nepal Tenders & Procurement Notices | JobsGhar',
+        title: 'Search Nepal Business Opportunities, EOI, RFQ & Bids | JobsGhar',
         description:
-          'Browse active public and institutional tenders across Nepal with published and closing dates in both AD and Bikram Sambat (BS) on JobsGhar.',
+          'Browse private company, NGO and consultancy opportunities (EOI, RFQ, bids, supply and procurement notices) across Nepal with AD and Bikram Sambat (BS) dates on JobsGhar.',
         canonicalUrl: `${base}/tenders`,
         robots: 'noindex, follow',
         ogType: 'website',
@@ -815,10 +815,10 @@ function resolvePageMetaInner(
     return {
       title:
         page > 1
-          ? `Nepal Tenders & Procurement Notices – Page ${page} | JobsGhar`
-          : 'Nepal Tenders & Procurement Notices (AD & BS) | JobsGhar',
+          ? `Nepal Business Opportunities, EOI, RFQ & Bids – Page ${page} | JobsGhar`
+          : 'Nepal Business Opportunities – EOI, RFQ, Consultancy & Bids | JobsGhar',
       description:
-        'Browse active public and institutional tenders across Nepal with published and closing dates in both AD and Bikram Sambat (BS) on JobsGhar.',
+        'Browse private company, NGO and consultancy opportunities (EOI, RFQ, bids, supply and procurement notices) across Nepal with published and closing dates in AD and BS on JobsGhar.',
       canonicalUrl: pager.canonicalUrl,
       prevUrl: pager.prevUrl,
       nextUrl: pager.nextUrl,
@@ -832,7 +832,7 @@ function resolvePageMetaInner(
     if (slug.includes('/')) {
       return {
         title: 'Page Not Found | JobsGhar',
-        description: 'The requested tender sector page could not be found on JobsGhar.',
+        description: 'The requested business sector page could not be found on JobsGhar.',
         canonicalUrl,
         robots: 'noindex, nofollow',
         ogType: 'website',
@@ -841,8 +841,8 @@ function resolvePageMetaInner(
     const sector = slugToTenderSector(slug);
     if (!sector) {
       return {
-        title: 'Tender Sector Not Found | JobsGhar',
-        description: 'This procurement sector page could not be found on JobsGhar.',
+        title: 'Business Sector Not Found | JobsGhar',
+        description: 'This business sector page could not be found on JobsGhar.',
         canonicalUrl,
         robots: 'noindex, nofollow',
         ogType: 'website',
@@ -863,15 +863,15 @@ function resolvePageMetaInner(
     const pager = buildPaginationUrls(base, cleanPath, page, totalPages);
     const countLabel =
       openCount > 0
-        ? `${openCount} Open ${sector} ${openCount === 1 ? 'Tender' : 'Tenders'} in Nepal`
-        : `${sector} Tenders in Nepal`;
+        ? `${openCount} Open ${sector} Business ${openCount === 1 ? 'Opportunity' : 'Opportunities'} in Nepal`
+        : `${sector} Business Opportunities in Nepal`;
 
     return {
       title: page > 1 ? `${countLabel} – Page ${page} | JobsGhar` : `${countLabel} | JobsGhar`,
       description:
         openCount > 0
-          ? `View ${openCount} open ${sector} tender ${openCount === 1 ? 'notice' : 'notices'} in Nepal with published and closing dates in AD and Bikram Sambat (BS).`
-          : `Currently 0 open ${sector} tenders on JobsGhar. Explore active tenders in other sectors across Nepal.`,
+          ? `View ${openCount} open ${sector} EOI, RFQ, consultancy and bid ${openCount === 1 ? 'notice' : 'notices'} in Nepal with published and closing dates in AD and Bikram Sambat (BS).`
+          : `Currently 0 open ${sector} business notices on JobsGhar. Explore active opportunities in other sectors across Nepal.`,
       canonicalUrl: pager.canonicalUrl,
       prevUrl: pager.prevUrl,
       nextUrl: pager.nextUrl,
@@ -879,7 +879,7 @@ function resolvePageMetaInner(
       ogType: 'website',
       jsonLd: makeBreadcrumbJsonLd(base, [
         { name: 'Home', path: '/' },
-        { name: 'Tenders', path: '/tenders' },
+        { name: 'Business', path: '/tenders' },
         { name: sector, path: cleanPath },
       ]),
     };
