@@ -1484,6 +1484,7 @@ def scout_blog_topics(
     fetcher: _ResilientFetcher | None = None,
     existing_hashes: set[str] | None = None,
     blog_category_counts: dict[str, int] | None = None,
+    evaluate_when_capped: bool = False,
 ) -> tuple[list[ScoutItem], list[SourceRunStat]]:
     """
     Select balanced blog topics across all BLOG_CATEGORIES (fewest drafts + posts first).
@@ -1496,7 +1497,7 @@ def scout_blog_topics(
     global _LAST_BLOG_TOPIC_REPORT
     _LAST_BLOG_TOPIC_REPORT = []
 
-    if max_items <= 0:
+    if max_items <= 0 and not evaluate_when_capped:
         return [], []
 
     cfg = load_sources_config()
@@ -1968,6 +1969,7 @@ def run_scout(
                         fetcher=fetcher,
                         existing_hashes=existing_hashes,
                         blog_category_counts=blog_category_counts,
+                        evaluate_when_capped=only_blogs,
                     )
                     all_stats.extend(blog_stats)
                 except Exception as blog_exc:
@@ -1980,6 +1982,7 @@ def run_scout(
             skip_http=True,
             existing_hashes=existing_hashes,
             blog_category_counts=blog_category_counts,
+            evaluate_when_capped=only_blogs,
         )
         all_stats.extend(blog_stats)
 

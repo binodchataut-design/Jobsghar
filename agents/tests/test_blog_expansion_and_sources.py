@@ -224,3 +224,103 @@ def test_1500_char_source_rule_and_auto_save(monkeypatch, tmp_path):
     assert report["short-source-topic"]["writable"] is False
     assert report["long-source-topic"]["writable"] is True
     assert report["long-source-topic"]["chars"] >= 1500
+
+
+def test_is_created_today_nepal_ignores_old_created_at_even_with_today_posted_at_and_ignores_rejected(monkeypatch):
+    from datetime import date
+
+    monkeypatch.setattr(verifier, "today_nepal_ad", lambda: date(2026, 12, 12))
+
+    # Previous run's blog with posted_at updated to today must NOT count when created_at is yesterday
+    assert not verifier._is_created_today_nepal(
+        {"created_at": "2026-12-11T10:00:00Z", "posted_at": "2026-12-12"},
+        "2026-12-12",
+    )
+    # Created today in Nepal time (UTC+05:45): 2026-12-11T19:00:00Z == 2026-12-12T00:45 NPT
+    assert verifier._is_created_today_nepal(
+        {"created_at": "2026-12-11T19:00:00Z", "posted_at": "2026-12-11"},
+        "2026-12-12",
+    )
+
+    class FakeDb:
+        def list_documents(self, collection: str):
+            if collection == "drafts":
+                return [
+                    ("b-old", {"type": "blog", "status": "draft", "title": "Old Draft", "created_at": "2026-12-10T06:00:00Z", "posted_at": "2026-12-12"}),
+                    ("b-rej", {"type": "blog", "status": "rejected", "title": "Rejected Today", "created_at": "2026-12-12T03:00:00Z"}),
+                    ("b-ok", {"type": "blog", "status": "draft", "title": "Today Draft", "created_at": "2026-12-12T02:00:00Z"}),
+                ]
+            return []
+
+    monkeypatch.setattr(verifier, "get_firestore_client", lambda: FakeDb())
+    state = verifier.load_existing_state(dry_run=False)
+    assert state.blogs_created_today == 1
+    assert state.todays_blog_drafts == ["Today Draft [draft]"]
+
+
+def test_only_blogs_cap_reached_prints_message_and_readiness_table_and_max_blogs_overrides(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(run_pipeline, "OUTPUT_DIR", tmp_path)
+    monkeypatch.setattr(run_pipeline, "write_source_stats_to_firestore", lambda *a, **kw: None)
+    monkeypatch.setattr(run_pipeline, "write_newsroom_run_to_firestore", lambda *a, **kw: None)
+    monkeypatch.setattr(run_pipeline, "list_blog_topics_needing_source", lambda: [])
+    monkeypatch.setattr(
+        run_pipeline,
+        "load_existing_state",
+        lambda dry_run=True: verifier.ExistingState(
+            hashes=set(),
+            source_urls=set(),
+            rejected_domains={},
+            blogs_created_today=1,
+            todays_blog_drafts=["Existing Today Blog [draft]"],
+            blog_category_counts={},
+        ),
+    )
+    monkeypatch.setattr(
+        scout,
+        "load_sources_config",
+        lambda *a, **kw: {
+            "blog_discovery_sources": [{"id": "merojob-blog", "name": "MeroJob Blog", "url": "https://merojob.com/blog/", "enabled": True}],
+            "blog_topics": [
+                {"topic": "Ready Topic", "slug": "ready-topic", "category": "Career Advice", "reference_urls": []},
+            ],
+        },
+    )
+    monkeypatch.setattr(
+        scout,
+        "load_local_blog_reference",
+        lambda topic, slug="", references_dir=None: [
+            {"url": "https://psc.gov.np/doc", "title": topic, "text": "Official text. " * 150, "fetched_on": "2026-12-12", "kind": "local"}
+        ]
+        if slug == "ready-topic" and references_dir is None
+        else [],
+    )
+    monkeypatch.setenv("MAX_BLOGS_PER_DAY", "1")
+
+    # 1. Capped run (1/1): prints cap-reached message AND topic readiness table
+    staged = run_pipeline.run_pipeline(mode="test", dry_run=True, offline=True, only_blogs=True)
+    out = capsys.readouterr().out
+    assert staged == []
+    assert "Blog limit reached for today (1/1)." in out
+    assert "Existing Today Blog [draft]" in out
+    assert "--max-blogs 2" in out
+    assert "=== Blog Topic Sources (1 writable / 1 evaluated) ===" in out
+    assert "Ready Topic" in out
+
+    # 2. Override with max_blogs=2: bypasses 1/1 cap and writes 1 blog
+    monkeypatch.setattr(run_pipeline, "generate_blog_cover_image", lambda item: (None, None, None))
+    monkeypatch.setattr(run_pipeline, "maybe_generate_social_card", lambda **kw: (None, None))
+    monkeypatch.setattr(run_pipeline, "check_blog_figures_against_sources", lambda *a, **kw: [])
+    monkeypatch.setattr(
+        run_pipeline,
+        "generate_writer_seo",
+        lambda item, dl, retry_feedback="": (
+            WriterSeoOutput(summary_en=_make_blog_body(1300), seo_title="Ready Topic", meta_description="Desc", slug="ready-topic"),
+            None,
+        ),
+    )
+    staged_override = run_pipeline.run_pipeline(mode="test", dry_run=True, offline=True, only_blogs=True, max_blogs=2)
+    out2 = capsys.readouterr().out
+    assert len(staged_override) == 1
+    assert "=== Blog Attempts Report ===" in out2
+    assert "Fact check: ok" in out2
+    assert "Final status: staged (draft)" in out2

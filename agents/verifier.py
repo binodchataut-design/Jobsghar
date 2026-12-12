@@ -143,26 +143,26 @@ class ExistingState(BaseModel):
     source_urls: set[str] = Field(default_factory=set)
     blog_category_counts: dict[str, int] = Field(default_factory=dict)
     blogs_created_today: int = 0
+    todays_blog_drafts: list[str] = Field(default_factory=list)
 
 
 def _is_created_today_nepal(data: dict, today_iso: str) -> bool:
     """Return True if a Firestore draft doc was created today in Nepal time (UTC+05:45)."""
-    posted_at = str(data.get("posted_at") or "").strip()[:10]
-    if posted_at == today_iso:
-        return True
     created_at = str(data.get("created_at") or "").strip()
-    if not created_at:
-        return False
-    try:
-        from datetime import datetime, timezone
+    if created_at:
+        try:
+            from datetime import datetime, timezone
 
-        dt = datetime.fromisoformat(created_at.replace("Z", "+00:00"))
-        if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
-        nepal_dt = dt + timedelta(hours=5, minutes=45)
-        return nepal_dt.date().isoformat() == today_iso
-    except ValueError:
-        return created_at[:10] == today_iso
+            dt = datetime.fromisoformat(created_at.replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            nepal_dt = dt + timedelta(hours=5, minutes=45)
+            return nepal_dt.date().isoformat() == today_iso
+        except ValueError:
+            return created_at[:10] == today_iso
+
+    posted_at = str(data.get("posted_at") or "").strip()[:10]
+    return posted_at == today_iso
 
 
 def load_existing_state(dry_run: bool = False) -> ExistingState:
@@ -199,6 +199,9 @@ def load_existing_state(dry_run: bool = False) -> ExistingState:
             state.blog_category_counts[bcat] = state.blog_category_counts.get(bcat, 0) + 1
             if _is_created_today_nepal(data, today_iso):
                 state.blogs_created_today += 1
+                b_title = str(data.get("title") or doc_id).strip()
+                b_status = str(data.get("status") or "draft").strip()
+                state.todays_blog_drafts.append(f"{b_title} [{b_status}]")
 
     for _, data in db.list_documents("jobs"):
         if data.get("status") == "expired":

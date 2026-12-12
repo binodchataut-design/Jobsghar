@@ -173,13 +173,17 @@ def run_pipeline(
     only: set[str] | None = None,
     verbose: bool = False,
     only_blogs: bool = False,
+    max_blogs: int | None = None,
 ) -> list[DraftDocument]:
     # Quota = ACCEPTED drafts per source (verified, non-duplicate, not expired).
     per_source_limit = per_source if per_source is not None else (3 if mode == "test" else 6)
-    try:
-        max_blogs_per_day = max(0, int(os.getenv("MAX_BLOGS_PER_DAY", "1").strip()))
-    except ValueError:
-        max_blogs_per_day = 1
+    if max_blogs is not None:
+        max_blogs_per_day = max(0, int(max_blogs))
+    else:
+        try:
+            max_blogs_per_day = max(0, int(os.getenv("MAX_BLOGS_PER_DAY", "1").strip()))
+        except ValueError:
+            max_blogs_per_day = 1
     print(
         f"=== JobsGhar Newsroom Pipeline (mode={mode}, per_source={per_source_limit}, "
         f"max_blogs_per_day={max_blogs_per_day}, dry_run={dry_run}, offline={offline}, "
@@ -195,6 +199,13 @@ def run_pipeline(
         f"source URLs, {len(rejected_domains)} logged domains, "
         f"blogs created today (Nepal time): {state.blogs_created_today}/{max_blogs_per_day}"
     )
+    if blog_limit == 0 and (only_blogs or not only or any(o.endswith("-blog") for o in only)):
+        existing_list = ", ".join(getattr(state, "todays_blog_drafts", []) or []) or "none"
+        print(
+            f"Blog limit reached for today ({state.blogs_created_today}/{max_blogs_per_day}). "
+            f"Existing blog draft(s) today: {existing_list}. Nothing to write. "
+            f"To write another, run with --max-blogs {state.blogs_created_today + 1} (or workflow blog_limit)."
+        )
 
     # 2. Scout notices & blog topics across ALL tiers (per-source quota)
     scout_items, source_stats = run_scout(
@@ -211,6 +222,7 @@ def run_pipeline(
     )
     stats_by_id: dict[str, SourceRunStat] = {s.source_id: s for s in source_stats}
     skip_reasons_by_source: dict[str, list[str]] = {}
+    blog_attempts: list[dict[str, object]] = []
     print(
         f"[2/5] Scout scanned {len(source_stats)} sources across Tiers 1-3 "
         f"and discovered {len(scout_items)} candidate items"
@@ -249,10 +261,22 @@ def run_pipeline(
         notes = list(ver.confidence_notes)
 
         # 4. Writer & SEO (Gemini Structured Outputs; jobs/tenders/blogs skip if AI fails)
+        attempt_rec: dict[str, object] | None = None
+        if item.type == "blog":
+            attempt_rec = {
+                "topic": item.title,
+                "words": [],
+                "fact_check": "not run",
+                "final_status": "pending",
+            }
+            blog_attempts.append(attempt_rec)
+
         written, writer_note = generate_writer_seo(item, ver.resolved_deadline_ad)
         if written is None:
             skipped += 1
             reason = writer_note or "Skipped: Gemini extraction unavailable"
+            if attempt_rec is not None:
+                attempt_rec["final_status"] = f"skipped ({reason})"
             skip_reasons_by_source.setdefault(item.source_id, []).append(reason)
             print(
                 f"  [SKIP] {item.type.upper():6s} | {item.source_name[:18]:<18} | "
@@ -271,6 +295,10 @@ def run_pipeline(
 
             w_count = _blog_words(written)
             print(f"  [BLOG]   | {item.title[:44]} -> attempt 1: {w_count} words")
+            if attempt_rec is not None:
+                cast_words = attempt_rec["words"]
+                if isinstance(cast_words, list):
+                    cast_words.append(f"attempt 1: {w_count} words")
 
             if not quality_ok and 800 <= w_count < 1200:
                 for pass_no in (1, 2):
@@ -290,6 +318,10 @@ def run_pipeline(
                     print(
                         f"  [BLOG]   | {item.title[:44]} -> expansion pass {pass_no}: {w_count} words"
                     )
+                    if attempt_rec is not None:
+                        cast_words = attempt_rec["words"]
+                        if isinstance(cast_words, list):
+                            cast_words.append(f"expansion {pass_no}: {w_count} words")
                     quality_ok, quality_reason = verify_draft_quality(item, written)
                     if quality_ok:
                         break
@@ -305,6 +337,10 @@ def run_pipeline(
                     writer_note = retry_note
                     w_count = _blog_words(written)
                     print(f"  [BLOG]   | {item.title[:44]} -> retry attempt: {w_count} words")
+                    if attempt_rec is not None:
+                        cast_words = attempt_rec["words"]
+                        if isinstance(cast_words, list):
+                            cast_words.append(f"retry: {w_count} words")
                     quality_ok, quality_reason = verify_draft_quality(item, written)
                 else:
                     quality_ok = False
@@ -312,6 +348,8 @@ def run_pipeline(
 
         if not quality_ok:
             skipped += 1
+            if attempt_rec is not None:
+                attempt_rec["final_status"] = f"skipped ({quality_reason})"
             skip_reasons_by_source.setdefault(item.source_id, []).append(quality_reason)
             print(
                 f"  [SKIP] {item.type.upper():6s} | {item.source_name[:18]:<18} | "
@@ -381,12 +419,20 @@ def run_pipeline(
                 confidence = "red"
                 if "No source - verify before publishing" not in notes:
                     notes.append("No source - verify before publishing")
+                if attempt_rec is not None:
+                    attempt_rec["fact_check"] = "no source"
             else:
                 fig_warnings = check_blog_figures_against_sources(written.summary_en, item.fetched_sources)
                 for fw in fig_warnings:
                     if fw not in notes:
                         notes.append(fw)
                 confidence = "yellow"
+                if attempt_rec is not None:
+                    attempt_rec["fact_check"] = (
+                        "ok" if not fig_warnings else f"{len(fig_warnings)} warning(s): {'; '.join(fig_warnings[:3])}"
+                    )
+            if attempt_rec is not None:
+                attempt_rec["final_status"] = "staged (draft)"
             item.posted_at = today_nepal_ad().isoformat()
         else:
             warning_notes = [n for n in notes if not n.startswith("Posted on ")]
@@ -588,6 +634,18 @@ def run_pipeline(
                 print(f"    ! failed URL: {fail}")
         print("-" * 78)
 
+    if only_blogs or blog_attempts:
+        print("\n=== Blog Attempts Report ===")
+        if not blog_attempts:
+            print("  No blog attempts this run.")
+        for rec in blog_attempts:
+            words_list = rec.get("words") if isinstance(rec.get("words"), list) else []
+            words_str = " -> ".join(str(x) for x in words_list) if words_list else "none"
+            print(f"  - Topic: {rec.get('topic')}")
+            print(f"    Words per attempt: {words_str}")
+            print(f"    Fact check: {rec.get('fact_check')}")
+            print(f"    Final status: {rec.get('final_status')}")
+
     needs_source = list_blog_topics_needing_source()
     if needs_source:
         print(f"\n=== Blog Topics: Needs source material ({len(needs_source)}) ===")
@@ -670,6 +728,12 @@ def main() -> None:
         help="Run only blog topic scouting and drafting without scanning job/tender portals.",
     )
     parser.add_argument(
+        "--max-blogs",
+        type=int,
+        default=None,
+        help="Override MAX_BLOGS_PER_DAY for this run (e.g. --max-blogs 2).",
+    )
+    parser.add_argument(
         "--verbose",
         action="store_true",
         help="Print sample links and rejected non-listing pages for each source.",
@@ -695,6 +759,7 @@ def main() -> None:
         only={x.strip() for x in args.only.split(",") if x.strip()} or None,
         verbose=args.verbose,
         only_blogs=args.only_blogs,
+        max_blogs=args.max_blogs,
     )
 
 
