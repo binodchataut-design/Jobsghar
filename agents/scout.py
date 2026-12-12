@@ -143,7 +143,7 @@ def looks_like_listing(text: str, min_hits: int = 2) -> bool:
     """Cheap deterministic guard so category/blog/profile pages are not turned into drafts."""
     low = (text or "").lower()
     hits = sum(1 for w in LISTING_SIGNALS if w in low)
-    return hits >= min_hits and len(low) >= 250
+    return hits >= min_hits and len(low) >= 200
 
 
 def _now_iso() -> str:
@@ -170,13 +170,14 @@ GENERIC_TITLES = (
     "about company", "about us", "log in", "login", "sign in", "home", "job detail", "job details",
     "detail", "details", "jobs", "job", "search", "vacancy", "vacancies", "career", "careers",
     "apply now", "apply", "job sewa", "easiest way to get your new job", "find jobs",
-    "latest jobs", "job listing", "view detail", "view details",
+    "latest jobs", "job listing", "view detail", "view details", "image", "company image", "company logo",
 )
 GENERIC_ORGS = (
     "log in", "login", "sign in", "about company", "about us", "view profile", "view all jobs",
     "visit", "follow", "apply now", "share", "report", "save", "nepal employer", "employer",
     "company", "detail", "details", "job detail", "job details", "vacancy detail", "view detail",
     "home", "jobs", "search", "career", "careers", "unknown", "n/a", "confidential",
+    "image", "company image", "company logo",
 )
 PORTAL_NAME_SUBSTRINGS = (
     "jobsnepal", "jobs nepal", "kantipurjob", "kantipur job", "merojob", "mero job",
@@ -550,43 +551,64 @@ def _extract_sitemap_candidates(
     src: dict[str, Any],
     limit: int = 8,
 ) -> list[tuple[str, str]]:
-    """Fallback: fetch sitemap.xml (or 1 child sitemap) and return matching listing URLs."""
+    """Fetch sitemap.xml (or up to 3 child sitemaps), sorting entries newest lastmod first."""
     status, xml_text, _ = fetcher.get(sitemap_url)
     if status != 200 or not xml_text or "<" not in xml_text:
         return []
 
-    urls: list[str] = []
-    sub_sitemaps: list[str] = []
+    dated_urls: list[tuple[str, str]] = []  # (lastmod_sort_key, url)
+    sub_sitemaps: list[tuple[str, str]] = []  # (lastmod_sort_key, url)
 
-    try:
-        root = ET.fromstring(xml_text.encode("utf-8", errors="ignore"))
-        for elem in root.iter():
-            tag = elem.tag.rsplit("}", 1)[-1].lower()
-            if tag == "loc" and elem.text:
-                loc = elem.text.strip()
+    def _parse_urlset_or_index(raw_xml: str) -> None:
+        try:
+            root = ET.fromstring(raw_xml.encode("utf-8", errors="ignore"))
+            tag = root.tag.rsplit("}", 1)[-1].lower()
+            if tag == "sitemapindex":
+                for sm in root:
+                    loc = (sm.findtext("{*}loc") or "").strip()
+                    lm = (sm.findtext("{*}lastmod") or "").strip()
+                    if loc:
+                        sub_sitemaps.append((lm, loc))
+                return
+            if tag == "urlset":
+                for u_el in root:
+                    loc = (u_el.findtext("{*}loc") or "").strip()
+                    lm = (u_el.findtext("{*}lastmod") or "").strip()
+                    if loc:
+                        dated_urls.append((lm, loc))
+                return
+            for elem in root.iter():
+                if elem.tag.rsplit("}", 1)[-1].lower() == "loc" and elem.text:
+                    loc = elem.text.strip()
+                    if loc.endswith(".xml") or "sitemap" in loc.lower():
+                        sub_sitemaps.append(("", loc))
+                    else:
+                        dated_urls.append(("", loc))
+        except ET.ParseError:
+            for loc in re.findall(r"<loc>\s*(https?://[^<\s]+)\s*</loc>", raw_xml, re.I):
                 if loc.endswith(".xml") or "sitemap" in loc.lower():
-                    sub_sitemaps.append(loc)
+                    sub_sitemaps.append(("", loc))
                 else:
-                    urls.append(loc)
-    except ET.ParseError:
-        for loc in re.findall(r"<loc>\s*(https?://[^<\s]+)\s*</loc>", xml_text, re.I):
-            if loc.endswith(".xml") or "sitemap" in loc.lower():
-                sub_sitemaps.append(loc)
-            else:
-                urls.append(loc)
+                    dated_urls.append(("", loc))
 
-    # If sitemap index, inspect the first job/post-related child sitemap
-    if not urls and sub_sitemaps:
-        preferred = [s for s in sub_sitemaps if any(k in s.lower() for k in ("job", "vacanc", "post", "tender", "notice"))]
-        target_sub = preferred[0] if preferred else sub_sitemaps[0]
-        s_status, s_xml, _ = fetcher.get(target_sub)
-        if s_status == 200 and s_xml:
-            for loc in re.findall(r"<loc>\s*(https?://[^<\s]+)\s*</loc>", s_xml, re.I):
-                urls.append(loc)
+    _parse_urlset_or_index(xml_text)
+
+    if not dated_urls and sub_sitemaps:
+        sub_sitemaps.sort(key=lambda pair: pair[0], reverse=True)
+        preferred = [s for s in sub_sitemaps if any(k in s[1].lower() for k in ("job", "vacanc", "post", "tender", "notice"))]
+        targets = preferred[:3] if preferred else sub_sitemaps[:3]
+        for _, target_sub in targets:
+            s_status, s_xml, _ = fetcher.get(target_sub)
+            if s_status == 200 and s_xml:
+                _parse_urlset_or_index(s_xml)
+
+    # Sort newest lastmod first (preserving original order for undated URLs)
+    if any(lm for lm, _ in dated_urls):
+        dated_urls.sort(key=lambda pair: pair[0], reverse=True)
 
     matched: list[tuple[str, str]] = []
     seen: set[str] = set()
-    for u in urls:
+    for _, u in dated_urls:
         if u in seen:
             continue
         if _url_matches_source(u, src):
@@ -818,10 +840,12 @@ def _extract_detail_page(
     for tag in soup.select(_NOISE_SELECTORS):
         tag.decompose()
 
-    # Priority 2: Source-specific detail_container_selector
+    # Priority 2: Source-specific detail_container_selector (skip if tiny widget < 250 chars)
     main_node = None
     if detail_selector:
-        main_node = soup.select_one(detail_selector)
+        candidate_node = soup.select_one(detail_selector)
+        if candidate_node is not None and len(candidate_node.get_text(" ", strip=True)) >= 250:
+            main_node = candidate_node
     # Priority 3: Main article / body clean fallback
     if main_node is None:
         main_node = (
@@ -834,16 +858,16 @@ def _extract_detail_page(
         )
 
     heading_scope = main_node if main_node is not None else soup
-    for h in heading_scope.find_all(["h1", "h2"])[:5]:
+    for h in heading_scope.select(".job-title, [class*='job-title'], h1, h2")[:6]:
         h_txt = " ".join(h.get_text(" ", strip=True).split())
-        if 4 <= len(h_txt) <= 180:
+        if 4 <= len(h_txt) <= 180 and not _is_generic_title(h_txt):
             title_candidates.append(h_txt)
-    if og_title_val:
+    if og_title_val and not _is_generic_title(og_title_val):
         title_candidates.append(og_title_val)
-    if doc_title_val:
+    if doc_title_val and not _is_generic_title(doc_title_val):
         title_candidates.append(doc_title_val)
     extracted["title_candidates"] = list(dict.fromkeys(title_candidates))
-    if title_candidates and not extracted.get("title"):
+    if title_candidates and (not extracted.get("title") or _is_generic_title(str(extracted.get("title", "")))):
         extracted["title"] = title_candidates[0]
 
     # Employer logo & company name strictly from the job's own detail container / header (never sidebar/related links)
@@ -946,6 +970,17 @@ def _extract_detail_page(
         converted_bs = ad_to_bs_iso(final_ad)
         if converted_bs:
             extracted["deadline_bs"] = converted_bs
+
+    # Extract optional employer phone number if printed on page (never guess)
+    from config import sanitize_contact_phone
+    m_phone = re.search(
+        r"(?<!\d)(?:\+?977[\s\-]?)?(?:9[78]\d[\d\s\-]{7,10}|0[1-9]\d[\d\s\-]{5,9})(?!\d)",
+        plain_text or combined,
+    )
+    if m_phone:
+        safe_phone = sanitize_contact_phone(m_phone.group(0))
+        if safe_phone:
+            extracted["contact_phone"] = safe_phone
 
     extracted["detail_fetched"] = "1"
     return extracted
@@ -1399,17 +1434,31 @@ def _discover_source_candidates(
         stat.last_error = "Disabled in sources.yaml"
         return [], stat
 
+    candidates: list[tuple[str, str, str]] = []
+    known_norm = {normalize_url(u) for u in (known_urls or ()) if u}
+    ordered_seen: dict[str, None] = dict.fromkeys(known_norm)  # deterministic membership + order
+    pool = max(per_source_limit * POOL_MULTIPLIER, per_source_limit + 4)
+
+    # Sitemap-first discovery for sources configured with `discover: sitemap` (e.g. NecoJobs)
+    if str(src.get("discover", "")).lower() == "sitemap" and src.get("sitemap_url"):
+        sm_hits = _extract_sitemap_candidates(fetcher, src["sitemap_url"], src, limit=pool)
+        if sm_hits:
+            stat.discovery_method = "sitemap"
+            stat.http_status = 200
+            for sm_url, sm_title in sm_hits:
+                norm_sm = normalize_url(sm_url)
+                if norm_sm and norm_sm not in ordered_seen:
+                    ordered_seen[norm_sm] = None
+                    candidates.append((norm_sm, sm_title[:180], sm_title))
+            stat.links_found = len(candidates)
+            return candidates[:pool], stat
+
     render = str(src.get("render", "")).lower() == "js"
     status, html, err = fetcher.get(src["url"], render=True) if render else fetcher.get(src["url"])
     if render:
         stat.discovery_method = "browser"
     stat.http_status = status
     stat.response_bytes = len(html.encode("utf-8", errors="ignore")) if html else 0
-
-    candidates: list[tuple[str, str, str]] = []
-    known_norm = {normalize_url(u) for u in (known_urls or ()) if u}
-    ordered_seen: dict[str, None] = dict.fromkeys(known_norm)  # deterministic membership + order
-    pool = max(per_source_limit * POOL_MULTIPLIER, per_source_limit + 4)
 
     if status == 200 and html:
         soup = BeautifulSoup(html, "lxml")
@@ -1546,6 +1595,8 @@ def run_scout(
                     continue
 
                 try:
+                    source_t0 = time.monotonic()
+                    per_source_timeout = float(os.getenv("SOURCE_TIMEOUT_SEC", "240"))
                     candidates, stat = _discover_source_candidates(
                         fetcher, src, per_source_limit, known_urls=known_urls
                     )
@@ -1556,6 +1607,9 @@ def run_scout(
 
                     for full_url, title, card_text in candidates:
                         if kept >= headroom:
+                            break
+                        if (time.monotonic() - source_t0) > per_source_timeout:
+                            stat.last_error = f"Source timeout ({int(per_source_timeout)}s limit reached)"
                             break
                         try:
                             render = str(src.get("render", "")).lower() == "js"
@@ -1642,6 +1696,7 @@ def run_scout(
                                 posted_at=posted_at,
                                 deadline_ad=detail.get("deadline_ad", ""),
                                 deadline_bs=detail.get("deadline_bs"),
+                                contact_phone=str(detail.get("contact_phone") or "")[:20],
                                 detail_fetched=bool(detail.get("detail_fetched")),
                                 source_text_truncated=bool(detail.get("source_text_truncated")),
                                 logo_hint=detail.get("logo_hint", ""),

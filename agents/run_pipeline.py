@@ -6,7 +6,7 @@ import argparse
 import json
 import os
 import sys
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 # Allow running as `python agents/run_pipeline.py` from repo root
@@ -80,6 +80,7 @@ def write_draft_to_firestore(draft: DraftDocument) -> str:
         "notice_number": 80,
         "estimated_budget": 80,
         "contact_phone": 20,
+        "first_seen_at": 40,
         "logo_url": 2000,
         "cover_image_url": 250000,
         "social_card_url": 400000,
@@ -363,6 +364,7 @@ def run_pipeline(
 
         clean_source_url = normalize_url(item.source_url) or item.source_url
         resolved_bs = item.deadline_bs or (ad_to_bs_iso(ver.resolved_deadline_ad) if ver.resolved_deadline_ad else None)
+        first_seen_utc = datetime.now(timezone.utc).isoformat(timespec="seconds")
         draft = DraftDocument(
             type=item.type,
             status="draft" if item.type == "blog" else "pending",
@@ -376,6 +378,7 @@ def run_pipeline(
             location=item.location,
             category=item.category,
             posted_at=item.posted_at or None,
+            first_seen_at=first_seen_utc,
             deadline_ad=ver.resolved_deadline_ad,
             deadline_bs=resolved_bs,
             summary_en=written.summary_en,
@@ -447,13 +450,33 @@ def run_pipeline(
     if not dry_run and source_stats:
         write_source_stats_to_firestore(source_stats)
 
-    # Print per-source diagnostic report (including kept, skipped as old, no posting date)
+    # Compute median age in hours per source from discovered items' posted_at
+    now_utc = datetime.now(timezone.utc)
+    ages_by_source: dict[str, list[float]] = {}
+    for it in scout_items:
+        if it.posted_at:
+            try:
+                p_dt = datetime.fromisoformat(it.posted_at[:10]).replace(tzinfo=timezone.utc)
+                age_h = max(0.0, (now_utc - p_dt).total_seconds() / 3600.0)
+                ages_by_source.setdefault(it.source_id, []).append(age_h)
+            except ValueError:
+                pass
+
+    def _median_age_str(sid: str) -> str:
+        vals = sorted(ages_by_source.get(sid, []))
+        if not vals:
+            return "-"
+        mid = len(vals) // 2
+        med = vals[mid] if len(vals) % 2 == 1 else (vals[mid - 1] + vals[mid]) / 2.0
+        return f"{med:.1f}"
+
+    # Print per-source diagnostic report (including kept, skipped as old, no posting date, median age)
     print("\n=== Per-Source Run Report ===")
     print(
         f"{'TIER':<4} | {'SOURCE':<24} | {'HTTP':<4} | {'RAW':>4} | "
-        f"{'KEPT':>4} | {'OLD':>4} | {'NODATE':>6} | {'DRAFTS':>6} | STATUS / ERROR"
+        f"{'KEPT':>4} | {'OLD':>4} | {'NODATE':>6} | {'MED(H)':>6} | {'DRAFTS':>6} | STATUS / ERROR"
     )
-    print("-" * 120)
+    print("-" * 128)
     jt_sources_with_date = 0
     jt_sources_total = 0
     for s in source_stats:
@@ -464,9 +487,9 @@ def run_pipeline(
         status_note = s.last_error if s.last_error else f"OK ({s.discovery_method})"
         print(
             f"T{s.tier:<3} | {s.name[:24]:<24} | {s.http_status:<4} | {s.raw_links:>4} | "
-            f"{s.links_found:>4} | {s.skipped_old:>4} | {s.no_posted_date:>6} | {s.drafts_created:>6} | {status_note[:38]}"
+            f"{s.links_found:>4} | {s.skipped_old:>4} | {s.no_posted_date:>6} | {_median_age_str(s.source_id):>6} | {s.drafts_created:>6} | {status_note[:36]}"
         )
-    print("-" * 120)
+    print("-" * 128)
     print(f"Posting dates readable on {jt_sources_with_date}/{jt_sources_total} active job/tender sources.")
 
     if skip_reasons_by_source:

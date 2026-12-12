@@ -165,25 +165,6 @@ sources:
     url_include_regex: "^https://(?:www\\.)?merorojgari\\.com/job/[a-z0-9-]+/?$"
     url_exclude_patterns: ["/login", "/register", "/category/", "/tag/", "/about", "/contact", "/jobs-by-"]
 
-  - id: jobejee
-    name: "Jobejee"
-    # Disabled 2026-12-10: the site drops connections from GitHub's servers (curl error 28, timeout).
-    # Set to true again if you run the agents from another network.
-    enabled: false
-    type: job
-    tier: 2
-    trusted: false
-    url: "https://jobejee.com/"
-    sitemap_url: "https://jobejee.com/sitemap.xml"
-    default_organization: "Nepal Employer"
-    default_location: "Kathmandu"
-    default_category: "Other"
-    list_container_selector: "main, .job-list, #jobs"
-    detail_container_selector: ".job-detail, .job-description, main, article"
-    link_selector: ".job-title a, h3 a, a[href*='/jobs/'], a[href*='/job/']"
-    url_include_patterns: ["/jobs/", "/job/", "/vacancy/"]
-    url_exclude_patterns: ["/login", "/register", "/about", "/contact"]
-
   - id: rollingnexus
     name: "Rolling Nexus"
     enabled: true
@@ -196,7 +177,7 @@ sources:
     default_location: "Kathmandu"
     default_category: "Other"
     list_container_selector: "main, .job-list, .jobs-wrapper"
-    detail_container_selector: ".job-detail, .job-description, .vacancy-detail, main, article"
+    detail_container_selector: "main, article, .vacancy-detail, .job-detail, .job-description"
     link_selector: ".job-title a, h2 a, h3 a, a[href*='/jobs/'], a[href*='/job/']"
     # Real listing URLs (report 2026-12-10): /jobs/Province-Hospital-Gorkha/Staff-Nurse-6084
     url_include_regex: "^https://(?:www\\.)?rollingnexus\\.com/jobs/[a-z0-9._-]+/[a-z0-9._%-]*-\\d+/?$"
@@ -209,6 +190,7 @@ sources:
     tier: 2
     trusted: false
     url: "https://www.necojobs.com.np/"
+    discover: sitemap
     sitemap_url: "https://www.necojobs.com.np/sitemap.xml"
     default_organization: "Nepal Employer"
     default_location: "Kathmandu"
@@ -218,6 +200,24 @@ sources:
     link_selector: ".job-title a, h2 a, h3 a, a[href*='/job/'], a[href*='/jobs/'], a[href*='/detail']"
     url_include_patterns: ["/job/", "/jobs/", "/detail", "/vacancy"]
     url_exclude_patterns: ["/login", "/register", "/blogs", "/category", "/about", "/contact"]
+
+  - id: jobejee
+    name: "Jobejee"
+    enabled: true
+    type: job
+    tier: 2
+    trusted: false
+    url: "https://jobejee.com/"
+    render: js
+    sitemap_url: "https://jobejee.com/sitemap.xml"
+    default_organization: "Nepal Employer"
+    default_location: "Kathmandu"
+    default_category: "Other"
+    list_container_selector: "main, .job-list, #jobs"
+    detail_container_selector: ".job-detail, .job-description, main, article"
+    link_selector: ".job-title a, h3 a, a[href*='/jobs/'], a[href*='/job/']"
+    url_include_patterns: ["/jobs/", "/job/", "/vacancy/"]
+    url_exclude_patterns: ["/login", "/register", "/about", "/contact"]
 
   - id: kantipurjob
     name: "Kantipur Job"

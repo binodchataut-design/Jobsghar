@@ -4,23 +4,35 @@ import source_check as sc
 
 
 def test_detect_blocking_signals_challenge_and_tiny_page():
-    # Cloudflare-style 403 challenge with cf-ray
+    # Cloudflare-style 403 interstitial (< 3000 chars + Just a moment)
     cf_html = "<html><title>Just a moment...</title><body>Checking your browser before accessing.</body></html>"
     sigs = sc.detect_blocking_signals(403, cf_html, {"cf-ray": "abc123-KTM"})
     assert "HTTP 403" in sigs
-    assert "phrase:just a moment" in sigs
-    assert "phrase:checking your browser" in sigs
-    assert "cf-ray-challenge" in sigs
+    assert "interstitial:just a moment" in sigs
+    assert "interstitial:checking your browser" in sigs
 
-    # 429 rate-limit + captcha
-    sigs_cap = sc.detect_blocking_signals(429, "<html><body>Please solve captcha. Access denied.</body></html>")
-    assert "HTTP 429" in sigs_cap
-    assert "phrase:captcha" in sigs_cap
-    assert "phrase:access denied" in sigs_cap
+    # Normal page with links + cf-ray + captcha/challenge-platform text is NOT blocked
+    normal_with_cf = (
+        "<html><body>"
+        + ("<a href='/job/1'>Accountant</a> " * 120)
+        + "<script>var challengePlatform = 'captcha';</script>"
+        + "</body></html>"
+    )
+    assert sc.detect_blocking_signals(200, normal_with_cf, {"cf-ray": "abc-KTM"}) == []
 
-    # Normal 200 page >= 2KB has no blocking signals
-    ok_html = "<html><body>" + ("<a href='/job/1'>Accountant</a>" * 120) + "</body></html>"
-    assert sc.detect_blocking_signals(200, ok_html, {"server": "nginx"}) == []
+    # compute_verdict NEVER marks CHALLENGE/BLOCKED when links were found by any method
+    assert sc.compute_verdict(
+        robots_disallowed=False,
+        blocking_signals=["interstitial:just a moment"],
+        plain_status=200,
+        plain_links_count=12,
+        browser_links_count=0,
+        sitemap_links_count=0,
+        feed_links_count=0,
+        json_links_count=0,
+        elapsed_ms=300,
+        error_text=None,
+    ) == "OPEN"
 
 
 def test_parse_robots_txt_allows_disallows_and_crawl_delay():
@@ -194,3 +206,58 @@ def test_compute_verdict_and_priority_order():
 
     ordered = sc._order_sources([{"id": "zzz"}, {"id": "lok-sewa-aayog"}, {"id": "merojob"}])
     assert [s["id"] for s in ordered] == ["merojob", "lok-sewa-aayog", "zzz"]
+
+
+def test_page_anatomy_inline_script_urls_and_report_summary():
+    src = {
+        "id": "spa-portal",
+        "url": "https://spaportal.np/",
+        "url_include_patterns": ["/job/"],
+    }
+    html = """
+<html><head><title>SPA Job Portal</title></head>
+<body>
+  <div id="app">Loading jobs...</div>
+  <script>window.__JOBS__ = ["/job/driver-101", "https://spaportal.np/job/accountant-102"];</script>
+</body></html>
+"""
+    anat = sc.inspect_page_anatomy(html)
+    assert anat["title"] == "SPA Job Portal"
+    assert anat["visible_text_len"] == len("SPA Job Portal Loading jobs...")
+    assert anat["script_bytes"] > 20
+    assert "Loading jobs..." in anat["visible_preview"]
+
+    inline_links = sc.extract_json_embedded_links(html, "https://spaportal.np/", src)
+    assert inline_links == [
+        "https://spaportal.np/job/driver-101",
+        "https://spaportal.np/job/accountant-102",
+    ]
+
+    report = sc.format_report([
+        {
+            "id": "merojob",
+            "name": "MeroJob",
+            "enabled": True,
+            "type": "job",
+            "url": "https://merojob.com/",
+            "verdict": "OPEN",
+            "reachability": {
+                "http_status": 200, "browser_status": 0, "browser_step": "skipped",
+                "elapsed_ms": 250, "bytes": 4000, "server": "nginx", "method": "curl_cffi", "error": "",
+            },
+            "page_anatomy": anat,
+            "blocking_signals": [],
+            "robots": {"listing_allowed": True, "detail_allowed": True, "crawl_delay": None, "sitemaps": []},
+            "discovery": {
+                "best_method": "plain-html", "links_found": 5, "plain_raw_anchors": 10,
+                "plain_matched": 5, "plain_samples": [], "browser_raw_anchors": 0,
+                "browser_matched": 0, "browser_samples": [], "json_matched": 0,
+                "json_samples": [], "sitemap_matched": 0, "sitemap_urls_checked": [],
+                "sitemap_details": [], "feed_matched": 0, "feed_urls_checked": [],
+            },
+            "freshness": {"newest_age_hours": 4.5, "estimated_last_24h": 2, "posted_date_readable": True},
+            "detail_tests": [],
+            "recommendation": "ok (plain-html)",
+        }
+    ])
+    assert "Sources marked blocked but with links found: 0" in report

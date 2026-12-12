@@ -91,9 +91,9 @@ def test_portal_patterns_match_real_listing_urls_only(sid, good, bad):
 
 
 def test_disabled_and_rendered_sources_are_marked():
-    assert _src("jobejee")["enabled"] is False
+    assert _src("jobejee")["enabled"] is True
     assert _src("ppmo-official")["enabled"] is False
-    for sid in ("bolpatra-egp", "lok-sewa-aayog", "ramrojob"):
+    for sid in ("bolpatra-egp", "lok-sewa-aayog", "ramrojob", "jobejee"):
         assert _src(sid)["render"] == "js"
 
 

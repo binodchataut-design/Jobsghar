@@ -1325,6 +1325,84 @@ def test_contact_phone_extraction_requires_printed_digits():
     assert out_guessed.extracted_contact_phone == ""
 
 
+def test_round1_necojobs_sitemap_kantipur_title_rolling_nexus_and_first_seen(monkeypatch):
+    import scout
+    from config import ScoutItem
+
+    # 1. Sitemap-first newest lastmod ordering (NecoJobs)
+    sm_xml = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.necojobs.com.np/job/older-role-1</loc><lastmod>2026-12-01T10:00:00Z</lastmod></url>
+  <url><loc>https://www.necojobs.com.np/job/newest-role-2</loc><lastmod>2026-12-12T04:00:00Z</lastmod></url>
+</urlset>"""
+
+    class FakeFetcher:
+        def get(self, url, render=False):
+            if url.endswith("sitemap.xml"):
+                return 200, sm_xml, None
+            return 404, "", "HTTP 404"
+
+    neco_src = {
+        "id": "necojobs",
+        "name": "NecoJobs",
+        "url": "https://www.necojobs.com.np/",
+        "discover": "sitemap",
+        "sitemap_url": "https://www.necojobs.com.np/sitemap.xml",
+        "url_include_patterns": ["/job/"],
+    }
+    cands, stat = scout._discover_source_candidates(FakeFetcher(), neco_src, per_source_limit=2)
+    assert stat.discovery_method == "sitemap"
+    assert [u for u, _, _ in cands] == [
+        "https://www.necojobs.com.np/job/newest-role-2",
+        "https://www.necojobs.com.np/job/older-role-1",
+    ]
+
+    # 2. Rolling Nexus tiny .job-detail widget falls back to <main> and passes looks_like_listing
+    rn_html = """<html><body>
+      <div class="job-detail">Apply Now</div>
+      <main>
+        <h1>Staff Nurse</h1>
+        <a href="/company/gorkha-hospital">Province Hospital Gorkha</a>
+        <p>Qualifications: PCL Nursing with valid council registration. Deadline: 2099-12-30.</p>
+        <p>Responsibilities: Provide patient care, ward management, and clinical documentation.</p>
+      </main>
+    </body></html>"""
+
+    class RnFetcher:
+        def get(self, url, render=False):
+            return 200, rn_html, None
+
+    detail_rn = scout._extract_detail_page(
+        RnFetcher(),
+        "https://rollingnexus.com/jobs/Province-Hospital-Gorkha/Staff-Nurse-6084",
+        "",
+        detail_selector="main, article, .vacancy-detail, .job-detail, .job-description",
+    )
+    assert scout.looks_like_listing(detail_rn["raw_text"]) is True
+    assert "Staff Nurse" in detail_rn["title_candidates"]
+
+    # 3. Kantipur Job ignores "about company" / "Image" and extracts contact_phone
+    kj_html = """<html><head>
+      <meta property="og:title" content="Senior Operations Officer" />
+    </head><body><main>
+      <h1>about company</h1>
+      <div class="employer-name">Image</div>
+      <div class="company-name">Everest Logistics Pvt Ltd</div>
+      <h2 class="job-title">Senior Operations Officer</h2>
+      <p>Requirements: Bachelor degree and 2 years experience. Deadline: 2099-12-30. Call 9801234567.</p>
+    </main></body></html>"""
+
+    class KjFetcher:
+        def get(self, url, render=False):
+            return 200, kj_html, None
+
+    detail_kj = scout._extract_detail_page(KjFetcher(), "https://kantipurjob.com/job/ops-1", "")
+    assert detail_kj["title"] == "Senior Operations Officer"
+    assert detail_kj["organization"] == "Everest Logistics Pvt Ltd"
+    assert detail_kj["contact_phone"] == "9801234567"
+
+
+
 
 
 

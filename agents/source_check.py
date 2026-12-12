@@ -2,7 +2,7 @@
 Read-only diagnostic script for JobsGhar newsroom agent sources.
 
 Never calls Gemini, never writes to Firestore, never modifies sources.yaml,
-and never attempts to bypass blocks, challenges, or robots.txt rules.
+and never attempts to bypass blocks, challenges or robots.txt rules.
 
 Usage:
   python agents/source_check.py [--only merojob,jobsnepal] [--extra-urls https://...]
@@ -30,7 +30,6 @@ if str(AGENTS_DIR) not in sys.path:
     sys.path.insert(0, str(AGENTS_DIR))
 
 from config import normalize_url, sanitize_contact_phone  # noqa: E402
-from dateparse import normalize_ad_or_bs_date  # noqa: E402
 import scout  # noqa: E402
 
 PRIORITY_ORDER = [
@@ -46,21 +45,29 @@ PRIORITY_ORDER = [
     "lok-sewa-aayog",
 ]
 
-_BLOCK_PHRASES = (
+_INTERSTITIAL_PHRASES = (
     "just a moment",
     "checking your browser",
-    "verify you are human",
-    "access denied",
     "attention required",
+)
+
+_ZERO_ANCHOR_BLOCK_PHRASES = (
+    "just a moment",
+    "checking your browser",
+    "attention required",
+    "verify you are human",
     "captcha",
-    "cf-browser-verification",
-    "ddos-guard",
+    "access denied",
 )
 
 _RAW_DATE_SNIPPET_RE = re.compile(
     r"(?:posted(?:\s+on)?|published(?:\s+on)?|deadline|apply\s+before|closing\s+date|"
     r"last\s+date|expires?\s+(?:on|in)?|प्रकाशित\s*मिति|अन्तिम\s*मिति)\s*[:\-–]?\s*[^\n|]{3,48}",
     re.I,
+)
+
+_INLINE_URL_RE = re.compile(
+    r"""["'](https?://[^"'\s<>]+|/[a-zA-Z0-9_\-./]+)["']"""
 )
 
 
@@ -72,7 +79,6 @@ def _parse_iso_or_rfc_datetime(raw: str) -> datetime | None:
     text = (raw or "").strip()
     if not text:
         return None
-    # ISO 8601
     try:
         iso = text.replace("Z", "+00:00")
         dt = datetime.fromisoformat(iso)
@@ -81,7 +87,6 @@ def _parse_iso_or_rfc_datetime(raw: str) -> datetime | None:
         return dt.astimezone(timezone.utc)
     except ValueError:
         pass
-    # RFC 2822 (RSS pubDate)
     try:
         dt = parsedate_to_datetime(text)
         if dt.tzinfo is None:
@@ -89,7 +94,6 @@ def _parse_iso_or_rfc_datetime(raw: str) -> datetime | None:
         return dt.astimezone(timezone.utc)
     except Exception:
         pass
-    # Plain YYYY-MM-DD
     m = re.match(r"^(\d{4}-\d{2}-\d{2})", text)
     if m:
         try:
@@ -99,34 +103,74 @@ def _parse_iso_or_rfc_datetime(raw: str) -> datetime | None:
     return None
 
 
+def inspect_page_anatomy(html: str) -> dict[str, Any]:
+    """Inspect visible text length, script bytes, JSON blobs, <title>, and first 200 chars."""
+    if not html:
+        return {
+            "visible_text_len": 0,
+            "script_bytes": 0,
+            "has_json_blobs": False,
+            "title": "",
+            "visible_preview": "",
+        }
+    soup = BeautifulSoup(html, "lxml")
+    title = " ".join((soup.title.string or "").split()) if soup.title and soup.title.string else ""
+    script_bytes = 0
+    has_json_blobs = False
+    for sc_tag in soup.find_all("script"):
+        raw = sc_tag.string or sc_tag.get_text() or ""
+        script_bytes += len(raw.encode("utf-8", errors="ignore"))
+        sid = (sc_tag.get("id") or "").strip()
+        stype = (sc_tag.get("type") or "").strip().lower()
+        if sid == "__NEXT_DATA__" or stype == "application/json" or "__INITIAL_STATE__" in raw or ('{"' in raw and len(raw) > 200):
+            has_json_blobs = True
+
+    for noise in soup.find_all(["script", "style", "noscript", "svg", "template"]):
+        noise.decompose()
+    visible = " ".join(soup.get_text(" ", strip=True).split())
+    return {
+        "visible_text_len": len(visible),
+        "script_bytes": script_bytes,
+        "has_json_blobs": has_json_blobs,
+        "title": title[:160],
+        "visible_preview": visible[:200],
+    }
+
+
 def detect_blocking_signals(
     status: int,
     html: str,
     headers: dict[str, str] | None = None,
+    raw_anchors_count: int | None = None,
 ) -> list[str]:
-    """Detect blocking / challenge / tiny-shell signals without attempting any bypass."""
+    """
+    Detect genuine interstitial/blocking signals without false positives on normal pages
+    that happen to have Cloudflare headers or login/captcha scripts.
+    """
     signals: list[str] = []
-    hdrs = {str(k).lower(): str(v) for k, v in (headers or {}).items()}
     body = html or ""
     low = body.lower()
-    size_bytes = len(body.encode("utf-8", errors="ignore"))
 
     if status in (403, 429, 503):
         signals.append(f"HTTP {status}")
 
-    for phrase in _BLOCK_PHRASES:
-        if phrase in low:
-            signals.append(f"phrase:{phrase}")
+    anatomy = inspect_page_anatomy(body)
+    visible_len = anatomy["visible_text_len"]
+    if raw_anchors_count is None and body:
+        try:
+            raw_anchors_count = len(BeautifulSoup(body, "lxml").find_all("a", href=True))
+        except Exception:
+            raw_anchors_count = 0
 
-    has_cf_ray = "cf-ray" in hdrs or "cf-ray" in low
-    is_challenge = any(
-        p in low for p in ("just a moment", "checking your browser", "challenge-platform", "cf-chl-", "captcha")
-    )
-    if has_cf_ray and is_challenge:
-        signals.append("cf-ray-challenge")
+    if visible_len < 3000:
+        for phrase in _INTERSTITIAL_PHRASES:
+            if phrase in low:
+                signals.append(f"interstitial:{phrase}")
 
-    if size_bytes < 2048 and (status >= 400 or is_challenge or status == 0):
-        signals.append(f"tiny-page:{size_bytes}B")
+    if raw_anchors_count == 0:
+        for phrase in _ZERO_ANCHOR_BLOCK_PHRASES:
+            if phrase in low:
+                signals.append(f"zero-anchor:{phrase}")
 
     return list(dict.fromkeys(signals))
 
@@ -136,10 +180,7 @@ def parse_robots_txt(
     listing_path: str,
     detail_sample_path: str | None = None,
 ) -> dict[str, Any]:
-    """
-    Parse robots.txt for generic crawlers (User-agent: *).
-    Returns listing_allowed, detail_allowed, crawl_delay, sitemaps, and matched rules.
-    """
+    """Parse robots.txt for generic crawlers (User-agent: *)."""
     rules: list[tuple[str, str]] = []
     crawl_delay: float | None = None
     sitemaps: list[str] = []
@@ -198,7 +239,6 @@ def parse_robots_txt(
             if not pat:
                 continue
             if _matches(pat, norm_path):
-                # Longest match wins; on tie, Allow wins over Disallow
                 pat_len = len(pat)
                 if pat_len > best_len or (pat_len == best_len and kind == "allow"):
                     best_len = pat_len
@@ -288,7 +328,10 @@ def extract_json_embedded_links(
     base_url: str,
     src: dict[str, Any],
 ) -> list[str]:
-    """Find matching URLs inside __NEXT_DATA__, application/json scripts, and window.__INITIAL_STATE__."""
+    """
+    Find matching URLs inside __NEXT_DATA__, application/json scripts,
+    window.__INITIAL_STATE__, and inline <script> URL literals.
+    """
     if not html:
         return []
     soup = BeautifulSoup(html, "lxml")
@@ -306,6 +349,7 @@ def extract_json_embedded_links(
             try:
                 parsed = json.loads(raw)
                 _walk_json_for_urls(parsed, base_url, src, found, seen)
+                continue
             except Exception:
                 pass
         elif "__INITIAL_STATE__" in raw:
@@ -314,8 +358,17 @@ def extract_json_embedded_links(
                 try:
                     parsed = json.loads(m.group(1))
                     _walk_json_for_urls(parsed, base_url, src, found, seen)
+                    continue
                 except Exception:
                     pass
+
+        # Fallback: scan inline script strings for URLs/paths matching the source's own pattern
+        for m_url in _INLINE_URL_RE.finditer(raw):
+            candidate = m_url.group(1).strip()
+            full = normalize_url(urljoin(base_url, candidate))
+            if full and full not in seen and scout._url_matches_source(full, src):
+                seen.add(full)
+                found.append(full)
     return found
 
 
@@ -325,7 +378,10 @@ def parse_sitemap_xml(
     src: dict[str, Any],
     now_utc: datetime | None = None,
 ) -> dict[str, Any]:
-    """Parse sitemap <urlset> or <sitemapindex> and compute matched URLs & lastmod freshness."""
+    """
+    Parse sitemap <urlset> or <sitemapindex>.
+    Child sitemaps and matched URLs are ordered newest lastmod first.
+    """
     now = now_utc or _now_utc()
     out: dict[str, Any] = {
         "kind": "unknown",
@@ -345,10 +401,16 @@ def parse_sitemap_xml(
     tag = root.tag.rsplit("}", 1)[-1].lower()
     if tag == "sitemapindex":
         out["kind"] = "sitemapindex"
+        children: list[tuple[datetime, str]] = []
         for sm in root:
-            loc = sm.findtext("{*}loc") or ""
-            if loc.strip():
-                out["child_sitemaps"].append(loc.strip())
+            loc = (sm.findtext("{*}loc") or "").strip()
+            if not loc:
+                continue
+            lm = _parse_iso_or_rfc_datetime(sm.findtext("{*}lastmod") or "")
+            sort_dt = lm or datetime(1970, 1, 1, tzinfo=timezone.utc)
+            children.append((sort_dt, loc))
+        children.sort(key=lambda pair: pair[0], reverse=True)
+        out["child_sitemaps"] = [c[1] for c in children]
         return out
 
     if tag != "urlset":
@@ -357,6 +419,7 @@ def parse_sitemap_xml(
     out["kind"] = "urlset"
     newest_dt: datetime | None = None
     seen: set[str] = set()
+    dated_urls: list[tuple[datetime, str]] = []
     for url_el in root:
         loc = (url_el.findtext("{*}loc") or "").strip()
         lastmod = (url_el.findtext("{*}lastmod") or "").strip()
@@ -365,10 +428,10 @@ def parse_sitemap_xml(
         full = normalize_url(urljoin(base_url, loc))
         if not full or not scout._url_matches_source(full, src):
             continue
+        dt = _parse_iso_or_rfc_datetime(lastmod)
         if full not in seen:
             seen.add(full)
-            out["matched_urls"].append(full)
-        dt = _parse_iso_or_rfc_datetime(lastmod)
+            dated_urls.append((dt or datetime(1970, 1, 1, tzinfo=timezone.utc), full))
         if dt is not None:
             age_h = max(0.0, (now - dt).total_seconds() / 3600.0)
             if age_h <= 24.0:
@@ -377,6 +440,9 @@ def parse_sitemap_xml(
                 newest_dt = dt
                 out["newest_lastmod"] = dt.isoformat()
                 out["newest_age_hours"] = round(age_h, 1)
+
+    dated_urls.sort(key=lambda pair: pair[0], reverse=True)
+    out["matched_urls"] = [u for _, u in dated_urls]
     return out
 
 
@@ -451,16 +517,23 @@ def compute_verdict(
 ) -> str:
     if robots_disallowed:
         return "ROBOTS-DISALLOWED"
+    total_links = max(
+        plain_links_count,
+        browser_links_count,
+        sitemap_links_count,
+        feed_links_count,
+        json_links_count,
+    )
+    # If links were found by any method, the verdict can NEVER be blocked
+    if total_links > 0:
+        if plain_links_count == 0 and browser_links_count > 0:
+            return "JS-ONLY"
+        if elapsed_ms >= 5000:
+            return "SLOW"
+        return "OPEN"
     if blocking_signals:
         return "CHALLENGE/BLOCKED"
-    total_links = max(plain_links_count, browser_links_count, sitemap_links_count, feed_links_count, json_links_count)
-    if (plain_status == 0 or plain_status >= 500) and total_links == 0:
-        return "ERROR"
-    if plain_links_count == 0 and browser_links_count > 0:
-        return "JS-ONLY"
-    if elapsed_ms >= 5000 and total_links > 0:
-        return "SLOW"
-    if error_text and total_links == 0:
+    if plain_status == 0 or plain_status >= 500 or error_text:
         return "ERROR"
     return "OPEN"
 
@@ -499,7 +572,6 @@ def build_recommendation(
 
 
 def _probe_http_headers(url: str, timeout: float = 10.0) -> tuple[int, dict[str, str], str | None]:
-    """Fetch headers quickly with plain httpx (no bypass) to inspect Server and CF-Ray headers."""
     try:
         import httpx
 
@@ -508,6 +580,46 @@ def _probe_http_headers(url: str, timeout: float = 10.0) -> tuple[int, dict[str,
             return int(r.status_code), {k.lower(): v for k, v in r.headers.items()}, None
     except Exception as exc:
         return 0, {}, f"{type(exc).__name__}: {str(exc)[:100]}"
+
+
+def _render_for_source_check(
+    fetcher: scout._ResilientFetcher,
+    url: str,
+    src: dict[str, Any],
+) -> tuple[int, str, str, str | None]:
+    """
+    Browser render with wait_until='domcontentloaded', up to 8s wait for first matching link,
+    and 45s total limit. Returns (status, html, state_label, error).
+    """
+    try:
+        if fetcher._pw is None:
+            from playwright.sync_api import sync_playwright  # type: ignore
+
+            fetcher._pw = sync_playwright().start()
+            fetcher._browser = fetcher._pw.chromium.launch()
+        page = fetcher._browser.new_page(
+            user_agent=scout.BROWSER_HEADERS["User-Agent"],
+            locale="en-US",
+            viewport={"width": 1366, "height": 900},
+        )
+        try:
+            resp = page.goto(url, wait_until="domcontentloaded", timeout=45000)
+            link_sel = src.get("link_selector") or "a[href]"
+            try:
+                page.wait_for_selector(link_sel, timeout=8000)
+            except Exception:
+                page.wait_for_timeout(1500)
+            html = page.content()
+            return (resp.status if resp else 200), html, "ran", None
+        finally:
+            page.close()
+    except ImportError:
+        return 0, "", "skipped: Playwright not installed", "Playwright not installed"
+    except Exception as exc:
+        msg = f"{type(exc).__name__}: {str(exc)[:100]}"
+        if "timeout" in msg.lower():
+            return 0, "", f"timed_out ({msg})", msg
+        return 0, "", f"failed ({msg})", msg
 
 
 def _find_feed_urls_in_html(html: str, base_url: str) -> list[str]:
@@ -533,7 +645,7 @@ def _check_single_source(
     parsed = urlparse(url)
     origin = f"{parsed.scheme}://{parsed.netloc}"
 
-    # 1. Reachability (plain HTTP with 1 retry; curl_cffi or httpx via fetcher)
+    # 1. Reachability (plain HTTP with 1 retry)
     t0 = time.monotonic()
     plain_status, plain_html, plain_err = fetcher.get(url, render=False)
     if plain_status == 0 or not plain_html:
@@ -547,11 +659,21 @@ def _check_single_source(
     server_header = hdrs.get("server", "")
     plain_method = "curl_cffi" if scout.HAS_CURL_CFFI else "httpx"
     plain_bytes = len((plain_html or "").encode("utf-8", errors="ignore"))
+    anatomy = inspect_page_anatomy(plain_html)
 
-    # 2. Blocking signals
-    blocking_signals = detect_blocking_signals(plain_status, plain_html, hdrs)
+    # 2. Listing links: plain HTML + JSON/inline scripts
+    plain_raw_count, plain_links = extract_listing_links_from_html(plain_html, url, src)
+    json_links = extract_json_embedded_links(plain_html, url, src)
 
-    # 3. robots.txt
+    # 3. Blocking signals (calibrated against genuine interstitials)
+    blocking_signals = detect_blocking_signals(
+        plain_status,
+        plain_html,
+        hdrs,
+        raw_anchors_count=plain_raw_count,
+    )
+
+    # 4. robots.txt
     robots_url = f"{origin}/robots.txt"
     r_status, r_text, _ = fetcher.get(robots_url, render=False)
     detail_sample_hint = None
@@ -571,32 +693,34 @@ def _check_single_source(
         }
     )
 
-    # 4. Listing links: plain HTML, JSON-embedded, and browser-rendered HTML
-    plain_raw_count, plain_links = extract_listing_links_from_html(plain_html, url, src)
-    json_links = extract_json_embedded_links(plain_html, url, src)
-
+    # 5. Browser test: ALWAYS run for any source with 0 plain links (unless robots-disallowed)
     browser_status = 0
     browser_links: list[str] = []
     browser_raw_count = 0
     browser_err: str | None = None
+    browser_step_state = "skipped (plain links found)"
     should_try_browser = (
         str(src.get("render", "")).lower() == "js"
-        or (not plain_links and not blocking_signals)
+        or len(plain_links) == 0
     )
-    if should_try_browser and robots_info["listing_allowed"]:
-        b_status, b_html, b_err = fetcher._render(url)
-        browser_status = b_status
-        browser_err = b_err
-        if b_html:
-            browser_raw_count, browser_links = extract_listing_links_from_html(b_html, url, src)
-            if not json_links:
-                json_links = extract_json_embedded_links(b_html, url, src)
+    if should_try_browser:
+        if not robots_info["listing_allowed"]:
+            browser_step_state = "skipped (robots disallowed)"
+        else:
+            b_status, b_html, b_state, b_err = _render_for_source_check(fetcher, url, src)
+            browser_status = b_status
+            browser_step_state = b_state
+            browser_err = b_err
+            if b_html:
+                browser_raw_count, browser_links = extract_listing_links_from_html(b_html, url, src)
+                if not json_links:
+                    json_links = extract_json_embedded_links(b_html, url, src)
 
-    # 5. Sitemaps & feeds
+    # 6. Sitemaps (always test every sitemap in robots.txt + configured + defaults, follow up to 3 child sitemaps)
     sitemap_candidates: list[str] = []
+    sitemap_candidates.extend(robots_info.get("sitemaps") or [])
     if src.get("sitemap_url"):
         sitemap_candidates.append(str(src["sitemap_url"]))
-    sitemap_candidates.extend(robots_info.get("sitemaps") or [])
     sitemap_candidates.extend([f"{origin}/sitemap.xml", f"{origin}/sitemap_index.xml"])
     sitemap_candidates = list(dict.fromkeys(sitemap_candidates))
 
@@ -611,18 +735,17 @@ def _check_single_source(
             continue
         parsed_sm = parse_sitemap_xml(sm_xml, url, src)
         if parsed_sm["kind"] == "sitemapindex":
-            for child in parsed_sm["child_sitemaps"][:2]:
+            for child in parsed_sm["child_sitemaps"][:3]:
                 c_status, c_xml, _ = fetcher.get(child, render=False)
                 if c_status == 200 and c_xml:
                     child_parsed = parse_sitemap_xml(c_xml, url, src)
-                    if child_parsed["matched_urls"]:
-                        sitemap_results.append({"url": child, **child_parsed})
-                        if len(child_parsed["matched_urls"]) > len(best_sitemap_links):
-                            best_sitemap_links = child_parsed["matched_urls"]
-                        if child_parsed["newest_age_hours"] is not None:
-                            if best_sitemap_age is None or child_parsed["newest_age_hours"] < best_sitemap_age:
-                                best_sitemap_age = child_parsed["newest_age_hours"]
-                        sitemap_24h += child_parsed["last_24h_count"]
+                    sitemap_results.append({"url": child, **child_parsed})
+                    if len(child_parsed["matched_urls"]) > len(best_sitemap_links):
+                        best_sitemap_links = child_parsed["matched_urls"]
+                    if child_parsed["newest_age_hours"] is not None:
+                        if best_sitemap_age is None or child_parsed["newest_age_hours"] < best_sitemap_age:
+                            best_sitemap_age = child_parsed["newest_age_hours"]
+                    sitemap_24h += child_parsed["last_24h_count"]
         elif parsed_sm["kind"] == "urlset":
             sitemap_results.append({"url": sm_url, **parsed_sm})
             if len(parsed_sm["matched_urls"]) > len(best_sitemap_links):
@@ -654,7 +777,6 @@ def _check_single_source(
                     best_feed_age = pf["newest_age_hours"]
             feed_24h += pf["last_24h_count"]
 
-    # Choose best discovery method
     method_pools = [
         ("sitemap", best_sitemap_links),
         ("feed", best_feed_links),
@@ -683,11 +805,11 @@ def _check_single_source(
         error_text=plain_err or browser_err,
     )
 
-    # 6. Detail page test (up to 2 URLs from best method, only if robots allows)
+    # 7. Detail page test (up to 2 URLs from best method)
     detail_tests: list[dict[str, Any]] = []
     posted_readable = False
     use_render_for_detail = str(src.get("render", "")).lower() == "js" or best_method == "browser"
-    if not robots_disallowed and not blocking_signals:
+    if not robots_disallowed and verdict != "CHALLENGE/BLOCKED":
         for d_url in best_links[:2]:
             detail = scout._extract_detail_page(
                 fetcher,
@@ -700,7 +822,6 @@ def _check_single_source(
             raw_date_snippets = [m.group(0).strip() for m in _RAW_DATE_SNIPPET_RE.finditer(raw_text)][:4]
             if detail.get("posted_at"):
                 posted_readable = True
-            # Check phone presence via config helper
             phone_found = ""
             m_phone = re.search(r"(?:\+?977[\s\-]?)?(?:9[78]\d[\d\s\-]{7,10}|0\d[\d\s\-]{6,10})", raw_text)
             if m_phone:
@@ -756,12 +877,14 @@ def _check_single_source(
         "reachability": {
             "http_status": plain_status,
             "browser_status": browser_status,
+            "browser_step": browser_step_state,
             "elapsed_ms": elapsed_ms,
             "bytes": plain_bytes,
             "server": server_header,
             "method": plain_method,
             "error": plain_err or browser_err or "",
         },
+        "page_anatomy": anatomy,
         "blocking_signals": blocking_signals,
         "robots": robots_info,
         "discovery": {
@@ -777,6 +900,10 @@ def _check_single_source(
             "json_samples": json_links[:3],
             "sitemap_matched": len(best_sitemap_links),
             "sitemap_urls_checked": [s["url"] for s in sitemap_results],
+            "sitemap_details": [
+                {"url": s["url"], "matched": len(s["matched_urls"]), "newest_lastmod": s["newest_lastmod"]}
+                for s in sitemap_results
+            ],
             "feed_matched": len(best_feed_links),
             "feed_urls_checked": [f["url"] for f in feed_results],
         },
@@ -818,6 +945,9 @@ def format_report(results: list[dict[str, Any]]) -> str:
         [r for r in results if r["freshness"]["newest_age_hours"] is not None],
         key=lambda x: x["freshness"]["newest_age_hours"],
     )[:5]
+    blocked_with_links = sum(
+        1 for r in results if r["verdict"] == "CHALLENGE/BLOCKED" and r["discovery"]["links_found"] > 0
+    )
 
     lines.append("")
     lines.append("Summary:")
@@ -831,18 +961,25 @@ def format_report(results: list[dict[str, Any]]) -> str:
     lines.append(
         f"4. Posted dates readable on detail pages: {sum(1 for r in results if r['freshness']['posted_date_readable'])}/{len(results)} sources."
     )
-    lines.append("5. Diagnostic only: no Gemini calls, no Firestore writes, no robots/challenge bypasses.")
+    lines.append(f"5. Sources marked blocked but with links found: {blocked_with_links}")
 
     lines.append("\n=== Per-Source Details ===")
     for r in results:
         reach = r["reachability"]
         disc = r["discovery"]
         rob = r["robots"]
+        anat = r.get("page_anatomy") or {}
         lines.append(f"\n[{r['id']}] {r['name']} ({r['url']}) {'[DISABLED]' if not r['enabled'] else ''}")
         lines.append(
-            f"  Reachability : HTTP {reach['http_status']} | browser={reach['browser_status']} | "
+            f"  Reachability : HTTP {reach['http_status']} | browser={reach['browser_status']} ({reach['browser_step']}) | "
             f"{reach['elapsed_ms']}ms | {reach['bytes']}B | method={reach['method']} | server={reach['server'] or '-'} | err={reach['error'] or 'none'}"
         )
+        if disc["plain_raw_anchors"] == 0:
+            lines.append(
+                f"  Page anatomy : visible_text={anat.get('visible_text_len', 0)} chars | "
+                f"script_bytes={anat.get('script_bytes', 0)} | has_json_blobs={anat.get('has_json_blobs')} | "
+                f"title={anat.get('title')!r} | preview={anat.get('visible_preview')!r}"
+            )
         lines.append(f"  Blocking     : {', '.join(r['blocking_signals']) or 'none'} -> Verdict={r['verdict']}")
         lines.append(
             f"  robots.txt   : listing_allowed={rob['listing_allowed']} | detail_allowed={rob['detail_allowed']} | "
@@ -854,6 +991,11 @@ def format_report(results: list[dict[str, Any]]) -> str:
             f"browser={disc['browser_matched']}/{disc['browser_raw_anchors']} | "
             f"json={disc['json_matched']} | sitemap={disc['sitemap_matched']} | feed={disc['feed_matched']}"
         )
+        if disc.get("sitemap_details"):
+            lines.append(
+                "    sitemaps   : "
+                + " | ".join(f"{s['url']} ({s['matched']} matched, lastmod={s['newest_lastmod']})" for s in disc["sitemap_details"])
+            )
         for label, samples in (
             ("plain samples", disc["plain_samples"]),
             ("browser samples", disc["browser_samples"]),

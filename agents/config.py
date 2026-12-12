@@ -510,6 +510,7 @@ class DraftDocument(BaseModel):
     location: str
     category: str
     posted_at: Optional[str] = None
+    first_seen_at: Optional[str] = None
     deadline_ad: str = ""
     deadline_bs: Optional[str] = None
     summary_en: str
