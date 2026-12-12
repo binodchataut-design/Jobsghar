@@ -2,6 +2,7 @@ import type { Job, JobCategory } from '../types/portal';
 import { JOB_CATEGORIES } from '../types/portal';
 import { daysBetweenAd, isJobExpired } from './bsDate';
 import { normalizeNepalDigitsForChat, sanitizeContactPhone } from './phone';
+import { compareSkilledFieldJobs } from './skilledField';
 
 export const QUICK_CATEGORY_TABS: JobCategory[] = [
   'Skilled & Field',
@@ -35,6 +36,7 @@ export function groupHomeJobs(jobs: Job[], todayAd: string): HomeJobsGrouped {
 
   const skilledField = openNewest
     .filter((j) => j.category === 'Skilled & Field')
+    .sort(compareSkilledFieldJobs)
     .slice(0, 3);
 
   return { featured, latest, skilledField };

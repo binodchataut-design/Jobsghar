@@ -5,6 +5,7 @@ import { JOB_CATEGORIES } from '../types/portal.ts';
 import { Link } from '../lib/router.tsx';
 import { isJobExpired } from '../lib/bsDate.ts';
 import { splitFeaturedForPageOne } from '../lib/jobsView.ts';
+import { compareSkilledFieldJobs } from '../lib/skilledField.ts';
 import {
   JOB_CATEGORY_INTROS,
   JOB_CATEGORY_NEPALI_INTROS,
@@ -109,6 +110,9 @@ export function JobsLandingPage({
       return false;
     })
     .sort((a, b) => {
+      if (isSkilledField) {
+        return compareSkilledFieldJobs(a, b);
+      }
       if (a.featured !== b.featured) return a.featured ? -1 : 1;
       return b.publishedAt.localeCompare(a.publishedAt);
     });
@@ -287,29 +291,61 @@ export function JobsLandingPage({
         <div className="lg:col-span-8 space-y-5">
           {totalOpenCount === 0 || visibleJobs.length === 0 ? (
             isSkilledField ? (
-              <section className="rounded-2xl bg-[#F0FDF9] border border-[#0F766E]/25 p-6 sm:p-8 space-y-5">
+              <section className="rounded-2xl bg-[#EAF3FC]/75 border border-[#CFE2F7] p-6 sm:p-8 space-y-5">
                 <div className="flex items-start gap-3.5">
-                  <span className="w-11 h-11 rounded-xl bg-[#0F766E] text-white flex items-center justify-center shrink-0">
+                  <span className="w-11 h-11 rounded-xl bg-[#1E4E8C] text-white flex items-center justify-center shrink-0">
                     <Phone className="w-5 h-5" aria-hidden="true" />
                   </span>
-                  <div className="space-y-1.5">
-                    <h2 className="font-heading text-lg sm:text-xl font-bold text-[#0F766E]">
+                  <div className="space-y-2 min-w-0">
+                    <h2
+                      className={`font-heading text-lg sm:text-xl font-bold text-[#1E4E8C] ${
+                        lang === 'ne' ? 'leading-[1.45]' : 'leading-snug'
+                      }`}
+                    >
                       {copy.skilledEmptyTitle}
                     </h2>
-                    <p className="text-sm sm:text-base text-[#1F2A37]/85 leading-relaxed">
+                    <p
+                      className={`text-sm sm:text-base text-[#1F2A37] ${
+                        lang === 'ne' ? 'leading-[1.6]' : 'leading-relaxed'
+                      }`}
+                    >
                       {copy.skilledEmptyBody}
                     </p>
+                    {lang === 'en' ? (
+                      <div lang="ne" className="pt-1 space-y-0.5 text-sm text-[#5B6B7E] leading-[1.55]">
+                        <p className="font-semibold text-[#1E4E8C]/90">
+                          {SITE_COPY.ne.jobsLanding.skilledEmptyTitle}
+                        </p>
+                        <p>{SITE_COPY.ne.jobsLanding.skilledEmptyBody}</p>
+                      </div>
+                    ) : (
+                      <div lang="en" className="pt-1 space-y-0.5 text-sm text-[#5B6B7E] leading-relaxed">
+                        <p className="font-semibold text-[#1E4E8C]/90">
+                          {SITE_COPY.en.jobsLanding.skilledEmptyTitle}
+                        </p>
+                        <p>{SITE_COPY.en.jobsLanding.skilledEmptyBody}</p>
+                      </div>
+                    )}
                   </div>
                 </div>
 
                 <div className="flex flex-wrap gap-3">
                   <Link
-                    to="/post-job?category=Skilled%20%26%20Field"
-                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-sm font-semibold whitespace-nowrap transition-colors"
+                    to="/post-job/field"
+                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] text-white text-sm font-semibold whitespace-nowrap transition-colors"
                   >
                     <span>{copy.skilledEmptyCta}</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </Link>
+                  {roleFilter && (
+                    <button
+                      type="button"
+                      onClick={() => setRoleFilter('')}
+                      className="btn-secondary cursor-pointer"
+                    >
+                      <span>{copy.skilledFieldAllChip}</span>
+                    </button>
+                  )}
                   <Link to="/jobs" className="btn-secondary">
                     <span>{copy.browseAllOpenJobs}</span>
                   </Link>
@@ -347,7 +383,7 @@ export function JobsLandingPage({
               const { featured, regular } = splitFeaturedForPageOne(
                 visibleJobs,
                 todayAd,
-                safePage === 1
+                safePage === 1 && !isSkilledField
               );
               const sampleJobSlug = visibleJobs[0]?.slug;
               const combined = [...featured, ...regular];

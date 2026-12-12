@@ -4,6 +4,7 @@ import { formatJobLocation } from '../types/portal';
 import { Link } from '../lib/router';
 import { daysBetweenAd } from '../lib/bsDate';
 import { formatPostedAgoLabel } from '../lib/jobsView';
+import { isSkilledFieldUrgent } from '../lib/skilledField';
 import {
   SITE_COPY,
   formatLocalizedShortDate,
@@ -97,6 +98,11 @@ export function HomeJobCard({
             <span className="inline-flex items-center gap-1 bg-[#F4F8FD] border border-[#E2ECF7] text-[#5B6B7E] rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
               <Clock className="w-3 h-3 text-[#2F73BF] shrink-0" aria-hidden="true" />
               <span>{jobTypeTag}</span>
+            </span>
+          )}
+          {job.category === 'Skilled & Field' && !expired && isSkilledFieldUrgent(job) && (
+            <span className="inline-flex items-center gap-1 bg-[#FEF3DC] border border-[#F5A623]/50 text-[#9A5B00] rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap">
+              {copy.urgentBadge}
             </span>
           )}
           {job.category === 'Skilled & Field' && job.panVerified === true && (

@@ -1,10 +1,18 @@
-import { Calendar, Clock, ExternalLink, MapPin, MessageCircle, Phone, ShieldCheck, Star } from 'lucide-react';
+import { Calendar, Clock, ExternalLink, MapPin, Phone, ShieldCheck, Star, Zap } from 'lucide-react';
 import type { Job } from '../types/portal';
 import { formatJobLocation } from '../types/portal';
 import { Link, useRouter } from '../lib/router';
 import { daysBetweenAd, isJobNew } from '../lib/bsDate';
 import { buildTelHref, buildWhatsAppChatHref, sanitizeContactPhone } from '../lib/phone';
-import { formatPostedAgoLabel, isNepalMobilePhone } from '../lib/jobsView';
+import { formatPostedAgoLabel } from '../lib/jobsView';
+import {
+  extractSkilledFieldPlace,
+  extractSkilledFieldWorkType,
+  formatSkilledFieldPay,
+  hasSkilledFieldWhatsApp,
+  isSkilledFieldJob,
+  isSkilledFieldUrgent,
+} from '../lib/skilledField';
 import {
   SITE_COPY,
   formatLocalizedShortDate,
@@ -15,6 +23,7 @@ import {
   useSiteLanguage,
 } from '../lib/i18n';
 import { CompanyLogo } from './CompanyLogo';
+import { WhatsAppIcon } from './jobDetail/JobDetailHeader';
 
 export function JobRow({
   job,
@@ -59,12 +68,13 @@ export function JobRow({
   const postedAgo = formatPostedAgoLabel(job.publishedAt, todayAd, copy, (n) =>
     formatStatNumber(n, lang)
   );
+  const postedToday = Math.max(0, daysBetweenAd(job.publishedAt, todayAd)) === 0;
 
-  const isSkilledField = job.category === 'Skilled & Field';
+  const isSkilledField = isSkilledFieldJob(job);
   const safePhone = sanitizeContactPhone(job.contactPhone);
   const telHref = !expired && isSkilledField && safePhone ? buildTelHref(safePhone) : '';
   const waHref =
-    !expired && isSkilledField && safePhone && isNepalMobilePhone(safePhone)
+    !expired && isSkilledField && safePhone && hasSkilledFieldWhatsApp(job)
       ? buildWhatsAppChatHref(safePhone)
       : '';
 
@@ -79,60 +89,110 @@ export function JobRow({
       ? 'bg-[#FFFDF5] border-[#F5A623]/55 hover:border-[#D97706] shadow-[0_2px_10px_rgba(245,166,35,0.09)]'
       : 'bg-white border-[#E2ECF7] hover:border-[#2F73BF] shadow-[0_1px_3px_rgba(30,78,140,0.04)]';
 
-  // Simple one-row layout for Skilled & Field jobs: title, place, pay, 1-tap Call + WhatsApp
+  // Fast-contact layout for Skilled & Field jobs:
+  // Pay first & big -> Work type -> Place -> Urgent / Posted today tags -> large Call & WhatsApp buttons
   if (isSkilledField) {
-    const payText = job.salary?.trim() || '';
+    const payLabel = formatSkilledFieldPay(job, lang);
+    const workTypeLabel = extractSkilledFieldWorkType(job, lang);
+    const placeLabel = extractSkilledFieldPlace(job, lang) || displayLocation;
+    const isUrgent = !expired && isSkilledFieldUrgent(job);
+
     return (
       <div
         onClick={(e) => {
           if ((e.target as HTMLElement).closest('a, button')) return;
           navigate(`/jobs/${job.slug}`);
         }}
-        className={`group rounded-2xl border p-4 transition-all duration-150 motion-reduce:transition-none hover:shadow-[0_6px_18px_rgba(30,78,140,0.09)] cursor-pointer ${containerTone}`}
+        className={`group rounded-2xl border p-4 sm:p-5 transition-all duration-150 motion-reduce:transition-none hover:shadow-[0_6px_18px_rgba(30,78,140,0.09)] cursor-pointer ${containerTone}`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="min-w-0 flex-1 space-y-1">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+          <div className="min-w-0 flex-1 space-y-1.5">
+            {/* 1. Pay first and big */}
             <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <p
+                className={`font-heading text-lg sm:text-xl font-extrabold text-[#1E4E8C] tabular-nums tracking-normal ${
+                  lang === 'ne' ? 'leading-[1.45]' : 'leading-snug'
+                }`}
+              >
+                {payLabel}
+              </p>
+
+              {isUrgent && (
+                <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold bg-[#FEF3DC] text-[#9A5B00] border border-[#F5A623]/50 whitespace-nowrap shrink-0">
+                  <Zap className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+                  <span>{copy.urgentBadge}</span>
+                </span>
+              )}
+
+              {!expired && postedToday && (
+                <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[#EAF3FC] text-[#1E4E8C] border border-[#2F73BF]/25 whitespace-nowrap shrink-0">
+                  {copy.postedToday}
+                </span>
+              )}
+
+              {job.panVerified === true && (
+                <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[#E8F8EE] text-[#146C3B] border border-[#CBEAD7] whitespace-nowrap shrink-0">
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                  <span>{copy.panVerifiedBadge}</span>
+                </span>
+              )}
+
               {featured && !expired && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF3C7] text-[#9A5B00] border border-[#F5A623]/40 shrink-0">
                   <Star className="w-3 h-3 fill-[#F5A623] text-[#D97706]" aria-hidden="true" />
                   <span>{copy.featuredBadge}</span>
                 </span>
               )}
-              <h3 className="font-heading text-[15px] sm:text-base font-bold text-[#1F2A37] truncate min-w-0 flex-1">
-                <Link
-                  to={`/jobs/${job.slug}`}
-                  className="hover:text-[#1E4E8C] focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2 rounded"
-                >
-                  {job.title}
-                </Link>
-              </h3>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-[#5B6B7E]">
-              {job.panVerified === true && (
-                <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold bg-[#E8F8EE] text-[#146C3B] border border-[#CBEAD7] whitespace-nowrap shrink-0">
-                  <ShieldCheck className="w-3 h-3 shrink-0" strokeWidth={2} aria-hidden="true" />
-                  <span>{copy.panVerifiedBadge}</span>
-                </span>
-              )}
-              {displayLocation && (
+            {/* 2. Work type */}
+            <h3
+              className={`font-heading text-base sm:text-[17px] font-bold text-[#1F2A37] group-hover:text-[#1E4E8C] transition-colors break-words ${
+                lang === 'ne' ? 'leading-[1.45] tracking-normal' : 'leading-snug'
+              }`}
+            >
+              <Link
+                to={`/jobs/${job.slug}`}
+                className="focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2 rounded"
+              >
+                {workTypeLabel}
+              </Link>
+            </h3>
+
+            {/* 3. Place + employer + visible phone */}
+            <div
+              className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-[#5B6B7E] ${
+                lang === 'ne' ? 'leading-[1.45]' : ''
+              }`}
+            >
+              {placeLabel && (
                 <span className="inline-flex items-center gap-1 font-medium text-[#1F2A37]">
-                  <MapPin className="w-3.5 h-3.5 text-[#0F766E] shrink-0" aria-hidden="true" />
-                  <span>{displayLocation}</span>
+                  <MapPin className="w-3.5 h-3.5 text-[#2F73BF] shrink-0" aria-hidden="true" />
+                  <span>{placeLabel}</span>
                 </span>
               )}
-              {payText && <span className="font-semibold text-[#0F766E]">{payText}</span>}
-              {job.company && <span className="truncate max-w-[200px]">{job.company}</span>}
+              {job.company && <span className="truncate max-w-[220px]">{job.company}</span>}
+              {safePhone && !expired && (
+                <span className="inline-flex items-center gap-1 font-semibold text-[#1E4E8C] tabular-nums whitespace-nowrap">
+                  <Phone className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  <span>{safePhone}</span>
+                </span>
+              )}
+              {!postedToday && <span className="whitespace-nowrap">{postedAgo}</span>}
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {/* 4. Two large buttons: Call & WhatsApp (only when mobile + same-number option on) */}
+          <div
+            className={`grid gap-2.5 w-full sm:w-auto sm:flex sm:items-center shrink-0 ${
+              telHref && waHref ? 'grid-cols-2' : 'grid-cols-1'
+            }`}
+          >
             {telHref && (
               <a
                 href={telHref}
                 onClick={(e) => e.stopPropagation()}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs sm:text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#0F766E] focus-visible:outline-offset-2"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
               >
                 <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{copy.callBtn}</span>
@@ -144,16 +204,16 @@ export function JobRow({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#EAF7F4] hover:bg-[#D5EFE9] border border-[#0F766E]/25 text-[#0F766E] text-xs sm:text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#0F766E] focus-visible:outline-offset-2"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap transition-all focus-visible:outline-2 focus-visible:outline-emerald-700 focus-visible:outline-offset-2"
               >
-                <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <WhatsAppIcon />
                 <span>{copy.whatsappBtn}</span>
               </a>
             )}
             {!telHref && (
               <Link
                 to={`/jobs/${job.slug}`}
-                className="inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-xs sm:text-sm font-semibold transition-colors"
+                className="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-sm font-semibold whitespace-nowrap transition-colors"
               >
                 {copy.viewBtn}
               </Link>

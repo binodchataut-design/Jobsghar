@@ -24,6 +24,12 @@ import {
   sanitizeContactPhone,
 } from '../lib/phone';
 import {
+  compareSkilledFieldJobs,
+  extractSkilledFieldPlace,
+  hasSkilledFieldWhatsApp,
+  isSkilledFieldJob,
+} from '../lib/skilledField';
+import {
   SITE_COPY,
   formatLocalizedDualDate,
   formatStatNumber,
@@ -189,9 +195,10 @@ export function JobDetailPage({
     return () => observer.disconnect();
   }, [job, navHeight, slug]);
 
+  const isSkilledField = Boolean(job && isSkilledFieldJob(job));
   const hasDescription = Boolean(job?.description?.trim());
   const reqText = job ? getJobRequirementsText(job) : '';
-  const hasRequirements = Boolean(reqText);
+  const hasRequirements = !isSkilledField && Boolean(reqText);
   const safeApplyUrl =
     job?.applyUrl && /^https?:\/\//i.test(job.applyUrl.trim()) ? job.applyUrl.trim() : undefined;
   const safeCompanyWebsite =
@@ -217,9 +224,9 @@ export function JobDetailPage({
     return openOtherJobs.filter((j) => j.company.trim().toLowerCase() === normalized).length;
   }, [openOtherJobs, job]);
 
-  const hasAboutSection = Boolean(
-    job?.aboutCompany?.trim() || safeCompanyWebsite || companyOpenJobsCount > 0
-  );
+  const hasAboutSection =
+    !isSkilledField &&
+    Boolean(job?.aboutCompany?.trim() || safeCompanyWebsite || companyOpenJobsCount > 0);
 
   const sectionTabs: JobSectionTab[] = useMemo(() => {
     const items: JobSectionTab[] = [];
@@ -240,13 +247,24 @@ export function JobDetailPage({
   ]);
 
   const expired = job ? isJobExpired(job.deadline, todayAd) : false;
+  const safeContactPhone = job && !expired ? sanitizeContactPhone(job.contactPhone) : undefined;
+  const directTelHref = isSkilledField && safeContactPhone ? buildTelHref(safeContactPhone) : '';
+  const allowDirectChatApps = Boolean(job && safeContactPhone && hasSkilledFieldWhatsApp(job));
+  const directWaHref =
+    isSkilledField && allowDirectChatApps && safeContactPhone
+      ? buildWhatsAppChatHref(safeContactPhone)
+      : '';
+
   const showSectionTabs = sectionTabs.length >= 3;
-  const showStickyApplyBar = !expired && hasApplyInfo && applyPanelPastTop;
+  const showStickyApplyBar =
+    !expired && (hasApplyInfo || Boolean(directTelHref)) && applyPanelPastTop;
+  const showMobileStickyBar =
+    !expired && (isSkilledField ? Boolean(directTelHref || hasApplyInfo) : hasApplyInfo && applyPanelPastTop);
   const isDesktopStickyBarActive = isDesktop && showStickyApplyBar;
   const tabsStickyTopPx = navHeight + (isDesktopStickyBarActive ? 56 : 0);
   const sectionScrollMarginTopPx =
     navHeight +
-    (isDesktop && !expired && hasApplyInfo ? 56 : 0) +
+    (isDesktop && !expired && (hasApplyInfo || Boolean(directTelHref)) ? 56 : 0) +
     (showSectionTabs ? 58 : 0) +
     16;
   const asideStickyTopPx =
@@ -322,9 +340,10 @@ export function JobDetailPage({
   const rawLocation = formatJobLocation(job.location);
   const isNationwide = !job.location?.trim() || job.location.trim().toLowerCase() === 'nepal';
   const translatedDistrict = translateLocation(rawLocation, lang);
+  const skilledPlaceLabel = isSkilledField ? extractSkilledFieldPlace(job, lang) : '';
   const fullLocationLabel = isNationwide
     ? common.nationwide
-    : `${translatedDistrict}, ${common.nepal}`;
+    : skilledPlaceLabel || `${translatedDistrict}, ${common.nepal}`;
   const showOpenUntilFilled = !expired && Boolean(job.deadlineAuto);
 
   const translatedCategory = translateJobCategory(job.category, lang);
@@ -367,7 +386,10 @@ export function JobDetailPage({
   const facebookHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
 
   const moreCategoryJobs = !expired
-    ? openOtherJobs.filter((j) => j.category === job.category).slice(0, 3)
+    ? (isSkilledField
+        ? openOtherJobs.filter((j) => j.category === job.category).sort(compareSkilledFieldJobs)
+        : openOtherJobs.filter((j) => j.category === job.category)
+      ).slice(0, 3)
     : [];
   const catSlugs = new Set(moreCategoryJobs.map((j) => j.slug));
   const moreDistrictJobs =
@@ -469,12 +491,15 @@ export function JobDetailPage({
   };
 
   const isCookieBannerVisible = consentHydrated && consent === 'unset';
-  const showMobileBarSpace = !expired && hasApplyInfo && !isCookieBannerVisible;
+  const showMobileBarSpace =
+    !expired &&
+    !isCookieBannerVisible &&
+    (isSkilledField ? Boolean(directTelHref || hasApplyInfo) : hasApplyInfo);
 
   return (
     <div
       className={`page-container pt-4 sm:pt-5 ${
-        showMobileBarSpace ? 'pb-20 md:pb-10' : 'pb-10'
+        showMobileBarSpace ? 'pb-24 md:pb-10' : 'pb-10'
       }`}
     >
       {/* Back link above header */}
@@ -577,7 +602,9 @@ export function JobDetailPage({
           onToggleSave={handleToggleSave}
           onCopyLink={() => void handleCopy()}
           onMobileShareClick={tryNativeShare}
-          onScrollToApply={() => scrollToElementById('how-to-apply')}
+          onScrollToApply={() =>
+            scrollToElementById(isSkilledField && safeContactPhone ? 'direct-contact' : 'how-to-apply')
+          }
         />
 
         <JobSectionTabs
@@ -641,44 +668,64 @@ export function JobDetailPage({
                 </div>
               )}
 
-              {/* Phone CV Checker (collapsed after Requirements, hidden for expired jobs) */}
-              {!expired && (
+              {/* Phone CV Checker (collapsed after Requirements, hidden for expired & Skilled & Field jobs) */}
+              {!expired && !isSkilledField && (
                 <JobCvCheckerCard job={job} defaultCollapsed className="lg:hidden" />
               )}
 
               {/* Ad slot directly after Requirements */}
               {!expired && <AdSlot placement="job_after_desc" />}
 
-              {/* About the Company Card */}
-              <AboutCompanyCard
-                job={job}
-                lang={lang}
-                safeCompanyWebsite={safeCompanyWebsite}
-                companyOpenJobsCount={companyOpenJobsCount}
-                scrollMarginTopPx={sectionScrollMarginTopPx}
-              />
+              {/* About the Company Card (hidden for Skilled & Field jobs) */}
+              {!isSkilledField && (
+                <AboutCompanyCard
+                  job={job}
+                  lang={lang}
+                  safeCompanyWebsite={safeCompanyWebsite}
+                  companyOpenJobsCount={companyOpenJobsCount}
+                  scrollMarginTopPx={sectionScrollMarginTopPx}
+                />
+              )}
 
-              {/* One-tap Direct Contact (Call, WhatsApp, Viber) above Apply section */}
+              {/* One-tap Direct Contact (Call, and conditional WhatsApp & Viber) above Apply section */}
               {(() => {
-                const safePhone = !expired ? sanitizeContactPhone(job.contactPhone) : undefined;
-                if (!safePhone) return null;
-                const telHref = buildTelHref(safePhone);
-                const waHref = buildWhatsAppChatHref(safePhone);
-                const viberChatHref = buildViberChatHref(safePhone);
+                if (!safeContactPhone) return null;
+                const telHref = buildTelHref(safeContactPhone);
+                const waHref = allowDirectChatApps ? buildWhatsAppChatHref(safeContactPhone) : '';
+                const viberChatHref = allowDirectChatApps ? buildViberChatHref(safeContactPhone) : '';
+                const buttonCount = 1 + (waHref ? 1 : 0) + (viberChatHref ? 1 : 0);
                 return (
                   <RevealSection>
                     <section
+                      id="direct-contact"
+                      style={{ scrollMarginTop: `${sectionScrollMarginTopPx}px` }}
                       aria-label={copy.directContactHeading}
                       className="bg-white rounded-2xl border border-[#D3E4F6] shadow-[0_4px_16px_rgba(30,78,140,0.06)] p-6 sm:p-8 space-y-4"
                     >
-                      <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-[#1E4E8C]">
-                        <IconBadge size="sm" tone="amber">
-                          <Phone className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
-                        </IconBadge>
-                        <span>{copy.directContactHeading}</span>
-                      </h2>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-[#1E4E8C]">
+                          <IconBadge size="sm" tone="amber">
+                            <Phone className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
+                          </IconBadge>
+                          <span>{copy.directContactHeading}</span>
+                        </h2>
+                        <a
+                          href={telHref}
+                          className="text-sm sm:text-base font-bold text-[#1E4E8C] tabular-nums hover:underline"
+                        >
+                          {safeContactPhone}
+                        </a>
+                      </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div
+                        className={`grid grid-cols-1 gap-3 ${
+                          buttonCount === 3
+                            ? 'sm:grid-cols-3'
+                            : buttonCount === 2
+                              ? 'sm:grid-cols-2'
+                              : 'sm:grid-cols-1'
+                        }`}
+                      >
                         <a
                           href={telHref}
                           onClick={() =>
@@ -689,45 +736,49 @@ export function JobDetailPage({
                               placement: 'main',
                             })
                           }
-                          className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-[#F5A623] hover:opacity-95 active:scale-[0.98] text-[#1F2A37] text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                          className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
                         >
                           <Phone className="w-5 h-5 shrink-0" strokeWidth={2} aria-hidden="true" />
                           <span>{copy.callEmployer}</span>
                         </a>
 
-                        <a
-                          href={waHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() =>
-                            trackJobApplyClick({
-                              jobSlug: job.slug,
-                              category: job.category,
-                              location: job.location,
-                              placement: 'main',
-                            })
-                          }
-                          className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
-                        >
-                          <WhatsAppIcon />
-                          <span>{copy.whatsappEmployer}</span>
-                        </a>
+                        {waHref && (
+                          <a
+                            href={waHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() =>
+                              trackJobApplyClick({
+                                jobSlug: job.slug,
+                                category: job.category,
+                                location: job.location,
+                                placement: 'main',
+                              })
+                            }
+                            className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                          >
+                            <WhatsAppIcon />
+                            <span>{copy.whatsappEmployer}</span>
+                          </a>
+                        )}
 
-                        <a
-                          href={viberChatHref}
-                          onClick={() =>
-                            trackJobApplyClick({
-                              jobSlug: job.slug,
-                              category: job.category,
-                              location: job.location,
-                              placement: 'main',
-                            })
-                          }
-                          className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-[#7360F2] hover:bg-[#5F4CE0] active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
-                        >
-                          <ViberIcon />
-                          <span>{copy.viberEmployer}</span>
-                        </a>
+                        {viberChatHref && (
+                          <a
+                            href={viberChatHref}
+                            onClick={() =>
+                              trackJobApplyClick({
+                                jobSlug: job.slug,
+                                category: job.category,
+                                location: job.location,
+                                placement: 'main',
+                              })
+                            }
+                            className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-[#7360F2] hover:bg-[#5F4CE0] active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                          >
+                            <ViberIcon />
+                            <span>{copy.viberEmployer}</span>
+                          </a>
+                        )}
                       </div>
 
                       <div className="rounded-xl bg-[#FFF9EB] border border-[#F5A623]/40 p-4 text-sm sm:text-base text-[#1F2A37] leading-[1.6] space-y-1.5">
@@ -739,14 +790,21 @@ export function JobDetailPage({
                           />
                           <span>{copy.skilledSafetyWarning}</span>
                         </p>
-                        <p className="pl-7">
+                        <div className="pl-7 flex flex-wrap items-center justify-between gap-2">
                           <Link
                             to="/blog/how-to-spot-fake-job-offers-and-stay-safe"
                             className="text-sm font-semibold text-[#1E4E8C] underline underline-offset-2 hover:text-[#2F73BF]"
                           >
                             {copy.skilledSafetyGuideLink}
                           </Link>
-                        </p>
+                          <Link
+                            to={`/contact?subject=${encodeURIComponent(`Report job: ${job.slug}`)}`}
+                            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5B6B7E] hover:text-[#1E4E8C] underline-offset-2 hover:underline py-1"
+                          >
+                            <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                            <span>{copy.reportThisJob}</span>
+                          </Link>
+                        </div>
                       </div>
                     </section>
                   </RevealSection>
@@ -799,29 +857,41 @@ export function JobDetailPage({
                     )}
 
                     <div className="border-t border-[#D3E4F6] pt-4 space-y-3 max-w-[72ch]">
-                      <ol className="list-decimal pl-5 space-y-1.5 text-sm sm:text-base text-[#1F2A37] leading-relaxed">
-                        <li>
-                          {copy.applyHelperPrepPrefix}
-                          <Link
-                            to="/resume-builder"
-                            className="font-semibold text-[#1E4E8C] underline underline-offset-2 hover:text-[#2F73BF]"
-                          >
-                            {copy.applyHelperPrepLink}
-                          </Link>
-                          {copy.applyHelperPrepSuffix}
-                        </li>
-                        <li>{copy.applyHelperStep2}</li>
-                        <li>{copy.applyHelperStep3}</li>
-                      </ol>
+                      {!isSkilledField && (
+                        <ol className="list-decimal pl-5 space-y-1.5 text-sm sm:text-base text-[#1F2A37] leading-relaxed">
+                          <li>
+                            {copy.applyHelperPrepPrefix}
+                            <Link
+                              to="/resume-builder"
+                              className="font-semibold text-[#1E4E8C] underline underline-offset-2 hover:text-[#2F73BF]"
+                            >
+                              {copy.applyHelperPrepLink}
+                            </Link>
+                            {copy.applyHelperPrepSuffix}
+                          </li>
+                          <li>{copy.applyHelperStep2}</li>
+                          <li>{copy.applyHelperStep3}</li>
+                        </ol>
+                      )}
 
-                      <p className="flex items-start gap-2.5 text-xs sm:text-sm text-[#5B6B7E] leading-relaxed">
-                        <ShieldCheck
-                          className="w-4 h-4 text-[#2F73BF] shrink-0 mt-0.5"
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
-                        <span>{copy.applyCalmSafetyNote}</span>
-                      </p>
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <p className="flex items-start gap-2.5 text-xs sm:text-sm text-[#5B6B7E] leading-relaxed">
+                          <ShieldCheck
+                            className="w-4 h-4 text-[#2F73BF] shrink-0 mt-0.5"
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
+                          <span>{copy.applyCalmSafetyNote}</span>
+                        </p>
+
+                        <Link
+                          to={`/contact?subject=${encodeURIComponent(`Report job: ${job.slug}`)}`}
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5B6B7E] hover:text-[#1E4E8C] underline-offset-2 hover:underline py-1"
+                        >
+                          <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                          <span>{copy.reportThisJob}</span>
+                        </Link>
+                      </div>
                     </div>
                   </section>
                 </RevealSection>
@@ -833,8 +903,10 @@ export function JobDetailPage({
             style={isDesktop ? { top: `${asideStickyTopPx}px` } : undefined}
             className="lg:col-span-4 space-y-5 lg:sticky min-w-0"
           >
-            {/* Desktop CV Checker under Apply panel area (hidden for expired jobs) */}
-            {!expired && <JobCvCheckerCard job={job} className="hidden lg:block" />}
+            {/* Desktop CV Checker under Apply panel area (hidden for expired & Skilled & Field jobs) */}
+            {!expired && !isSkilledField && (
+              <JobCvCheckerCard job={job} className="hidden lg:block" />
+            )}
 
             {/* Card 1: Stay safe + Report menu */}
             <div className="rounded-2xl border border-[#F5A623]/35 bg-[#FFFDF7] p-6 space-y-3.5">
@@ -1021,15 +1093,20 @@ export function JobDetailPage({
         job={job}
         lang={lang}
         visible={showStickyApplyBar}
+        mobileVisible={showMobileStickyBar}
         navHeight={navHeight}
         showOpenUntilFilled={showOpenUntilFilled}
         daysLeft={daysLeft}
         daysLeftChipLabel={daysLeftChipLabel}
         safeApplyUrl={safeApplyUrl}
+        telHref={directTelHref}
+        waHref={directWaHref}
         footerVisible={footerVisible}
         isCookieBannerVisible={isCookieBannerVisible}
         copied={copied}
-        onScrollToApply={() => scrollToElementById('how-to-apply')}
+        onScrollToApply={() =>
+          scrollToElementById(isSkilledField && safeContactPhone ? 'direct-contact' : 'how-to-apply')
+        }
         onMobileShare={handleMobileBarShare}
       />
     </div>

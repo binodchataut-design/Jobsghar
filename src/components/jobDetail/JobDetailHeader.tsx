@@ -2,17 +2,22 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   Check,
   Copy,
-  ExternalLink,
   Heart,
   Printer,
   Send,
   Share2,
   ShieldCheck,
+  Zap,
 } from 'lucide-react';
 import type { Job } from '../../types/portal';
 import { Link } from '../../lib/router';
 import { SITE_COPY, type SiteLanguage } from '../../lib/i18n';
 import { JobCategoryIcon } from '../../lib/domainIcons';
+import {
+  extractSkilledFieldBenefits,
+  isSkilledFieldJob,
+  isSkilledFieldUrgent,
+} from '../../lib/skilledField';
 import { CompanyLogo } from '../CompanyLogo';
 import { DhakaPatternOverlay } from '../DhakaPattern';
 import { trackJobApplyClick, trackJobShareClick } from '../../lib/analytics';
@@ -309,6 +314,13 @@ export function JobDetailHeader({
                 </span>
               )}
 
+              {isSkilledFieldJob(job) && !expired && isSkilledFieldUrgent(job) && (
+                <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold bg-[#FEF3DC] text-[#9A5B00] border border-[#F5A623]/50 whitespace-nowrap">
+                  <Zap className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+                  <span>{copy.startNowBadge}</span>
+                </span>
+              )}
+
               {fresh && (
                 <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold bg-[#EAF3FC] text-[#1E4E8C] whitespace-nowrap">
                   {copy.newBadge}
@@ -420,6 +432,31 @@ export function JobDetailHeader({
               </dl>
             );
           })()}
+
+          {isSkilledFieldJob(job) &&
+            (() => {
+              const benefits = extractSkilledFieldBenefits(job);
+              if (benefits.length === 0) return null;
+              const benefitLabels = SITE_COPY[lang].postFieldJob.benefits;
+              return (
+                <div className="pt-1 space-y-1.5">
+                  <p className="text-xs font-semibold text-[#5B6B7E]">{copy.benefitsHeading}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {benefits.map((key) => (
+                      <span
+                        key={key}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 bg-[#EAF3FC] border border-[#C5DDF7] text-xs font-semibold text-[#1E4E8C] ${
+                          lang === 'ne' ? 'leading-[1.4]' : ''
+                        }`}
+                      >
+                        <Check className="w-3.5 h-3.5 text-[#2F73BF] shrink-0" strokeWidth={2.25} aria-hidden="true" />
+                        <span>{benefitLabels[key][lang]}</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
         </div>
 
         {/* Right Column: Apply Panel (280-320px on desktop, separated by thin vertical divider) */}
