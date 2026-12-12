@@ -1,17 +1,135 @@
 import React from 'react';
 
-function renderInlineBold(text: string): React.ReactNode[] {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
-  return parts.map((part, idx) => {
-    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
-      return (
-        <strong key={idx} className="font-semibold text-[#1F2A37]">
-          {part.slice(2, -2)}
-        </strong>
+const LINK_CLASS =
+  'text-[#1E4E8C] underline underline-offset-2 hover:text-[#2F73BF] break-words';
+
+const ALLOWED_SCHEMES = /^(?:https?:|mailto:|tel:)/i;
+
+function isSafeHref(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  return ALLOWED_SCHEMES.test(trimmed);
+}
+
+function shortenUrlLabel(url: string, maxLen = 50): string {
+  if (url.length <= maxLen) return url;
+  return `${url.slice(0, maxLen - 3)}...`;
+}
+
+function splitTrailingPunctuation(raw: string): { clean: string; trailing: string } {
+  const m = raw.match(/^(.*?)([.,;:)\]]+)$/);
+  if (!m) return { clean: raw, trailing: '' };
+  return { clean: m[1], trailing: m[2] };
+}
+
+function toTelHref(phoneText: string): string | null {
+  const trimmed = phoneText.trim();
+  const hasPlus = trimmed.startsWith('+');
+  const digits = trimmed.replace(/\D/g, '');
+  if (digits.length < 9 || digits.length > 15) return null;
+  return `tel:${hasPlus ? '+' : ''}${digits}`;
+}
+
+const INLINE_TOKEN_RE =
+  /\*\*([^*\n]+)\*\*|\[([^\]\n]+)\]\(([^\s)]+)\)|(?<![\w@])((?:https?:\/\/|www\.)[^\s<>"']+)|(?<![\w.+-])([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})(?![\w.-])|(?<![\d/.-])((?:\+?977[\s-]?(?:9[678]\d(?:[\s-]?\d){7}|0?[1-9]\d?(?:[\s-]?\d){6,7})|9[678]\d(?:[\s-]?\d){7}|0[1-9]\d?[\s-]\d{6,7}))(?![\d/])/g;
+
+export function renderInlineRich(text: string): React.ReactNode[] {
+  if (!text) return [];
+  const out: React.ReactNode[] = [];
+  let lastIndex = 0;
+  let keyIdx = 0;
+
+  INLINE_TOKEN_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = INLINE_TOKEN_RE.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      out.push(
+        <React.Fragment key={`t-${keyIdx++}`}>
+          {text.slice(lastIndex, match.index)}
+        </React.Fragment>
       );
     }
-    return <React.Fragment key={idx}>{part}</React.Fragment>;
-  });
+
+    const [full, boldText, mdLabel, mdUrl, bareUrl, email, phone] = match;
+
+    if (boldText !== undefined) {
+      out.push(
+        <strong key={`b-${keyIdx++}`} className="font-semibold text-[#1F2A37]">
+          {boldText}
+        </strong>
+      );
+    } else if (mdLabel !== undefined && mdUrl !== undefined) {
+      if (isSafeHref(mdUrl)) {
+        const isExternal = /^https?:/i.test(mdUrl.trim());
+        out.push(
+          <a
+            key={`a-${keyIdx++}`}
+            href={mdUrl.trim()}
+            className={LINK_CLASS}
+            {...(isExternal
+              ? { target: '_blank', rel: 'noopener noreferrer nofollow ugc' }
+              : {})}
+          >
+            {mdLabel}
+          </a>
+        );
+      } else {
+        out.push(<React.Fragment key={`t-${keyIdx++}`}>{full}</React.Fragment>);
+      }
+    } else if (bareUrl !== undefined) {
+      const { clean, trailing } = splitTrailingPunctuation(bareUrl);
+      const href = /^https?:\/\//i.test(clean) ? clean : `https://${clean}`;
+      if (clean && isSafeHref(href)) {
+        out.push(
+          <a
+            key={`u-${keyIdx++}`}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer nofollow ugc"
+            className={LINK_CLASS}
+          >
+            {shortenUrlLabel(clean)}
+          </a>
+        );
+        if (trailing) {
+          out.push(<React.Fragment key={`p-${keyIdx++}`}>{trailing}</React.Fragment>);
+        }
+      } else {
+        out.push(<React.Fragment key={`t-${keyIdx++}`}>{full}</React.Fragment>);
+      }
+    } else if (email !== undefined) {
+      const href = `mailto:${email}`;
+      out.push(
+        <a key={`e-${keyIdx++}`} href={href} className={LINK_CLASS}>
+          {email}
+        </a>
+      );
+    } else if (phone !== undefined) {
+      const telHref = toTelHref(phone);
+      if (telHref && isSafeHref(telHref)) {
+        out.push(
+          <a key={`ph-${keyIdx++}`} href={telHref} className={LINK_CLASS}>
+            {phone}
+          </a>
+        );
+      } else {
+        out.push(<React.Fragment key={`t-${keyIdx++}`}>{full}</React.Fragment>);
+      }
+    }
+
+    lastIndex = match.index + full.length;
+  }
+
+  if (lastIndex < text.length) {
+    out.push(
+      <React.Fragment key={`t-${keyIdx++}`}>
+        {text.slice(lastIndex)}
+      </React.Fragment>
+    );
+  }
+
+  return out;
 }
 
 export function FormattedText({
@@ -42,7 +160,7 @@ export function FormattedText({
           className={`list-decimal pl-5 ${listSpacingClass} ${proseTextClass}`}
         >
           {listItems.map((item, idx) => (
-            <li key={idx}>{renderInlineBold(item)}</li>
+            <li key={idx}>{renderInlineRich(item)}</li>
           ))}
         </ol>
       );
@@ -53,7 +171,7 @@ export function FormattedText({
           className={`list-disc pl-5 ${listSpacingClass} ${proseTextClass}`}
         >
           {listItems.map((item, idx) => (
-            <li key={idx}>{renderInlineBold(item)}</li>
+            <li key={idx}>{renderInlineRich(item)}</li>
           ))}
         </ul>
       );
@@ -73,7 +191,7 @@ export function FormattedText({
           key={`h2-${idx}`}
           className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C] pt-2"
         >
-          {renderInlineBold(h2Match[1].trim())}
+          {renderInlineRich(h2Match[1].trim())}
         </h3>
       );
       return;
@@ -87,7 +205,7 @@ export function FormattedText({
           key={`h3-${idx}`}
           className="font-heading text-base sm:text-[17px] font-bold text-[#1E4E8C] pt-1.5"
         >
-          {renderInlineBold(h3Match[1].trim())}
+          {renderInlineRich(h3Match[1].trim())}
         </h4>
       );
       return;
@@ -119,7 +237,7 @@ export function FormattedText({
     }
     blocks.push(
       <p key={`p-${idx}`} className={proseTextClass}>
-        {renderInlineBold(trimmed)}
+        {renderInlineRich(trimmed)}
       </p>
     );
   });

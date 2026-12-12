@@ -769,9 +769,7 @@ export function JobDetailPage({
                     </h2>
 
                     {job.howToApply?.trim() ? (
-                      <p className="max-w-[72ch] text-[16px] sm:text-[17px] leading-[1.75] [html[lang='ne']_&]:leading-[1.9] text-[#1F2A37] whitespace-pre-line">
-                        {job.howToApply}
-                      </p>
+                      <FormattedText text={job.howToApply} variant="article" />
                     ) : safeApplyUrl ? (
                       <p className="max-w-[72ch] text-[16px] sm:text-[17px] leading-[1.75] [html[lang='ne']_&]:leading-[1.9] text-[#1F2A37]">
                         {copy.applyDirectHint}

@@ -2636,9 +2636,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
               <div className="rounded-2xl bg-[#EAF3FC] p-4 space-y-2">
                 <h4 className="font-heading text-sm font-bold text-[#1E4E8C]">How to Apply</h4>
                 {previewJob.howToApply?.trim() ? (
-                  <p className="text-sm text-[#1F2A37] whitespace-pre-line">
-                    {previewJob.howToApply}
-                  </p>
+                  <FormattedText text={previewJob.howToApply} variant="article" />
                 ) : previewJob.applyUrl ? (
                   <p className="text-sm text-[#1F2A37]">
                     Apply online via the employer&apos;s application link below.
