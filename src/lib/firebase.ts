@@ -702,6 +702,8 @@ export async function submitPublicJobToFirestore(params: {
   todayAd: string;
   contactEmail?: string;
   contactPhone?: string;
+  publicContactPhone?: string;
+  panNumber?: string;
   logo?: {
     base64: string;
     contentType: 'image/webp';
@@ -709,6 +711,10 @@ export async function submitPublicJobToFirestore(params: {
     previewDataUrl: string;
   } | null;
 }): Promise<{ jobId: string; slug: string }> {
+  // Prompt 1: hold PAN locally without persisting to Firestore yet (Prompt 2 adds private storage)
+  const localPanNumber = params.panNumber?.trim() || '';
+  void localPanNumber;
+
   const jobId = generatePublicRandomId('pubjob');
   const titleBase =
     params.title
@@ -772,6 +778,8 @@ export async function submitPublicJobToFirestore(params: {
   if (params.applyUrl?.trim()) jobPayload.applyUrl = params.applyUrl.trim().slice(0, 300);
   if (params.aboutCompany?.trim()) jobPayload.aboutCompany = params.aboutCompany.trim().slice(0, 3000);
   if (params.companyWebsite?.trim()) jobPayload.companyWebsite = params.companyWebsite.trim().slice(0, 300);
+  const safePublicPhone = sanitizeContactPhone(params.publicContactPhone);
+  if (safePublicPhone) jobPayload.contactPhone = safePublicPhone;
 
   batch.set(doc(db, 'jobs', jobId), jobPayload);
 

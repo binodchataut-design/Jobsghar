@@ -1108,6 +1108,17 @@ function resolvePageMetaInner(
     };
   }
 
+  if (cleanPath === '/post-job/field') {
+    return {
+      title: 'Post a Skilled & Field Job for Free in Nepal | JobsGhar',
+      description:
+        'Quick 2-minute Nepali & English job posting form for drivers, helpers, electricians, plumbers, cooks, security guards, and field staff in Nepal.',
+      canonicalUrl,
+      robots: 'index, follow',
+      ogType: 'website',
+    };
+  }
+
   if (cleanPath === '/about') {
     const aboutPage = mergeSitePage('about', sitePages?.about);
     const isDefaultAbout =

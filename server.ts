@@ -882,6 +882,7 @@ function buildLandingSitemapEntries(params: {
     ...(counts.totalPublishedPosts > 0 ? ['/blog'] : []),
     '/resume-builder',
     '/post-job',
+    '/post-job/field',
     '/about',
     '/contact',
     '/privacy',

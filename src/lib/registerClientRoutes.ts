@@ -25,6 +25,9 @@ export function registerClientRouteLoaders(): void {
   registerRouteLoader('PostJobPage', () =>
     import('../pages/PostJobPage').then((m) => m.PostJobPage)
   );
+  registerRouteLoader('PostFieldJobPage', () =>
+    import('../pages/PostFieldJobPage').then((m) => m.PostFieldJobPage)
+  );
   registerRouteLoader('AdminQuickEdit', () =>
     import('../components/AdminQuickEdit').then((m) => m.AdminQuickEdit)
   );

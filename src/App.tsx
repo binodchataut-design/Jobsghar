@@ -535,6 +535,9 @@ function AppShell({
     ) : (
       <RouteChunkFallback />
     );
+  } else if (cleanPath === '/post-job/field') {
+    const PostFieldComp = getRegisteredComponent('PostFieldJobPage');
+    pageContent = PostFieldComp ? <PostFieldComp todayAd={todayAd} /> : <RouteChunkFallback />;
   } else if (cleanPath === '/post-job') {
     const PostJobComp = getRegisteredComponent('PostJobPage');
     pageContent = PostJobComp ? <PostJobComp todayAd={todayAd} /> : <RouteChunkFallback />;

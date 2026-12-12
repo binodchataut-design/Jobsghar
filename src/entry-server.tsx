@@ -16,6 +16,7 @@ import { ResumeBuilderPage } from './pages/ResumeBuilderPage';
 import { ResumeEditorPage } from './pages/ResumeEditorPage';
 import { ResumePrintPage } from './pages/ResumePrintPage';
 import { PostJobPage } from './pages/PostJobPage';
+import { PostFieldJobPage } from './pages/PostFieldJobPage';
 import { AdminPage } from './pages/AdminPage';
 import { AdminReviewQueuePage } from './pages/AdminReviewQueuePage';
 import { AboutPage, ContactPage, PrivacyPage, TermsPage } from './pages/StaticPages';
@@ -29,6 +30,7 @@ registerSsrRoutes({
   BlogListPage,
   BlogDetailPage,
   PostJobPage,
+  PostFieldJobPage,
   AdminQuickEdit,
   AboutPage,
   ContactPage,
@@ -119,6 +121,7 @@ export function render(
     '/resume-builder/editor',
     '/resume-builder/print',
     '/post-job',
+    '/post-job/field',
     '/about',
     '/contact',
     '/privacy',

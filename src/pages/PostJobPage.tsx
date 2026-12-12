@@ -1,11 +1,14 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Briefcase,
+  Building2,
+  Wrench,
   Upload,
   Trash2,
   ShieldCheck,
   RefreshCw,
   Lock,
+  ArrowLeft,
   ArrowRight,
 } from 'lucide-react';
 import type { JobCategory, JobType, ExperienceLevel } from '../types/portal';
@@ -18,7 +21,7 @@ import {
 import { addDaysAd, adToBs, daysBetweenAd } from '../lib/bsDate';
 import { processCompanyLogoFile, type ProcessedLogo } from '../lib/imageProcessor';
 import { describeFirestoreFailure } from '../lib/firestoreErrors';
-import { Link } from '../lib/router';
+import { Link, useRouter } from '../lib/router';
 import {
   SITE_COPY,
   formatLocalizedDate,
@@ -133,8 +136,25 @@ function inputBorderClass(hasError: boolean, bgClass = 'bg-[#F8FBFF] focus:bg-wh
 
 export function PostJobPage({ todayAd }: { todayAd: string }) {
   const { lang } = useSiteLanguage();
+  const { search, navigate } = useRouter();
   const copy = SITE_COPY[lang].postJob;
   const common = SITE_COPY[lang].common;
+
+  const searchParams = useMemo(() => new URLSearchParams(search), [search]);
+  const urlCategoryParam = searchParams.get('category') || '';
+  const urlTypeParam = searchParams.get('type') || '';
+  const isSkilledRedirect = urlCategoryParam === 'Skilled & Field';
+  const showOfficeForm =
+    urlTypeParam === 'office' ||
+    (Boolean(urlCategoryParam) &&
+      urlCategoryParam !== 'Skilled & Field' &&
+      JOB_CATEGORIES.includes(urlCategoryParam as JobCategory));
+
+  useEffect(() => {
+    if (isSkilledRedirect) {
+      navigate('/post-job/field', { replace: true });
+    }
+  }, [isSkilledRedirect, navigate]);
 
   const minDeadline = useMemo(() => addDaysAd(todayAd, 1), [todayAd]);
   const maxDeadline = useMemo(() => addDaysAd(todayAd, 90), [todayAd]);
@@ -148,11 +168,13 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
   const [logoSizeKb, setLogoSizeKb] = useState<number | null>(null);
 
   // Optional fields start blank; sensible defaults are applied on submit
-  const [category, setCategory] = useState<JobCategory | ''>(() => {
-    if (typeof window === 'undefined') return '';
-    const raw = new URLSearchParams(window.location.search).get('category') || '';
-    return JOB_CATEGORIES.includes(raw as JobCategory) ? (raw as JobCategory) : '';
-  });
+  const [category, setCategory] = useState<JobCategory | ''>(() =>
+    urlCategoryParam &&
+    urlCategoryParam !== 'Skilled & Field' &&
+    JOB_CATEGORIES.includes(urlCategoryParam as JobCategory)
+      ? (urlCategoryParam as JobCategory)
+      : ''
+  );
   const [location, setLocation] = useState('');
   const [jobType, setJobType] = useState<JobType | ''>('');
   const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel | ''>('');
@@ -191,7 +213,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
     formLoadedAtRef.current = Date.now();
     setMathChallenge(makeMathChallenge());
     setRecentCount(getRecentSubmissions().length);
-  }, []);
+  }, [showOfficeForm]);
 
   const deadlineBs = useMemo(() => (deadline ? adToBs(deadline) : null), [deadline]);
 
@@ -562,6 +584,97 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
     );
   }
 
+  if (isSkilledRedirect) {
+    return (
+      <div className="page-container py-16 text-center">
+        <div className="inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm font-medium text-[#1E4E8C]">
+          {common.loadingPage}
+        </div>
+      </div>
+    );
+  }
+
+  if (!submittedJob && !showOfficeForm) {
+    return (
+      <div className="page-container py-10 sm:py-14">
+        <div className="max-w-4xl mx-auto space-y-7">
+          <PageHeader
+            icon={<Briefcase className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
+            tagline={copy.missionTaglineTeam}
+            title={copy.chooserTitle}
+            subtitle={copy.chooserSubtitle}
+            topBar={
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#2F73BF] uppercase tracking-wide">
+                <span>{copy.chooserEyebrow}</span>
+              </div>
+            }
+          />
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {/* Card 1: Office / Professional job */}
+            <button
+              type="button"
+              onClick={() => navigate('/post-job?type=office')}
+              className="group text-left ui-card p-6 sm:p-8 border-2 border-[#D3E4F6] hover:border-[#2F73BF] hover:shadow-[0_10px_30px_rgba(30,78,140,0.1)] transition-all flex flex-col justify-between gap-6 cursor-pointer active:scale-[0.99] min-h-[240px]"
+            >
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="w-12 h-12 rounded-2xl bg-[#EAF3FC] border border-[#D3E4F6] flex items-center justify-center text-[#1E4E8C] group-hover:bg-[#1E4E8C] group-hover:text-white transition-colors">
+                    <Building2 className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold">
+                    {copy.officeCardBadge}
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  <h2 className="font-heading text-xl font-bold text-[#1E4E8C] leading-[1.4]">
+                    {copy.officeCardTitle}
+                  </h2>
+                  <p className="text-sm text-[#5B6B7E] leading-[1.5]">{copy.officeCardDesc}</p>
+                </div>
+              </div>
+
+              <div className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#1E4E8C] text-white text-sm font-semibold self-start group-hover:bg-[#2F73BF] transition-colors">
+                <span>{copy.officeCardCta}</span>
+                <ArrowRight className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+              </div>
+            </button>
+
+            {/* Card 2: Skilled & Field worker */}
+            <Link
+              to="/post-job/field"
+              className="group text-left ui-card p-6 sm:p-8 border-2 border-[#2F73BF]/40 bg-gradient-to-br from-[#F8FBFF] to-[#EAF3FC]/80 hover:border-[#1E4E8C] hover:shadow-[0_10px_30px_rgba(30,78,140,0.12)] transition-all flex flex-col justify-between gap-6 min-h-[240px]"
+            >
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="w-12 h-12 rounded-2xl bg-[#2F73BF] text-white flex items-center justify-center shadow-sm group-hover:bg-[#1E4E8C] transition-colors">
+                    <Wrench className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-white border border-[#D3E4F6] text-[#1E4E8C] text-xs font-semibold">
+                    {copy.fieldCardBadge}
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  <h2 className="font-heading text-xl font-bold text-[#1E4E8C] leading-[1.4]">
+                    {copy.fieldCardTitle}
+                  </h2>
+                  <p className="text-sm text-[#5B6B7E] leading-[1.5]">{copy.fieldCardDesc}</p>
+                </div>
+              </div>
+
+              <div className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#2F73BF] text-white text-sm font-semibold self-start group-hover:bg-[#1E4E8C] transition-colors">
+                <span>{copy.fieldCardCta}</span>
+                <ArrowRight className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+              </div>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="page-container py-10 sm:py-12">
       <div className="max-w-4xl mx-auto space-y-6">
@@ -572,8 +685,17 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
           title={copy.title}
           subtitle={copy.helperLine}
           topBar={
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#2F73BF] uppercase tracking-wide">
-              <span>{copy.eyebrow}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#2F73BF] uppercase tracking-wide">
+                <span>{copy.eyebrow}</span>
+              </div>
+              <Link
+                to="/post-job"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl bg-white border border-[#D3E4F6] text-xs font-semibold text-[#1E4E8C] hover:border-[#2F73BF] transition-colors"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
+                <span>{copy.backToJobType}</span>
+              </Link>
             </div>
           }
         >

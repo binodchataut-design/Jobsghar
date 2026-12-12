@@ -31,6 +31,7 @@ export interface SplitRouteComponents {
     todayAd?: string;
   }>;
   PostJobPage?: ComponentType<{ todayAd: string }>;
+  PostFieldJobPage?: ComponentType<{ todayAd: string }>;
   AdminQuickEdit?: ComponentType<{
     pathname: string;
     jobs: Job[];
@@ -74,6 +75,7 @@ export function resolveSplitKeyForPath(cleanPath: string): SplitRouteKey | null 
   if (cleanPath === '/resume-builder/print') return 'ResumePrintPage';
   if (cleanPath === '/resume-builder/editor') return 'ResumeEditorPage';
   if (cleanPath === '/resume-builder') return 'ResumeBuilderPage';
+  if (cleanPath === '/post-job/field') return 'PostFieldJobPage';
   if (cleanPath === '/post-job') return 'PostJobPage';
   if (cleanPath === '/blog' || cleanPath.startsWith('/blog/category/')) return 'BlogListPage';
   if (cleanPath.startsWith('/blog/')) return 'BlogDetailPage';
