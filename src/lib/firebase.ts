@@ -226,9 +226,12 @@ function mapJobDoc(id: string, d: Record<string, unknown>): Job {
     status: d.status as RecordStatus,
     featured: Boolean(d.featured),
     submittedVia:
-      d.submittedVia === 'public-form' || d.submittedVia === 'admin'
+      d.submittedVia === 'public-form' ||
+      d.submittedVia === 'field-form' ||
+      d.submittedVia === 'admin'
         ? d.submittedVia
         : undefined,
+    panVerified: typeof d.panVerified === 'boolean' ? d.panVerified : undefined,
     authorId: d.authorId ? String(d.authorId) : undefined,
   };
 }
@@ -629,9 +632,25 @@ export async function updateJobAdmin(job: Job): Promise<void> {
       publishedAt,
       status: job.status,
       featured: Boolean(job.featured),
+      ...(typeof job.panVerified === 'boolean' ? { panVerified: job.panVerified } : {}),
       updatedAt: serverTimestamp(),
     };
     await updateDoc(doc(db, 'jobs', docId), payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function updateJobPanVerifiedAdmin(
+  jobId: string,
+  panVerified: boolean
+): Promise<void> {
+  const path = `jobs/${jobId}`;
+  try {
+    await updateDoc(doc(db, 'jobs', jobId), {
+      panVerified,
+      updatedAt: serverTimestamp(),
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
   }
@@ -700,6 +719,8 @@ export async function submitPublicJobToFirestore(params: {
   deadline?: string;
   deadlineAuto?: boolean;
   todayAd: string;
+  submittedVia?: 'public-form' | 'field-form';
+  contactName?: string;
   contactEmail?: string;
   contactPhone?: string;
   publicContactPhone?: string;
@@ -711,9 +732,9 @@ export async function submitPublicJobToFirestore(params: {
     previewDataUrl: string;
   } | null;
 }): Promise<{ jobId: string; slug: string }> {
-  // Prompt 1: hold PAN locally without persisting to Firestore yet (Prompt 2 adds private storage)
-  const localPanNumber = params.panNumber?.trim() || '';
-  void localPanNumber;
+  const submittedVia: 'public-form' | 'field-form' =
+    params.submittedVia === 'field-form' ? 'field-form' : 'public-form';
+  const isFieldForm = submittedVia === 'field-form';
 
   const jobId = generatePublicRandomId('pubjob');
   const titleBase =
@@ -762,7 +783,8 @@ export async function submitPublicJobToFirestore(params: {
     publishedAt: params.todayAd,
     status: 'pending',
     featured: false,
-    submittedVia: 'public-form',
+    submittedVia,
+    ...(isFieldForm ? { panVerified: false } : {}),
     authorId: 'public',
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
@@ -785,7 +807,12 @@ export async function submitPublicJobToFirestore(params: {
 
   const trimmedEmail = params.contactEmail?.trim().slice(0, 120) || '';
   const trimmedPhone = params.contactPhone?.trim().slice(0, 30) || '';
-  if (trimmedEmail || trimmedPhone) {
+  const cleanContactName = isFieldForm ? (params.contactName || '').trim().slice(0, 80) : '';
+  const cleanPan = isFieldForm ? (params.panNumber || '').replace(/\D/g, '').slice(0, 9) : '';
+  const hasValidPan = isFieldForm && /^\d{9}$/.test(cleanPan);
+  const hasValidContactName = isFieldForm && cleanContactName.length >= 2;
+
+  if (trimmedEmail || trimmedPhone || hasValidPan || hasValidContactName) {
     const contactPayload: Record<string, unknown> = {
       jobId,
       company: params.company.trim().slice(0, 120),
@@ -794,6 +821,8 @@ export async function submitPublicJobToFirestore(params: {
     };
     if (trimmedEmail) contactPayload.contactEmail = trimmedEmail;
     if (trimmedPhone) contactPayload.contactPhone = trimmedPhone;
+    if (hasValidContactName) contactPayload.contactName = cleanContactName;
+    if (hasValidPan) contactPayload.panNumber = cleanPan;
     batch.set(doc(db, 'submissionContacts', jobId), contactPayload);
   }
 
@@ -834,6 +863,10 @@ export async function fetchSubmissionContactAdmin(
       id: snap.id,
       jobId: String(d.jobId || snap.id),
       company: String(d.company || ''),
+      contactName:
+        typeof d.contactName === 'string' && d.contactName.trim()
+          ? d.contactName.trim()
+          : undefined,
       contactEmail:
         typeof d.contactEmail === 'string' && d.contactEmail.trim()
           ? d.contactEmail.trim()
@@ -841,6 +874,10 @@ export async function fetchSubmissionContactAdmin(
       contactPhone:
         typeof d.contactPhone === 'string' && d.contactPhone.trim()
           ? d.contactPhone.trim()
+          : undefined,
+      panNumber:
+        typeof d.panNumber === 'string' && d.panNumber.trim()
+          ? d.panNumber.trim()
           : undefined,
       submittedAt,
       authorId: d.authorId ? String(d.authorId) : undefined,

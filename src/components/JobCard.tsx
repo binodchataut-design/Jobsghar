@@ -1,4 +1,4 @@
-import { Calendar, Clock, MapPin, Phone } from 'lucide-react';
+import { Calendar, Clock, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import type { Job } from '../types/portal';
 import { formatJobLocation } from '../types/portal';
 import { Link, useRouter } from '../lib/router';
@@ -107,8 +107,20 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
               )}
               {job.company && <span className="truncate max-w-full text-sm">{job.company}</span>}
             </p>
-            {payText && (
-              <p className="text-[15px] font-semibold text-[#1E4E8C] leading-[1.45]">{payText}</p>
+            {(payText || job.panVerified === true) && (
+              <div className="flex flex-wrap items-center gap-2">
+                {payText && (
+                  <p className="text-[15px] font-semibold text-[#1E4E8C] leading-[1.45]">
+                    {payText}
+                  </p>
+                )}
+                {job.panVerified === true && (
+                  <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold bg-[#E8F8EE] text-[#146C3B] border border-[#CBEAD7] whitespace-nowrap shrink-0">
+                    <ShieldCheck className="w-3 h-3 shrink-0" strokeWidth={2} aria-hidden="true" />
+                    <span>{copy.panVerifiedBadge}</span>
+                  </span>
+                )}
+              </div>
             )}
           </div>
           {statusBadge}

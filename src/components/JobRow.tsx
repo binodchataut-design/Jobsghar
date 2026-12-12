@@ -1,4 +1,4 @@
-import { Calendar, Clock, ExternalLink, MapPin, MessageCircle, Phone, Star } from 'lucide-react';
+import { Calendar, Clock, ExternalLink, MapPin, MessageCircle, Phone, ShieldCheck, Star } from 'lucide-react';
 import type { Job } from '../types/portal';
 import { formatJobLocation } from '../types/portal';
 import { Link, useRouter } from '../lib/router';
@@ -110,6 +110,12 @@ export function JobRow({
             </div>
 
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-[#5B6B7E]">
+              {job.panVerified === true && (
+                <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold bg-[#E8F8EE] text-[#146C3B] border border-[#CBEAD7] whitespace-nowrap shrink-0">
+                  <ShieldCheck className="w-3 h-3 shrink-0" strokeWidth={2} aria-hidden="true" />
+                  <span>{copy.panVerifiedBadge}</span>
+                </span>
+              )}
               {displayLocation && (
                 <span className="inline-flex items-center gap-1 font-medium text-[#1F2A37]">
                   <MapPin className="w-3.5 h-3.5 text-[#0F766E] shrink-0" aria-hidden="true" />

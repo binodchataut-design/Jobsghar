@@ -302,6 +302,13 @@ export function JobDetailHeader({
                 )}
               </div>
 
+              {job.category === 'Skilled & Field' && job.panVerified === true && (
+                <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold bg-[#E8F8EE] text-[#146C3B] border border-[#CBEAD7] whitespace-nowrap">
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                  <span>{copy.panVerifiedBadge}</span>
+                </span>
+              )}
+
               {fresh && (
                 <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold bg-[#EAF3FC] text-[#1E4E8C] whitespace-nowrap">
                   {copy.newBadge}

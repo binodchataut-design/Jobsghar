@@ -155,6 +155,13 @@ export async function fetchPublishedJobsPublicRest(): Promise<Job[]> {
     const rawDeadlineAuto = getOptBool(f, 'deadlineAuto');
     const deadlineAuto =
       typeof rawDeadlineAuto === 'boolean' ? rawDeadlineAuto : !rawDeadline ? true : undefined;
+    const rawSubmittedVia = getOptStr(f, 'submittedVia');
+    const submittedVia =
+      rawSubmittedVia === 'public-form' ||
+      rawSubmittedVia === 'field-form' ||
+      rawSubmittedVia === 'admin'
+        ? rawSubmittedVia
+        : undefined;
     return {
       id,
       slug: getStr(f, 'slug') || id,
@@ -182,6 +189,8 @@ export async function fetchPublishedJobsPublicRest(): Promise<Job[]> {
       publishedAt,
       status: (getStr(f, 'status') || 'published') as RecordStatus,
       featured: getBool(f, 'featured'),
+      submittedVia,
+      panVerified: getOptBool(f, 'panVerified'),
       authorId: getOptStr(f, 'authorId'),
     };
   });

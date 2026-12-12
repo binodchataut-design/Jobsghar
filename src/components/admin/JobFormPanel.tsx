@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { ArrowLeft, Upload, Link2, Trash2, Check } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import type {
@@ -8,6 +8,7 @@ import type {
   ExperienceLevel,
   RecordStatus,
   CompanyLogoRecord,
+  SubmissionContact,
 } from '../../types/portal';
 import {
   JOB_CATEGORIES,
@@ -21,9 +22,15 @@ import {
 } from '../../types/portal';
 import { addDaysAd, adToBs, getTodayNepalAd } from '../../lib/bsDate';
 import { processCompanyLogoFile, slugifyCompanyLogoId } from '../../lib/imageProcessor';
-import { uploadCompanyLogoAdmin, createJobAdmin, updateJobAdmin } from '../../lib/firebase';
+import {
+  uploadCompanyLogoAdmin,
+  createJobAdmin,
+  updateJobAdmin,
+  fetchSubmissionContactAdmin,
+} from '../../lib/firebase';
 import { CompanyLogo } from '../CompanyLogo';
 import { FormattingTextarea } from './FormattingTextarea';
+import { PanVerificationPanel } from './PanVerificationPanel';
 
 type AdminJobFieldKey =
   | 'title'
@@ -42,7 +49,8 @@ type AdminJobFieldKey =
   | 'contactPhone'
   | 'howToApply'
   | 'companyWebsite'
-  | 'aboutCompany';
+  | 'aboutCompany'
+  | 'panVerified';
 
 const ADMIN_FIELD_IDS: Record<AdminJobFieldKey, string> = {
   title: 'job-title',
@@ -62,6 +70,7 @@ const ADMIN_FIELD_IDS: Record<AdminJobFieldKey, string> = {
   howToApply: 'job-apply',
   companyWebsite: 'job-company-website',
   aboutCompany: 'job-about-company',
+  panVerified: 'job-pan-verified',
 };
 
 function generateJobSlug(title: string): string {
@@ -143,12 +152,46 @@ export function JobFormPanel({
   const [deadline, setDeadline] = useState(
     editingJob && !editingJob.deadlineAuto ? editingJob.deadline || '' : ''
   );
+  const isFieldFormJob = editingJob?.submittedVia === 'field-form';
   const [status, setStatus] = useState<RecordStatus>(editingJob?.status || 'published');
   const [featured, setFeatured] = useState<boolean>(editingJob?.featured ?? false);
+  const [panVerified, setPanVerified] = useState<boolean>(Boolean(editingJob?.panVerified));
+  const [panContact, setPanContact] = useState<SubmissionContact | null>(null);
+  const [panLoading, setPanLoading] = useState<boolean>(false);
+  const [panLoadError, setPanLoadError] = useState<string>('');
 
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<AdminJobFieldKey, string>>>({});
+
+  useEffect(() => {
+    if (!editingJob?.id || editingJob.submittedVia !== 'field-form') {
+      setPanContact(null);
+      setPanLoading(false);
+      setPanLoadError('');
+      return;
+    }
+    let active = true;
+    setPanLoading(true);
+    setPanLoadError('');
+    fetchSubmissionContactAdmin(editingJob.id)
+      .then((contact) => {
+        if (!active) return;
+        setPanContact(contact);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setPanLoadError(
+          err instanceof Error ? err.message : 'Unable to load private PAN details.'
+        );
+      })
+      .finally(() => {
+        if (active) setPanLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [editingJob?.id, editingJob?.submittedVia]);
 
   const deadlineBs = useMemo(() => (deadline ? adToBs(deadline) : null), [deadline]);
 
@@ -335,6 +378,11 @@ export function JobFormPanel({
       errs.aboutCompany = 'About the Company must be 3,000 characters or shorter.';
     }
 
+    if (isFieldFormJob && status === 'published' && !panVerified) {
+      errs.panVerified =
+        'Cannot publish a Skilled & Field job until PAN is checked on IRD and "PAN verified" is ticked.';
+    }
+
     return errs;
   };
 
@@ -343,7 +391,11 @@ export function JobFormPanel({
     const validationErrors = validate();
     const errorKeys = Object.keys(validationErrors) as AdminJobFieldKey[];
     if (errorKeys.length > 0) {
-      setFormError('');
+      setFormError(
+        validationErrors.panVerified
+          ? validationErrors.panVerified
+          : ''
+      );
       setFieldErrors(validationErrors);
       const firstEl = document.getElementById(ADMIN_FIELD_IDS[errorKeys[0]]);
       firstEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -394,6 +446,7 @@ export function JobFormPanel({
       publishedAt,
       status,
       featured,
+      ...(isFieldFormJob ? { panVerified } : {}),
     };
 
     try {
@@ -1112,6 +1165,28 @@ export function JobFormPanel({
         />
       </div>
 
+      {isFieldFormJob && (
+        <div className="pt-2 border-t border-[#E2ECF7]">
+          <PanVerificationPanel
+            panNumber={panContact?.panNumber}
+            contactName={panContact?.contactName}
+            contactPhone={panContact?.contactPhone}
+            loading={panLoading}
+            loadError={panLoadError}
+            panVerified={panVerified}
+            checkboxId="job-pan-verified"
+            blockingError={fieldErrors.panVerified}
+            onToggleVerified={(checked) => {
+              setPanVerified(checked);
+              clearFieldError('panVerified');
+              if (checked && formError.includes('PAN verified')) {
+                setFormError('');
+              }
+            }}
+          />
+        </div>
+      )}
+
       {/* Status & Featured */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center pt-2 border-t border-[#E2ECF7]">
         <div className="space-y-1.5">
@@ -1121,7 +1196,14 @@ export function JobFormPanel({
           <select
             id="job-status"
             value={status}
-            onChange={(e) => setStatus(e.target.value as RecordStatus)}
+            onChange={(e) => {
+              const nextStatus = e.target.value as RecordStatus;
+              setStatus(nextStatus);
+              if (nextStatus !== 'published') {
+                clearFieldError('panVerified');
+                if (formError.includes('PAN verified')) setFormError('');
+              }
+            }}
             className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
           >
             <option value="published">published (visible to everyone)</option>

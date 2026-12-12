@@ -84,7 +84,8 @@ export interface Job {
   updatedAt?: string;
   status: RecordStatus;
   featured: boolean;
-  submittedVia?: 'public-form' | 'admin';
+  submittedVia?: 'public-form' | 'field-form' | 'admin';
+  panVerified?: boolean;
   authorId?: string;
 }
 
@@ -123,8 +124,10 @@ export interface SubmissionContact {
   id: string;
   jobId: string;
   company: string;
+  contactName?: string;
   contactEmail?: string;
   contactPhone?: string;
+  panNumber?: string;
   submittedAt?: string;
   authorId?: string;
 }

@@ -460,6 +460,7 @@ export const SITE_COPY = {
     jobCard: {
       newBadge: 'New',
       featuredBadge: 'Featured',
+      panVerifiedBadge: 'PAN verified',
       expiredBadge: 'Expired',
       closingToday: 'Closing today',
       oneDayLeft: '1 day left',
@@ -725,6 +726,7 @@ export const SITE_COPY = {
       updatedOneDayAgo: 'Updated 1 day ago',
       updatedDaysAgo: (n: string) => `Updated ${n} days ago`,
       reviewedByBadge: 'Reviewed by JobsGhar',
+      panVerifiedBadge: 'PAN verified',
       reviewedByPopover:
         'Every job is checked by our team before it is published. We never ask job seekers for money.',
       applicationDeadlineLabel: 'Application deadline',
@@ -1842,6 +1844,7 @@ export const SITE_COPY = {
     jobCard: {
       newBadge: 'नयाँ',
       featuredBadge: 'विशेष',
+      panVerifiedBadge: 'PAN प्रमाणित',
       expiredBadge: 'म्याद सकियो',
       closingToday: 'आज अन्तिम दिन',
       oneDayLeft: '१ दिन बाँकी',
@@ -2107,6 +2110,7 @@ export const SITE_COPY = {
       updatedOneDayAgo: '१ दिनअघि अद्यावधिक',
       updatedDaysAgo: (n: string) => `${n} दिनअघि अद्यावधिक`,
       reviewedByBadge: 'जबसघरद्वारा समीक्षित',
+      panVerifiedBadge: 'PAN प्रमाणित',
       reviewedByPopover:
         'प्रकाशन गर्नुअघि हाम्रो टोलीले हरेक रोजगारी जाँच गर्छ। हामी रोजगारी खोज्नेहरूसँग कहिल्यै पैसा माग्दैनौं।',
       applicationDeadlineLabel: 'आवेदन दिने अन्तिम मिति',

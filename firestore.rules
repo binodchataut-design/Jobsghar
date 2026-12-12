@@ -142,7 +142,7 @@ service cloud.firestore {
           'howToApply', 'applyEmail', 'applyUrl', 'contactPhone',
           'aboutCompany', 'companyWebsite',
           'deadline', 'deadlineAuto', 'publishedAt',
-          'status', 'featured', 'submittedVia', 'authorId', 'createdAt', 'updatedAt'
+          'status', 'featured', 'submittedVia', 'panVerified', 'authorId', 'createdAt', 'updatedAt'
         ])
         && data.slug is string && data.slug.size() >= 3 && data.slug.size() <= 160 && data.slug.matches('^[a-z0-9\\-]+$')
         && data.title is string && data.title.size() >= 3 && data.title.size() <= 140
@@ -176,7 +176,8 @@ service cloud.firestore {
         && (!('publishedAt' in data) || isValidDateStr(data.publishedAt))
         && isValidStatus(data.status)
         && (!('featured' in data) || data.featured is bool)
-        && (!('submittedVia' in data) || (data.submittedVia is string && data.submittedVia.size() >= 5 && data.submittedVia.size() <= 20 && data.submittedVia in ['public-form', 'admin']))
+        && (!('submittedVia' in data) || (data.submittedVia is string && data.submittedVia.size() >= 5 && data.submittedVia.size() <= 20 && data.submittedVia in ['public-form', 'field-form', 'admin']))
+        && (!('panVerified' in data) || data.panVerified is bool)
         && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128;
     }
 
@@ -185,7 +186,8 @@ service cloud.firestore {
         && data.status == 'pending'
         && (!('featured' in data) || data.featured == false)
         && data.authorId == 'public'
-        && (!('submittedVia' in data) || data.submittedVia == 'public-form')
+        && (!('submittedVia' in data) || data.submittedVia in ['public-form', 'field-form'])
+        && (!('panVerified' in data) || data.panVerified == false)
         && (!('description' in data) || data.description.size() <= 5000)
         && !('applyEmail' in data)
         && !('requirements' in data)
@@ -206,12 +208,14 @@ service cloud.firestore {
           'jobId', 'company', 'authorId', 'submittedAt'
         ])
         && data.keys().hasOnly([
-          'jobId', 'company', 'contactEmail', 'contactPhone', 'authorId', 'submittedAt'
+          'jobId', 'company', 'contactName', 'contactEmail', 'contactPhone', 'panNumber', 'authorId', 'submittedAt'
         ])
         && isRandomPublicId(data.jobId)
         && data.company is string && data.company.size() >= 2 && data.company.size() <= 120
+        && (!('contactName' in data) || (data.contactName is string && data.contactName.size() >= 2 && data.contactName.size() <= 80))
         && (!('contactEmail' in data) || isValidEmail(data.contactEmail))
         && (!('contactPhone' in data) || isValidPhone(data.contactPhone))
+        && (!('panNumber' in data) || (data.panNumber is string && data.panNumber.size() == 9 && data.panNumber.matches('^[0-9]{9}$')))
         && data.authorId is string && data.authorId == 'public';
     }
 
@@ -454,7 +458,12 @@ service cloud.firestore {
           isValidJob(incoming())
           && isValidPublicJobCreate(incoming(), jobId)
         );
-      allow update, delete: if isStaff();
+      allow update: if isAdmin()
+        || (
+          isStaff()
+          && !incoming().diff(existing()).affectedKeys().hasAny(['panVerified'])
+        );
+      allow delete: if isStaff();
     }
 
     match /submissionContacts/{contactId} {

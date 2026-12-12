@@ -667,6 +667,8 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
         deadline: resolvedDeadline,
         deadlineAuto: true,
         todayAd,
+        submittedVia: 'field-form',
+        contactName: cleanContact,
         contactPhone: cleanPhone,
         publicContactPhone: cleanPhone,
         panNumber: localPanNumber,

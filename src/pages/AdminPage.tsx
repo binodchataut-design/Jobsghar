@@ -26,6 +26,10 @@ import {
   Settings,
   FileText,
   Home,
+  Copy,
+  Check,
+  ShieldCheck,
+  User as UserIcon,
 } from 'lucide-react';
 import { useRouter } from '../lib/router';
 import {
@@ -49,6 +53,7 @@ import {
   approvePendingJobAdmin,
   rejectPendingJobAdmin,
   fetchSubmissionContactAdmin,
+  updateJobPanVerifiedAdmin,
   removeLegacyApplyEmailsAdmin,
   describeFirestoreFailure,
 } from '../lib/firebase';
@@ -84,6 +89,7 @@ import { TenderFormPanel } from '../components/admin/TenderFormPanel';
 import { BlogFormPanel } from '../components/admin/BlogFormPanel';
 import { PagesSettingsPanel, type PagesSubTab } from '../components/admin/PagesSettingsPanel';
 import { ResumeAdminPanel } from '../components/admin/ResumeAdminPanel';
+import { PanVerificationPanel, IRD_PAN_SEARCH_URL } from '../components/admin/PanVerificationPanel';
 
 type AdminTab = 'dashboard' | 'pending' | 'jobs' | 'tenders' | 'blog' | 'resume' | 'pages';
 
@@ -168,10 +174,16 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
   // Pending tab edit/preview/contact states
   const [pendingEditingJob, setPendingEditingJob] = useState<Job | null>(null);
   const [previewJob, setPreviewJob] = useState<Job | null>(null);
+  const [previewPanError, setPreviewPanError] = useState('');
+  const [pendingFieldContacts, setPendingFieldContacts] = useState<
+    Record<string, { loading: boolean; contact: SubmissionContact | null; error?: string }>
+  >({});
+  const [panUpdatingId, setPanUpdatingId] = useState<string | null>(null);
   const [contactModalJob, setContactModalJob] = useState<Job | null>(null);
   const [contactLoading, setContactLoading] = useState(false);
   const [contactDetails, setContactDetails] = useState<SubmissionContact | null>(null);
   const [contactError, setContactError] = useState('');
+  const [contactPanCopied, setContactPanCopied] = useState(false);
 
   // Delete / reject confirmation modal
   const [deleteTarget, setDeleteTarget] = useState<{
@@ -380,6 +392,63 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
         return keyB.localeCompare(keyA);
       });
   }, [jobs]);
+
+  const fieldFormContactTargets = useMemo(() => {
+    const map = new Map<string, Job>();
+    for (const j of pendingJobsList) {
+      if (j.submittedVia === 'field-form') map.set(j.id, j);
+    }
+    if (previewJob && previewJob.submittedVia === 'field-form') {
+      map.set(previewJob.id, previewJob);
+    }
+    return Array.from(map.values());
+  }, [pendingJobsList, previewJob]);
+
+  useEffect(() => {
+    if (!user) {
+      setPendingFieldContacts({});
+      return;
+    }
+    const missing = fieldFormContactTargets.filter((j) => !pendingFieldContacts[j.id]);
+    if (missing.length === 0) return;
+
+    let active = true;
+    setPendingFieldContacts((prev) => {
+      const next = { ...prev };
+      for (const j of missing) {
+        if (!next[j.id]) {
+          next[j.id] = { loading: true, contact: null };
+        }
+      }
+      return next;
+    });
+
+    for (const j of missing) {
+      fetchSubmissionContactAdmin(j.id)
+        .then((contact) => {
+          if (!active) return;
+          setPendingFieldContacts((prev) => ({
+            ...prev,
+            [j.id]: { loading: false, contact },
+          }));
+        })
+        .catch((err) => {
+          if (!active) return;
+          setPendingFieldContacts((prev) => ({
+            ...prev,
+            [j.id]: {
+              loading: false,
+              contact: null,
+              error: err instanceof Error ? err.message : 'Unable to load private PAN details.',
+            },
+          }));
+        });
+    }
+
+    return () => {
+      active = false;
+    };
+  }, [user, fieldFormContactTargets, pendingFieldContacts]);
 
   // Dashboard metrics (Pending Jobs count comes directly from pendingJobsList)
   const metrics = useMemo(() => {
@@ -747,6 +816,16 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
     currentStatus: RecordStatus
   ) => {
     const nextStatus: RecordStatus = currentStatus === 'published' ? 'pending' : 'published';
+    if (col === 'jobs' && nextStatus === 'published') {
+      const targetJob = jobs.find((j) => j.id === id);
+      if (targetJob?.submittedVia === 'field-form' && !targetJob.panVerified) {
+        setFeedback('');
+        setError(
+          `Cannot publish "${targetJob.title}". Verify the employer's PAN on IRD and tick "PAN verified" first.`
+        );
+        return;
+      }
+    }
     setBusy(true);
     setError('');
     setFeedback('');
@@ -784,17 +863,55 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
     }
   };
 
-  const handleApprovePending = async (job: Job) => {
+  const handleTogglePanVerified = async (job: Job, nextVerified: boolean) => {
+    setPanUpdatingId(job.id);
+    setError('');
+    setFeedback('');
+    setPreviewPanError('');
+    try {
+      await updateJobPanVerifiedAdmin(job.id, nextVerified);
+      setJobs((prev) =>
+        prev.map((item) => (item.id === job.id ? { ...item, panVerified: nextVerified } : item))
+      );
+      setPreviewJob((prev) =>
+        prev && prev.id === job.id ? { ...prev, panVerified: nextVerified } : prev
+      );
+      setFeedback(
+        nextVerified
+          ? `Marked PAN as verified for "${job.title}".`
+          : `Removed PAN verified mark for "${job.title}".`
+      );
+      onDataChanged();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not update PAN verification status.');
+    } finally {
+      setPanUpdatingId(null);
+    }
+  };
+
+  const handleApprovePending = async (job: Job): Promise<boolean> => {
+    if (job.submittedVia === 'field-form' && !job.panVerified) {
+      setFeedback('');
+      const msg = `Cannot approve or publish "${job.title}" yet. Verify the employer's PAN on IRD and tick "PAN verified" first.`;
+      setError(msg);
+      if (previewJob && previewJob.id === job.id) {
+        setPreviewPanError(msg);
+      }
+      return false;
+    }
     setBusy(true);
     setError('');
     setFeedback('');
+    setPreviewPanError('');
     try {
       await approvePendingJobAdmin(job.id, todayAd);
       setFeedback(`Approved and published "${job.title}" (published date: ${todayAd}).`);
       await loadAdminRecords();
       onDataChanged();
+      return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not approve pending job.');
+      return false;
     } finally {
       setBusy(false);
     }
@@ -804,6 +921,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
     setContactModalJob(job);
     setContactDetails(null);
     setContactError('');
+    setContactPanCopied(false);
     setContactLoading(true);
     try {
       const contact = await fetchSubmissionContactAdmin(job.id);
@@ -1478,8 +1596,15 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                       <div className="space-y-3">
                         {pendingJobsList.map((job) => {
                           const deadlineDual = formatDualDate(job.deadline);
+                          const isFieldForm = job.submittedVia === 'field-form';
                           const isPublicSubmission =
-                            job.submittedVia === 'public-form' || job.authorId === 'public';
+                            job.submittedVia === 'public-form' ||
+                            isFieldForm ||
+                            job.authorId === 'public';
+                          const fieldContactEntry = isFieldForm
+                            ? pendingFieldContacts[job.id]
+                            : undefined;
+                          const isBlockedByPan = isFieldForm && !job.panVerified;
                           return (
                             <div
                               key={job.id}
@@ -1495,7 +1620,9 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                       </h3>
                                       {isPublicSubmission && (
                                         <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#EAF3FC] border border-[#D4E6FA] text-[#1E4E8C] text-xs font-semibold">
-                                          Submitted via public form
+                                          {isFieldForm
+                                            ? 'Submitted via field form'
+                                            : 'Submitted via public form'}
                                         </span>
                                       )}
                                       {isJobIncomplete(job) && (
@@ -1521,11 +1648,30 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                 </div>
                               </div>
 
+                              {isFieldForm && (
+                                <PanVerificationPanel
+                                  panNumber={fieldContactEntry?.contact?.panNumber}
+                                  contactName={fieldContactEntry?.contact?.contactName}
+                                  contactPhone={fieldContactEntry?.contact?.contactPhone}
+                                  loading={fieldContactEntry?.loading ?? true}
+                                  loadError={fieldContactEntry?.error}
+                                  panVerified={Boolean(job.panVerified)}
+                                  updatingVerified={panUpdatingId === job.id}
+                                  checkboxId={`pending-pan-${job.id}`}
+                                  onToggleVerified={(checked) =>
+                                    void handleTogglePanVerified(job, checked)
+                                  }
+                                />
+                              )}
+
                               <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E2ECF7]">
                                 <button
                                   type="button"
                                   disabled={busy}
-                                  onClick={() => setPreviewJob(job)}
+                                  onClick={() => {
+                                    setPreviewPanError('');
+                                    setPreviewJob(job);
+                                  }}
                                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
                                 >
                                   <Eye className="w-3.5 h-3.5" />
@@ -1535,8 +1681,18 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                 <button
                                   type="button"
                                   disabled={busy}
+                                  aria-disabled={isBlockedByPan}
+                                  title={
+                                    isBlockedByPan
+                                      ? 'Verify PAN on IRD and tick "PAN verified" first'
+                                      : undefined
+                                  }
                                   onClick={() => handleApprovePending(job)}
-                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white cursor-pointer disabled:opacity-50"
+                                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer disabled:opacity-50 ${
+                                    isBlockedByPan
+                                      ? 'bg-slate-200 hover:bg-slate-300 text-slate-700 border border-slate-300'
+                                      : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                                  }`}
                                 >
                                   <CheckCircle className="w-3.5 h-3.5" />
                                   <span>Approve &amp; Publish</span>
@@ -1685,6 +1841,22 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                           Submitted via public form
                                         </span>
                                       )}
+                                      {job.submittedVia === 'field-form' && (
+                                        <>
+                                          <span className="text-xs font-semibold text-[#2F73BF]">
+                                            Submitted via field form
+                                          </span>
+                                          <span
+                                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold ${
+                                              job.panVerified
+                                                ? 'bg-[#E8F8EE] text-[#146C3B]'
+                                                : 'bg-[#FEF3DC] text-[#9A5B00]'
+                                            }`}
+                                          >
+                                            {job.panVerified ? 'PAN verified' : 'PAN unverified'}
+                                          </span>
+                                        </>
+                                      )}
                                       {isJobIncomplete(job) && (
                                         <span className="inline-block px-2 py-0.5 rounded-md bg-[#FEF3DC] text-[#9A5B00] text-xs font-semibold">
                                           Incomplete listing
@@ -1811,6 +1983,22 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                   <span className="text-xs font-semibold text-[#2F73BF]">
                                     Submitted via public form
                                   </span>
+                                )}
+                                {job.submittedVia === 'field-form' && (
+                                  <>
+                                    <span className="text-xs font-semibold text-[#2F73BF]">
+                                      Submitted via field form
+                                    </span>
+                                    <span
+                                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold ${
+                                        job.panVerified
+                                          ? 'bg-[#E8F8EE] text-[#146C3B]'
+                                          : 'bg-[#FEF3DC] text-[#9A5B00]'
+                                      }`}
+                                    >
+                                      {job.panVerified ? 'PAN verified' : 'PAN unverified'}
+                                    </span>
+                                  </>
                                 )}
                                 {isJobIncomplete(job) && (
                                   <span className="inline-block px-2 py-0.5 rounded-md bg-[#FEF3DC] text-[#9A5B00] text-xs font-semibold">
@@ -2661,10 +2849,28 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
               </p>
             )}
 
+            {previewJob.submittedVia === 'field-form' && (
+              <PanVerificationPanel
+                panNumber={pendingFieldContacts[previewJob.id]?.contact?.panNumber}
+                contactName={pendingFieldContacts[previewJob.id]?.contact?.contactName}
+                contactPhone={pendingFieldContacts[previewJob.id]?.contact?.contactPhone}
+                loading={pendingFieldContacts[previewJob.id]?.loading ?? true}
+                loadError={pendingFieldContacts[previewJob.id]?.error}
+                panVerified={Boolean(previewJob.panVerified)}
+                updatingVerified={panUpdatingId === previewJob.id}
+                checkboxId={`preview-pan-${previewJob.id}`}
+                blockingError={previewPanError}
+                onToggleVerified={(checked) => void handleTogglePanVerified(previewJob, checked)}
+              />
+            )}
+
             <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-[#E2ECF7]">
               <button
                 type="button"
-                onClick={() => setPreviewJob(null)}
+                onClick={() => {
+                  setPreviewPanError('');
+                  setPreviewJob(null);
+                }}
                 className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-[#1F2A37] cursor-pointer"
               >
                 Close
@@ -2672,12 +2878,20 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
               <button
                 type="button"
                 disabled={busy}
+                aria-disabled={
+                  previewJob.submittedVia === 'field-form' && !previewJob.panVerified
+                }
                 onClick={async () => {
-                  const target = previewJob;
-                  setPreviewJob(null);
-                  await handleApprovePending(target);
+                  const ok = await handleApprovePending(previewJob);
+                  if (ok) {
+                    setPreviewJob(null);
+                  }
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-sm font-semibold text-white cursor-pointer disabled:opacity-50"
+                className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold cursor-pointer disabled:opacity-50 ${
+                  previewJob.submittedVia === 'field-form' && !previewJob.panVerified
+                    ? 'bg-slate-200 hover:bg-slate-300 text-slate-700 border border-slate-300'
+                    : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                }`}
               >
                 <CheckCircle className="w-4 h-4" />
                 Approve &amp; Publish
@@ -2725,13 +2939,25 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
               <p className="text-xs sm:text-sm text-rose-800 bg-rose-50 border border-rose-200 rounded-xl p-3">
                 {contactError}
               </p>
-            ) : !contactDetails || (!contactDetails.contactEmail && !contactDetails.contactPhone) ? (
+            ) : !contactDetails ||
+              (!contactDetails.contactEmail &&
+                !contactDetails.contactPhone &&
+                !contactDetails.contactName &&
+                !contactDetails.panNumber) ? (
               <p className="text-sm text-[#5B6B7E] bg-[#F8FBFF] border border-[#E2ECF7] rounded-xl p-4">
                 No private submission contact was recorded for this job (contact fields are optional
                 on the public form, or it may have been created in Admin).
               </p>
             ) : (
               <div className="space-y-3 bg-[#F8FBFF] border border-[#E2ECF7] rounded-2xl p-4 text-sm">
+                {contactDetails.contactName && (
+                  <div className="flex items-center gap-2.5">
+                    <UserIcon className="w-4 h-4 text-[#2F73BF] shrink-0" />
+                    <span className="font-medium text-[#1F2A37]">
+                      {contactDetails.contactName}
+                    </span>
+                  </div>
+                )}
                 {contactDetails.contactEmail && (
                   <div className="flex items-center gap-2.5">
                     <Mail className="w-4 h-4 text-[#2F73BF] shrink-0" />
@@ -2751,6 +2977,52 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                       className="font-medium text-[#1F2A37] hover:underline tabular-nums"
                     >
                       {contactDetails.contactPhone}
+                    </a>
+                  </div>
+                )}
+                {contactDetails.panNumber && (
+                  <div className="pt-2 border-t border-[#E2ECF7] space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <ShieldCheck className="w-4 h-4 text-[#146C3B] shrink-0" />
+                      <span className="text-xs font-semibold text-[#5B6B7E]">PAN:</span>
+                      <code className="px-2 py-0.5 rounded bg-white border border-[#DCE8F6] font-mono font-bold text-[#1E4E8C] tracking-wider select-all">
+                        {contactDetails.panNumber}
+                      </code>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (!contactDetails.panNumber) return;
+                          try {
+                            await navigator.clipboard.writeText(contactDetails.panNumber);
+                            setContactPanCopied(true);
+                            setTimeout(() => setContactPanCopied(false), 2000);
+                          } catch {
+                            // Ignore clipboard error
+                          }
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
+                      >
+                        {contactPanCopied ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-700" />
+                            <span className="text-emerald-700">Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" />
+                            <span>Copy</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <a
+                      href={IRD_PAN_SEARCH_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E4E8C] hover:underline"
+                    >
+                      <span>Check PAN on IRD</span>
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                     </a>
                   </div>
                 )}
