@@ -3,6 +3,7 @@ import {
   Check,
   CheckCircle,
   Copy,
+  Eye,
   ExternalLink,
   EyeOff,
   PhoneCall,
@@ -10,7 +11,12 @@ import {
   ShieldCheck,
   UserCheck,
 } from 'lucide-react';
-import type { EmployerProfile, KaamWorkTypeKey, WorkerStatus } from '../../types/portal';
+import type {
+  EmployerProfile,
+  KaamWorkTypeKey,
+  WorkerReveal,
+  WorkerStatus,
+} from '../../types/portal';
 import type { WorkerWithContact } from '../../lib/kaamAdmin';
 import { isWorkerAvailableToday } from '../../lib/workerAvailability';
 import { IRD_PAN_SEARCH_URL } from './PanVerificationPanel';
@@ -275,6 +281,8 @@ export function EmployersQueuePanel({
 
 export function WorkersQueuePanel({
   workers,
+  employers = [],
+  reveals = [],
   todayAd,
   busyId,
   loadError,
@@ -282,6 +290,8 @@ export function WorkersQueuePanel({
   onSetStatus,
 }: {
   workers: WorkerWithContact[];
+  employers?: EmployerProfile[];
+  reveals?: WorkerReveal[];
   todayAd: string;
   busyId: string | null;
   loadError: { reason: string; technicalLine: string } | null;
@@ -293,6 +303,13 @@ export function WorkersQueuePanel({
   const pendingWorkers = workers.filter((w) => w.status === 'pending');
   const activeWorkers = workers.filter((w) => w.status === 'active');
   const hiddenWorkers = workers.filter((w) => w.status === 'hidden');
+
+  const revealCountByWorker = new Map<string, number>();
+  for (const rev of reveals) {
+    revealCountByWorker.set(rev.workerId, (revealCountByWorker.get(rev.workerId) || 0) + 1);
+  }
+  const employerByUid = new Map(employers.map((emp) => [emp.id, emp]));
+  const workerById = new Map(workers.map((w) => [w.id, w]));
 
   if (loadError) {
     return (
@@ -361,6 +378,10 @@ export function WorkersQueuePanel({
                           <PhoneCall className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
                           <span>{w.phone || 'No phone in workerContacts'}</span>
                           {w.whatsappViber ? ' (WhatsApp/Viber)' : ''}
+                        </span>
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-[#EAF3FC] text-[#1E4E8C] tabular-nums">
+                          <Eye className="w-3 h-3" aria-hidden="true" />
+                          <span>Reveals: {revealCountByWorker.get(w.id) || 0}</span>
                         </span>
                       </div>
 
@@ -458,6 +479,10 @@ export function WorkersQueuePanel({
                           Paused by worker
                         </span>
                       )}
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-[#EAF3FC] text-[#1E4E8C] tabular-nums">
+                        <Eye className="w-3 h-3" aria-hidden="true" />
+                        <span>Reveals: {revealCountByWorker.get(w.id) || 0}</span>
+                      </span>
                     </div>
                     <p className="text-xs text-[#5B6B7E]">
                       {w.workTypes.map((wt) => WORK_TYPE_LABELS[wt] || wt).join(', ')} ·{' '}
@@ -511,6 +536,10 @@ export function WorkersQueuePanel({
                         <span className="inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">
                           Hidden
                         </span>
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-[#EAF3FC] text-[#1E4E8C] tabular-nums">
+                          <Eye className="w-3 h-3" aria-hidden="true" />
+                          <span>Reveals: {revealCountByWorker.get(w.id) || 0}</span>
+                        </span>
                       </div>
                       <p className="text-xs text-[#5B6B7E]">
                         {w.workTypes.map((wt) => WORK_TYPE_LABELS[wt] || wt).join(', ')} ·{' '}
@@ -533,6 +562,66 @@ export function WorkersQueuePanel({
           )}
         </div>
       )}
+
+      {/* Recent Contact Reveals Audit Log */}
+      <div className="space-y-3 pt-2 border-t border-[#E2ECF7]">
+        <div>
+          <h3 className="font-heading text-base font-bold text-[#1F2A37]">
+            Recent Contact Reveals ({reveals.length})
+          </h3>
+          <p className="text-xs text-[#5B6B7E]">
+            Immutable audit log recorded whenever a PAN-verified employer reveals a worker phone
+            number.
+          </p>
+        </div>
+
+        {reveals.length === 0 ? (
+          <p className="text-xs sm:text-sm text-[#5B6B7E]">No contact reveals logged yet.</p>
+        ) : (
+          <div className="rounded-2xl border border-[#E2ECF7] bg-white overflow-x-auto">
+            <table className="w-full text-left text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr className="bg-[#F8FBFF] border-b border-[#E2ECF7] text-xs font-semibold text-[#5B6B7E]">
+                  <th className="py-2.5 px-3.5">Employer</th>
+                  <th className="py-2.5 px-3.5">Worker</th>
+                  <th className="py-2.5 px-3.5">Revealed at</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2ECF7]">
+                {reveals.slice(0, 50).map((rev) => {
+                  const emp = employerByUid.get(rev.employerUid);
+                  const worker = workerById.get(rev.workerId);
+                  return (
+                    <tr key={rev.id} className="hover:bg-[#F8FBFF]/60">
+                      <td className="py-2.5 px-3.5 text-[#1F2A37]">
+                        <span className="font-semibold">
+                          {emp?.businessName || 'Employer'}
+                        </span>
+                        <span className="block text-[11px] font-mono text-[#5B6B7E]">
+                          {emp?.panNumber ? `PAN ${emp.panNumber} · ` : ''}
+                          {rev.employerUid.slice(-8)}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-3.5 text-[#1F2A37]">
+                        <span className="font-semibold">
+                          {worker?.firstName || 'Worker'}
+                        </span>
+                        <span className="block text-[11px] text-[#5B6B7E]">
+                          {worker?.district ? `${worker.district} · ` : ''}
+                          <span className="font-mono">{rev.workerId.slice(-8)}</span>
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-3.5 text-xs text-[#5B6B7E] tabular-nums whitespace-nowrap">
+                        {formatDateLabel(rev.createdAt)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

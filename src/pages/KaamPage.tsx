@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  CheckCircle2,
   ChevronRight,
   Hammer,
   MapPin,
   Phone,
   ShieldCheck,
+  UserPlus,
   Users,
   Zap,
 } from 'lucide-react';
@@ -93,6 +95,60 @@ export function KaamPage({
   const [selectedRole, setSelectedRole] = useState<WorkTypeChipKey | ''>('');
   const [selectedDistrict, setSelectedDistrict] = useState('');
   const [urgentOnly, setUrgentOnly] = useState(false);
+  const [liveWorkerStats, setLiveWorkerStats] = useState<{
+    availableToday: number;
+    totalActive: number;
+  } | null>(null);
+
+  // Only load worker availability counts for signed-in PAN-verified employers.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let active = true;
+    let unsub: (() => void) | undefined;
+
+    import('../lib/employerProfile')
+      .then(({ subscribeEmployerAuth, fetchOwnEmployerProfile }) => {
+        if (!active) return;
+        unsub = subscribeEmployerAuth((user) => {
+          if (!active) return;
+          if (!user || user.isAnonymous) {
+            setLiveWorkerStats(null);
+            return;
+          }
+          fetchOwnEmployerProfile(user.uid)
+            .then((profile) => {
+              if (!active) return;
+              if (!profile || !profile.verified) {
+                setLiveWorkerStats(null);
+                return;
+              }
+              return Promise.all([
+                import('../lib/workersBoard'),
+                import('../lib/workerAvailability'),
+              ]).then(([{ fetchActiveWorkersForBoard }, { isWorkerAvailableToday }]) =>
+                fetchActiveWorkersForBoard().then((list) => {
+                  if (!active) return;
+                  const availableToday = list.filter((w) =>
+                    isWorkerAvailableToday(w, todayAd)
+                  ).length;
+                  setLiveWorkerStats({ availableToday, totalActive: list.length });
+                })
+              );
+            })
+            .catch(() => {
+              if (active) setLiveWorkerStats(null);
+            });
+        });
+      })
+      .catch(() => {
+        if (active) setLiveWorkerStats(null);
+      });
+
+    return () => {
+      active = false;
+      if (unsub) unsub();
+    };
+  }, [todayAd]);
 
   const urlParams = useMemo(() => new URLSearchParams(search), [search]);
   const pageParam = Number(urlParams.get('page') || '1');
@@ -221,7 +277,7 @@ export function KaamPage({
           </div>
         }
       >
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 pt-1">
           <button
             type="button"
             onClick={scrollToVacancies}
@@ -237,6 +293,16 @@ export function KaamPage({
           >
             <span>{copy.needWorkersBtn}</span>
             <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+          </Link>
+
+          <Link
+            to="/kaam/profile"
+            className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] border border-[#D4E6FA] text-[#1E4E8C] text-sm sm:text-base font-semibold transition-colors ${
+              lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
+            }`}
+          >
+            <UserPlus className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+            <span>{copy.workerProfileHeroBtn}</span>
           </Link>
         </div>
       </PageHeader>
@@ -386,33 +452,80 @@ export function KaamPage({
 
       <AdSlot placement="jobs_feed" />
 
-      {/* Workers Board Teaser Box */}
-      <section className="rounded-2xl border border-[#0F766E]/25 bg-[#F0FDF9] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Workers Available Today Live Strip */}
+      <section className="rounded-2xl border border-[#0F766E]/25 bg-[#F0FDF9] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5 min-w-0">
           <span className="w-11 h-11 rounded-xl bg-[#0F766E] text-white flex items-center justify-center shrink-0">
             <Users className="w-5 h-5" strokeWidth={1.85} aria-hidden="true" />
           </span>
-          <div className="space-y-1 min-w-0">
-            <h2 className="font-heading text-base sm:text-lg font-bold text-[#0F766E]">
-              {copy.workersTeaserTitle}
-            </h2>
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2
+                className={`font-heading text-base sm:text-lg font-bold text-[#0F766E] ${
+                  lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
+                }`}
+              >
+                {copy.workersTeaserTitle}
+              </h2>
+              {liveWorkerStats !== null && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#E8F8EE] border border-[#CBEAD7] text-[#146C3B] text-xs font-bold tabular-nums">
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    {copy.workersStripLiveCount(
+                      liveWorkerStats.availableToday,
+                      liveWorkerStats.totalActive
+                    )}
+                  </span>
+                </span>
+              )}
+            </div>
             <p
               className={`text-sm text-[#1F2A37]/85 ${
-                lang === 'ne' ? 'leading-[1.55] tracking-normal' : ''
+                lang === 'ne' ? 'leading-[1.55] tracking-normal' : 'leading-relaxed'
               }`}
             >
-              {copy.workersTeaserBody}
+              {liveWorkerStats !== null ? copy.workersStripLiveBody : copy.workersTeaserBody}
             </p>
           </div>
         </div>
 
-        <Link
-          to="/kaam/workers"
-          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 py-2.5 rounded-xl bg-white border border-[#0F766E]/35 hover:border-[#0F766E] text-[#0F766E] text-sm font-semibold whitespace-nowrap shrink-0 transition-colors"
-        >
-          <span>{copy.workersTeaserBtn}</span>
-          <ArrowRight className="w-4 h-4" aria-hidden="true" />
-        </Link>
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 shrink-0">
+          {liveWorkerStats !== null ? (
+            <>
+              <Link
+                to="/kaam/workers"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-sm font-semibold text-center sm:whitespace-nowrap transition-colors"
+              >
+                <span>{copy.workersStripOpenBoardBtn}</span>
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </Link>
+              <Link
+                to="/kaam/employer"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-xl bg-white border border-[#0F766E]/35 hover:border-[#0F766E] text-[#0F766E] text-sm font-semibold text-center sm:whitespace-nowrap transition-colors"
+              >
+                <span>{copy.workersStripManageEmployerBtn}</span>
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/kaam/employer"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-sm font-semibold text-center sm:whitespace-nowrap transition-colors"
+              >
+                <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{copy.workersTeaserBtn}</span>
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </Link>
+              <Link
+                to="/kaam/workers"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-xl bg-white border border-[#0F766E]/35 hover:border-[#0F766E] text-[#0F766E] text-sm font-semibold text-center sm:whitespace-nowrap transition-colors"
+              >
+                <span>{copy.workersStripBoardBtn}</span>
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </Link>
+            </>
+          )}
+        </div>
       </section>
 
       {/* How Kaam Works (3-step section) */}

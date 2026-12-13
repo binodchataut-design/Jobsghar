@@ -839,17 +839,12 @@ function resolvePageMetaInner(
 
   if (cleanPath === '/kaam/workers') {
     return {
-      title: 'Workers Board – Coming Soon | Kaam – JobsGhar',
+      title: 'Workers Board – Kaam | JobsGhar',
       description:
-        'Available skilled and field workers board across Nepal, restricted to PAN-verified employers. Coming soon on JobsGhar Kaam.',
-      canonicalUrl,
-      robots: 'index, follow',
+        'Available skilled and field workers across Nepal on JobsGhar Kaam. Contact numbers are unlocked only for PAN-verified employers.',
+      canonicalUrl: `${base}/kaam/workers`,
+      robots: 'noindex, nofollow',
       ogType: 'website',
-      jsonLd: makeBreadcrumbJsonLd(base, [
-        { name: 'Home', path: '/' },
-        { name: 'Kaam', path: '/kaam' },
-        { name: 'Workers Board', path: '/kaam/workers' },
-      ]),
     };
   }
 

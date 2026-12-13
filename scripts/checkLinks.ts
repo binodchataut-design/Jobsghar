@@ -111,7 +111,6 @@ function main() {
     '/jobs',
     '/kaam',
     '/kaam/post',
-    '/kaam/workers',
     '/tenders',
     '/blog',
     '/resume-builder',
@@ -125,6 +124,7 @@ function main() {
   const toolRoutes = [
     '/resume-builder/editor',
     '/resume-builder/print',
+    '/kaam/workers',
     '/kaam/profile',
     '/kaam/employer',
   ];
@@ -178,6 +178,15 @@ function main() {
     if (route === '/resume-builder/print' && !/noindex/i.test(out.headTags)) {
       errors.push('/resume-builder/print must render noindex');
     }
+    if (route === '/kaam' && /noindex/i.test(out.headTags)) {
+      errors.push('/kaam must be indexable, but rendered noindex');
+    }
+    if (route === '/kaam/post' && /noindex/i.test(out.headTags)) {
+      errors.push('/kaam/post must be indexable, but rendered noindex');
+    }
+    if (route === '/kaam/workers' && !/noindex/i.test(out.headTags)) {
+      errors.push('/kaam/workers must render noindex');
+    }
     if (route === '/kaam/profile' && !/noindex/i.test(out.headTags)) {
       errors.push('/kaam/profile must render noindex');
     }
@@ -186,6 +195,14 @@ function main() {
     }
 
     const hrefs = extractInternalHrefs(out.html);
+    if (route === '/kaam') {
+      const kaamHrefSet = new Set(hrefs.map((h) => h.split('?')[0].split('#')[0]));
+      for (const requiredLink of ['/kaam/profile', '/kaam/employer', '/kaam/workers', '/kaam/post']) {
+        if (!kaamHrefSet.has(requiredLink)) {
+          errors.push(`/kaam hub is missing required link to ${requiredLink}`);
+        }
+      }
+    }
     for (const href of hrefs) {
       uniqueInternalHrefs.add(href);
       const qIdx = href.indexOf('?');
@@ -274,7 +291,14 @@ function main() {
       errors.push(`Sitemap includes a noindex page: ${smPath}`);
     }
   }
-  for (const disallowed of ['/resume-builder/editor', '/resume-builder/print', '/admin']) {
+  for (const disallowed of [
+    '/resume-builder/editor',
+    '/resume-builder/print',
+    '/kaam/workers',
+    '/kaam/profile',
+    '/kaam/employer',
+    '/admin',
+  ]) {
     if (sitemapStaticPaths.includes(disallowed)) {
       errors.push(`Disallowed/noindex path found in sitemap: ${disallowed}`);
     }

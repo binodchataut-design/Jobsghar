@@ -1197,6 +1197,7 @@ export const SITE_COPY = {
         'Direct call and WhatsApp jobs — drivers, helpers, electricians, plumbers, cooks, security guards, delivery riders, masons and more. Free, no login needed.',
       needWorkBtn: 'मलाई काम चाहियो — I need work',
       needWorkersBtn: 'मलाई कामदार चाहियो — I need workers',
+      workerProfileHeroBtn: 'म कामदार हुँ — I am a worker, create my profile',
       vacanciesHeading: 'Open field & skilled vacancies',
       allWorkTypesChip: 'All roles',
       districtAria: 'Filter by district',
@@ -1211,9 +1212,17 @@ export const SITE_COPY = {
       emptyBody:
         'Try choosing another work type or district, or post a field job free in 2 minutes so workers can call you directly.',
       emptyPostCta: 'Post a free field job',
-      workersTeaserTitle: 'Workers board',
-      workersTeaserBody: 'Hiring? Soon: browse available workers (PAN-verified employers only)',
-      workersTeaserBtn: 'Notify me',
+      workersTeaserTitle: 'Workers available today',
+      workersTeaserBody:
+        'Hiring drivers, helpers, electricians, cooks, or guards? Verify your Nepal business PAN to see how many workers are available today and call them directly.',
+      workersTeaserBtn: 'Verify your business',
+      workersStripBoardBtn: 'Workers board',
+      workersStripLiveCount: (availableToday: number, totalActive: number) =>
+        `${availableToday} available today · ${totalActive} active ${totalActive === 1 ? 'worker' : 'workers'}`,
+      workersStripLiveBody:
+        'Your business PAN is verified. Open the live Workers Board to filter by skill, district, and daily availability.',
+      workersStripOpenBoardBtn: 'Open workers board',
+      workersStripManageEmployerBtn: 'Business profile',
       howHeading: `How ${KAAM_SECTION_NAME.en} works`,
       howSteps: [
         {
@@ -1231,16 +1240,75 @@ export const SITE_COPY = {
       ],
       workersPage: {
         eyebrow: `${KAAM_SECTION_NAME.en} · Workers Board`,
-        title: 'Workers Board — Coming Soon',
+        title: 'Kaam Workers Board',
         subtitle:
-          'Browse available drivers, helpers, electricians, cooks, guards and skilled workers across Nepal.',
+          'Find active drivers, helpers, electricians, plumbers, cooks, security guards and skilled workers across Nepal.',
+        lockedTitle: 'Available for PAN-verified employers only',
         body1:
-          'Worker profiles and the "Available today" board are coming soon to JobsGhar Kaam.',
+          'Workers create free profiles here and keep their phone numbers private. Only Nepal businesses whose 9-digit IRD PAN is verified by JobsGhar can browse the board and reveal contact numbers.',
+        availableExplainerTitle: 'How "Available today" works',
+        availableExplainerBody:
+          'Workers tap "I am available today" each morning when they are ready to start immediately. Those workers appear at the top of the board with a green badge, and availability resets every night (Nepal time).',
         body2:
-          'To protect workers from spam and fake offers, browsing worker profiles will be restricted to PAN-verified employers only.',
-        verifyBusinessCta: 'Are you hiring? Verify your business',
-        cta: 'Post a free field job now',
+          'Every contact reveal is logged to protect workers from spam and misuse.',
+        pendingBannerTitle: 'Your business PAN is waiting for verification',
+        pendingBannerBody: (businessName: string) =>
+          `${businessName} is submitted and waiting for our team to check your 9-digit PAN on IRD. Once verified, reload this page to browse workers.`,
+        checkVerificationStatus: 'View verification status',
+        verifyBusinessCta: 'Verify your business',
+        workerProfileCta: 'I am a worker - make my profile',
+        cta: 'Post a free field job',
         backToKaam: `Back to ${KAAM_SECTION_NAME.en}`,
+        checkingAccess: 'Checking employer access...',
+        verifiedAs: 'PAN-verified employer',
+        manageEmployer: 'Business details',
+        loadingWorkers: 'Loading active workers...',
+        loadErrorTitle: 'Could not load the workers board',
+        retryBtn: 'Try again',
+        refreshBtn: 'Refresh',
+        allWorkTypes: 'All work types',
+        allDistricts: 'All districts',
+        districtAria: 'Filter by district',
+        payFilterAria: 'Filter by pay type',
+        payAll: 'All pay types',
+        payDaily: 'Daily wage',
+        payMonthly: 'Monthly salary',
+        payNegotiable: 'Negotiable',
+        availableTodayOnly: 'Available today only',
+        resetFilters: 'Reset filters',
+        showingWorkers: (shown: number, total: number) =>
+          total === 0
+            ? '0 workers found'
+            : `Showing ${shown} of ${total} ${total === 1 ? 'worker' : 'workers'}`,
+        availableTodayCount: (count: number) => `${count} available today`,
+        availableTodayBadge: 'Available today',
+        payPerDay: 'day',
+        payPerMonth: 'month',
+        payNegotiableLabel: 'Negotiable',
+        expLabels: {
+          notNeeded: 'Starter / Any',
+          oneYear: '1+ year exp',
+          threeYears: '3+ years exp',
+        },
+        revealAndCall: 'Reveal & call',
+        showNumberAndCall: 'Show number & call',
+        revealing: 'Revealing contact...',
+        revealLoggedHint: 'Reveal logged',
+        revealError: 'Could not reveal contact right now. Please try again.',
+        noPhoneFound: 'No phone number on file for this worker.',
+        callNow: 'Call',
+        whatsappBtn: 'WhatsApp',
+        viberBtn: 'Viber',
+        reportProfile: 'Report this profile',
+        reportSubject: (workerId: string) => `Report Kaam worker profile (${workerId})`,
+        reportBody: (workerId: string, district: string) =>
+          `Hello JobsGhar team,\n\nI would like to report Kaam worker profile ID: ${workerId} (${district}).\n\nReason:\n`,
+        emptyBoardTitle: 'No active workers yet',
+        emptyBoardBody:
+          'Approved worker profiles will appear here as soon as workers join. You can also post a free field job so workers call you directly.',
+        emptyFilterTitle: 'No workers match your filters',
+        emptyFilterBody:
+          'Try clearing a work type, district, pay, or "Available today only" filter to see more workers.',
       },
       employer: {
         breadcrumb: 'Employer Verification',
@@ -2851,6 +2919,7 @@ export const SITE_COPY = {
         'नेपालभरि सिधै फोन र WhatsApp बाट सम्पर्क गर्न मिल्ने काम — ड्राइभर, हेल्पर, इलेक्ट्रिसियन, प्लम्बर, कुक, गार्ड, डेलिभरी राइडर र मिस्त्री। निःशुल्क, लगइन नचाहिने।',
       needWorkBtn: 'मलाई काम चाहियो — I need work',
       needWorkersBtn: 'मलाई कामदार चाहियो — I need workers',
+      workerProfileHeroBtn: 'म कामदार हुँ — मेरो प्रोफाइल बनाउनुहोस्',
       vacanciesHeading: 'खुला फिल्ड तथा सीपमूलक कामहरू',
       allWorkTypesChip: 'सबै काम',
       districtAria: 'जिल्लाअनुसार छान्नुहोस्',
@@ -2865,10 +2934,17 @@ export const SITE_COPY = {
       emptyBody:
         'अर्को जिल्ला वा कामको प्रकार छान्नुहोस्, वा २ मिनेटमा निःशुल्क फिल्ड काम पोस्ट गर्नुहोस् ताकि कामदारले सिधै फोन गर्न सकून्।',
       emptyPostCta: 'निःशुल्क फिल्ड काम पोस्ट गर्नुहोस्',
-      workersTeaserTitle: 'कामदार बोर्ड',
+      workersTeaserTitle: 'आज उपलब्ध कामदारहरू',
       workersTeaserBody:
-        'कामदार चाहियो? चाँडै उपलब्ध कामदारहरू हेर्न सकिनेछ (PAN प्रमाणित रोजगारदाताका लागि मात्र)',
-      workersTeaserBtn: 'जानकारी लिनुहोस्',
+        'ड्राइभर, हेल्पर, इलेक्ट्रिसियन, कुक वा गार्ड चाहियो? व्यवसायको PAN प्रमाणित गरी आज उपलब्ध कामदार हेर्नुहोस् र सिधै सम्पर्क गर्नुहोस्।',
+      workersTeaserBtn: 'व्यवसाय प्रमाणित गर्नुहोस्',
+      workersStripBoardBtn: 'कामदार बोर्ड',
+      workersStripLiveCount: (availableToday: number, totalActive: number) =>
+        `${toNepaliDigits(availableToday)} जना आज उपलब्ध · कुल ${toNepaliDigits(totalActive)} सक्रिय कामदार`,
+      workersStripLiveBody:
+        'तपाईंको व्यवसाय PAN प्रमाणित छ। सीप, जिल्ला र आज उपलब्ध कामदार हेर्न लाइभ कामदार बोर्ड खोल्नुहोस्।',
+      workersStripOpenBoardBtn: 'कामदार बोर्ड खोल्नुहोस्',
+      workersStripManageEmployerBtn: 'व्यवसाय विवरण',
       howHeading: `${KAAM_SECTION_NAME.ne} कसरी चल्छ?`,
       howSteps: [
         {
@@ -2886,15 +2962,73 @@ export const SITE_COPY = {
       ],
       workersPage: {
         eyebrow: `${KAAM_SECTION_NAME.ne} · कामदार बोर्ड`,
-        title: 'कामदार बोर्ड — चाँडै आउँदैछ',
+        title: 'काम (Kaam) कामदार बोर्ड',
         subtitle:
-          'नेपालभरिका ड्राइभर, हेल्पर, इलेक्ट्रिसियन, कुक, गार्ड र सीपमूलक कामदारहरू हेर्ने सुविधा।',
-        body1: 'JobsGhar काम (Kaam) मा कामदार प्रोफाइल र "आज उपलब्ध" बोर्ड चाँडै सुरु हुँदैछ।',
+          'नेपालभरिका ड्राइभर, हेल्पर, इलेक्ट्रिसियन, प्लम्बर, कुक, गार्ड र सीपमूलक कामदारहरू खोज्नुहोस्।',
+        lockedTitle: 'PAN प्रमाणित रोजगारदाताका लागि मात्र खुला',
+        body1:
+          'कामदारहरूले यहाँ निःशुल्क प्रोफाइल बनाउँछन् र फोन नम्बर गोप्य राखिन्छ। JobsGhar बाट ९ अंकको IRD PAN प्रमाणित भएका व्यवसायले मात्र कामदार हेर्न र सम्पर्क नम्बर खोल्न सक्छन्।',
+        availableExplainerTitle: '"आज उपलब्ध" (Available today) कसरी काम गर्छ?',
+        availableExplainerBody:
+          'तुरुन्तै काम गर्न तयार कामदारले हरेक बिहान "म आज कामका लागि उपलब्ध छु" थिच्छन्। ती कामदारहरू हरियो ब्याजसहित बोर्डको सबैभन्दा माथि देखिन्छन् र हरेक राति (नेपाल समय) स्वतः रिसेट हुन्छ।',
         body2:
-          'कामदारलाई नक्कली विज्ञापन र स्प्यामबाट जोगाउन, कामदार प्रोफाइल हेर्ने सुविधा PAN प्रमाणित रोजगारदाताका लागि मात्र खुला गरिनेछ।',
-        verifyBusinessCta: 'कामदार राख्दै हुनुहुन्छ? व्यवसाय प्रमाणित गर्नुहोस् (Are you hiring? Verify your business)',
-        cta: 'अहिले नै निःशुल्क फिल्ड काम पोस्ट गर्नुहोस्',
+          'कामदारलाई स्प्याम र दुरुपयोगबाट जोगाउन हरेक नम्बर हेरेको विवरण सुरक्षित रूपमा लग गरिन्छ।',
+        pendingBannerTitle: 'तपाईंको व्यवसाय PAN प्रमाणीकरणको प्रतीक्षामा छ',
+        pendingBannerBody: (businessName: string) =>
+          `${businessName} को विवरण प्राप्त भएको छ। हाम्रो टोलीले IRD मा PAN जाँच गरिसकेपछि यो पृष्ठ रिफ्रेस गरेर कामदार हेर्न सक्नुहुन्छ।`,
+        checkVerificationStatus: 'प्रमाणीकरण स्थिति हेर्नुहोस्',
+        verifyBusinessCta: 'आफ्नो व्यवसाय प्रमाणित गर्नुहोस् (Verify your business)',
+        workerProfileCta: 'म कामदार हुँ — मेरो प्रोफाइल बनाउनुहोस्',
+        cta: 'निःशुल्क फिल्ड काम पोस्ट गर्नुहोस्',
         backToKaam: `${KAAM_SECTION_NAME.ne} मा फर्कनुहोस्`,
+        checkingAccess: 'रोजगारदाता पहुँच जाँच गरिँदैछ...',
+        verifiedAs: 'PAN प्रमाणित रोजगारदाता',
+        manageEmployer: 'व्यवसाय विवरण',
+        loadingWorkers: 'सक्रिय कामदारहरू लोड हुँदैछ...',
+        loadErrorTitle: 'कामदार बोर्ड लोड हुन सकेन',
+        retryBtn: 'फेरि प्रयास गर्नुहोस्',
+        refreshBtn: 'रिफ्रेस',
+        allWorkTypes: 'सबै काम',
+        allDistricts: 'सबै जिल्ला',
+        districtAria: 'जिल्ला अनुसार छान्नुहोस्',
+        payFilterAria: 'तलब प्रकार अनुसार छान्नुहोस्',
+        payAll: 'सबै तलब',
+        payDaily: 'दैनिक ज्याला',
+        payMonthly: 'मासिक तलब',
+        payNegotiable: 'सल्लाहमा तय हुने',
+        availableTodayOnly: 'आज उपलब्ध मात्र',
+        resetFilters: 'फिल्टर हटाउनुहोस्',
+        showingWorkers: (shown: number, total: number) =>
+          total === 0 ? 'कुनै कामदार भेटिएन' : `कुल ${total} मध्ये ${shown} कामदार`,
+        availableTodayCount: (count: number) => `${count} जना आज उपलब्ध`,
+        availableTodayBadge: 'आज उपलब्ध',
+        payPerDay: 'दिन',
+        payPerMonth: 'महिना',
+        payNegotiableLabel: 'सल्लाहमा तय हुने',
+        expLabels: {
+          notNeeded: 'नयाँ / सामान्य',
+          oneYear: '१+ वर्ष अनुभव',
+          threeYears: '३+ वर्ष अनुभव',
+        },
+        revealAndCall: 'नम्बर हेर्नुहोस् र फोन गर्नुहोस्',
+        showNumberAndCall: 'नम्बर देखाउनुहोस् र फोन गर्नुहोस्',
+        revealing: 'नम्बर खोलिँदैछ...',
+        revealLoggedHint: 'सम्पर्क लग भयो',
+        revealError: 'अहिले नम्बर खोल्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।',
+        noPhoneFound: 'यो कामदारको फोन नम्बर उपलब्ध छैन।',
+        callNow: 'फोन गर्नुहोस्',
+        whatsappBtn: 'WhatsApp',
+        viberBtn: 'Viber',
+        reportProfile: 'यो प्रोफाइल रिपोर्ट गर्नुहोस्',
+        reportSubject: (workerId: string) => `Report Kaam worker profile (${workerId})`,
+        reportBody: (workerId: string, district: string) =>
+          `नमस्ते JobsGhar टोली,\n\nम यो कामदार प्रोफाइल रिपोर्ट गर्न चाहन्छु — ID: ${workerId} (${district})।\n\nकारण:\n`,
+        emptyBoardTitle: 'अहिले सक्रिय कामदार प्रोफाइल छैन',
+        emptyBoardBody:
+          'कामदार प्रोफाइल स्वीकृत हुनासाथ यहाँ देखिनेछ। तपाईं निःशुल्क फिल्ड काम पोस्ट गरेर कामदारबाट सिधै फोन पाउन पनि सक्नुहुन्छ।',
+        emptyFilterTitle: 'तपाईंको फिल्टरसँग मिल्ने कामदार भेटिएन',
+        emptyFilterBody:
+          'थप कामदार हेर्न कामको प्रकार, जिल्ला, तलब वा "आज उपलब्ध मात्र" फिल्टर हटाएर हेर्नुहोस्।',
       },
       employer: {
         breadcrumb: 'रोजगारदाता प्रमाणीकरण',

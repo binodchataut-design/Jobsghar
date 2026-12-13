@@ -38,7 +38,7 @@ export interface SplitRouteComponents {
     ssrPagination?: PaginationMeta;
     hydratedFullData: boolean;
   }>;
-  KaamWorkersPage?: ComponentType;
+  KaamWorkersPage?: ComponentType<{ todayAd?: string; contactEmail?: string }>;
   KaamProfilePage?: ComponentType;
   KaamEmployerPage?: ComponentType;
   AdminQuickEdit?: ComponentType<{

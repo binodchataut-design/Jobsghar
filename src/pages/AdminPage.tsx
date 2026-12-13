@@ -82,6 +82,7 @@ import type {
   SiteSettings,
   SubmissionContact,
   EmployerProfile,
+  WorkerReveal,
   WorkerStatus,
 } from '../types/portal';
 import { formatJobLocation, isJobIncomplete } from '../types/portal';
@@ -99,6 +100,7 @@ import { fetchFieldJobTapCountsAdmin } from '../lib/contactTaps';
 import {
   fetchAllEmployersAdmin,
   fetchAllWorkersAdmin,
+  fetchAllWorkerRevealsAdmin,
   updateEmployerVerifiedAdmin,
   updateWorkerStatusAdmin,
   type WorkerWithContact,
@@ -162,6 +164,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
   const [tendersLoaded, setTendersLoaded] = useState(false);
   const [employers, setEmployers] = useState<EmployerProfile[]>([]);
   const [workers, setWorkers] = useState<WorkerWithContact[]>([]);
+  const [workerReveals, setWorkerReveals] = useState<WorkerReveal[]>([]);
   const [employersError, setEmployersError] = useState<{ reason: string; technicalLine: string } | null>(null);
   const [workersError, setWorkersError] = useState<{ reason: string; technicalLine: string } | null>(null);
   const [kaamBusyId, setKaamBusyId] = useState<string | null>(null);
@@ -385,6 +388,16 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
         setWorkersError(detail);
       });
 
+    const revealsPromise = fetchAllWorkerRevealsAdmin()
+      .then((items) => {
+        if (fetchSeqRef.current !== seq) return;
+        setWorkerReveals(items);
+      })
+      .catch((err) => {
+        const detail = describeFirestoreFailure(err, 'admin');
+        console.error(`[JobsGhar Admin] Request failed: workerReveals — ${detail.reason}`, err);
+      });
+
     await Promise.allSettled([
       jobsPromise,
       tendersPromise,
@@ -393,6 +406,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
       cmsPromise,
       employersPromise,
       workersPromise,
+      revealsPromise,
     ]);
     if (fetchSeqRef.current === seq) {
       setRefreshing(false);
@@ -410,6 +424,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
       setPosts([]);
       setEmployers([]);
       setWorkers([]);
+      setWorkerReveals([]);
       setJobsLoaded(false);
       setTendersLoaded(false);
       setPostsLoaded(false);
@@ -2844,6 +2859,8 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
             {activeTab === 'workers' && (
               <WorkersQueuePanel
                 workers={workers}
+                employers={employers}
+                reveals={workerReveals}
                 todayAd={todayAd}
                 busyId={kaamBusyId}
                 loadError={workersError}

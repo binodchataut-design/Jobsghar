@@ -13,6 +13,7 @@ import type {
   WorkerExperienceKey,
   WorkerPayType,
   WorkerProfile,
+  WorkerReveal,
   WorkerStatus,
 } from '../types/portal';
 import { db, OperationType, handleFirestoreError } from './firebase';
@@ -140,5 +141,24 @@ export async function updateWorkerStatusAdmin(
     });
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, path);
+  }
+}
+
+export async function fetchAllWorkerRevealsAdmin(): Promise<WorkerReveal[]> {
+  try {
+    const snap = await getDocs(query(collection(db, 'workerReveals'), limit(200)));
+    const items: WorkerReveal[] = [];
+    snap.forEach((docSnap) => {
+      const d = docSnap.data() as Record<string, unknown>;
+      items.push({
+        id: docSnap.id,
+        employerUid: String(d.employerUid || ''),
+        workerId: String(d.workerId || ''),
+        createdAt: tsToIso(d.createdAt),
+      });
+    });
+    return items.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.LIST, 'workerReveals');
   }
 }

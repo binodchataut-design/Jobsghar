@@ -68,6 +68,13 @@ export interface EmployerProfile {
   updatedAt?: string;
 }
 
+export interface WorkerReveal {
+  id: string;
+  employerUid: string;
+  workerId: string;
+  createdAt?: string;
+}
+
 export type JobType = 'Full-time' | 'Part-time' | 'Contract' | 'Internship' | 'Remote';
 
 export type ExperienceLevel =

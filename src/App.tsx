@@ -477,7 +477,11 @@ function AppShell({
     pageContent = PostFieldComp ? <PostFieldComp todayAd={todayAd} /> : <RouteChunkFallback />;
   } else if (cleanPath === '/kaam/workers') {
     const KaamWorkersComp = getRegisteredComponent('KaamWorkersPage');
-    pageContent = KaamWorkersComp ? <KaamWorkersComp /> : <RouteChunkFallback />;
+    pageContent = KaamWorkersComp ? (
+      <KaamWorkersComp todayAd={todayAd} contactEmail={siteSettings.contactEmail} />
+    ) : (
+      <RouteChunkFallback />
+    );
   } else if (cleanPath === '/kaam/profile') {
     const KaamProfileComp = getRegisteredComponent('KaamProfilePage');
     pageContent = KaamProfileComp ? <KaamProfileComp /> : <RouteChunkFallback />;

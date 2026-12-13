@@ -982,10 +982,10 @@ service cloud.firestore {
       allow get: if isValidId(uid) && (
         isAdmin()
         || (isSignedIn() && request.auth.uid == uid)
-        || (isVerifiedEmployer() && existing().status == 'active' && existing().paused != true)
+        || (isVerifiedEmployer() && existing().status == 'active' && existing().paused == false)
       );
       allow list: if isAdmin()
-        || (isVerifiedEmployer() && existing().status == 'active' && existing().paused != true);
+        || (isVerifiedEmployer() && existing().status == 'active' && existing().paused == false);
       allow create: if isSignedIn()
         && isValidId(uid)
         && request.auth.uid == uid
@@ -1033,6 +1033,10 @@ service cloud.firestore {
       allow get: if isValidId(uid) && (
         isAdmin()
         || (isSignedIn() && request.auth.uid == uid)
+        || (
+          isVerifiedEmployer()
+          && exists(/databases/$(database)/documents/workerReveals/$(request.auth.uid + '_' + uid))
+        )
       );
       allow list: if isAdmin();
       allow create: if isSignedIn()
@@ -1108,6 +1112,42 @@ service cloud.firestore {
         )
       );
       allow delete: if isAdmin() && isValidId(uid);
+    }
+
+    function isValidWorkerReveal(data) {
+      return data.keys().hasAll(['employerUid', 'workerId', 'createdAt'])
+        && data.keys().hasOnly(['employerUid', 'workerId', 'createdAt'])
+        && isValidId(data.employerUid)
+        && isValidId(data.workerId);
+    }
+
+    match /workerReveals/{revealId} {
+      allow get: if isValidId(revealId) && (
+        isAdmin()
+        || (
+          isVerifiedEmployer()
+          && (
+            (
+              resource == null
+              && revealId.size() > request.auth.uid.size() + 1
+              && revealId[0:request.auth.uid.size() + 1] == request.auth.uid + '_'
+            )
+            || (resource != null && existing().employerUid == request.auth.uid)
+          )
+        )
+      );
+      allow list: if isAdmin()
+        || (isVerifiedEmployer() && existing().employerUid == request.auth.uid);
+      allow create: if isVerifiedEmployer()
+        && isValidId(revealId)
+        && isValidWorkerReveal(incoming())
+        && incoming().employerUid == request.auth.uid
+        && revealId == request.auth.uid + '_' + incoming().workerId
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/workers/$(incoming().workerId))
+        && get(/databases/$(database)/documents/workers/$(incoming().workerId)).data.status == 'active'
+        && get(/databases/$(database)/documents/workers/$(incoming().workerId)).data.paused == false;
+      allow update, delete: if false;
     }
   }
 }

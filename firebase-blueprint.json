@@ -743,6 +743,17 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "WorkerReveal": {
+      "title": "WorkerReveal",
+      "description": "Immutable audit log written when a PAN-verified employer reveals a worker's private phone number (doc ID: {employerUid}_{workerId}).",
+      "type": "object",
+      "properties": {
+        "employerUid": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "workerId": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employerUid", "workerId", "createdAt"]
     }
   },
   "firestore": {
@@ -792,11 +803,15 @@
     },
     "/workerContacts/{uid}": {
       "schema": { "$ref": "#/entities/WorkerContact" },
-      "description": "Private phone number for workers/{uid}. Owner and admin access only."
+      "description": "Private phone number for workers/{uid}. Owner, admin, or PAN-verified employer with an existing workerReveals/{employerUid}_{uid} log document."
     },
     "/employers/{uid}": {
       "schema": { "$ref": "#/entities/EmployerProfile" },
       "description": "Private Kaam employer verification records with 9-digit PAN. Owner can read/create/edit (resets verified to false); admin can read all and set verified."
+    },
+    "/workerReveals/{revealId}": {
+      "schema": { "$ref": "#/entities/WorkerReveal" },
+      "description": "Create-only reveal audit log keyed by {employerUid}_{workerId}. Verified employer may create/read their own; admin may read all; immutable."
     }
   }
 }
