@@ -21,6 +21,7 @@ import { KaamPage } from './pages/KaamPage';
 import { KaamWorkersPage } from './pages/KaamWorkersPage';
 import { KaamProfilePage } from './pages/KaamProfilePage';
 import { KaamEmployerPage } from './pages/KaamEmployerPage';
+import { KaamEmployerJobsPage } from './pages/KaamEmployerJobsPage';
 import { AdminPage } from './pages/AdminPage';
 import { AdminReviewQueuePage } from './pages/AdminReviewQueuePage';
 import { AboutPage, ContactPage, PrivacyPage, TermsPage } from './pages/StaticPages';
@@ -39,6 +40,7 @@ registerSsrRoutes({
   KaamWorkersPage,
   KaamProfilePage,
   KaamEmployerPage,
+  KaamEmployerJobsPage,
   AdminQuickEdit,
   AboutPage,
   ContactPage,
@@ -134,6 +136,7 @@ export function render(
     '/kaam/workers',
     '/kaam/profile',
     '/kaam/employer',
+    '/kaam/employer/jobs',
     '/about',
     '/contact',
     '/privacy',

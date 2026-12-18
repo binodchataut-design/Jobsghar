@@ -164,6 +164,9 @@ export async function fetchPublishedJobsPublicRest(): Promise<Job[]> {
         ? rawSubmittedVia
         : undefined;
     const category = (getStr(f, 'category') || 'Other') as JobCategory;
+    const employerUid = getOptStr(f, 'employerUid');
+    const rawCall = getOptBool(f, 'contactCall');
+    const rawWhatsapp = getOptBool(f, 'contactWhatsapp');
     return {
       id,
       slug: getStr(f, 'slug') || id,
@@ -193,9 +196,19 @@ export async function fetchPublishedJobsPublicRest(): Promise<Job[]> {
       featured: getBool(f, 'featured'),
       submittedVia,
       panVerified: getOptBool(f, 'panVerified'),
-      employerUid: getOptStr(f, 'employerUid'),
-      contactCall: getOptBool(f, 'contactCall'),
-      contactWhatsapp: getOptBool(f, 'contactWhatsapp'),
+      employerUid,
+      contactCall:
+        typeof rawCall === 'boolean'
+          ? rawCall
+          : category === 'Skilled & Field' && !employerUid
+            ? true
+            : undefined,
+      contactWhatsapp:
+        typeof rawWhatsapp === 'boolean'
+          ? rawWhatsapp
+          : category === 'Skilled & Field' && !employerUid
+            ? true
+            : undefined,
       authorId: getOptStr(f, 'authorId'),
     };
   });

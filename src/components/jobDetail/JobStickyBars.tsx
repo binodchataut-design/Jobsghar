@@ -209,7 +209,7 @@ export function JobStickyBars({
                   <button
                     type="button"
                     disabled
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 text-xs font-semibold whitespace-nowrap cursor-not-allowed"
+                    className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 text-xs font-semibold whitespace-nowrap cursor-not-allowed"
                   >
                     <Phone className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
                     <span className="truncate">{copy.notTakingCallsNow}</span>
@@ -217,10 +217,10 @@ export function JobStickyBars({
                 ) : revealed?.telHref ? (
                   <a
                     href={revealed.telHref}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap tabular-nums transition-all"
+                    className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap tabular-nums transition-all"
                   >
                     <Phone className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-                    <span>{revealed.phone}</span>
+                    <span className="truncate">{revealed.phone}</span>
                   </a>
                 ) : (
                   <button
@@ -235,14 +235,16 @@ export function JobStickyBars({
                       });
                       kaamReveal?.onReveal('call');
                     }}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all cursor-pointer"
+                    className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all cursor-pointer"
                   >
                     {loadingChannel === 'call' ? (
                       <Loader2 className="w-4 h-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                     ) : (
                       <Phone className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
                     )}
-                    <span>{loadingChannel === 'call' ? copy.revealingNumber : copy.callEmployer}</span>
+                    <span className="truncate">
+                      {loadingChannel === 'call' ? copy.revealingNumber : copy.callEmployer}
+                    </span>
                   </button>
                 )}
 
@@ -252,10 +254,10 @@ export function JobStickyBars({
                       href={revealed.waHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap transition-all"
+                      className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap transition-all"
                     >
                       <WhatsAppIcon />
-                      <span>{copy.openWhatsappBtn}</span>
+                      <span className="truncate">{copy.openWhatsappBtn}</span>
                     </a>
                   ) : (
                     <button
@@ -270,14 +272,14 @@ export function JobStickyBars({
                         });
                         kaamReveal?.onReveal('whatsapp');
                       }}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all cursor-pointer"
+                      className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all cursor-pointer"
                     >
                       {loadingChannel === 'whatsapp' ? (
                         <Loader2 className="w-4 h-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                       ) : (
                         <WhatsAppIcon />
                       )}
-                      <span>
+                      <span className="truncate">
                         {loadingChannel === 'whatsapp' ? copy.revealingNumber : copy.whatsappEmployer}
                       </span>
                     </button>

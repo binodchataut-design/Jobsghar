@@ -57,6 +57,7 @@ import {
   fetchSubmissionContactAdmin,
   updateJobPanVerifiedAdmin,
   removeLegacyApplyEmailsAdmin,
+  migrateExistingFieldJobPhonesToPrivateAdmin,
   describeFirestoreFailure,
 } from '../lib/firebase';
 import { daysBetweenAd, formatDualDate, getTodayNepalAd } from '../lib/bsDate';
@@ -96,7 +97,10 @@ import { PagesSettingsPanel, type PagesSubTab } from '../components/admin/PagesS
 import { ResumeAdminPanel } from '../components/admin/ResumeAdminPanel';
 import { PanVerificationPanel, IRD_PAN_SEARCH_URL } from '../components/admin/PanVerificationPanel';
 import { EmployersQueuePanel, WorkersQueuePanel } from '../components/admin/KaamAdminQueues';
-import { fetchFieldJobTapCountsAdmin } from '../lib/contactTaps';
+import {
+  fetchFieldJobRevealCountsAdmin,
+  fetchFieldJobTapCountsAdmin,
+} from '../lib/contactTaps';
 import {
   applyVerifiedEmployerBusinessNameToJobsAdmin,
   fetchAllEmployersAdmin,
@@ -218,6 +222,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
   const [contactError, setContactError] = useState('');
   const [contactPanCopied, setContactPanCopied] = useState(false);
   const [fieldTapCounts, setFieldTapCounts] = useState<Record<string, number>>({});
+  const [fieldRevealCounts, setFieldRevealCounts] = useState<Record<string, number>>({});
   const tapCountsSigRef = useRef('');
 
   // Delete / reject confirmation modal
@@ -231,6 +236,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
   // Collapsible developer tools at bottom
   const [devOpen, setDevOpen] = useState(false);
   const [cleanupConfirmOpen, setCleanupConfirmOpen] = useState(false);
+  const [migratePhonesConfirmOpen, setMigratePhonesConfirmOpen] = useState(false);
 
   const todayAd = getTodayNepalAd();
 
@@ -562,13 +568,21 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
     tapCountsSigRef.current = sig;
 
     let active = true;
-    fetchFieldJobTapCountsAdmin(fieldIds)
-      .then((counts) => {
+    Promise.allSettled([
+      fetchFieldJobTapCountsAdmin(fieldIds),
+      fetchFieldJobRevealCountsAdmin(fieldIds),
+    ])
+      .then(([tapRes, revealRes]) => {
         if (!active) return;
-        setFieldTapCounts(counts);
+        if (tapRes.status === 'fulfilled') {
+          setFieldTapCounts(tapRes.value);
+        }
+        if (revealRes.status === 'fulfilled') {
+          setFieldRevealCounts(revealRes.value);
+        }
       })
       .catch(() => {
-        // Admin-only aggregate counter should fail silently without blocking UI
+        // Admin-only aggregate counters should fail silently without blocking UI
       });
 
     return () => {
@@ -1241,6 +1255,29 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
     }
   };
 
+  const handleMigrateFieldPhonesToPrivate = async () => {
+    setBusy(true);
+    setError('');
+    setFeedback('');
+    try {
+      const res = await migrateExistingFieldJobPhonesToPrivateAdmin();
+      setFeedback(
+        `Scanned ${res.scanned} Kaam jobs: migrated ${res.migratedContacts} private phone record(s), cleaned ${res.cleanedJobDocs} job doc(s), skipped ${res.alreadyPrivate} already in jobContacts${
+          res.skippedInvalid > 0 ? `, ignored ${res.skippedInvalid} invalid phone(s)` : ''
+        }.`
+      );
+      setMigratePhonesConfirmOpen(false);
+      await loadAdminRecords();
+      onDataChanged();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Could not migrate existing field job phone numbers.'
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const switchTab = (tab: AdminTab) => {
     setActiveTab(tab);
     setPendingEditingJob(null);
@@ -1894,11 +1931,13 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                       <span className="inline-block px-2 py-0.5 rounded-md bg-white border border-[#E2ECF7] text-[#5B6B7E] text-xs font-mono">
                                         Ref: {job.id.slice(-8)}
                                       </span>
-                                      {isSkilledFieldJob(job) && typeof fieldTapCounts[job.id] === 'number' && (
-                                        <span className="inline-block px-2 py-0.5 rounded-md bg-[#F0FDF9] border border-[#0F766E]/25 text-[#0F766E] text-xs font-semibold tabular-nums">
-                                          Taps: {fieldTapCounts[job.id]}
-                                        </span>
-                                      )}
+                                      {isSkilledFieldJob(job) &&
+                                        (typeof fieldRevealCounts[job.id] === 'number' ||
+                                          typeof fieldTapCounts[job.id] === 'number') && (
+                                          <span className="inline-block px-2 py-0.5 rounded-md bg-[#F0FDF9] border border-[#0F766E]/25 text-[#0F766E] text-xs font-semibold tabular-nums">
+                                            Reveals {fieldRevealCounts[job.id] ?? 0} - Taps {fieldTapCounts[job.id] ?? 0}
+                                          </span>
+                                        )}
                                     </div>
                                     <p className="text-sm font-medium text-[#1F2A37]">
                                       {job.company}
@@ -2123,11 +2162,13 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                           </span>
                                         </>
                                       )}
-                                      {isSkilledFieldJob(job) && typeof fieldTapCounts[job.id] === 'number' && (
-                                        <span className="inline-block px-2 py-0.5 rounded-md bg-[#F0FDF9] border border-[#0F766E]/25 text-[#0F766E] text-xs font-semibold tabular-nums">
-                                          Taps: {fieldTapCounts[job.id]}
-                                        </span>
-                                      )}
+                                      {isSkilledFieldJob(job) &&
+                                        (typeof fieldRevealCounts[job.id] === 'number' ||
+                                          typeof fieldTapCounts[job.id] === 'number') && (
+                                          <span className="inline-block px-2 py-0.5 rounded-md bg-[#F0FDF9] border border-[#0F766E]/25 text-[#0F766E] text-xs font-semibold tabular-nums">
+                                            Reveals {fieldRevealCounts[job.id] ?? 0} - Taps {fieldTapCounts[job.id] ?? 0}
+                                          </span>
+                                        )}
                                       {isJobIncomplete(job) && (
                                         <span className="inline-block px-2 py-0.5 rounded-md bg-[#FEF3DC] text-[#9A5B00] text-xs font-semibold">
                                           Incomplete listing
@@ -2271,11 +2312,13 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                     </span>
                                   </>
                                 )}
-                                {isSkilledFieldJob(job) && typeof fieldTapCounts[job.id] === 'number' && (
-                                  <span className="inline-block px-2 py-0.5 rounded-md bg-[#F0FDF9] border border-[#0F766E]/25 text-[#0F766E] text-xs font-semibold tabular-nums">
-                                    Taps: {fieldTapCounts[job.id]}
-                                  </span>
-                                )}
+                                {isSkilledFieldJob(job) &&
+                                  (typeof fieldRevealCounts[job.id] === 'number' ||
+                                    typeof fieldTapCounts[job.id] === 'number') && (
+                                    <span className="inline-block px-2 py-0.5 rounded-md bg-[#F0FDF9] border border-[#0F766E]/25 text-[#0F766E] text-xs font-semibold tabular-nums">
+                                      Reveals {fieldRevealCounts[job.id] ?? 0} - Taps {fieldTapCounts[job.id] ?? 0}
+                                    </span>
+                                  )}
                                 {isJobIncomplete(job) && (
                                   <span className="inline-block px-2 py-0.5 rounded-md bg-[#FEF3DC] text-[#9A5B00] text-xs font-semibold">
                                     Incomplete listing
@@ -2975,6 +3018,14 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
               <button
                 type="button"
                 disabled={busy}
+                onClick={() => setMigratePhonesConfirmOpen(true)}
+                className="px-4 py-2 rounded-xl bg-[#F0FDF9] border border-[#0F766E]/35 hover:bg-[#CCFBF1] text-[#0F766E] text-xs font-semibold disabled:opacity-50 cursor-pointer"
+              >
+                Move existing field job phone numbers to private
+              </button>
+              <button
+                type="button"
+                disabled={busy}
                 onClick={() => setCleanupConfirmOpen(true)}
                 className="px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-xs font-semibold disabled:opacity-50 cursor-pointer"
               >
@@ -3382,6 +3433,17 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
         busy={busy}
         onCancel={() => setCleanupConfirmOpen(false)}
         onConfirm={handleCleanupLegacyEmails}
+      />
+
+      {/* Confirmation Dialog for Moving Existing Kaam Phones to Private jobContacts */}
+      <ConfirmDialog
+        open={migratePhonesConfirmOpen}
+        title="Move existing field job phone numbers to private?"
+        message="For every Skilled & Field job that still has contactPhone on the public document, this creates a private jobContacts/{jobId} record (if missing), removes contactPhone from the public job document, and defaults missing contactCall/contactWhatsapp fields on legacy jobs without employerUid to true. Safe to run more than once."
+        confirmLabel="Yes, move phones to private"
+        busy={busy}
+        onCancel={() => setMigratePhonesConfirmOpen(false)}
+        onConfirm={handleMigrateFieldPhonesToPrivate}
       />
     </div>
   );

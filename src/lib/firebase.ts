@@ -237,8 +237,18 @@ function mapJobDoc(id: string, d: Record<string, unknown>): Job {
         : undefined,
     panVerified: typeof d.panVerified === 'boolean' ? d.panVerified : undefined,
     employerUid: typeof d.employerUid === 'string' && d.employerUid.trim() ? d.employerUid : undefined,
-    contactCall: typeof d.contactCall === 'boolean' ? d.contactCall : undefined,
-    contactWhatsapp: typeof d.contactWhatsapp === 'boolean' ? d.contactWhatsapp : undefined,
+    contactCall:
+      typeof d.contactCall === 'boolean'
+        ? d.contactCall
+        : category === 'Skilled & Field' && !(typeof d.employerUid === 'string' && d.employerUid.trim())
+          ? true
+          : undefined,
+    contactWhatsapp:
+      typeof d.contactWhatsapp === 'boolean'
+        ? d.contactWhatsapp
+        : category === 'Skilled & Field' && !(typeof d.employerUid === 'string' && d.employerUid.trim())
+          ? true
+          : undefined,
     authorId: d.authorId ? String(d.authorId) : undefined,
   };
 }
@@ -688,6 +698,109 @@ export async function removeLegacyApplyEmailsAdmin(): Promise<{
     return {
       scanned: snap.size,
       cleared: targets.length,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, 'jobs');
+  }
+}
+
+export async function migrateExistingFieldJobPhonesToPrivateAdmin(): Promise<{
+  scanned: number;
+  migratedContacts: number;
+  alreadyPrivate: number;
+  cleanedJobDocs: number;
+  skippedInvalid: number;
+}> {
+  try {
+    const snap = await getDocs(
+      query(collection(db, 'jobs'), where('category', '==', 'Skilled & Field'))
+    );
+    const targets = snap.docs.filter((docSnap) => {
+      const d = docSnap.data();
+      const hasLegacyPhone = 'contactPhone' in d;
+      const missingChannels =
+        !(typeof d.employerUid === 'string' && d.employerUid.trim()) &&
+        (typeof d.contactCall !== 'boolean' || typeof d.contactWhatsapp !== 'boolean');
+      return hasLegacyPhone || missingChannels;
+    });
+
+    let migratedContacts = 0;
+    let alreadyPrivate = 0;
+    let cleanedJobDocs = 0;
+    let skippedInvalid = 0;
+
+    const batch = writeBatch(db);
+    let opsInBatch = 0;
+
+    const flushBatch = async (activeBatch: ReturnType<typeof writeBatch>) => {
+      await activeBatch.commit();
+    };
+
+    let currentBatch = batch;
+
+    for (const docSnap of targets) {
+      const d = docSnap.data();
+      const jobId = docSnap.id;
+      const rawPhone = typeof d.contactPhone === 'string' ? d.contactPhone.trim() : '';
+      const validPhone = sanitizeContactPhone(rawPhone);
+      const employerUid = typeof d.employerUid === 'string' ? d.employerUid.trim() : '';
+
+      if ('contactPhone' in d) {
+        if (validPhone) {
+          const contactRef = doc(db, 'jobContacts', jobId);
+          const existingContact = await getDoc(contactRef);
+          if (!existingContact.exists()) {
+            const now = serverTimestamp();
+            currentBatch.set(contactRef, {
+              phone: validPhone,
+              employerUid,
+              createdAt: now,
+              updatedAt: now,
+            });
+            opsInBatch += 1;
+            migratedContacts += 1;
+          } else {
+            alreadyPrivate += 1;
+          }
+        } else if (rawPhone) {
+          skippedInvalid += 1;
+        }
+      }
+
+      const jobUpdates: Record<string, unknown> = {
+        updatedAt: serverTimestamp(),
+      };
+      if ('contactPhone' in d) {
+        jobUpdates.contactPhone = deleteField();
+      }
+      if (!employerUid && typeof d.contactCall !== 'boolean') {
+        jobUpdates.contactCall = true;
+      }
+      if (!employerUid && typeof d.contactWhatsapp !== 'boolean') {
+        jobUpdates.contactWhatsapp = true;
+      }
+
+      currentBatch.update(docSnap.ref, jobUpdates);
+      opsInBatch += 1;
+      cleanedJobDocs += 1;
+
+      if (opsInBatch >= 380) {
+        await flushBatch(currentBatch);
+        currentBatch = writeBatch(db);
+        opsInBatch = 0;
+      }
+    }
+
+    if (opsInBatch > 0) {
+      await flushBatch(currentBatch);
+    }
+
+    return {
+      scanned: snap.size,
+      migratedContacts,
+      alreadyPrivate,
+      cleanedJobDocs,
+      skippedInvalid,
     };
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, 'jobs');

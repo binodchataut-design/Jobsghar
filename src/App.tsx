@@ -488,6 +488,13 @@ function AppShell({
   } else if (cleanPath === '/kaam/employer') {
     const KaamEmployerComp = getRegisteredComponent('KaamEmployerPage');
     pageContent = KaamEmployerComp ? <KaamEmployerComp /> : <RouteChunkFallback />;
+  } else if (cleanPath === '/kaam/employer/jobs') {
+    const KaamEmployerJobsComp = getRegisteredComponent('KaamEmployerJobsPage');
+    pageContent = KaamEmployerJobsComp ? (
+      <KaamEmployerJobsComp todayAd={todayAd} />
+    ) : (
+      <RouteChunkFallback />
+    );
   } else if (cleanPath === '/tenders') {
     pageContent = (
       <TendersPage

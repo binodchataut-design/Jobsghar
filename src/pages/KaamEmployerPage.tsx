@@ -410,10 +410,10 @@ export function KaamEmployerPage() {
                     {profile.verified && !editing && (
                       <div className="flex flex-wrap gap-3 pt-1">
                         <Link
-                          to="/kaam/workers"
+                          to="/kaam/employer/jobs"
                           className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-sm font-semibold transition-colors"
                         >
-                          <span>{copy.viewWorkersBtn}</span>
+                          <span>{copy.manageJobsBtn}</span>
                           <ArrowRight className="w-4 h-4" aria-hidden="true" />
                         </Link>
                         <Link
@@ -421,6 +421,12 @@ export function KaamEmployerPage() {
                           className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-[#1E4E8C] text-sm font-semibold transition-colors"
                         >
                           <span>{copy.postFieldJobBtn}</span>
+                        </Link>
+                        <Link
+                          to="/kaam/workers"
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-[#1E4E8C] text-sm font-semibold transition-colors"
+                        >
+                          <span>{copy.viewWorkersBtn}</span>
                         </Link>
                       </div>
                     )}

@@ -41,6 +41,7 @@ export interface SplitRouteComponents {
   KaamWorkersPage?: ComponentType<{ todayAd?: string; contactEmail?: string }>;
   KaamProfilePage?: ComponentType;
   KaamEmployerPage?: ComponentType;
+  KaamEmployerJobsPage?: ComponentType<{ todayAd: string }>;
   AdminQuickEdit?: ComponentType<{
     pathname: string;
     jobs: Job[];
@@ -84,6 +85,7 @@ export function resolveSplitKeyForPath(cleanPath: string): SplitRouteKey | null 
   if (cleanPath === '/resume-builder/print') return 'ResumePrintPage';
   if (cleanPath === '/resume-builder/editor') return 'ResumeEditorPage';
   if (cleanPath === '/resume-builder') return 'ResumeBuilderPage';
+  if (cleanPath === '/kaam/employer/jobs') return 'KaamEmployerJobsPage';
   if (cleanPath === '/kaam/employer') return 'KaamEmployerPage';
   if (cleanPath === '/kaam/profile') return 'KaamProfilePage';
   if (cleanPath === '/kaam/workers') return 'KaamWorkersPage';

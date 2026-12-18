@@ -127,10 +127,15 @@ function main() {
     '/kaam/workers',
     '/kaam/profile',
     '/kaam/employer',
+    '/kaam/employer/jobs',
   ];
 
   const sampleDynamicRoutes: string[] = [];
   if (data.jobs[0]) sampleDynamicRoutes.push(`/jobs/${data.jobs[0].slug}`);
+  const sampleKaamJob = data.jobs.find((j) => j.category === 'Skilled & Field');
+  if (sampleKaamJob && sampleKaamJob.slug !== data.jobs[0]?.slug) {
+    sampleDynamicRoutes.push(`/jobs/${sampleKaamJob.slug}`);
+  }
   if (data.tenders[0]) sampleDynamicRoutes.push(`/tenders/${data.tenders[0].slug}`);
   if (data.posts[0]) sampleDynamicRoutes.push(`/blog/${data.posts[0].slug}`);
 
@@ -193,6 +198,9 @@ function main() {
     if (route === '/kaam/employer' && !/noindex/i.test(out.headTags)) {
       errors.push('/kaam/employer must render noindex');
     }
+    if (route === '/kaam/employer/jobs' && !/noindex/i.test(out.headTags)) {
+      errors.push('/kaam/employer/jobs must render noindex');
+    }
 
     const hrefs = extractInternalHrefs(out.html);
     if (route === '/kaam') {
@@ -201,6 +209,27 @@ function main() {
         if (!kaamHrefSet.has(requiredLink)) {
           errors.push(`/kaam hub is missing required link to ${requiredLink}`);
         }
+      }
+    }
+    if (route === '/kaam/employer' || route === '/kaam/employer/jobs') {
+      if (!out.html.includes('/kaam/employer') && !out.html.includes('PAN')) {
+        errors.push(`Route ${route} rendered unexpected empty shell`);
+      }
+    }
+    if (
+      route === '/kaam' ||
+      route === '/kaam/post' ||
+      route === '/kaam/workers' ||
+      route === '/kaam/profile' ||
+      route === '/kaam/employer' ||
+      route === '/kaam/employer/jobs' ||
+      (sampleKaamJob && route === `/jobs/${sampleKaamJob.slug}`)
+    ) {
+      if (/\btel:|\bhttps:\/\/wa\.me\//i.test(out.html)) {
+        errors.push(`Route ${route} leaked a direct tel: or wa.me link in public HTML`);
+      }
+      if (/\b(plumber|electrician|carpenter|mason)\b/i.test(`${out.headTags}\n${out.html}`)) {
+        errors.push(`Route ${route} contains removed non-hospitality trade wording`);
       }
     }
     for (const href of hrefs) {
@@ -297,6 +326,7 @@ function main() {
     '/kaam/workers',
     '/kaam/profile',
     '/kaam/employer',
+    '/kaam/employer/jobs',
     '/admin',
   ]) {
     if (sitemapStaticPaths.includes(disallowed)) {

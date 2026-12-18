@@ -211,21 +211,21 @@ export function JobRow({
                         type="button"
                         disabled
                         onClick={(e) => e.stopPropagation()}
-                        className={`inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 text-xs sm:text-sm font-semibold whitespace-nowrap cursor-not-allowed ${
+                        className={`min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 sm:px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 text-xs sm:text-sm font-semibold whitespace-nowrap cursor-not-allowed ${
                           lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
                         }`}
                       >
                         <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>{copy.notTakingCallsNow}</span>
+                        <span className="truncate">{copy.notTakingCallsNow}</span>
                       </button>
                     ) : revealed?.telHref ? (
                       <a
                         href={revealed.telHref}
                         onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap tabular-nums transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                        className="min-w-0 inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[48px] px-3 sm:px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap tabular-nums transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
                       >
                         <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>{revealed.phone}</span>
+                        <span className="truncate">{revealed.phone}</span>
                       </a>
                     ) : (
                       <button
@@ -235,14 +235,16 @@ export function JobRow({
                           e.stopPropagation();
                           void triggerReveal('call', true);
                         }}
-                        className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                        className="min-w-0 inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[48px] px-3 sm:px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
                       >
                         {loadingChannel === 'call' ? (
                           <Loader2 className="w-4 h-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                         ) : (
                           <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
                         )}
-                        <span>{loadingChannel === 'call' ? copy.revealingNumber : copy.callBtn}</span>
+                        <span className="truncate">
+                          {loadingChannel === 'call' ? copy.revealingNumber : copy.callBtn}
+                        </span>
                       </button>
                     )}
 
@@ -253,10 +255,10 @@ export function JobRow({
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap transition-all focus-visible:outline-2 focus-visible:outline-emerald-700 focus-visible:outline-offset-2"
+                          className="min-w-0 inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[48px] px-3 sm:px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap transition-all focus-visible:outline-2 focus-visible:outline-emerald-700 focus-visible:outline-offset-2"
                         >
                           <WhatsAppIcon />
-                          <span>{copy.openWhatsappBtn}</span>
+                          <span className="truncate">{copy.openWhatsappBtn}</span>
                         </a>
                       ) : (
                         <button
@@ -266,14 +268,14 @@ export function JobRow({
                             e.stopPropagation();
                             void triggerReveal('whatsapp', true);
                           }}
-                          className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-700 focus-visible:outline-offset-2"
+                          className="min-w-0 inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[48px] px-3 sm:px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-700 focus-visible:outline-offset-2"
                         >
                           {loadingChannel === 'whatsapp' ? (
                             <Loader2 className="w-4 h-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                           ) : (
                             <WhatsAppIcon />
                           )}
-                          <span>
+                          <span className="truncate">
                             {loadingChannel === 'whatsapp' ? copy.revealingNumber : copy.whatsappBtn}
                           </span>
                         </button>

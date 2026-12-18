@@ -118,3 +118,41 @@ export async function fetchFieldJobTapCountsAdmin(
   }
   return counts;
 }
+
+/**
+ * Admin-only helper: fetch aggregate jobReveals counts per Kaam job ID
+ * via Firestore getCountFromServer().
+ */
+export async function fetchFieldJobRevealCountsAdmin(
+  jobIds: string[]
+): Promise<Record<string, number>> {
+  const uniqueIds = Array.from(
+    new Set(jobIds.map((id) => id.trim()).filter((id) => /^[a-zA-Z0-9_\-]{3,160}$/.test(id)))
+  );
+  if (uniqueIds.length === 0) return {};
+
+  const [{ db }, { collection, query, where, getCountFromServer }] = await Promise.all([
+    import('./firebase'),
+    import('firebase/firestore'),
+  ]);
+
+  const counts: Record<string, number> = {};
+  const batchSize = 8;
+  for (let i = 0; i < uniqueIds.length; i += batchSize) {
+    const batch = uniqueIds.slice(i, i + batchSize);
+    const results = await Promise.allSettled(
+      batch.map(async (jobId) => {
+        const snap = await getCountFromServer(
+          query(collection(db, 'jobReveals'), where('jobId', '==', jobId))
+        );
+        return { jobId, count: snap.data().count };
+      })
+    );
+    for (const res of results) {
+      if (res.status === 'fulfilled') {
+        counts[res.value.jobId] = res.value.count;
+      }
+    }
+  }
+  return counts;
+}

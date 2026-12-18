@@ -150,4 +150,146 @@ test('Kaam contact channel helpers handle call/whatsapp enabled, disabled, and b
   assert.equal(isKaamContactUnavailable(bothOff), true);
 });
 
+test('Legacy Kaam job without employerUid and missing flags defaults call and whatsapp toggles to true', async () => {
+  const {
+    hasSkilledFieldWhatsApp,
+    isKaamCallEnabled,
+    isKaamContactUnavailable,
+  } = await import('../src/lib/skilledField.ts');
+
+  const legacyJob: Job = {
+    id: 'legacy-kaam-1',
+    slug: 'legacy-cook-kathmandu-1001',
+    title: 'Cook needed - Kathmandu',
+    company: 'Himalayan Momo Corner',
+    category: 'Skilled & Field',
+    location: 'Kathmandu',
+    jobType: 'Full-time',
+    experienceLevel: 'Not specified',
+    description: '- Work location: Lazimpat, Kathmandu\nExperienced momo cook needed.',
+    deadline: '2099-01-01',
+    publishedAt: '2026-12-18',
+    status: 'published',
+    featured: false,
+  };
+
+  assert.equal(isKaamCallEnabled(legacyJob), true);
+  assert.equal(hasSkilledFieldWhatsApp(legacyJob), true);
+  assert.equal(isKaamContactUnavailable(legacyJob), false);
+});
+
+test('revealKaamJobContact enforces channel toggles, category, and ID gating before reading contacts', async () => {
+  const { revealKaamJobContact } = await import('../src/lib/jobReveal.ts');
+
+  await assert.rejects(
+    () =>
+      revealKaamJobContact(
+        {
+          id: 'office-1',
+          slug: 'office-1',
+          category: 'IT',
+          contactCall: true,
+          contactWhatsapp: true,
+        },
+        'call'
+      ),
+    /only used for Kaam jobs/i
+  );
+
+  await assert.rejects(
+    () =>
+      revealKaamJobContact(
+        {
+          id: 'kaam-1',
+          slug: 'kaam-1',
+          category: 'Skilled & Field',
+          contactCall: false,
+          contactWhatsapp: true,
+        },
+        'call'
+      ),
+    /not taking calls/i
+  );
+
+  await assert.rejects(
+    () =>
+      revealKaamJobContact(
+        {
+          id: 'kaam-1',
+          slug: 'kaam-1',
+          category: 'Skilled & Field',
+          contactCall: true,
+          contactWhatsapp: false,
+        },
+        'whatsapp'
+      ),
+    /WhatsApp contact is currently turned off/i
+  );
+});
+
+test('Hospitality work types exclude legacy construction/trade roles and include shop/hospitality staff', async () => {
+  const { KAAM_WORK_TYPE_KEYS, KAAM_WORK_TYPE_LABELS } = await import('../src/lib/kaamWorkTypes.ts');
+  const keys = new Set<string>(KAAM_WORK_TYPE_KEYS);
+  assert.equal(keys.size, 12);
+  for (const required of ['cook', 'waiter', 'housekeeping', 'kitchenHelper', 'cashier', 'barista', 'shopHelper', 'martHelper']) {
+    assert.ok(keys.has(required), `Missing hospitality work type: ${required}`);
+  }
+  for (const removed of ['plumber', 'electrician', 'mason', 'carpenter', 'painter', 'driver']) {
+    assert.ok(!keys.has(removed), `Removed work type should not be in KAAM_WORK_TYPE_KEYS: ${removed}`);
+    const allLabels = Object.values(KAAM_WORK_TYPE_LABELS).map((v) => `${v.en} ${v.ne}`).join(' ');
+    assert.ok(!new RegExp(`\\b${removed}\\b`, 'i').test(allLabels));
+  }
+});
+
+test('SSR Kaam job detail renders business name only and hides aboutCompany, logo, and direct phone links', async () => {
+  const { render } = await import('../src/entry-server.tsx');
+  const { DEFAULT_SITE_PAGES, DEFAULT_SITE_SETTINGS } = await import('../src/lib/siteDefaults.ts');
+  const { computeFacetCounts } = await import('../src/lib/landingData.ts');
+
+  const kaamJob: Job = {
+    id: 'kaam-ssr-1',
+    slug: 'waiter-pokhara-7777',
+    title: 'Waiter / Waitress needed - Pokhara',
+    company: 'Lakeside Bistro Pvt. Ltd.',
+    logoUrl: '/logo/hidden-logo-id',
+    category: 'Skilled & Field',
+    location: 'Kaski',
+    jobType: 'Full-time',
+    experienceLevel: 'Not specified',
+    salary: 'NPR 20,000 / Monthly',
+    description: '- Work location: Lakeside, Kaski\nFriendly dining staff required.',
+    aboutCompany: 'SECRET_ABOUT_COMPANY_TEXT_SHOULD_STAY_HIDDEN',
+    contactPhone: '9809998877',
+    deadline: '2099-01-01',
+    publishedAt: '2026-12-18',
+    status: 'published',
+    featured: false,
+    panVerified: true,
+    submittedVia: 'kaam-employer',
+    employerUid: 'emp-ssr-1',
+    contactCall: false,
+    contactWhatsapp: false,
+  };
+
+  const out = render(`/jobs/${kaamJob.slug}`, {
+    origin: 'https://jobsghar.com',
+    todayAd: '2026-12-18',
+    source: 'sample',
+    jobs: [kaamJob],
+    tenders: [],
+    posts: [],
+    facetCounts: computeFacetCounts([kaamJob], [], [], '2026-12-18'),
+    siteSettings: DEFAULT_SITE_SETTINGS,
+    sitePages: DEFAULT_SITE_PAGES,
+  });
+
+  assert.equal(out.status, 200);
+  assert.ok(out.html.includes('Lakeside Bistro Pvt. Ltd.'));
+  assert.ok(!out.html.includes('SECRET_ABOUT_COMPANY_TEXT_SHOULD_STAY_HIDDEN'));
+  assert.ok(!out.html.includes('/logo/hidden-logo-id'));
+  assert.ok(!out.html.includes('9809998877'));
+  assert.ok(!/\btel:|\bhttps:\/\/wa\.me\//i.test(out.html));
+  assert.ok(out.html.includes('Employer is not taking calls right now'));
+});
+
 console.log(`\n${passed} Kaam privacy tests passed.`);

@@ -878,6 +878,17 @@ function resolvePageMetaInner(
     };
   }
 
+  if (cleanPath === '/kaam/employer/jobs') {
+    return {
+      title: 'My Kaam Jobs – Employer Dashboard | JobsGhar',
+      description:
+        'Manage your active hospitality and shop jobs, contact switches, deadlines, and phone numbers on JobsGhar Kaam.',
+      canonicalUrl: `${base}/kaam/employer/jobs`,
+      robots: 'noindex, nofollow',
+      ogType: 'website',
+    };
+  }
+
   if (cleanPath === '/tenders') {
     const qs = new URLSearchParams(
       search ? (search.startsWith('?') ? search.slice(1) : search) : ''
