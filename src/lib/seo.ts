@@ -24,6 +24,7 @@ import {
   mergeSitePage,
   mergeSiteSettings,
 } from './siteDefaults.ts';
+import { sanitizeKaamPublicText } from './kaamWorkTypes.ts';
 
 export type JsonLdPayload = Record<string, unknown> | Array<Record<string, unknown>> | null;
 
@@ -634,30 +635,37 @@ function resolvePageMetaInner(
       };
     }
 
+    const isSkilledField = job.category === 'Skilled & Field';
     const expired = isJobExpired(job.deadline, todayAd);
     const trimmedTitle = job.title?.trim() || '';
     const trimmedCompany = job.company?.trim() || '';
-    const trimmedDescription = job.description?.trim() || '';
+    const trimmedDescription = isSkilledField
+      ? sanitizeKaamPublicText(job.description)
+      : job.description?.trim() || '';
     const displayLocation = formatJobLocation(job.location);
     const isNationwide = !job.location?.trim() || job.location.trim().toLowerCase() === 'nepal';
     const locationPhrase = isNationwide ? 'Nepal (Nationwide)' : `${displayLocation}, Nepal`;
     const districtShort = isNationwide ? 'Nepal' : displayLocation;
 
-    const reqText = getJobRequirementsText(job);
+    const reqText = isSkilledField ? '' : getJobRequirementsText(job);
     const schemaDescParts = [trimmedDescription];
     if (reqText) {
       schemaDescParts.push(`Requirements:\n${reqText}`);
     }
-    if (job.aboutCompany && job.aboutCompany.trim()) {
+    if (!isSkilledField && job.aboutCompany && job.aboutCompany.trim()) {
       schemaDescParts.push(`About ${trimmedCompany}:\n${job.aboutCompany.trim()}`);
     }
     const schemaDescriptionHtml = textToSimpleSchemaHtml(schemaDescParts.filter(Boolean).join('\n\n'));
 
     const safeWebsite =
-      job.companyWebsite && /^https:\/\//i.test(job.companyWebsite.trim())
+      !isSkilledField &&
+      job.companyWebsite &&
+      /^https:\/\//i.test(job.companyWebsite.trim())
         ? job.companyWebsite.trim()
         : undefined;
-    const directApplyHttps = Boolean(job.applyUrl && /^https:\/\//i.test(job.applyUrl.trim()));
+    const directApplyHttps = Boolean(
+      !isSkilledField && job.applyUrl && /^https:\/\//i.test(job.applyUrl.trim())
+    );
 
     const deadlineSentence = job.deadlineAuto
       ? 'Open until filled.'
@@ -674,7 +682,7 @@ function resolvePageMetaInner(
       job.category === 'Skilled & Field'
         ? [
             { name: 'Home', path: '/' },
-            { name: 'Kaam', path: '/kaam' },
+            { name: 'Kaam – Hospitality & Shop Jobs', path: '/kaam' },
             { name: trimmedTitle || job.slug, path: `/jobs/${job.slug}` },
           ]
         : [
@@ -744,8 +752,8 @@ function resolvePageMetaInner(
           hiringOrganization: {
             '@type': 'Organization',
             name: trimmedCompany,
-            ...(safeWebsite ? { sameAs: safeWebsite } : {}),
-            ...(job.logoUrl
+            ...(!isSkilledField && safeWebsite ? { sameAs: safeWebsite } : {}),
+            ...(!isSkilledField && job.logoUrl
               ? {
                   logo: job.logoUrl.startsWith('/') ? `${base}${job.logoUrl}` : job.logoUrl,
                 }
@@ -799,9 +807,9 @@ function resolvePageMetaInner(
     const hasFilterParams = ['role', 'location', 'urgent'].some((k) => qs.has(k));
     if (hasFilterParams) {
       return {
-        title: 'Search Kaam (काम) – Field & Skilled Jobs in Nepal | JobsGhar',
+        title: 'Search Kaam (काम) – Hospitality & Shop Jobs in Nepal | JobsGhar',
         description:
-          'Browse drivers, helpers, electricians, plumbers, cooks, security guards, delivery riders, and skilled field work across Nepal with direct Call and WhatsApp contact.',
+          'Browse hospitality and shop jobs across Nepal — cook, waiter, housekeeping, kitchen helper, cashier, barista, receptionist, shop and mart staff.',
         canonicalUrl: `${base}/kaam`,
         robots: 'noindex, follow',
         ogType: 'website',
@@ -821,10 +829,10 @@ function resolvePageMetaInner(
     return {
       title:
         page > 1
-          ? `Kaam (काम) – Field & Skilled Jobs in Nepal – Page ${page} | JobsGhar`
-          : 'Kaam (काम) – Field & Skilled Jobs in Nepal | JobsGhar',
+          ? `Kaam (काम) – Hospitality & Shop Jobs in Nepal – Page ${page} | JobsGhar`
+          : 'Kaam (काम) – Hospitality & Shop Jobs in Nepal | JobsGhar',
       description:
-        'Find direct call & WhatsApp field and skilled jobs in Nepal — drivers, helpers, electricians, plumbers, cooks, security guards, riders, masons and more on JobsGhar.',
+        'Find hospitality and shop jobs in Nepal — cook, waiter, housekeeping, kitchen helper, cashier, barista, receptionist, shop and mart staff on JobsGhar Kaam.',
       canonicalUrl: pager.canonicalUrl,
       prevUrl: pager.prevUrl,
       nextUrl: pager.nextUrl,
@@ -832,16 +840,16 @@ function resolvePageMetaInner(
       ogType: 'website',
       jsonLd: makeBreadcrumbJsonLd(base, [
         { name: 'Home', path: '/' },
-        { name: 'Kaam', path: '/kaam' },
+        { name: 'Kaam – Hospitality & Shop Jobs', path: '/kaam' },
       ]),
     };
   }
 
   if (cleanPath === '/kaam/workers') {
     return {
-      title: 'Workers Board – Kaam | JobsGhar',
+      title: 'Workers Board – Kaam Hospitality & Shop Staff | JobsGhar',
       description:
-        'Available skilled and field workers across Nepal on JobsGhar Kaam. Contact numbers are unlocked only for PAN-verified employers.',
+        'Available cook, waiter, housekeeping, shop and mart staff across Nepal on JobsGhar Kaam. Contact numbers are unlocked only for PAN-verified employers.',
       canonicalUrl: `${base}/kaam/workers`,
       robots: 'noindex, nofollow',
       ogType: 'website',
@@ -850,9 +858,9 @@ function resolvePageMetaInner(
 
   if (cleanPath === '/kaam/profile') {
     return {
-      title: 'Worker Profile – Kaam | JobsGhar',
+      title: 'Worker Profile – Kaam Hospitality & Shop Staff | JobsGhar',
       description:
-        'Create and manage your free JobsGhar Kaam worker profile and daily availability status.',
+        'Create and manage your free JobsGhar Kaam hospitality and shop staff profile and daily availability status.',
       canonicalUrl: `${base}/kaam/profile`,
       robots: 'noindex, nofollow',
       ogType: 'website',
@@ -1197,9 +1205,9 @@ function resolvePageMetaInner(
 
   if (cleanPath === '/kaam/post' || cleanPath === '/post-job/field') {
     return {
-      title: 'Post a Field & Skilled Job for Free in Nepal | Kaam – JobsGhar',
+      title: 'Post a Hospitality & Shop Job for Free in Nepal | Kaam – JobsGhar',
       description:
-        'Quick 2-minute Nepali & English job posting form for drivers, helpers, electricians, plumbers, cooks, security guards, and field staff in Nepal.',
+        'Quick 2-minute Nepali & English job posting form for hospitality and shop jobs in Nepal — cook, waiter, housekeeping, kitchen helper, cashier, barista, shop and mart staff.',
       canonicalUrl: `${base}/kaam/post`,
       robots: 'index, follow',
       ogType: 'website',

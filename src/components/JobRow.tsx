@@ -1,15 +1,16 @@
-import { Calendar, Clock, ExternalLink, MapPin, Phone, ShieldCheck, Star, Zap } from 'lucide-react';
+import { Calendar, Clock, ExternalLink, Loader2, MapPin, Phone, ShieldCheck, Star, Zap } from 'lucide-react';
 import type { Job } from '../types/portal';
 import { formatJobLocation } from '../types/portal';
 import { Link, useRouter } from '../lib/router';
 import { daysBetweenAd, isJobNew } from '../lib/bsDate';
-import { buildTelHref, buildWhatsAppChatHref, sanitizeContactPhone } from '../lib/phone';
 import { formatPostedAgoLabel } from '../lib/jobsView';
 import {
   extractSkilledFieldPlace,
   extractSkilledFieldWorkType,
   formatSkilledFieldPay,
   hasSkilledFieldWhatsApp,
+  isKaamCallEnabled,
+  isKaamContactUnavailable,
   isSkilledFieldJob,
   isSkilledFieldUrgent,
 } from '../lib/skilledField';
@@ -24,7 +25,7 @@ import {
 } from '../lib/i18n';
 import { CompanyLogo } from './CompanyLogo';
 import { WhatsAppIcon } from './jobDetail/JobDetailHeader';
-import { recordContactTap } from '../lib/contactTaps';
+import { useKaamReveal } from '../hooks/useKaamReveal';
 
 export function JobRow({
   job,
@@ -72,12 +73,10 @@ export function JobRow({
   const postedToday = Math.max(0, daysBetweenAd(job.publishedAt, todayAd)) === 0;
 
   const isSkilledField = isSkilledFieldJob(job);
-  const safePhone = sanitizeContactPhone(job.contactPhone);
-  const telHref = !expired && isSkilledField && safePhone ? buildTelHref(safePhone) : '';
-  const waHref =
-    !expired && isSkilledField && safePhone && hasSkilledFieldWhatsApp(job)
-      ? buildWhatsAppChatHref(safePhone)
-      : '';
+  const { revealed, loadingChannel, error: revealError, triggerReveal, retryReveal } = useKaamReveal(
+    isSkilledField ? job : null,
+    copy.revealContactError
+  );
 
   const safeApplyUrl =
     !expired && job.applyUrl && /^https?:\/\//i.test(job.applyUrl.trim())
@@ -131,13 +130,6 @@ export function JobRow({
                 </span>
               )}
 
-              {job.panVerified === true && (
-                <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[#E8F8EE] text-[#146C3B] border border-[#CBEAD7] whitespace-nowrap shrink-0">
-                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-                  <span>{copy.panVerifiedBadge}</span>
-                </span>
-              )}
-
               {featured && !expired && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF3C7] text-[#9A5B00] border border-[#F5A623]/40 shrink-0">
                   <Star className="w-3 h-3 fill-[#F5A623] text-[#D97706]" aria-hidden="true" />
@@ -160,7 +152,7 @@ export function JobRow({
               </Link>
             </h3>
 
-            {/* 3. Place + employer + visible phone */}
+            {/* 3. Place + verified business name (no phone/contact person shown) */}
             <div
               className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-[#5B6B7E] ${
                 lang === 'ne' ? 'leading-[1.45]' : ''
@@ -172,58 +164,142 @@ export function JobRow({
                   <span>{placeLabel}</span>
                 </span>
               )}
-              {job.company && <span className="truncate max-w-[220px]">{job.company}</span>}
-              {safePhone && !expired && (
-                <span className="inline-flex items-center gap-1 font-semibold text-[#1E4E8C] tabular-nums whitespace-nowrap">
-                  <Phone className="w-3 h-3 shrink-0" aria-hidden="true" />
-                  <span>{safePhone}</span>
+              {job.company && (
+                <span className="inline-flex items-center gap-1.5 font-medium text-[#1F2A37] min-w-0 max-w-full">
+                  <span className="truncate max-w-[220px]">{job.company}</span>
+                  {job.panVerified === true && (
+                    <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold bg-[#E8F8EE] text-[#146C3B] border border-[#CBEAD7] whitespace-nowrap shrink-0">
+                      <ShieldCheck className="w-3 h-3 shrink-0" strokeWidth={2} aria-hidden="true" />
+                      <span>{copy.panVerifiedBadge}</span>
+                    </span>
+                  )}
                 </span>
               )}
               {!postedToday && <span className="whitespace-nowrap">{postedAgo}</span>}
             </div>
           </div>
 
-          {/* 4. Two large buttons: Call & WhatsApp (only when mobile + same-number option on) */}
-          <div
-            className={`grid gap-2.5 w-full sm:w-auto sm:flex sm:items-center shrink-0 ${
-              telHref && waHref ? 'grid-cols-2' : 'grid-cols-1'
-            }`}
-          >
-            {telHref && (
-              <a
-                href={telHref}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  recordContactTap(job, 'call');
-                }}
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
-              >
-                <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>{copy.callBtn}</span>
-              </a>
-            )}
-            {waHref && (
-              <a
-                href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  recordContactTap(job, 'whatsapp');
-                }}
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap transition-all focus-visible:outline-2 focus-visible:outline-emerald-700 focus-visible:outline-offset-2"
-              >
-                <WhatsAppIcon />
-                <span>{copy.whatsappBtn}</span>
-              </a>
-            )}
-            {!telHref && (
+          {/* 4. Call & WhatsApp logged reveal buttons (no raw phone in HTML) */}
+          <div className="w-full sm:w-auto shrink-0 space-y-1.5">
+            {expired ? (
               <Link
                 to={`/jobs/${job.slug}`}
-                className="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-sm font-semibold whitespace-nowrap transition-colors"
+                className="inline-flex items-center justify-center w-full sm:w-auto min-h-[48px] px-5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-sm font-semibold whitespace-nowrap transition-colors"
               >
                 {copy.viewBtn}
               </Link>
+            ) : isKaamContactUnavailable(job) ? (
+              <p
+                className={`rounded-xl bg-[#F8FAFC] border border-[#E2ECF7] px-3.5 py-2.5 text-xs sm:text-sm font-medium text-[#5B6B7E] ${
+                  lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
+                }`}
+              >
+                {copy.employerNotTakingCalls}
+              </p>
+            ) : (
+              (() => {
+                const callEnabled = isKaamCallEnabled(job);
+                const waEnabled = hasSkilledFieldWhatsApp(job);
+                return (
+                  <div
+                    className={`grid gap-2.5 w-full sm:w-auto sm:flex sm:items-center ${
+                      callEnabled && waEnabled ? 'grid-cols-2' : 'grid-cols-1'
+                    }`}
+                  >
+                    {!callEnabled ? (
+                      <button
+                        type="button"
+                        disabled
+                        onClick={(e) => e.stopPropagation()}
+                        className={`inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 text-xs sm:text-sm font-semibold whitespace-nowrap cursor-not-allowed ${
+                          lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
+                        }`}
+                      >
+                        <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>{copy.notTakingCallsNow}</span>
+                      </button>
+                    ) : revealed?.telHref ? (
+                      <a
+                        href={revealed.telHref}
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap tabular-nums transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                      >
+                        <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>{revealed.phone}</span>
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={loadingChannel !== null}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void triggerReveal('call', true);
+                        }}
+                        className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                      >
+                        {loadingChannel === 'call' ? (
+                          <Loader2 className="w-4 h-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                        ) : (
+                          <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        )}
+                        <span>{loadingChannel === 'call' ? copy.revealingNumber : copy.callBtn}</span>
+                      </button>
+                    )}
+
+                    {waEnabled &&
+                      (revealed?.waHref ? (
+                        <a
+                          href={revealed.waHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap transition-all focus-visible:outline-2 focus-visible:outline-emerald-700 focus-visible:outline-offset-2"
+                        >
+                          <WhatsAppIcon />
+                          <span>{copy.openWhatsappBtn}</span>
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={loadingChannel !== null}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void triggerReveal('whatsapp', true);
+                          }}
+                          className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-700 focus-visible:outline-offset-2"
+                        >
+                          {loadingChannel === 'whatsapp' ? (
+                            <Loader2 className="w-4 h-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                          ) : (
+                            <WhatsAppIcon />
+                          )}
+                          <span>
+                            {loadingChannel === 'whatsapp' ? copy.revealingNumber : copy.whatsappBtn}
+                          </span>
+                        </button>
+                      ))}
+                  </div>
+                );
+              })()
+            )}
+
+            {revealError && (
+              <div
+                role="status"
+                onClick={(e) => e.stopPropagation()}
+                className={`flex flex-wrap items-center gap-2 text-xs text-rose-700 font-medium ${
+                  lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
+                }`}
+              >
+                <span>{revealError}</span>
+                <button
+                  type="button"
+                  onClick={() => retryReveal()}
+                  className="underline font-semibold text-[#1E4E8C] cursor-pointer"
+                >
+                  {copy.retryBtn}
+                </button>
+              </div>
             )}
           </div>
         </div>

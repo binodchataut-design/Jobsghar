@@ -33,6 +33,11 @@ import {
   normalizeNepalMobileForWorker,
 } from '../lib/workerAvailability';
 import {
+  getKaamWorkTypeEntry,
+  isKaamWorkTypeKey,
+  normalizeKaamWorkTypeList,
+} from '../lib/kaamWorkTypes';
+import {
   SITE_COPY,
   formatStatNumber,
   translateLocation,
@@ -152,7 +157,7 @@ export function KaamProfilePage() {
   const populateFormFromProfile = (p: WorkerProfile, phoneVal: string) => {
     setFirstName(p.firstName);
     setAgeConfirmed(true);
-    setWorkTypes(p.workTypes);
+    setWorkTypes(normalizeKaamWorkTypeList(p.workTypes));
     setDistrict(p.district);
     setArea(p.area);
     setExperience(p.experience);
@@ -176,11 +181,7 @@ export function KaamProfilePage() {
         const parsed = JSON.parse(raw) as Partial<WorkerFormDraft>;
         if (typeof parsed.firstName === 'string') setFirstName(parsed.firstName);
         if (Array.isArray(parsed.workTypes)) {
-          setWorkTypes(
-            parsed.workTypes.filter((k): k is KaamWorkTypeKey =>
-              KAAM_WORK_TYPE_KEYS.includes(k as KaamWorkTypeKey)
-            )
-          );
+          setWorkTypes(parsed.workTypes.filter((k): k is KaamWorkTypeKey => isKaamWorkTypeKey(k)));
         }
         if (typeof parsed.district === 'string') setDistrict(parsed.district);
         if (typeof parsed.area === 'string') setArea(parsed.area);
@@ -737,14 +738,14 @@ export function KaamProfilePage() {
                     {profile.firstName}
                   </h2>
                   <div className="flex flex-wrap gap-1.5 mt-2">
-                    {profile.workTypes.map((wtKey) => {
-                      const wt = fieldCopy.workTypes[wtKey];
+                    {normalizeKaamWorkTypeList(profile.workTypes).map((wtKey) => {
+                      const wt = getKaamWorkTypeEntry(wtKey);
                       return (
                         <span
                           key={wtKey}
                           className="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold"
                         >
-                          {wt ? `${wt.ne} · ${wt.en}` : wtKey}
+                          {`${wt.ne} · ${wt.en}`}
                         </span>
                       );
                     })}

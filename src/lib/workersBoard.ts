@@ -6,6 +6,10 @@ import type {
   WorkerStatus,
 } from '../types/portal';
 import { isWorkerAvailableToday } from './workerAvailability';
+import {
+  normalizeKaamWorkTypeKey,
+  normalizeKaamWorkTypeList,
+} from './kaamWorkTypes';
 
 export type WorkerPayFilter = 'all' | 'daily' | 'monthly' | 'negotiable';
 
@@ -28,9 +32,7 @@ function tsToIso(val: unknown): string | undefined {
 }
 
 function mapWorkerBoardDoc(id: string, d: Record<string, unknown>): WorkerProfile {
-  const workTypes = Array.isArray(d.workTypes)
-    ? (d.workTypes.map(String) as KaamWorkTypeKey[])
-    : [];
+  const workTypes = normalizeKaamWorkTypeList(d.workTypes);
   const experience: WorkerExperienceKey =
     d.experience === 'oneYear' || d.experience === 'threeYears' ? d.experience : 'notNeeded';
   const payType: WorkerPayType = d.payType === 'daily' ? 'daily' : 'monthly';
@@ -82,7 +84,10 @@ export function filterWorkersForBoard(
 ): WorkerProfile[] {
   const filtered = workers.filter((w) => {
     if (w.status !== 'active' || w.paused) return false;
-    if (filters.workType !== 'all' && !w.workTypes.includes(filters.workType)) {
+    if (
+      filters.workType !== 'all' &&
+      !w.workTypes.some((wt) => normalizeKaamWorkTypeKey(wt) === filters.workType)
+    ) {
       return false;
     }
     if (filters.district && w.district !== filters.district) {

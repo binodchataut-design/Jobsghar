@@ -1,41 +1,37 @@
 import type { Job } from '../types/portal';
 import { formatJobLocation } from '../types/portal';
 import { SITE_COPY, translateLocation, type SiteLanguage } from './i18n';
-import { normalizeNepalDigitsForChat, sanitizeContactPhone } from './phone';
+
+import {
+  KAAM_WORK_TYPE_LABELS,
+  KAAM_WORK_TYPE_PATTERNS,
+  LEGACY_REMOVED_ROLE_PATTERN,
+  STANDARD_KAAM_WORK_TYPE_KEYS,
+  sanitizeKaamPublicText,
+} from './kaamWorkTypes';
+
+export { sanitizeKaamPublicText };
 
 export type SkilledBenefitKey =
   | 'food'
   | 'accommodation'
-  | 'transport'
+  | 'uniform'
   | 'overtime'
+  | 'tips'
+  | 'transport'
   | 'insurance';
 
 const SKILLED_BENEFIT_PATTERNS: Array<{ key: SkilledBenefitKey; re: RegExp }> = [
   { key: 'food', re: /\bfood\b|खाना/i },
   { key: 'accommodation', re: /\baccommodation\b|बस्ने/i },
-  { key: 'transport', re: /\btransport\b|यातायात/i },
+  { key: 'uniform', re: /\buniform\b|युनिफर्म/i },
   { key: 'overtime', re: /\bovertime\b|ओभरटाइम/i },
+  { key: 'tips', re: /\btips\b|टिप्स/i },
+  { key: 'transport', re: /\btransport\b|यातायात/i },
   { key: 'insurance', re: /\binsurance\b|बीमा/i },
 ];
 
-type StandardWorkTypeKey = Exclude<
-  keyof (typeof SITE_COPY)['en']['postFieldJob']['workTypes'],
-  'other'
->;
-
-const STANDARD_WORK_TYPE_KEYS: StandardWorkTypeKey[] = [
-  'driver',
-  'helper',
-  'electrician',
-  'plumber',
-  'cook',
-  'securityGuard',
-  'deliveryRider',
-  'mason',
-  'carpenter',
-  'welder',
-  'cleaner',
-];
+export const STANDARD_WORK_TYPE_KEYS = STANDARD_KAAM_WORK_TYPE_KEYS;
 
 export function isSkilledFieldJob(job: Pick<Job, 'category'>): boolean {
   return job.category === 'Skilled & Field';
@@ -53,13 +49,16 @@ export function isSkilledFieldUrgent(
   return /\burgent\b|तुरुन्तै/i.test(title);
 }
 
+export function isKaamCallEnabled(job: Pick<Job, 'contactCall'>): boolean {
+  return job.contactCall !== false;
+}
+
 export function hasSkilledFieldWhatsApp(
-  job: Pick<Job, 'contactPhone' | 'description' | 'howToApply'>
+  job: Pick<Job, 'contactWhatsapp' | 'description' | 'howToApply'>
 ): boolean {
-  const safePhone = sanitizeContactPhone(job.contactPhone);
-  if (!safePhone) return false;
-  const digits = normalizeNepalDigitsForChat(safePhone);
-  if (!/^9779[678]\d{8}$/.test(digits)) return false;
+  if (typeof job.contactWhatsapp === 'boolean') {
+    return job.contactWhatsapp;
+  }
 
   const desc = job.description || '';
   if (/\(phone call only\)/i.test(desc)) return false;
@@ -74,6 +73,12 @@ export function hasSkilledFieldWhatsApp(
   }
 
   return true;
+}
+
+export function isKaamContactUnavailable(
+  job: Pick<Job, 'contactCall' | 'contactWhatsapp'>
+): boolean {
+  return job.contactCall === false && job.contactWhatsapp === false;
 }
 
 export function extractSkilledFieldBenefits(
@@ -96,10 +101,20 @@ export function extractSkilledFieldWorkType(
   const lower = rawRole.toLowerCase();
 
   for (const key of STANDARD_WORK_TYPE_KEYS) {
-    const entry = SITE_COPY.en.postFieldJob.workTypes[key];
-    if (entry.en.toLowerCase() === lower) {
-      return SITE_COPY[lang].postFieldJob.workTypes[key][lang];
+    const entry = KAAM_WORK_TYPE_LABELS[key];
+    if (entry.en.toLowerCase() === lower || entry.ne.toLowerCase() === lower) {
+      return entry[lang];
     }
+  }
+
+  for (const key of STANDARD_WORK_TYPE_KEYS) {
+    if (KAAM_WORK_TYPE_PATTERNS[key].test(rawRole)) {
+      return KAAM_WORK_TYPE_LABELS[key][lang];
+    }
+  }
+
+  if (LEGACY_REMOVED_ROLE_PATTERN.test(rawRole)) {
+    return KAAM_WORK_TYPE_LABELS.other[lang];
   }
 
   return rawRole;

@@ -10,14 +10,14 @@ function makeWorker(overrides: Partial<WorkerProfile> = {}): WorkerProfile {
   return {
     id: 'w-1',
     firstName: 'Ramesh',
-    workTypes: ['driver'],
+    workTypes: ['cook'],
     district: 'Kathmandu',
     area: 'Koteshwor',
     experience: 'oneYear',
     payType: 'monthly',
     payAmount: 25000,
     payNegotiable: false,
-    note: 'B/C license',
+    note: 'Nepali & Indian kitchen experience',
     whatsappViber: true,
     status: 'active',
     availableToday: false,
@@ -99,8 +99,8 @@ test('filterWorkersForBoard filters by workType, district, availableTodayOnly, a
   const todayAd = '2026-12-13';
   const list = [
     makeWorker({
-      id: 'drv-ktm-daily-avail',
-      workTypes: ['driver', 'deliveryRider'],
+      id: 'cook-ktm-daily-avail',
+      workTypes: ['cook', 'kitchenHelper'],
       district: 'Kathmandu',
       payType: 'daily',
       payAmount: 1200,
@@ -109,8 +109,8 @@ test('filterWorkersForBoard filters by workType, district, availableTodayOnly, a
       availableDate: todayAd,
     }),
     makeWorker({
-      id: 'elec-pokhara-monthly',
-      workTypes: ['electrician'],
+      id: 'barista-pokhara-monthly',
+      workTypes: ['barista'],
       district: 'Kaski',
       payType: 'monthly',
       payAmount: 30000,
@@ -118,8 +118,8 @@ test('filterWorkersForBoard filters by workType, district, availableTodayOnly, a
       availableToday: false,
     }),
     makeWorker({
-      id: 'drv-ktm-neg',
-      workTypes: ['driver'],
+      id: 'cook-ktm-neg',
+      workTypes: ['cook'],
       district: 'Kathmandu',
       payType: 'monthly',
       payAmount: null,
@@ -127,31 +127,44 @@ test('filterWorkersForBoard filters by workType, district, availableTodayOnly, a
       availableToday: true,
       availableDate: '2026-12-12', // expired yesterday
     }),
+    makeWorker({
+      id: 'legacy-role-other',
+      workTypes: ['driver' as unknown as WorkerProfile['workTypes'][number]],
+      district: 'Lalitpur',
+      payType: 'monthly',
+      payAmount: null,
+      payNegotiable: true,
+      availableToday: false,
+    }),
   ];
 
   assert.deepEqual(
-    filterWorkersForBoard(list, { ...DEFAULT_FILTERS, workType: 'driver' }, todayAd).map((w) => w.id),
-    ['drv-ktm-daily-avail', 'drv-ktm-neg']
+    filterWorkersForBoard(list, { ...DEFAULT_FILTERS, workType: 'cook' }, todayAd).map((w) => w.id),
+    ['cook-ktm-daily-avail', 'cook-ktm-neg']
+  );
+  assert.deepEqual(
+    filterWorkersForBoard(list, { ...DEFAULT_FILTERS, workType: 'other' }, todayAd).map((w) => w.id),
+    ['legacy-role-other']
   );
   assert.deepEqual(
     filterWorkersForBoard(list, { ...DEFAULT_FILTERS, district: 'Kaski' }, todayAd).map((w) => w.id),
-    ['elec-pokhara-monthly']
+    ['barista-pokhara-monthly']
   );
   assert.deepEqual(
     filterWorkersForBoard(list, { ...DEFAULT_FILTERS, availableTodayOnly: true }, todayAd).map((w) => w.id),
-    ['drv-ktm-daily-avail']
+    ['cook-ktm-daily-avail']
   );
   assert.deepEqual(
     filterWorkersForBoard(list, { ...DEFAULT_FILTERS, payFilter: 'daily' }, todayAd).map((w) => w.id),
-    ['drv-ktm-daily-avail']
+    ['cook-ktm-daily-avail']
   );
   assert.deepEqual(
     filterWorkersForBoard(list, { ...DEFAULT_FILTERS, payFilter: 'monthly' }, todayAd).map((w) => w.id),
-    ['elec-pokhara-monthly']
+    ['barista-pokhara-monthly']
   );
   assert.deepEqual(
     filterWorkersForBoard(list, { ...DEFAULT_FILTERS, payFilter: 'negotiable' }, todayAd).map((w) => w.id),
-    ['drv-ktm-neg']
+    ['cook-ktm-neg', 'legacy-role-other']
   );
 });
 

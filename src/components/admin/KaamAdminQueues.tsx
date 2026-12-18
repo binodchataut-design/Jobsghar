@@ -13,28 +13,22 @@ import {
 } from 'lucide-react';
 import type {
   EmployerProfile,
-  KaamWorkTypeKey,
   WorkerReveal,
   WorkerStatus,
 } from '../../types/portal';
 import type { WorkerWithContact } from '../../lib/kaamAdmin';
+import {
+  getKaamWorkTypeLabel,
+  normalizeKaamWorkTypeList,
+} from '../../lib/kaamWorkTypes';
 import { isWorkerAvailableToday } from '../../lib/workerAvailability';
 import { IRD_PAN_SEARCH_URL } from './PanVerificationPanel';
 
-const WORK_TYPE_LABELS: Record<KaamWorkTypeKey, string> = {
-  driver: 'Driver',
-  helper: 'Helper',
-  electrician: 'Electrician',
-  plumber: 'Plumber',
-  cook: 'Cook',
-  securityGuard: 'Security Guard',
-  deliveryRider: 'Delivery Rider',
-  mason: 'Mason',
-  carpenter: 'Carpenter',
-  welder: 'Welder',
-  cleaner: 'Cleaner',
-  other: 'Other',
-};
+function formatWorkTypesSummary(workTypes: unknown): string {
+  return normalizeKaamWorkTypeList(workTypes)
+    .map((wt) => getKaamWorkTypeLabel(wt, 'en'))
+    .join(', ');
+}
 
 function formatDateLabel(iso?: string): string {
   if (!iso) return '—';
@@ -60,15 +54,19 @@ function formatWorkerPay(w: WorkerWithContact): string {
 export function EmployersQueuePanel({
   employers,
   busyId,
+  applyingBusinessUid = null,
   loadError,
   onRetry,
   onSetVerified,
+  onApplyBusinessNameToJobs,
 }: {
   employers: EmployerProfile[];
   busyId: string | null;
+  applyingBusinessUid?: string | null;
   loadError: { reason: string; technicalLine: string } | null;
   onRetry: () => void;
   onSetVerified: (uid: string, verified: boolean) => Promise<void>;
+  onApplyBusinessNameToJobs: (emp: EmployerProfile) => Promise<void>;
 }) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -239,10 +237,12 @@ export function EmployersQueuePanel({
           <div className="space-y-2.5">
             {verifiedEmployers.map((emp) => {
               const isBusy = busyId === emp.id;
+              const isApplyingName = applyingBusinessUid === emp.id;
+              const rowDisabled = isBusy || isApplyingName;
               return (
                 <div
                   key={emp.id}
-                  className="rounded-2xl border border-[#E2ECF7] bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="rounded-2xl border border-[#E2ECF7] bg-white p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -261,14 +261,26 @@ export function EmployersQueuePanel({
                       </span>
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    disabled={isBusy}
-                    onClick={() => void onSetVerified(emp.id, false)}
-                    className="inline-flex items-center justify-center min-h-[38px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-[#1F2A37] cursor-pointer disabled:opacity-60 shrink-0 self-start sm:self-center"
-                  >
-                    {isBusy ? 'Saving...' : 'Unverify'}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2 shrink-0 self-start lg:self-center">
+                    <button
+                      type="button"
+                      disabled={rowDisabled}
+                      onClick={() => void onApplyBusinessNameToJobs(emp)}
+                      className="inline-flex items-center justify-center min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] border border-[#D4E6FA] text-xs font-semibold text-[#1E4E8C] cursor-pointer disabled:opacity-60"
+                    >
+                      {isApplyingName
+                        ? 'Applying to open jobs...'
+                        : "Apply verified business name to this employer's jobs"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={rowDisabled}
+                      onClick={() => void onSetVerified(emp.id, false)}
+                      className="inline-flex items-center justify-center min-h-[38px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-[#1F2A37] cursor-pointer disabled:opacity-60"
+                    >
+                      {isBusy ? 'Saving...' : 'Unverify'}
+                    </button>
+                  </div>
                 </div>
               );
             })}
@@ -386,12 +398,12 @@ export function WorkersQueuePanel({
                       </div>
 
                       <div className="flex flex-wrap gap-1.5">
-                        {w.workTypes.map((wt) => (
+                        {normalizeKaamWorkTypeList(w.workTypes).map((wt) => (
                           <span
                             key={wt}
                             className="inline-block px-2.5 py-0.5 rounded-md bg-[#F0FDF9] border border-[#0F766E]/25 text-xs font-semibold text-[#0F766E]"
                           >
-                            {WORK_TYPE_LABELS[wt] || wt}
+                            {getKaamWorkTypeLabel(wt, 'en')}
                           </span>
                         ))}
                       </div>
@@ -485,7 +497,7 @@ export function WorkersQueuePanel({
                       </span>
                     </div>
                     <p className="text-xs text-[#5B6B7E]">
-                      {w.workTypes.map((wt) => WORK_TYPE_LABELS[wt] || wt).join(', ')} ·{' '}
+                      {formatWorkTypesSummary(w.workTypes)} ·{' '}
                       {w.district}
                       {w.area ? ` (${w.area})` : ''} · Phone:{' '}
                       <strong className="text-[#1F2A37] tabular-nums">
@@ -542,7 +554,7 @@ export function WorkersQueuePanel({
                         </span>
                       </div>
                       <p className="text-xs text-[#5B6B7E]">
-                        {w.workTypes.map((wt) => WORK_TYPE_LABELS[wt] || wt).join(', ')} ·{' '}
+                        {formatWorkTypesSummary(w.workTypes)} ·{' '}
                         {w.district} · Phone: <span className="tabular-nums">{w.phone || '—'}</span>
                       </p>
                     </div>

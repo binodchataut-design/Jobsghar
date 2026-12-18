@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ShieldCheck,
   Calendar,
+  Loader2,
   Phone,
   Star,
 } from 'lucide-react';
@@ -38,11 +39,12 @@ import {
   extractSkilledFieldPlace,
   extractSkilledFieldWorkType,
   formatSkilledFieldPay,
+  isKaamCallEnabled,
+  isKaamContactUnavailable,
   isSkilledFieldJob,
   isSkilledFieldUrgent,
 } from '../lib/skilledField';
-import { buildTelHref, sanitizeContactPhone } from '../lib/phone';
-import { recordContactTap } from '../lib/contactTaps';
+import { useKaamReveal } from '../hooks/useKaamReveal';
 import { calculateReadingTimeMinutes, getGuideCategoryPillClass } from '../lib/blogRenderer';
 import {
   SITE_COPY,
@@ -662,67 +664,9 @@ export function HomePage({
 
               {skilledFieldHomeJobs.length > 0 && (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-                  {skilledFieldHomeJobs.map((fj) => {
-                    const payLabel = formatSkilledFieldPay(fj, lang);
-                    const workTypeLabel = extractSkilledFieldWorkType(fj, lang);
-                    const placeLabel =
-                      extractSkilledFieldPlace(fj, lang) || translateLocation(fj.location, lang);
-                    const safePhone = sanitizeContactPhone(fj.contactPhone);
-                    const telHref = safePhone ? buildTelHref(safePhone) : '';
-                    const urgent = isSkilledFieldUrgent(fj);
-                    return (
-                      <div
-                        key={fj.id}
-                        className="rounded-xl bg-white border border-[#0F766E]/20 p-3 flex items-center justify-between gap-2.5 shadow-[0_1px_4px_rgba(15,118,110,0.06)] min-w-0"
-                      >
-                        <div className="min-w-0 flex-1 space-y-0.5">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <p className="font-heading text-sm font-extrabold text-[#1E4E8C] tabular-nums truncate">
-                              {payLabel}
-                            </p>
-                            {urgent && (
-                              <span className="inline-block rounded-full px-2 py-0.5 text-[10px] font-bold bg-[#FEF3DC] text-[#9A5B00] shrink-0">
-                                {SITE_COPY[lang].jobCard.urgentBadge}
-                              </span>
-                            )}
-                          </div>
-                          <Link
-                            to={`/jobs/${fj.slug}`}
-                            className={`block font-heading text-xs sm:text-sm font-bold text-[#1F2A37] hover:text-[#0F766E] truncate ${
-                              lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
-                            }`}
-                          >
-                            {workTypeLabel}
-                          </Link>
-                          {placeLabel && (
-                            <p className="inline-flex items-center gap-1 text-xs text-[#5B6B7E] truncate max-w-full">
-                              <MapPin className="w-3 h-3 text-[#0F766E] shrink-0" aria-hidden="true" />
-                              <span className="truncate">{placeLabel}</span>
-                            </p>
-                          )}
-                        </div>
-
-                        {telHref ? (
-                          <a
-                            href={telHref}
-                            onClick={() => recordContactTap(fj, 'call')}
-                            aria-label={`${SITE_COPY[lang].jobCard.callBtn}: ${workTypeLabel}`}
-                            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
-                          >
-                            <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                            <span>{SITE_COPY[lang].jobCard.callBtn}</span>
-                          </a>
-                        ) : (
-                          <Link
-                            to={`/jobs/${fj.slug}`}
-                            className="inline-flex items-center justify-center min-h-[44px] px-3 py-2 rounded-xl bg-[#F0FDF9] border border-[#0F766E]/25 text-[#0F766E] text-xs font-semibold whitespace-nowrap shrink-0 hover:bg-[#CCFBF1] transition-colors"
-                          >
-                            {SITE_COPY[lang].jobCard.viewBtn}
-                          </Link>
-                        )}
-                      </div>
-                    );
-                  })}
+                  {skilledFieldHomeJobs.map((fj) => (
+                    <HomeKaamStripCard key={fj.id} fj={fj} lang={lang} />
+                  ))}
                 </div>
               )}
             </div>
@@ -1355,6 +1299,134 @@ export function HomePage({
       </section>
 
       {settings.homeSectionOrder.map((key) => renderSection(key))}
+    </div>
+  );
+}
+
+function HomeKaamStripCard({ fj, lang }: { fj: Job; lang: 'en' | 'ne' }) {
+  const copy = SITE_COPY[lang].jobCard;
+  const payLabel = formatSkilledFieldPay(fj, lang);
+  const workTypeLabel = extractSkilledFieldWorkType(fj, lang);
+  const placeLabel = extractSkilledFieldPlace(fj, lang) || translateLocation(fj.location, lang);
+  const urgent = isSkilledFieldUrgent(fj);
+  const callEnabled = isKaamCallEnabled(fj);
+  const contactUnavailable = isKaamContactUnavailable(fj);
+  const { revealed, loadingChannel, error, triggerReveal, retryReveal } = useKaamReveal(
+    fj,
+    copy.revealContactError
+  );
+
+  return (
+    <div className="rounded-xl bg-white border border-[#0F766E]/20 p-3 flex flex-col justify-between gap-2 shadow-[0_1px_4px_rgba(15,118,110,0.06)] min-w-0">
+      <div className="flex items-center justify-between gap-2.5 min-w-0">
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <p className="font-heading text-sm font-extrabold text-[#1E4E8C] tabular-nums truncate">
+              {payLabel}
+            </p>
+            {urgent && (
+              <span className="inline-block rounded-full px-2 py-0.5 text-[10px] font-bold bg-[#FEF3DC] text-[#9A5B00] shrink-0">
+                {copy.urgentBadge}
+              </span>
+            )}
+          </div>
+          <Link
+            to={`/jobs/${fj.slug}`}
+            className={`block font-heading text-xs sm:text-sm font-bold text-[#1F2A37] hover:text-[#0F766E] truncate ${
+              lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
+            }`}
+          >
+            {workTypeLabel}
+          </Link>
+          {fj.company && (
+            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+              <span className="text-xs font-medium text-[#5B6B7E] truncate max-w-full">
+                {fj.company}
+              </span>
+              {fj.panVerified === true && (
+                <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold bg-[#E8F8EE] text-[#146C3B] border border-[#CBEAD7] whitespace-nowrap shrink-0">
+                  <ShieldCheck className="w-3 h-3 shrink-0" strokeWidth={2} aria-hidden="true" />
+                  <span>{copy.panVerifiedBadge}</span>
+                </span>
+              )}
+            </div>
+          )}
+          {placeLabel && (
+            <p className="inline-flex items-center gap-1 text-xs text-[#5B6B7E] truncate max-w-full">
+              <MapPin className="w-3 h-3 text-[#0F766E] shrink-0" aria-hidden="true" />
+              <span className="truncate">{placeLabel}</span>
+            </p>
+          )}
+        </div>
+
+        {contactUnavailable ? (
+          <Link
+            to={`/jobs/${fj.slug}`}
+            className="inline-flex items-center justify-center min-h-[44px] px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2ECF7] text-[#5B6B7E] text-xs font-semibold whitespace-nowrap shrink-0 hover:border-[#2F73BF] transition-colors"
+          >
+            {copy.viewBtn}
+          </Link>
+        ) : !callEnabled ? (
+          <Link
+            to={`/jobs/${fj.slug}`}
+            className="inline-flex items-center justify-center min-h-[44px] px-3 py-2 rounded-xl bg-[#F0FDF9] border border-[#0F766E]/25 text-[#0F766E] text-xs font-semibold whitespace-nowrap shrink-0 hover:bg-[#CCFBF1] transition-colors"
+          >
+            {copy.viewBtn}
+          </Link>
+        ) : revealed?.telHref ? (
+          <a
+            href={revealed.telHref}
+            aria-label={`${copy.callBtn}: ${revealed.phone}`}
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-semibold whitespace-nowrap tabular-nums shrink-0 transition-colors"
+          >
+            <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>{revealed.phone}</span>
+          </a>
+        ) : (
+          <button
+            type="button"
+            disabled={loadingChannel !== null}
+            onClick={() => void triggerReveal('call', true)}
+            aria-label={`${copy.callBtn}: ${workTypeLabel}`}
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-70 text-white text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+          >
+            {loadingChannel === 'call' ? (
+              <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+            ) : (
+              <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            )}
+            <span>{loadingChannel === 'call' ? copy.revealingNumber : copy.callBtn}</span>
+          </button>
+        )}
+      </div>
+
+      {contactUnavailable && (
+        <p
+          className={`text-[11px] font-medium text-[#5B6B7E] ${
+            lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
+          }`}
+        >
+          {copy.employerNotTakingCalls}
+        </p>
+      )}
+
+      {error && (
+        <div
+          role="status"
+          className={`flex flex-wrap items-center gap-2 text-[11px] font-medium text-rose-700 ${
+            lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
+          }`}
+        >
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => retryReveal()}
+            className="underline font-semibold text-[#1E4E8C] cursor-pointer"
+          >
+            {copy.retryBtn}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -153,6 +153,10 @@ export function JobFormPanel({
     editingJob && !editingJob.deadlineAuto ? editingJob.deadline || '' : ''
   );
   const isFieldFormJob = editingJob?.submittedVia === 'field-form';
+  const isKaamJob =
+    category === 'Skilled & Field' ||
+    editingJob?.submittedVia === 'field-form' ||
+    editingJob?.submittedVia === 'kaam-employer';
   const [status, setStatus] = useState<RecordStatus>(editingJob?.status || 'published');
   const [featured, setFeatured] = useState<boolean>(editingJob?.featured ?? false);
   const [panVerified, setPanVerified] = useState<boolean>(Boolean(editingJob?.panVerified));
@@ -290,7 +294,7 @@ export function JobFormPanel({
       errs.slug = 'The web link slug must be 3 to 160 lowercase letters, numbers, or hyphens.';
     }
 
-    if (logoUrl.trim()) {
+    if (!isKaamJob && logoUrl.trim()) {
       const l = logoUrl.trim();
       const validLocal = /^\/logo\/[a-zA-Z0-9_-]+$/.test(l);
       const validHttp = /^https?:\/\/.+/.test(l);
@@ -363,19 +367,21 @@ export function JobFormPanel({
       errs.howToApply = 'How to Apply instructions must be 1,500 characters or shorter.';
     }
 
-    const cleanWebsite = companyWebsite.trim();
-    if (
-      cleanWebsite &&
-      (!/^https:\/\/.+/.test(cleanWebsite) ||
-        cleanWebsite.length < 10 ||
-        cleanWebsite.length > 300)
-    ) {
-      errs.companyWebsite =
-        'Company Website must start with https:// (10 to 300 characters), or leave blank.';
-    }
+    if (!isKaamJob) {
+      const cleanWebsite = companyWebsite.trim();
+      if (
+        cleanWebsite &&
+        (!/^https:\/\/.+/.test(cleanWebsite) ||
+          cleanWebsite.length < 10 ||
+          cleanWebsite.length > 300)
+      ) {
+        errs.companyWebsite =
+          'Company Website must start with https:// (10 to 300 characters), or leave blank.';
+      }
 
-    if (aboutCompany.trim().length > 3000) {
-      errs.aboutCompany = 'About the Company must be 3,000 characters or shorter.';
+      if (aboutCompany.trim().length > 3000) {
+        errs.aboutCompany = 'About the Company must be 3,000 characters or shorter.';
+      }
     }
 
     if (isFieldFormJob && status === 'published' && !panVerified) {
@@ -425,7 +431,7 @@ export function JobFormPanel({
       slug: editingJob?.slug || finalSlug,
       title: title.trim(),
       company: company.trim(),
-      logoUrl: logoUrl.trim() || undefined,
+      logoUrl: isKaamJob ? undefined : logoUrl.trim() || undefined,
       category: category || 'Other',
       location: location || 'Nepal',
       jobType: jobType || 'Full-time',
@@ -439,14 +445,19 @@ export function JobFormPanel({
       howToApply: howToApply.trim() || undefined,
       applyUrl: applyUrl.trim() || undefined,
       contactPhone: contactPhone.trim() || undefined,
-      aboutCompany: aboutCompany.trim() || undefined,
-      companyWebsite: companyWebsite.trim() || undefined,
+      aboutCompany: isKaamJob ? undefined : aboutCompany.trim() || undefined,
+      companyWebsite: isKaamJob ? undefined : companyWebsite.trim() || undefined,
       deadline: resolvedDeadline,
       deadlineAuto: isAutoDeadline,
       publishedAt,
       status,
       featured,
-      ...(isFieldFormJob ? { panVerified } : {}),
+      ...(isFieldFormJob
+        ? { panVerified }
+        : editingJob?.submittedVia === 'kaam-employer' &&
+            typeof editingJob.panVerified === 'boolean'
+          ? { panVerified: editingJob.panVerified }
+          : {}),
     };
 
     try {
@@ -582,7 +593,8 @@ export function JobFormPanel({
         )}
       </div>
 
-      {/* Company Logo Section */}
+      {/* Company Logo Section (hidden for Kaam jobs) */}
+      {!isKaamJob && (
       <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 sm:p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3.5">
@@ -730,6 +742,7 @@ export function JobFormPanel({
           </div>
         )}
       </div>
+      )}
 
       {/* Category, Location, Job Type, Experience Level */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1123,7 +1136,8 @@ export function JobFormPanel({
         </div>
       </div>
 
-      {/* About the Company */}
+      {/* About the Company (hidden for Kaam jobs) */}
+      {!isKaamJob && (
       <div className="space-y-4 pt-2 border-t border-[#E2ECF7]">
         <div className="space-y-1.5">
           <label htmlFor="job-company-website" className="block text-sm font-medium text-[#1F2A37]">
@@ -1164,6 +1178,7 @@ export function JobFormPanel({
           placeholder="Short description of the company or organization..."
         />
       </div>
+      )}
 
       {isFieldFormJob && (
         <div className="pt-2 border-t border-[#E2ECF7]">

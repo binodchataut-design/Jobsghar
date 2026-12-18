@@ -112,7 +112,7 @@ export const JOB_CATEGORY_INTROS: Record<JobCategory, string> = {
   Government:
     'Track contract, technical, municipal, and public-institution vacancies alongside formal civil service calls across Nepal. Verify AD and Bikram Sambat deadlines and required documents before submitting your application.',
   'Skilled & Field':
-    'Find local driver, delivery rider, security guard, cook, kitchen helper, cleaner, electrician, plumber, mechanic, carpenter, mason, welder, tailor, factory and warehouse jobs across Nepal. Simple listings with direct one-tap employer contact.',
+    'Find hospitality and shop jobs across Nepal — cook, waiter, housekeeping, kitchen helper, cashier, barista, hotel receptionist, bakery, shop and mart staff. Simple listings with direct employer contact.',
   Other:
     'Browse administrative, logistics, operations, creative, and specialized job openings across Nepal that sit outside standard industry tracks. Review role details and prepare a clean CV to apply quickly.',
 };
@@ -127,7 +127,7 @@ export const JOB_CATEGORY_NEPALI_INTROS: Record<JobCategory, string> = {
   'Sales & Marketing': 'नेपालका प्रमुख सहर र बजार क्षेत्रका सेल्स, मार्केटिङ तथा व्यापार विस्तारसम्बन्धी जागिर र रोजगार अवसरहरू यहाँ हेर्नुहोस्।',
   Hospitality: 'काठमाडौं, पोखरा, चितवन र पर्यटन क्षेत्रका होटल, रिसोर्ट तथा हस्पिटालिटी जागिर र रिक्त पदहरू यहाँ उपलब्ध छन्।',
   Government: 'नगरपालिका, प्रदेश, संस्थान र सार्वजनिक निकायका सरकारी जागिर, लोकसेवा तथा करार रिक्त पदसम्बन्धी सूचनाहरू यहाँ हेर्नुहोस्।',
-  'Skilled & Field': 'ड्राइभर, डेलिभरी राइडर, सुरक्षा गार्ड, कुक, हेल्पर, सफाइकर्मी, इलेक्ट्रिसियन, प्लम्बर, मेकानिक, कारपेन्टर, वेल्डर, टेलर तथा कारखाना/गोदामका कामहरू यहाँ सजिलै खोज्नुहोस् र सिधै फोन वा ह्वाट्सएपबाट सम्पर्क गर्नुहोस्।',
+  'Skilled & Field': 'होटल, रेस्टुरेन्ट र पसल कामदार — कुक, वेटर, हाउसकिपिङ, किचन हेल्पर, क्यासियर, बरिस्ता, होटल रिसेप्सनिस्ट, बेकरी तथा पसल र मार्टका कामहरू यहाँ सजिलै खोज्नुहोस् र सिधै सम्पर्क गर्नुहोस्।',
   Other: 'प्रशासन, लजिस्टिक्स, सञ्चालन र अन्य विविध क्षेत्रका नेपालभरका नयाँ जागिर तथा रोजगार अवसरहरू यहाँ खोज्न सकिन्छ।',
 };
 

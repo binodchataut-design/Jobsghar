@@ -153,7 +153,9 @@ service cloud.firestore {
           'howToApply', 'applyEmail', 'applyUrl', 'contactPhone',
           'aboutCompany', 'companyWebsite',
           'deadline', 'deadlineAuto', 'publishedAt',
-          'status', 'featured', 'submittedVia', 'panVerified', 'authorId', 'createdAt', 'updatedAt'
+          'status', 'featured', 'submittedVia', 'panVerified',
+          'employerUid', 'contactCall', 'contactWhatsapp',
+          'authorId', 'createdAt', 'updatedAt'
         ])
         && data.slug is string && data.slug.size() >= 3 && data.slug.size() <= 160 && data.slug.matches('^[a-z0-9\\-]+$')
         && data.title is string && data.title.size() >= 3 && data.title.size() <= 140
@@ -187,8 +189,11 @@ service cloud.firestore {
         && (!('publishedAt' in data) || isValidDateStr(data.publishedAt))
         && isValidStatus(data.status)
         && (!('featured' in data) || data.featured is bool)
-        && (!('submittedVia' in data) || (data.submittedVia is string && data.submittedVia.size() >= 5 && data.submittedVia.size() <= 20 && data.submittedVia in ['public-form', 'field-form', 'admin']))
+        && (!('submittedVia' in data) || (data.submittedVia is string && data.submittedVia.size() >= 5 && data.submittedVia.size() <= 20 && data.submittedVia in ['public-form', 'field-form', 'kaam-employer', 'admin']))
         && (!('panVerified' in data) || data.panVerified is bool)
+        && (!('employerUid' in data) || isValidId(data.employerUid))
+        && (!('contactCall' in data) || data.contactCall is bool)
+        && (!('contactWhatsapp' in data) || data.contactWhatsapp is bool)
         && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128;
     }
 
@@ -197,7 +202,8 @@ service cloud.firestore {
         && data.status == 'pending'
         && (!('featured' in data) || data.featured == false)
         && data.authorId == 'public'
-        && (!('submittedVia' in data) || data.submittedVia in ['public-form', 'field-form'])
+        && (!('category' in data) || data.category != 'Skilled & Field')
+        && (!('submittedVia' in data) || data.submittedVia == 'public-form')
         && (!('panVerified' in data) || data.panVerified == false)
         && (!('description' in data) || data.description.size() <= 5000)
         && !('applyEmail' in data)
@@ -214,6 +220,29 @@ service cloud.firestore {
         );
     }
 
+    function isValidVerifiedEmployerKaamJobCreate(data, jobId) {
+      return isVerifiedEmployer()
+        && isRandomPublicId(jobId)
+        && data.category == 'Skilled & Field'
+        && data.submittedVia == 'kaam-employer'
+        && data.employerUid == request.auth.uid
+        && data.authorId == request.auth.uid
+        && data.status == 'published'
+        && data.panVerified == true
+        && (!('featured' in data) || data.featured == false)
+        && data.company == get(/databases/$(database)/documents/employers/$(request.auth.uid)).data.businessName
+        && data.contactCall is bool
+        && data.contactWhatsapp is bool
+        && !('contactPhone' in data)
+        && !('applyEmail' in data)
+        && !('requirements' in data)
+        && !('logoUrl' in data)
+        && (!('description' in data) || data.description.size() <= 5000)
+        && (!('deadline' in data) || isValidFutureDeadline90d(data.deadline))
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
     function isValidSubmissionContact(data) {
       return data.keys().hasAll([
           'jobId', 'company', 'authorId', 'submittedAt'
@@ -227,7 +256,7 @@ service cloud.firestore {
         && (!('contactEmail' in data) || isValidEmail(data.contactEmail))
         && (!('contactPhone' in data) || isValidPhone(data.contactPhone))
         && (!('panNumber' in data) || (data.panNumber is string && data.panNumber.size() == 9 && data.panNumber.matches('^[0-9]{9}$')))
-        && data.authorId is string && data.authorId == 'public';
+        && data.authorId == 'public';
     }
 
     function isValidTender(data) {
@@ -462,17 +491,46 @@ service cloud.firestore {
     }
 
     match /jobs/{jobId} {
-      allow get: if isValidId(jobId) && (existing().status == 'published' || isStaff());
-      allow list: if existing().status == 'published' || isStaff();
+      allow get: if isValidId(jobId) && (
+        existing().status == 'published'
+        || isStaff()
+        || (isVerifiedEmployer() && 'employerUid' in existing() && existing().employerUid == request.auth.uid)
+      );
+      allow list: if existing().status == 'published'
+        || isStaff()
+        || (isVerifiedEmployer() && 'employerUid' in existing() && existing().employerUid == request.auth.uid);
       allow create: if isStaff()
         || (
           isValidJob(incoming())
-          && isValidPublicJobCreate(incoming(), jobId)
+          && (
+            isValidPublicJobCreate(incoming(), jobId)
+            || isValidVerifiedEmployerKaamJobCreate(incoming(), jobId)
+          )
         );
       allow update: if isAdmin()
         || (
           isStaff()
           && !incoming().diff(existing()).affectedKeys().hasAny(['panVerified'])
+        )
+        || (
+          isVerifiedEmployer()
+          && 'employerUid' in existing()
+          && existing().employerUid == request.auth.uid
+          && existing().category == 'Skilled & Field'
+          && isValidJob(incoming())
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'contactCall', 'contactWhatsapp', 'status', 'deadline', 'updatedAt'
+          ])
+          && (
+            incoming().status == existing().status
+            || incoming().status == 'closed'
+          )
+          && (
+            !incoming().diff(existing()).affectedKeys().hasAny(['deadline'])
+            || isValidFutureDeadline90d(incoming().deadline)
+          )
         );
       allow delete: if isStaff();
     }
@@ -485,11 +543,13 @@ service cloud.firestore {
         && incoming().jobId == contactId
         && incoming().submittedAt == request.time
         && existsAfter(/databases/$(database)/documents/jobs/$(contactId))
-        && getAfter(/databases/$(database)/documents/jobs/$(contactId)).data.status == 'pending'
         && (
           !('featured' in getAfter(/databases/$(database)/documents/jobs/$(contactId)).data)
           || getAfter(/databases/$(database)/documents/jobs/$(contactId)).data.featured == false
-        );
+        )
+        && incoming().authorId == 'public'
+        && getAfter(/databases/$(database)/documents/jobs/$(contactId)).data.status == 'pending'
+        && getAfter(/databases/$(database)/documents/jobs/$(contactId)).data.authorId == 'public';
       allow update: if false;
       allow delete: if isAdmin() && isValidId(contactId);
     }
@@ -932,9 +992,9 @@ service cloud.firestore {
         && workTypes.size() <= 12
         && workTypes[0] is string
         && workTypes.hasOnly([
-          'driver', 'helper', 'electrician', 'plumber', 'cook',
-          'securityGuard', 'deliveryRider', 'mason', 'carpenter',
-          'welder', 'cleaner', 'other'
+          'cook', 'kitchenHelper', 'waiter', 'housekeeping',
+          'shopHelper', 'martHelper', 'cashier', 'dishwasher',
+          'barista', 'receptionist', 'bakeryStaff', 'other'
         ]);
     }
 
@@ -1147,6 +1207,120 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/workers/$(incoming().workerId))
         && get(/databases/$(database)/documents/workers/$(incoming().workerId)).data.status == 'active'
         && get(/databases/$(database)/documents/workers/$(incoming().workerId)).data.paused == false;
+      allow update, delete: if false;
+    }
+
+    function isValidJobContact(data) {
+      return data.keys().hasAll(['phone', 'employerUid', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['phone', 'employerUid', 'createdAt', 'updatedAt'])
+        && data.phone is string
+        && data.phone.size() >= 7
+        && data.phone.size() <= 20
+        && data.phone.matches('^[0-9+\\-\\s]{7,20}$')
+        && isValidId(data.employerUid);
+    }
+
+    match /jobContacts/{jobId} {
+      allow get: if isValidId(jobId) && (
+        isAdmin()
+        || (isSignedIn() && existing().employerUid == request.auth.uid)
+        || (
+          isSignedIn()
+          && exists(/databases/$(database)/documents/jobs/$(jobId))
+          && get(/databases/$(database)/documents/jobs/$(jobId)).data.status == 'published'
+          && get(/databases/$(database)/documents/jobs/$(jobId)).data.category == 'Skilled & Field'
+          && (
+            (
+              get(/databases/$(database)/documents/jobs/$(jobId)).data.contactCall == true
+              && exists(/databases/$(database)/documents/jobReveals/$(request.auth.uid + '_' + jobId + '_call'))
+            )
+            || (
+              get(/databases/$(database)/documents/jobs/$(jobId)).data.contactWhatsapp == true
+              && exists(/databases/$(database)/documents/jobReveals/$(request.auth.uid + '_' + jobId + '_whatsapp'))
+            )
+          )
+        )
+      );
+      allow list: if isAdmin();
+      allow create: if isVerifiedEmployer()
+        && isRandomPublicId(jobId)
+        && isValidJobContact(incoming())
+        && incoming().employerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/jobs/$(jobId))
+        && getAfter(/databases/$(database)/documents/jobs/$(jobId)).data.employerUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/jobs/$(jobId)).data.category == 'Skilled & Field'
+        && getAfter(/databases/$(database)/documents/jobs/$(jobId)).data.submittedVia == 'kaam-employer'
+        && getAfter(/databases/$(database)/documents/jobs/$(jobId)).data.status == 'published';
+      allow update: if isVerifiedEmployer()
+        && isValidId(jobId)
+        && existing().employerUid == request.auth.uid
+        && isValidJobContact(incoming())
+        && incoming().employerUid == existing().employerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['phone', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(jobId);
+    }
+
+    function isValidJobReveal(data) {
+      return data.keys().hasAll(['workerUid', 'jobId', 'channel', 'createdAt'])
+        && data.keys().hasOnly(['workerUid', 'jobId', 'channel', 'createdAt'])
+        && isValidId(data.workerUid)
+        && isValidId(data.jobId)
+        && data.channel is string
+        && data.channel in ['call', 'whatsapp'];
+    }
+
+    match /jobReveals/{revealId} {
+      allow get: if revealId is string
+        && revealId.size() >= 10
+        && revealId.size() <= 240
+        && revealId.matches('^[a-zA-Z0-9_\\-]+$')
+        && (
+          isAdmin()
+          || (
+            isSignedIn()
+            && (
+              (
+                resource == null
+                && revealId.size() > request.auth.uid.size() + 1
+                && revealId[0:request.auth.uid.size() + 1] == request.auth.uid + '_'
+              )
+              || (resource != null && existing().workerUid == request.auth.uid)
+            )
+          )
+        );
+      allow list: if isAdmin()
+        || (isSignedIn() && existing().workerUid == request.auth.uid)
+        || (
+          isVerifiedEmployer()
+          && exists(/databases/$(database)/documents/jobs/$(existing().jobId))
+          && get(/databases/$(database)/documents/jobs/$(existing().jobId)).data.employerUid == request.auth.uid
+        );
+      allow create: if isSignedIn()
+        && revealId is string
+        && revealId.size() >= 10
+        && revealId.size() <= 240
+        && revealId.matches('^[a-zA-Z0-9_\\-]+$')
+        && isValidJobReveal(incoming())
+        && incoming().workerUid == request.auth.uid
+        && revealId == request.auth.uid + '_' + incoming().jobId + '_' + incoming().channel
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/jobs/$(incoming().jobId))
+        && get(/databases/$(database)/documents/jobs/$(incoming().jobId)).data.status == 'published'
+        && get(/databases/$(database)/documents/jobs/$(incoming().jobId)).data.category == 'Skilled & Field'
+        && (
+          (
+            incoming().channel == 'call'
+            && get(/databases/$(database)/documents/jobs/$(incoming().jobId)).data.contactCall == true
+          )
+          || (
+            incoming().channel == 'whatsapp'
+            && get(/databases/$(database)/documents/jobs/$(incoming().jobId)).data.contactWhatsapp == true
+          )
+        );
       allow update, delete: if false;
     }
   }

@@ -4,7 +4,7 @@ import { formatJobLocation } from '../types/portal';
 import { Link } from '../lib/router';
 import { daysBetweenAd } from '../lib/bsDate';
 import { formatPostedAgoLabel } from '../lib/jobsView';
-import { isSkilledFieldUrgent } from '../lib/skilledField';
+import { isSkilledFieldJob, isSkilledFieldUrgent } from '../lib/skilledField';
 import {
   SITE_COPY,
   formatLocalizedShortDate,
@@ -30,6 +30,7 @@ export function HomeJobCard({
   const daysLeft = daysBetweenAd(todayAd, job.deadline);
   const expired = daysLeft < 0;
   const closingSoon = !expired && !job.deadlineAuto && daysLeft <= 7;
+  const isSkilledField = isSkilledFieldJob(job);
 
   const urgentLabel =
     daysLeft === 0
@@ -66,11 +67,13 @@ export function HomeJobCard({
     >
       <div className="space-y-2.5">
         <div className="flex items-start gap-3 min-w-0">
-          <CompanyLogo
-            company={job.company}
-            logoUrl={job.logoUrl}
-            className="w-10 h-10 rounded-xl! shrink-0"
-          />
+          {!isSkilledField && (
+            <CompanyLogo
+              company={job.company}
+              logoUrl={job.logoUrl}
+              className="w-10 h-10 rounded-xl! shrink-0"
+            />
+          )}
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-2">
               <h3 className="font-heading text-[15px] font-bold text-[#1F2A37] group-hover:text-[#1E4E8C] line-clamp-2 leading-snug transition-colors">
@@ -83,7 +86,15 @@ export function HomeJobCard({
                 </span>
               )}
             </div>
-            <p className="text-xs sm:text-sm text-[#5B6B7E] truncate mt-0.5">{job.company}</p>
+            <div className="flex flex-wrap items-center gap-1.5 mt-0.5 min-w-0">
+              <p className="text-xs sm:text-sm text-[#5B6B7E] truncate">{job.company}</p>
+              {isSkilledField && job.panVerified === true && (
+                <span className="inline-flex items-center gap-1 bg-[#E8F8EE] border border-[#CBEAD7] text-[#146C3B] rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap shrink-0">
+                  <ShieldCheck className="w-3 h-3 shrink-0" strokeWidth={2} aria-hidden="true" />
+                  <span>{copy.panVerifiedBadge}</span>
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
@@ -100,15 +111,9 @@ export function HomeJobCard({
               <span>{jobTypeTag}</span>
             </span>
           )}
-          {job.category === 'Skilled & Field' && !expired && isSkilledFieldUrgent(job) && (
+          {isSkilledField && !expired && isSkilledFieldUrgent(job) && (
             <span className="inline-flex items-center gap-1 bg-[#FEF3DC] border border-[#F5A623]/50 text-[#9A5B00] rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap">
               {copy.urgentBadge}
-            </span>
-          )}
-          {job.category === 'Skilled & Field' && job.panVerified === true && (
-            <span className="inline-flex items-center gap-1 bg-[#E8F8EE] border border-[#CBEAD7] text-[#146C3B] rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap">
-              <ShieldCheck className="w-3 h-3 shrink-0" strokeWidth={2} aria-hidden="true" />
-              <span>{copy.panVerifiedBadge}</span>
             </span>
           )}
         </div>

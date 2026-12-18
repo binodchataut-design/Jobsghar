@@ -31,6 +31,10 @@ import {
   isWorkerAvailableToday,
 } from '../lib/workerAvailability';
 import {
+  getKaamWorkTypeLabel,
+  normalizeKaamWorkTypeList,
+} from '../lib/kaamWorkTypes';
+import {
   filterWorkersForBoard,
   type WorkerPayFilter,
 } from '../lib/workersBoard';
@@ -57,7 +61,6 @@ export function KaamWorkersPage({
 }) {
   const { lang } = useSiteLanguage();
   const copy = SITE_COPY[lang].kaam.workersPage;
-  const workTypeLabels = SITE_COPY[lang].postFieldJob.workTypes;
   const navCopy = SITE_COPY[lang].nav;
   const common = SITE_COPY[lang].common;
 
@@ -239,11 +242,8 @@ export function KaamWorkersPage({
     return copy.payNegotiableLabel;
   };
 
-  const formatWorkType = (key: KaamWorkTypeKey): string => {
-    const entry = workTypeLabels[key];
-    if (!entry) return key;
-    return lang === 'ne' ? entry.ne : entry.en;
-  };
+  const formatWorkType = (key: KaamWorkTypeKey): string =>
+    getKaamWorkTypeLabel(key, lang);
 
   const buildReportHref = (w: WorkerProfile): string => {
     const subject = encodeURIComponent(copy.reportSubject(w.id));
@@ -633,7 +633,7 @@ export function KaamWorkersPage({
 
                       {/* Work type chips */}
                       <div className="flex flex-wrap gap-1.5">
-                        {worker.workTypes.map((wt) => (
+                        {normalizeKaamWorkTypeList(worker.workTypes).map((wt) => (
                           <span
                             key={wt}
                             className="inline-block px-2.5 py-1 rounded-lg bg-[#F0FDF9] border border-[#0F766E]/25 text-[#0F766E] text-xs font-semibold"

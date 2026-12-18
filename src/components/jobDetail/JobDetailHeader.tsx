@@ -15,6 +15,7 @@ import { SITE_COPY, type SiteLanguage } from '../../lib/i18n';
 import { JobCategoryIcon } from '../../lib/domainIcons';
 import {
   extractSkilledFieldBenefits,
+  isKaamContactUnavailable,
   isSkilledFieldJob,
   isSkilledFieldUrgent,
 } from '../../lib/skilledField';
@@ -193,7 +194,11 @@ export function JobDetailHeader({
     setShareMenuOpen((prev) => !prev);
   };
 
-  const hasApplyAction = !expired && Boolean(safeApplyUrl || job.howToApply?.trim());
+  const hasApplyAction =
+    !expired &&
+    (isSkilledFieldJob(job)
+      ? !isKaamContactUnavailable(job) || Boolean(job.howToApply?.trim())
+      : Boolean(safeApplyUrl || job.howToApply?.trim()));
   const barFillClass = expired
     ? 'bg-rose-500'
     : daysLeft <= 7
@@ -244,23 +249,38 @@ export function JobDetailHeader({
               </Link>
             </div>
 
-            {/* Logo (72px on sm+), H1, Company name */}
-            <div className="flex items-start gap-4 sm:gap-5">
-              <CompanyLogo
-                company={job.company}
-                logoUrl={job.logoUrl}
-                size="lg"
-                className="!w-16 !h-16 sm:!w-[72px] sm:!h-[72px]"
-              />
-              <div className="min-w-0 flex-1 space-y-1.5 pt-0.5">
-                <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#1E4E8C] leading-snug text-balance break-words">
-                  {job.title}
-                </h1>
-                <p className="text-base sm:text-lg font-medium text-[#1F2A37] break-words">
-                  {job.company}
-                </p>
-              </div>
-            </div>
+            {/* Logo (72px on sm+, hidden for Kaam jobs), H1, Company name */}
+            {(() => {
+              const isKaam = isSkilledFieldJob(job);
+              return (
+                <div className="flex items-start gap-4 sm:gap-5">
+                  {!isKaam && (
+                    <CompanyLogo
+                      company={job.company}
+                      logoUrl={job.logoUrl}
+                      size="lg"
+                      className="!w-16 !h-16 sm:!w-[72px] sm:!h-[72px]"
+                    />
+                  )}
+                  <div className="min-w-0 flex-1 space-y-1.5 pt-0.5">
+                    <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#1E4E8C] leading-snug text-balance break-words">
+                      {job.title}
+                    </h1>
+                    <div className="flex flex-wrap items-center gap-2 min-w-0">
+                      <p className="text-base sm:text-lg font-medium text-[#1F2A37] break-words">
+                        {job.company}
+                      </p>
+                      {isKaam && job.panVerified === true && (
+                        <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[#E8F8EE] text-[#146C3B] border border-[#CBEAD7] whitespace-nowrap shrink-0">
+                          <ShieldCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                          <span>{copy.panVerifiedBadge}</span>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Trust chip + Status chips + Posted / Updated timestamps */}
             <div className="flex flex-wrap items-center gap-2 pt-0.5">
@@ -306,13 +326,6 @@ export function JobDetailHeader({
                   </div>
                 )}
               </div>
-
-              {job.category === 'Skilled & Field' && job.panVerified === true && (
-                <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold bg-[#E8F8EE] text-[#146C3B] border border-[#CBEAD7] whitespace-nowrap">
-                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-                  <span>{copy.panVerifiedBadge}</span>
-                </span>
-              )}
 
               {isSkilledFieldJob(job) && !expired && isSkilledFieldUrgent(job) && (
                 <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold bg-[#FEF3DC] text-[#9A5B00] border border-[#F5A623]/50 whitespace-nowrap">

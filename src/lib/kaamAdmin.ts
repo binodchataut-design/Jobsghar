@@ -6,7 +6,10 @@ import {
   query,
   serverTimestamp,
   updateDoc,
+  where,
+  writeBatch,
 } from 'firebase/firestore';
+import { isJobExpired } from './bsDate';
 import type {
   EmployerProfile,
   KaamWorkTypeKey,
@@ -89,6 +92,58 @@ export async function updateEmployerVerifiedAdmin(
       verified,
       updatedAt: serverTimestamp(),
     });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.UPDATE, path);
+  }
+}
+
+export async function applyVerifiedEmployerBusinessNameToJobsAdmin(
+  employerUid: string,
+  businessName: string,
+  todayAd: string
+): Promise<{ openCount: number; updatedCount: number }> {
+  const cleanName = businessName.trim().slice(0, 120);
+  if (!cleanName) {
+    throw new Error('Verified business name cannot be empty.');
+  }
+  const path = 'jobs';
+  try {
+    const q = query(
+      collection(db, 'jobs'),
+      where('employerUid', '==', employerUid),
+      where('status', '==', 'published')
+    );
+    const snap = await getDocs(q);
+    const openDocs = snap.docs.filter((docSnap) => {
+      const d = docSnap.data();
+      if (d.category !== 'Skilled & Field') return false;
+      const deadline = typeof d.deadline === 'string' ? d.deadline : '';
+      return !deadline || !isJobExpired(deadline, todayAd);
+    });
+    const targets = openDocs.filter((docSnap) => {
+      const d = docSnap.data();
+      const current = typeof d.company === 'string' ? d.company : '';
+      return current !== cleanName || d.panVerified !== true;
+    });
+
+    const CHUNK_SIZE = 400;
+    for (let i = 0; i < targets.length; i += CHUNK_SIZE) {
+      const chunk = targets.slice(i, i + CHUNK_SIZE);
+      const batch = writeBatch(db);
+      for (const docSnap of chunk) {
+        batch.update(docSnap.ref, {
+          company: cleanName,
+          panVerified: true,
+          updatedAt: serverTimestamp(),
+        });
+      }
+      await batch.commit();
+    }
+
+    return {
+      openCount: openDocs.length,
+      updatedCount: targets.length,
+    };
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, path);
   }

@@ -32,47 +32,24 @@ import { PaginationNav } from '../components/PaginationNav';
 import { TenderRowSkeletonList } from '../components/ListSkeletons';
 import { PageHeader } from '../components/PageHeader';
 import { AdSlot } from '../components/AdSlot';
+import {
+  KAAM_WORK_TYPE_KEYS,
+  KAAM_WORK_TYPE_LABELS,
+  KAAM_WORK_TYPE_PATTERNS,
+  STANDARD_KAAM_WORK_TYPE_KEYS,
+  isKaamWorkTypeKey,
+  type KaamWorkTypeKey,
+} from '../lib/kaamWorkTypes';
 
-type WorkTypeChipKey = keyof (typeof SITE_COPY)['en']['postFieldJob']['workTypes'];
-
-const KAAM_WORK_TYPE_KEYS: WorkTypeChipKey[] = [
-  'driver',
-  'helper',
-  'electrician',
-  'plumber',
-  'cook',
-  'securityGuard',
-  'deliveryRider',
-  'mason',
-  'carpenter',
-  'welder',
-  'cleaner',
-  'other',
-];
-
-const WORK_TYPE_PATTERNS: Record<Exclude<WorkTypeChipKey, 'other'>, RegExp> = {
-  driver: /\bdriver\b|ड्राइभर/i,
-  helper: /\bhelper\b|हेल्पर|सहयोगी/i,
-  electrician: /\belectrician\b|इलेक्ट्रिसियन/i,
-  plumber: /\bplumber\b|प्लम्बर/i,
-  cook: /\bcook\b|\bchef\b|कुक|भान्से/i,
-  securityGuard: /security\s*guard|\bguard\b|सेक्युरिटी/i,
-  deliveryRider: /delivery|rider|डेलिभरी|राइडर/i,
-  mason: /\bmason\b|डकर्मी|मिस्त्री/i,
-  carpenter: /\bcarpenter\b|सिकर्मी/i,
-  welder: /\bwelder\b|वेल्डर/i,
-  cleaner: /\bcleaner\b|सरसफाइ/i,
-};
-
-function matchesWorkTypeChip(job: Job, chip: WorkTypeChipKey): boolean {
+function matchesWorkTypeChip(job: Job, chip: KaamWorkTypeKey): boolean {
   const hay = `${job.title} ${extractSkilledFieldWorkType(job, 'en')} ${job.description || ''}`;
   if (chip === 'other') {
-    const matchesKnown = (Object.keys(WORK_TYPE_PATTERNS) as Array<Exclude<WorkTypeChipKey, 'other'>>).some(
-      (k) => WORK_TYPE_PATTERNS[k].test(hay)
+    const matchesKnown = STANDARD_KAAM_WORK_TYPE_KEYS.some((k) =>
+      KAAM_WORK_TYPE_PATTERNS[k].test(hay)
     );
     return !matchesKnown || /\bother\b|अन्य/i.test(hay);
   }
-  return WORK_TYPE_PATTERNS[chip].test(hay);
+  return KAAM_WORK_TYPE_PATTERNS[chip].test(hay);
 }
 
 export function KaamPage({
@@ -89,10 +66,9 @@ export function KaamPage({
   const { lang } = useSiteLanguage();
   const { search } = useRouter();
   const copy = SITE_COPY[lang].kaam;
-  const workTypes = SITE_COPY[lang].postFieldJob.workTypes;
   const common = SITE_COPY[lang].common;
 
-  const [selectedRole, setSelectedRole] = useState<WorkTypeChipKey | ''>('');
+  const [selectedRole, setSelectedRole] = useState<KaamWorkTypeKey | ''>('');
   const [selectedDistrict, setSelectedDistrict] = useState('');
   const [urgentOnly, setUrgentOnly] = useState(false);
   const [liveWorkerStats, setLiveWorkerStats] = useState<{
@@ -159,8 +135,8 @@ export function KaamPage({
     const locParam = (urlParams.get('location') || '').trim();
     const urgentParam = urlParams.get('urgent') === '1';
 
-    if (roleParam && KAAM_WORK_TYPE_KEYS.includes(roleParam as WorkTypeChipKey)) {
-      setSelectedRole(roleParam as WorkTypeChipKey);
+    if (roleParam && isKaamWorkTypeKey(roleParam)) {
+      setSelectedRole(roleParam);
     } else {
       setSelectedRole('');
     }
@@ -339,7 +315,7 @@ export function KaamPage({
 
             {KAAM_WORK_TYPE_KEYS.map((key) => {
               const active = selectedRole === key;
-              const entry = workTypes[key];
+              const entry = KAAM_WORK_TYPE_LABELS[key];
               const label = lang === 'ne' ? `${entry.ne} (${entry.en})` : `${entry.en} • ${entry.ne}`;
               return (
                 <button

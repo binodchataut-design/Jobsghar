@@ -11,19 +11,8 @@ export type JobCategory =
   | 'Skilled & Field'
   | 'Other';
 
-export type KaamWorkTypeKey =
-  | 'driver'
-  | 'helper'
-  | 'electrician'
-  | 'plumber'
-  | 'cook'
-  | 'securityGuard'
-  | 'deliveryRider'
-  | 'mason'
-  | 'carpenter'
-  | 'welder'
-  | 'cleaner'
-  | 'other';
+import type { KaamWorkTypeKey } from '../lib/kaamWorkTypes';
+export type { KaamWorkTypeKey };
 
 export type WorkerExperienceKey = 'notNeeded' | 'oneYear' | 'threeYears';
 export type WorkerPayType = 'daily' | 'monthly';
@@ -72,6 +61,24 @@ export interface WorkerReveal {
   id: string;
   employerUid: string;
   workerId: string;
+  createdAt?: string;
+}
+
+export interface JobContact {
+  id: string;
+  phone: string;
+  employerUid: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export type JobRevealChannel = 'call' | 'whatsapp';
+
+export interface JobReveal {
+  id: string;
+  workerUid: string;
+  jobId: string;
+  channel: JobRevealChannel;
   createdAt?: string;
 }
 
@@ -148,8 +155,11 @@ export interface Job {
   updatedAt?: string;
   status: RecordStatus;
   featured: boolean;
-  submittedVia?: 'public-form' | 'field-form' | 'admin';
+  submittedVia?: 'public-form' | 'field-form' | 'kaam-employer' | 'admin';
   panVerified?: boolean;
+  employerUid?: string;
+  contactCall?: boolean;
+  contactWhatsapp?: boolean;
   authorId?: string;
 }
 

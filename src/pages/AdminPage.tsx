@@ -98,6 +98,7 @@ import { PanVerificationPanel, IRD_PAN_SEARCH_URL } from '../components/admin/Pa
 import { EmployersQueuePanel, WorkersQueuePanel } from '../components/admin/KaamAdminQueues';
 import { fetchFieldJobTapCountsAdmin } from '../lib/contactTaps';
 import {
+  applyVerifiedEmployerBusinessNameToJobsAdmin,
   fetchAllEmployersAdmin,
   fetchAllWorkersAdmin,
   fetchAllWorkerRevealsAdmin,
@@ -168,6 +169,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
   const [employersError, setEmployersError] = useState<{ reason: string; technicalLine: string } | null>(null);
   const [workersError, setWorkersError] = useState<{ reason: string; technicalLine: string } | null>(null);
   const [kaamBusyId, setKaamBusyId] = useState<string | null>(null);
+  const [applyingBusinessUid, setApplyingBusinessUid] = useState<string | null>(null);
 
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -1035,6 +1037,43 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
       setError(err instanceof Error ? err.message : 'Could not update employer verification.');
     } finally {
       setKaamBusyId(null);
+    }
+  };
+
+  const handleApplyEmployerBusinessName = async (emp: EmployerProfile) => {
+    if (!emp.verified) {
+      setError('Verify the employer PAN first before applying their business name to jobs.');
+      return;
+    }
+    setApplyingBusinessUid(emp.id);
+    setError('');
+    setFeedback('');
+    try {
+      const res = await applyVerifiedEmployerBusinessNameToJobsAdmin(
+        emp.id,
+        emp.businessName,
+        todayAd
+      );
+      if (res.openCount === 0) {
+        setFeedback(`No open Kaam jobs found for "${emp.businessName}".`);
+      } else if (res.updatedCount === 0) {
+        setFeedback(
+          `All ${res.openCount} open job(s) for "${emp.businessName}" already show the verified business name.`
+        );
+      } else {
+        setFeedback(
+          `Applied verified business name "${emp.businessName}" to ${res.updatedCount} open job(s).`
+        );
+        onDataChanged();
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Could not apply verified business name to this employer’s jobs.'
+      );
+    } finally {
+      setApplyingBusinessUid(null);
     }
   };
 
@@ -2849,9 +2888,11 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
               <EmployersQueuePanel
                 employers={employers}
                 busyId={kaamBusyId}
+                applyingBusinessUid={applyingBusinessUid}
                 loadError={employersError}
                 onRetry={() => void loadAdminRecords()}
                 onSetVerified={handleSetEmployerVerified}
+                onApplyBusinessNameToJobs={handleApplyEmployerBusinessName}
               />
             )}
 

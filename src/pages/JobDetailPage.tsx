@@ -9,6 +9,7 @@ import {
   FileText,
   Flag,
   ListChecks,
+  Loader2,
   Phone,
   Send,
   ShieldAlert,
@@ -29,9 +30,13 @@ import {
   extractSkilledFieldPlace,
   extractSkilledFieldWorkType,
   hasSkilledFieldWhatsApp,
+  isKaamCallEnabled,
+  isKaamContactUnavailable,
   isSkilledFieldJob,
+  sanitizeKaamPublicText,
 } from '../lib/skilledField';
 import { recordContactTap } from '../lib/contactTaps';
+import { useKaamReveal } from '../hooks/useKaamReveal';
 import {
   SITE_COPY,
   formatLocalizedDualDate,
@@ -199,16 +204,36 @@ export function JobDetailPage({
   }, [job, navHeight, slug]);
 
   const isSkilledField = Boolean(job && isSkilledFieldJob(job));
-  const hasDescription = Boolean(job?.description?.trim());
+  const publicDescription = useMemo(
+    () =>
+      job
+        ? isSkilledField
+          ? sanitizeKaamPublicText(job.description)
+          : (job.description || '').trim()
+        : '',
+    [job, isSkilledField]
+  );
+  const publicHowToApply = useMemo(
+    () =>
+      job
+        ? isSkilledField
+          ? sanitizeKaamPublicText(job.howToApply)
+          : (job.howToApply || '').trim()
+        : '',
+    [job, isSkilledField]
+  );
+  const hasDescription = Boolean(publicDescription);
   const reqText = job ? getJobRequirementsText(job) : '';
   const hasRequirements = !isSkilledField && Boolean(reqText);
   const safeApplyUrl =
-    job?.applyUrl && /^https?:\/\//i.test(job.applyUrl.trim()) ? job.applyUrl.trim() : undefined;
+    !isSkilledField && job?.applyUrl && /^https?:\/\//i.test(job.applyUrl.trim())
+      ? job.applyUrl.trim()
+      : undefined;
   const safeCompanyWebsite =
-    job?.companyWebsite && /^https:\/\//i.test(job.companyWebsite.trim())
+    !isSkilledField && job?.companyWebsite && /^https:\/\//i.test(job.companyWebsite.trim())
       ? job.companyWebsite.trim()
       : undefined;
-  const hasApplyInfo = Boolean(safeApplyUrl || job?.howToApply?.trim());
+  const hasApplyInfo = Boolean(safeApplyUrl || publicHowToApply);
 
   const openOtherJobs = useMemo(() => {
     if (!job) return [];
@@ -254,24 +279,33 @@ export function JobDetailPage({
   ]);
 
   const expired = job ? isJobExpired(job.deadline, todayAd) : false;
-  const safeContactPhone = job && !expired ? sanitizeContactPhone(job.contactPhone) : undefined;
-  const directTelHref = isSkilledField && safeContactPhone ? buildTelHref(safeContactPhone) : '';
+  const safeContactPhone =
+    job && !expired && !isSkilledField ? sanitizeContactPhone(job.contactPhone) : undefined;
   const allowDirectChatApps = Boolean(job && safeContactPhone && hasSkilledFieldWhatsApp(job));
-  const directWaHref =
-    isSkilledField && allowDirectChatApps && safeContactPhone
-      ? buildWhatsAppChatHref(safeContactPhone)
-      : '';
+  const kaamCallEnabled = Boolean(job && !expired && isSkilledField && isKaamCallEnabled(job));
+  const kaamWaEnabled = Boolean(job && !expired && isSkilledField && hasSkilledFieldWhatsApp(job));
+  const kaamContactUnavailable = Boolean(
+    job && !expired && isSkilledField && isKaamContactUnavailable(job)
+  );
+  const {
+    revealed: kaamRevealed,
+    loadingChannel: kaamLoadingChannel,
+    error: kaamRevealError,
+    triggerReveal: triggerKaamReveal,
+    retryReveal: retryKaamReveal,
+  } = useKaamReveal(!expired && isSkilledField ? job : null, copy.revealContactError);
 
   const showSectionTabs = sectionTabs.length >= 3;
+  const hasKaamContactAction = Boolean(isSkilledField && !expired);
   const showStickyApplyBar =
-    !expired && (hasApplyInfo || Boolean(directTelHref)) && applyPanelPastTop;
+    !expired && (hasApplyInfo || hasKaamContactAction) && applyPanelPastTop;
   const showMobileStickyBar =
-    !expired && (isSkilledField ? Boolean(directTelHref || hasApplyInfo) : hasApplyInfo && applyPanelPastTop);
+    !expired && (isSkilledField ? true : hasApplyInfo && applyPanelPastTop);
   const isDesktopStickyBarActive = isDesktop && showStickyApplyBar;
   const tabsStickyTopPx = navHeight + (isDesktopStickyBarActive ? 56 : 0);
   const sectionScrollMarginTopPx =
     navHeight +
-    (isDesktop && !expired && (hasApplyInfo || Boolean(directTelHref)) ? 56 : 0) +
+    (isDesktop && !expired && (hasApplyInfo || hasKaamContactAction) ? 56 : 0) +
     (showSectionTabs ? 58 : 0) +
     16;
   const asideStickyTopPx =
@@ -390,7 +424,9 @@ export function JobDetailPage({
 
   const shareUrl =
     typeof window !== 'undefined' ? window.location.href : `${origin}/jobs/${job.slug}`;
-  const shareText = `${job.title} at ${job.company} (${fullLocationLabel}) on JobsGhar`;
+  const shareText = isSkilledField
+    ? `${job.title} – ${job.company}${job.panVerified ? ` (${copy.panVerifiedBadge})` : ''} (${fullLocationLabel}) · Kaam hospitality & shop job on JobsGhar`
+    : `${job.title} at ${job.company} (${fullLocationLabel}) on JobsGhar`;
 
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(`${shareText} — ${shareUrl}`)}`;
   const viberHref = `viber://forward?text=${encodeURIComponent(`${shareText} — ${shareUrl}`)}`;
@@ -505,7 +541,7 @@ export function JobDetailPage({
   const showMobileBarSpace =
     !expired &&
     !isCookieBannerVisible &&
-    (isSkilledField ? Boolean(directTelHref || hasApplyInfo) : hasApplyInfo);
+    (isSkilledField ? Boolean(hasKaamContactAction || hasApplyInfo) : hasApplyInfo);
 
   return (
     <div
@@ -678,7 +714,7 @@ export function JobDetailPage({
                         </IconBadge>
                         <span>{copy.jobDescriptionHeading}</span>
                       </h2>
-                      <FormattedText text={job.description} variant="article" />
+                      <FormattedText text={publicDescription} variant="article" />
                     </section>
                   )}
 
@@ -724,133 +760,311 @@ export function JobDetailPage({
                 />
               )}
 
-              {/* One-tap Direct Contact (Call, and conditional WhatsApp & Viber) above Apply section */}
-              {(() => {
-                if (!safeContactPhone) return null;
-                const telHref = buildTelHref(safeContactPhone);
-                const waHref = allowDirectChatApps ? buildWhatsAppChatHref(safeContactPhone) : '';
-                const viberChatHref = allowDirectChatApps ? buildViberChatHref(safeContactPhone) : '';
-                const buttonCount = 1 + (waHref ? 1 : 0) + (viberChatHref ? 1 : 0);
-                return (
-                  <RevealSection>
-                    <section
-                      id="direct-contact"
-                      style={{ scrollMarginTop: `${sectionScrollMarginTopPx}px` }}
-                      aria-label={copy.directContactHeading}
-                      className="bg-white rounded-2xl border border-[#D3E4F6] shadow-[0_4px_16px_rgba(30,78,140,0.06)] p-6 sm:p-8 space-y-4"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-[#1E4E8C]">
-                          <IconBadge size="sm" tone="amber">
-                            <Phone className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
-                          </IconBadge>
-                          <span>{copy.directContactHeading}</span>
-                        </h2>
-                        <a
-                          href={telHref}
-                          onClick={() => recordContactTap(job, 'call')}
-                          className="text-sm sm:text-base font-bold text-[#1E4E8C] tabular-nums hover:underline"
-                        >
-                          {safeContactPhone}
-                        </a>
-                      </div>
+              {/* Direct Contact: Logged Reveal for Kaam (Call / WhatsApp), Legacy Direct Contact for Non-Kaam if present */}
+              {!expired && isSkilledField ? (
+                <RevealSection>
+                  <section
+                    id="direct-contact"
+                    style={{ scrollMarginTop: `${sectionScrollMarginTopPx}px` }}
+                    aria-label={copy.directContactHeading}
+                    className="bg-white rounded-2xl border border-[#D3E4F6] shadow-[0_4px_16px_rgba(30,78,140,0.06)] p-6 sm:p-8 space-y-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-[#1E4E8C]">
+                        <IconBadge size="sm" tone="amber">
+                          <Phone className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
+                        </IconBadge>
+                        <span>{copy.directContactHeading}</span>
+                      </h2>
+                    </div>
 
-                      <div
-                        className={`grid grid-cols-1 gap-3 ${
-                          buttonCount === 3
-                            ? 'sm:grid-cols-3'
-                            : buttonCount === 2
-                              ? 'sm:grid-cols-2'
-                              : 'sm:grid-cols-1'
+                    {kaamContactUnavailable ? (
+                      <p
+                        className={`rounded-xl bg-[#F8FAFC] border border-[#E2ECF7] px-4 py-3 text-sm sm:text-base font-medium text-[#5B6B7E] ${
+                          lang === 'ne' ? 'leading-[1.6] tracking-normal' : ''
                         }`}
                       >
-                        <a
-                          href={telHref}
-                          onClick={() => {
-                            trackJobApplyClick({
-                              jobSlug: job.slug,
-                              category: job.category,
-                              location: job.location,
-                              placement: 'main',
-                            });
-                            recordContactTap(job, 'call');
-                          }}
-                          className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                        {copy.employerNotTakingCalls}
+                      </p>
+                    ) : (
+                      <>
+                        {!kaamRevealed && (
+                          <p
+                            className={`text-xs sm:text-sm text-[#5B6B7E] ${
+                              lang === 'ne' ? 'leading-[1.5] tracking-normal' : ''
+                            }`}
+                          >
+                            {copy.revealPrivacyHint}
+                          </p>
+                        )}
+
+                        <div
+                          className={`grid grid-cols-1 gap-3 ${
+                            kaamWaEnabled ? 'sm:grid-cols-2' : 'sm:grid-cols-1'
+                          }`}
                         >
-                          <Phone className="w-5 h-5 shrink-0" strokeWidth={2} aria-hidden="true" />
-                          <span>{copy.callEmployer}</span>
-                        </a>
+                          {!kaamCallEnabled ? (
+                            <button
+                              type="button"
+                              disabled
+                              className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 text-sm sm:text-base font-semibold cursor-not-allowed ${
+                                lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
+                              }`}
+                            >
+                              <Phone className="w-5 h-5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                              <span>{copy.notTakingCallsNow}</span>
+                            </button>
+                          ) : kaamRevealed?.telHref ? (
+                            <a
+                              href={kaamRevealed.telHref}
+                              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] text-white text-base font-semibold tabular-nums transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                            >
+                              <Phone className="w-5 h-5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                              <span>{kaamRevealed.phone}</span>
+                            </a>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={kaamLoadingChannel !== null}
+                              onClick={() => {
+                                trackJobApplyClick({
+                                  jobSlug: job.slug,
+                                  category: job.category,
+                                  location: job.location,
+                                  placement: 'main',
+                                });
+                                void triggerKaamReveal('call', true);
+                              }}
+                              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] disabled:opacity-70 text-white text-base font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                            >
+                              {kaamLoadingChannel === 'call' ? (
+                                <Loader2 className="w-5 h-5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                              ) : (
+                                <Phone className="w-5 h-5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                              )}
+                              <span>
+                                {kaamLoadingChannel === 'call'
+                                  ? copy.revealingNumber
+                                  : copy.callEmployer}
+                              </span>
+                            </button>
+                          )}
 
-                        {waHref && (
-                          <a
-                            href={waHref}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => {
-                              trackJobApplyClick({
-                                jobSlug: job.slug,
-                                category: job.category,
-                                location: job.location,
-                                placement: 'main',
-                              });
-                              recordContactTap(job, 'whatsapp');
-                            }}
-                            className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
-                          >
-                            <WhatsAppIcon />
-                            <span>{copy.whatsappEmployer}</span>
-                          </a>
-                        )}
-
-                        {viberChatHref && (
-                          <a
-                            href={viberChatHref}
-                            onClick={() => {
-                              trackJobApplyClick({
-                                jobSlug: job.slug,
-                                category: job.category,
-                                location: job.location,
-                                placement: 'main',
-                              });
-                              recordContactTap(job, 'viber');
-                            }}
-                            className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-[#7360F2] hover:bg-[#5F4CE0] active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
-                          >
-                            <ViberIcon />
-                            <span>{copy.viberEmployer}</span>
-                          </a>
-                        )}
-                      </div>
-
-                      <div className="rounded-xl bg-[#FFF9EB] border border-[#F5A623]/40 p-4 text-sm sm:text-base text-[#1F2A37] leading-[1.6] space-y-1.5">
-                        <p className="flex items-start gap-2.5">
-                          <ShieldAlert
-                            className="w-5 h-5 text-[#9A5B00] shrink-0 mt-0.5"
-                            strokeWidth={2}
-                            aria-hidden="true"
-                          />
-                          <span>{copy.skilledSafetyWarning}</span>
-                        </p>
-                        <div className="pl-7 flex flex-wrap items-center justify-between gap-2">
-                          <Link
-                            to="/blog/how-to-spot-fake-job-offers-and-stay-safe"
-                            className="text-sm font-semibold text-[#1E4E8C] underline underline-offset-2 hover:text-[#2F73BF]"
-                          >
-                            {copy.skilledSafetyGuideLink}
-                          </Link>
-                          <Link
-                            to={`/contact?subject=${encodeURIComponent(`Report job: ${job.slug}`)}`}
-                            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5B6B7E] hover:text-[#1E4E8C] underline-offset-2 hover:underline py-1"
-                          >
-                            <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                            <span>{copy.reportThisJob}</span>
-                          </Link>
+                          {kaamWaEnabled &&
+                            (kaamRevealed?.waHref ? (
+                              <a
+                                href={kaamRevealed.waHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                              >
+                                <WhatsAppIcon />
+                                <span>{copy.openWhatsappBtn}</span>
+                              </a>
+                            ) : (
+                              <button
+                                type="button"
+                                disabled={kaamLoadingChannel !== null}
+                                onClick={() => {
+                                  trackJobApplyClick({
+                                    jobSlug: job.slug,
+                                    category: job.category,
+                                    location: job.location,
+                                    placement: 'main',
+                                  });
+                                  void triggerKaamReveal('whatsapp', true);
+                                }}
+                                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-70 text-white text-base font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                              >
+                                {kaamLoadingChannel === 'whatsapp' ? (
+                                  <Loader2 className="w-5 h-5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                                ) : (
+                                  <WhatsAppIcon />
+                                )}
+                                <span>
+                                  {kaamLoadingChannel === 'whatsapp'
+                                    ? copy.revealingNumber
+                                    : copy.whatsappEmployer}
+                                </span>
+                              </button>
+                            ))}
                         </div>
+
+                        {kaamRevealError && (
+                          <div
+                            role="status"
+                            className={`rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-rose-800 ${
+                              lang === 'ne' ? 'leading-[1.5] tracking-normal' : ''
+                            }`}
+                          >
+                            <span>{kaamRevealError}</span>
+                            <button
+                              type="button"
+                              onClick={() => retryKaamReveal()}
+                              className="font-semibold underline text-[#1E4E8C] cursor-pointer min-h-[32px]"
+                            >
+                              {copy.retryBtn}
+                            </button>
+                          </div>
+                        )}
+                      </>
+                    )}
+
+                    <div className="rounded-xl bg-[#FFF9EB] border border-[#F5A623]/40 p-4 text-sm sm:text-base text-[#1F2A37] leading-[1.6] space-y-1.5">
+                      <p className="flex items-start gap-2.5">
+                        <ShieldAlert
+                          className="w-5 h-5 text-[#9A5B00] shrink-0 mt-0.5"
+                          strokeWidth={2}
+                          aria-hidden="true"
+                        />
+                        <span>{copy.skilledSafetyWarning}</span>
+                      </p>
+                      <div className="pl-7 flex flex-wrap items-center justify-between gap-2">
+                        <Link
+                          to="/blog/how-to-spot-fake-job-offers-and-stay-safe"
+                          className="text-sm font-semibold text-[#1E4E8C] underline underline-offset-2 hover:text-[#2F73BF]"
+                        >
+                          {copy.skilledSafetyGuideLink}
+                        </Link>
+                        <Link
+                          to={`/contact?subject=${encodeURIComponent(`Report job: ${job.slug}`)}`}
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5B6B7E] hover:text-[#1E4E8C] underline-offset-2 hover:underline py-1"
+                        >
+                          <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                          <span>{copy.reportThisJob}</span>
+                        </Link>
                       </div>
-                    </section>
-                  </RevealSection>
-                );
-              })()}
+                    </div>
+                  </section>
+                </RevealSection>
+              ) : (
+                (() => {
+                  if (!safeContactPhone) return null;
+                  const telHref = buildTelHref(safeContactPhone);
+                  const waHref = allowDirectChatApps ? buildWhatsAppChatHref(safeContactPhone) : '';
+                  const viberChatHref = allowDirectChatApps ? buildViberChatHref(safeContactPhone) : '';
+                  const buttonCount = 1 + (waHref ? 1 : 0) + (viberChatHref ? 1 : 0);
+                  return (
+                    <RevealSection>
+                      <section
+                        id="direct-contact"
+                        style={{ scrollMarginTop: `${sectionScrollMarginTopPx}px` }}
+                        aria-label={copy.directContactHeading}
+                        className="bg-white rounded-2xl border border-[#D3E4F6] shadow-[0_4px_16px_rgba(30,78,140,0.06)] p-6 sm:p-8 space-y-4"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-[#1E4E8C]">
+                            <IconBadge size="sm" tone="amber">
+                              <Phone className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
+                            </IconBadge>
+                            <span>{copy.directContactHeading}</span>
+                          </h2>
+                          <a
+                            href={telHref}
+                            onClick={() => recordContactTap(job, 'call')}
+                            className="text-sm sm:text-base font-bold text-[#1E4E8C] tabular-nums hover:underline"
+                          >
+                            {safeContactPhone}
+                          </a>
+                        </div>
+
+                        <div
+                          className={`grid grid-cols-1 gap-3 ${
+                            buttonCount === 3
+                              ? 'sm:grid-cols-3'
+                              : buttonCount === 2
+                                ? 'sm:grid-cols-2'
+                                : 'sm:grid-cols-1'
+                          }`}
+                        >
+                          <a
+                            href={telHref}
+                            onClick={() => {
+                              trackJobApplyClick({
+                                jobSlug: job.slug,
+                                category: job.category,
+                                location: job.location,
+                                placement: 'main',
+                              });
+                              recordContactTap(job, 'call');
+                            }}
+                            className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                          >
+                            <Phone className="w-5 h-5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                            <span>{copy.callEmployer}</span>
+                          </a>
+
+                          {waHref && (
+                            <a
+                              href={waHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => {
+                                trackJobApplyClick({
+                                  jobSlug: job.slug,
+                                  category: job.category,
+                                  location: job.location,
+                                  placement: 'main',
+                                });
+                                recordContactTap(job, 'whatsapp');
+                              }}
+                              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                            >
+                              <WhatsAppIcon />
+                              <span>{copy.whatsappEmployer}</span>
+                            </a>
+                          )}
+
+                          {viberChatHref && (
+                            <a
+                              href={viberChatHref}
+                              onClick={() => {
+                                trackJobApplyClick({
+                                  jobSlug: job.slug,
+                                  category: job.category,
+                                  location: job.location,
+                                  placement: 'main',
+                                });
+                                recordContactTap(job, 'viber');
+                              }}
+                              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-[#7360F2] hover:bg-[#5F4CE0] active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                            >
+                              <ViberIcon />
+                              <span>{copy.viberEmployer}</span>
+                            </a>
+                          )}
+                        </div>
+
+                        <div className="rounded-xl bg-[#FFF9EB] border border-[#F5A623]/40 p-4 text-sm sm:text-base text-[#1F2A37] leading-[1.6] space-y-1.5">
+                          <p className="flex items-start gap-2.5">
+                            <ShieldAlert
+                              className="w-5 h-5 text-[#9A5B00] shrink-0 mt-0.5"
+                              strokeWidth={2}
+                              aria-hidden="true"
+                            />
+                            <span>{copy.skilledSafetyWarning}</span>
+                          </p>
+                          <div className="pl-7 flex flex-wrap items-center justify-between gap-2">
+                            <Link
+                              to="/blog/how-to-spot-fake-job-offers-and-stay-safe"
+                              className="text-sm font-semibold text-[#1E4E8C] underline underline-offset-2 hover:text-[#2F73BF]"
+                            >
+                              {copy.skilledSafetyGuideLink}
+                            </Link>
+                            <Link
+                              to={`/contact?subject=${encodeURIComponent(`Report job: ${job.slug}`)}`}
+                              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5B6B7E] hover:text-[#1E4E8C] underline-offset-2 hover:underline py-1"
+                            >
+                              <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                              <span>{copy.reportThisJob}</span>
+                            </Link>
+                          </div>
+                        </div>
+                      </section>
+                    </RevealSection>
+                  );
+                })()
+              )}
 
               {/* How to Apply Card */}
               {hasApplyInfo && (
@@ -867,8 +1081,8 @@ export function JobDetailPage({
                       <span>{copy.howToApplyHeading}</span>
                     </h2>
 
-                    {job.howToApply?.trim() ? (
-                      <FormattedText text={job.howToApply} variant="article" />
+                    {publicHowToApply ? (
+                      <FormattedText text={publicHowToApply} variant="article" />
                     ) : safeApplyUrl ? (
                       <p className="max-w-[72ch] text-[16px] sm:text-[17px] leading-[1.75] [html[lang='ne']_&]:leading-[1.9] text-[#1F2A37]">
                         {copy.applyDirectHint}
@@ -1142,13 +1356,24 @@ export function JobDetailPage({
         daysLeft={daysLeft}
         daysLeftChipLabel={daysLeftChipLabel}
         safeApplyUrl={safeApplyUrl}
-        telHref={directTelHref}
-        waHref={directWaHref}
+        kaamReveal={
+          isSkilledField && !expired
+            ? {
+                revealed: kaamRevealed,
+                loadingChannel: kaamLoadingChannel,
+                onReveal: (ch) => {
+                  void triggerKaamReveal(ch, true);
+                },
+              }
+            : undefined
+        }
         footerVisible={footerVisible}
         isCookieBannerVisible={isCookieBannerVisible}
         copied={copied}
         onScrollToApply={() =>
-          scrollToElementById(isSkilledField && safeContactPhone ? 'direct-contact' : 'how-to-apply')
+          scrollToElementById(
+            isSkilledField || safeContactPhone ? 'direct-contact' : 'how-to-apply'
+          )
         }
         onMobileShare={handleMobileBarShare}
       />

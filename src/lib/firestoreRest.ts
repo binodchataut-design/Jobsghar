@@ -353,16 +353,18 @@ export async function getPublishedPortalDataSSR(): Promise<{
         const submittedVia =
           rawSubmittedVia === 'public-form' ||
           rawSubmittedVia === 'field-form' ||
+          rawSubmittedVia === 'kaam-employer' ||
           rawSubmittedVia === 'admin'
             ? rawSubmittedVia
             : undefined;
+        const category = (getStr(f, 'category') || 'Other') as JobCategory;
         return {
           id,
           slug: getStr(f, 'slug') || id,
           title: getStr(f, 'title'),
           company: getStr(f, 'company'),
           logoUrl: getOptStr(f, 'logoUrl'),
-          category: (getStr(f, 'category') || 'Other') as JobCategory,
+          category,
           location: getStr(f, 'location') || 'Nepal',
           jobType: (getStr(f, 'jobType') || 'Full-time') as JobType,
           experienceLevel: (getStr(f, 'experienceLevel') || 'Not specified') as ExperienceLevel,
@@ -375,7 +377,8 @@ export async function getPublishedPortalDataSSR(): Promise<{
           requirements: legacyReqs.length > 0 ? legacyReqs : undefined,
           howToApply: getOptStr(f, 'howToApply'),
           applyUrl: getOptStr(f, 'applyUrl'),
-          contactPhone: getOptStr(f, 'contactPhone'),
+          contactPhone:
+            category === 'Skilled & Field' ? undefined : getOptStr(f, 'contactPhone'),
           aboutCompany: getOptStr(f, 'aboutCompany'),
           companyWebsite: getOptStr(f, 'companyWebsite'),
           deadline,
@@ -385,6 +388,9 @@ export async function getPublishedPortalDataSSR(): Promise<{
           featured: getBool(f, 'featured'),
           submittedVia,
           panVerified: getOptBool(f, 'panVerified'),
+          employerUid: getOptStr(f, 'employerUid'),
+          contactCall: getOptBool(f, 'contactCall'),
+          contactWhatsapp: getOptBool(f, 'contactWhatsapp'),
           authorId: getOptStr(f, 'authorId'),
         };
       })

@@ -1,24 +1,10 @@
 import type {
-  KaamWorkTypeKey,
   WorkerExperienceKey,
   WorkerProfile,
 } from '../types/portal';
 import { fromNepaliDigits, getTodayNepalAd } from './bsDate';
 
-export const KAAM_WORK_TYPE_KEYS: KaamWorkTypeKey[] = [
-  'driver',
-  'helper',
-  'electrician',
-  'plumber',
-  'cook',
-  'securityGuard',
-  'deliveryRider',
-  'mason',
-  'carpenter',
-  'welder',
-  'cleaner',
-  'other',
-];
+export { KAAM_WORK_TYPE_KEYS } from './kaamWorkTypes';
 
 export const WORKER_EXPERIENCE_KEYS: WorkerExperienceKey[] = [
   'notNeeded',

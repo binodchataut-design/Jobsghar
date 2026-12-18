@@ -40,7 +40,7 @@ import type {
   SubmissionContact,
 } from '../types/portal';
 import { STARTER_BLOG_DRAFTS } from './blogStarterPosts';
-import { addDaysAd, getTodayNepalAd } from './bsDate';
+import { addDaysAd, getTodayNepalAd, isJobExpired } from './bsDate';
 import { sanitizeContactPhone } from './phone';
 import { describeFirestoreFailure } from './firestoreErrors';
 export { describeFirestoreFailure };
@@ -172,15 +172,17 @@ function mapJobDoc(id: string, d: Record<string, unknown>): Job {
   const deadlineAuto =
     typeof d.deadlineAuto === 'boolean' ? d.deadlineAuto : !rawDeadline ? true : undefined;
 
+  const category = (
+    typeof d.category === 'string' && d.category.trim() ? d.category : 'Other'
+  ) as Job['category'];
+
   return {
     id,
     slug: String(d.slug || id),
     title: String(d.title || ''),
     company: String(d.company || ''),
     logoUrl: d.logoUrl ? String(d.logoUrl) : undefined,
-    category: (
-      typeof d.category === 'string' && d.category.trim() ? d.category : 'Other'
-    ) as Job['category'],
+    category,
     location: typeof d.location === 'string' && d.location.trim() ? d.location : 'Nepal',
     jobType: (
       typeof d.jobType === 'string' && d.jobType.trim() ? d.jobType : 'Full-time'
@@ -207,9 +209,10 @@ function mapJobDoc(id: string, d: Record<string, unknown>): Job {
     howToApply:
       typeof d.howToApply === 'string' && d.howToApply.trim() ? d.howToApply : undefined,
     applyUrl: typeof d.applyUrl === 'string' && d.applyUrl.trim() ? d.applyUrl : undefined,
-    contactPhone: sanitizeContactPhone(
-      typeof d.contactPhone === 'string' ? d.contactPhone : undefined
-    ),
+    contactPhone:
+      category === 'Skilled & Field'
+        ? undefined
+        : sanitizeContactPhone(typeof d.contactPhone === 'string' ? d.contactPhone : undefined),
     aboutCompany:
       typeof d.aboutCompany === 'string' && d.aboutCompany.trim()
         ? d.aboutCompany
@@ -228,10 +231,14 @@ function mapJobDoc(id: string, d: Record<string, unknown>): Job {
     submittedVia:
       d.submittedVia === 'public-form' ||
       d.submittedVia === 'field-form' ||
+      d.submittedVia === 'kaam-employer' ||
       d.submittedVia === 'admin'
         ? d.submittedVia
         : undefined,
     panVerified: typeof d.panVerified === 'boolean' ? d.panVerified : undefined,
+    employerUid: typeof d.employerUid === 'string' && d.employerUid.trim() ? d.employerUid : undefined,
+    contactCall: typeof d.contactCall === 'boolean' ? d.contactCall : undefined,
+    contactWhatsapp: typeof d.contactWhatsapp === 'boolean' ? d.contactWhatsapp : undefined,
     authorId: d.authorId ? String(d.authorId) : undefined,
   };
 }
@@ -577,7 +584,7 @@ export async function createJobAdmin(job: Job, user: User): Promise<void> {
     if (job.howToApply?.trim()) payload.howToApply = job.howToApply.trim().slice(0, 1500);
     if (job.applyUrl?.trim()) payload.applyUrl = job.applyUrl.trim().slice(0, 300);
     const safePhone = sanitizeContactPhone(job.contactPhone);
-    if (safePhone) payload.contactPhone = safePhone;
+    if (safePhone && job.category !== 'Skilled & Field') payload.contactPhone = safePhone;
     if (job.aboutCompany?.trim()) payload.aboutCompany = job.aboutCompany.trim().slice(0, 3000);
     if (job.companyWebsite?.trim()) payload.companyWebsite = job.companyWebsite.trim().slice(0, 300);
     await setDoc(doc(db, 'jobs', job.slug), payload);
@@ -620,7 +627,8 @@ export async function updateJobAdmin(job: Job): Promise<void> {
       howToApply: job.howToApply?.trim() ? job.howToApply.trim().slice(0, 1500) : deleteField(),
       applyEmail: deleteField(),
       applyUrl: job.applyUrl?.trim() ? job.applyUrl.trim().slice(0, 300) : deleteField(),
-      contactPhone: safePhone ? safePhone : deleteField(),
+      contactPhone:
+        safePhone && job.category !== 'Skilled & Field' ? safePhone : deleteField(),
       aboutCompany: job.aboutCompany?.trim()
         ? job.aboutCompany.trim().slice(0, 3000)
         : deleteField(),
@@ -835,6 +843,109 @@ export async function submitPublicJobToFirestore(params: {
   }
 }
 
+export async function fetchEmployerOpenKaamJobCount(
+  employerUid: string,
+  todayAd: string
+): Promise<number> {
+  const path = 'jobs';
+  try {
+    const q = query(
+      collection(db, 'jobs'),
+      where('employerUid', '==', employerUid),
+      where('status', '==', 'published')
+    );
+    const snap = await getDocs(q);
+    return snap.docs.filter((docSnap) => {
+      const d = docSnap.data();
+      if (d.category !== 'Skilled & Field') return false;
+      const deadline = typeof d.deadline === 'string' ? d.deadline : '';
+      return !deadline || !isJobExpired(deadline, todayAd);
+    }).length;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function submitVerifiedEmployerKaamJobToFirestore(params: {
+  employerUid: string;
+  businessName: string;
+  contactName?: string;
+  contactPhone: string;
+  title: string;
+  location: string;
+  jobType: Job['jobType'];
+  experienceLevel: Job['experienceLevel'];
+  salary: string;
+  description: string;
+  requirementsText?: string;
+  howToApply?: string;
+  deadline: string;
+  todayAd: string;
+}): Promise<{ jobId: string; slug: string }> {
+  const jobId = generatePublicRandomId('kaamjob');
+  const titleBase =
+    params.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 60) || 'kaam-opening';
+  const slugNum = Math.floor(1000 + Math.random() * 9000);
+  const slug = `${titleBase}-${slugNum}`;
+
+  const cleanBusiness = params.businessName.trim().slice(0, 120);
+  const cleanPhone = (sanitizeContactPhone(params.contactPhone) || params.contactPhone.trim()).slice(0, 20);
+
+  const batch = writeBatch(db);
+
+  const jobPayload: Record<string, unknown> = {
+    slug,
+    title: params.title.trim().slice(0, 140),
+    company: cleanBusiness,
+    category: 'Skilled & Field',
+    location: (params.location.trim() || 'Nepal').slice(0, 80),
+    jobType: params.jobType || 'Full-time',
+    experienceLevel: params.experienceLevel || 'Not specified',
+    salary: params.salary.trim().slice(0, 80),
+    description: params.description.trim().slice(0, 5000),
+    deadline: params.deadline,
+    deadlineAuto: true,
+    publishedAt: params.todayAd,
+    status: 'published',
+    featured: false,
+    submittedVia: 'kaam-employer',
+    panVerified: true,
+    employerUid: params.employerUid,
+    contactCall: true,
+    contactWhatsapp: true,
+    authorId: params.employerUid,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  if (params.requirementsText?.trim()) {
+    jobPayload.requirementsText = params.requirementsText.trim().slice(0, 5000);
+  }
+  if (params.howToApply?.trim()) {
+    jobPayload.howToApply = params.howToApply.trim().slice(0, 1500);
+  }
+
+  batch.set(doc(db, 'jobs', jobId), jobPayload);
+  batch.set(doc(db, 'jobContacts', jobId), {
+    phone: cleanPhone,
+    employerUid: params.employerUid,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+
+  try {
+    await batch.commit();
+    return { jobId, slug };
+  } catch (error) {
+    console.error('[JobsGhar] Verified employer Kaam job batch commit failed:', error);
+    handleFirestoreError(error, OperationType.CREATE, `jobs/${jobId}`);
+  }
+}
+
 export async function approvePendingJobAdmin(jobId: string, publishedAt: string): Promise<void> {
   const path = `jobs/${jobId}`;
   try {
@@ -854,33 +965,49 @@ export async function fetchSubmissionContactAdmin(
   const path = `submissionContacts/${jobId}`;
   try {
     const snap = await getDoc(doc(db, 'submissionContacts', jobId));
-    if (!snap.exists()) return null;
-    const d = snap.data();
-    const ts = d.submittedAt as { toDate?: () => Date } | undefined;
+    if (snap.exists()) {
+      const d = snap.data();
+      const ts = d.submittedAt as { toDate?: () => Date } | undefined;
+      const submittedAt =
+        ts && typeof ts.toDate === 'function' ? ts.toDate().toISOString() : undefined;
+      return {
+        id: snap.id,
+        jobId: String(d.jobId || snap.id),
+        company: String(d.company || ''),
+        contactName:
+          typeof d.contactName === 'string' && d.contactName.trim()
+            ? d.contactName.trim()
+            : undefined,
+        contactEmail:
+          typeof d.contactEmail === 'string' && d.contactEmail.trim()
+            ? d.contactEmail.trim()
+            : undefined,
+        contactPhone:
+          typeof d.contactPhone === 'string' && d.contactPhone.trim()
+            ? d.contactPhone.trim()
+            : undefined,
+        panNumber:
+          typeof d.panNumber === 'string' && d.panNumber.trim()
+            ? d.panNumber.trim()
+            : undefined,
+        submittedAt,
+        authorId: d.authorId ? String(d.authorId) : undefined,
+      };
+    }
+
+    const jobContactSnap = await getDoc(doc(db, 'jobContacts', jobId));
+    if (!jobContactSnap.exists()) return null;
+    const jd = jobContactSnap.data();
+    const ts = jd.createdAt as { toDate?: () => Date } | undefined;
     const submittedAt =
       ts && typeof ts.toDate === 'function' ? ts.toDate().toISOString() : undefined;
     return {
-      id: snap.id,
-      jobId: String(d.jobId || snap.id),
-      company: String(d.company || ''),
-      contactName:
-        typeof d.contactName === 'string' && d.contactName.trim()
-          ? d.contactName.trim()
-          : undefined,
-      contactEmail:
-        typeof d.contactEmail === 'string' && d.contactEmail.trim()
-          ? d.contactEmail.trim()
-          : undefined,
-      contactPhone:
-        typeof d.contactPhone === 'string' && d.contactPhone.trim()
-          ? d.contactPhone.trim()
-          : undefined,
-      panNumber:
-        typeof d.panNumber === 'string' && d.panNumber.trim()
-          ? d.panNumber.trim()
-          : undefined,
+      id: jobContactSnap.id,
+      jobId,
+      company: '',
+      contactPhone: typeof jd.phone === 'string' && jd.phone.trim() ? jd.phone.trim() : undefined,
       submittedAt,
-      authorId: d.authorId ? String(d.authorId) : undefined,
+      authorId: jd.employerUid ? String(jd.employerUid) : undefined,
     };
   } catch (error) {
     handleFirestoreError(error, OperationType.GET, path);

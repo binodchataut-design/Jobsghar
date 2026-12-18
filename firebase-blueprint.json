@@ -123,11 +123,25 @@
         },
         "submittedVia": {
           "type": "string",
-          "enum": ["public-form", "field-form", "admin"]
+          "enum": ["public-form", "field-form", "kaam-employer", "admin"]
         },
         "panVerified": {
           "type": "boolean",
           "description": "True once an admin verifies the employer PAN for a Skilled & Field job submission"
+        },
+        "employerUid": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "UID of the PAN-verified employer who posted the Kaam job"
+        },
+        "contactCall": {
+          "type": "boolean",
+          "description": "Whether direct phone call reveal is enabled for this Kaam job"
+        },
+        "contactWhatsapp": {
+          "type": "boolean",
+          "description": "Whether WhatsApp contact reveal is enabled for this Kaam job"
         },
         "authorId": {
           "type": "string",
@@ -754,6 +768,30 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["employerUid", "workerId", "createdAt"]
+    },
+    "JobContact": {
+      "title": "JobContact",
+      "description": "Private phone number for a verified-employer Kaam job, separated from public jobs/{jobId} documents.",
+      "type": "object",
+      "properties": {
+        "phone": { "type": "string", "minLength": 7, "maxLength": 20, "pattern": "^[0-9+\\-\\s]{7,20}$" },
+        "employerUid": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["phone", "employerUid", "createdAt", "updatedAt"]
+    },
+    "JobReveal": {
+      "title": "JobReveal",
+      "description": "Immutable audit log written when a user (including anonymous auth) reveals a Kaam job's phone or WhatsApp link (doc ID: {workerUid}_{jobId}_{channel}).",
+      "type": "object",
+      "properties": {
+        "workerUid": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "jobId": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "channel": { "type": "string", "enum": ["call", "whatsapp"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workerUid", "jobId", "channel", "createdAt"]
     }
   },
   "firestore": {
@@ -812,6 +850,14 @@
     "/workerReveals/{revealId}": {
       "schema": { "$ref": "#/entities/WorkerReveal" },
       "description": "Create-only reveal audit log keyed by {employerUid}_{workerId}. Verified employer may create/read their own; admin may read all; immutable."
+    },
+    "/jobContacts/{jobId}": {
+      "schema": { "$ref": "#/entities/JobContact" },
+      "description": "Private employer phone number for Kaam jobs/{jobId}. Created atomically with a verified employer Kaam job; readable by admin, owning employer, or signed-in users with a valid jobReveals entry on a published allowed channel."
+    },
+    "/jobReveals/{revealId}": {
+      "schema": { "$ref": "#/entities/JobReveal" },
+      "description": "Immutable reveal audit log keyed by {workerUid}_{jobId}_{channel}. Signed-in users (anonymous allowed) may create/get their own for published Kaam jobs with allowed channels; admin and owning employers may list reveals for their jobs."
     }
   }
 }
