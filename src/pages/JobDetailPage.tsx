@@ -35,6 +35,8 @@ import {
   isSkilledFieldJob,
   sanitizeKaamPublicText,
 } from '../lib/skilledField';
+import { resolveKaamDistrict, resolveKaamJobWorkTypeKey } from '../lib/kaamBrowse';
+import { getKaamWorkTypeLabel } from '../lib/kaamWorkTypes';
 import { recordContactTap } from '../lib/contactTaps';
 import { useKaamReveal } from '../hooks/useKaamReveal';
 import {
@@ -549,36 +551,51 @@ export function JobDetailPage({
         showMobileBarSpace ? 'pb-24 md:pb-10' : 'pb-10'
       }`}
     >
-      {/* Kaam Breadcrumb + Back link above header */}
-      {isSkilledField && (
-        <nav
-          aria-label={common.breadcrumbAria}
-          className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E] mb-2"
-        >
-          <Link to="/" className="hover:text-[#0F766E] transition-colors">
-            {common.home}
-          </Link>
-          <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          <Link to="/kaam" className="hover:text-[#0F766E] transition-colors font-medium">
-            {copy.kaamBreadcrumb}
-          </Link>
-          <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          <span
-            className={`font-semibold text-[#0F766E] truncate max-w-[260px] ${
-              lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
-            }`}
+      {/* Kaam Breadcrumb: काम > {काम} > {जिल्ला} + Back link above header */}
+      {isSkilledField && (() => {
+        const kaamWorkKey = resolveKaamJobWorkTypeKey(job);
+        const kaamWorkLabel = getKaamWorkTypeLabel(kaamWorkKey, lang);
+        const kaamDist = resolveKaamDistrict(job.location);
+        const kaamDistLabel = kaamDist.isOther
+          ? SITE_COPY[lang].kaam.browse.otherDistrictName
+          : translateLocation(kaamDist.districtName, lang);
+        const neCls = lang === 'ne' ? 'leading-[1.45] tracking-normal' : '';
+        return (
+          <nav
+            aria-label={common.breadcrumbAria}
+            className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E] mb-2"
           >
-            {extractSkilledFieldWorkType(job, lang)}
-          </span>
-        </nav>
-      )}
+            <Link to="/kaam" className={`hover:text-[#1E4E8C] transition-colors font-medium ${neCls}`}>
+              {SITE_COPY[lang].nav.kaam}
+            </Link>
+            <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Link
+              to={`/kaam/${kaamWorkKey}`}
+              className={`hover:text-[#1E4E8C] transition-colors font-medium ${neCls}`}
+            >
+              {kaamWorkLabel}
+            </Link>
+            <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Link
+              to={`/kaam/${kaamWorkKey}/${kaamDist.districtSlug}`}
+              className={`font-semibold text-[#1E4E8C] hover:text-[#2F73BF] transition-colors truncate max-w-[240px] ${neCls}`}
+            >
+              {kaamDistLabel}
+            </Link>
+          </nav>
+        );
+      })()}
       <div className={`flex ${expired ? 'mb-3.5' : 'mb-2.5'}`}>
         <Link
-          to={isSkilledField ? '/kaam' : '/jobs'}
+          to={
+            isSkilledField
+              ? `/kaam/${resolveKaamJobWorkTypeKey(job)}/${resolveKaamDistrict(job.location).districtSlug}`
+              : '/jobs'
+          }
           onClick={handleBackClick}
           className={`group inline-flex items-center gap-1.5 min-h-[44px] -my-3 text-sm font-medium transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2 ${
             isSkilledField
-              ? 'text-[#0F766E] hover:text-[#0D655E]'
+              ? 'text-[#1E4E8C] hover:text-[#2F73BF]'
               : 'text-[#2F73BF] hover:text-[#1E4E8C]'
           }`}
         >

@@ -21,6 +21,13 @@ import {
   jobCategoryToSlug,
   tenderSectorToSlug,
 } from '../src/lib/landingData';
+import {
+  getCategoryStats,
+  getDistrictStats,
+  parseKaamBrowsePath,
+  resolveKaamDistrict,
+  resolveKaamJobWorkTypeKey,
+} from '../src/lib/kaamBrowse';
 import { SAMPLE_JOBS, SAMPLE_TENDERS } from '../src/lib/sampleData';
 import { STARTER_BLOG_DRAFTS } from '../src/lib/blogStarterPosts';
 import { DEFAULT_SITE_PAGES, DEFAULT_SITE_SETTINGS } from '../src/lib/siteDefaults';
@@ -151,6 +158,27 @@ function main() {
   const firstBlogCat = BLOG_CATEGORIES.find((c) => (data.facetCounts?.blogCategories[c] || 0) > 0);
   if (firstBlogCat) sampleDynamicRoutes.push(`/blog/category/${blogCategoryToSlug(firstBlogCat)}`);
 
+  const kaamCategoryStats = getCategoryStats(data.jobs, data.todayAd);
+  const firstActiveKaamType = kaamCategoryStats.find((s) => s.jobCount > 0);
+  if (firstActiveKaamType) {
+    sampleDynamicRoutes.push(`/kaam/${firstActiveKaamType.key}`);
+    const firstActiveKaamDist = getDistrictStats(
+      data.jobs,
+      firstActiveKaamType.key,
+      data.todayAd
+    ).find((d) => d.jobCount > 0);
+    if (firstActiveKaamDist) {
+      sampleDynamicRoutes.push(
+        `/kaam/${firstActiveKaamType.key}/${firstActiveKaamDist.districtSlug}`
+      );
+    }
+  }
+  const firstEmptyKaamType = kaamCategoryStats.find((s) => s.jobCount === 0);
+  if (firstEmptyKaamType) {
+    sampleDynamicRoutes.push(`/kaam/${firstEmptyKaamType.key}`);
+    sampleDynamicRoutes.push(`/kaam/${firstEmptyKaamType.key}/kathmandu`);
+  }
+
   const routesToRender = [...corePublicRoutes, ...toolRoutes, ...sampleDynamicRoutes];
 
   const errors: string[] = [];
@@ -201,6 +229,18 @@ function main() {
     if (route === '/kaam/employer/jobs' && !/noindex/i.test(out.headTags)) {
       errors.push('/kaam/employer/jobs must render noindex');
     }
+    const parsedKaamRoute = parseKaamBrowsePath(route);
+    if (parsedKaamRoute) {
+      if (/noindex/i.test(out.headTags)) {
+        errors.push(`Kaam browse route ${route} must be indexable, but rendered noindex`);
+      }
+      if (!out.headTags.includes('"@type":"ItemList"')) {
+        errors.push(`Kaam browse route ${route} is missing JSON-LD ItemList`);
+      }
+      if (!out.headTags.includes(`rel="canonical" href="${ORIGIN}${route}"`)) {
+        errors.push(`Kaam browse route ${route} is missing canonical URL`);
+      }
+    }
 
     const hrefs = extractInternalHrefs(out.html);
     if (route === '/kaam') {
@@ -208,6 +248,20 @@ function main() {
       for (const requiredLink of ['/kaam/profile', '/kaam/employer', '/kaam/workers', '/kaam/post']) {
         if (!kaamHrefSet.has(requiredLink)) {
           errors.push(`/kaam hub is missing required link to ${requiredLink}`);
+        }
+      }
+    }
+    if (sampleKaamJob && route === `/jobs/${sampleKaamJob.slug}`) {
+      const expectedWorkKey = resolveKaamJobWorkTypeKey(sampleKaamJob);
+      const expectedDistSlug = resolveKaamDistrict(sampleKaamJob.location).districtSlug;
+      const detailHrefSet = new Set(hrefs.map((h) => h.split('?')[0].split('#')[0]));
+      for (const crumbHref of [
+        '/kaam',
+        `/kaam/${expectedWorkKey}`,
+        `/kaam/${expectedWorkKey}/${expectedDistSlug}`,
+      ]) {
+        if (!detailHrefSet.has(crumbHref)) {
+          errors.push(`Kaam job detail ${route} is missing breadcrumb link to ${crumbHref}`);
         }
       }
     }
@@ -223,6 +277,7 @@ function main() {
       route === '/kaam/profile' ||
       route === '/kaam/employer' ||
       route === '/kaam/employer/jobs' ||
+      Boolean(parsedKaamRoute) ||
       (sampleKaamJob && route === `/jobs/${sampleKaamJob.slug}`)
     ) {
       if (/\btel:|\bhttps:\/\/wa\.me\//i.test(out.html)) {
@@ -331,6 +386,18 @@ function main() {
   ]) {
     if (sitemapStaticPaths.includes(disallowed)) {
       errors.push(`Disallowed/noindex path found in sitemap: ${disallowed}`);
+    }
+  }
+
+  // Verify unknown Kaam typeKey and unknown districtSlug return HTTP 404
+  for (const invalidKaamRoute of [
+    '/kaam/not-a-valid-type',
+    '/kaam/cook/not-a-real-district',
+    '/kaam/cook/kathmandu/extra',
+  ]) {
+    const out404 = render(invalidKaamRoute, data);
+    if (out404.status !== 404) {
+      errors.push(`Invalid Kaam route ${invalidKaamRoute} should return 404, got ${out404.status}`);
     }
   }
 

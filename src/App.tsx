@@ -13,6 +13,8 @@ import { RouterProvider, useRouter, Link } from './lib/router';
 import { LanguageProvider, SITE_COPY, useSiteLanguage } from './lib/i18n';
 import { resolvePageMeta } from './lib/seo';
 import { computeFacetCounts } from './lib/landingData';
+import { parseKaamBrowsePath, resolveKaamDistrict } from './lib/kaamBrowse';
+import { isKaamWorkTypeKey } from './lib/kaamWorkTypes';
 import { mergeSitePage, mergeSiteSettings } from './lib/siteDefaults';
 import { useCookieConsent } from './lib/consent';
 import {
@@ -461,17 +463,31 @@ function AppShell({
       <JobDetailPage slug={slug} jobs={jobs} todayAd={todayAd} origin={origin} />
     ) : null;
   } else if (cleanPath === '/kaam') {
-    const KaamComp = getRegisteredComponent('KaamPage');
-    pageContent = KaamComp ? (
-      <KaamComp
-        jobs={jobs}
-        todayAd={todayAd}
-        ssrPagination={activeSsrPagination}
-        hydratedFullData={hydratedFullData}
-      />
-    ) : (
-      <RouteChunkFallback />
-    );
+    const kaamQs = new URLSearchParams(search ? (search.startsWith('?') ? search.slice(1) : search) : '');
+    const legacyRole = (kaamQs.get('role') || '').trim();
+    if (legacyRole && isKaamWorkTypeKey(legacyRole)) {
+      const legacyLoc = (kaamQs.get('location') || '').trim();
+      const resolvedDist = legacyLoc ? resolveKaamDistrict(legacyLoc) : null;
+      const redirectTo =
+        resolvedDist && !resolvedDist.isOther
+          ? `/kaam/${legacyRole}/${resolvedDist.districtSlug}`
+          : `/kaam/${legacyRole}`;
+      pageContent = <ClientRedirect to={redirectTo} />;
+    } else {
+      const KaamComp = getRegisteredComponent('KaamPage');
+      pageContent = KaamComp ? (
+        <KaamComp
+          jobs={jobs}
+          todayAd={todayAd}
+          ssrPagination={activeSsrPagination}
+          hydratedFullData={hydratedFullData}
+          contactEmail={siteSettings.contactEmail}
+          origin={origin}
+        />
+      ) : (
+        <RouteChunkFallback />
+      );
+    }
   } else if (cleanPath === '/kaam/post') {
     const PostFieldComp = getRegisteredComponent('PostFieldJobPage');
     pageContent = PostFieldComp ? <PostFieldComp todayAd={todayAd} /> : <RouteChunkFallback />;
@@ -495,6 +511,35 @@ function AppShell({
     ) : (
       <RouteChunkFallback />
     );
+  } else if (cleanPath.startsWith('/kaam/')) {
+    const kaamBrowse = parseKaamBrowsePath(cleanPath);
+    if (kaamBrowse?.kind === 'category') {
+      const KaamCatComp = getRegisteredComponent('KaamCategoryPage');
+      pageContent = KaamCatComp ? (
+        <KaamCatComp typeKey={kaamBrowse.typeKey} jobs={jobs} todayAd={todayAd} />
+      ) : (
+        <RouteChunkFallback />
+      );
+    } else if (kaamBrowse?.kind === 'district') {
+      const KaamDistComp = getRegisteredComponent('KaamDistrictPage');
+      pageContent = KaamDistComp ? (
+        <KaamDistComp
+          typeKey={kaamBrowse.typeKey}
+          districtSlug={kaamBrowse.districtSlug}
+          districtName={kaamBrowse.districtName}
+          isOther={kaamBrowse.isOther}
+          jobs={jobs}
+          todayAd={todayAd}
+          currentPage={currentPage}
+          ssrPagination={activeSsrPagination}
+          hydratedFullData={hydratedFullData}
+          contactEmail={siteSettings.contactEmail}
+          origin={origin}
+        />
+      ) : (
+        <RouteChunkFallback />
+      );
+    }
   } else if (cleanPath === '/tenders') {
     pageContent = (
       <TendersPage
@@ -687,6 +732,11 @@ function AppShell({
   );
 }
 
+function RouteLanguageProvider({ children }: { children: React.ReactNode }) {
+  const { pathname } = useRouter();
+  return <LanguageProvider pathname={pathname}>{children}</LanguageProvider>;
+}
+
 export default function App({
   initialData,
   initialUrl = '/',
@@ -699,11 +749,11 @@ export default function App({
   return (
     <ErrorBoundary>
       <AppMotionProvider>
-        <LanguageProvider>
-          <RouterProvider initialUrl={initialUrl}>
+        <RouterProvider initialUrl={initialUrl}>
+          <RouteLanguageProvider>
             <AppShell initialData={initialData} initialCleanPath={initialCleanPath} />
-          </RouterProvider>
-        </LanguageProvider>
+          </RouteLanguageProvider>
+        </RouterProvider>
       </AppMotionProvider>
     </ErrorBoundary>
   );

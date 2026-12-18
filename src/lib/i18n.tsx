@@ -26,6 +26,13 @@ export const KAAM_SECTION_NAME = {
 } as const;
 
 const LANG_STORAGE_KEY = 'jobsghar_lang';
+const KAAM_LANG_STORAGE_KEY = 'jobsghar_kaam_lang';
+
+function isKaamPathname(pathname?: string): boolean {
+  if (!pathname) return false;
+  const clean = pathname.split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
+  return clean === '/kaam' || clean.startsWith('/kaam/');
+}
 
 interface LanguageContextValue {
   lang: SiteLanguage;
@@ -39,20 +46,32 @@ const LanguageContext = createContext<LanguageContextValue>({
   toggleLang: () => {},
 });
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  // Always start with 'en' so SSR HTML and initial client hydration match cleanly.
-  const [lang, setLangState] = useState<SiteLanguage>('en');
+export function LanguageProvider({
+  children,
+  pathname,
+}: {
+  children: React.ReactNode;
+  pathname?: string;
+}) {
+  const isKaam = isKaamPathname(pathname);
+  const defaultLang: SiteLanguage = isKaam ? 'ne' : 'en';
+  const storageKey = isKaam ? KAAM_LANG_STORAGE_KEY : LANG_STORAGE_KEY;
+
+  // Match SSR HTML and initial client hydration cleanly ('ne' on /kaam*, 'en' elsewhere).
+  const [lang, setLangState] = useState<SiteLanguage>(defaultLang);
 
   useEffect(() => {
+    let resolved: SiteLanguage = defaultLang;
     try {
-      const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+      const saved = window.localStorage.getItem(storageKey);
       if (saved === 'ne' || saved === 'en') {
-        setLangState(saved);
+        resolved = saved;
       }
     } catch {
       // Ignore storage access errors
     }
-  }, []);
+    setLangState(resolved);
+  }, [defaultLang, storageKey]);
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
@@ -66,7 +85,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       document.documentElement.lang = next;
     }
     try {
-      window.localStorage.setItem(LANG_STORAGE_KEY, next);
+      window.localStorage.setItem(storageKey, next);
     } catch {
       // Ignore storage write errors
     }
@@ -82,7 +101,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       setLang,
       toggleLang,
     }),
-    [lang]
+    [lang, storageKey]
   );
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
@@ -411,12 +430,12 @@ export const SITE_COPY = {
       home: 'Home',
       jobs: 'Jobs',
       jobsAll: 'All jobs',
-      jobsKaamLine: `Hospitality & shop jobs -> ${KAAM_SECTION_NAME.en}`,
+      jobsKaamLine: `होटल, रेस्टुरेन्ट र पसलमा काम → ${KAAM_SECTION_NAME.en}`,
       jobsGov: 'Government jobs',
       jobsNgo: 'NGO/INGO jobs',
       jobsMenuAria: 'Jobs submenu',
       kaam: KAAM_SECTION_NAME.en,
-      kaamHelper: 'Hospitality & shop jobs',
+      kaamHelper: 'होटल, रेस्टुरेन्ट र पसलमा काम',
       tenders: 'Business',
       businessHelper:
         'Private company EOI, RFQ and bid notices, consultancy and supply opportunities',
@@ -642,10 +661,10 @@ export const SITE_COPY = {
       closingCtaPostJob: 'Post a job free',
       featuredJobsHeading: 'Featured jobs',
       skilledCategoryEmptyHint: 'Be the first - post a Kaam job',
-      skilledStripTitle: `${KAAM_SECTION_NAME.en} — Hospitality & shop jobs`,
+      skilledStripTitle: `${KAAM_SECTION_NAME.en} · Hotels, restaurants & shops`,
       skilledStripEmpty:
-        'Hiring cook, waiter, housekeeping, shop or mart staff? Post a Kaam job free in 2 minutes.',
-      skilledStripCta: `See all ${KAAM_SECTION_NAME.en}`,
+        'Hiring cook, waiter, housekeeping, shop or mart staff? Post a Kaam job free.',
+      skilledStripCta: 'All Kaam',
       skilledStripPostCta: 'Post a Kaam job',
     },
     jobs: {
@@ -1228,31 +1247,46 @@ export const SITE_COPY = {
       },
     },
     kaam: {
-      eyebrow: `${KAAM_SECTION_NAME.ne} · ${KAAM_SECTION_NAME.en} · Hospitality & shop jobs`,
-      heroTitle: `${KAAM_SECTION_NAME.ne} · ${KAAM_SECTION_NAME.en}`,
-      heroHelper: 'Hospitality & shop jobs',
+      eyebrow: 'Kaam · Hotels, restaurants & shops',
+      heroTitle: 'Work for job seekers, helping hands for businesses.',
       heroSubtitle:
-        'Cook, waiter, housekeeping, kitchen helper, cashier, barista, receptionist, shop and mart staff jobs across Nepal. Free, no login needed.',
-      needWorkBtn: 'मलाई काम चाहियो — I need work',
-      needWorkersBtn: 'मलाई कामदार चाहियो — I need workers',
-      workerProfileHeroBtn: 'म कामदार हुँ — I am a worker, create my profile',
-      vacanciesHeading: 'Open hospitality & shop vacancies',
-      allWorkTypesChip: 'All roles',
-      districtAria: 'Filter by district',
-      allDistricts: 'All Districts',
-      urgentOnlyLabel: 'Urgent only',
-      resetFilters: 'Reset',
-      showingCount: (shown: number, total: number) =>
-        total === 0
-          ? '0 vacancies found'
-          : `Showing ${shown} of ${total} ${total === 1 ? 'vacancy' : 'vacancies'}`,
-      emptyTitle: `No matching ${KAAM_SECTION_NAME.en} openings right now`,
-      emptyBody:
-        'Try choosing another work type or district, or post a job free in 2 minutes.',
-      emptyPostCta: 'Post a free Kaam job',
+        'Jobs at hotels, restaurants, shops and marts near you. Direct phone call, direct conversation.',
+      needWorkBtn: 'I need work',
+      needWorkersBtn: 'I need workers',
+      langSwitchLabel: 'नेपाली',
+      langSwitchAria: 'Switch to Nepali',
+      categoryHeading: 'What kind of work are you looking for?',
+      categorySub: 'Choose the work you prefer',
+      tileOpenCount: (n: number) => `${n} ${n === 1 ? 'position' : 'positions'} open`,
+      tileZeroText: 'New jobs coming soon',
+      tileUrgentAria: 'Urgent openings available',
+      otherWorkLink: 'Other work',
+      trustTicks: [
+        'PAN-verified businesses',
+        'Free for workers',
+        'Direct call / WhatsApp',
+      ],
+      safetyLine:
+        'Beware of anyone asking for money to get a job! JobsGhar never charges a fee.',
+      safetyReportLink: 'Report an issue',
+      safetyReportSubject: 'Report a Kaam issue on JobsGhar',
+      safetyReportBody: (pageUrl: string) =>
+        `Hello JobsGhar team,\n\nI would like to report an issue on this page:\n${pageUrl}\n\nDetails:\n`,
+      howHeading: 'How it works',
+      howSteps: [
+        { title: '1. Pick the work' },
+        { title: '2. Pick the district' },
+        { title: '3. Call directly' },
+      ],
+      employerBandCopy:
+        'Looking for staff? Verify your PAN and post for free right now. Register once, post as many times as you need.',
+      employerBandRegisterBtn: 'Register your business',
+      employerBandPostBtn: 'Post a new job',
+      employerBandMyJobsBtn: 'My jobs',
+      workerProfileHeroBtn: 'I am a worker — create my profile',
       workersTeaserTitle: 'Workers available today',
       workersTeaserBody:
-        'Hiring cooks, waiters, housekeeping, cashiers, baristas, or shop helpers? Verify your Nepal business PAN to see how many workers are available today and call them directly.',
+        'Hiring cooks, waiters, housekeeping, cashiers, baristas, or shop helpers? Verify your Nepal business PAN to see available workers and call them directly.',
       workersTeaserBtn: 'Verify your business',
       workersStripBoardBtn: 'Workers board',
       workersStripLiveCount: (availableToday: number, totalActive: number) =>
@@ -1261,21 +1295,35 @@ export const SITE_COPY = {
         'Your business PAN is verified. Open the live Workers Board to filter by skill, district, and daily availability.',
       workersStripOpenBoardBtn: 'Open workers board',
       workersStripManageEmployerBtn: 'Business profile',
-      howHeading: `How ${KAAM_SECTION_NAME.en} works`,
-      howSteps: [
-        {
-          title: '1. Find a job',
-          body: 'Filter by work type or district and see clear pay, location, and urgent start tags right away.',
-        },
-        {
-          title: '2. Call through JobsGhar',
-          body: 'Tap Call or WhatsApp directly — no login, no agent fee, and no long application forms.',
-        },
-        {
-          title: '3. Tell us how it went',
-          body: 'Every employer is PAN-checked before publishing. Report any suspicious listing in one tap.',
-        },
-      ],
+      browse: {
+        categoryTitle: (workLabel: string) => `${workLabel} — Which district are you looking in?`,
+        categorySubtitle: 'Pick your district to see open jobs and call employers directly.',
+        myDistrictLabel: 'My district',
+        topDistrictsHeading: 'Districts with open jobs',
+        otherDistrictsHeading: 'Other districts',
+        otherDistrictName: 'Other districts',
+        districtSearchPlaceholder: 'Search district (e.g. Kathmandu, Pokhara / Kaski)...',
+        districtSearchAria: 'Search Nepal districts',
+        clearSearch: 'Clear search',
+        noMatchingDistricts: 'No district matches your search.',
+        emptyDistrictShort: 'No open jobs right now',
+        noDistrictsOpenTitle: (workLabel: string) =>
+          `No open ${workLabel} jobs posted right now`,
+        noDistrictsOpenBody:
+          'You can still pick your district below or browse other work categories.',
+        allCategoriesBtn: 'View all work types',
+        districtTitle: (districtLabel: string, workLabel: string) =>
+          `${workLabel} needed in ${districtLabel}`,
+        districtSubtitleCount: (openPositions: number, jobCount: number) =>
+          `${openPositions} open ${openPositions === 1 ? 'position' : 'positions'} across ${jobCount} ${jobCount === 1 ? 'listing' : 'listings'}`,
+        districtEmptyTitle: (districtLabel: string, workLabel: string) =>
+          `No open ${workLabel} jobs in ${districtLabel} right now`,
+        districtEmptyBody:
+          'Check nearby or other districts below, or create a free worker profile so verified employers can call you.',
+        nearbyDistrictsHeading: (workLabel: string) => `${workLabel} in other districts`,
+        allDistrictsForWorkBtn: (workLabel: string) => `All districts for ${workLabel}`,
+        postForEmployerLink: 'Hiring staff? Post a free job',
+      },
       workersPage: {
         eyebrow: `${KAAM_SECTION_NAME.en} · Workers Board`,
         title: 'Kaam Workers Board',
@@ -1490,6 +1538,7 @@ export const SITE_COPY = {
         subtitle:
           'Free profile for hospitality and shop staff — cooks, waiters, kitchen helpers, housekeeping, cashiers, baristas, and shop/mart helpers. Your phone number is kept private.',
         loadingText: 'Loading your profile...',
+        retryBtn: 'Try again',
         authError:
           'Could not start your worker session. Make sure Anonymous sign-in is enabled or check your connection and try again.',
         privacyBadge: 'Your phone is never shown publicly',
@@ -2247,12 +2296,12 @@ export const SITE_COPY = {
       home: 'गृहपृष्ठ',
       jobs: 'रोजगारी',
       jobsAll: 'सबै रोजगारी',
-      jobsKaamLine: `होटल, रेस्टुरेन्ट र पसल कामदार -> ${KAAM_SECTION_NAME.ne}`,
+      jobsKaamLine: `होटल, रेस्टुरेन्ट र पसलमा काम → ${KAAM_SECTION_NAME.ne}`,
       jobsGov: 'सरकारी रोजगारी',
       jobsNgo: 'NGO/INGO रोजगारी',
       jobsMenuAria: 'रोजगारी उप-मेनु',
       kaam: KAAM_SECTION_NAME.ne,
-      kaamHelper: 'होटल, रेस्टुरेन्ट र पसल कामदार',
+      kaamHelper: 'होटल, रेस्टुरेन्ट र पसलमा काम',
       tenders: 'व्यवसाय',
       businessHelper:
         'निजी कम्पनीका EOI, RFQ, बोलपत्र, परामर्श तथा आपूर्ति अवसरहरू',
@@ -2480,10 +2529,10 @@ export const SITE_COPY = {
       closingCtaPostJob: 'निःशुल्क जागिर राख्नुहोस्',
       featuredJobsHeading: 'विशेष रोजगारी',
       skilledCategoryEmptyHint: 'पहिलो बन्नुहोस् — काम पोस्ट गर्नुहोस्',
-      skilledStripTitle: `${KAAM_SECTION_NAME.ne} (${KAAM_SECTION_NAME.en}) — होटल, रेस्टुरेन्ट र पसल कामदार`,
+      skilledStripTitle: `${KAAM_SECTION_NAME.ne} · होटल, रेस्टुरेन्ट र पसलमा काम`,
       skilledStripEmpty:
-        'कुक, वेटर, हाउसकिपिङ, क्यासियर, बरिस्ता वा पसल र मार्ट कामदार चाहिन्छ? २ मिनेटमा निःशुल्क पोस्ट गर्नुहोस्।',
-      skilledStripCta: `सबै ${KAAM_SECTION_NAME.ne} हेर्नुहोस्`,
+        'कुक, वेटर, हाउसकिपिङ, क्यासियर, बरिस्ता वा पसल र मार्ट कामदार चाहिन्छ? निःशुल्क पोस्ट गर्नुहोस्।',
+      skilledStripCta: 'सबै काम',
       skilledStripPostCta: 'काम पोस्ट गर्नुहोस्',
     },
     jobs: {
@@ -3058,28 +3107,43 @@ export const SITE_COPY = {
       },
     },
     kaam: {
-      eyebrow: `${KAAM_SECTION_NAME.ne} · ${KAAM_SECTION_NAME.en} · होटल, रेस्टुरेन्ट र पसल कामदार`,
-      heroTitle: `${KAAM_SECTION_NAME.ne} (${KAAM_SECTION_NAME.en})`,
-      heroHelper: 'होटल, रेस्टुरेन्ट र पसल कामदार',
+      eyebrow: 'काम · होटल, रेस्टुरेन्ट र पसल',
+      heroTitle: 'काम खोज्नेलाई काम, कामदार खोज्नेलाई साथी।',
       heroSubtitle:
-        'नेपालभरिका होटल, रेस्टुरेन्ट र पसल कामदार — कुक, वेटर, हाउसकिपिङ, किचन हेल्पर, क्यासियर, बरिस्ता, रिसेप्सनिस्ट र पसल तथा मार्ट स्टाफ। निःशुल्क, लगइन नचाहिने।',
-      needWorkBtn: 'मलाई काम चाहियो — I need work',
-      needWorkersBtn: 'मलाई कामदार चाहियो — I need workers',
+        'तपाईंको नजिकैका होटल, रेस्टुरेन्ट, पसल र मार्टमा काम। सिधै फोन, सिधै कुराकानी।',
+      needWorkBtn: 'मलाई काम चाहियो',
+      needWorkersBtn: 'मलाई कामदार चाहियो',
+      langSwitchLabel: 'English',
+      langSwitchAria: 'Switch to English',
+      categoryHeading: 'कस्तो काम गर्न चाहनुहुन्छ?',
+      categorySub: 'आफूलाई मनपर्ने काम छान्नुहोस्',
+      tileOpenCount: (n: number) => `${toNepaliDigits(n)} पद खुला`,
+      tileZeroText: 'नयाँ काम छिट्टै आउँदै',
+      tileUrgentAria: 'तुरुन्तै चाहिने काम उपलब्ध छ',
+      otherWorkLink: 'अन्य काम',
+      trustTicks: [
+        'PAN प्रमाणित व्यवसाय',
+        'कामदारलाई निःशुल्क',
+        'सिधै फोन / WhatsApp',
+      ],
+      safetyLine:
+        'काम दिने बहानामा पैसा माग्नेसँग सावधान! JobsGhar ले कहिल्यै शुल्क माग्दैन।',
+      safetyReportLink: 'रिपोर्ट गर्नुहोस्',
+      safetyReportSubject: 'JobsGhar काम पृष्ठ रिपोर्ट',
+      safetyReportBody: (pageUrl: string) =>
+        `नमस्ते JobsGhar टोली,\n\nम यस पृष्ठको बारेमा रिपोर्ट गर्न चाहन्छु:\n${pageUrl}\n\nविवरण:\n`,
+      howHeading: 'कसरी काम गर्छ?',
+      howSteps: [
+        { title: '१. काम छान्नुहोस्' },
+        { title: '२. जिल्ला छान्नुहोस्' },
+        { title: '३. फोन गर्नुहोस्' },
+      ],
+      employerBandCopy:
+        'कामदार चाहियो? PAN प्रमाणित गरेर अहिले निःशुल्क विज्ञापन दिनुहोस्। एक पटक दर्ता, जति पटक पनि पोस्ट।',
+      employerBandRegisterBtn: 'व्यवसाय दर्ता गर्नुहोस्',
+      employerBandPostBtn: 'नयाँ काम पोस्ट गर्नुहोस्',
+      employerBandMyJobsBtn: 'मेरा काम',
       workerProfileHeroBtn: 'म कामदार हुँ — मेरो प्रोफाइल बनाउनुहोस्',
-      vacanciesHeading: 'खुला होटल, रेस्टुरेन्ट तथा पसल कामहरू',
-      allWorkTypesChip: 'सबै काम',
-      districtAria: 'जिल्लाअनुसार छान्नुहोस्',
-      allDistricts: 'सबै जिल्ला',
-      urgentOnlyLabel: 'तुरुन्तै सुरु मात्र',
-      resetFilters: 'रिसेट',
-      showingCount: (shown: number, total: number) =>
-        total === 0
-          ? 'कुनै काम उपलब्ध छैन'
-          : `${toNepaliDigits(total)} मध्ये ${toNepaliDigits(shown)} काम देखाइँदैछ`,
-      emptyTitle: 'अहिले मिल्ने काम उपलब्ध छैन',
-      emptyBody:
-        'अर्को जिल्ला वा कामको प्रकार छान्नुहोस्, वा २ मिनेटमा निःशुल्क काम पोस्ट गर्नुहोस्।',
-      emptyPostCta: 'निःशुल्क काम पोस्ट गर्नुहोस्',
       workersTeaserTitle: 'आज उपलब्ध कामदारहरू',
       workersTeaserBody:
         'कुक, वेटर, हाउसकिपिङ, क्यासियर, बरिस्ता वा पसल सहयोगी चाहियो? व्यवसायको PAN प्रमाणित गरी आज उपलब्ध कामदार हेर्नुहोस् र सिधै सम्पर्क गर्नुहोस्।',
@@ -3091,21 +3155,35 @@ export const SITE_COPY = {
         'तपाईंको व्यवसाय PAN प्रमाणित छ। सीप, जिल्ला र आज उपलब्ध कामदार हेर्न लाइभ कामदार बोर्ड खोल्नुहोस्।',
       workersStripOpenBoardBtn: 'कामदार बोर्ड खोल्नुहोस्',
       workersStripManageEmployerBtn: 'व्यवसाय विवरण',
-      howHeading: `${KAAM_SECTION_NAME.ne} कसरी चल्छ?`,
-      howSteps: [
-        {
-          title: '१. काम खोज्नुहोस्',
-          body: 'कामको प्रकार वा जिल्ला छान्नुहोस् र तलब, स्थान तथा तुरुन्तै सुरु हुने जानकारी तुरुन्त हेर्नुहोस्।',
-        },
-        {
-          title: '२. JobsGhar बाट फोन गर्नुहोस्',
-          body: 'सिधै फोन वा WhatsApp बटन थिच्नुहोस् — लगइन, एजेन्ट शुल्क वा लामो फारम चाहिँदैन।',
-        },
-        {
-          title: '३. अनुभव बताउनुहोस्',
-          body: 'प्रकाशनअघि रोजगारदाताको PAN जाँच गरिन्छ। शंकास्पद काम एकै क्लिकमा रिपोर्ट गर्न सकिन्छ।',
-        },
-      ],
+      browse: {
+        categoryTitle: (workLabel: string) => `${workLabel} — कुन जिल्लामा खोज्दै हुनुहुन्छ?`,
+        categorySubtitle: 'जिल्ला छान्नुहोस् र PAN प्रमाणित रोजगारदातासँग सिधै फोन वा WhatsApp मा कुरा गर्नुहोस्।',
+        myDistrictLabel: 'मेरो जिल्ला',
+        topDistrictsHeading: 'काम खुलेका मुख्य जिल्लाहरू',
+        otherDistrictsHeading: 'अन्य जिल्ला',
+        otherDistrictName: 'अन्य जिल्ला',
+        districtSearchPlaceholder: 'जिल्ला खोज्नुहोस् (जस्तै: काठमाडौं, कास्की, झापा)...',
+        districtSearchAria: 'जिल्ला खोज्नुहोस्',
+        clearSearch: 'खोजी हटाउनुहोस्',
+        noMatchingDistricts: 'खोजेको जिल्ला भेटिएन।',
+        emptyDistrictShort: 'अहिले काम छैन',
+        noDistrictsOpenTitle: (workLabel: string) =>
+          `अहिले ${workLabel} मा खुला काम पोस्ट भएको छैन`,
+        noDistrictsOpenBody:
+          'तलबाट आफ्नो जिल्ला हेर्नुहोस् वा अन्य कामहरू छान्नुहोस्।',
+        allCategoriesBtn: 'सबै काम हेर्नुहोस्',
+        districtTitle: (districtLabel: string, workLabel: string) =>
+          `${districtLabel}मा ${workLabel} चाहिएको छ`,
+        districtSubtitleCount: (openPositions: number, jobCount: number) =>
+          `${toNepaliDigits(openPositions)} पद खुला · ${toNepaliDigits(jobCount)} विज्ञापन`,
+        districtEmptyTitle: (districtLabel: string, workLabel: string) =>
+          `${districtLabel}मा अहिले ${workLabel} को खुला काम छैन`,
+        districtEmptyBody:
+          'तल नजिकै वा अन्य जिल्लाका काम हेर्नुहोस्, वा निःशुल्क कामदार प्रोफाइल बनाउनुहोस् ताकि प्रमाणित रोजगारदाताले तपाईंलाई सिधै फोन गर्न सकून्।',
+        nearbyDistrictsHeading: (workLabel: string) => `अन्य जिल्लामा ${workLabel}`,
+        allDistrictsForWorkBtn: (workLabel: string) => `${workLabel} — सबै जिल्ला हेर्नुहोस्`,
+        postForEmployerLink: 'कामदार चाहियो? निःशुल्क काम पोस्ट गर्नुहोस्',
+      },
       workersPage: {
         eyebrow: `${KAAM_SECTION_NAME.ne} · कामदार बोर्ड`,
         title: 'काम (Kaam) कामदार बोर्ड',
@@ -3324,6 +3402,7 @@ export const SITE_COPY = {
         subtitle:
           'होटल, रेस्टुरेन्ट र पसल कामदारका लागि निःशुल्क प्रोफाइल — कुक, वेटर, किचन हेल्पर, हाउसकिपिङ, क्यासियर, बरिस्ता र मार्ट सहयोगी। तपाईंको फोन नम्बर गोप्य राखिन्छ।',
         loadingText: 'तपाईंको प्रोफाइल लोड हुँदैछ...',
+        retryBtn: 'फेरि प्रयास गर्नुहोस्',
         authError:
           'कामदार सत्र सुरु गर्न सकिएन। इन्टरनेट जाँच गर्नुहोस् वा Anonymous लगइन खोलिएको सुनिश्चित गरी फेरि प्रयास गर्नुहोस्।',
         privacyBadge: 'तपाईंको फोन नम्बर सार्वजनिक रूपमा देखाइँदैन',

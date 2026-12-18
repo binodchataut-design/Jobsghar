@@ -8,6 +8,8 @@ import type {
   SiteSettings,
   Tender,
 } from '../types/portal';
+import type { KaamWorkTypeKey } from './kaamWorkTypes';
+import { parseKaamBrowsePath } from './kaamBrowse';
 
 export interface SplitRouteComponents {
   AdminPage?: ComponentType<{ onDataChanged: () => void }>;
@@ -37,6 +39,26 @@ export interface SplitRouteComponents {
     todayAd: string;
     ssrPagination?: PaginationMeta;
     hydratedFullData: boolean;
+    contactEmail?: string;
+    origin?: string;
+  }>;
+  KaamCategoryPage?: ComponentType<{
+    typeKey: KaamWorkTypeKey;
+    jobs: Job[];
+    todayAd: string;
+  }>;
+  KaamDistrictPage?: ComponentType<{
+    typeKey: KaamWorkTypeKey;
+    districtSlug: string;
+    districtName: string;
+    isOther: boolean;
+    jobs: Job[];
+    todayAd: string;
+    currentPage: number;
+    ssrPagination?: PaginationMeta;
+    hydratedFullData: boolean;
+    contactEmail?: string;
+    origin?: string;
   }>;
   KaamWorkersPage?: ComponentType<{ todayAd?: string; contactEmail?: string }>;
   KaamProfilePage?: ComponentType;
@@ -91,6 +113,9 @@ export function resolveSplitKeyForPath(cleanPath: string): SplitRouteKey | null 
   if (cleanPath === '/kaam/workers') return 'KaamWorkersPage';
   if (cleanPath === '/kaam/post' || cleanPath === '/post-job/field') return 'PostFieldJobPage';
   if (cleanPath === '/kaam') return 'KaamPage';
+  const kaamBrowse = parseKaamBrowsePath(cleanPath);
+  if (kaamBrowse?.kind === 'category') return 'KaamCategoryPage';
+  if (kaamBrowse?.kind === 'district') return 'KaamDistrictPage';
   if (cleanPath === '/post-job') return 'PostJobPage';
   if (cleanPath === '/blog' || cleanPath.startsWith('/blog/category/')) return 'BlogListPage';
   if (cleanPath.startsWith('/blog/')) return 'BlogDetailPage';

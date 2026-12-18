@@ -9,7 +9,7 @@ import type {
   Tender,
 } from '../types/portal.ts';
 import { formatJobLocation, getJobRequirementsText } from '../types/portal.ts';
-import { isJobExpired, isTenderClosed, formatAdDate, adToBs } from './bsDate.ts';
+import { isJobExpired, isTenderClosed, formatAdDate, adToBs, toNepaliDigits } from './bsDate.ts';
 import { CV_FAQS } from './cvGuide.ts';
 import {
   jobCategoryToSlug,
@@ -24,7 +24,15 @@ import {
   mergeSitePage,
   mergeSiteSettings,
 } from './siteDefaults.ts';
-import { sanitizeKaamPublicText } from './kaamWorkTypes.ts';
+import { KAAM_WORK_TYPE_LABELS, sanitizeKaamPublicText } from './kaamWorkTypes.ts';
+import {
+  getJobsFor,
+  parseKaamBrowsePath,
+  resolveKaamDistrict,
+  resolveKaamJobPositions,
+  resolveKaamJobWorkTypeKey,
+} from './kaamBrowse.ts';
+import { DISTRICT_NE } from './i18n.tsx';
 
 export type JsonLdPayload = Record<string, unknown> | Array<Record<string, unknown>> | null;
 
@@ -677,21 +685,30 @@ function resolvePageMetaInner(
       trimmedCompany.length > 0 &&
       trimmedDescription.length >= 20;
 
-    const breadcrumbJsonLd = makeBreadcrumbJsonLd(
-      base,
+    const kaamBreadcrumbItems =
       job.category === 'Skilled & Field'
-        ? [
-            { name: 'Home', path: '/' },
-            { name: 'Kaam – Hospitality & Shop Jobs', path: '/kaam' },
-            { name: trimmedTitle || job.slug, path: `/jobs/${job.slug}` },
-          ]
+        ? (() => {
+            const workKey = resolveKaamJobWorkTypeKey(job);
+            const workNe = KAAM_WORK_TYPE_LABELS[workKey].ne;
+            const dist = resolveKaamDistrict(job.location);
+            const distNe = dist.isOther
+              ? 'अन्य जिल्ला'
+              : DISTRICT_NE[dist.districtName] || dist.districtName;
+            return [
+              { name: 'काम', path: '/kaam' },
+              { name: workNe, path: `/kaam/${workKey}` },
+              { name: distNe, path: `/kaam/${workKey}/${dist.districtSlug}` },
+              { name: trimmedTitle || job.slug, path: `/jobs/${job.slug}` },
+            ];
+          })()
         : [
             { name: 'Home', path: '/' },
             { name: 'Jobs', path: '/jobs' },
             { name: job.category, path: `/jobs/category/${jobCategoryToSlug(job.category)}` },
             { name: trimmedTitle || job.slug, path: `/jobs/${job.slug}` },
-          ]
-    );
+          ];
+
+    const breadcrumbJsonLd = makeBreadcrumbJsonLd(base, kaamBreadcrumbItems);
 
     const parsedSalary = parseBaseSalaryNpr(job.salary);
     const employmentType = JOB_EMPLOYMENT_TYPE_MAP[job.jobType] || 'FULL_TIME';
@@ -887,6 +904,97 @@ function resolvePageMetaInner(
       robots: 'noindex, nofollow',
       ogType: 'website',
     };
+  }
+
+  if (cleanPath.startsWith('/kaam/')) {
+    const kaamBrowse = parseKaamBrowsePath(cleanPath);
+    if (kaamBrowse) {
+      const workNe = KAAM_WORK_TYPE_LABELS[kaamBrowse.typeKey].ne;
+      const makeJobItemList = (listName: string, listJobs: Job[]) => ({
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: listName,
+        numberOfItems: listJobs.length,
+        itemListElement: listJobs.slice(0, 20).map((item, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          url: `${base}/jobs/${item.slug}`,
+          name: item.title,
+        })),
+      });
+
+      if (kaamBrowse.kind === 'category') {
+        const matching = getJobsFor(jobs, kaamBrowse.typeKey, undefined, todayAd);
+        const openPositions = matching.reduce(
+          (sum, item) => sum + resolveKaamJobPositions(item),
+          0
+        );
+        const pageTitle = `${workNe} — नेपालभरका काम | JobsGhar काम`;
+        const description =
+          openPositions > 0
+            ? `नेपालका विभिन्न जिल्लामा ${workNe}का ${toNepaliDigits(openPositions)} खुला पद। जिल्ला छान्नुहोस् र PAN प्रमाणित व्यवसायसँग सिधै फोन वा WhatsApp मा कुरा गर्नुहोस्।`
+            : `नेपालभरिका होटल, रेस्टुरेन्ट र पसलमा ${workNe}का नयाँ कामहरू JobsGhar काममा हेर्नुहोस् र जिल्ला छान्नुहोस्।`;
+        return {
+          title: pageTitle,
+          description,
+          canonicalUrl: `${base}/kaam/${kaamBrowse.typeKey}`,
+          robots: 'index, follow',
+          ogType: 'website',
+          jsonLd: [
+            makeBreadcrumbJsonLd(base, [
+              { name: 'काम', path: '/kaam' },
+              { name: workNe, path: `/kaam/${kaamBrowse.typeKey}` },
+            ]),
+            makeJobItemList(`${workNe} — JobsGhar काम`, matching),
+          ],
+        };
+      }
+
+      const districtNe = kaamBrowse.isOther
+        ? 'अन्य जिल्ला'
+        : DISTRICT_NE[kaamBrowse.districtName] || kaamBrowse.districtName;
+      const matching = getJobsFor(
+        jobs,
+        kaamBrowse.typeKey,
+        kaamBrowse.districtSlug,
+        todayAd
+      );
+      const openPositions = matching.reduce(
+        (sum, item) => sum + resolveKaamJobPositions(item),
+        0
+      );
+      const totalItems = pagination?.totalItems ?? matching.length;
+      const totalPages = pagination?.totalPages ?? Math.max(1, Math.ceil(totalItems / 20));
+      const basePath = `/kaam/${kaamBrowse.typeKey}/${kaamBrowse.districtSlug}`;
+      const pager = buildPaginationUrls(base, basePath, page, totalPages);
+      const baseHeadline = `${districtNe}मा ${workNe} चाहिएको छ`;
+      const pageTitle =
+        page > 1
+          ? `${baseHeadline} – पृष्ठ ${toNepaliDigits(page)} | JobsGhar काम`
+          : `${baseHeadline} | JobsGhar काम`;
+      const description =
+        openPositions > 0
+          ? `${districtNe}मा ${workNe}का ${toNepaliDigits(openPositions)} खुला पद। PAN प्रमाणित व्यवसायमा सिधै फोन वा WhatsApp बाट सम्पर्क गर्नुहोस् — JobsGhar काम।`
+          : `${districtNe}मा ${workNe}का नयाँ कामहरू JobsGhar काममा हेर्नुहोस् वा नजिकैका जिल्लाका खुला पदहरू खोज्नुहोस्।`;
+
+      return {
+        title: pageTitle,
+        description,
+        canonicalUrl: pager.canonicalUrl,
+        prevUrl: pager.prevUrl,
+        nextUrl: pager.nextUrl,
+        robots: 'index, follow',
+        ogType: 'website',
+        jsonLd: [
+          makeBreadcrumbJsonLd(base, [
+            { name: 'काम', path: '/kaam' },
+            { name: workNe, path: `/kaam/${kaamBrowse.typeKey}` },
+            { name: districtNe, path: basePath },
+          ]),
+          makeJobItemList(baseHeadline, matching),
+        ],
+      };
+    }
   }
 
   if (cleanPath === '/tenders') {

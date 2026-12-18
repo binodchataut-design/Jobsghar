@@ -619,7 +619,7 @@ export function KaamProfilePage() {
                 className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-sm font-semibold cursor-pointer"
               >
                 <RefreshCw className="w-4 h-4" aria-hidden="true" />
-                <span>Retry</span>
+                <span>{wp.retryBtn}</span>
               </button>
               <Link to="/kaam" className="btn-secondary min-h-[48px]">
                 <ArrowLeft className="w-4 h-4" aria-hidden="true" />

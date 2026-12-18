@@ -28,6 +28,14 @@ import {
   tenderSectorToSlug,
 } from './src/lib/landingData.ts';
 import { compareSkilledFieldJobs, isSkilledFieldJob } from './src/lib/skilledField.ts';
+import {
+  getCategoryStats,
+  getDistrictStats,
+  getJobsFor,
+  parseKaamBrowsePath,
+  resolveKaamDistrict,
+} from './src/lib/kaamBrowse.ts';
+import { isKaamWorkTypeKey } from './src/lib/kaamWorkTypes.ts';
 import type {
   BlogPost,
   InitialAppData,
@@ -402,6 +410,19 @@ function canonicalRedirectMiddleware(
       return res.redirect(301, '/kaam');
     }
   }
+  if (nextPath === '/kaam' && rawQuery) {
+    const qs = new URLSearchParams(rawQuery);
+    const roleParam = (qs.get('role') || '').trim();
+    if (roleParam && isKaamWorkTypeKey(roleParam)) {
+      const locParam = (qs.get('location') || '').trim();
+      const resolvedDist = locParam ? resolveKaamDistrict(locParam) : null;
+      const target =
+        resolvedDist && !resolvedDist.isOther
+          ? `/kaam/${roleParam}/${resolvedDist.districtSlug}`
+          : `/kaam/${roleParam}`;
+      return res.redirect(301, target);
+    }
+  }
   if (pathChanged) {
     return res.redirect(301, `${nextPath}${rawQuery}`);
   }
@@ -476,8 +497,7 @@ function buildScopedInitialData(params: {
 
     const openFieldHome = [...jobs]
       .filter((j) => j.status === 'published' && !isJobExpired(j.deadline, todayAd) && isSkilledFieldJob(j))
-      .sort(compareSkilledFieldJobs)
-      .slice(0, 3);
+      .sort(compareSkilledFieldJobs);
 
     const homeJobs = [...sortedOfficeHome, ...openFieldHome];
 
@@ -624,9 +644,8 @@ function buildScopedInitialData(params: {
       )
       .sort(compareSkilledFieldJobs);
 
-    const { sliced, pagination } = paginateSlice(fieldJobs, pageNum, 20);
     return {
-      jobs: sliced,
+      jobs: fieldJobs,
       tenders: [],
       posts: [],
       todayAd,
@@ -634,9 +653,48 @@ function buildScopedInitialData(params: {
       source,
       facetCounts,
       siteSettings,
-      pagination,
       scope: 'list',
     };
+  }
+
+  if (cleanPath.startsWith('/kaam/')) {
+    const kaamBrowse = parseKaamBrowsePath(cleanPath);
+    if (kaamBrowse?.kind === 'category') {
+      const typeJobs = getJobsFor(jobs, kaamBrowse.typeKey, undefined, todayAd);
+      return {
+        jobs: typeJobs,
+        tenders: [],
+        posts: [],
+        todayAd,
+        origin,
+        source,
+        facetCounts,
+        siteSettings,
+        scope: 'list',
+      };
+    }
+    if (kaamBrowse?.kind === 'district') {
+      const typeJobs = getJobsFor(jobs, kaamBrowse.typeKey, undefined, todayAd);
+      const matching = getJobsFor(
+        typeJobs,
+        kaamBrowse.typeKey,
+        kaamBrowse.districtSlug,
+        todayAd
+      );
+      const { pagination } = paginateSlice(matching, pageNum, 20);
+      return {
+        jobs: typeJobs,
+        tenders: [],
+        posts: [],
+        todayAd,
+        origin,
+        source,
+        facetCounts,
+        siteSettings,
+        pagination,
+        scope: 'list',
+      };
+    }
   }
 
   if (cleanPath.startsWith('/jobs/')) {
@@ -977,6 +1035,23 @@ function buildLandingSitemapEntries(params: {
         loc: `${origin}/blog/category/${blogCategoryToSlug(cat)}`,
         lastmod: todayAd,
       });
+    }
+  }
+
+  for (const stat of getCategoryStats(jobs, todayAd)) {
+    if (stat.jobCount > 0) {
+      entries.push({
+        loc: `${origin}/kaam/${stat.key}`,
+        lastmod: todayAd,
+      });
+      for (const dist of getDistrictStats(jobs, stat.key, todayAd)) {
+        if (dist.jobCount > 0) {
+          entries.push({
+            loc: `${origin}/kaam/${stat.key}/${dist.districtSlug}`,
+            lastmod: todayAd,
+          });
+        }
+      }
     }
   }
 

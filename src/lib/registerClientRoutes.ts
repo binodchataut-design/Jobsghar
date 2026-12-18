@@ -31,6 +31,12 @@ export function registerClientRouteLoaders(): void {
   registerRouteLoader('KaamPage', () =>
     import('../pages/KaamPage').then((m) => m.KaamPage)
   );
+  registerRouteLoader('KaamCategoryPage', () =>
+    import('../pages/KaamCategoryPage').then((m) => m.KaamCategoryPage)
+  );
+  registerRouteLoader('KaamDistrictPage', () =>
+    import('../pages/KaamDistrictPage').then((m) => m.KaamDistrictPage)
+  );
   registerRouteLoader('KaamWorkersPage', () =>
     import('../pages/KaamWorkersPage').then((m) => m.KaamWorkersPage)
   );

@@ -18,10 +18,13 @@ import { ResumePrintPage } from './pages/ResumePrintPage';
 import { PostJobPage } from './pages/PostJobPage';
 import { PostFieldJobPage } from './pages/PostFieldJobPage';
 import { KaamPage } from './pages/KaamPage';
+import { KaamCategoryPage } from './pages/KaamCategoryPage';
+import { KaamDistrictPage } from './pages/KaamDistrictPage';
 import { KaamWorkersPage } from './pages/KaamWorkersPage';
 import { KaamProfilePage } from './pages/KaamProfilePage';
 import { KaamEmployerPage } from './pages/KaamEmployerPage';
 import { KaamEmployerJobsPage } from './pages/KaamEmployerJobsPage';
+import { parseKaamBrowsePath } from './lib/kaamBrowse';
 import { AdminPage } from './pages/AdminPage';
 import { AdminReviewQueuePage } from './pages/AdminReviewQueuePage';
 import { AboutPage, ContactPage, PrivacyPage, TermsPage } from './pages/StaticPages';
@@ -37,6 +40,8 @@ registerSsrRoutes({
   PostJobPage,
   PostFieldJobPage,
   KaamPage,
+  KaamCategoryPage,
+  KaamDistrictPage,
   KaamWorkersPage,
   KaamProfilePage,
   KaamEmployerPage,
@@ -170,6 +175,8 @@ export function render(
     isKnown =
       !slug.includes('/') &&
       data.posts.some((p) => p.slug === slug && p.status === 'published');
+  } else if (!isKnown && parseKaamBrowsePath(cleanPath)) {
+    isKnown = true;
   }
 
   return {
