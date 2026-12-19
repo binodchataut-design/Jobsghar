@@ -161,12 +161,12 @@ export function TenderFormPanel({
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C] cursor-pointer self-start"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-dark cursor-pointer self-start"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Tenders list</span>
         </button>
-        <h2 className="font-heading text-xl font-bold text-[#1E4E8C]">
+        <h2 className="font-heading text-xl font-bold text-primary-dark">
           {isEditing ? 'Edit Tender Notice' : 'Add New Tender Notice'}
         </h2>
       </div>
@@ -218,7 +218,7 @@ export function TenderFormPanel({
           Web Link Slug {isEditing ? '(locked for existing URLs)' : '(auto-generated)'}
         </label>
         <div className="flex items-center rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] overflow-hidden focus-within:border-[#4A90D9] focus-within:bg-white">
-          <span className="px-3 py-2.5 text-xs text-[#5B6B7E] bg-[#F2F7FD] border-r border-[#E2ECF7] shrink-0">
+          <span className="px-3 py-2.5 text-xs text-muted bg-[#F2F7FD] border-r border-[#E2ECF7] shrink-0">
             /tenders/
           </span>
           <input
@@ -290,7 +290,7 @@ export function TenderFormPanel({
               className="px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
             />
             {publishedBs && (
-              <span className="text-xs font-medium text-[#2F73BF] tabular-nums">
+              <span className="text-xs font-medium text-primary tabular-nums">
                 {publishedBs.formattedEn} ({publishedBs.formattedNe})
               </span>
             )}
@@ -310,7 +310,7 @@ export function TenderFormPanel({
               className="px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
             />
             {closingBs && (
-              <span className="text-xs font-semibold text-[#1E4E8C] tabular-nums">
+              <span className="text-xs font-semibold text-primary-dark tabular-nums">
                 {closingBs.formattedEn} ({closingBs.formattedNe})
               </span>
             )}
@@ -404,7 +404,7 @@ export function TenderFormPanel({
             type="checkbox"
             checked={featured}
             onChange={(e) => setFeatured(e.target.checked)}
-            className="w-5 h-5 rounded border-[#DCE8F6] text-[#1E4E8C] focus:ring-[#4A90D9]"
+            className="w-5 h-5 rounded border-[#DCE8F6] text-primary-dark focus:ring-[#4A90D9]"
           />
           <span className="text-sm font-medium text-[#1F2A37]">
             Feature this tender notice
@@ -423,7 +423,7 @@ export function TenderFormPanel({
         <button
           type="submit"
           disabled={saving}
-          className="px-6 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
+          className="px-6 py-2.5 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
         >
           {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Publish / Save Tender'}
         </button>

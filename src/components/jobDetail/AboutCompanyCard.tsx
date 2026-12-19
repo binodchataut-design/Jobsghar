@@ -67,7 +67,7 @@ export function AboutCompanyCard({
               logoUrl={job.logoUrl}
               className="!w-11 !h-11"
             />
-            <p className="font-heading text-base font-bold text-[#1E4E8C] break-words">
+            <p className="font-heading text-base font-bold text-primary-dark break-words">
               {job.company}
             </p>
           </div>
@@ -77,9 +77,9 @@ export function AboutCompanyCard({
               href={safeCompanyWebsite}
               target="_blank"
               rel="nofollow noopener"
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-white border border-[#E2ECF7] hover:border-[#2F73BF] active:scale-[0.98] text-xs sm:text-sm font-semibold text-[#1E4E8C] transition-all shrink-0 focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-white border border-[#E2ECF7] hover:border-primary active:scale-[0.98] text-xs sm:text-sm font-semibold text-primary-dark transition-all shrink-0 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
-              <Globe className="w-4 h-4 text-[#2F73BF]" strokeWidth={1.75} aria-hidden="true" />
+              <Globe className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
               <span>{copy.visitWebsite}</span>
               <ExternalLink className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             </a>
@@ -97,7 +97,7 @@ export function AboutCompanyCard({
                 type="button"
                 aria-expanded={expanded}
                 onClick={() => setExpanded((prev) => !prev)}
-                className="inline-flex items-center gap-1 min-h-[44px] text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2 rounded-md"
+                className="inline-flex items-center gap-1 min-h-[44px] text-sm font-semibold text-primary hover:text-primary-dark transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 rounded-md"
               >
                 <span>{expanded ? copy.readLess : copy.readMore}</span>
                 {expanded ? (
@@ -114,7 +114,7 @@ export function AboutCompanyCard({
           <div className="pt-2 border-t border-[#E2ECF7]">
             <Link
               to={`/jobs?q=${encodeURIComponent(job.company)}`}
-              className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C] transition-colors focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2 rounded-md"
+              className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-primary hover:text-primary-dark transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 rounded-md"
             >
               <span className="link-underline">{copy.moreJobsFromCompany(job.company)}</span>
               <ArrowRight

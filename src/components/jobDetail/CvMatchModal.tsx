@@ -116,8 +116,8 @@ function getBandVisuals(band: MatchBand): {
   if (band === 'good') {
     return {
       stroke: '#2F73BF',
-      bar: 'bg-[#2F73BF]',
-      badge: 'bg-[#EAF3FC] text-[#1E4E8C] border-[#C5DDF7]',
+      bar: 'bg-primary',
+      badge: 'bg-[#EAF3FC] text-primary-dark border-[#C5DDF7]',
     };
   }
   if (band === 'partial') {
@@ -148,8 +148,8 @@ function getBreakdownTone(pct: number): {
   }
   if (pct >= 45) {
     return {
-      bar: 'bg-[#2F73BF]',
-      pill: 'bg-[#EAF3FC] text-[#1E4E8C] border-[#C5DDF7]',
+      bar: 'bg-primary',
+      pill: 'bg-[#EAF3FC] text-primary-dark border-[#C5DDF7]',
       tier: 'ok',
     };
   }
@@ -624,7 +624,7 @@ export function CvMatchModal({
         {/* Modal Sticky Header */}
         <div className="shrink-0 flex items-start justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#E2ECF7] bg-[#F8FBFF]">
           <div className="flex items-start gap-2.5 min-w-0">
-            <span className="w-9 h-9 rounded-xl bg-[#EAF3FC] text-[#1E4E8C] inline-flex items-center justify-center shrink-0 mt-0.5">
+            <span className="w-9 h-9 rounded-xl bg-[#EAF3FC] text-primary-dark inline-flex items-center justify-center shrink-0 mt-0.5">
               <FileSearch className="w-4 h-4" strokeWidth={1.9} aria-hidden="true" />
             </span>
             <div className="min-w-0">
@@ -634,7 +634,7 @@ export function CvMatchModal({
               >
                 {job ? copy.checkerTitle : copy.popupModalTitle}
               </h2>
-              <p className="text-xs text-[#5B6B7E] leading-[1.45] truncate">
+              <p className="text-xs text-muted leading-[1.45] truncate">
                 {job ? `${job.title} — ${job.company}` : copy.popupListSubtitle}
               </p>
             </div>
@@ -645,7 +645,7 @@ export function CvMatchModal({
             type="button"
             onClick={handleClose}
             aria-label={copy.popupModalCloseAria}
-            className="w-11 h-11 inline-flex items-center justify-center rounded-xl text-[#5B6B7E] hover:text-[#1F2A37] hover:bg-[#EAF3FC] transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF]"
+            className="w-11 h-11 inline-flex items-center justify-center rounded-xl text-muted hover:text-[#1F2A37] hover:bg-[#EAF3FC] transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -657,7 +657,7 @@ export function CvMatchModal({
           className="flex-1 overflow-y-auto overflow-x-hidden px-4 sm:px-6 py-4 sm:py-6 space-y-5"
         >
           {/* Privacy Assurance Banner */}
-          <div className="rounded-xl bg-[#EAF3FC] border border-[#C5DDF7] px-3.5 py-2.5 flex items-center gap-2.5 text-xs sm:text-sm text-[#1E4E8C] leading-[1.5]">
+          <div className="rounded-xl bg-[#EAF3FC] border border-[#C5DDF7] px-3.5 py-2.5 flex items-center gap-2.5 text-xs sm:text-sm text-primary-dark leading-[1.5]">
             <ShieldCheck className="w-4 h-4 text-[#16A34A] shrink-0" aria-hidden="true" />
             <span className="font-medium">{copy.popupBrowserPrivacy}</span>
           </div>
@@ -698,8 +698,8 @@ export function CvMatchModal({
                   onDrop={handleDrop}
                   className={`rounded-2xl border-2 border-dashed p-5 flex flex-col items-center justify-center text-center gap-3 transition-colors ${
                     isDragging
-                      ? 'border-[#2F73BF] bg-[#EAF3FC]'
-                      : 'border-[#C5DDF7] bg-[#F8FBFF] hover:border-[#2F73BF]'
+                      ? 'border-primary bg-[#EAF3FC]'
+                      : 'border-[#C5DDF7] bg-[#F8FBFF] hover:border-primary'
                   }`}
                 >
                   <input
@@ -710,7 +710,7 @@ export function CvMatchModal({
                     onChange={handleFileInput}
                     className="hidden"
                   />
-                  <span className="w-11 h-11 rounded-xl bg-white border border-[#DCE8F6] text-[#2F73BF] inline-flex items-center justify-center shadow-2xs">
+                  <span className="w-11 h-11 rounded-xl bg-white border border-[#DCE8F6] text-primary inline-flex items-center justify-center shadow-2xs">
                     {readingFile ? (
                       <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
                     ) : (
@@ -725,13 +725,13 @@ export function CvMatchModal({
                           ? copy.popupDropActive
                           : copy.popupDropPrompt}
                     </p>
-                    <p className="text-xs text-[#5B6B7E] leading-[1.45]">{copy.uploadCvHint}</p>
+                    <p className="text-xs text-muted leading-[1.45]">{copy.uploadCvHint}</p>
                   </div>
                   <button
                     type="button"
                     disabled={readingFile}
                     onClick={() => fileInputRef.current?.click()}
-                    className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF]"
+                    className="min-h-[44px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <Upload className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>{copy.uploadCvBtn}</span>
@@ -741,7 +741,7 @@ export function CvMatchModal({
                 {/* Option 2: Use CV from Builder */}
                 <div className="rounded-2xl border border-[#DCE8F6] bg-white p-5 flex flex-col justify-between gap-4">
                   <div className="flex items-start gap-3">
-                    <span className="w-11 h-11 rounded-xl bg-[#EAF3FC] text-[#1E4E8C] inline-flex items-center justify-center shrink-0">
+                    <span className="w-11 h-11 rounded-xl bg-[#EAF3FC] text-primary-dark inline-flex items-center justify-center shrink-0">
                       <FileText className="w-5 h-5" strokeWidth={1.85} aria-hidden="true" />
                     </span>
                     <div className="min-w-0 space-y-1">
@@ -749,13 +749,13 @@ export function CvMatchModal({
                         {copy.useBuilderDraftBtn}
                       </p>
                       {savedDraft ? (
-                        <p className="text-xs text-[#5B6B7E] leading-[1.5] break-words">
+                        <p className="text-xs text-muted leading-[1.5] break-words">
                           {[savedDraft.personal?.fullName, savedDraft.personal?.headline]
                             .filter(Boolean)
                             .join(' · ') || 'jobsghar_cv_builder_v1'}
                         </p>
                       ) : (
-                        <p className="text-xs text-[#5B6B7E] leading-[1.5]">
+                        <p className="text-xs text-muted leading-[1.5]">
                           {copy.popupNoDraftHint}
                         </p>
                       )}
@@ -766,7 +766,7 @@ export function CvMatchModal({
                     <button
                       type="button"
                       onClick={handleUseBuilderDraft}
-                      className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] border border-[#C5DDF7] text-[#1E4E8C] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF]"
+                      className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] border border-[#C5DDF7] text-primary-dark text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>{copy.useBuilderDraftBtn}</span>
@@ -775,7 +775,7 @@ export function CvMatchModal({
                     <Link
                       to="/resume-builder"
                       onClick={handleClose}
-                      className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-white hover:bg-[#F8FBFF] border border-[#DCE8F6] text-[#1E4E8C] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF]"
+                      className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-white hover:bg-[#F8FBFF] border border-[#DCE8F6] text-primary-dark text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       <span>{copy.popupCreateBuilderFirst}</span>
                       <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -790,7 +790,7 @@ export function CvMatchModal({
                   type="button"
                   onClick={() => setShowPasteBox((v) => !v)}
                   aria-expanded={showPasteBox}
-                  className="min-h-[44px] px-2 text-xs sm:text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C] inline-flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] rounded-lg"
+                  className="min-h-[44px] px-2 text-xs sm:text-sm font-semibold text-primary hover:text-primary-dark inline-flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
                 >
                   <span>{copy.popupOrPasteToggle}</span>
                   {showPasteBox ? (
@@ -814,13 +814,13 @@ export function CvMatchModal({
                       value={pastedText}
                       onChange={(e) => setPastedText(e.target.value)}
                       placeholder={copy.pasteCvPlaceholder}
-                      className="w-full rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] focus:bg-white focus:border-[#2F73BF] focus:outline-none p-3 text-xs sm:text-sm text-[#1F2A37] leading-[1.5] resize-y"
+                      className="w-full rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] focus:bg-white focus:border-primary focus:outline-none p-3 text-xs sm:text-sm text-[#1F2A37] leading-[1.5] resize-y"
                     />
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
                         onClick={handleCheckPasted}
-                        className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF]"
+                        className="min-h-[44px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         {copy.checkBtn}
                       </button>
@@ -828,7 +828,7 @@ export function CvMatchModal({
                         <button
                           type="button"
                           onClick={() => setPastedText('')}
-                          className="min-h-[44px] px-4 py-2 rounded-xl border border-[#DCE8F6] bg-white hover:bg-[#F8FBFF] text-[#5B6B7E] text-xs font-semibold cursor-pointer transition-colors"
+                          className="min-h-[44px] px-4 py-2 rounded-xl border border-[#DCE8F6] bg-white hover:bg-[#F8FBFF] text-muted text-xs font-semibold cursor-pointer transition-colors"
                         >
                           {copy.clearBtn}
                         </button>
@@ -847,16 +847,16 @@ export function CvMatchModal({
               {!job && activeJobContext && (
                 <div className="rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs sm:text-sm text-[#1F2A37] leading-[1.45] min-w-0">
-                    <span className="text-[#5B6B7E]">{copy.popupShowingBreakdownFor}: </span>
-                    <span className="font-bold text-[#1E4E8C] break-words">
+                    <span className="text-muted">{copy.popupShowingBreakdownFor}: </span>
+                    <span className="font-bold text-primary-dark break-words">
                       {activeJobContext.job.title}
                     </span>
-                    <span className="text-[#5B6B7E]"> · {activeJobContext.job.company}</span>
+                    <span className="text-muted"> · {activeJobContext.job.company}</span>
                   </div>
                   <Link
                     to={`/jobs/${activeJobContext.job.slug}`}
                     onClick={handleClose}
-                    className="min-h-[44px] inline-flex items-center gap-1 text-xs font-semibold text-[#2F73BF] hover:text-[#1E4E8C] whitespace-nowrap shrink-0"
+                    className="min-h-[44px] inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-dark whitespace-nowrap shrink-0"
                   >
                     <span>{copy.viewJob}</span>
                     <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -900,7 +900,7 @@ export function CvMatchModal({
                         <span className="font-heading text-3xl font-extrabold text-[#1F2A37] tabular-nums leading-none">
                           {formatStatNumber(activeMatch.score, lang)}%
                         </span>
-                        <span className="mt-1 text-[11px] font-bold text-[#5B6B7E] leading-tight">
+                        <span className="mt-1 text-[11px] font-bold text-muted leading-tight">
                           {bandLabel(activeMatch.band)}
                         </span>
                       </div>
@@ -933,7 +933,7 @@ export function CvMatchModal({
                         {bandVerdict(activeMatch.band)}
                       </p>
 
-                      <p className="text-xs text-[#5B6B7E] leading-[1.5]">
+                      <p className="text-xs text-muted leading-[1.5]">
                         {copy.notHiringPrediction}
                         {activeMatch.limited ? ` · ${copy.limitedJobRoughNote}` : ''}
                       </p>
@@ -989,7 +989,7 @@ export function CvMatchModal({
                               style={{ width: `${widthPct}%` }}
                             />
                           </div>
-                          <p className="text-xs text-[#5B6B7E] leading-[1.45] break-words">
+                          <p className="text-xs text-muted leading-[1.45] break-words">
                             {row.reason}
                           </p>
                         </div>
@@ -1009,7 +1009,7 @@ export function CvMatchModal({
                         <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0" aria-hidden="true" />
                         <span>{copy.popupMatchesHeading}</span>
                       </h3>
-                      <span className="text-xs font-semibold text-[#5B6B7E] tabular-nums">
+                      <span className="text-xs font-semibold text-muted tabular-nums">
                         {formatStatNumber(chipLists.matched.length, lang)}
                       </span>
                     </div>
@@ -1030,7 +1030,7 @@ export function CvMatchModal({
                         ))}
                       </div>
                     ) : (
-                      <p className="text-xs text-[#5B6B7E] leading-[1.5]">
+                      <p className="text-xs text-muted leading-[1.5]">
                         {copy.popupNothingMatchedYet}
                       </p>
                     )}
@@ -1039,7 +1039,7 @@ export function CvMatchModal({
                       <button
                         type="button"
                         onClick={() => setShowAllMatched((v) => !v)}
-                        className="min-h-[44px] px-2 text-xs font-semibold text-[#2F73BF] hover:text-[#1E4E8C] inline-flex items-center gap-1 cursor-pointer"
+                        className="min-h-[44px] px-2 text-xs font-semibold text-primary hover:text-primary-dark inline-flex items-center gap-1 cursor-pointer"
                       >
                         {showAllMatched
                           ? copy.popupShowLess
@@ -1057,7 +1057,7 @@ export function CvMatchModal({
                         <AlertTriangle className="w-4 h-4 text-[#D97706] shrink-0" aria-hidden="true" />
                         <span>{copy.popupMissingHeading}</span>
                       </h3>
-                      <span className="text-xs font-semibold text-[#5B6B7E] tabular-nums">
+                      <span className="text-xs font-semibold text-muted tabular-nums">
                         {formatStatNumber(chipLists.missing.length, lang)}
                       </span>
                     </div>
@@ -1087,7 +1087,7 @@ export function CvMatchModal({
                       <button
                         type="button"
                         onClick={() => setShowAllMissing((v) => !v)}
-                        className="min-h-[44px] px-2 text-xs font-semibold text-[#2F73BF] hover:text-[#1E4E8C] inline-flex items-center gap-1 cursor-pointer"
+                        className="min-h-[44px] px-2 text-xs font-semibold text-primary hover:text-primary-dark inline-flex items-center gap-1 cursor-pointer"
                       >
                         {showAllMissing
                           ? copy.popupShowLess
@@ -1104,7 +1104,7 @@ export function CvMatchModal({
               {prioritizedActions.length > 0 && (
                 <section className="rounded-2xl border border-[#DCE8F6] bg-white p-4 sm:p-5 space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-heading text-sm sm:text-base font-bold text-[#1E4E8C] flex items-center gap-2 leading-[1.4]">
+                    <h3 className="font-heading text-sm sm:text-base font-bold text-primary-dark flex items-center gap-2 leading-[1.4]">
                       <Sparkles className="w-4 h-4 text-[#F5A623] shrink-0" aria-hidden="true" />
                       <span>{copy.popupHowToImprove}</span>
                     </h3>
@@ -1117,7 +1117,7 @@ export function CvMatchModal({
                         className="rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-[#1F2A37] leading-[1.5]"
                       >
                         <div className="flex items-start gap-2.5 min-w-0">
-                          <span className="font-heading font-bold text-[#2F73BF] tabular-nums shrink-0">
+                          <span className="font-heading font-bold text-primary tabular-nums shrink-0">
                             {formatStatNumber(idx + 1, lang)}.
                           </span>
                           <span className="break-words">{action.text}</span>
@@ -1131,7 +1131,7 @@ export function CvMatchModal({
                     ))}
                   </ol>
 
-                  <p className="text-xs font-medium text-[#5B6B7E] leading-[1.45]">
+                  <p className="text-xs font-medium text-muted leading-[1.45]">
                     {copy.onlyAddTrueNote}
                   </p>
                 </section>
@@ -1143,11 +1143,11 @@ export function CvMatchModal({
                   <h3 className="font-heading text-sm sm:text-base font-bold text-[#1F2A37] leading-[1.4]">
                     {copy.popupHealthTitle}
                   </h3>
-                  <div className="flex items-center gap-3 text-xs font-semibold text-[#5B6B7E] tabular-nums">
+                  <div className="flex items-center gap-3 text-xs font-semibold text-muted tabular-nums">
                     <span>
                       {copy.popupHealthWordsCount(formatStatNumber(session.health.wordCount, lang))}
                     </span>
-                    <span className="text-[#1E4E8C] font-bold">
+                    <span className="text-primary-dark font-bold">
                       {copy.popupHealthScoreLabel(formatStatNumber(session.health.score, lang))}
                     </span>
                   </div>
@@ -1198,7 +1198,7 @@ export function CvMatchModal({
                         )}
                         <div className="min-w-0">
                           <p className="font-semibold text-[#1F2A37]">{item.label}</p>
-                          <p className="text-[#5B6B7E] break-words">{item.detail}</p>
+                          <p className="text-muted break-words">{item.detail}</p>
                         </div>
                       </li>
                     );
@@ -1211,23 +1211,23 @@ export function CvMatchModal({
                 <section className="rounded-2xl border border-[#DCE8F6] bg-white p-4 sm:p-5 space-y-3">
                   <div>
                     <h3 className="font-heading text-sm sm:text-base font-bold text-[#1F2A37] flex items-center gap-2 leading-[1.4]">
-                      <Briefcase className="w-4 h-4 text-[#2F73BF] shrink-0" aria-hidden="true" />
+                      <Briefcase className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
                       <span>{copy.popupBestJobsTitle}</span>
                     </h3>
                     {session.topMatches.length > 0 && (
-                      <p className="text-xs text-[#5B6B7E] mt-0.5 leading-[1.45]">
+                      <p className="text-xs text-muted mt-0.5 leading-[1.45]">
                         {copy.popupBestJobsSubtitle(formatStatNumber(session.topMatches.length, lang))}
                       </p>
                     )}
                   </div>
 
                   {session.topMatches.length === 0 ? (
-                    <div className="rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] p-4 space-y-3 text-xs sm:text-sm text-[#5B6B7E] leading-[1.5]">
+                    <div className="rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] p-4 space-y-3 text-xs sm:text-sm text-muted leading-[1.5]">
                       <p>{copy.popupNoBestJobs}</p>
                       <Link
                         to="/jobs"
                         onClick={handleClose}
-                        className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-xs font-semibold transition-colors"
+                        className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors"
                       >
                         <span>{copy.browseAllJobs}</span>
                         <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -1246,8 +1246,8 @@ export function CvMatchModal({
                             key={m.job.id}
                             className={`rounded-xl border p-3.5 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                               isSelected
-                                ? 'bg-[#EAF3FC]/70 border-[#2F73BF]'
-                                : 'bg-[#F8FBFF] border-[#E2ECF7] hover:border-[#2F73BF]/60'
+                                ? 'bg-[#EAF3FC]/70 border-primary'
+                                : 'bg-[#F8FBFF] border-[#E2ECF7] hover:border-primary/60'
                             }`}
                           >
                             <button
@@ -1261,17 +1261,17 @@ export function CvMatchModal({
                                   behavior: prefersReducedMotion ? 'auto' : 'smooth',
                                 });
                               }}
-                              className="flex-1 min-w-0 text-left cursor-pointer space-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] rounded-lg"
+                              className="flex-1 min-w-0 text-left cursor-pointer space-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
                             >
                               <div className="flex items-center justify-between gap-2">
                                 <span className="font-heading text-sm font-bold text-[#1F2A37] leading-[1.4] break-words">
                                   {m.job.title}
                                 </span>
-                                <span className="text-xs font-extrabold text-[#1E4E8C] tabular-nums shrink-0">
+                                <span className="text-xs font-extrabold text-primary-dark tabular-nums shrink-0">
                                   {formatStatNumber(m.match.score, lang)}%
                                 </span>
                               </div>
-                              <p className="text-xs text-[#5B6B7E] leading-[1.4] break-words">
+                              <p className="text-xs text-muted leading-[1.4] break-words">
                                 {m.job.company} · {translateLocation(m.job.location, lang)}
                               </p>
                               <div className="w-full h-1.5 rounded-full bg-[#DCEBFA] overflow-hidden">
@@ -1285,7 +1285,7 @@ export function CvMatchModal({
                             <Link
                               to={`/jobs/${m.job.slug}`}
                               onClick={handleClose}
-                              className="min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-[#1E4E8C] text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF]"
+                              className="min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-primary-dark text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                             >
                               <span>{copy.viewJob}</span>
                               <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1303,7 +1303,7 @@ export function CvMatchModal({
                 <Link
                   to="/resume-builder"
                   onClick={handleClose}
-                  className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF]"
+                  className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <span>{copy.improveInBuilderBtn}</span>
                   <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -1312,7 +1312,7 @@ export function CvMatchModal({
                 <button
                   type="button"
                   onClick={resetSession}
-                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white hover:bg-[#F8FBFF] border border-[#DCE8F6] text-[#1E4E8C] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF]"
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white hover:bg-[#F8FBFF] border border-[#DCE8F6] text-primary-dark text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{copy.popupTryAnotherBtn}</span>
@@ -1321,7 +1321,7 @@ export function CvMatchModal({
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#E2ECF7] text-[#5B6B7E] text-xs sm:text-sm font-semibold inline-flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF]"
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#E2ECF7] text-muted text-xs sm:text-sm font-semibold inline-flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   {copy.closeBtn}
                 </button>

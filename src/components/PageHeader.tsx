@@ -70,7 +70,7 @@ export function PageHeader({
 
             <div className="min-w-0 flex-1 space-y-1.5">
               {tagline && (
-                <p className="text-[13px] font-semibold text-[#2F73BF] tracking-normal leading-[1.5]">
+                <p className="text-[13px] font-semibold text-primary tracking-normal leading-[1.5]">
                   {tagline}
                 </p>
               )}

@@ -255,7 +255,7 @@ export function KaamWorkersPage({
     <div className="page-container py-7 sm:py-10 space-y-6">
       <nav
         aria-label={common.breadcrumbAria}
-        className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E]"
+        className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted"
       >
         <Link to="/" className="hover:text-[#0F766E] transition-colors">
           {common.home}
@@ -279,7 +279,7 @@ export function KaamWorkersPage({
           />
 
           {checkingAuth && (
-            <div className="rounded-xl border border-[#E2ECF7] bg-[#F8FBFF] px-4 py-3 flex items-center gap-2.5 text-sm text-[#5B6B7E]">
+            <div className="rounded-xl border border-[#E2ECF7] bg-[#F8FBFF] px-4 py-3 flex items-center gap-2.5 text-sm text-muted">
               <Loader2 className="w-4 h-4 text-[#0F766E] animate-spin shrink-0" aria-hidden="true" />
               <span>{copy.checkingAccess}</span>
             </div>
@@ -320,7 +320,7 @@ export function KaamWorkersPage({
                   {copy.lockedTitle}
                 </h2>
                 <p>{copy.body1}</p>
-                <p className="text-[#5B6B7E] text-sm">{copy.body2}</p>
+                <p className="text-muted text-sm">{copy.body2}</p>
               </div>
             </div>
 
@@ -331,10 +331,10 @@ export function KaamWorkersPage({
                 aria-hidden="true"
               />
               <div className="space-y-1.5 leading-[1.6]">
-                <h3 className="font-heading text-sm sm:text-base font-bold text-[#1E4E8C]">
+                <h3 className="font-heading text-sm sm:text-base font-bold text-primary-dark">
                   {copy.availableExplainerTitle}
                 </h3>
-                <p className="text-[#5B6B7E]">{copy.availableExplainerBody}</p>
+                <p className="text-muted">{copy.availableExplainerBody}</p>
               </div>
             </div>
 
@@ -350,7 +350,7 @@ export function KaamWorkersPage({
 
               <Link
                 to="/kaam/profile"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] border border-[#D4E6FA] text-[#1E4E8C] text-sm font-semibold transition-colors"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] border border-[#D4E6FA] text-primary-dark text-sm font-semibold transition-colors"
               >
                 <UserPlus className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{copy.workerProfileCta}</span>
@@ -360,14 +360,14 @@ export function KaamWorkersPage({
             <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-[#E2ECF7] text-sm">
               <Link
                 to="/kaam/post"
-                className="inline-flex items-center gap-1.5 min-h-[44px] font-semibold text-[#1E4E8C] hover:text-[#2F73BF]"
+                className="inline-flex items-center gap-1.5 min-h-[44px] font-semibold text-primary-dark hover:text-primary"
               >
                 <span>{copy.cta}</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </Link>
               <Link
                 to="/kaam"
-                className="inline-flex items-center gap-1.5 min-h-[44px] font-medium text-[#5B6B7E] hover:text-[#1E4E8C]"
+                className="inline-flex items-center gap-1.5 min-h-[44px] font-medium text-muted hover:text-primary-dark"
               >
                 <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{copy.backToKaam}</span>
@@ -396,7 +396,7 @@ export function KaamWorkersPage({
                 </span>
                 <Link
                   to="/kaam/employer"
-                  className="inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#E2ECF7] text-xs sm:text-sm font-semibold text-[#1E4E8C] transition-colors"
+                  className="inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#E2ECF7] text-xs sm:text-sm font-semibold text-primary-dark transition-colors"
                 >
                   {copy.manageEmployer}
                 </Link>
@@ -501,7 +501,7 @@ export function KaamWorkersPage({
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-sm font-semibold cursor-pointer transition-colors"
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-primary-dark text-sm font-semibold cursor-pointer transition-colors"
                   >
                     {copy.resetFilters}
                   </button>
@@ -510,7 +510,7 @@ export function KaamWorkersPage({
                   type="button"
                   disabled={loadingWorkers || !employerUid}
                   onClick={() => employerUid && void loadVerifiedBoard(employerUid)}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-[#DCE8F6] bg-white hover:bg-[#F8FBFF] text-[#1E4E8C] text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-[#DCE8F6] bg-white hover:bg-[#F8FBFF] text-primary-dark text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
                 >
                   <RefreshCw
                     className={`w-4 h-4 shrink-0 ${loadingWorkers ? 'animate-spin' : ''}`}
@@ -521,7 +521,7 @@ export function KaamWorkersPage({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E2ECF7] text-xs sm:text-sm text-[#5B6B7E]">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E2ECF7] text-xs sm:text-sm text-muted">
               <span className="font-semibold text-[#1F2A37]">
                 {copy.showingWorkers(filteredWorkers.length, workers.length)}
               </span>
@@ -538,7 +538,7 @@ export function KaamWorkersPage({
           {loadingWorkers ? (
             <div className="ui-card p-10 flex flex-col items-center justify-center gap-3 text-center">
               <Loader2 className="w-7 h-7 text-[#0F766E] animate-spin" aria-hidden="true" />
-              <p className="text-sm font-semibold text-[#5B6B7E]">{copy.loadingWorkers}</p>
+              <p className="text-sm font-semibold text-muted">{copy.loadingWorkers}</p>
             </div>
           ) : loadError ? (
             <div
@@ -559,10 +559,10 @@ export function KaamWorkersPage({
             </div>
           ) : workers.length === 0 ? (
             <div className="ui-card p-8 sm:p-10 text-center space-y-4">
-              <h2 className="font-heading text-lg font-bold text-[#1E4E8C]">
+              <h2 className="font-heading text-lg font-bold text-primary-dark">
                 {copy.emptyBoardTitle}
               </h2>
-              <p className="text-sm text-[#5B6B7E] max-w-lg mx-auto leading-[1.6]">
+              <p className="text-sm text-muted max-w-lg mx-auto leading-[1.6]">
                 {copy.emptyBoardBody}
               </p>
               <div className="pt-1">
@@ -577,16 +577,16 @@ export function KaamWorkersPage({
             </div>
           ) : filteredWorkers.length === 0 ? (
             <div className="ui-card p-8 sm:p-10 text-center space-y-4">
-              <h2 className="font-heading text-lg font-bold text-[#1E4E8C]">
+              <h2 className="font-heading text-lg font-bold text-primary-dark">
                 {copy.emptyFilterTitle}
               </h2>
-              <p className="text-sm text-[#5B6B7E] max-w-lg mx-auto leading-[1.6]">
+              <p className="text-sm text-muted max-w-lg mx-auto leading-[1.6]">
                 {copy.emptyFilterBody}
               </p>
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-sm font-semibold cursor-pointer"
+                className="inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-primary-dark text-sm font-semibold cursor-pointer"
               >
                 {copy.resetFilters}
               </button>
@@ -620,7 +620,7 @@ export function KaamWorkersPage({
                     <div className="space-y-3">
                       {/* Header: First name + Available today badge */}
                       <div className="flex flex-wrap items-start justify-between gap-2">
-                        <h2 className="font-heading text-lg font-bold text-[#1E4E8C] break-words">
+                        <h2 className="font-heading text-lg font-bold text-primary-dark break-words">
                           {worker.firstName}
                         </h2>
                         {availToday && (
@@ -647,7 +647,7 @@ export function KaamWorkersPage({
                       <div className="space-y-1.5 text-sm text-[#1F2A37]">
                         <div className="flex items-start gap-2">
                           <MapPin
-                            className="w-4 h-4 text-[#5B6B7E] shrink-0 mt-0.5"
+                            className="w-4 h-4 text-muted shrink-0 mt-0.5"
                             aria-hidden="true"
                           />
                           <span>
@@ -664,10 +664,10 @@ export function KaamWorkersPage({
                         </div>
                         <div className="flex items-center gap-2">
                           <Briefcase
-                            className="w-4 h-4 text-[#5B6B7E] shrink-0"
+                            className="w-4 h-4 text-muted shrink-0"
                             aria-hidden="true"
                           />
-                          <span className="text-[#5B6B7E]">
+                          <span className="text-muted">
                             {copy.expLabels[worker.experience] || worker.experience}
                           </span>
                         </div>
@@ -687,7 +687,7 @@ export function KaamWorkersPage({
                         revealedPhone ? (
                           <div className="space-y-2.5">
                             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F0FDF9] border border-[#0F766E]/25 px-3.5 py-2.5">
-                              <span className="inline-flex items-center gap-2 font-mono text-base font-bold text-[#1E4E8C] tabular-nums">
+                              <span className="inline-flex items-center gap-2 font-mono text-base font-bold text-primary-dark tabular-nums">
                                 <PhoneCall
                                   className="w-4 h-4 text-[#0F766E] shrink-0"
                                   aria-hidden="true"
@@ -732,7 +732,7 @@ export function KaamWorkersPage({
                             </div>
                           </div>
                         ) : (
-                          <p className="text-xs sm:text-sm text-[#5B6B7E]">{copy.noPhoneFound}</p>
+                          <p className="text-xs sm:text-sm text-muted">{copy.noPhoneFound}</p>
                         )
                       ) : (
                         <div className="space-y-2">
@@ -768,7 +768,7 @@ export function KaamWorkersPage({
                       <div className="flex justify-end">
                         <a
                           href={buildReportHref(worker)}
-                          className="inline-flex items-center gap-1.5 min-h-[44px] px-1 text-xs font-medium text-[#5B6B7E] hover:text-rose-700 transition-colors"
+                          className="inline-flex items-center gap-1.5 min-h-[44px] px-1 text-xs font-medium text-muted hover:text-rose-700 transition-colors"
                         >
                           <Flag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                           <span>{copy.reportProfile}</span>

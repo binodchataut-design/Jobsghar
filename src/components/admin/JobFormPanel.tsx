@@ -485,17 +485,17 @@ export function JobFormPanel({
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C] cursor-pointer self-start"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-dark cursor-pointer self-start"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Jobs list</span>
         </button>
-        <h2 className="font-heading text-xl font-bold text-[#1E4E8C]">
+        <h2 className="font-heading text-xl font-bold text-primary-dark">
           {isEditing ? 'Edit Job' : 'Add New Job'}
         </h2>
       </div>
 
-      <p className="text-sm text-[#5B6B7E] bg-[#F8FBFF] border border-[#E2ECF7] rounded-2xl px-4 py-3">
+      <p className="text-sm text-muted bg-[#F8FBFF] border border-[#E2ECF7] rounded-2xl px-4 py-3">
         Only the job title and company name are needed. Add more details to get more applications.
       </p>
 
@@ -557,7 +557,7 @@ export function JobFormPanel({
       <div className="space-y-1.5">
         <label htmlFor="job-slug" className="block text-sm font-medium text-[#1F2A37]">
           Web Link Slug{' '}
-          <span className="text-xs font-normal text-[#5B6B7E]">
+          <span className="text-xs font-normal text-muted">
             {isEditing ? '(locked for existing URLs)' : '(auto-generated, optional)'}
           </span>
         </label>
@@ -568,7 +568,7 @@ export function JobFormPanel({
               : 'border-[#DCE8F6] focus-within:border-[#4A90D9]'
           }`}
         >
-          <span className="px-3 py-2.5 text-xs text-[#5B6B7E] bg-[#F2F7FD] border-r border-[#E2ECF7] shrink-0">
+          <span className="px-3 py-2.5 text-xs text-muted bg-[#F2F7FD] border-r border-[#E2ECF7] shrink-0">
             /jobs/
           </span>
           <input
@@ -601,9 +601,9 @@ export function JobFormPanel({
             <CompanyLogo company={company || 'JobsGhar'} logoUrl={logoUrl || undefined} />
             <div>
               <p className="text-sm font-semibold text-[#1F2A37]">
-                Company Logo <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
+                Company Logo <span className="text-xs font-normal text-muted">(optional)</span>
               </p>
-              <p className="text-xs text-[#5B6B7E]">
+              <p className="text-xs text-muted">
                 Upload PNG/JPG/WebP (resized to 160x160 WebP under 30 KB) or paste a link. If left
                 blank, a colored first-letter circle is shown automatically.
               </p>
@@ -632,7 +632,7 @@ export function JobFormPanel({
             onClick={() => setLogoMode('upload')}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
               logoMode === 'upload'
-                ? 'bg-[#1E4E8C] text-white'
+                ? 'bg-primary-dark text-white'
                 : 'bg-white border border-[#DCE8F6] text-[#1F2A37]'
             }`}
           >
@@ -644,7 +644,7 @@ export function JobFormPanel({
             onClick={() => setLogoMode('link')}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
               logoMode === 'link'
-                ? 'bg-[#1E4E8C] text-white'
+                ? 'bg-primary-dark text-white'
                 : 'bg-white border border-[#DCE8F6] text-[#1F2A37]'
             }`}
           >
@@ -655,7 +655,7 @@ export function JobFormPanel({
 
         {logoMode === 'upload' ? (
           <div className="space-y-2">
-            <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-sm font-medium text-[#1E4E8C] cursor-pointer">
+            <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-sm font-medium text-primary-dark cursor-pointer">
               <Upload className="w-4 h-4" />
               <span>{uploadingLogo ? 'Optimizing & uploading...' : 'Choose PNG, JPG, or WebP'}</span>
               <input
@@ -670,7 +670,7 @@ export function JobFormPanel({
           </div>
         ) : (
           <div className="space-y-1.5">
-            <label htmlFor="logo-url-input" className="block text-xs font-medium text-[#5B6B7E]">
+            <label htmlFor="logo-url-input" className="block text-xs font-medium text-muted">
               Image URL (https://... or /logo/...)
             </label>
             <input
@@ -706,7 +706,7 @@ export function JobFormPanel({
         {/* Saved Company Logos Picker */}
         {(companyLogos.matching.length > 0 || companyLogos.others.length > 0) && (
           <div className="space-y-2 pt-2 border-t border-[#E2ECF7]">
-            <p className="text-xs font-semibold text-[#1E4E8C]">
+            <p className="text-xs font-semibold text-primary-dark">
               {companyLogos.matching.length > 0
                 ? `Saved logos matching "${company.trim()}"`
                 : 'Previously uploaded company logos'}
@@ -724,7 +724,7 @@ export function JobFormPanel({
                     }}
                     className={`inline-flex items-center gap-2 p-1.5 pr-3 rounded-xl border text-xs cursor-pointer transition-colors ${
                       selected
-                        ? 'border-[#1E4E8C] bg-[#EAF3FC] text-[#1E4E8C] font-semibold'
+                        ? 'border-primary-dark bg-[#EAF3FC] text-primary-dark font-semibold'
                         : 'border-[#DCE8F6] bg-white text-[#1F2A37] hover:border-[#4A90D9]'
                     }`}
                   >
@@ -734,7 +734,7 @@ export function JobFormPanel({
                       className="w-7 h-7 rounded-lg object-contain bg-white border border-[#E2ECF7]"
                     />
                     <span className="max-w-[130px] truncate">{item.companyName}</span>
-                    {selected && <Check className="w-3.5 h-3.5 text-[#1E4E8C]" />}
+                    {selected && <Check className="w-3.5 h-3.5 text-primary-dark" />}
                   </button>
                 );
               })}
@@ -748,7 +748,7 @@ export function JobFormPanel({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="space-y-1.5">
           <label htmlFor="job-category" className="block text-sm font-medium text-[#1F2A37]">
-            Category <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
+            Category <span className="text-xs font-normal text-muted">(optional)</span>
           </label>
           <select
             id="job-category"
@@ -776,7 +776,7 @@ export function JobFormPanel({
 
         <div className="space-y-1.5">
           <label htmlFor="job-location" className="block text-sm font-medium text-[#1F2A37]">
-            District <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
+            District <span className="text-xs font-normal text-muted">(optional)</span>
           </label>
           <select
             id="job-location"
@@ -804,7 +804,7 @@ export function JobFormPanel({
 
         <div className="space-y-1.5">
           <label htmlFor="job-type" className="block text-sm font-medium text-[#1F2A37]">
-            Job Type <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
+            Job Type <span className="text-xs font-normal text-muted">(optional)</span>
           </label>
           <select
             id="job-type"
@@ -833,7 +833,7 @@ export function JobFormPanel({
         <div className="space-y-1.5">
           <label htmlFor="job-exp" className="block text-sm font-medium text-[#1F2A37]">
             Experience Level{' '}
-            <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
+            <span className="text-xs font-normal text-muted">(optional)</span>
           </label>
           <select
             id="job-exp"
@@ -865,7 +865,7 @@ export function JobFormPanel({
         <div className="space-y-1.5">
           <label htmlFor="job-openings" className="block text-sm font-medium text-[#1F2A37]">
             Number of positions{' '}
-            <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
+            <span className="text-xs font-normal text-muted">(optional)</span>
           </label>
           {(() => {
             const isStd = (VACANCY_COUNT_OPTIONS as readonly string[]).includes(vacancyCount);
@@ -909,7 +909,7 @@ export function JobFormPanel({
 
         <div className="space-y-1.5">
           <label htmlFor="job-gender" className="block text-sm font-medium text-[#1F2A37]">
-            Gender <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
+            Gender <span className="text-xs font-normal text-muted">(optional)</span>
           </label>
           <select
             id="job-gender"
@@ -933,7 +933,7 @@ export function JobFormPanel({
         <div className="space-y-1.5">
           <label htmlFor="job-exp-years" className="block text-sm font-medium text-[#1F2A37]">
             Years of experience{' '}
-            <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
+            <span className="text-xs font-normal text-muted">(optional)</span>
           </label>
           <select
             id="job-exp-years"
@@ -959,7 +959,7 @@ export function JobFormPanel({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-1.5">
           <label htmlFor="job-salary" className="block text-sm font-medium text-[#1F2A37]">
-            Salary <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
+            Salary <span className="text-xs font-normal text-muted">(optional)</span>
           </label>
           <input
             id="job-salary"
@@ -984,7 +984,7 @@ export function JobFormPanel({
         <div className="space-y-1.5">
           <label htmlFor="job-deadline" className="block text-sm font-medium text-[#1F2A37]">
             Application Deadline{' '}
-            <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
+            <span className="text-xs font-normal text-muted">(optional)</span>
           </label>
           <div className="flex flex-col sm:flex-row sm:items-center gap-2">
             <input
@@ -1003,11 +1003,11 @@ export function JobFormPanel({
               }`}
             />
             {deadlineBs ? (
-              <span className="text-xs font-medium text-[#2F73BF] tabular-nums">
+              <span className="text-xs font-medium text-primary tabular-nums">
                 BS: {deadlineBs.formattedEn}
               </span>
             ) : (
-              <span className="text-xs text-[#5B6B7E]">
+              <span className="text-xs text-muted">
                 {editingJob?.deadlineAuto && editingJob.deadline
                   ? `Open until filled (auto-expires ${editingJob.deadline})`
                   : 'Leave blank for "Open until filled" (30 days)'}
@@ -1057,7 +1057,7 @@ export function JobFormPanel({
       <div className="space-y-4 pt-2 border-t border-[#E2ECF7]">
         <div className="space-y-1.5">
           <label htmlFor="job-url" className="block text-sm font-medium text-[#1F2A37]">
-            Apply Link <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
+            Apply Link <span className="text-xs font-normal text-muted">(optional)</span>
           </label>
           <input
             id="job-url"
@@ -1077,7 +1077,7 @@ export function JobFormPanel({
               {fieldErrors.applyUrl}
             </p>
           ) : (
-            <p className="text-xs text-[#5B6B7E]">
+            <p className="text-xs text-muted">
               Paste the link to your online application page, or add instructions below.
             </p>
           )}
@@ -1105,7 +1105,7 @@ export function JobFormPanel({
               {fieldErrors.contactPhone}
             </p>
           ) : (
-            <p className="text-xs text-[#5B6B7E]">
+            <p className="text-xs text-muted">
               Shows 1-tap Call, WhatsApp & Viber buttons on the job page (7–20 chars: digits, spaces, +, -).
             </p>
           )}
@@ -1113,7 +1113,7 @@ export function JobFormPanel({
 
         <div className="space-y-1.5">
           <label htmlFor="job-apply" className="block text-sm font-medium text-[#1F2A37]">
-            How to Apply <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
+            How to Apply <span className="text-xs font-normal text-muted">(optional)</span>
           </label>
           <textarea
             id="job-apply"
@@ -1141,7 +1141,7 @@ export function JobFormPanel({
       <div className="space-y-4 pt-2 border-t border-[#E2ECF7]">
         <div className="space-y-1.5">
           <label htmlFor="job-company-website" className="block text-sm font-medium text-[#1F2A37]">
-            Company Website <span className="text-xs font-normal text-[#5B6B7E]">(optional)</span>
+            Company Website <span className="text-xs font-normal text-muted">(optional)</span>
           </label>
           <input
             id="job-company-website"
@@ -1232,7 +1232,7 @@ export function JobFormPanel({
             type="checkbox"
             checked={featured}
             onChange={(e) => setFeatured(e.target.checked)}
-            className="w-5 h-5 rounded border-[#DCE8F6] text-[#1E4E8C] focus:ring-[#4A90D9]"
+            className="w-5 h-5 rounded border-[#DCE8F6] text-primary-dark focus:ring-[#4A90D9]"
           />
           <span className="text-sm font-medium text-[#1F2A37]">
             Feature this job on the Home page
@@ -1251,7 +1251,7 @@ export function JobFormPanel({
         <button
           type="submit"
           disabled={saving || uploadingLogo}
-          className="px-6 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
+          className="px-6 py-2.5 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
         >
           {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Publish / Save Job'}
         </button>

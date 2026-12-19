@@ -101,25 +101,25 @@ export function TendersSectorPage({
     <div className="page-container py-8 sm:py-10 space-y-8">
       <nav
         aria-label={common.breadcrumbAria}
-        className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E]"
+        className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted"
       >
-        <Link to="/" className="hover:text-[#1E4E8C] transition-colors">
+        <Link to="/" className="hover:text-primary-dark transition-colors">
           {common.home}
         </Link>
         <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-        <Link to="/tenders" className="hover:text-[#1E4E8C] transition-colors">
+        <Link to="/tenders" className="hover:text-primary-dark transition-colors">
           {common.tenders}
         </Link>
         <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-        <span className="font-medium text-[#1E4E8C]">{displaySector}</span>
+        <span className="font-medium text-primary-dark">{displaySector}</span>
       </nav>
 
       <PageHeader
         icon={<TenderSectorIcon sector={sector} size={24} />}
         topBar={
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E4E8C] bg-white px-3 py-1 rounded-lg border border-[#E2ECF7] tabular-nums">
-              <FileSpreadsheet className="w-4 h-4 text-[#2F73BF]" strokeWidth={1.75} aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-dark bg-white px-3 py-1 rounded-lg border border-[#E2ECF7] tabular-nums">
+              <FileSpreadsheet className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
               <span>
                 {formatStatNumber(totalOpenCount, lang)}{' '}
                 {totalOpenCount === 1 ? copy.openTenderSingular : copy.openTendersPlural}
@@ -128,7 +128,7 @@ export function TendersSectorPage({
 
             <Link
               to="/blog/how-to-find-and-read-tender-notices-in-nepal-egp-basics"
-              className="text-xs font-semibold text-[#1E4E8C] hover:text-[#2F73BF] link-underline"
+              className="text-xs font-semibold text-primary-dark hover:text-primary link-underline"
             >
               {copy.egpGuideLink}
             </Link>
@@ -162,7 +162,7 @@ export function TendersSectorPage({
         </section>
       ) : (
         <section className="space-y-4">
-          <div className="flex items-center justify-between text-xs sm:text-sm text-[#5B6B7E]">
+          <div className="flex items-center justify-between text-xs sm:text-sm text-muted">
             <p className="tabular-nums">
               {copy.showingPage}{' '}
               <span className="font-semibold text-[#1F2A37]">
@@ -208,7 +208,7 @@ export function TendersSectorPage({
       <RevealSection>
         <section className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
           <div className="ui-card p-6 space-y-4">
-            <h2 className="card-title text-[#1E4E8C]">{copy.otherSectorsTitle}</h2>
+            <h2 className="card-title text-primary-dark">{copy.otherSectorsTitle}</h2>
             <div className="flex flex-wrap gap-2">
               {relatedSectors.map((sec) => {
                 const count = facetCounts?.tenderSectors[sec];
@@ -216,7 +216,7 @@ export function TendersSectorPage({
                   <Link
                     key={sec}
                     to={`/tenders/sector/${tenderSectorToSlug(sec)}`}
-                    className="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#E2ECF7] hover:border-[#2F73BF]/60 text-xs sm:text-sm font-medium text-[#1E4E8C] transition-all"
+                    className="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#E2ECF7] hover:border-primary/60 text-xs sm:text-sm font-medium text-primary-dark transition-all"
                   >
                     <TenderSectorIcon
                       sector={sec}
@@ -225,7 +225,7 @@ export function TendersSectorPage({
                     />
                     <span>{translateTenderSector(sec, lang)}</span>
                     {typeof count === 'number' && count > 0 && (
-                      <span className="text-xs text-[#2F73BF] tabular-nums">
+                      <span className="text-xs text-primary tabular-nums">
                         ({formatStatNumber(count, lang)})
                       </span>
                     )}
@@ -236,18 +236,18 @@ export function TendersSectorPage({
           </div>
 
           <div className="ui-card p-6 space-y-4">
-            <h2 className="card-title text-[#1E4E8C]">{copy.exploreDistrictsTitle}</h2>
+            <h2 className="card-title text-primary-dark">{copy.exploreDistrictsTitle}</h2>
             <div className="flex flex-wrap gap-2">
               {activeDistricts.map((d) => (
                 <Link
                   key={d.district}
                   to={`/jobs/location/${districtToSlug(d.district)}`}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#E2ECF7] hover:border-[#2F73BF]/60 text-xs sm:text-sm font-medium text-[#1E4E8C] transition-all"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#E2ECF7] hover:border-primary/60 text-xs sm:text-sm font-medium text-primary-dark transition-all"
                 >
-                  <MapPin className="w-4 h-4 text-[#2F73BF]" strokeWidth={1.75} aria-hidden="true" />
+                  <MapPin className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
                   <span>{translateLocation(d.district, lang)}</span>
                   {d.count > 0 && (
-                    <span className="text-xs text-[#2F73BF] tabular-nums">
+                    <span className="text-xs text-primary tabular-nums">
                       ({formatStatNumber(d.count, lang)})
                     </span>
                   )}

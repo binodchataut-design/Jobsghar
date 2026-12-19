@@ -627,8 +627,8 @@ export function PagesSettingsPanel({
           }}
           className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
             subTab === 'settings'
-              ? 'bg-[#1E4E8C] text-white'
-              : 'bg-[#F2F7FD] text-[#1E4E8C] hover:bg-[#EAF3FC]'
+              ? 'bg-primary-dark text-white'
+              : 'bg-[#F2F7FD] text-primary-dark hover:bg-[#EAF3FC]'
           }`}
         >
           <Settings className="w-4 h-4" />
@@ -643,8 +643,8 @@ export function PagesSettingsPanel({
           }}
           className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
             subTab === 'home'
-              ? 'bg-[#1E4E8C] text-white'
-              : 'bg-[#F2F7FD] text-[#1E4E8C] hover:bg-[#EAF3FC]'
+              ? 'bg-primary-dark text-white'
+              : 'bg-[#F2F7FD] text-primary-dark hover:bg-[#EAF3FC]'
           }`}
         >
           <Home className="w-4 h-4" />
@@ -659,8 +659,8 @@ export function PagesSettingsPanel({
           }}
           className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
             subTab === 'ads'
-              ? 'bg-[#1E4E8C] text-white'
-              : 'bg-[#F2F7FD] text-[#1E4E8C] hover:bg-[#EAF3FC]'
+              ? 'bg-primary-dark text-white'
+              : 'bg-[#F2F7FD] text-primary-dark hover:bg-[#EAF3FC]'
           }`}
         >
           <BarChart3 className="w-4 h-4" />
@@ -678,8 +678,8 @@ export function PagesSettingsPanel({
             }}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
               subTab === slug
-                ? 'bg-[#1E4E8C] text-white'
-                : 'bg-[#F2F7FD] text-[#1E4E8C] hover:bg-[#EAF3FC]'
+                ? 'bg-primary-dark text-white'
+                : 'bg-[#F2F7FD] text-primary-dark hover:bg-[#EAF3FC]'
             }`}
           >
             <FileText className="w-4 h-4" />
@@ -704,10 +704,10 @@ export function PagesSettingsPanel({
         <form onSubmit={(e) => handleSaveSettingsSubmit(e, 'settings')} className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-heading text-lg font-bold text-[#1E4E8C]">
+              <h2 className="font-heading text-lg font-bold text-primary-dark">
                 Global Site Settings
               </h2>
-              <p className="text-xs sm:text-sm text-[#5B6B7E]">
+              <p className="text-xs sm:text-sm text-muted">
                 Edit branding, Kathmandu contact details, social links, footer text, and the top announcement banner.
               </p>
             </div>
@@ -814,7 +814,7 @@ export function PagesSettingsPanel({
 
           {/* Social Links */}
           <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 sm:p-5 space-y-4">
-            <h3 className="font-heading text-sm font-bold text-[#1E4E8C]">
+            <h3 className="font-heading text-sm font-bold text-primary-dark">
               Social Media Links (shown in Footer when filled)
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -875,8 +875,8 @@ export function PagesSettingsPanel({
           <div className="rounded-2xl border border-[#DCE8F6] bg-[#F8FBFF] p-4 sm:p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Megaphone className="w-4 h-4 text-[#2F73BF]" />
-                <h3 className="font-heading text-sm font-bold text-[#1E4E8C]">
+                <Megaphone className="w-4 h-4 text-primary" />
+                <h3 className="font-heading text-sm font-bold text-primary-dark">
                   Top Announcement Banner
                 </h3>
               </div>
@@ -885,7 +885,7 @@ export function PagesSettingsPanel({
                   type="checkbox"
                   checked={settingsDraft.announcementEnabled}
                   onChange={(e) => updateSettingsField('announcementEnabled', e.target.checked)}
-                  className="w-4 h-4 rounded accent-[#1E4E8C]"
+                  className="w-4 h-4 rounded accent-primary-dark"
                 />
                 <span>{settingsDraft.announcementEnabled ? 'Banner is ON' : 'Banner is OFF'}</span>
               </label>
@@ -942,8 +942,8 @@ export function PagesSettingsPanel({
                       onClick={() => updateSettingsField('announcementColor', colorKey)}
                       className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${
                         active
-                          ? 'border-[#1E4E8C] bg-white ring-2 ring-[#4A90D9]/30 text-[#1E4E8C]'
-                          : 'border-[#DCE8F6] bg-white text-[#5B6B7E]'
+                          ? 'border-primary-dark bg-white ring-2 ring-[#4A90D9]/30 text-primary-dark'
+                          : 'border-[#DCE8F6] bg-white text-muted'
                       }`}
                     >
                       <span className={`w-3 h-3 rounded-full ${cfg.swatchClass}`} />
@@ -956,7 +956,7 @@ export function PagesSettingsPanel({
 
             {settingsDraft.announcementEnabled && settingsDraft.announcementText?.trim() && (
               <div className="space-y-1">
-                <span className="text-xs font-semibold text-[#5B6B7E]">Live Banner Preview</span>
+                <span className="text-xs font-semibold text-muted">Live Banner Preview</span>
                 <div className={`rounded-xl border px-4 py-2 text-xs sm:text-sm font-medium text-center ${previewBarStyle.barClass}`}>
                   {settingsDraft.announcementText}
                   {settingsDraft.announcementLink?.trim() ? (
@@ -971,7 +971,7 @@ export function PagesSettingsPanel({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
             >
               <Save className="w-4 h-4" />
               <span>{saving ? 'Saving...' : 'Save Site Settings'}</span>
@@ -985,10 +985,10 @@ export function PagesSettingsPanel({
         <form onSubmit={(e) => handleSaveSettingsSubmit(e, 'home')} className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-heading text-lg font-bold text-[#1E4E8C]">
+              <h2 className="font-heading text-lg font-bold text-primary-dark">
                 Home Page Content &amp; Sections
               </h2>
-              <p className="text-xs sm:text-sm text-[#5B6B7E]">
+              <p className="text-xs sm:text-sm text-muted">
                 Edit the Home hero text, search hint, banners, and choose which sections appear and in what order.
               </p>
             </div>
@@ -1005,7 +1005,7 @@ export function PagesSettingsPanel({
 
           {/* Hero Section Text */}
           <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 sm:p-5 space-y-4">
-            <h3 className="font-heading text-sm font-bold text-[#1E4E8C]">Hero &amp; Search Copy</h3>
+            <h3 className="font-heading text-sm font-bold text-primary-dark">Hero &amp; Search Copy</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label htmlFor="home-hero-h1" className="block text-xs font-medium text-[#1F2A37]">
@@ -1068,7 +1068,7 @@ export function PagesSettingsPanel({
           {/* Resume Builder & Post Job Banners */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 sm:p-5 space-y-3.5">
-              <h3 className="font-heading text-sm font-bold text-[#1E4E8C]">
+              <h3 className="font-heading text-sm font-bold text-primary-dark">
                 Resume Builder Banner Copy
               </h3>
               <div className="space-y-1">
@@ -1126,7 +1126,7 @@ export function PagesSettingsPanel({
             </div>
 
             <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 sm:p-5 space-y-3.5">
-              <h3 className="font-heading text-sm font-bold text-[#1E4E8C]">
+              <h3 className="font-heading text-sm font-bold text-primary-dark">
                 &ldquo;Post a job for free&rdquo; Section Copy
               </h3>
               <div className="space-y-1">
@@ -1173,7 +1173,7 @@ export function PagesSettingsPanel({
 
           {/* Closing Call-to-Action Banner Copy */}
           <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 sm:p-5 space-y-3.5">
-            <h3 className="font-heading text-sm font-bold text-[#1E4E8C]">
+            <h3 className="font-heading text-sm font-bold text-primary-dark">
               Closing Call-to-Action Banner Copy
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1210,10 +1210,10 @@ export function PagesSettingsPanel({
           {/* Section Order & Toggles */}
           <div className="rounded-2xl border border-[#E2ECF7] bg-white p-4 sm:p-5 space-y-3">
             <div>
-              <h3 className="font-heading text-sm font-bold text-[#1E4E8C]">
+              <h3 className="font-heading text-sm font-bold text-primary-dark">
                 Home Page Section Order &amp; Visibility
               </h3>
-              <p className="text-xs text-[#5B6B7E]">
+              <p className="text-xs text-muted">
                 Move sections up or down and turn individual blocks on or off.
               </p>
             </div>
@@ -1231,17 +1231,17 @@ export function PagesSettingsPanel({
                     }`}
                   >
                     <div className="flex items-start gap-3">
-                      <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[#EAF3FC] text-[#1E4E8C] text-xs font-bold tabular-nums shrink-0 mt-0.5">
+                      <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[#EAF3FC] text-primary-dark text-xs font-bold tabular-nums shrink-0 mt-0.5">
                         {index + 1}
                       </span>
                       <div>
                         <p className="text-sm font-semibold text-[#1F2A37]">{info.title}</p>
-                        <p className="text-xs text-[#5B6B7E]">{info.description}</p>
+                        <p className="text-xs text-muted">{info.description}</p>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-                      <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-xs font-semibold text-[#1E4E8C] cursor-pointer">
+                      <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-xs font-semibold text-primary-dark cursor-pointer">
                         <input
                           type="checkbox"
                           checked={isEnabled}
@@ -1251,7 +1251,7 @@ export function PagesSettingsPanel({
                               e.target.checked as SiteSettings[typeof toggleKey]
                             )
                           }
-                          className="w-3.5 h-3.5 accent-[#1E4E8C]"
+                          className="w-3.5 h-3.5 accent-primary-dark"
                         />
                         <span>{isEnabled ? 'Shown' : 'Hidden'}</span>
                       </label>
@@ -1286,7 +1286,7 @@ export function PagesSettingsPanel({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
             >
               <Save className="w-4 h-4" />
               <span>{saving ? 'Saving...' : 'Save Home Page'}</span>
@@ -1311,10 +1311,10 @@ export function PagesSettingsPanel({
           <form onSubmit={(e) => handleSaveSettingsSubmit(e, 'ads')} className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="font-heading text-lg font-bold text-[#1E4E8C]">
+                <h2 className="font-heading text-lg font-bold text-primary-dark">
                   Ads, Analytics &amp; Verification
                 </h2>
-                <p className="text-xs sm:text-sm text-[#5B6B7E]">
+                <p className="text-xs sm:text-sm text-muted">
                   Everything stays OFF until you enable it here. Preview boxes are visible only to you when signed in as admin.
                 </p>
               </div>
@@ -1333,10 +1333,10 @@ export function PagesSettingsPanel({
             <div className="rounded-2xl border border-[#DCE8F6] bg-[#F8FBFF] p-4 sm:p-5 space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="font-heading text-base font-bold text-[#1E4E8C]">
+                  <h3 className="font-heading text-base font-bold text-primary-dark">
                     Google AdSense
                   </h3>
-                  <p className="text-xs text-[#5B6B7E]">
+                  <p className="text-xs text-muted">
                     Ads never appear on /admin, /post-job, printable CVs, 404s, empty searches, or expired jobs.
                   </p>
                 </div>
@@ -1347,12 +1347,12 @@ export function PagesSettingsPanel({
                       type="checkbox"
                       checked={settingsDraft.adsEnabled}
                       onChange={(e) => updateSettingsField('adsEnabled', e.target.checked)}
-                      className="w-4 h-4 accent-[#1E4E8C]"
+                      className="w-4 h-4 accent-primary-dark"
                     />
                     <span>Ads Enabled ({settingsDraft.adsEnabled ? 'ON' : 'OFF'})</span>
                   </label>
 
-                  <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs sm:text-sm font-semibold text-[#1E4E8C] cursor-pointer">
+                  <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs sm:text-sm font-semibold text-primary-dark cursor-pointer">
                     <input
                       type="checkbox"
                       checked={settingsDraft.adPreviewMode}
@@ -1385,19 +1385,19 @@ export function PagesSettingsPanel({
                     onChange={(e) => updateSettingsField('adsensePublisherId', e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE8F6] font-mono text-sm focus:outline-none focus:border-[#4A90D9]"
                   />
-                  <p className="text-xs text-[#5B6B7E]">
+                  <p className="text-xs text-muted">
                     Format: <code className="font-mono">ca-pub-</code> followed by 16 digits.
                   </p>
                 </div>
 
                 <div className="rounded-xl bg-white border border-[#DCE8F6] p-3.5 space-y-1">
-                  <p className="text-xs font-semibold text-[#1E4E8C]">Dynamic /ads.txt preview</p>
+                  <p className="text-xs font-semibold text-primary-dark">Dynamic /ads.txt preview</p>
                   {pubMatch ? (
                     <code className="block text-xs font-mono text-emerald-800 break-all">
                       google.com, pub-{pubMatch[1]}, DIRECT, f08c47fec0942fa0
                     </code>
                   ) : (
-                    <p className="text-xs text-[#5B6B7E]">
+                    <p className="text-xs text-muted">
                       Not published yet (/ads.txt returns 404 until a valid Publisher ID is saved).
                     </p>
                   )}
@@ -1407,10 +1407,10 @@ export function PagesSettingsPanel({
               {/* Optional Placement Slot IDs */}
               <div className="space-y-4 pt-2 border-t border-[#DCE8F6]">
                 <div>
-                  <h4 className="font-heading text-sm font-bold text-[#1E4E8C]">
+                  <h4 className="font-heading text-sm font-bold text-primary-dark">
                     Placement Slot IDs (optional)
                   </h4>
-                  <p className="text-xs text-[#5B6B7E]">
+                  <p className="text-xs text-muted">
                     Leave any slot blank to keep that individual placement hidden even when AdSense is ON. Slot IDs are numbers from your AdSense Ad Units screen (6–20 digits).
                   </p>
                 </div>
@@ -1420,7 +1420,7 @@ export function PagesSettingsPanel({
                     const items = AD_PLACEMENT_META.filter((m) => m.group === grp.key);
                     return (
                       <div key={grp.key} className="rounded-xl bg-white border border-[#E2ECF7] p-4 space-y-3">
-                        <h5 className="text-xs font-bold uppercase tracking-wider text-[#1E4E8C]">
+                        <h5 className="text-xs font-bold uppercase tracking-wider text-primary-dark">
                           {grp.title}
                         </h5>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1450,7 +1450,7 @@ export function PagesSettingsPanel({
                                   }
                                   className="w-full px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] font-mono text-xs focus:outline-none focus:border-[#4A90D9] focus:bg-white"
                                 />
-                                <p className="text-xs text-[#5B6B7E]">{item.description}</p>
+                                <p className="text-xs text-muted">{item.description}</p>
                               </div>
                             );
                           })}
@@ -1466,10 +1466,10 @@ export function PagesSettingsPanel({
             <div className="rounded-2xl border border-[#E2ECF7] bg-white p-4 sm:p-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="font-heading text-base font-bold text-[#1E4E8C]">
+                  <h3 className="font-heading text-base font-bold text-primary-dark">
                     Google Analytics 4 (GA4)
                   </h3>
-                  <p className="text-xs text-[#5B6B7E]">
+                  <p className="text-xs text-muted">
                     Loads lazily only after a visitor clicks Accept on the cookie notice, with anonymized IP and zero personal data.
                   </p>
                 </div>
@@ -1479,7 +1479,7 @@ export function PagesSettingsPanel({
                     type="checkbox"
                     checked={settingsDraft.analyticsEnabled}
                     onChange={(e) => updateSettingsField('analyticsEnabled', e.target.checked)}
-                    className="w-4 h-4 accent-[#1E4E8C]"
+                    className="w-4 h-4 accent-primary-dark"
                   />
                   <span>Analytics Enabled ({settingsDraft.analyticsEnabled ? 'ON' : 'OFF'})</span>
                 </label>
@@ -1498,7 +1498,7 @@ export function PagesSettingsPanel({
                   onChange={(e) => updateSettingsField('gaMeasurementId', e.target.value.toUpperCase())}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] font-mono text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
                 />
-                <p className="text-xs text-[#5B6B7E]">
+                <p className="text-xs text-muted">
                   Tracks safe aggregate events only: job Apply clicks, Share clicks, Resume downloads, job submissions, and 75% blog reads.
                 </p>
               </div>
@@ -1507,12 +1507,12 @@ export function PagesSettingsPanel({
             {/* Search Console & Bing Webmaster Verification */}
             <div className="rounded-2xl border border-[#E2ECF7] bg-white p-4 sm:p-5 space-y-4">
               <div className="flex items-start gap-2.5">
-                <ShieldCheck className="w-5 h-5 text-[#2F73BF] shrink-0 mt-0.5" />
+                <ShieldCheck className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="font-heading text-base font-bold text-[#1E4E8C]">
+                  <h3 className="font-heading text-base font-bold text-primary-dark">
                     Search Console &amp; Bing Webmaster Verification
                   </h3>
-                  <p className="text-xs text-[#5B6B7E]">
+                  <p className="text-xs text-muted">
                     Paste only the <code className="font-mono">content</code> token value (not the full &lt;meta&gt; HTML tag). It is added automatically to every page.
                   </p>
                 </div>
@@ -1532,7 +1532,7 @@ export function PagesSettingsPanel({
                     onChange={(e) => updateSettingsField('googleSiteVerification', e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] font-mono text-xs sm:text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
                   />
-                  <p className="text-xs text-[#5B6B7E]">
+                  <p className="text-xs text-muted">
                     Renders <code className="font-mono">&lt;meta name=&quot;google-site-verification&quot; ... /&gt;</code>
                   </p>
                 </div>
@@ -1550,7 +1550,7 @@ export function PagesSettingsPanel({
                     onChange={(e) => updateSettingsField('bingSiteVerification', e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] font-mono text-xs sm:text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
                   />
-                  <p className="text-xs text-[#5B6B7E]">
+                  <p className="text-xs text-muted">
                     Renders <code className="font-mono">&lt;meta name=&quot;msvalidate.01&quot; ... /&gt;</code>
                   </p>
                 </div>
@@ -1561,7 +1561,7 @@ export function PagesSettingsPanel({
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
               >
                 <Save className="w-4 h-4" />
                 <span>{saving ? 'Saving...' : 'Save Ads & Analytics'}</span>
@@ -1582,10 +1582,10 @@ export function PagesSettingsPanel({
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="font-heading text-lg font-bold text-[#1E4E8C]">
+                <h2 className="font-heading text-lg font-bold text-primary-dark">
                   Edit {SITE_PAGE_LABELS[activePageSlug]}
                 </h2>
-                <p className="text-xs text-[#5B6B7E] tabular-nums">
+                <p className="text-xs text-muted tabular-nums">
                   Public URL: /{activePageSlug} · Last updated: {dualUpdated.ad}
                   {dualUpdated.bs ? ` (${dualUpdated.bs})` : ''}
                 </p>
@@ -1595,7 +1595,7 @@ export function PagesSettingsPanel({
                   href={`/${activePageSlug}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-xs font-semibold text-[#1E4E8C]"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-xs font-semibold text-primary-dark"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>Open /{activePageSlug}</span>
@@ -1650,7 +1650,7 @@ export function PagesSettingsPanel({
                 <label htmlFor="cms-page-meta" className="block text-sm font-medium text-[#1F2A37]">
                   SEO Meta Description <span className="text-rose-600">*</span>
                 </label>
-                <span className="text-xs text-[#5B6B7E] tabular-nums">
+                <span className="text-xs text-muted tabular-nums">
                   {draft.metaDescription.length} / 320
                 </span>
               </div>
@@ -1672,7 +1672,7 @@ export function PagesSettingsPanel({
                 <label htmlFor="cms-page-body" className="block text-sm font-medium text-[#1F2A37]">
                   Page Body <span className="text-rose-600">*</span>
                 </label>
-                <span className="text-xs text-[#5B6B7E] tabular-nums">
+                <span className="text-xs text-muted tabular-nums">
                   {draft.body.length.toLocaleString()} / 30,000
                 </span>
               </div>
@@ -1683,14 +1683,14 @@ export function PagesSettingsPanel({
                     <button
                       type="button"
                       onClick={() => insertPageSnippet(activePageSlug, 'h2')}
-                      className="px-2.5 py-1 rounded-lg bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-xs font-semibold text-primary-dark cursor-pointer"
                     >
                       H2 ##
                     </button>
                     <button
                       type="button"
                       onClick={() => insertPageSnippet(activePageSlug, 'h3')}
-                      className="px-2.5 py-1 rounded-lg bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-xs font-semibold text-primary-dark cursor-pointer"
                     >
                       H3 ###
                     </button>
@@ -1718,7 +1718,7 @@ export function PagesSettingsPanel({
                     <button
                       type="button"
                       onClick={() => insertPageSnippet(activePageSlug, 'link')}
-                      className="px-2.5 py-1 rounded-lg bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-xs font-medium text-[#1E4E8C] cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-xs font-medium text-primary-dark cursor-pointer"
                     >
                       Link
                     </button>
@@ -1729,7 +1729,7 @@ export function PagesSettingsPanel({
                       type="button"
                       onClick={() => setPageViewMode('edit')}
                       className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
-                        pageViewMode === 'edit' ? 'bg-[#1E4E8C] text-white' : 'text-[#5B6B7E]'
+                        pageViewMode === 'edit' ? 'bg-primary-dark text-white' : 'text-muted'
                       }`}
                     >
                       <Edit3 className="w-3 h-3" /> Edit
@@ -1738,7 +1738,7 @@ export function PagesSettingsPanel({
                       type="button"
                       onClick={() => setPageViewMode('preview')}
                       className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
-                        pageViewMode === 'preview' ? 'bg-[#1E4E8C] text-white' : 'text-[#5B6B7E]'
+                        pageViewMode === 'preview' ? 'bg-primary-dark text-white' : 'text-muted'
                       }`}
                     >
                       <Eye className="w-3 h-3" /> Preview
@@ -1760,13 +1760,13 @@ export function PagesSettingsPanel({
                 ) : (
                   <div className="bg-white p-6 sm:p-8 min-h-[280px] max-h-[520px] overflow-y-auto space-y-4">
                     <div className="border-b border-[#E2ECF7] pb-4 space-y-1.5">
-                      <h3 className="font-heading text-2xl font-bold text-[#1E4E8C]">
+                      <h3 className="font-heading text-2xl font-bold text-primary-dark">
                         {draft.title || DEFAULT_SITE_PAGES[activePageSlug].title}
                       </h3>
                       {draft.subtitle && (
-                        <p className="text-sm text-[#2F73BF]">{draft.subtitle}</p>
+                        <p className="text-sm text-primary">{draft.subtitle}</p>
                       )}
-                      <p className="text-xs text-[#5B6B7E] tabular-nums">
+                      <p className="text-xs text-muted tabular-nums">
                         Last updated: {dualUpdated.ad}
                         {dualUpdated.bs ? ` (${dualUpdated.bs})` : ''}
                       </p>
@@ -1781,7 +1781,7 @@ export function PagesSettingsPanel({
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
               >
                 <Save className="w-4 h-4" />
                 <span>{saving ? 'Saving...' : `Save ${SITE_PAGE_LABELS[activePageSlug]}`}</span>

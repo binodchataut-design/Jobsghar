@@ -19,20 +19,20 @@ export function LanguageSwitch({
     const compactContainer = isDark
       ? 'border-white/25 bg-white/10 shadow-[inset_0_1px_2px_rgba(15,23,42,0.18)]'
       : 'border-[#D4E6FA] bg-[#F4F9FF] shadow-[inset_0_1px_2px_rgba(30,78,140,0.06)]';
-    const globeClass = isDark ? 'text-[#DCEBFA]' : 'text-[#2F73BF]';
+    const globeClass = isDark ? 'text-[#DCEBFA]' : 'text-primary';
     const getCompactBtnClass = (active: boolean) => {
       if (isDark) {
         return active
-          ? 'bg-white text-[#1E4E8C] shadow-[0_1px_3px_rgba(15,23,42,0.22)]'
+          ? 'bg-white text-primary-dark shadow-[0_1px_3px_rgba(15,23,42,0.22)]'
           : 'text-[#EAF3FC]/85 hover:text-white hover:bg-white/10';
       }
       return active
         ? 'bg-[linear-gradient(180deg,#2F73BF_0%,#1E4E8C_100%)] text-white shadow-[0_1px_3px_rgba(30,78,140,0.28)]'
-        : 'text-[#5B6B7E] hover:text-[#1E4E8C] hover:bg-white/70';
+        : 'text-muted hover:text-primary-dark hover:bg-white/70';
     };
     const focusOutlineClass = isDark
       ? 'focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-1'
-      : 'focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-1';
+      : 'focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-1';
 
     return (
       <div
@@ -83,12 +83,12 @@ export function LanguageSwitch({
   const getBtnClass = (active: boolean) => {
     if (variant === 'dark') {
       return active
-        ? 'bg-white text-[#1E4E8C]'
+        ? 'bg-white text-primary-dark'
         : 'text-[#EAF3FC]/85 hover:text-white';
     }
     return active
-      ? 'bg-[#2F73BF] text-white'
-      : 'text-[#5B6B7E] hover:text-[#1E4E8C]';
+      ? 'bg-primary text-white'
+      : 'text-muted hover:text-primary-dark';
   };
 
   return (

@@ -17,8 +17,8 @@ export function JobsQuickTabs({ activeCategory }: { activeCategory?: JobCategory
           to="/jobs"
           className={`inline-flex items-center min-h-[44px] sm:min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border whitespace-nowrap transition-colors ${
             isAll
-              ? 'bg-[#1E4E8C] text-white border-[#1E4E8C]'
-              : 'bg-white text-[#1F2A37] border-[#DCE8F6] hover:bg-[#EAF3FC] hover:text-[#1E4E8C]'
+              ? 'bg-primary-dark text-white border-primary-dark'
+              : 'bg-white text-[#1F2A37] border-[#DCE8F6] hover:bg-[#EAF3FC] hover:text-primary-dark'
           }`}
         >
           {copy.allJobsTab}
@@ -34,8 +34,8 @@ export function JobsQuickTabs({ activeCategory }: { activeCategory?: JobCategory
               to={to}
               className={`inline-flex items-center min-h-[44px] sm:min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border whitespace-nowrap transition-colors ${
                 active
-                  ? 'bg-[#1E4E8C] text-white border-[#1E4E8C]'
-                  : 'bg-white text-[#1F2A37] border-[#DCE8F6] hover:bg-[#EAF3FC] hover:text-[#1E4E8C]'
+                  ? 'bg-primary-dark text-white border-primary-dark'
+                  : 'bg-white text-[#1F2A37] border-[#DCE8F6] hover:bg-[#EAF3FC] hover:text-primary-dark'
               }`}
             >
               {translateJobCategory(cat, lang)}

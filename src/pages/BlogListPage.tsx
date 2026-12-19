@@ -97,22 +97,22 @@ export function BlogListPage({
     <div className="page-container py-8 sm:py-10 space-y-8">
       <nav
         aria-label={common.breadcrumbAria}
-        className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E]"
+        className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted"
       >
-        <Link to="/" className="hover:text-[#1E4E8C] transition-colors">
+        <Link to="/" className="hover:text-primary-dark transition-colors">
           {common.home}
         </Link>
         <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         {activeCategory ? (
           <>
-            <Link to="/blog" className="hover:text-[#1E4E8C] transition-colors">
+            <Link to="/blog" className="hover:text-primary-dark transition-colors">
               {common.blog}
             </Link>
             <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            <span className="font-medium text-[#1E4E8C]">{activeCategoryLabel}</span>
+            <span className="font-medium text-primary-dark">{activeCategoryLabel}</span>
           </>
         ) : (
-          <span className="font-medium text-[#1E4E8C]">{common.blog}</span>
+          <span className="font-medium text-primary-dark">{common.blog}</span>
         )}
       </nav>
 
@@ -133,8 +133,8 @@ export function BlogListPage({
             ariaCurrent={!activeCategory ? 'page' : undefined}
             className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold active:scale-[0.98] transition-all ${
               !activeCategory
-                ? 'bg-[#1E4E8C] text-white'
-                : 'bg-white border border-[#E2ECF7] text-[#1E4E8C] hover:bg-[#EAF3FC]'
+                ? 'bg-primary-dark text-white'
+                : 'bg-white border border-[#E2ECF7] text-primary-dark hover:bg-[#EAF3FC]'
             }`}
           >
             {copy.allArticles}
@@ -148,8 +148,8 @@ export function BlogListPage({
                 ariaCurrent={selected ? 'page' : undefined}
                 className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold active:scale-[0.98] transition-all ${
                   selected
-                    ? 'bg-[#1E4E8C] text-white'
-                    : 'bg-white border border-[#E2ECF7] text-[#1E4E8C] hover:bg-[#EAF3FC]'
+                    ? 'bg-primary-dark text-white'
+                    : 'bg-white border border-[#E2ECF7] text-primary-dark hover:bg-[#EAF3FC]'
                 }`}
               >
                 {translateBlogCategory(cat, lang)}
@@ -161,7 +161,7 @@ export function BlogListPage({
 
       {visiblePosts.length === 0 ? (
         <section className="ui-card p-8 sm:p-12 text-center space-y-4">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#EAF3FC] text-[#2F73BF]">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#EAF3FC] text-primary">
             <BookOpen className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
           </div>
           <h2 className="section-title text-xl sm:text-2xl">
@@ -216,12 +216,12 @@ export function BlogListPage({
                           <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#EAF3FC] to-[#D3E4F6] p-6 text-center">
                             <span className="w-12 h-12 rounded-xl bg-white/80 flex items-center justify-center mb-2">
                               <BookOpen
-                                className="w-6 h-6 text-[#2F73BF]"
+                                className="w-6 h-6 text-primary"
                                 strokeWidth={1.75}
                                 aria-hidden="true"
                               />
                             </span>
-                            <span className="text-[13px] font-semibold text-[#1E4E8C]">
+                            <span className="text-[13px] font-semibold text-primary-dark">
                               {catLabel}
                             </span>
                           </div>
@@ -230,7 +230,7 @@ export function BlogListPage({
 
                       <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
                         <div className="space-y-2.5">
-                          <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#5B6B7E]">
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted">
                             <Link
                               to={`/blog/category/${blogCategoryToSlug(post.category)}`}
                               className={`inline-flex items-center px-3 py-1 rounded-full text-[13px] font-semibold ${getGuideCategoryPillClass(
@@ -241,7 +241,7 @@ export function BlogListPage({
                             </Link>
                             <span className="inline-flex items-center gap-1 tabular-nums">
                               <Clock
-                                className="w-4 h-4 text-[#2F73BF]"
+                                className="w-4 h-4 text-primary"
                                 strokeWidth={1.75}
                                 aria-hidden="true"
                               />
@@ -252,21 +252,21 @@ export function BlogListPage({
                           <h2 className="card-title">
                             <Link
                               to={`/blog/${post.slug}`}
-                              className="group-hover:text-[#1E4E8C] transition-colors"
+                              className="group-hover:text-primary-dark transition-colors"
                             >
                               {post.title}
                             </Link>
                           </h2>
 
-                          <p className="text-sm text-[#5B6B7E] leading-relaxed line-clamp-3">
+                          <p className="text-sm text-muted leading-relaxed line-clamp-3">
                             {post.excerpt}
                           </p>
                         </div>
 
-                        <div className="pt-3 border-t border-[#E2ECF7] flex items-center justify-between text-[13px] text-[#5B6B7E]">
+                        <div className="pt-3 border-t border-[#E2ECF7] flex items-center justify-between text-[13px] text-muted">
                           <span className="inline-flex items-center gap-1.5 tabular-nums">
                             <Calendar
-                              className="w-4 h-4 text-[#2F73BF]"
+                              className="w-4 h-4 text-primary"
                               strokeWidth={1.75}
                               aria-hidden="true"
                             />
@@ -274,7 +274,7 @@ export function BlogListPage({
                           </span>
                           <Link
                             to={`/blog/${post.slug}`}
-                            className="inline-flex items-center gap-1 font-semibold text-[#1E4E8C] hover:text-[#2F73BF]"
+                            className="inline-flex items-center gap-1 font-semibold text-primary-dark hover:text-primary"
                           >
                             <span className="link-underline">{copy.readGuide}</span>
                             <ArrowRight

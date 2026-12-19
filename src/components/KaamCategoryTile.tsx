@@ -25,15 +25,15 @@ interface TileVisualConfig {
 
 export const CATEGORY_TILE_VISUALS: Record<StandardKaamWorkTypeKey, TileVisualConfig> = {
   cook: {
-    gradient: 'from-[#1E4E8C] via-[#2A5E9E] to-[#B86A1E]',
+    gradient: 'from-primary-dark via-[#2A5E9E] to-[#B86A1E]',
     Icon: ChefHat,
   },
   kitchenHelper: {
-    gradient: 'from-[#19467A] via-[#25629E] to-[#2F73BF]',
+    gradient: 'from-[#19467A] via-[#25629E] to-primary',
     Icon: Utensils,
   },
   waiter: {
-    gradient: 'from-[#1E4E8C] via-[#2C68B0] to-[#3E84D0]',
+    gradient: 'from-primary-dark via-[#2C68B0] to-[#3E84D0]',
     Icon: UtensilsCrossed,
   },
   housekeeping: {
@@ -41,7 +41,7 @@ export const CATEGORY_TILE_VISUALS: Record<StandardKaamWorkTypeKey, TileVisualCo
     Icon: BedDouble,
   },
   shopHelper: {
-    gradient: 'from-[#1E4E8C] via-[#2A64A6] to-[#9E6B24]',
+    gradient: 'from-primary-dark via-[#2A64A6] to-[#9E6B24]',
     Icon: Store,
   },
   martHelper: {
@@ -61,7 +61,7 @@ export const CATEGORY_TILE_VISUALS: Record<StandardKaamWorkTypeKey, TileVisualCo
     Icon: Coffee,
   },
   receptionist: {
-    gradient: 'from-[#1E4E8C] via-[#2A5C9D] to-[#9C7029]',
+    gradient: 'from-primary-dark via-[#2A5C9D] to-[#9C7029]',
     Icon: Building2,
   },
   bakeryStaff: {
@@ -161,7 +161,7 @@ export function KaamCategoryTile({
   return (
     <Link
       to={`/kaam/${stat.key}`}
-      className="group relative block aspect-[4/3] w-full min-h-[100px] overflow-hidden rounded-2xl border border-[#DCEBFA] shadow-[0_3px_12px_rgba(30,78,140,0.08)] hover:shadow-[0_10px_24px_rgba(30,78,140,0.16)] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF]"
+      className="group relative block aspect-[4/3] w-full min-h-[100px] overflow-hidden rounded-2xl border border-[#DCEBFA] shadow-[0_3px_12px_rgba(30,78,140,0.08)] hover:shadow-[0_10px_24px_rgba(30,78,140,0.16)] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
       <CategoryTilePhoto
         typeKey={stat.key}

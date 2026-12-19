@@ -27,14 +27,14 @@ export function ConfirmDialog({
 
   const iconBg =
     variant === 'primary'
-      ? 'bg-[#EAF3FC] text-[#1E4E8C]'
+      ? 'bg-[#EAF3FC] text-primary-dark'
       : variant === 'warning'
         ? 'bg-[#FEF3DC] text-[#9A5B00]'
         : 'bg-rose-50 text-rose-600';
 
   const confirmBtn =
     variant === 'primary'
-      ? 'bg-[#1E4E8C] hover:bg-[#163B6B]'
+      ? 'bg-primary-dark hover:bg-[#163B6B]'
       : variant === 'warning'
         ? 'bg-[#D97706] hover:bg-[#B45309]'
         : 'bg-rose-600 hover:bg-rose-700';
@@ -55,7 +55,7 @@ export function ConfirmDialog({
             <h3 id="confirm-dialog-title" className="font-heading text-lg font-bold text-[#1F2A37]">
               {title}
             </h3>
-            <p className="text-sm text-[#5B6B7E] leading-relaxed">{message}</p>
+            <p className="text-sm text-muted leading-relaxed">{message}</p>
           </div>
         </div>
 

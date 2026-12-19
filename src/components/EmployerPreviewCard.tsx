@@ -18,7 +18,7 @@ export function EmployerPreviewCard() {
       <div className="relative rounded-2xl border border-[#D3E4F6] bg-white shadow-[0_14px_36px_rgba(30,78,140,0.12)] overflow-hidden text-left transition-transform duration-200 hover:-translate-y-[3px]">
         {/* Top status bar */}
         <div className="flex items-center justify-between gap-2 px-4 py-2.5 bg-[#F8FBFF] border-b border-[#E2ECF7]">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#1E4E8C]">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-primary-dark">
             <span className="closing-soon-dot w-2 h-2 rounded-full bg-[#4CAF8E]" />
             <span>{preview.statusBar}</span>
           </span>
@@ -37,17 +37,17 @@ export function EmployerPreviewCard() {
               <p className="font-heading text-[15px] font-semibold text-[#1F2A37] leading-snug">
                 {preview.jobTitle}
               </p>
-              <p className="text-xs text-[#5B6B7E] mt-0.5">{preview.company}</p>
+              <p className="text-xs text-muted mt-0.5">{preview.company}</p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF3FC] border border-[#D3E4F6] px-2.5 py-0.5 font-medium text-[#1E4E8C]">
-              <MapPin className="w-3 h-3 text-[#2F73BF]" strokeWidth={2} />
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF3FC] border border-[#D3E4F6] px-2.5 py-0.5 font-medium text-primary-dark">
+              <MapPin className="w-3 h-3 text-primary" strokeWidth={2} />
               <span>{preview.location}</span>
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#F4F8FD] border border-[#E2ECF7] px-2.5 py-0.5 font-medium text-[#5B6B7E]">
-              <Clock className="w-3 h-3 text-[#2F73BF]" strokeWidth={2} />
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#F4F8FD] border border-[#E2ECF7] px-2.5 py-0.5 font-medium text-muted">
+              <Clock className="w-3 h-3 text-primary" strokeWidth={2} />
               <span>{preview.jobType}</span>
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-[#E6F6F3] border border-[#0F766E]/15 px-2.5 py-0.5 font-medium text-[#0F766E]">
@@ -63,7 +63,7 @@ export function EmployerPreviewCard() {
                 key={step}
                 className="rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] px-2 py-2 space-y-1"
               >
-                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#EAF3FC] text-[10px] font-bold text-[#1E4E8C] tabular-nums">
+                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#EAF3FC] text-[10px] font-bold text-primary-dark tabular-nums">
                   {idx + 1}
                 </span>
                 <p className="text-[10.5px] font-medium text-[#1F2A37] leading-tight">{step}</p>
@@ -71,8 +71,8 @@ export function EmployerPreviewCard() {
             ))}
           </div>
 
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#5B6B7E]">
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#2F73BF] shrink-0" strokeWidth={2} />
+          <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted">
+            <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" strokeWidth={2} />
             <span>{preview.minFieldsNote}</span>
           </div>
         </div>

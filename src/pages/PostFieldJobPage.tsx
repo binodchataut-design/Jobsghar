@@ -704,16 +704,16 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
           </div>
 
           <SlideInBlock className="space-y-3">
-            <h1 className="font-heading text-xl sm:text-2xl font-bold text-[#1E4E8C] leading-[1.45] tracking-normal">
+            <h1 className="font-heading text-xl sm:text-2xl font-bold text-primary-dark leading-[1.45] tracking-normal">
               {copy.successTitleNe}
             </h1>
-            <div className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#EAF3FC] border border-[#D3E4F6] text-sm font-semibold text-[#1E4E8C]">
+            <div className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#EAF3FC] border border-[#D3E4F6] text-sm font-semibold text-primary-dark">
               <span>{copy.referenceLabel}</span>
               <span className="font-mono font-bold text-[#1F2A37]">
                 {submittedJob.referenceNumber}
               </span>
             </div>
-            <p className="text-sm text-[#5B6B7E] leading-[1.45]">
+            <p className="text-sm text-muted leading-[1.45]">
               {submittedJob.title} — {submittedJob.businessName}
             </p>
           </SlideInBlock>
@@ -822,12 +822,12 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
           subtitle={copy.subtitle}
           topBar={
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#2F73BF] leading-[1.45] tracking-normal">
+              <span className="text-xs font-semibold text-primary leading-[1.45] tracking-normal">
                 {copy.eyebrow}
               </span>
               <Link
                 to="/post-job"
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl bg-white border border-[#D3E4F6] text-xs font-semibold text-[#1E4E8C] hover:border-[#2F73BF] transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl bg-white border border-[#D3E4F6] text-xs font-semibold text-primary-dark hover:border-primary transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
                 <span>{copy.backToChooser}</span>
@@ -846,27 +846,27 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
         )}
 
         {!authReady || (user && profileLoading) ? (
-          <div className="ui-card p-8 flex items-center justify-center gap-3 text-sm text-[#5B6B7E]">
+          <div className="ui-card p-8 flex items-center justify-center gap-3 text-sm text-muted">
             <Loader2 className="w-5 h-5 animate-spin text-[#0F766E] shrink-0" aria-hidden="true" />
             <span>{copy.checkingAccount}</span>
           </div>
         ) : !user ? (
           <div className="ui-card p-6 sm:p-8 text-center space-y-5">
-            <div className="w-12 h-12 rounded-2xl bg-[#EAF3FC] border border-[#DCEBFA] text-[#1E4E8C] flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-2xl bg-[#EAF3FC] border border-[#DCEBFA] text-primary-dark flex items-center justify-center mx-auto">
               <Building2 className="w-6 h-6" aria-hidden="true" />
             </div>
             <div className="space-y-2 max-w-md mx-auto">
-              <h2 className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C] leading-[1.45] tracking-normal">
+              <h2 className="font-heading text-lg sm:text-xl font-bold text-primary-dark leading-[1.45] tracking-normal">
                 {copy.registerGateTitleNe}
               </h2>
-              <p className="text-sm text-[#5B6B7E] leading-[1.6]">{copy.registerGateBody}</p>
+              <p className="text-sm text-muted leading-[1.6]">{copy.registerGateBody}</p>
             </div>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
               <button
                 type="button"
                 disabled={authBusy}
                 onClick={() => void handleGoogleSignIn()}
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-sm font-bold cursor-pointer disabled:opacity-60 transition-colors"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-sm font-bold cursor-pointer disabled:opacity-60 transition-colors"
               >
                 {authBusy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
                 <span>{copy.signInGoogleBtn}</span>
@@ -886,11 +886,11 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
               <ShieldCheck className="w-6 h-6" aria-hidden="true" />
             </div>
             <div className="space-y-2 max-w-md mx-auto">
-              <h2 className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C] leading-[1.45] tracking-normal">
+              <h2 className="font-heading text-lg sm:text-xl font-bold text-primary-dark leading-[1.45] tracking-normal">
                 {copy.missingProfileTitleNe}
               </h2>
-              <p className="text-sm text-[#5B6B7E] leading-[1.6]">{copy.missingProfileBody}</p>
-              <p className="text-xs text-[#5B6B7E] break-all">
+              <p className="text-sm text-muted leading-[1.6]">{copy.missingProfileBody}</p>
+              <p className="text-xs text-muted break-all">
                 {user.email || user.displayName}
               </p>
             </div>
@@ -906,7 +906,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 type="button"
                 disabled={authBusy}
                 onClick={() => void handleSignOut()}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-primary-dark cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{SITE_COPY[lang].kaam.employer.signOutBtn}</span>
@@ -930,7 +930,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
               <Link
                 to="/kaam/employer"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-sm font-bold transition-colors"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-5 py-2.5 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-sm font-bold transition-colors"
               >
                 <span>{copy.checkStatusBtn}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -939,7 +939,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 type="button"
                 disabled={authBusy}
                 onClick={() => void handleSignOut()}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] w-full sm:w-auto px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] w-full sm:w-auto px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-primary-dark cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{SITE_COPY[lang].kaam.employer.signOutBtn}</span>
@@ -985,7 +985,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   type="button"
                   disabled={authBusy}
                   onClick={() => void handleSignOut()}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-[#1E4E8C] cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-primary-dark cursor-pointer shrink-0"
                 >
                   <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{SITE_COPY[lang].kaam.employer.signOutBtn}</span>
@@ -1077,8 +1077,8 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                       }}
                       className={`min-h-[48px] px-3 py-2 rounded-xl border text-left transition-all cursor-pointer active:scale-[0.98] ${
                         selected
-                          ? 'bg-[#1E4E8C] border-[#1E4E8C] text-white shadow-sm'
-                          : 'bg-[#F8FBFF] border-[#D3E4F6] text-[#1F2A37] hover:border-[#2F73BF] hover:bg-[#EAF3FC]/70'
+                          ? 'bg-primary-dark border-primary-dark text-white shadow-sm'
+                          : 'bg-[#F8FBFF] border-[#D3E4F6] text-[#1F2A37] hover:border-primary hover:bg-[#EAF3FC]/70'
                       }`}
                     >
                       <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
@@ -1116,7 +1116,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                     className={`w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] focus:bg-white border text-sm focus:outline-none ${
                       fieldErrors.otherWorkType
                         ? 'border-rose-400 focus:border-rose-500'
-                        : 'border-[#D3E4F6] focus:border-[#2F73BF]'
+                        : 'border-[#D3E4F6] focus:border-primary'
                     }`}
                   />
                   {fieldErrors.otherWorkType && (
@@ -1144,7 +1144,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                     clearFieldError('workersCount');
                   }}
                   disabled={workersCount <= 1}
-                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-white border border-[#D3E4F6] text-[#1E4E8C] hover:border-[#2F73BF] disabled:opacity-40 cursor-pointer active:scale-95 transition-all"
+                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-white border border-[#D3E4F6] text-primary-dark hover:border-primary disabled:opacity-40 cursor-pointer active:scale-95 transition-all"
                 >
                   <Minus className="w-4 h-4" strokeWidth={2.2} aria-hidden="true" />
                 </button>
@@ -1164,7 +1164,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                     }
                     clearFieldError('workersCount');
                   }}
-                  className="w-16 min-h-[44px] text-center bg-transparent text-base font-bold text-[#1E4E8C] tabular-nums focus:outline-none"
+                  className="w-16 min-h-[44px] text-center bg-transparent text-base font-bold text-primary-dark tabular-nums focus:outline-none"
                 />
                 <button
                   type="button"
@@ -1174,7 +1174,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                     clearFieldError('workersCount');
                   }}
                   disabled={workersCount >= 99}
-                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#EAF3FC] border border-[#D3E4F6] text-[#1E4E8C] hover:border-[#2F73BF] disabled:opacity-40 cursor-pointer active:scale-95 transition-all"
+                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#EAF3FC] border border-[#D3E4F6] text-primary-dark hover:border-primary disabled:opacity-40 cursor-pointer active:scale-95 transition-all"
                 >
                   <Plus className="w-4 h-4" strokeWidth={2.2} aria-hidden="true" />
                 </button>
@@ -1206,7 +1206,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   className={`w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] focus:bg-white border text-sm focus:outline-none ${
                     fieldErrors.district
                       ? 'border-rose-400 focus:border-rose-500'
-                      : 'border-[#D3E4F6] focus:border-[#2F73BF]'
+                      : 'border-[#D3E4F6] focus:border-primary'
                   }`}
                 >
                   <option value="">{copy.districtSelectPlaceholder}</option>
@@ -1243,7 +1243,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   className={`w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] focus:bg-white border text-sm focus:outline-none ${
                     fieldErrors.area
                       ? 'border-rose-400 focus:border-rose-500'
-                      : 'border-[#D3E4F6] focus:border-[#2F73BF]'
+                      : 'border-[#D3E4F6] focus:border-primary'
                   }`}
                 />
                 {fieldErrors.area && (
@@ -1269,8 +1269,8 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                       onClick={() => setPayUnit(unitKey)}
                       className={`min-h-[46px] px-3 py-2 rounded-xl border text-center transition-all cursor-pointer ${
                         selected
-                          ? 'bg-[#2F73BF] border-[#2F73BF] text-white'
-                          : 'bg-[#F8FBFF] border-[#D3E4F6] text-[#1F2A37] hover:border-[#2F73BF]'
+                          ? 'bg-primary border-primary text-white'
+                          : 'bg-[#F8FBFF] border-[#D3E4F6] text-[#1F2A37] hover:border-primary'
                       }`}
                     >
                       <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
@@ -1283,7 +1283,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-stretch">
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#1E4E8C] pointer-events-none">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-primary-dark pointer-events-none">
                     रु.
                   </span>
                   <input
@@ -1301,10 +1301,10 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                     placeholder={copy.payAmountPlaceholder}
                     className={`w-full min-h-[46px] pl-10 pr-3.5 py-2.5 rounded-xl border text-sm font-medium focus:outline-none ${
                       payNegotiable
-                        ? 'bg-slate-100 border-[#E2ECF7] text-[#5B6B7E]'
+                        ? 'bg-slate-100 border-[#E2ECF7] text-muted'
                         : fieldErrors.payAmount
                           ? 'bg-[#F8FBFF] focus:bg-white border-rose-400 focus:border-rose-500'
-                          : 'bg-[#F8FBFF] focus:bg-white border-[#D3E4F6] focus:border-[#2F73BF]'
+                          : 'bg-[#F8FBFF] focus:bg-white border-[#D3E4F6] focus:border-primary'
                     }`}
                   />
                 </div>
@@ -1317,9 +1317,9 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                       setPayNegotiable(e.target.checked);
                       if (e.target.checked) clearFieldError('payAmount');
                     }}
-                    className="w-5 h-5 accent-[#1E4E8C] rounded shrink-0"
+                    className="w-5 h-5 accent-primary-dark rounded shrink-0"
                   />
-                  <span className="text-sm font-semibold text-[#1E4E8C] leading-[1.4] tracking-normal">
+                  <span className="text-sm font-semibold text-primary-dark leading-[1.4] tracking-normal">
                     {copy.negotiableLabelNe}
                   </span>
                 </label>
@@ -1346,8 +1346,8 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                       onClick={() => setShift(key)}
                       className={`min-h-[46px] px-3 py-2 rounded-xl border text-left transition-all cursor-pointer ${
                         selected
-                          ? 'bg-[#1E4E8C] border-[#1E4E8C] text-white'
-                          : 'bg-[#F8FBFF] border-[#D3E4F6] text-[#1F2A37] hover:border-[#2F73BF]'
+                          ? 'bg-primary-dark border-primary-dark text-white'
+                          : 'bg-[#F8FBFF] border-[#D3E4F6] text-[#1F2A37] hover:border-primary'
                       }`}
                     >
                       <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
@@ -1374,13 +1374,13 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                       onClick={() => toggleBenefit(key)}
                       className={`min-h-[44px] px-3.5 py-2 rounded-xl border inline-flex items-center gap-2 transition-all cursor-pointer ${
                         selected
-                          ? 'bg-[#EAF3FC] border-[#2F73BF] text-[#1E4E8C] font-semibold'
-                          : 'bg-white border-[#D3E4F6] text-[#1F2A37] hover:border-[#2F73BF]'
+                          ? 'bg-[#EAF3FC] border-primary text-primary-dark font-semibold'
+                          : 'bg-white border-[#D3E4F6] text-[#1F2A37] hover:border-primary'
                       }`}
                     >
                       <CheckCircle2
                         className={`w-4 h-4 shrink-0 ${
-                          selected ? 'text-[#2F73BF]' : 'text-[#9CB3CC]'
+                          selected ? 'text-primary' : 'text-[#9CB3CC]'
                         }`}
                         strokeWidth={2}
                         aria-hidden="true"
@@ -1407,8 +1407,8 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                       onClick={() => setExperience(key)}
                       className={`min-h-[46px] px-2.5 sm:px-3 py-2 rounded-xl border text-center transition-all cursor-pointer ${
                         selected
-                          ? 'bg-[#2F73BF] border-[#2F73BF] text-white'
-                          : 'bg-[#F8FBFF] border-[#D3E4F6] text-[#1F2A37] hover:border-[#2F73BF]'
+                          ? 'bg-primary border-primary text-white'
+                          : 'bg-[#F8FBFF] border-[#D3E4F6] text-[#1F2A37] hover:border-primary'
                       }`}
                     >
                       <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
@@ -1434,7 +1434,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   }}
                   className={`min-h-[48px] px-4 py-2.5 rounded-xl border text-left flex items-center justify-between gap-3 transition-all cursor-pointer ${
                     startUrgent
-                      ? 'bg-[#EAF3FC] border-[#2F73BF] text-[#1E4E8C]'
+                      ? 'bg-[#EAF3FC] border-primary text-primary-dark'
                       : 'bg-[#F8FBFF] border-[#D3E4F6] text-[#1F2A37]'
                   }`}
                 >
@@ -1444,7 +1444,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   <span
                     aria-hidden="true"
                     className={`w-11 h-6 rounded-full p-0.5 transition-colors shrink-0 ${
-                      startUrgent ? 'bg-[#2F73BF]' : 'bg-slate-300'
+                      startUrgent ? 'bg-primary' : 'bg-slate-300'
                     }`}
                   >
                     <span
@@ -1458,7 +1458,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 <div className="space-y-1">
                   <label
                     htmlFor="field-start-date"
-                    className="block text-xs font-medium text-[#5B6B7E] leading-[1.4]"
+                    className="block text-xs font-medium text-muted leading-[1.4]"
                   >
                     {copy.startDateLabelNe}
                   </label>
@@ -1477,11 +1477,11 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                     className={`w-full min-h-[46px] px-3.5 py-2 rounded-xl bg-[#F8FBFF] focus:bg-white border text-sm focus:outline-none ${
                       fieldErrors.startDate
                         ? 'border-rose-400 focus:border-rose-500'
-                        : 'border-[#D3E4F6] focus:border-[#2F73BF]'
+                        : 'border-[#D3E4F6] focus:border-primary'
                     }`}
                   />
                   {!startUrgent && startDateBs && (
-                    <p className="text-xs font-medium text-[#2F73BF] tabular-nums">
+                    <p className="text-xs font-medium text-primary tabular-nums">
                       वि.सं.: {startDateBs.formattedNe}
                     </p>
                   )}
@@ -1498,7 +1498,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             <div className="space-y-1.5">
               <div className="flex items-baseline justify-between gap-2">
                 <BilingualLabel htmlFor="field-note" ne={copy.noteLabelNe} en={copy.noteLabelEn} />
-                <span className="text-xs font-medium text-[#5B6B7E] tabular-nums shrink-0">
+                <span className="text-xs font-medium text-muted tabular-nums shrink-0">
                   {toLocalizedDigits(note.length, lang)} / {toLocalizedDigits(300, lang)}
                 </span>
               </div>
@@ -1516,7 +1516,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 className={`w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] focus:bg-white border text-sm leading-[1.45] focus:outline-none ${
                   fieldErrors.note
                     ? 'border-rose-400 focus:border-rose-500'
-                    : 'border-[#D3E4F6] focus:border-[#2F73BF]'
+                    : 'border-[#D3E4F6] focus:border-primary'
                 }`}
               />
               {fieldErrors.note && (
@@ -1529,7 +1529,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             {/* 10. Phone for this job (Business phone or another number) */}
             <div className="rounded-2xl border border-[#D3E4F6] bg-[#EAF3FC]/55 p-4 space-y-3">
               <div className="flex items-start gap-2">
-                <Phone className="w-4 h-4 text-[#1E4E8C] shrink-0 mt-1" strokeWidth={1.9} aria-hidden="true" />
+                <Phone className="w-4 h-4 text-primary-dark shrink-0 mt-1" strokeWidth={1.9} aria-hidden="true" />
                 <BilingualLabel ne={copy.phoneForJobNe} en={copy.phoneForJobEn} required />
               </div>
 
@@ -1543,8 +1543,8 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   }}
                   className={`min-h-[52px] px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                     phoneMode === 'business'
-                      ? 'bg-[#1E4E8C] border-[#1E4E8C] text-white shadow-sm'
-                      : 'bg-white border-[#D3E4F6] text-[#1F2A37] hover:border-[#2F73BF]'
+                      ? 'bg-primary-dark border-primary-dark text-white shadow-sm'
+                      : 'bg-white border-[#D3E4F6] text-[#1F2A37] hover:border-primary'
                   }`}
                 >
                   <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
@@ -1552,7 +1552,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   </span>
                   <span
                     className={`block text-xs font-medium tabular-nums ${
-                      phoneMode === 'business' ? 'text-[#DCEBFA]' : 'text-[#5B6B7E]'
+                      phoneMode === 'business' ? 'text-[#DCEBFA]' : 'text-muted'
                     }`}
                   >
                     {profile.phone}
@@ -1568,8 +1568,8 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   }}
                   className={`min-h-[52px] px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                     phoneMode === 'other'
-                      ? 'bg-[#1E4E8C] border-[#1E4E8C] text-white shadow-sm'
-                      : 'bg-white border-[#D3E4F6] text-[#1F2A37] hover:border-[#2F73BF]'
+                      ? 'bg-primary-dark border-primary-dark text-white shadow-sm'
+                      : 'bg-white border-[#D3E4F6] text-[#1F2A37] hover:border-primary'
                   }`}
                 >
                   <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
@@ -1594,7 +1594,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                     className={`w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-white border text-sm font-medium tabular-nums focus:outline-none ${
                       fieldErrors.otherPhone
                         ? 'border-rose-400 focus:border-rose-500'
-                        : 'border-[#D3E4F6] focus:border-[#2F73BF]'
+                        : 'border-[#D3E4F6] focus:border-primary'
                     }`}
                   />
                 </div>
@@ -1606,7 +1606,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 </p>
               )}
 
-              <p className="flex items-start gap-1.5 text-xs text-[#1E4E8C] leading-[1.45] tracking-normal">
+              <p className="flex items-start gap-1.5 text-xs text-primary-dark leading-[1.45] tracking-normal">
                 <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{copy.phonePrivacyNoteNe}</span>
               </p>
@@ -1614,7 +1614,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
 
             {/* Submit */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-[#E2ECF7]">
-              <p className="text-xs text-[#5B6B7E] leading-[1.45]">{copy.termsNoteNe}</p>
+              <p className="text-xs text-muted leading-[1.45]">{copy.termsNoteNe}</p>
               <button
                 type="submit"
                 disabled={submitting || isLimitReached}

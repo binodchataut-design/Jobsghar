@@ -68,7 +68,7 @@ export function ScrollChrome({
         onClick={scrollToTop}
         aria-label={backToTopLabel}
         title={backToTopLabel}
-        className={`fixed bottom-24 right-4 sm:bottom-20 sm:right-6 z-40 w-11 h-11 rounded-full bg-white/95 border border-[#D3E4F6] text-[#1E4E8C] shadow-[0_6px_20px_rgba(30,78,140,0.16)] hover:bg-[#EAF3FC] hover:border-[#2F73BF] active:scale-[0.98] inline-flex items-center justify-center transition-all duration-200 print:hidden cursor-pointer ${
+        className={`fixed bottom-24 right-4 sm:bottom-20 sm:right-6 z-40 w-11 h-11 rounded-full bg-white/95 border border-[#D3E4F6] text-primary-dark shadow-[0_6px_20px_rgba(30,78,140,0.16)] hover:bg-[#EAF3FC] hover:border-primary active:scale-[0.98] inline-flex items-center justify-center transition-all duration-200 print:hidden cursor-pointer ${
           showTop
             ? 'opacity-100 translate-y-0 pointer-events-auto'
             : 'opacity-0 translate-y-2 pointer-events-none'

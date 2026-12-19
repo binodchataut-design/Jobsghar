@@ -81,7 +81,7 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
       <span>{urgentLabel}</span>
     </span>
   ) : fresh ? (
-    <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[#EAF3FC] text-[#1E4E8C]">
+    <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[#EAF3FC] text-primary-dark">
       {copy.newBadge}
     </span>
   ) : null;
@@ -99,13 +99,13 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
           if ((e.target as HTMLElement).closest('a, button')) return;
           navigate(`/jobs/${job.slug}`);
         }}
-        className="group flex h-full flex-col justify-between gap-4 bg-white rounded-2xl p-5 sm:p-6 border border-[#E2ECF7] shadow-[0_1px_4px_rgba(30,78,140,0.04)] hover:shadow-[0_10px_28px_rgba(30,78,140,0.11)] hover:border-[#2F73BF] hover:-translate-y-[3px] transition-all duration-200 cursor-pointer"
+        className="group flex h-full flex-col justify-between gap-4 bg-white rounded-2xl p-5 sm:p-6 border border-[#E2ECF7] shadow-[0_1px_4px_rgba(30,78,140,0.04)] hover:shadow-[0_10px_28px_rgba(30,78,140,0.11)] hover:border-primary hover:-translate-y-[3px] transition-all duration-200 cursor-pointer"
       >
         <div className="space-y-2 min-w-0">
           {/* 1. Pay first and big + tags */}
           <div className="flex flex-wrap items-center gap-2">
             <p
-              className={`font-heading text-lg sm:text-xl font-extrabold text-[#1E4E8C] tabular-nums ${
+              className={`font-heading text-lg sm:text-xl font-extrabold text-primary-dark tabular-nums ${
                 lang === 'ne' ? 'leading-[1.45]' : 'leading-snug'
               }`}
             >
@@ -118,7 +118,7 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
               </span>
             )}
             {!expired && postedToday && (
-              <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[#EAF3FC] text-[#1E4E8C] border border-[#2F73BF]/25 whitespace-nowrap shrink-0">
+              <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[#EAF3FC] text-primary-dark border border-primary/25 whitespace-nowrap shrink-0">
                 {copy.postedToday}
               </span>
             )}
@@ -128,18 +128,18 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
           <h3 className={`card-title text-[17px] sm:text-lg ${lang === 'ne' ? 'leading-[1.45]' : 'leading-snug'}`}>
             <Link
               to={`/jobs/${job.slug}`}
-              className="text-[#1F2A37] group-hover:text-[#1E4E8C] transition-colors focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2 rounded"
+              className="text-[#1F2A37] group-hover:text-primary-dark transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 rounded"
             >
               {workTypeLabel}
             </Link>
           </h3>
 
           {/* 3. Place + verified business name (no phone/contact person shown) */}
-          <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-[#5B6B7E] min-w-0">
+          <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-muted min-w-0">
             {placeLabel && (
               <span className="inline-flex items-center gap-1 min-w-0 font-medium text-[#1F2A37]">
                 <MapPin
-                  className="w-4 h-4 text-[#2F73BF] shrink-0"
+                  className="w-4 h-4 text-primary shrink-0"
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
@@ -165,13 +165,13 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
           {expired ? (
             <Link
               to={`/jobs/${job.slug}`}
-              className="inline-flex items-center justify-center w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-sm font-semibold transition-colors"
+              className="inline-flex items-center justify-center w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-primary-dark text-sm font-semibold transition-colors"
             >
               {copy.viewBtn}
             </Link>
           ) : isKaamContactUnavailable(job) ? (
             <p
-              className={`rounded-xl bg-[#F8FAFC] border border-[#E2ECF7] px-3.5 py-2.5 text-xs sm:text-sm font-medium text-[#5B6B7E] ${
+              className={`rounded-xl bg-[#F8FAFC] border border-[#E2ECF7] px-3.5 py-2.5 text-xs sm:text-sm font-medium text-muted ${
                 lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
               }`}
             >
@@ -203,7 +203,7 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
                     <a
                       href={revealed.telHref}
                       onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] text-white text-sm font-semibold tabular-nums transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                      className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-dark hover:bg-primary active:scale-[0.98] text-white text-sm font-semibold tabular-nums transition-all focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
                     >
                       <Phone className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
                       <span>{revealed.phone}</span>
@@ -216,7 +216,7 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
                         e.stopPropagation();
                         void triggerReveal('call', true);
                       }}
-                      className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] disabled:opacity-70 text-white text-sm font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                      className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-dark hover:bg-primary active:scale-[0.98] disabled:opacity-70 text-white text-sm font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
                     >
                       {loadingChannel === 'call' ? (
                         <Loader2 className="w-4 h-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
@@ -276,7 +276,7 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
               <button
                 type="button"
                 onClick={() => retryReveal()}
-                className="underline font-semibold text-[#1E4E8C] cursor-pointer"
+                className="underline font-semibold text-primary-dark cursor-pointer"
               >
                 {copy.retryBtn}
               </button>
@@ -290,22 +290,22 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
   return (
     <Link
       to={`/jobs/${job.slug}`}
-      className="group flex h-full flex-col justify-between gap-4 bg-white rounded-2xl p-5 sm:p-6 border border-[#E2ECF7] shadow-[0_1px_4px_rgba(30,78,140,0.04)] hover:shadow-[0_10px_28px_rgba(30,78,140,0.11)] hover:border-[#2F73BF] hover:-translate-y-[3px] active:scale-[0.99] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] focus-visible:ring-offset-2"
+      className="group flex h-full flex-col justify-between gap-4 bg-white rounded-2xl p-5 sm:p-6 border border-[#E2ECF7] shadow-[0_1px_4px_rgba(30,78,140,0.04)] hover:shadow-[0_10px_28px_rgba(30,78,140,0.11)] hover:border-primary hover:-translate-y-[3px] active:scale-[0.99] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
     >
       {/* Top Row: Logo, Title + Subtitle, Single Status Badge */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3.5 min-w-0 flex-1">
           <CompanyLogo company={job.company} logoUrl={job.logoUrl} className="rounded-xl!" />
           <div className="min-w-0 flex-1">
-            <h3 className="card-title group-hover:text-[#1E4E8C] transition-colors">
+            <h3 className="card-title group-hover:text-primary-dark transition-colors">
               {job.title}
             </h3>
-            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-[#5B6B7E] min-w-0">
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted min-w-0">
               <span className="truncate max-w-full">{job.company}</span>
               {displayLocation && (
                 <span className="inline-flex items-center gap-1 min-w-0">
                   <MapPin
-                    className="w-4 h-4 text-[#2F73BF] shrink-0"
+                    className="w-4 h-4 text-primary shrink-0"
                     strokeWidth={1.75}
                     aria-hidden="true"
                   />
@@ -323,14 +323,14 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex flex-wrap items-center gap-1.5 min-w-0">
           {categoryTag && (
-            <span className="bg-[#F4F8FD] border border-[#E2ECF7] text-[#5B6B7E] rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
+            <span className="bg-[#F4F8FD] border border-[#E2ECF7] text-muted rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
               {categoryTag}
             </span>
           )}
           {jobTypeTag && (
-            <span className="inline-flex items-center gap-1 bg-[#F4F8FD] border border-[#E2ECF7] text-[#5B6B7E] rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
+            <span className="inline-flex items-center gap-1 bg-[#F4F8FD] border border-[#E2ECF7] text-muted rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
               <Clock
-                className="w-4 h-4 text-[#2F73BF] shrink-0"
+                className="w-4 h-4 text-primary shrink-0"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
@@ -338,15 +338,15 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
             </span>
           )}
           {experienceTag && (
-            <span className="bg-[#F4F8FD] border border-[#E2ECF7] text-[#5B6B7E] rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
+            <span className="bg-[#F4F8FD] border border-[#E2ECF7] text-muted rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
               {experienceTag}
             </span>
           )}
         </div>
 
-        <span className="inline-flex items-center gap-1 text-xs text-[#5B6B7E] whitespace-nowrap tabular-nums ml-auto">
+        <span className="inline-flex items-center gap-1 text-xs text-muted whitespace-nowrap tabular-nums ml-auto">
           <Calendar
-            className="w-4 h-4 text-[#2F73BF] shrink-0"
+            className="w-4 h-4 text-primary shrink-0"
             strokeWidth={1.75}
             aria-hidden="true"
           />

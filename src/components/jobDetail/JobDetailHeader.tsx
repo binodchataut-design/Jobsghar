@@ -204,12 +204,12 @@ export function JobDetailHeader({
     ? 'bg-rose-500'
     : daysLeft <= 7
       ? 'bg-[#F5A623]'
-      : 'bg-[#2F73BF]';
+      : 'bg-primary';
   const countdownTextClass = expired
     ? 'text-rose-700'
     : daysLeft <= 7
       ? 'text-[#9A5B00]'
-      : 'text-[#5B6B7E]';
+      : 'text-muted';
 
   return (
     <header className="relative rounded-2xl border border-[#E2ECF7] bg-[linear-gradient(180deg,#F5F9FF_0%,#FFFFFF_55%,#FFFFFF_100%)] shadow-[0_4px_20px_rgba(30,78,140,0.06)] p-6 sm:p-8">
@@ -243,7 +243,7 @@ export function JobDetailHeader({
             <div>
               <Link
                 to={categoryPath}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2F73BF] hover:text-[#1E4E8C] transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-dark transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
               >
                 <JobCategoryIcon category={job.category} size={16} />
                 <span>{translatedCategory}</span>
@@ -264,7 +264,7 @@ export function JobDetailHeader({
                     />
                   )}
                   <div className="min-w-0 flex-1 space-y-1.5 pt-0.5">
-                    <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#1E4E8C] leading-snug text-balance break-words">
+                    <h1 className="font-heading text-2xl sm:text-3xl font-bold text-primary-dark leading-snug text-balance break-words">
                       {job.title}
                     </h1>
                     <div className="flex flex-wrap items-center gap-2 min-w-0">
@@ -336,7 +336,7 @@ export function JobDetailHeader({
               )}
 
               {fresh && (
-                <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold bg-[#EAF3FC] text-[#1E4E8C] whitespace-nowrap">
+                <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold bg-[#EAF3FC] text-primary-dark whitespace-nowrap">
                   {copy.newBadge}
                 </span>
               )}
@@ -346,7 +346,7 @@ export function JobDetailHeader({
                   {copy.expiredBadge}
                 </span>
               ) : showOpenUntilFilled ? (
-                <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-[#F4F8FD] border border-[#E2ECF7] text-[#5B6B7E] whitespace-nowrap">
+                <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-[#F4F8FD] border border-[#E2ECF7] text-muted whitespace-nowrap">
                   {copy.openUntilFilled}
                 </span>
               ) : (
@@ -354,7 +354,7 @@ export function JobDetailHeader({
                   className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums whitespace-nowrap ${
                     daysLeft <= 7
                       ? 'bg-[#FEF3DC] text-[#9A5B00]'
-                      : 'bg-[#F4F8FD] border border-[#E2ECF7] text-[#5B6B7E]'
+                      : 'bg-[#F4F8FD] border border-[#E2ECF7] text-muted'
                   }`}
                 >
                   {daysLeft <= 7 && (
@@ -370,7 +370,7 @@ export function JobDetailHeader({
               <time
                 dateTime={job.publishedAt}
                 title={pubDual.combined}
-                className="text-xs text-[#5B6B7E] tabular-nums whitespace-nowrap"
+                className="text-xs text-muted tabular-nums whitespace-nowrap"
               >
                 {postedAgoLabel}
               </time>
@@ -379,7 +379,7 @@ export function JobDetailHeader({
                 <time
                   dateTime={updatedYmd}
                   title={updatedDual.combined}
-                  className="text-xs text-[#5B6B7E] tabular-nums whitespace-nowrap"
+                  className="text-xs text-muted tabular-nums whitespace-nowrap"
                 >
                   · {updatedAgoLabel}
                 </time>
@@ -432,7 +432,7 @@ export function JobDetailHeader({
                     className="rounded-xl border border-[#E2ECF7] bg-[#F8FBFF]/85 px-3 py-2 min-w-0"
                   >
                     <dt
-                      className={`text-[11px] font-medium text-[#5B6B7E] truncate ${
+                      className={`text-[11px] font-medium text-muted truncate ${
                         lang === 'ne' ? 'leading-[1.45]' : 'leading-tight'
                       }`}
                     >
@@ -458,16 +458,16 @@ export function JobDetailHeader({
               const benefitLabels = SITE_COPY[lang].postFieldJob.benefits;
               return (
                 <div className="pt-1 space-y-1.5">
-                  <p className="text-xs font-semibold text-[#5B6B7E]">{copy.benefitsHeading}</p>
+                  <p className="text-xs font-semibold text-muted">{copy.benefitsHeading}</p>
                   <div className="flex flex-wrap items-center gap-2">
                     {benefits.map((key) => (
                       <span
                         key={key}
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 bg-[#EAF3FC] border border-[#C5DDF7] text-xs font-semibold text-[#1E4E8C] ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 bg-[#EAF3FC] border border-[#C5DDF7] text-xs font-semibold text-primary-dark ${
                           lang === 'ne' ? 'leading-[1.4]' : ''
                         }`}
                       >
-                        <Check className="w-3.5 h-3.5 text-[#2F73BF] shrink-0" strokeWidth={2.25} aria-hidden="true" />
+                        <Check className="w-3.5 h-3.5 text-primary shrink-0" strokeWidth={2.25} aria-hidden="true" />
                         <span>{benefitLabels[key][lang]}</span>
                       </span>
                     ))}
@@ -484,20 +484,20 @@ export function JobDetailHeader({
         >
           <div className="space-y-3">
             <div className="space-y-1">
-              <p className="text-xs font-medium text-[#5B6B7E]">
+              <p className="text-xs font-medium text-muted">
                 {copy.applicationDeadlineLabel}
               </p>
               {showOpenUntilFilled ? (
-                <p className="font-heading text-lg font-bold text-[#1E4E8C]">
+                <p className="font-heading text-lg font-bold text-primary-dark">
                   {copy.openUntilFilled}
                 </p>
               ) : (
                 <div className="space-y-0.5">
-                  <p className="font-heading text-lg font-bold text-[#1E4E8C] tabular-nums">
+                  <p className="font-heading text-lg font-bold text-primary-dark tabular-nums">
                     {deadlineDual.primary}
                   </p>
                   {deadlineDual.secondary && (
-                    <p className="text-xs text-[#5B6B7E] tabular-nums">
+                    <p className="text-xs text-muted tabular-nums">
                       {deadlineDual.secondary}
                     </p>
                   )}
@@ -538,7 +538,7 @@ export function JobDetailHeader({
                       placement: 'main',
                     })
                   }
-                  className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                  className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
                 >
                   <Send className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>{copy.applyNow}</span>
@@ -547,14 +547,14 @@ export function JobDetailHeader({
                 <button
                   type="button"
                   onClick={onScrollToApply}
-                  className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                  className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
                 >
                   <Send className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>{copy.applyNow}</span>
                 </button>
               )
             ) : (
-              <p className="text-sm text-[#5B6B7E] rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] px-3.5 py-2.5">
+              <p className="text-sm text-muted rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] px-3.5 py-2.5">
                 {expired ? copy.expiredApplyNote : copy.howToApplyNotProvidedPanel}
               </p>
             )}
@@ -564,15 +564,15 @@ export function JobDetailHeader({
                 type="button"
                 aria-pressed={saved}
                 onClick={onToggleSave}
-                className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl border text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2 ${
+                className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl border text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
                   saved
-                    ? 'bg-[#EAF3FC] border-[#2F73BF] text-[#1E4E8C]'
-                    : 'bg-white border-[#E2ECF7] hover:border-[#2F73BF] hover:bg-[#F8FBFF] text-[#1F2A37]'
+                    ? 'bg-[#EAF3FC] border-primary text-primary-dark'
+                    : 'bg-white border-[#E2ECF7] hover:border-primary hover:bg-[#F8FBFF] text-[#1F2A37]'
                 }`}
               >
                 <Heart
                   className={`w-4 h-4 shrink-0 ${
-                    saved ? 'fill-[#2F73BF] text-[#2F73BF]' : 'text-[#5B6B7E]'
+                    saved ? 'fill-primary text-primary' : 'text-muted'
                   }`}
                   strokeWidth={1.75}
                   aria-hidden="true"
@@ -587,9 +587,9 @@ export function JobDetailHeader({
                   aria-haspopup="menu"
                   aria-controls={shareMenuId}
                   onClick={handleShareButtonClick}
-                  className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#E2ECF7] hover:border-[#2F73BF] hover:bg-[#F8FBFF] text-[#1F2A37] text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2"
+                  className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#E2ECF7] hover:border-primary hover:bg-[#F8FBFF] text-[#1F2A37] text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                 >
-                  <Share2 className="w-4 h-4 text-[#2F73BF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <Share2 className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>{copy.shareBtn}</span>
                 </button>
 
@@ -614,7 +614,7 @@ export function JobDetailHeader({
                         });
                         setShareMenuOpen(false);
                       }}
-                      className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-[#1E4E8C] transition-colors"
+                      className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-primary-dark transition-colors"
                     >
                       <span className="text-emerald-700 shrink-0">
                         <WhatsAppIcon />
@@ -634,7 +634,7 @@ export function JobDetailHeader({
                         });
                         setShareMenuOpen(false);
                       }}
-                      className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-[#1E4E8C] transition-colors"
+                      className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-primary-dark transition-colors"
                     >
                       <span className="text-violet-800 shrink-0">
                         <ViberIcon />
@@ -656,9 +656,9 @@ export function JobDetailHeader({
                         });
                         setShareMenuOpen(false);
                       }}
-                      className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-[#1E4E8C] transition-colors"
+                      className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-primary-dark transition-colors"
                     >
-                      <span className="text-[#1E4E8C] shrink-0">
+                      <span className="text-primary-dark shrink-0">
                         <FacebookIcon />
                       </span>
                       <span>{common.facebook}</span>
@@ -670,7 +670,7 @@ export function JobDetailHeader({
                       onClick={() => {
                         onCopyLink();
                       }}
-                      className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-[#1E4E8C] transition-colors cursor-pointer text-left"
+                      className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-primary-dark transition-colors cursor-pointer text-left"
                     >
                       {copied ? (
                         <Check
@@ -680,7 +680,7 @@ export function JobDetailHeader({
                         />
                       ) : (
                         <Copy
-                          className="w-4 h-4 text-[#2F73BF] shrink-0"
+                          className="w-4 h-4 text-primary shrink-0"
                           strokeWidth={1.75}
                           aria-hidden="true"
                         />
@@ -697,10 +697,10 @@ export function JobDetailHeader({
                           window.print();
                         }
                       }}
-                      className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-[#1E4E8C] transition-colors cursor-pointer text-left"
+                      className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-primary-dark transition-colors cursor-pointer text-left"
                     >
                       <Printer
-                        className="w-4 h-4 text-[#5B6B7E] shrink-0"
+                        className="w-4 h-4 text-muted shrink-0"
                         strokeWidth={1.75}
                         aria-hidden="true"
                       />

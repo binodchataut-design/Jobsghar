@@ -87,7 +87,7 @@ export function JobRow({
     ? 'bg-[#F8FAFC] border-[#E2ECF7] opacity-70'
     : featured
       ? 'bg-[#FFFDF5] border-[#F5A623]/55 hover:border-[#D97706] shadow-[0_2px_10px_rgba(245,166,35,0.09)]'
-      : 'bg-white border-[#E2ECF7] hover:border-[#2F73BF] shadow-[0_1px_3px_rgba(30,78,140,0.04)]';
+      : 'bg-white border-[#E2ECF7] hover:border-primary shadow-[0_1px_3px_rgba(30,78,140,0.04)]';
 
   // Fast-contact layout for Skilled & Field jobs:
   // Pay first & big -> Work type -> Place -> Urgent / Posted today tags -> large Call & WhatsApp buttons
@@ -110,7 +110,7 @@ export function JobRow({
             {/* 1. Pay first and big */}
             <div className="flex flex-wrap items-center gap-2 min-w-0">
               <p
-                className={`font-heading text-lg sm:text-xl font-extrabold text-[#1E4E8C] tabular-nums tracking-normal ${
+                className={`font-heading text-lg sm:text-xl font-extrabold text-primary-dark tabular-nums tracking-normal ${
                   lang === 'ne' ? 'leading-[1.45]' : 'leading-snug'
                 }`}
               >
@@ -125,7 +125,7 @@ export function JobRow({
               )}
 
               {!expired && postedToday && (
-                <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[#EAF3FC] text-[#1E4E8C] border border-[#2F73BF]/25 whitespace-nowrap shrink-0">
+                <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[#EAF3FC] text-primary-dark border border-primary/25 whitespace-nowrap shrink-0">
                   {copy.postedToday}
                 </span>
               )}
@@ -140,13 +140,13 @@ export function JobRow({
 
             {/* 2. Work type */}
             <h3
-              className={`font-heading text-base sm:text-[17px] font-bold text-[#1F2A37] group-hover:text-[#1E4E8C] transition-colors break-words ${
+              className={`font-heading text-base sm:text-[17px] font-bold text-[#1F2A37] group-hover:text-primary-dark transition-colors break-words ${
                 lang === 'ne' ? 'leading-[1.45] tracking-normal' : 'leading-snug'
               }`}
             >
               <Link
                 to={`/jobs/${job.slug}`}
-                className="focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2 rounded"
+                className="focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 rounded"
               >
                 {workTypeLabel}
               </Link>
@@ -154,13 +154,13 @@ export function JobRow({
 
             {/* 3. Place + verified business name (no phone/contact person shown) */}
             <div
-              className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-[#5B6B7E] ${
+              className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-muted ${
                 lang === 'ne' ? 'leading-[1.45]' : ''
               }`}
             >
               {placeLabel && (
                 <span className="inline-flex items-center gap-1 font-medium text-[#1F2A37]">
-                  <MapPin className="w-3.5 h-3.5 text-[#2F73BF] shrink-0" aria-hidden="true" />
+                  <MapPin className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
                   <span>{placeLabel}</span>
                 </span>
               )}
@@ -184,13 +184,13 @@ export function JobRow({
             {expired ? (
               <Link
                 to={`/jobs/${job.slug}`}
-                className="inline-flex items-center justify-center w-full sm:w-auto min-h-[48px] px-5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-sm font-semibold whitespace-nowrap transition-colors"
+                className="inline-flex items-center justify-center w-full sm:w-auto min-h-[48px] px-5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-primary-dark text-sm font-semibold whitespace-nowrap transition-colors"
               >
                 {copy.viewBtn}
               </Link>
             ) : isKaamContactUnavailable(job) ? (
               <p
-                className={`rounded-xl bg-[#F8FAFC] border border-[#E2ECF7] px-3.5 py-2.5 text-xs sm:text-sm font-medium text-[#5B6B7E] ${
+                className={`rounded-xl bg-[#F8FAFC] border border-[#E2ECF7] px-3.5 py-2.5 text-xs sm:text-sm font-medium text-muted ${
                   lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
                 }`}
               >
@@ -222,7 +222,7 @@ export function JobRow({
                       <a
                         href={revealed.telHref}
                         onClick={(e) => e.stopPropagation()}
-                        className="min-w-0 inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[48px] px-3 sm:px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap tabular-nums transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                        className="min-w-0 inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[48px] px-3 sm:px-5 py-2.5 rounded-xl bg-primary-dark hover:bg-primary active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap tabular-nums transition-all focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
                       >
                         <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
                         <span className="truncate">{revealed.phone}</span>
@@ -235,7 +235,7 @@ export function JobRow({
                           e.stopPropagation();
                           void triggerReveal('call', true);
                         }}
-                        className="min-w-0 inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[48px] px-3 sm:px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                        className="min-w-0 inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[48px] px-3 sm:px-5 py-2.5 rounded-xl bg-primary-dark hover:bg-primary active:scale-[0.98] disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
                       >
                         {loadingChannel === 'call' ? (
                           <Loader2 className="w-4 h-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
@@ -297,7 +297,7 @@ export function JobRow({
                 <button
                   type="button"
                   onClick={() => retryReveal()}
-                  className="underline font-semibold text-[#1E4E8C] cursor-pointer"
+                  className="underline font-semibold text-primary-dark cursor-pointer"
                 >
                   {copy.retryBtn}
                 </button>
@@ -339,37 +339,37 @@ export function JobRow({
                   {copy.expiredBadge}
                 </span>
               ) : fresh ? (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#EAF3FC] text-[#1E4E8C] shrink-0">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#EAF3FC] text-primary-dark shrink-0">
                   {copy.newBadge}
                 </span>
               ) : null}
-              <h3 className="font-heading text-[15px] sm:text-base font-bold text-[#1F2A37] group-hover:text-[#1E4E8C] truncate min-w-0 flex-1 transition-colors">
+              <h3 className="font-heading text-[15px] sm:text-base font-bold text-[#1F2A37] group-hover:text-primary-dark truncate min-w-0 flex-1 transition-colors">
                 <Link
                   to={`/jobs/${job.slug}`}
-                  className="focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2 rounded"
+                  className="focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 rounded"
                 >
                   {job.title}
                 </Link>
               </h3>
             </div>
 
-            <p className="text-sm text-[#5B6B7E] truncate">{job.company}</p>
+            <p className="text-sm text-muted truncate">{job.company}</p>
 
             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
               {displayLocation && (
                 <span className="inline-flex items-center gap-1 bg-[#F4F8FD] border border-[#E2ECF7] text-[#1F2A37] rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
-                  <MapPin className="w-3.5 h-3.5 text-[#2F73BF] shrink-0" aria-hidden="true" />
+                  <MapPin className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
                   <span>{displayLocation}</span>
                 </span>
               )}
               {jobTypeTag && (
-                <span className="inline-flex items-center gap-1 bg-[#F4F8FD] border border-[#E2ECF7] text-[#5B6B7E] rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
-                  <Clock className="w-3.5 h-3.5 text-[#2F73BF] shrink-0" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 bg-[#F4F8FD] border border-[#E2ECF7] text-muted rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
+                  <Clock className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
                   <span>{jobTypeTag}</span>
                 </span>
               )}
               {categoryTag && (
-                <span className="bg-[#F4F8FD] border border-[#E2ECF7] text-[#5B6B7E] rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
+                <span className="bg-[#F4F8FD] border border-[#E2ECF7] text-muted rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
                   {categoryTag}
                 </span>
               )}
@@ -383,21 +383,21 @@ export function JobRow({
             <span
               className={`inline-flex items-center gap-1 font-semibold whitespace-nowrap ${
                 expired
-                  ? 'text-[#5B6B7E]'
+                  ? 'text-muted'
                   : closingUrgent
                     ? 'text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full'
                     : 'text-[#1F2A37]'
               }`}
             >
               <Calendar
-                className={`w-3.5 h-3.5 shrink-0 ${closingUrgent ? 'text-rose-600' : 'text-[#2F73BF]'}`}
+                className={`w-3.5 h-3.5 shrink-0 ${closingUrgent ? 'text-rose-600' : 'text-primary'}`}
                 aria-hidden="true"
               />
               <span>{deadlineText}</span>
             </span>
-            <span className="text-[#5B6B7E] whitespace-nowrap">{postedAgo}</span>
+            <span className="text-muted whitespace-nowrap">{postedAgo}</span>
             {job.salary?.trim() && (
-              <span className="font-semibold text-[#1E4E8C] truncate max-w-full sm:max-w-[160px]">
+              <span className="font-semibold text-primary-dark truncate max-w-full sm:max-w-[160px]">
                 {job.salary.trim()}
               </span>
             )}
@@ -409,7 +409,7 @@ export function JobRow({
               target="_blank"
               rel="noopener noreferrer nofollow"
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex items-center justify-center gap-1 min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] text-white text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
+              className="inline-flex items-center justify-center gap-1 min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-xl bg-primary-dark hover:bg-primary text-white text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
             >
               <span>{copy.applyBtn}</span>
               <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -417,7 +417,7 @@ export function JobRow({
           ) : (
             <Link
               to={`/jobs/${job.slug}`}
-              className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
+              className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-primary-dark text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
             >
               {copy.viewBtn}
             </Link>

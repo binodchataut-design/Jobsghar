@@ -246,7 +246,7 @@ export function KaamEmployerPage() {
     <div className="page-container py-7 sm:py-10 space-y-6">
       <nav
         aria-label={common.breadcrumbAria}
-        className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E]"
+        className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted"
       >
         <Link to="/" className="hover:text-[#0F766E] transition-colors">
           {common.home}
@@ -293,27 +293,27 @@ export function KaamEmployerPage() {
         )}
 
         {!authReady ? (
-          <div className="ui-card p-8 flex items-center justify-center gap-3 text-sm text-[#5B6B7E]">
+          <div className="ui-card p-8 flex items-center justify-center gap-3 text-sm text-muted">
             <Loader2 className="w-5 h-5 animate-spin text-[#0F766E]" aria-hidden="true" />
             <span>{copy.loadingText}</span>
           </div>
         ) : !user ? (
           <div className="ui-card p-6 sm:p-8 text-center space-y-5">
-            <div className="w-12 h-12 rounded-2xl bg-[#EAF3FC] border border-[#DCEBFA] text-[#1E4E8C] flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-2xl bg-[#EAF3FC] border border-[#DCEBFA] text-primary-dark flex items-center justify-center mx-auto">
               <ShieldCheck className="w-6 h-6" aria-hidden="true" />
             </div>
             <div className="space-y-2 max-w-md mx-auto">
-              <h2 className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C]">
+              <h2 className="font-heading text-lg sm:text-xl font-bold text-primary-dark">
                 {copy.signInTitle}
               </h2>
-              <p className="text-sm text-[#5B6B7E] leading-[1.6]">{copy.signInBody}</p>
+              <p className="text-sm text-muted leading-[1.6]">{copy.signInBody}</p>
             </div>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
               <button
                 type="button"
                 disabled={authBusy}
                 onClick={() => void handleGoogleSignIn()}
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-sm font-bold cursor-pointer disabled:opacity-60 transition-colors"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-sm font-bold cursor-pointer disabled:opacity-60 transition-colors"
               >
                 {authBusy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
                 <span>{copy.signInBtn}</span>
@@ -331,15 +331,15 @@ export function KaamEmployerPage() {
           <div className="space-y-5">
             {/* Signed-in Google account strip */}
             <div className="rounded-2xl border border-[#DCE8F6] bg-[#F8FBFF] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-              <div className="text-xs sm:text-sm text-[#5B6B7E] min-w-0">
+              <div className="text-xs sm:text-sm text-muted min-w-0">
                 <span>{copy.signedInAs}: </span>
-                <strong className="text-[#1E4E8C] break-all">{user.email || user.displayName}</strong>
+                <strong className="text-primary-dark break-all">{user.email || user.displayName}</strong>
               </div>
               <button
                 type="button"
                 disabled={authBusy}
                 onClick={() => void handleSignOut()}
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-primary-dark cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{copy.signOutBtn}</span>
@@ -347,7 +347,7 @@ export function KaamEmployerPage() {
             </div>
 
             {profileLoading ? (
-              <div className="ui-card p-8 flex items-center justify-center gap-3 text-sm text-[#5B6B7E]">
+              <div className="ui-card p-8 flex items-center justify-center gap-3 text-sm text-muted">
                 <Loader2 className="w-5 h-5 animate-spin text-[#0F766E]" aria-hidden="true" />
                 <span>{copy.loadingText}</span>
               </div>
@@ -397,7 +397,7 @@ export function KaamEmployerPage() {
                         <button
                           type="button"
                           onClick={startEdit}
-                          className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs sm:text-sm font-semibold text-[#1E4E8C] cursor-pointer shrink-0"
+                          className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs sm:text-sm font-semibold text-primary-dark cursor-pointer shrink-0"
                         >
                           <Edit3 className="w-4 h-4" aria-hidden="true" />
                           <span>{copy.editDetailsBtn}</span>
@@ -416,13 +416,13 @@ export function KaamEmployerPage() {
                         </Link>
                         <Link
                           to="/kaam/post"
-                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-[#1E4E8C] text-sm font-semibold transition-colors"
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-primary-dark text-sm font-semibold transition-colors"
                         >
                           <span>{copy.postFieldJobBtn}</span>
                         </Link>
                         <Link
                           to="/kaam/workers"
-                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-[#1E4E8C] text-sm font-semibold transition-colors"
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-primary-dark text-sm font-semibold transition-colors"
                         >
                           <span>{copy.viewWorkersBtn}</span>
                         </Link>
@@ -436,7 +436,7 @@ export function KaamEmployerPage() {
                   <div className="ui-card p-5 sm:p-6 space-y-4">
                     <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                       <div>
-                        <dt className="text-xs font-semibold text-[#5B6B7E]">
+                        <dt className="text-xs font-semibold text-muted">
                           {copy.summaryBusiness}
                         </dt>
                         <dd className="font-semibold text-[#1F2A37] mt-0.5">
@@ -444,7 +444,7 @@ export function KaamEmployerPage() {
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-xs font-semibold text-[#5B6B7E]">
+                        <dt className="text-xs font-semibold text-muted">
                           {copy.summaryContact}
                         </dt>
                         <dd className="font-semibold text-[#1F2A37] mt-0.5">
@@ -452,13 +452,13 @@ export function KaamEmployerPage() {
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-xs font-semibold text-[#5B6B7E]">{copy.summaryPhone}</dt>
+                        <dt className="text-xs font-semibold text-muted">{copy.summaryPhone}</dt>
                         <dd className="font-semibold text-[#1F2A37] tabular-nums mt-0.5">
                           {profile.phone}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-xs font-semibold text-[#5B6B7E]">
+                        <dt className="text-xs font-semibold text-muted">
                           {copy.summaryDistrict}
                         </dt>
                         <dd className="font-semibold text-[#1F2A37] mt-0.5">
@@ -466,8 +466,8 @@ export function KaamEmployerPage() {
                         </dd>
                       </div>
                       <div className="sm:col-span-2">
-                        <dt className="text-xs font-semibold text-[#5B6B7E]">{copy.summaryPan}</dt>
-                        <dd className="font-mono font-bold text-[#1E4E8C] mt-0.5 tracking-wider">
+                        <dt className="text-xs font-semibold text-muted">{copy.summaryPan}</dt>
+                        <dd className="font-mono font-bold text-primary-dark mt-0.5 tracking-wider">
                           {profile.panNumber}
                         </dd>
                       </div>
@@ -591,7 +591,7 @@ export function KaamEmployerPage() {
                           placeholder={copy.panPlaceholder}
                           className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus:bg-white focus:border-[#0F766E] focus:outline-none text-sm sm:text-base font-mono tracking-wider text-[#1F2A37] tabular-nums"
                         />
-                        <p className="text-xs text-[#5B6B7E]">{copy.panHelper}</p>
+                        <p className="text-xs text-muted">{copy.panHelper}</p>
                         {fieldErrors.panNumber && (
                           <p role="alert" className="text-xs font-semibold text-rose-700">
                             {fieldErrors.panNumber}

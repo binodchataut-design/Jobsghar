@@ -200,9 +200,9 @@ export function JobsPage({
         <div className="relative z-10 grid grid-cols-2 lg:grid-cols-12 gap-2">
           {/* Search Input */}
           <div
-            className={`col-span-2 lg:col-span-4 flex items-center gap-2 pl-2 pr-3 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-[#2F73BF] focus-within:ring-2 focus-within:ring-[#2F73BF]/15 focus-within:bg-white ${
+            className={`col-span-2 lg:col-span-4 flex items-center gap-2 pl-2 pr-3 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 focus-within:bg-white ${
               q.trim()
-                ? 'bg-[#F4F9FF] border-[#2F73BF]/60 shadow-[0_2px_8px_rgba(47,115,191,0.1)]'
+                ? 'bg-[#F4F9FF] border-primary/60 shadow-[0_2px_8px_rgba(47,115,191,0.1)]'
                 : 'bg-white/95 border-[#DCE8F6] hover:border-[#9CC3EC] shadow-[0_1px_3px_rgba(30,78,140,0.04)]'
             }`}
           >
@@ -222,21 +222,21 @@ export function JobsPage({
               }}
               placeholder={copy.searchPlaceholder}
               aria-label={copy.searchAria}
-              className="w-full min-w-0 bg-transparent text-[13px] sm:text-sm text-[#1F2A37] placeholder:text-[#5B6B7E] focus:outline-none"
+              className="w-full min-w-0 bg-transparent text-[13px] sm:text-sm text-[#1F2A37] placeholder:text-muted focus:outline-none"
             />
           </div>
 
           {/* Category Select */}
           <div
-            className={`col-span-1 lg:col-span-2 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-[#2F73BF] focus-within:ring-2 focus-within:ring-[#2F73BF]/15 ${
+            className={`col-span-1 lg:col-span-2 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${
               category
-                ? 'bg-[#F0F7FF] border-[#2F73BF]/60 shadow-[0_2px_8px_rgba(47,115,191,0.1)]'
+                ? 'bg-[#F0F7FF] border-primary/60 shadow-[0_2px_8px_rgba(47,115,191,0.1)]'
                 : 'bg-white/95 border-[#DCE8F6] hover:border-[#9CC3EC] shadow-[0_1px_3px_rgba(30,78,140,0.04)]'
             }`}
           >
             <span
               aria-hidden="true"
-              className="w-6 h-6 rounded-md bg-[#EAF3FC] text-[#2F73BF] flex items-center justify-center shrink-0"
+              className="w-6 h-6 rounded-md bg-[#EAF3FC] text-primary flex items-center justify-center shrink-0"
             >
               <Layers className="w-3.5 h-3.5" strokeWidth={2} />
             </span>
@@ -258,7 +258,7 @@ export function JobsPage({
               ))}
             </select>
             <ChevronDown
-              className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-[#5B6B7E]"
+              className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-muted"
               strokeWidth={2}
               aria-hidden="true"
             />
@@ -266,7 +266,7 @@ export function JobsPage({
 
           {/* District Select */}
           <div
-            className={`col-span-1 lg:col-span-2 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-[#2F73BF] focus-within:ring-2 focus-within:ring-[#2F73BF]/15 ${
+            className={`col-span-1 lg:col-span-2 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${
               location
                 ? 'bg-emerald-50/70 border-emerald-500/60 shadow-[0_2px_8px_rgba(16,185,129,0.1)]'
                 : 'bg-white/95 border-[#DCE8F6] hover:border-[#9CC3EC] shadow-[0_1px_3px_rgba(30,78,140,0.04)]'
@@ -297,7 +297,7 @@ export function JobsPage({
               ))}
             </select>
             <ChevronDown
-              className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-[#5B6B7E]"
+              className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-muted"
               strokeWidth={2}
               aria-hidden="true"
             />
@@ -305,7 +305,7 @@ export function JobsPage({
 
           {/* Job Type Select */}
           <div
-            className={`col-span-1 lg:col-span-2 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-[#2F73BF] focus-within:ring-2 focus-within:ring-[#2F73BF]/15 ${
+            className={`col-span-1 lg:col-span-2 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${
               jobType
                 ? 'bg-[#FFF9ED] border-[#F5A623]/75 shadow-[0_2px_8px_rgba(245,166,35,0.12)]'
                 : 'bg-white/95 border-[#DCE8F6] hover:border-[#9CC3EC] shadow-[0_1px_3px_rgba(30,78,140,0.04)]'
@@ -335,7 +335,7 @@ export function JobsPage({
               ))}
             </select>
             <ChevronDown
-              className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-[#5B6B7E]"
+              className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-muted"
               strokeWidth={2}
               aria-hidden="true"
             />
@@ -343,7 +343,7 @@ export function JobsPage({
 
           {/* Experience Level Select */}
           <div
-            className={`col-span-1 lg:col-span-2 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-[#2F73BF] focus-within:ring-2 focus-within:ring-[#2F73BF]/15 ${
+            className={`col-span-1 lg:col-span-2 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${
               experienceLevel
                 ? 'bg-indigo-50/70 border-indigo-400/70 shadow-[0_2px_8px_rgba(99,102,241,0.1)]'
                 : 'bg-white/95 border-[#DCE8F6] hover:border-[#9CC3EC] shadow-[0_1px_3px_rgba(30,78,140,0.04)]'
@@ -373,7 +373,7 @@ export function JobsPage({
               ))}
             </select>
             <ChevronDown
-              className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-[#5B6B7E]"
+              className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-muted"
               strokeWidth={2}
               aria-hidden="true"
             />
@@ -405,12 +405,12 @@ export function JobsPage({
 
       {/* Result Count Above List */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4 text-sm">
-        <p className="text-[#5B6B7E] tabular-nums">{resultCountLabel}</p>
+        <p className="text-muted tabular-nums">{resultCountLabel}</p>
         {hasFilters && (
           <button
             type="button"
             onClick={handleClear}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C] active:scale-[0.98] transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-dark active:scale-[0.98] transition-all cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             <span className="link-underline">{copy.resetFilters}</span>

@@ -15,12 +15,12 @@ export function calculateReadingTimeMinutes(text: string): number {
 
 export function getGuideCategoryPillClass(category: string): string {
   if (category === 'Interview Tips') {
-    return 'bg-[#DCEBFA] text-[#1E4E8C]';
+    return 'bg-[#DCEBFA] text-primary-dark';
   }
   if (category === 'CV & Cover Letter') {
     return 'bg-[#FEF3DC] text-[#9A5B00]';
   }
-  return 'bg-[#EAF3FC] text-[#1E4E8C]';
+  return 'bg-[#EAF3FC] text-primary-dark';
 }
 
 function isSafeExternalHref(url: string): boolean {
@@ -46,7 +46,7 @@ function renderInlineBoldAndLinks(text: string): React.ReactNode[] {
           <Link
             key={idx}
             to={href}
-            className="text-[#1E4E8C] font-medium underline decoration-[#4A90D9]/60 hover:text-[#2F73BF]"
+            className="text-primary-dark font-medium underline decoration-[#4A90D9]/60 hover:text-primary"
           >
             {label}
           </Link>
@@ -59,7 +59,7 @@ function renderInlineBoldAndLinks(text: string): React.ReactNode[] {
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[#1E4E8C] font-medium underline decoration-[#4A90D9]/60 hover:text-[#2F73BF]"
+            className="text-primary-dark font-medium underline decoration-[#4A90D9]/60 hover:text-primary"
           >
             {label}
           </a>
@@ -181,7 +181,7 @@ export function BlogArticleBody({
       blocks.push(
         <h3
           key={`h3-${idx}`}
-          className="font-heading text-lg sm:text-xl font-semibold text-[#1E4E8C] pt-3"
+          className="font-heading text-lg sm:text-xl font-semibold text-primary-dark pt-3"
         >
           {renderInlineBoldAndLinks(trimmed.slice(4).trim())}
         </h3>
@@ -198,7 +198,7 @@ export function BlogArticleBody({
         <h2
           id={headingId}
           key={`h2-${idx}`}
-          className="font-heading text-xl sm:text-2xl font-bold text-[#1E4E8C] pt-4 scroll-mt-24"
+          className="font-heading text-xl sm:text-2xl font-bold text-primary-dark pt-4 scroll-mt-24"
         >
           {renderInlineBoldAndLinks(rawHeading)}
         </h2>

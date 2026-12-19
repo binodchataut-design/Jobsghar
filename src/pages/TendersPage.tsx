@@ -154,9 +154,9 @@ export function TendersPage({
         <div className="relative z-10 grid grid-cols-2 md:grid-cols-12 gap-2">
           {/* Search Input */}
           <div
-            className={`col-span-2 md:col-span-5 flex items-center gap-2 pl-2 pr-3 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-[#2F73BF] focus-within:ring-2 focus-within:ring-[#2F73BF]/15 focus-within:bg-white ${
+            className={`col-span-2 md:col-span-5 flex items-center gap-2 pl-2 pr-3 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 focus-within:bg-white ${
               q.trim()
-                ? 'bg-[#F4F9FF] border-[#2F73BF]/60 shadow-[0_2px_8px_rgba(47,115,191,0.1)]'
+                ? 'bg-[#F4F9FF] border-primary/60 shadow-[0_2px_8px_rgba(47,115,191,0.1)]'
                 : 'bg-white/95 border-[#DCE8F6] hover:border-[#9CC3EC] shadow-[0_1px_3px_rgba(30,78,140,0.04)]'
             }`}
           >
@@ -176,21 +176,21 @@ export function TendersPage({
               }}
               placeholder={copy.searchPlaceholder}
               aria-label={copy.searchAria}
-              className="w-full min-w-0 bg-transparent text-[13px] sm:text-sm text-[#1F2A37] placeholder:text-[#5B6B7E] focus:outline-none"
+              className="w-full min-w-0 bg-transparent text-[13px] sm:text-sm text-[#1F2A37] placeholder:text-muted focus:outline-none"
             />
           </div>
 
           {/* Sector Select */}
           <div
-            className={`col-span-1 md:col-span-3 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-[#2F73BF] focus-within:ring-2 focus-within:ring-[#2F73BF]/15 ${
+            className={`col-span-1 md:col-span-3 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${
               sector
-                ? 'bg-[#F0F7FF] border-[#2F73BF]/60 shadow-[0_2px_8px_rgba(47,115,191,0.1)]'
+                ? 'bg-[#F0F7FF] border-primary/60 shadow-[0_2px_8px_rgba(47,115,191,0.1)]'
                 : 'bg-white/95 border-[#DCE8F6] hover:border-[#9CC3EC] shadow-[0_1px_3px_rgba(30,78,140,0.04)]'
             }`}
           >
             <span
               aria-hidden="true"
-              className="w-6 h-6 rounded-md bg-[#EAF3FC] text-[#2F73BF] flex items-center justify-center shrink-0"
+              className="w-6 h-6 rounded-md bg-[#EAF3FC] text-primary flex items-center justify-center shrink-0"
             >
               <Layers className="w-3.5 h-3.5" strokeWidth={2} />
             </span>
@@ -212,7 +212,7 @@ export function TendersPage({
               ))}
             </select>
             <ChevronDown
-              className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-[#5B6B7E]"
+              className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-muted"
               strokeWidth={2}
               aria-hidden="true"
             />
@@ -220,7 +220,7 @@ export function TendersPage({
 
           {/* District Select */}
           <div
-            className={`col-span-1 md:col-span-2 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-[#2F73BF] focus-within:ring-2 focus-within:ring-[#2F73BF]/15 ${
+            className={`col-span-1 md:col-span-2 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${
               location
                 ? 'bg-emerald-50/70 border-emerald-500/60 shadow-[0_2px_8px_rgba(16,185,129,0.1)]'
                 : 'bg-white/95 border-[#DCE8F6] hover:border-[#9CC3EC] shadow-[0_1px_3px_rgba(30,78,140,0.04)]'
@@ -250,7 +250,7 @@ export function TendersPage({
               ))}
             </select>
             <ChevronDown
-              className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-[#5B6B7E]"
+              className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-muted"
               strokeWidth={2}
               aria-hidden="true"
             />
@@ -285,7 +285,7 @@ export function TendersPage({
         </div>
 
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 mt-2 pt-2 border-t border-[#E6EFF9] px-1 text-xs">
-          <p className="text-[#5B6B7E] tabular-nums">
+          <p className="text-muted tabular-nums">
             {lang === 'ne' ? (
               <>
                 <span className="font-semibold text-[#1F2A37]">
@@ -313,7 +313,7 @@ export function TendersPage({
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2F73BF] hover:text-[#1E4E8C] active:scale-[0.98] transition-all motion-reduce:transition-none cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-dark active:scale-[0.98] transition-all motion-reduce:transition-none cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
               <span className="link-underline">{copy.resetFilters}</span>

@@ -59,14 +59,14 @@ export function JobCvCheckerCard({
         className={`bg-white rounded-2xl border border-[#DCE8F6] p-5 sm:p-6 space-y-3.5 shadow-[0_2px_12px_rgba(30,78,140,0.05)] ${className}`}
       >
         <div className="flex items-start gap-3">
-          <span className="w-10 h-10 rounded-xl bg-[#EAF3FC] text-[#1E4E8C] inline-flex items-center justify-center shrink-0">
+          <span className="w-10 h-10 rounded-xl bg-[#EAF3FC] text-primary-dark inline-flex items-center justify-center shrink-0">
             <FileSearch className="w-5 h-5" strokeWidth={1.85} aria-hidden="true" />
           </span>
           <div className="min-w-0 space-y-1">
             <h2 className="font-heading text-base font-bold text-[#1F2A37] leading-[1.4]">
               {copy.checkerTitle}
             </h2>
-            <p className="text-xs sm:text-sm text-[#5B6B7E] leading-[1.5]">
+            <p className="text-xs sm:text-sm text-muted leading-[1.5]">
               {copy.checkerDesc}
             </p>
           </div>
@@ -75,13 +75,13 @@ export function JobCvCheckerCard({
         <button
           type="button"
           onClick={() => setIsModalOpen(true)}
-          className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] active:scale-[0.99] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF]"
+          className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-dark active:scale-[0.99] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <span>{copy.popupTriggerBtn}</span>
           <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
         </button>
 
-        <p className="text-[11px] text-[#5B6B7E] flex items-center gap-1.5 leading-[1.45]">
+        <p className="text-[11px] text-muted flex items-center gap-1.5 leading-[1.45]">
           <ShieldCheck className="w-3.5 h-3.5 text-[#16A34A] shrink-0" aria-hidden="true" />
           <span>{copy.popupBrowserPrivacy}</span>
         </p>

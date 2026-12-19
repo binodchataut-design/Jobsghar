@@ -34,14 +34,14 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
             >
               {draft.category || 'Career Advice'}
             </span>
-            <span className="text-xs font-medium text-[#5B6B7E]">
+            <span className="text-xs font-medium text-muted">
               {words.toLocaleString()} words · {readMin} min read
             </span>
           </div>
           <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#1F2A37] leading-tight">
             {draft.title}
           </h1>
-          <p className="text-sm text-[#5B6B7E]">By JobsGhar Editorial · Public Blog Preview</p>
+          <p className="text-sm text-muted">By JobsGhar Editorial · Public Blog Preview</p>
         </div>
 
         {draft.cover_image_url && (
@@ -76,7 +76,7 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
               <span>{draft.category || 'Supply & Procurement'}</span>
             </span>
             {draft.notice_number && (
-              <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#EAF3FC] text-[#1E4E8C]">
+              <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#EAF3FC] text-primary-dark">
                 IFB / Notice: {draft.notice_number}
               </span>
             )}
@@ -84,13 +84,13 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
           <h1 className="font-heading text-2xl sm:text-[28px] font-bold text-[#1F2A37] leading-tight">
             {draft.title}
           </h1>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#5B6B7E]">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-[#1E4E8C]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-primary-dark">
               <Building2 className="w-4 h-4" />
               <span>{draft.organization}</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-[#2F73BF]" />
+              <MapPin className="w-4 h-4 text-primary" />
               <span>{draft.location || 'Kathmandu'}</span>
             </span>
             {draft.deadline_ad && (
@@ -104,7 +104,7 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
             )}
             {draft.estimated_budget && (
               <span className="inline-flex items-center gap-1.5">
-                <Wallet className="w-4 h-4 text-[#2F73BF]" />
+                <Wallet className="w-4 h-4 text-primary" />
                 <span>{draft.estimated_budget}</span>
               </span>
             )}
@@ -112,14 +112,14 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
         </div>
 
         <section className="space-y-3">
-          <h2 className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C]">
+          <h2 className="font-heading text-lg sm:text-xl font-bold text-primary-dark">
             Tender Overview &amp; Notice Details
           </h2>
           <FormattedText text={draft.summary_en || ''} variant="article" />
         </section>
 
         <section className="space-y-3 pt-2 border-t border-[#EEF4FB]">
-          <h2 className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C]">
+          <h2 className="font-heading text-lg sm:text-xl font-bold text-primary-dark">
             Eligibility Requirements
           </h2>
           <JobRequirementsBlock requirementsText={eligText} requirements={eligLines} />
@@ -129,7 +129,7 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
           <section className="space-y-3 pt-2 border-t border-[#EEF4FB]">
             {draft.how_to_apply && (
               <>
-                <h2 className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C]">
+                <h2 className="font-heading text-lg sm:text-xl font-bold text-primary-dark">
                   How to Submit Bid
                 </h2>
                 <FormattedText text={draft.how_to_apply} variant="article" />
@@ -139,7 +139,7 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
               href={draft.source_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold"
             >
               <span>Open Official Tender Notice</span>
               <ExternalLink className="w-4 h-4" />
@@ -189,7 +189,7 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
           />
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EAF3FC] text-[#1E4E8C] border border-[#DCEBFA]">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EAF3FC] text-primary-dark border border-[#DCEBFA]">
                 {draft.category || 'Other'}
               </span>
               {draft.deadline_ad && (
@@ -202,11 +202,11 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
                 </span>
               )}
             </div>
-            <h1 className="font-heading text-2xl sm:text-[28px] font-bold text-[#1E4E8C] leading-tight">
+            <h1 className="font-heading text-2xl sm:text-[28px] font-bold text-primary-dark leading-tight">
               {draft.title}
             </h1>
             <p className="inline-flex items-center gap-1.5 text-sm sm:text-base font-medium text-[#1F2A37]">
-              <Briefcase className="w-4 h-4 text-[#2F73BF]" />
+              <Briefcase className="w-4 h-4 text-primary" />
               <span>{draft.organization}</span>
             </p>
           </div>
@@ -219,7 +219,7 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
                 key={fact.label}
                 className="rounded-xl border border-[#E2ECF7] bg-[#F8FBFF]/85 px-3 py-2 min-w-0"
               >
-                <dt className="text-[11px] font-medium text-[#5B6B7E] leading-tight truncate">
+                <dt className="text-[11px] font-medium text-muted leading-tight truncate">
                   {fact.label}
                 </dt>
                 <dd
@@ -237,7 +237,7 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
 
       {/* Job Overview (exact FormattedText component used on JobDetailPage) */}
       <section className="space-y-3">
-        <h2 className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C]">
+        <h2 className="font-heading text-lg sm:text-xl font-bold text-primary-dark">
           Job Description
         </h2>
         <FormattedText text={draft.summary_en || ''} variant="article" />
@@ -246,7 +246,7 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
       {/* Requirements (exact JobRequirementsBlock component used on JobDetailPage) */}
       {(draft.requirements_text?.trim() || (draft.requirements && draft.requirements.length > 0)) && (
         <section className="space-y-3 pt-2 border-t border-[#EEF4FB]">
-          <h2 className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C]">
+          <h2 className="font-heading text-lg sm:text-xl font-bold text-primary-dark">
             Requirements &amp; Qualifications
           </h2>
           <JobRequirementsBlock
@@ -259,7 +259,7 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
       {/* About Company */}
       {draft.about_company?.trim() && (
         <section className="space-y-3 pt-2 border-t border-[#EEF4FB]">
-          <h2 className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C]">
+          <h2 className="font-heading text-lg sm:text-xl font-bold text-primary-dark">
             About {draft.organization}
           </h2>
           <FormattedText text={draft.about_company} variant="article" />
@@ -269,7 +269,7 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
       {/* How to Apply */}
       {(draft.how_to_apply?.trim() || draft.source_url) && (
         <section className="space-y-3 pt-2 border-t border-[#EEF4FB]">
-          <h2 className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C]">
+          <h2 className="font-heading text-lg sm:text-xl font-bold text-primary-dark">
             How to Apply
           </h2>
           {draft.how_to_apply?.trim() && (
@@ -280,7 +280,7 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
               href={draft.source_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold"
             >
               <span>Apply at Original Source</span>
               <ExternalLink className="w-4 h-4" />

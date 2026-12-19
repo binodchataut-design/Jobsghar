@@ -33,7 +33,7 @@ export function JobCategoryIcon({
   size?: IconSize;
   className?: string;
 }) {
-  const cls = `${sizeToClass(size)} text-[#2F73BF] shrink-0 ${className}`;
+  const cls = `${sizeToClass(size)} text-primary shrink-0 ${className}`;
   const props = { className: cls, strokeWidth: 1.75, 'aria-hidden': true as const };
 
   switch (category) {
@@ -71,7 +71,7 @@ export function TenderSectorIcon({
   size?: IconSize;
   className?: string;
 }) {
-  const cls = `${sizeToClass(size)} text-[#2F73BF] shrink-0 ${className}`;
+  const cls = `${sizeToClass(size)} text-primary shrink-0 ${className}`;
   const props = { className: cls, strokeWidth: 1.75, 'aria-hidden': true as const };
 
   switch (sector) {

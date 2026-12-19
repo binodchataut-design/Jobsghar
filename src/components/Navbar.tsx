@@ -190,16 +190,16 @@ export function Navbar({
             to="/"
             onClick={() => setMobileOpen(false)}
             ariaCurrent={pathname === '/' ? 'page' : undefined}
-            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2"
+            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
           >
             <JobsGharLogoIcon className="w-7 h-7 md:w-8 md:h-8 shrink-0" />
             <span
               lang="en"
-              className="font-heading text-lg md:text-xl font-bold tracking-tight text-[#1E4E8C]"
+              className="font-heading text-lg md:text-xl font-bold tracking-tight text-primary-dark"
             >
               {settings.logoText === 'JobsGhar' ? (
                 <>
-                  Jobs<span className="text-[#2F73BF]">Ghar</span>
+                  Jobs<span className="text-primary">Ghar</span>
                 </>
               ) : (
                 settings.logoText
@@ -222,10 +222,10 @@ export function Navbar({
                     key={item.to}
                     to={item.to}
                     ariaCurrent={active ? 'page' : undefined}
-                    className={`group relative overflow-hidden inline-flex items-center gap-1.5 min-h-[38px] pl-2 pr-3 lg:pl-2.5 lg:pr-3.5 py-1.5 rounded-xl text-[14px] lg:text-[15px] font-semibold whitespace-nowrap shrink-0 border backdrop-blur-md transition-all duration-200 motion-reduce:transition-none hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2 ${
+                    className={`group relative overflow-hidden inline-flex items-center gap-1.5 min-h-[38px] pl-2 pr-3 lg:pl-2.5 lg:pr-3.5 py-1.5 rounded-xl text-[14px] lg:text-[15px] font-semibold whitespace-nowrap shrink-0 border backdrop-blur-md transition-all duration-200 motion-reduce:transition-none hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
                       active
-                        ? 'bg-[linear-gradient(135deg,rgba(234,243,252,0.98)_0%,rgba(212,232,252,0.94)_100%)] border-[#2F73BF] text-[#1E4E8C] ring-2 ring-[#2F73BF]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_4px_14px_rgba(47,115,191,0.18)]'
-                        : 'bg-[linear-gradient(135deg,rgba(255,255,255,0.92)_0%,rgba(234,243,252,0.88)_58%,rgba(220,235,250,0.85)_100%)] border-[#B8D4F2] text-[#1E4E8C] hover:border-[#2F73BF]/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(30,78,140,0.08),0_3px_10px_rgba(30,78,140,0.08)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,1),inset_0_-1px_0_rgba(30,78,140,0.12),0_6px_18px_rgba(47,115,191,0.18)]'
+                        ? 'bg-[linear-gradient(135deg,rgba(234,243,252,0.98)_0%,rgba(212,232,252,0.94)_100%)] border-primary text-primary-dark ring-2 ring-primary/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_4px_14px_rgba(47,115,191,0.18)]'
+                        : 'bg-[linear-gradient(135deg,rgba(255,255,255,0.92)_0%,rgba(234,243,252,0.88)_58%,rgba(220,235,250,0.85)_100%)] border-[#B8D4F2] text-primary-dark hover:border-primary/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(30,78,140,0.08),0_3px_10px_rgba(30,78,140,0.08)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,1),inset_0_-1px_0_rgba(30,78,140,0.12),0_6px_18px_rgba(47,115,191,0.18)]'
                     }`}
                   >
                     <span
@@ -266,10 +266,10 @@ export function Navbar({
                       <Link
                         to={item.to}
                         ariaCurrent={active ? 'page' : undefined}
-                        className={`inline-flex items-center gap-1 text-[15px] font-medium whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-4 rounded-sm ${
+                        className={`inline-flex items-center gap-1 text-[15px] font-medium whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-4 rounded-sm ${
                           active
-                            ? 'text-[#1E4E8C] border-[#2F73BF] font-semibold'
-                            : 'text-[#1F2A37] border-transparent hover:text-[#1E4E8C] hover:border-[#2F73BF]/40'
+                            ? 'text-primary-dark border-primary font-semibold'
+                            : 'text-[#1F2A37] border-transparent hover:text-primary-dark hover:border-primary/40'
                         }`}
                       >
                         <span>{label}</span>
@@ -294,21 +294,21 @@ export function Navbar({
                         <Link
                           to="/jobs"
                           onClick={() => setJobsMenuOpen(false)}
-                          className="block rounded-xl px-3 py-2 text-sm font-semibold text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-[#1E4E8C] transition-colors"
+                          className="block rounded-xl px-3 py-2 text-sm font-semibold text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-primary-dark transition-colors"
                         >
                           {copy.jobsAll}
                         </Link>
                         <Link
                           to="/jobs/category/government"
                           onClick={() => setJobsMenuOpen(false)}
-                          className="block rounded-xl px-3 py-2 text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-[#1E4E8C] transition-colors"
+                          className="block rounded-xl px-3 py-2 text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-primary-dark transition-colors"
                         >
                           {copy.jobsGov}
                         </Link>
                         <Link
                           to="/jobs/category/ngo-ingo"
                           onClick={() => setJobsMenuOpen(false)}
-                          className="block rounded-xl px-3 py-2 text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-[#1E4E8C] transition-colors"
+                          className="block rounded-xl px-3 py-2 text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-primary-dark transition-colors"
                         >
                           {copy.jobsNgo}
                         </Link>
@@ -353,7 +353,7 @@ export function Navbar({
                       role="note"
                       className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 motion-reduce:transition-none absolute left-1/2 -translate-x-1/2 top-full pt-2.5 z-50 w-52"
                     >
-                      <div className="rounded-xl bg-white border border-[#0F766E]/25 shadow-[0_8px_24px_rgba(15,118,110,0.12)] px-3.5 py-2 text-xs text-[#5B6B7E] leading-[1.45] text-center">
+                      <div className="rounded-xl bg-white border border-[#0F766E]/25 shadow-[0_8px_24px_rgba(15,118,110,0.12)] px-3.5 py-2 text-xs text-muted leading-[1.45] text-center">
                         <p className="font-semibold text-[#0F766E]">{label}</p>
                         <p>{copy.kaamHelper}</p>
                       </div>
@@ -368,10 +368,10 @@ export function Navbar({
                     <Link
                       to={item.to}
                       ariaCurrent={active ? 'page' : undefined}
-                      className={`inline-flex items-center text-[15px] font-medium whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-4 rounded-sm ${
+                      className={`inline-flex items-center text-[15px] font-medium whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-4 rounded-sm ${
                         active
-                          ? 'text-[#1E4E8C] border-[#2F73BF] font-semibold'
-                          : 'text-[#1F2A37] border-transparent hover:text-[#1E4E8C] hover:border-[#2F73BF]/40'
+                          ? 'text-primary-dark border-primary font-semibold'
+                          : 'text-[#1F2A37] border-transparent hover:text-primary-dark hover:border-primary/40'
                       }`}
                     >
                       {label}
@@ -381,8 +381,8 @@ export function Navbar({
                       role="note"
                       className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 motion-reduce:transition-none absolute left-1/2 -translate-x-1/2 top-full pt-2.5 z-50 w-64"
                     >
-                      <div className="rounded-xl bg-white border border-[#E2ECF7] shadow-[0_8px_24px_rgba(30,78,140,0.12)] px-3.5 py-2.5 text-xs text-[#5B6B7E] leading-[1.5]">
-                        <p className="font-semibold text-[#1E4E8C] mb-0.5">{label}</p>
+                      <div className="rounded-xl bg-white border border-[#E2ECF7] shadow-[0_8px_24px_rgba(30,78,140,0.12)] px-3.5 py-2.5 text-xs text-muted leading-[1.5]">
+                        <p className="font-semibold text-primary-dark mb-0.5">{label}</p>
                         <p>{copy.businessHelper}</p>
                       </div>
                     </div>
@@ -395,10 +395,10 @@ export function Navbar({
                   key={item.to}
                   to={item.to}
                   ariaCurrent={active ? 'page' : undefined}
-                  className={`inline-flex items-center text-[15px] font-medium whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-4 rounded-sm ${
+                  className={`inline-flex items-center text-[15px] font-medium whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-4 rounded-sm ${
                     active
-                      ? 'text-[#1E4E8C] border-[#2F73BF] font-semibold'
-                      : 'text-[#1F2A37] border-transparent hover:text-[#1E4E8C] hover:border-[#2F73BF]/40'
+                      ? 'text-primary-dark border-primary font-semibold'
+                      : 'text-[#1F2A37] border-transparent hover:text-primary-dark hover:border-primary/40'
                   }`}
                 >
                   {label}
@@ -416,7 +416,7 @@ export function Navbar({
             <Link
               to="/post-job"
               ariaCurrent={isActive('/post-job') ? 'page' : undefined}
-              className={`group relative overflow-hidden hidden sm:inline-flex items-center justify-center gap-1.5 min-h-[40px] pl-2 pr-3.5 lg:pl-2.5 lg:pr-4 py-1.5 rounded-xl border backdrop-blur-md text-[13.5px] lg:text-sm font-bold whitespace-nowrap shrink-0 transition-all duration-200 motion-reduce:transition-none hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2 ${
+              className={`group relative overflow-hidden hidden sm:inline-flex items-center justify-center gap-1.5 min-h-[40px] pl-2 pr-3.5 lg:pl-2.5 lg:pr-4 py-1.5 rounded-xl border backdrop-blur-md text-[13.5px] lg:text-sm font-bold whitespace-nowrap shrink-0 transition-all duration-200 motion-reduce:transition-none hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2 ${
                 isActive('/post-job')
                   ? 'bg-[linear-gradient(135deg,#FDE68A_0%,#F5A623_55%,#E58E09_100%)] border-[#B45309]/70 text-[#1F2A37] ring-2 ring-[#F5A623]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),inset_0_-1px_0_rgba(146,64,14,0.22),0_6px_18px_rgba(245,166,35,0.38)]'
                   : 'bg-[linear-gradient(135deg,#FCD34D_0%,#F5A623_52%,#EA930D_100%)] border-[#E5940F]/85 text-[#1F2A37] shadow-[inset_0_1px_0_rgba(255,255,255,0.75),inset_0_-1px_0_rgba(146,64,14,0.18),0_4px_14px_rgba(245,166,35,0.3)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-1px_0_rgba(146,64,14,0.22),0_7px_20px_rgba(245,166,35,0.42)]'
@@ -445,7 +445,7 @@ export function Navbar({
               aria-label={mobileOpen ? common.closeMenuAria : common.openMenuAria}
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-panel"
-              className="md:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl text-[#1E4E8C] hover:bg-[#EAF3FC] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2"
+              className="md:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl text-primary-dark hover:bg-[#EAF3FC] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               {mobileOpen ? (
                 <X className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
@@ -477,9 +477,9 @@ export function Navbar({
                           to={item.to}
                           ariaCurrent={active ? 'page' : undefined}
                           onClick={() => setMobileOpen(false)}
-                          className={`flex-1 flex items-center min-h-[48px] px-3.5 py-2.5 rounded-xl text-[15px] leading-[1.45] transition-colors focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2 ${
+                          className={`flex-1 flex items-center min-h-[48px] px-3.5 py-2.5 rounded-xl text-[15px] leading-[1.45] transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
                             active
-                              ? 'bg-[#EAF3FC] text-[#1E4E8C] font-semibold border-l-[3px] border-[#2F73BF]'
+                              ? 'bg-[#EAF3FC] text-primary-dark font-semibold border-l-[3px] border-primary'
                               : 'text-[#1F2A37] font-medium hover:bg-[#EAF3FC]/60'
                           }`}
                         >
@@ -490,7 +490,7 @@ export function Navbar({
                           aria-expanded={mobileJobsOpen}
                           aria-label={copy.jobsMenuAria}
                           onClick={() => setMobileJobsOpen((v) => !v)}
-                          className="inline-flex items-center justify-center min-w-[44px] min-h-[48px] rounded-xl text-[#1E4E8C] hover:bg-[#EAF3FC]/70 cursor-pointer"
+                          className="inline-flex items-center justify-center min-w-[44px] min-h-[48px] rounded-xl text-primary-dark hover:bg-[#EAF3FC]/70 cursor-pointer"
                         >
                           <ChevronDown
                             className={`w-4 h-4 transition-transform ${
@@ -545,11 +545,11 @@ export function Navbar({
                     to={item.to}
                     ariaCurrent={active ? 'page' : undefined}
                     onClick={() => setMobileOpen(false)}
-                    className={`flex flex-col justify-center min-h-[48px] px-3.5 py-2.5 rounded-xl text-[15px] leading-[1.45] transition-colors focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2 ${
+                    className={`flex flex-col justify-center min-h-[48px] px-3.5 py-2.5 rounded-xl text-[15px] leading-[1.45] transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
                       active
                         ? item.key === 'kaam'
                           ? 'bg-[#F0FDF9] text-[#0F766E] font-semibold border-l-[3px] border-[#0F766E]'
-                          : 'bg-[#EAF3FC] text-[#1E4E8C] font-semibold border-l-[3px] border-[#2F73BF]'
+                          : 'bg-[#EAF3FC] text-primary-dark font-semibold border-l-[3px] border-primary'
                         : 'text-[#1F2A37] font-medium hover:bg-[#EAF3FC]/60'
                     }`}
                   >
@@ -568,7 +568,7 @@ export function Navbar({
                       </span>
                     )}
                     {item.key === 'business' && (
-                      <span className="text-xs font-normal text-[#5B6B7E] leading-[1.45] mt-0.5">
+                      <span className="text-xs font-normal text-muted leading-[1.45] mt-0.5">
                         {copy.businessHelper}
                       </span>
                     )}
@@ -583,10 +583,10 @@ export function Navbar({
                 to={freeCvItem.to}
                 ariaCurrent={isActive(freeCvItem.to) ? 'page' : undefined}
                 onClick={() => setMobileOpen(false)}
-                className={`group relative overflow-hidden flex items-center justify-between w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border backdrop-blur-md text-[15px] font-semibold transition-all motion-reduce:transition-none active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2 ${
+                className={`group relative overflow-hidden flex items-center justify-between w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border backdrop-blur-md text-[15px] font-semibold transition-all motion-reduce:transition-none active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
                   isActive(freeCvItem.to)
-                    ? 'bg-[linear-gradient(135deg,rgba(234,243,252,0.98)_0%,rgba(212,232,252,0.94)_100%)] border-[#2F73BF] text-[#1E4E8C] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_4px_14px_rgba(47,115,191,0.16)]'
-                    : 'bg-[linear-gradient(135deg,rgba(255,255,255,0.94)_0%,rgba(234,243,252,0.88)_60%,rgba(220,235,250,0.86)_100%)] border-[#B8D4F2] text-[#1E4E8C] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_3px_10px_rgba(30,78,140,0.08)]'
+                    ? 'bg-[linear-gradient(135deg,rgba(234,243,252,0.98)_0%,rgba(212,232,252,0.94)_100%)] border-primary text-primary-dark shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_4px_14px_rgba(47,115,191,0.16)]'
+                    : 'bg-[linear-gradient(135deg,rgba(255,255,255,0.94)_0%,rgba(234,243,252,0.88)_60%,rgba(220,235,250,0.86)_100%)] border-[#B8D4F2] text-primary-dark shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_3px_10px_rgba(30,78,140,0.08)]'
                 }`}
               >
                 <span
@@ -603,7 +603,7 @@ export function Navbar({
                   <span>{getLabel(freeCvItem.key)}</span>
                 </span>
                 <ArrowRight
-                  className="relative z-10 w-4 h-4 text-[#2F73BF] shrink-0"
+                  className="relative z-10 w-4 h-4 text-primary shrink-0"
                   strokeWidth={2}
                   aria-hidden="true"
                 />
@@ -615,7 +615,7 @@ export function Navbar({
               to="/post-job"
               ariaCurrent={isActive('/post-job') ? 'page' : undefined}
               onClick={() => setMobileOpen(false)}
-              className="group relative overflow-hidden flex items-center justify-center gap-2.5 w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[linear-gradient(135deg,#FCD34D_0%,#F5A623_52%,#EA930D_100%)] border border-[#E5940F]/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.75),inset_0_-1px_0_rgba(146,64,14,0.18),0_4px_14px_rgba(245,166,35,0.28)] active:scale-[0.98] text-[#1F2A37] text-[15px] font-bold transition-all motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+              className="group relative overflow-hidden flex items-center justify-center gap-2.5 w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[linear-gradient(135deg,#FCD34D_0%,#F5A623_52%,#EA930D_100%)] border border-[#E5940F]/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.75),inset_0_-1px_0_rgba(146,64,14,0.18),0_4px_14px_rgba(245,166,35,0.28)] active:scale-[0.98] text-[#1F2A37] text-[15px] font-bold transition-all motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
             >
               <span
                 aria-hidden="true"
@@ -632,7 +632,7 @@ export function Navbar({
 
             {/* Language Switch row */}
             <div className="pt-3 flex items-center justify-between gap-3 border-t border-[#E2ECF7] min-h-[48px]">
-              <span className="text-sm font-medium text-[#5B6B7E]">
+              <span className="text-sm font-medium text-muted">
                 {SITE_COPY[lang].footer.languageLabel}
               </span>
               <LanguageSwitch variant="light" />

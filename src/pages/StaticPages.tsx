@@ -54,8 +54,8 @@ function resolveLocalizedHeader(
 function UpdatedDateBadge({ label, prefix }: { label: string; prefix: string }) {
   if (!label) return null;
   return (
-    <p className="inline-flex items-center gap-1.5 text-xs text-[#5B6B7E] bg-white/90 border border-[#D3E4F6] rounded-xl px-3 py-1.5">
-      <Calendar className="w-4 h-4 text-[#2F73BF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+    <p className="inline-flex items-center gap-1.5 text-xs text-muted bg-white/90 border border-[#D3E4F6] rounded-xl px-3 py-1.5">
+      <Calendar className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
       <span>
         {prefix}: {label}
       </span>
@@ -154,22 +154,22 @@ export function ContactPage({
         <div className="md:col-span-5 space-y-5">
           <div className="space-y-3 text-sm text-[#1F2A37] bg-[#F8FBFF] border border-[#E2ECF7] rounded-2xl p-5">
             <div className="flex items-center gap-2.5">
-              <Mail className="w-4 h-4 text-[#2F73BF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <Mail className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <a
                 href={`mailto:${resolvedSettings.contactEmail}`}
-                className="link-underline hover:text-[#1E4E8C] break-all"
+                className="link-underline hover:text-primary-dark break-all"
               >
                 {resolvedSettings.contactEmail}
               </a>
             </div>
             {resolvedSettings.contactPhone && (
               <div className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-[#2F73BF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <Phone className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>{resolvedSettings.contactPhone}</span>
               </div>
             )}
             <div className="flex items-center gap-2.5">
-              <MapPin className="w-4 h-4 text-[#2F73BF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <MapPin className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>{resolvedSettings.contactAddress}</span>
             </div>
           </div>
@@ -186,10 +186,10 @@ export function ContactPage({
             <div className="py-8 text-center space-y-4">
               <AnimatedCheckBadge />
               <SlideInBlock className="space-y-3">
-                <h2 className="font-heading text-xl font-bold text-[#1E4E8C]">
+                <h2 className="font-heading text-xl font-bold text-primary-dark">
                   {copy.messageReceivedTitle}
                 </h2>
-                <p className="text-sm text-[#5B6B7E]">
+                <p className="text-sm text-muted">
                   {copy.messageReceivedBody(name, email)}
                 </p>
                 <button
@@ -251,7 +251,7 @@ export function ContactPage({
                   className="block text-sm font-medium text-[#1F2A37] mb-1.5"
                   htmlFor="contact-subject"
                 >
-                  {copy.subjectLabel} <span className="text-xs text-[#5B6B7E] font-normal">{common.optionalTag}</span>
+                  {copy.subjectLabel} <span className="text-xs text-muted font-normal">{common.optionalTag}</span>
                 </label>
                 <input
                   id="contact-subject"

@@ -65,7 +65,7 @@ export function PanVerificationPanel({
           ) : (
             <ShieldAlert className="w-4 h-4 text-[#9A5B00] shrink-0" aria-hidden="true" />
           )}
-          <span className="text-xs font-bold uppercase tracking-wide text-[#1E4E8C]">
+          <span className="text-xs font-bold uppercase tracking-wide text-primary-dark">
             Private PAN Verification (Admin Only)
           </span>
         </div>
@@ -81,7 +81,7 @@ export function PanVerificationPanel({
       </div>
 
       {loading ? (
-        <p className="text-xs sm:text-sm text-[#5B6B7E]">Loading private PAN details...</p>
+        <p className="text-xs sm:text-sm text-muted">Loading private PAN details...</p>
       ) : loadError ? (
         <p className="text-xs sm:text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
           {loadError}
@@ -89,16 +89,16 @@ export function PanVerificationPanel({
       ) : (
         <div className="space-y-2.5">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="text-xs font-medium text-[#5B6B7E]">PAN Number:</span>
+            <span className="text-xs font-medium text-muted">PAN Number:</span>
             {panNumber ? (
               <>
-                <code className="px-2.5 py-1 rounded-lg bg-white border border-[#DCE8F6] font-mono text-sm font-bold text-[#1E4E8C] tracking-wider select-all">
+                <code className="px-2.5 py-1 rounded-lg bg-white border border-[#DCE8F6] font-mono text-sm font-bold text-primary-dark tracking-wider select-all">
                   {panNumber}
                 </code>
                 <button
                   type="button"
                   onClick={handleCopyPan}
-                  className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-[#1E4E8C] cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-primary-dark cursor-pointer transition-colors"
                 >
                   {copied ? (
                     <>
@@ -123,7 +123,7 @@ export function PanVerificationPanel({
               href={IRD_PAN_SEARCH_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg bg-[#EAF3FC] hover:bg-[#DCEBFA] border border-[#D4E6FA] text-xs font-semibold text-[#1E4E8C] transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg bg-[#EAF3FC] hover:bg-[#DCEBFA] border border-[#D4E6FA] text-xs font-semibold text-primary-dark transition-colors"
             >
               <span>Check PAN on IRD</span>
               <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -131,7 +131,7 @@ export function PanVerificationPanel({
           </div>
 
           {(contactName || contactPhone) && (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5B6B7E]">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
               {contactName && (
                 <span>
                   Contact Person: <strong className="text-[#1F2A37]">{contactName}</strong>
@@ -152,7 +152,7 @@ export function PanVerificationPanel({
         <div className="pt-1 border-t border-[#CBEAD7]/70 space-y-1.5">
           <label
             htmlFor={checkboxId}
-            className="inline-flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#2F73BF] cursor-pointer select-none"
+            className="inline-flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] hover:border-primary cursor-pointer select-none"
           >
             <input
               id={checkboxId}

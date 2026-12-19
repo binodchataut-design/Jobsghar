@@ -556,8 +556,8 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
 
           <SlideInBlock className="space-y-3">
             <h1 className="page-title text-2xl sm:text-3xl">{copy.successTitle}</h1>
-            <p className="text-sm sm:text-base text-[#2F73BF]">{copy.successSubtitle}</p>
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#EAF3FC] border border-[#D3E4F6] text-sm font-semibold text-[#1E4E8C]">
+            <p className="text-sm sm:text-base text-primary">{copy.successSubtitle}</p>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#EAF3FC] border border-[#D3E4F6] text-sm font-semibold text-primary-dark">
               <span>{copy.referenceNumberLabel}</span>
               <span className="font-mono tracking-wider font-bold text-[#1F2A37]">
                 {submittedJob.referenceNumber}
@@ -587,7 +587,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
   if (isSkilledRedirect) {
     return (
       <div className="page-container py-16 text-center">
-        <div className="inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm font-medium text-[#1E4E8C]">
+        <div className="inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm font-medium text-primary-dark">
           {common.loadingPage}
         </div>
       </div>
@@ -604,7 +604,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
             title={copy.chooserTitle}
             subtitle={copy.chooserSubtitle}
             topBar={
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#2F73BF] uppercase tracking-wide">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-primary uppercase tracking-wide">
                 <span>{copy.chooserEyebrow}</span>
               </div>
             }
@@ -615,27 +615,27 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
             <button
               type="button"
               onClick={() => navigate('/post-job?type=office')}
-              className="group text-left ui-card p-6 sm:p-8 border-2 border-[#D3E4F6] hover:border-[#2F73BF] hover:shadow-[0_10px_30px_rgba(30,78,140,0.1)] transition-all flex flex-col justify-between gap-6 cursor-pointer active:scale-[0.99] min-h-[240px]"
+              className="group text-left ui-card p-6 sm:p-8 border-2 border-[#D3E4F6] hover:border-primary hover:shadow-[0_10px_30px_rgba(30,78,140,0.1)] transition-all flex flex-col justify-between gap-6 cursor-pointer active:scale-[0.99] min-h-[240px]"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-[#EAF3FC] border border-[#D3E4F6] flex items-center justify-center text-[#1E4E8C] group-hover:bg-[#1E4E8C] group-hover:text-white transition-colors">
+                  <div className="w-12 h-12 rounded-2xl bg-[#EAF3FC] border border-[#D3E4F6] flex items-center justify-center text-primary-dark group-hover:bg-primary-dark group-hover:text-white transition-colors">
                     <Building2 className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold">
+                  <span className="px-3 py-1 rounded-full bg-[#EAF3FC] text-primary-dark text-xs font-semibold">
                     {copy.officeCardBadge}
                   </span>
                 </div>
 
                 <div className="space-y-2">
-                  <h2 className="font-heading text-xl font-bold text-[#1E4E8C] leading-[1.4]">
+                  <h2 className="font-heading text-xl font-bold text-primary-dark leading-[1.4]">
                     {copy.officeCardTitle}
                   </h2>
-                  <p className="text-sm text-[#5B6B7E] leading-[1.5]">{copy.officeCardDesc}</p>
+                  <p className="text-sm text-muted leading-[1.5]">{copy.officeCardDesc}</p>
                 </div>
               </div>
 
-              <div className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#1E4E8C] text-white text-sm font-semibold self-start group-hover:bg-[#2F73BF] transition-colors">
+              <div className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-primary-dark text-white text-sm font-semibold self-start group-hover:bg-primary transition-colors">
                 <span>{copy.officeCardCta}</span>
                 <ArrowRight className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
               </div>
@@ -644,27 +644,27 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
             {/* Card 2: Skilled & Field worker */}
             <Link
               to="/kaam/post"
-              className="group text-left ui-card p-6 sm:p-8 border-2 border-[#2F73BF]/40 bg-gradient-to-br from-[#F8FBFF] to-[#EAF3FC]/80 hover:border-[#1E4E8C] hover:shadow-[0_10px_30px_rgba(30,78,140,0.12)] transition-all flex flex-col justify-between gap-6 min-h-[240px]"
+              className="group text-left ui-card p-6 sm:p-8 border-2 border-primary/40 bg-gradient-to-br from-[#F8FBFF] to-[#EAF3FC]/80 hover:border-primary-dark hover:shadow-[0_10px_30px_rgba(30,78,140,0.12)] transition-all flex flex-col justify-between gap-6 min-h-[240px]"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-[#2F73BF] text-white flex items-center justify-center shadow-sm group-hover:bg-[#1E4E8C] transition-colors">
+                  <div className="w-12 h-12 rounded-2xl bg-primary text-white flex items-center justify-center shadow-sm group-hover:bg-primary-dark transition-colors">
                     <Wrench className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-white border border-[#D3E4F6] text-[#1E4E8C] text-xs font-semibold">
+                  <span className="px-3 py-1 rounded-full bg-white border border-[#D3E4F6] text-primary-dark text-xs font-semibold">
                     {copy.fieldCardBadge}
                   </span>
                 </div>
 
                 <div className="space-y-2">
-                  <h2 className="font-heading text-xl font-bold text-[#1E4E8C] leading-[1.4]">
+                  <h2 className="font-heading text-xl font-bold text-primary-dark leading-[1.4]">
                     {copy.fieldCardTitle}
                   </h2>
-                  <p className="text-sm text-[#5B6B7E] leading-[1.5]">{copy.fieldCardDesc}</p>
+                  <p className="text-sm text-muted leading-[1.5]">{copy.fieldCardDesc}</p>
                 </div>
               </div>
 
-              <div className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#2F73BF] text-white text-sm font-semibold self-start group-hover:bg-[#1E4E8C] transition-colors">
+              <div className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold self-start group-hover:bg-primary-dark transition-colors">
                 <span>{copy.fieldCardCta}</span>
                 <ArrowRight className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
               </div>
@@ -686,12 +686,12 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
           subtitle={copy.helperLine}
           topBar={
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#2F73BF] uppercase tracking-wide">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-primary uppercase tracking-wide">
                 <span>{copy.eyebrow}</span>
               </div>
               <Link
                 to="/post-job"
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl bg-white border border-[#D3E4F6] text-xs font-semibold text-[#1E4E8C] hover:border-[#2F73BF] transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl bg-white border border-[#D3E4F6] text-xs font-semibold text-primary-dark hover:border-primary transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
                 <span>{copy.backToJobType}</span>
@@ -748,7 +748,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
 
           {/* Section 1: Basic Job Details */}
           <div className="space-y-4">
-            <h2 className="card-title text-[#1E4E8C] border-b border-[#E2ECF7] pb-2">
+            <h2 className="card-title text-primary-dark border-b border-[#E2ECF7] pb-2">
               {copy.sec1Heading}
             </h2>
 
@@ -822,11 +822,11 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                   <div>
                     <p className="text-sm font-semibold text-[#1F2A37]">
                       {copy.logoLabel}{' '}
-                      <span className="text-xs font-normal text-[#5B6B7E]">
+                      <span className="text-xs font-normal text-muted">
                         {common.optionalTag}
                       </span>
                     </p>
-                    <p className="text-xs text-[#5B6B7E]">{copy.logoHint}</p>
+                    <p className="text-xs text-muted">{copy.logoHint}</p>
                   </div>
                 </div>
 
@@ -847,7 +847,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E2ECF7] hover:border-[#4A90D9] text-sm font-medium text-[#1E4E8C] cursor-pointer active:scale-[0.98] transition-all">
+                <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E2ECF7] hover:border-[#4A90D9] text-sm font-medium text-primary-dark cursor-pointer active:scale-[0.98] transition-all">
                   <Upload className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>{processingLogo ? copy.resizingLogo : copy.chooseLogo}</span>
                   <input
@@ -879,7 +879,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                   className="block text-sm font-medium text-[#1F2A37]"
                 >
                   {copy.categoryLabel}{' '}
-                  <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+                  <span className="text-xs font-normal text-muted">{common.optionalTag}</span>
                 </label>
                 <select
                   id="post-job-category"
@@ -911,7 +911,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                   className="block text-sm font-medium text-[#1F2A37]"
                 >
                   {copy.districtLabel}{' '}
-                  <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+                  <span className="text-xs font-normal text-muted">{common.optionalTag}</span>
                 </label>
                 <select
                   id="post-job-location"
@@ -943,7 +943,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                   className="block text-sm font-medium text-[#1F2A37]"
                 >
                   {copy.jobTypeLabel}{' '}
-                  <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+                  <span className="text-xs font-normal text-muted">{common.optionalTag}</span>
                 </label>
                 <select
                   id="post-job-type"
@@ -975,7 +975,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                   className="block text-sm font-medium text-[#1F2A37]"
                 >
                   {copy.experienceLabel}{' '}
-                  <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+                  <span className="text-xs font-normal text-muted">{common.optionalTag}</span>
                 </label>
                 <select
                   id="post-job-exp"
@@ -1010,7 +1010,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                   className="block text-sm font-medium text-[#1F2A37]"
                 >
                   {copy.salaryLabel}{' '}
-                  <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+                  <span className="text-xs font-normal text-muted">{common.optionalTag}</span>
                 </label>
                 <input
                   id="post-job-salary"
@@ -1038,7 +1038,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                   className="block text-sm font-medium text-[#1F2A37]"
                 >
                   {copy.deadlineLabel}{' '}
-                  <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+                  <span className="text-xs font-normal text-muted">{common.optionalTag}</span>
                 </label>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                   <input
@@ -1059,12 +1059,12 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                     }`}
                   />
                   {deadlineBs ? (
-                    <span className="text-xs font-medium text-[#2F73BF] tabular-nums">
+                    <span className="text-xs font-medium text-primary tabular-nums">
                       {copy.bsDatePrefix}{' '}
                       {lang === 'ne' ? deadlineBs.formattedNe : deadlineBs.formattedEn}
                     </span>
                   ) : (
-                    <span className="text-xs text-[#5B6B7E]">{copy.deadlineBlankHint}</span>
+                    <span className="text-xs text-muted">{copy.deadlineBlankHint}</span>
                   )}
                 </div>
                 {fieldErrors.deadline && (
@@ -1078,9 +1078,9 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
 
           {/* Section 2: Role Description & Requirements */}
           <div className="space-y-5 pt-2">
-            <h2 className="card-title text-[#1E4E8C] border-b border-[#E2ECF7] pb-2">
+            <h2 className="card-title text-primary-dark border-b border-[#E2ECF7] pb-2">
               {copy.sec2Heading}{' '}
-              <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+              <span className="text-xs font-normal text-muted">{common.optionalTag}</span>
             </h2>
 
             <FormattingTextarea
@@ -1117,15 +1117,15 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
 
           {/* Section 3: How Candidates Apply */}
           <div className="space-y-4 pt-2">
-            <h2 className="card-title text-[#1E4E8C] border-b border-[#E2ECF7] pb-2">
+            <h2 className="card-title text-primary-dark border-b border-[#E2ECF7] pb-2">
               {copy.sec3Heading}{' '}
-              <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+              <span className="text-xs font-normal text-muted">{common.optionalTag}</span>
             </h2>
 
             <div className="space-y-1.5">
               <label htmlFor="post-job-url" className="block text-sm font-medium text-[#1F2A37]">
                 {copy.applyUrlLabel}{' '}
-                <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+                <span className="text-xs font-normal text-muted">{common.optionalTag}</span>
               </label>
               <input
                 id="post-job-url"
@@ -1145,14 +1145,14 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                   {fieldErrors.applyUrl}
                 </p>
               ) : (
-                <p className="text-xs text-[#5B6B7E]">{copy.applyUrlHint}</p>
+                <p className="text-xs text-muted">{copy.applyUrlHint}</p>
               )}
             </div>
 
             <div className="space-y-1.5">
               <label htmlFor="post-job-apply" className="block text-sm font-medium text-[#1F2A37]">
                 {copy.howToApplyLabel}{' '}
-                <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+                <span className="text-xs font-normal text-muted">{common.optionalTag}</span>
               </label>
               <textarea
                 id="post-job-apply"
@@ -1177,9 +1177,9 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
 
           {/* Section 4: About the Company */}
           <div className="space-y-4 pt-2">
-            <h2 className="card-title text-[#1E4E8C] border-b border-[#E2ECF7] pb-2">
+            <h2 className="card-title text-primary-dark border-b border-[#E2ECF7] pb-2">
               {copy.sec4Heading}{' '}
-              <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+              <span className="text-xs font-normal text-muted">{common.optionalTag}</span>
             </h2>
 
             <div className="space-y-1.5">
@@ -1188,7 +1188,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                 className="block text-sm font-medium text-[#1F2A37]"
               >
                 {copy.companyWebsiteLabel}{' '}
-                <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+                <span className="text-xs font-normal text-muted">{common.optionalTag}</span>
               </label>
               <input
                 id="post-company-website"
@@ -1230,15 +1230,15 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
           {/* Section 5: Private Verification Contact */}
           <div className="rounded-2xl border border-[#D3E4F6] bg-[#EAF3FC]/55 p-4 sm:p-5 space-y-4">
             <div className="flex items-start gap-2.5">
-              <Lock className="w-4 h-4 text-[#1E4E8C] shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
+              <Lock className="w-4 h-4 text-primary-dark shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
               <div>
-                <h2 className="font-heading text-base font-bold text-[#1E4E8C]">
+                <h2 className="font-heading text-base font-bold text-primary-dark">
                   {copy.sec5Heading}{' '}
-                  <span className="text-xs font-normal text-[#5B6B7E]">
+                  <span className="text-xs font-normal text-muted">
                     {copy.privateOptionalTag}
                   </span>
                 </h2>
-                <p className="text-xs text-[#5B6B7E]">{copy.sec5Note}</p>
+                <p className="text-xs text-muted">{copy.sec5Note}</p>
               </div>
             </div>
 
@@ -1249,7 +1249,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                   className="block text-sm font-medium text-[#1F2A37]"
                 >
                   {copy.contactEmailLabel}{' '}
-                  <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+                  <span className="text-xs font-normal text-muted">{common.optionalTag}</span>
                 </label>
                 <input
                   id="post-contact-email"
@@ -1277,7 +1277,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                   className="block text-sm font-medium text-[#1F2A37]"
                 >
                   {copy.contactPhoneLabel}{' '}
-                  <span className="text-xs font-normal text-[#5B6B7E]">{common.optionalTag}</span>
+                  <span className="text-xs font-normal text-muted">{common.optionalTag}</span>
                 </label>
                 <input
                   id="post-contact-phone"
@@ -1309,7 +1309,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-start gap-2.5">
-                <ShieldCheck className="w-5 h-5 text-[#2F73BF] shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
+                <ShieldCheck className="w-5 h-5 text-primary shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
                 <div className="space-y-1">
                   <label
                     htmlFor="post-math-answer"
@@ -1317,7 +1317,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                   >
                     {copy.robotCheckLabel} <span className="text-rose-600">*</span>
                   </label>
-                  <p className="text-xs text-[#5B6B7E]">
+                  <p className="text-xs text-muted">
                     {mathChallenge
                       ? copy.mathQuestion(
                           formatStatNumber(mathChallenge.a, lang),
@@ -1356,7 +1356,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                   }}
                   aria-label={copy.newMathQuestionAria}
                   title={copy.newMathQuestionTitle}
-                  className="p-2.5 rounded-xl bg-white border border-[#E2ECF7] hover:border-[#4A90D9] text-[#5B6B7E] hover:text-[#1E4E8C] active:scale-[0.98] transition-all cursor-pointer"
+                  className="p-2.5 rounded-xl bg-white border border-[#E2ECF7] hover:border-[#4A90D9] text-muted hover:text-primary-dark active:scale-[0.98] transition-all cursor-pointer"
                 >
                   <RefreshCw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                 </button>
@@ -1371,9 +1371,9 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
 
           {/* Submit */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-[#E2ECF7]">
-            <p className="text-xs text-[#5B6B7E]">
+            <p className="text-xs text-muted">
               {copy.termsPrefix}{' '}
-              <Link to="/terms" className="text-[#2F73BF] hover:underline font-medium">
+              <Link to="/terms" className="text-primary hover:underline font-medium">
                 {copy.termsLink}
               </Link>
               {copy.termsSuffix}

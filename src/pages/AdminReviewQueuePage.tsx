@@ -548,7 +548,7 @@ export function AdminReviewQueuePage({
   if (!authChecked) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-16 flex items-center justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-[#2F73BF]" />
+        <Loader2 className="w-6 h-6 animate-spin text-primary" />
       </div>
     );
   }
@@ -557,11 +557,11 @@ export function AdminReviewQueuePage({
     return (
       <div className="max-w-lg mx-auto px-4 py-16">
         <div className="bg-white rounded-2xl border border-[#DCE8F6] p-8 text-center space-y-4 shadow-sm">
-          <ShieldCheck className="w-10 h-10 text-[#1E4E8C] mx-auto" />
-          <h1 className="font-heading text-xl font-bold text-[#1E4E8C]">
+          <ShieldCheck className="w-10 h-10 text-primary-dark mx-auto" />
+          <h1 className="font-heading text-xl font-bold text-primary-dark">
             Newsroom Review Queue (Admin Only)
           </h1>
-          <p className="text-sm text-[#5B6B7E]">
+          <p className="text-sm text-muted">
             Sign in with the verified administrator Google account to review, edit, and publish
             staged agent drafts.
           </p>
@@ -573,7 +573,7 @@ export function AdminReviewQueuePage({
           <button
             type="button"
             onClick={() => void handleSignIn()}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] text-white text-sm font-semibold cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-primary-dark hover:bg-primary text-white text-sm font-semibold cursor-pointer"
           >
             <span>Sign in with Google</span>
           </button>
@@ -590,22 +590,22 @@ export function AdminReviewQueuePage({
           <div className="flex flex-wrap items-center gap-2">
             <Link
               to="/admin"
-              className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1 rounded-lg bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold hover:bg-[#DCEBFA]"
+              className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1 rounded-lg bg-[#EAF3FC] text-primary-dark text-xs font-semibold hover:bg-[#DCEBFA]"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Admin</span>
             </Link>
-            <h1 className="font-heading text-xl sm:text-2xl font-bold text-[#1E4E8C]">
+            <h1 className="font-heading text-xl sm:text-2xl font-bold text-primary-dark">
               Newsroom Review Queue
             </h1>
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FFF7E6] text-[#8A5200] border border-[#F5A623]/40">
               {counts.all} Pending
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-[#5B6B7E]">
+          <p className="text-xs sm:text-sm text-muted">
             Automated agent drafts stage here first. Nothing goes live until you review and approve.
           </p>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs text-[#5B6B7E]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs text-muted">
             <span>
               <strong className="font-semibold text-[#1F2A37]">Last newsroom run:</strong>{' '}
               {latestRun?.finished_at
@@ -634,7 +634,7 @@ export function AdminReviewQueuePage({
               setImportError('');
               setImportModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] border border-[#D4E6FA] text-[#1E4E8C] text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] border border-[#D4E6FA] text-primary-dark text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
           >
             <Upload className="w-4 h-4" />
             <span>Import Draft JSON</span>
@@ -644,7 +644,7 @@ export function AdminReviewQueuePage({
             type="button"
             disabled={loading}
             onClick={() => void loadDrafts()}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#F8FBFF] border border-[#DCE8F6] text-[#1E4E8C] text-xs sm:text-sm font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#F8FBFF] border border-[#DCE8F6] text-primary-dark text-xs sm:text-sm font-semibold cursor-pointer"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -672,7 +672,7 @@ export function AdminReviewQueuePage({
             {toast.livePath && (
               <Link
                 to={toast.livePath}
-                className="inline-flex items-center gap-1 font-semibold underline text-[#1E4E8C]"
+                className="inline-flex items-center gap-1 font-semibold underline text-primary-dark"
               >
                 <span>View live page</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -698,18 +698,18 @@ export function AdminReviewQueuePage({
           className="w-full px-4 sm:px-5 py-3 flex items-center justify-between gap-3 text-left hover:bg-[#F8FBFF] cursor-pointer transition-colors"
         >
           <div className="flex flex-wrap items-center gap-2">
-            <Globe className="w-4 h-4 text-[#2F73BF] shrink-0" />
-            <span className="font-heading text-sm font-bold text-[#1E4E8C]">
+            <Globe className="w-4 h-4 text-primary shrink-0" />
+            <span className="font-heading text-sm font-bold text-primary-dark">
               Configured Agent Sources ({CONFIGURED_AGENT_SOURCES.length})
             </span>
-            <span className="text-xs text-[#5B6B7E]">
+            <span className="text-xs text-muted">
               4 Official Tenders &amp; Lok Sewa · 10 Nepali Job Portals · 4 Blog Topic Discovery
             </span>
           </div>
           {sourcesPanelOpen ? (
-            <ChevronUp className="w-4 h-4 text-[#5B6B7E] shrink-0" />
+            <ChevronUp className="w-4 h-4 text-muted shrink-0" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-[#5B6B7E] shrink-0" />
+            <ChevronDown className="w-4 h-4 text-muted shrink-0" />
           )}
         </button>
 
@@ -725,7 +725,7 @@ export function AdminReviewQueuePage({
                 {
                   tier: 2 as const,
                   heading: 'Tier 2: Top 10 Nepali Job Portals',
-                  badgeClass: 'bg-[#EAF3FC] text-[#1E4E8C] border-[#DCEBFA]',
+                  badgeClass: 'bg-[#EAF3FC] text-primary-dark border-[#DCEBFA]',
                 },
                 {
                   tier: 3 as const,
@@ -759,12 +759,12 @@ export function AdminReviewQueuePage({
                             href={src.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-semibold text-[#1F2A37] hover:text-[#2F73BF] hover:underline inline-flex items-center gap-1"
+                            className="font-semibold text-[#1F2A37] hover:text-primary hover:underline inline-flex items-center gap-1"
                           >
                             <span>{src.name}</span>
                             <ExternalLink className="w-3 h-3 shrink-0 opacity-60" />
                           </a>
-                          <span className="text-[10px] uppercase font-semibold text-[#5B6B7E] shrink-0">
+                          <span className="text-[10px] uppercase font-semibold text-muted shrink-0">
                             {src.kind === 'blog-discovery' ? 'topics' : src.kind}
                           </span>
                         </div>
@@ -785,17 +785,17 @@ export function AdminReviewQueuePage({
                               />
                               {ok ? 'OK' : `HTTP ${st.http_status || 'ERR'}`}
                             </span>
-                            <span className="text-[#5B6B7E]">
+                            <span className="text-muted">
                               {st.links_found} links · {st.drafts_created} drafts
                             </span>
                             {shortTime && (
-                              <span className="text-[#5B6B7E]/80 text-[10px] ml-auto">
+                              <span className="text-muted/80 text-[10px] ml-auto">
                                 {shortTime} UTC
                               </span>
                             )}
                           </div>
                         ) : (
-                          <p className="text-[11px] text-[#5B6B7E]">
+                          <p className="text-[11px] text-muted">
                             Not yet run by pipeline
                           </p>
                         )}
@@ -833,8 +833,8 @@ export function AdminReviewQueuePage({
               onClick={() => setTypeFilter(id)}
               className={`inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                 typeFilter === id
-                  ? 'bg-[#1E4E8C] text-white shadow-xs'
-                  : 'text-[#1E4E8C] hover:bg-white/70'
+                  ? 'bg-primary-dark text-white shadow-xs'
+                  : 'text-primary-dark hover:bg-white/70'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -853,8 +853,8 @@ export function AdminReviewQueuePage({
                 onClick={() => setConfidenceFilter(c)}
                 className={`min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-semibold capitalize cursor-pointer ${
                   confidenceFilter === c
-                    ? 'bg-[#1E4E8C] text-white'
-                    : 'text-[#5B6B7E] hover:bg-[#EAF3FC]'
+                    ? 'bg-primary-dark text-white'
+                    : 'text-muted hover:bg-[#EAF3FC]'
                 }`}
               >
                 {c}
@@ -879,11 +879,11 @@ export function AdminReviewQueuePage({
       {/* Main Split Workspace */}
       {filteredDrafts.length === 0 ? (
         <div className="bg-white rounded-2xl border border-[#E2ECF7] p-10 text-center space-y-3">
-          <Sparkles className="w-8 h-8 text-[#2F73BF] mx-auto" />
-          <h2 className="font-heading text-lg font-bold text-[#1E4E8C]">
+          <Sparkles className="w-8 h-8 text-primary mx-auto" />
+          <h2 className="font-heading text-lg font-bold text-primary-dark">
             No drafts match these filters
           </h2>
-          <p className="text-sm text-[#5B6B7E] max-w-md mx-auto">
+          <p className="text-sm text-muted max-w-md mx-auto">
             Run the Newsroom agents workflow in GitHub Actions.
           </p>
         </div>
@@ -892,12 +892,12 @@ export function AdminReviewQueuePage({
           {/* Left Queue List with Bulk Select */}
           <div className="lg:col-span-4 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] px-3 py-2">
-              <label className="inline-flex items-center gap-2 min-h-[36px] text-xs font-semibold text-[#1E4E8C] cursor-pointer select-none">
+              <label className="inline-flex items-center gap-2 min-h-[36px] text-xs font-semibold text-primary-dark cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={allVisibleChecked}
                   onChange={toggleSelectAll}
-                  className="w-4 h-4 rounded border-[#B8D4F2] text-[#2F73BF] focus:ring-[#2F73BF] cursor-pointer"
+                  className="w-4 h-4 rounded border-[#B8D4F2] text-primary focus:ring-primary cursor-pointer"
                 />
                 <span>
                   Select all ({visibleCheckedCount}/{filteredDrafts.length})
@@ -926,7 +926,7 @@ export function AdminReviewQueuePage({
                     key={item.id}
                     className={`rounded-2xl border p-3.5 transition-all flex items-start gap-2.5 ${
                       active
-                        ? 'bg-[#EAF3FC] border-[#2F73BF] ring-2 ring-[#2F73BF]/30'
+                        ? 'bg-[#EAF3FC] border-primary ring-2 ring-primary/30'
                         : 'bg-white border-[#E2ECF7] hover:border-[#B8D4F2]'
                     }`}
                   >
@@ -938,7 +938,7 @@ export function AdminReviewQueuePage({
                         type="checkbox"
                         checked={isChecked}
                         onChange={() => toggleChecked(item.id)}
-                        className="w-4 h-4 rounded border-[#B8D4F2] text-[#2F73BF] focus:ring-[#2F73BF] cursor-pointer"
+                        className="w-4 h-4 rounded border-[#B8D4F2] text-primary focus:ring-primary cursor-pointer"
                       />
                     </label>
                     <button
@@ -947,7 +947,7 @@ export function AdminReviewQueuePage({
                       className="min-w-0 flex-1 text-left space-y-2 cursor-pointer"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="px-2 py-0.5 rounded-md bg-white border border-[#DCE8F6] text-[11px] font-bold uppercase text-[#1E4E8C]">
+                        <span className="px-2 py-0.5 rounded-md bg-white border border-[#DCE8F6] text-[11px] font-bold uppercase text-primary-dark">
                           {item.type}
                         </span>
                         <div className="flex items-center gap-1.5">
@@ -968,7 +968,7 @@ export function AdminReviewQueuePage({
                       <p className="font-heading text-sm font-bold text-[#1F2A37] line-clamp-2">
                         {item.title}
                       </p>
-                      <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-[#5B6B7E]">
+                      <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-muted">
                         <span className="truncate max-w-[60%]">{item.organization}</span>
                         <span>{item.deadline_ad || 'Editorial'}</span>
                       </div>
@@ -991,8 +991,8 @@ export function AdminReviewQueuePage({
                       onClick={() => setViewMode('edit')}
                       className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg text-xs font-bold cursor-pointer ${
                         viewMode === 'edit'
-                          ? 'bg-[#1E4E8C] text-white shadow-2xs'
-                          : 'text-[#1E4E8C] hover:bg-white/70'
+                          ? 'bg-primary-dark text-white shadow-2xs'
+                          : 'text-primary-dark hover:bg-white/70'
                       }`}
                     >
                       <Pencil className="w-3.5 h-3.5" />
@@ -1003,8 +1003,8 @@ export function AdminReviewQueuePage({
                       onClick={() => setViewMode('preview')}
                       className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg text-xs font-bold cursor-pointer ${
                         viewMode === 'preview'
-                          ? 'bg-[#1E4E8C] text-white shadow-2xs'
-                          : 'text-[#1E4E8C] hover:bg-white/70'
+                          ? 'bg-primary-dark text-white shadow-2xs'
+                          : 'text-primary-dark hover:bg-white/70'
                       }`}
                     >
                       <Eye className="w-3.5 h-3.5" />
@@ -1017,7 +1017,7 @@ export function AdminReviewQueuePage({
                     href={editDraft.source_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#2F73BF] hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
                   >
                     <span>Source: {editDraft.source_name}</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -1029,7 +1029,7 @@ export function AdminReviewQueuePage({
                     type="button"
                     disabled={busyAction !== null}
                     onClick={() => void handleSaveEdits()}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] hover:bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] hover:bg-[#EAF3FC] text-primary-dark text-xs font-semibold cursor-pointer disabled:opacity-50"
                   >
                     <Save className="w-4 h-4" />
                     <span>Save edits</span>
@@ -1068,7 +1068,7 @@ export function AdminReviewQueuePage({
                     disabled={busyAction !== null}
                     onClick={() => setDeleteConfirmId(editDraft.id)}
                     aria-label="Delete draft"
-                    className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl border border-[#E2ECF7] text-[#5B6B7E] hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
+                    className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl border border-[#E2ECF7] text-muted hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -1126,7 +1126,7 @@ export function AdminReviewQueuePage({
               {/* Confidence Notes */}
               {editDraft.confidence_notes.length > 0 && (
                 <div className="rounded-xl border border-[#DCEBFA] bg-[#F8FBFF] p-3.5 space-y-1">
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-[#1E4E8C]">
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-primary-dark">
                     Agent Verification Notes
                   </p>
                   <ul className="space-y-1 text-xs text-[#1F2A37]">
@@ -1147,7 +1147,7 @@ export function AdminReviewQueuePage({
                 } gap-4 rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4`}
               >
                 <div className="space-y-2.5">
-                  <p className="text-xs font-bold uppercase tracking-wide text-[#1E4E8C]">
+                  <p className="text-xs font-bold uppercase tracking-wide text-primary-dark">
                     {editDraft.type === 'blog' ? 'Blog Cover Image' : 'Extracted Organization Logo'}
                   </p>
                   <div className="rounded-xl bg-white border border-[#DCE8F6] p-3 flex items-center justify-center min-h-[160px]">
@@ -1166,7 +1166,7 @@ export function AdminReviewQueuePage({
                         }
                       />
                     ) : (
-                      <span className="text-xs text-[#5B6B7E]">No image attached</span>
+                      <span className="text-xs text-muted">No image attached</span>
                     )}
                   </div>
                   <input
@@ -1190,7 +1190,7 @@ export function AdminReviewQueuePage({
 
                 {import.meta.env.VITE_ENABLE_SOCIAL_CARDS === 'true' && (
                   <div className="space-y-2.5">
-                    <p className="text-xs font-bold uppercase tracking-wide text-[#1E4E8C]">
+                    <p className="text-xs font-bold uppercase tracking-wide text-primary-dark">
                       Branded Social Media Post (4:5)
                     </p>
                     <div className="rounded-xl bg-white border border-[#DCE8F6] p-2 flex items-center justify-center min-h-[160px]">
@@ -1201,7 +1201,7 @@ export function AdminReviewQueuePage({
                           className="max-h-56 w-auto rounded-lg shadow-2xs"
                         />
                       ) : (
-                        <span className="text-xs text-[#5B6B7E]">
+                        <span className="text-xs text-muted">
                           No social card URL yet (generated by social_card.py)
                         </span>
                       )}
@@ -1210,7 +1210,7 @@ export function AdminReviewQueuePage({
                       <button
                         type="button"
                         onClick={() => void copyCaption('fb', editDraft.social_caption_fb)}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl bg-[#1E4E8C] text-white text-xs font-semibold cursor-pointer"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl bg-primary-dark text-white text-xs font-semibold cursor-pointer"
                       >
                         {copiedField === 'fb' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                         <span>{copiedField === 'fb' ? 'Copied FB!' : 'Copy FB Caption'}</span>
@@ -1218,7 +1218,7 @@ export function AdminReviewQueuePage({
                       <button
                         type="button"
                         onClick={() => void copyCaption('tg', editDraft.social_caption_tg)}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl bg-[#2F73BF] text-white text-xs font-semibold cursor-pointer"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl bg-primary text-white text-xs font-semibold cursor-pointer"
                       >
                         {copiedField === 'tg' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                         <span>{copiedField === 'tg' ? 'Copied TG!' : 'Copy Telegram'}</span>
@@ -1516,7 +1516,7 @@ export function AdminReviewQueuePage({
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="block text-xs font-semibold text-[#1F2A37]">Full Details</label>
-                  <span className="text-[11px] font-mono text-[#5B6B7E]">
+                  <span className="text-[11px] font-mono text-muted">
                     {editDraft.summary_en.length.toLocaleString()} / 15,000
                   </span>
                 </div>
@@ -1625,14 +1625,14 @@ export function AdminReviewQueuePage({
 
               {/* SEO Fields */}
               <div className="pt-3 border-t border-[#EEF4FB] space-y-3">
-                <p className="text-xs font-bold uppercase tracking-wide text-[#1E4E8C]">SEO Metadata</p>
+                <p className="text-xs font-bold uppercase tracking-wide text-primary-dark">SEO Metadata</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <div className="flex items-center justify-between mb-1">
                       <label className="text-xs font-semibold text-[#1F2A37]">SEO Title</label>
                       <span
                         className={`text-[11px] font-mono ${
-                          editDraft.seo_title.length > 60 ? 'text-rose-600' : 'text-[#5B6B7E]'
+                          editDraft.seo_title.length > 60 ? 'text-rose-600' : 'text-muted'
                         }`}
                       >
                         {editDraft.seo_title.length}/60
@@ -1666,7 +1666,7 @@ export function AdminReviewQueuePage({
                       </label>
                       <span
                         className={`text-[11px] font-mono ${
-                          editDraft.meta_description.length > 155 ? 'text-rose-600' : 'text-[#5B6B7E]'
+                          editDraft.meta_description.length > 155 ? 'text-rose-600' : 'text-muted'
                         }`}
                       >
                         {editDraft.meta_description.length}/155
@@ -1704,18 +1704,18 @@ export function AdminReviewQueuePage({
             className="w-full max-w-xl bg-white rounded-2xl border border-[#DCE8F6] p-5 space-y-4 shadow-xl"
           >
             <div className="flex items-center justify-between">
-              <h2 className="font-heading text-base font-bold text-[#1E4E8C]">
+              <h2 className="font-heading text-base font-bold text-primary-dark">
                 Import Draft JSON
               </h2>
               <button
                 type="button"
                 onClick={() => setImportModalOpen(false)}
-                className="p-2 rounded-lg text-[#5B6B7E] hover:bg-[#EAF3FC] cursor-pointer"
+                className="p-2 rounded-lg text-muted hover:bg-[#EAF3FC] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <p className="text-xs text-[#5B6B7E]">
+            <p className="text-xs text-muted">
               Paste a single draft JSON object or an array of drafts (e.g. from{' '}
               <code>agents/output/latest_drafts.json</code>).
             </p>
@@ -1731,7 +1731,7 @@ export function AdminReviewQueuePage({
               <button
                 type="button"
                 onClick={() => setImportModalOpen(false)}
-                className="min-h-[40px] px-4 py-2 rounded-xl border border-[#DCE8F6] text-xs font-semibold text-[#5B6B7E] cursor-pointer"
+                className="min-h-[40px] px-4 py-2 rounded-xl border border-[#DCE8F6] text-xs font-semibold text-muted cursor-pointer"
               >
                 Cancel
               </button>
@@ -1739,7 +1739,7 @@ export function AdminReviewQueuePage({
                 type="button"
                 disabled={busyAction !== null}
                 onClick={() => void handleImportJson()}
-                className="min-h-[40px] px-4 py-2 rounded-xl bg-[#1E4E8C] text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-primary-dark text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
               >
                 {busyAction === 'import' ? 'Importing...' : 'Import to Queue'}
               </button>

@@ -48,7 +48,7 @@ export function BlogDetailHero({
 
       <div className="relative z-10 max-w-4xl space-y-4">
         {/* 1. Small "JobsGhar Career Guide" label above the pill */}
-        <p className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-[#2F73BF] leading-[1.5] tracking-normal">
+        <p className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-primary leading-[1.5] tracking-normal">
           <BookOpen className="w-3.5 h-3.5 shrink-0" strokeWidth={1.9} aria-hidden="true" />
           <span>{copy.careerGuideLabel}</span>
         </p>
@@ -57,7 +57,7 @@ export function BlogDetailHero({
         <div>
           <Link
             to={`/blog/category/${blogCategoryToSlug(post.category)}`}
-            className={`inline-flex items-center min-h-[36px] px-3.5 py-1 rounded-full text-[13px] font-semibold transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2 ${getGuideCategoryPillClass(
+            className={`inline-flex items-center min-h-[36px] px-3.5 py-1 rounded-full text-[13px] font-semibold transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${getGuideCategoryPillClass(
               post.category
             )}`}
           >
@@ -66,31 +66,31 @@ export function BlogDetailHero({
         </div>
 
         {/* 3. Title (large, brand blue, text-balance) */}
-        <h1 className="font-heading text-2xl sm:text-3xl lg:text-[2.25rem] font-bold text-[#1E4E8C] leading-[1.25] sm:leading-[1.22] text-balance tracking-normal">
+        <h1 className="font-heading text-2xl sm:text-3xl lg:text-[2.25rem] font-bold text-primary-dark leading-[1.25] sm:leading-[1.22] text-balance tracking-normal">
           {post.title}
         </h1>
 
         {/* 4. Excerpt */}
         {post.excerpt && (
-          <p className="text-base sm:text-[17px] text-[#5B6B7E] leading-relaxed max-w-3xl">
+          <p className="text-base sm:text-[17px] text-muted leading-relaxed max-w-3xl">
             {post.excerpt}
           </p>
         )}
 
         {/* 5. Meta row: author, published date, reading time */}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 pt-2 text-xs sm:text-sm text-[#5B6B7E] border-t border-[#DCEBFA]/90">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 pt-2 text-xs sm:text-sm text-muted border-t border-[#DCEBFA]/90">
           <span className="inline-flex items-center gap-1.5 font-medium text-[#1F2A37]">
-            <UserIcon className="w-4 h-4 text-[#2F73BF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <UserIcon className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{post.authorName || copy.authorFallback}</span>
           </span>
           <span className="inline-flex items-center gap-1.5 tabular-nums">
-            <Calendar className="w-4 h-4 text-[#2F73BF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Calendar className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>
               {copy.publishedPrefix} {formatLocalizedDate(post.publishedAt, lang)}
             </span>
           </span>
           <span className="inline-flex items-center gap-1.5 tabular-nums">
-            <Clock className="w-4 h-4 text-[#2F73BF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Clock className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>
               {formatStatNumber(readingMin, lang)} {common.minRead}
             </span>

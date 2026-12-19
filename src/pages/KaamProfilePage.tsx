@@ -541,7 +541,7 @@ export function KaamProfilePage() {
     <div className="page-container py-7 sm:py-10 space-y-6">
       <nav
         aria-label={common.breadcrumbAria}
-        className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E]"
+        className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted"
       >
         <Link to="/" className="hover:text-[#0F766E] transition-colors">
           {common.home}
@@ -593,7 +593,7 @@ export function KaamProfilePage() {
         {loading && (
           <div className="ui-card p-6 sm:p-8 text-center space-y-4">
             <div className="h-3 max-w-xs mx-auto rounded-full skeleton-shimmer" aria-hidden="true" />
-            <p className="text-sm font-medium text-[#5B6B7E]">{wp.loadingText}</p>
+            <p className="text-sm font-medium text-muted">{wp.loadingText}</p>
           </div>
         )}
 
@@ -695,7 +695,7 @@ export function KaamProfilePage() {
                             </span>
                             <span
                               className={`block text-xs mt-0.5 leading-[1.4] ${
-                                isAvailableTodayEffective ? 'text-white/90' : 'text-[#5B6B7E]'
+                                isAvailableTodayEffective ? 'text-white/90' : 'text-muted'
                               }`}
                             >
                               {isAvailableTodayEffective
@@ -714,7 +714,7 @@ export function KaamProfilePage() {
                           {isAvailableTodayEffective ? 'सक्रिय' : 'बन्द'}
                         </span>
                       </button>
-                      <p className="text-xs text-[#5B6B7E] leading-[1.5] tracking-normal">
+                      <p className="text-xs text-muted leading-[1.5] tracking-normal">
                         {wp.availableExpiresHint}
                       </p>
                     </div>
@@ -725,7 +725,7 @@ export function KaamProfilePage() {
               {/* Profile summary */}
               <div className="pt-2 border-t border-[#E2ECF7] space-y-4">
                 <div>
-                  <h2 className="font-heading text-xl font-bold text-[#1E4E8C]">
+                  <h2 className="font-heading text-xl font-bold text-primary-dark">
                     {profile.firstName}
                   </h2>
                   <div className="flex flex-wrap gap-1.5 mt-2">
@@ -734,7 +734,7 @@ export function KaamProfilePage() {
                       return (
                         <span
                           key={wtKey}
-                          className="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold leading-[1.4] tracking-normal"
+                          className="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#EAF3FC] text-primary-dark text-xs font-semibold leading-[1.4] tracking-normal"
                         >
                           {wt.ne}
                         </span>
@@ -745,7 +745,7 @@ export function KaamProfilePage() {
 
                 <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                   <div className="rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] p-3">
-                    <dt className="text-xs text-[#5B6B7E] font-medium">{wp.summaryLocation}</dt>
+                    <dt className="text-xs text-muted font-medium">{wp.summaryLocation}</dt>
                     <dd className="font-semibold text-[#1F2A37] mt-0.5">
                       {translateLocation(profile.district, lang)}
                       {profile.area ? `, ${profile.area}` : ''}
@@ -753,14 +753,14 @@ export function KaamProfilePage() {
                   </div>
 
                   <div className="rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] p-3">
-                    <dt className="text-xs text-[#5B6B7E] font-medium">{wp.summaryExperience}</dt>
+                    <dt className="text-xs text-muted font-medium">{wp.summaryExperience}</dt>
                     <dd className="font-semibold text-[#1F2A37] mt-0.5 leading-[1.45] tracking-normal">
                       {fieldCopy.experiences[profile.experience].ne}
                     </dd>
                   </div>
 
                   <div className="rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] p-3">
-                    <dt className="text-xs text-[#5B6B7E] font-medium">{wp.summaryPay}</dt>
+                    <dt className="text-xs text-muted font-medium">{wp.summaryPay}</dt>
                     <dd className="font-semibold text-[#1F2A37] mt-0.5 tabular-nums">
                       {formatPaySummary(profile)}
                     </dd>
@@ -782,7 +782,7 @@ export function KaamProfilePage() {
 
                 {profile.note && (
                   <div className="rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] p-3 text-sm">
-                    <p className="text-xs text-[#5B6B7E] font-medium mb-1">{wp.summaryNote}</p>
+                    <p className="text-xs text-muted font-medium mb-1">{wp.summaryNote}</p>
                     <p className="text-[#1F2A37] leading-[1.6] tracking-normal">{profile.note}</p>
                   </div>
                 )}
@@ -799,7 +799,7 @@ export function KaamProfilePage() {
                       setEditing(true);
                       setStatusMessage('');
                     }}
-                    className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#173E70] text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
+                    className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary-dark hover:bg-[#173E70] text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
                   >
                     <Edit3 className="w-4 h-4" aria-hidden="true" />
                     <span>{wp.editProfileBtn}</span>
@@ -811,7 +811,7 @@ export function KaamProfilePage() {
                     type="button"
                     disabled={togglingState}
                     onClick={handleTogglePaused}
-                    className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#2F73BF] text-[#1F2A37] text-sm font-semibold cursor-pointer disabled:opacity-60"
+                    className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-primary text-[#1F2A37] text-sm font-semibold cursor-pointer disabled:opacity-60"
                   >
                     {profile.paused ? (
                       <>
@@ -820,7 +820,7 @@ export function KaamProfilePage() {
                       </>
                     ) : (
                       <>
-                        <PauseCircle className="w-4 h-4 text-[#5B6B7E]" aria-hidden="true" />
+                        <PauseCircle className="w-4 h-4 text-muted" aria-hidden="true" />
                         <span>{wp.pauseBtn}</span>
                       </>
                     )}
@@ -851,7 +851,7 @@ export function KaamProfilePage() {
                 className={`rounded-xl border p-3.5 text-xs sm:text-sm leading-[1.55] tracking-normal ${
                   willResetToPendingOnSave
                     ? 'border-amber-300 bg-[#FEF8EA] text-[#9A5B00] font-medium'
-                    : 'border-[#DCE8F6] bg-[#F8FBFF] text-[#5B6B7E]'
+                    : 'border-[#DCE8F6] bg-[#F8FBFF] text-muted'
                 }`}
               >
                 {wp.reapprovalWarning}
@@ -1034,8 +1034,8 @@ export function KaamProfilePage() {
                       onClick={() => setPayType(pt)}
                       className={`min-h-[48px] px-3.5 py-2 rounded-xl border text-center transition-colors cursor-pointer ${
                         selected
-                          ? 'bg-[#1E4E8C] border-[#1E4E8C] text-white font-semibold'
-                          : 'bg-white border-[#DCE8F6] text-[#1F2A37] hover:border-[#2F73BF]'
+                          ? 'bg-primary-dark border-primary-dark text-white font-semibold'
+                          : 'bg-white border-[#DCE8F6] text-[#1F2A37] hover:border-primary'
                       }`}
                     >
                       <span className="block text-sm leading-[1.4] tracking-normal">
@@ -1048,7 +1048,7 @@ export function KaamProfilePage() {
 
               <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                 <div className="relative flex-1 min-w-0">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#5B6B7E]">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted">
                     रु.
                   </span>
                   <input
@@ -1094,7 +1094,7 @@ export function KaamProfilePage() {
                   en={wp.noteEn}
                   htmlFor={FIELD_INPUT_IDS.note}
                 />
-                <span className="text-xs text-[#5B6B7E] tabular-nums">
+                <span className="text-xs text-muted tabular-nums">
                   {formatStatNumber(noteRemaining, lang)} {wp.charsLeftSuffix}
                 </span>
               </div>

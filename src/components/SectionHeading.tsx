@@ -7,7 +7,7 @@ export const SECTION_H2_CLASS = 'section-title';
 export const SECTION_SUBTITLE_CLASS = 'muted-text mt-1';
 
 export const SECTION_VIEW_ALL_CLASS =
-  'group inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E4E8C] hover:text-[#2F73BF] whitespace-nowrap shrink-0 transition-colors';
+  'group inline-flex items-center gap-1.5 text-sm font-semibold text-primary-dark hover:text-primary whitespace-nowrap shrink-0 transition-colors';
 
 export function SectionHeading({
   title,

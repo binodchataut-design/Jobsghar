@@ -226,7 +226,7 @@ export function AnimatedCheckBadge() {
       initial={{ scale: 0.85, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#EAF3FC] border border-[#D3E4F6] text-[#1E4E8C] mx-auto"
+      className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#EAF3FC] border border-[#D3E4F6] text-primary-dark mx-auto"
     >
       <svg
         width="34"

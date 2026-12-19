@@ -68,7 +68,7 @@ function BigSwitchRow({
           className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
             checked && !disabled
               ? 'bg-[#0F766E]/12 text-[#0F766E]'
-              : 'bg-slate-200/70 text-[#5B6B7E]'
+              : 'bg-slate-200/70 text-muted'
           }`}
         >
           {icon}
@@ -85,7 +85,7 @@ function BigSwitchRow({
         aria-checked={checked}
         disabled={disabled || busy}
         onClick={onToggle}
-        className={`relative inline-flex items-center shrink-0 w-14 h-8 rounded-full transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E4E8C] ${
+        className={`relative inline-flex items-center shrink-0 w-14 h-8 rounded-full transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-dark ${
           disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
         } ${checked ? 'bg-[#0F766E]' : 'bg-slate-300'}`}
       >
@@ -345,7 +345,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
     <div className="page-container py-7 sm:py-10 space-y-6">
       <nav
         aria-label={common.breadcrumbAria}
-        className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E]"
+        className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted"
       >
         <Link to="/" className="hover:text-[#0F766E] transition-colors">
           {common.home}
@@ -391,27 +391,27 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
         )}
 
         {!authReady || (user && profileLoading) ? (
-          <div className="ui-card p-8 flex items-center justify-center gap-3 text-sm text-[#5B6B7E]">
+          <div className="ui-card p-8 flex items-center justify-center gap-3 text-sm text-muted">
             <Loader2 className="w-5 h-5 animate-spin text-[#0F766E] shrink-0" aria-hidden="true" />
             <span>{copy.checkingAuth}</span>
           </div>
         ) : !user ? (
           <div className="ui-card p-6 sm:p-8 text-center space-y-5">
-            <div className="w-12 h-12 rounded-2xl bg-[#EAF3FC] border border-[#DCEBFA] text-[#1E4E8C] flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-2xl bg-[#EAF3FC] border border-[#DCEBFA] text-primary-dark flex items-center justify-center mx-auto">
               <Building2 className="w-6 h-6" aria-hidden="true" />
             </div>
             <div className="space-y-2 max-w-md mx-auto">
-              <h2 className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C] leading-[1.45] tracking-normal">
+              <h2 className="font-heading text-lg sm:text-xl font-bold text-primary-dark leading-[1.45] tracking-normal">
                 {copy.gateSignedOutTitleNe}
               </h2>
-              <p className="text-sm text-[#5B6B7E] leading-[1.6]">{copy.gateSignedOutBody}</p>
+              <p className="text-sm text-muted leading-[1.6]">{copy.gateSignedOutBody}</p>
             </div>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
               <button
                 type="button"
                 disabled={authBusy}
                 onClick={() => void handleGoogleSignIn()}
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-sm font-bold cursor-pointer disabled:opacity-60 transition-colors"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-sm font-bold cursor-pointer disabled:opacity-60 transition-colors"
               >
                 {authBusy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
                 <span>{copy.signInBtn}</span>
@@ -430,10 +430,10 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
               <ShieldCheck className="w-6 h-6" aria-hidden="true" />
             </div>
             <div className="space-y-2 max-w-md mx-auto">
-              <h2 className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C] leading-[1.45]">
+              <h2 className="font-heading text-lg sm:text-xl font-bold text-primary-dark leading-[1.45]">
                 {copy.gateMissingTitle}
               </h2>
-              <p className="text-sm text-[#5B6B7E] leading-[1.6]">{copy.gateMissingBody}</p>
+              <p className="text-sm text-muted leading-[1.6]">{copy.gateMissingBody}</p>
             </div>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link
@@ -446,7 +446,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                 type="button"
                 disabled={authBusy}
                 onClick={() => void handleSignOut()}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-primary-dark cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{employerCopy.signOutBtn}</span>
@@ -470,7 +470,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
               <Link
                 to="/kaam/employer"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-sm font-bold transition-colors"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-5 py-2.5 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-sm font-bold transition-colors"
               >
                 <span>{copy.checkVerificationBtn}</span>
               </Link>
@@ -478,7 +478,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                 type="button"
                 disabled={authBusy}
                 onClick={() => void handleSignOut()}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] w-full sm:w-auto px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] w-full sm:w-auto px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-primary-dark cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{employerCopy.signOutBtn}</span>
@@ -507,13 +507,13 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
               <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <Link
                   to="/kaam/employer"
-                  className="inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs sm:text-sm font-semibold text-[#1E4E8C] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs sm:text-sm font-semibold text-primary-dark transition-colors whitespace-nowrap"
                 >
                   {copy.businessProfileBtn}
                 </Link>
                 <Link
                   to="/kaam/workers"
-                  className="inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs sm:text-sm font-semibold text-[#1E4E8C] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs sm:text-sm font-semibold text-primary-dark transition-colors whitespace-nowrap"
                 >
                   {copy.workersBoardBtn}
                 </Link>
@@ -521,7 +521,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                   type="button"
                   disabled={authBusy}
                   onClick={() => void handleSignOut()}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-[#5B6B7E] cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-muted cursor-pointer whitespace-nowrap"
                 >
                   <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{employerCopy.signOutBtn}</span>
@@ -539,18 +539,18 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
             )}
 
             {jobsLoading ? (
-              <div className="ui-card p-8 flex items-center justify-center gap-3 text-sm text-[#5B6B7E]">
+              <div className="ui-card p-8 flex items-center justify-center gap-3 text-sm text-muted">
                 <Loader2 className="w-5 h-5 animate-spin text-[#0F766E] shrink-0" aria-hidden="true" />
                 <span>{copy.loadingJobs}</span>
               </div>
             ) : jobs.length === 0 ? (
               <div className="ui-card p-7 sm:p-10 text-center space-y-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#EAF3FC] border border-[#DCEBFA] text-[#1E4E8C] flex items-center justify-center mx-auto">
+                <div className="w-12 h-12 rounded-2xl bg-[#EAF3FC] border border-[#DCEBFA] text-primary-dark flex items-center justify-center mx-auto">
                   <Briefcase className="w-6 h-6" aria-hidden="true" />
                 </div>
                 <div className="space-y-1.5 max-w-md mx-auto">
-                  <h2 className="font-heading text-lg font-bold text-[#1E4E8C]">{copy.emptyTitle}</h2>
-                  <p className="text-sm text-[#5B6B7E] leading-[1.6]">{copy.emptyBody}</p>
+                  <h2 className="font-heading text-lg font-bold text-primary-dark">{copy.emptyTitle}</h2>
+                  <p className="text-sm text-muted leading-[1.6]">{copy.emptyBody}</p>
                 </div>
                 <div>
                   <Link
@@ -627,14 +627,14 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                             </h3>
                             <Link
                               to={`/jobs/${job.slug}`}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#2F73BF] hover:text-[#1E4E8C] hover:underline whitespace-nowrap"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-dark hover:underline whitespace-nowrap"
                             >
                               <span>{copy.viewLiveJob}</span>
                               <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                             </Link>
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-[#5B6B7E] tabular-nums">
+                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-muted tabular-nums">
                             <span className={`inline-flex items-center gap-1 font-semibold ${statusInfo.color}`}>
                               {statusInfo.icon}
                               <span>{statusInfo.label}</span>
@@ -644,7 +644,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                             <span aria-hidden="true">·</span>
                             <span>{daysText}</span>
                             <span aria-hidden="true">·</span>
-                            <span className="font-semibold text-[#1E4E8C]">
+                            <span className="font-semibold text-primary-dark">
                               {copy.revealsLabel(jobMetrics.reveals)}
                             </span>
                             <span aria-hidden="true">·</span>
@@ -695,7 +695,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                             onToggle={() => void handleToggleChannel(job, 'contactWhatsapp')}
                           />
                         </div>
-                        <p className="text-xs text-[#5B6B7E] leading-[1.45]">
+                        <p className="text-xs text-muted leading-[1.45]">
                           {isClosed ? copy.closedSwitchesNote : copy.switchesHelper}
                         </p>
                       </div>
@@ -707,7 +707,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                             type="button"
                             disabled={!canExtend || Boolean(busyMap[`${job.id}:extend`])}
                             onClick={() => void handleExtendDeadline(job)}
-                            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-xs sm:text-sm font-semibold transition-colors cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed sm:whitespace-nowrap text-center max-w-full"
+                            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-primary-dark text-xs sm:text-sm font-semibold transition-colors cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed sm:whitespace-nowrap text-center max-w-full"
                           >
                             {busyMap[`${job.id}:extend`] ? (
                               <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
@@ -721,7 +721,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                         <button
                           type="button"
                           onClick={() => void openPhoneEditor(job)}
-                          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-[#1E4E8C] text-xs sm:text-sm font-semibold transition-colors cursor-pointer sm:whitespace-nowrap text-center max-w-full"
+                          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-primary-dark text-xs sm:text-sm font-semibold transition-colors cursor-pointer sm:whitespace-nowrap text-center max-w-full"
                         >
                           <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
                           <span>{copy.editPhoneBtn}</span>
@@ -783,13 +783,13 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                         >
                           <label
                             htmlFor={`edit-phone-${job.id}`}
-                            className="block text-xs sm:text-sm font-semibold text-[#1E4E8C]"
+                            className="block text-xs sm:text-sm font-semibold text-primary-dark"
                           >
                             {copy.phoneInputLabel}
                           </label>
 
                           {phoneLoadingId === job.id ? (
-                            <div className="flex items-center gap-2 text-xs text-[#5B6B7E] min-h-[44px]">
+                            <div className="flex items-center gap-2 text-xs text-muted min-h-[44px]">
                               <Loader2 className="w-4 h-4 animate-spin text-[#0F766E]" aria-hidden="true" />
                               <span>{copy.phoneLoading}</span>
                             </div>
@@ -827,7 +827,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                                     setEditingPhoneId(null);
                                     setPhoneError('');
                                   }}
-                                  className="inline-flex items-center justify-center min-h-[48px] px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] text-xs sm:text-sm font-semibold text-[#1E4E8C] cursor-pointer"
+                                  className="inline-flex items-center justify-center min-h-[48px] px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] text-xs sm:text-sm font-semibold text-primary-dark cursor-pointer"
                                 >
                                   {copy.cancelBtn}
                                 </button>

@@ -54,7 +54,7 @@ export function PaginationNav({
       {currentPage > 1 && (
         <Link
           to={buildPaginatedHref(basePath, currentPage - 1, extraQuery)}
-          className="inline-flex items-center gap-1 min-h-[40px] px-3.5 py-2 rounded-xl border border-[#E2ECF7] bg-white hover:bg-[#EAF3FC] text-xs sm:text-sm font-semibold text-[#1E4E8C] transition-colors"
+          className="inline-flex items-center gap-1 min-h-[40px] px-3.5 py-2 rounded-xl border border-[#E2ECF7] bg-white hover:bg-[#EAF3FC] text-xs sm:text-sm font-semibold text-primary-dark transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
           <span>{common.previous}</span>
@@ -68,7 +68,7 @@ export function PaginationNav({
         return (
           <span key={p} className="inline-flex items-center gap-2">
             {showEllipsis && (
-              <span className="px-1 text-sm text-[#5B6B7E]" aria-hidden="true">
+              <span className="px-1 text-sm text-muted" aria-hidden="true">
                 …
               </span>
             )}
@@ -77,8 +77,8 @@ export function PaginationNav({
               ariaCurrent={active ? 'page' : undefined}
               className={`min-w-[40px] h-10 px-3 inline-flex items-center justify-center rounded-xl text-xs sm:text-sm font-semibold tabular-nums transition-colors ${
                 active
-                  ? 'bg-[#1E4E8C] text-white'
-                  : 'border border-[#E2ECF7] bg-white hover:bg-[#EAF3FC] text-[#1E4E8C]'
+                  ? 'bg-primary-dark text-white'
+                  : 'border border-[#E2ECF7] bg-white hover:bg-[#EAF3FC] text-primary-dark'
               }`}
             >
               {formatStatNumber(p, lang)}
@@ -90,7 +90,7 @@ export function PaginationNav({
       {currentPage < totalPages && (
         <Link
           to={buildPaginatedHref(basePath, currentPage + 1, extraQuery)}
-          className="inline-flex items-center gap-1 min-h-[40px] px-3.5 py-2 rounded-xl border border-[#E2ECF7] bg-white hover:bg-[#EAF3FC] text-xs sm:text-sm font-semibold text-[#1E4E8C] transition-colors"
+          className="inline-flex items-center gap-1 min-h-[40px] px-3.5 py-2 rounded-xl border border-[#E2ECF7] bg-white hover:bg-[#EAF3FC] text-xs sm:text-sm font-semibold text-primary-dark transition-colors"
         >
           <span>{common.next}</span>
           <ChevronRight className="w-4 h-4" />

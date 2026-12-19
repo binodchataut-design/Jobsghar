@@ -60,7 +60,7 @@ export function BlogReadingProgress({
       className="fixed left-0 right-0 z-30 h-1 bg-[#EAF3FC]/90 pointer-events-none print:hidden"
     >
       <div
-        className="h-full bg-[#2F73BF] transition-[width] duration-150 ease-out motion-reduce:transition-none"
+        className="h-full bg-primary transition-[width] duration-150 ease-out motion-reduce:transition-none"
         style={{ width: `${progress}%` }}
       />
     </div>

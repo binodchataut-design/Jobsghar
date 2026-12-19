@@ -1,7 +1,7 @@
 import React from 'react';
 
 const LINK_CLASS =
-  'text-[#1E4E8C] underline underline-offset-2 hover:text-[#2F73BF] break-words';
+  'text-primary-dark underline underline-offset-2 hover:text-primary break-words';
 
 const ALLOWED_SCHEMES = /^(?:https?:|mailto:|tel:)/i;
 
@@ -189,7 +189,7 @@ export function FormattedText({
       blocks.push(
         <h3
           key={`h2-${idx}`}
-          className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C] pt-2"
+          className="font-heading text-lg sm:text-xl font-bold text-primary-dark pt-2"
         >
           {renderInlineRich(h2Match[1].trim())}
         </h3>
@@ -203,7 +203,7 @@ export function FormattedText({
       blocks.push(
         <h4
           key={`h3-${idx}`}
-          className="font-heading text-base sm:text-[17px] font-bold text-[#1E4E8C] pt-1.5"
+          className="font-heading text-base sm:text-[17px] font-bold text-primary-dark pt-1.5"
         >
           {renderInlineRich(h3Match[1].trim())}
         </h4>

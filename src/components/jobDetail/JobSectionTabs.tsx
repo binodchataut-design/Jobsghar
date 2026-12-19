@@ -36,10 +36,10 @@ export function JobSectionTabs({
                 e.preventDefault();
                 onSelect(tab.id);
               }}
-              className={`inline-flex items-center min-h-[44px] px-4 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2 ${
+              className={`inline-flex items-center min-h-[44px] px-4 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
                 active
-                  ? 'bg-[#EAF3FC] text-[#1E4E8C] border border-[#2F73BF]/40'
-                  : 'text-[#5B6B7E] border border-transparent hover:text-[#1E4E8C] hover:bg-[#F4F8FD]'
+                  ? 'bg-[#EAF3FC] text-primary-dark border border-primary/40'
+                  : 'text-muted border border-transparent hover:text-primary-dark hover:bg-[#F4F8FD]'
               }`}
             >
               {tab.label}

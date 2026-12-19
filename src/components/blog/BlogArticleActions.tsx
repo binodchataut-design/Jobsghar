@@ -59,7 +59,7 @@ export function BlogArticleActions({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-2.5">
           <div className="flex items-center gap-2 text-sm font-semibold text-[#1F2A37]">
-            <Share2 className="w-4 h-4 text-[#2F73BF]" strokeWidth={1.75} aria-hidden="true" />
+            <Share2 className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
             <span>{copy.shareThisGuide}</span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -74,7 +74,7 @@ export function BlogArticleActions({
                   itemSlug: slug,
                 })
               }
-              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.98] text-emerald-800 text-xs sm:text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.98] text-emerald-800 text-xs sm:text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               {common.whatsapp}
             </a>
@@ -89,14 +89,14 @@ export function BlogArticleActions({
                   itemSlug: slug,
                 })
               }
-              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] active:scale-[0.98] text-[#1E4E8C] text-xs sm:text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] active:scale-[0.98] text-primary-dark text-xs sm:text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               {common.facebook}
             </a>
             <button
               type="button"
               onClick={onCopy}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] active:scale-[0.98] text-[#1E4E8C] text-xs sm:text-sm font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] active:scale-[0.98] text-primary-dark text-xs sm:text-sm font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               {copied ? (
                 <Check className="w-4 h-4 text-emerald-700" strokeWidth={1.75} aria-hidden="true" />
@@ -110,7 +110,7 @@ export function BlogArticleActions({
 
         <Link
           to="/blog"
-          className="inline-flex items-center justify-center gap-2 self-start sm:self-end min-h-[44px] px-4 py-2 rounded-xl border border-[#DCEBFA] bg-white hover:bg-[#EAF3FC] text-[#1E4E8C] text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2"
+          className="inline-flex items-center justify-center gap-2 self-start sm:self-end min-h-[44px] px-4 py-2 rounded-xl border border-[#DCEBFA] bg-white hover:bg-[#EAF3FC] text-primary-dark text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
         >
           <ArrowLeft className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           <span>{copy.backToAllGuides}</span>
@@ -135,7 +135,7 @@ export function BlogArticleActions({
               type="button"
               onClick={() => handleHelpful('yes')}
               aria-pressed={helpful === 'yes'}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[76px] px-3.5 py-2 rounded-xl border border-[#DCEBFA] bg-white hover:bg-[#EAF3FC] hover:border-[#2F73BF]/50 text-[#1E4E8C] text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[76px] px-3.5 py-2 rounded-xl border border-[#DCEBFA] bg-white hover:bg-[#EAF3FC] hover:border-primary/50 text-primary-dark text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               <ThumbsUp className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>{copy.helpfulYes}</span>
@@ -144,7 +144,7 @@ export function BlogArticleActions({
               type="button"
               onClick={() => handleHelpful('no')}
               aria-pressed={helpful === 'no'}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[76px] px-3.5 py-2 rounded-xl border border-[#DCEBFA] bg-white hover:bg-[#EAF3FC] hover:border-[#2F73BF]/50 text-[#5B6B7E] hover:text-[#1E4E8C] text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[76px] px-3.5 py-2 rounded-xl border border-[#DCEBFA] bg-white hover:bg-[#EAF3FC] hover:border-primary/50 text-muted hover:text-primary-dark text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               <ThumbsDown className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>{copy.helpfulNo}</span>

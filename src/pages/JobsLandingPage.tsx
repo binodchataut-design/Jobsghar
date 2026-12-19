@@ -196,17 +196,17 @@ export function JobsLandingPage({
       {/* Breadcrumbs */}
       <nav
         aria-label={common.breadcrumbAria}
-        className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E]"
+        className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted"
       >
-        <Link to="/" className="hover:text-[#1E4E8C] transition-colors">
+        <Link to="/" className="hover:text-primary-dark transition-colors">
           {common.home}
         </Link>
         <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-        <Link to="/jobs" className="hover:text-[#1E4E8C] transition-colors">
+        <Link to="/jobs" className="hover:text-primary-dark transition-colors">
           {common.jobs}
         </Link>
         <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-        <span className="font-medium text-[#1E4E8C]">{currentCatOrLocLabel}</span>
+        <span className="font-medium text-primary-dark">{currentCatOrLocLabel}</span>
       </nav>
 
       {/* Landing Header + Unique Intro */}
@@ -220,11 +220,11 @@ export function JobsLandingPage({
         }
         topBar={
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E4E8C] bg-white px-3 py-1 rounded-lg border border-[#E2ECF7] tabular-nums">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-dark bg-white px-3 py-1 rounded-lg border border-[#E2ECF7] tabular-nums">
               {mode === 'location' ? (
-                <MapPin className="w-4 h-4 text-[#2F73BF]" strokeWidth={1.75} aria-hidden="true" />
+                <MapPin className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
               ) : (
-                <Briefcase className="w-4 h-4 text-[#2F73BF]" strokeWidth={1.75} aria-hidden="true" />
+                <Briefcase className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
               )}
               <span>
                 {formatStatNumber(totalOpenCount, lang)}{' '}
@@ -236,7 +236,7 @@ export function JobsLandingPage({
               {isSkilledField && <LanguageSwitch variant="light" />}
               <Link
                 to="/post-job"
-                className="text-xs font-semibold text-[#1E4E8C] hover:text-[#2F73BF] link-underline"
+                className="text-xs font-semibold text-primary-dark hover:text-primary link-underline"
               >
                 {copy.hiringCta}
               </Link>
@@ -253,7 +253,7 @@ export function JobsLandingPage({
                 {JOB_CATEGORY_NEPALI_INTROS['Skilled & Field']}
               </p>
               {lang === 'en' && (
-                <p className="text-base text-[#5B6B7E] leading-[1.6]">{introEnglish}</p>
+                <p className="text-base text-muted leading-[1.6]">{introEnglish}</p>
               )}
             </div>
 
@@ -263,7 +263,7 @@ export function JobsLandingPage({
                 onClick={() => setRoleFilter('')}
                 className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold border transition-colors cursor-pointer ${
                   roleFilter === ''
-                    ? 'bg-[#1E4E8C] text-white border-[#1E4E8C]'
+                    ? 'bg-primary-dark text-white border-primary-dark'
                     : 'bg-white text-[#1F2A37] border-[#DCE8F6] hover:bg-[#EAF3FC]'
                 }`}
               >
@@ -278,7 +278,7 @@ export function JobsLandingPage({
                     onClick={() => setRoleFilter(active ? '' : chip.key)}
                     className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold border transition-colors cursor-pointer ${
                       active
-                        ? 'bg-[#1E4E8C] text-white border-[#1E4E8C]'
+                        ? 'bg-primary-dark text-white border-primary-dark'
                         : 'bg-white text-[#1F2A37] border-[#DCE8F6] hover:bg-[#EAF3FC]'
                     }`}
                   >
@@ -301,12 +301,12 @@ export function JobsLandingPage({
             isSkilledField ? (
               <section className="rounded-2xl bg-[#EAF3FC]/75 border border-[#CFE2F7] p-6 sm:p-8 space-y-5">
                 <div className="flex items-start gap-3.5">
-                  <span className="w-11 h-11 rounded-xl bg-[#1E4E8C] text-white flex items-center justify-center shrink-0">
+                  <span className="w-11 h-11 rounded-xl bg-primary-dark text-white flex items-center justify-center shrink-0">
                     <Phone className="w-5 h-5" aria-hidden="true" />
                   </span>
                   <div className="space-y-2 min-w-0">
                     <h2
-                      className={`font-heading text-lg sm:text-xl font-bold text-[#1E4E8C] ${
+                      className={`font-heading text-lg sm:text-xl font-bold text-primary-dark ${
                         lang === 'ne' ? 'leading-[1.45]' : 'leading-snug'
                       }`}
                     >
@@ -320,15 +320,15 @@ export function JobsLandingPage({
                       {copy.skilledEmptyBody}
                     </p>
                     {lang === 'en' ? (
-                      <div lang="ne" className="pt-1 space-y-0.5 text-sm text-[#5B6B7E] leading-[1.55]">
-                        <p className="font-semibold text-[#1E4E8C]/90">
+                      <div lang="ne" className="pt-1 space-y-0.5 text-sm text-muted leading-[1.55]">
+                        <p className="font-semibold text-primary-dark/90">
                           {SITE_COPY.ne.jobsLanding.skilledEmptyTitle}
                         </p>
                         <p>{SITE_COPY.ne.jobsLanding.skilledEmptyBody}</p>
                       </div>
                     ) : (
-                      <div lang="en" className="pt-1 space-y-0.5 text-sm text-[#5B6B7E] leading-relaxed">
-                        <p className="font-semibold text-[#1E4E8C]/90">
+                      <div lang="en" className="pt-1 space-y-0.5 text-sm text-muted leading-relaxed">
+                        <p className="font-semibold text-primary-dark/90">
                           {SITE_COPY.en.jobsLanding.skilledEmptyTitle}
                         </p>
                         <p>{SITE_COPY.en.jobsLanding.skilledEmptyBody}</p>
@@ -340,7 +340,7 @@ export function JobsLandingPage({
                 <div className="flex flex-wrap gap-3">
                   <Link
                     to="/kaam/post"
-                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] text-white text-sm font-semibold whitespace-nowrap transition-colors"
+                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-primary-dark hover:bg-primary text-white text-sm font-semibold whitespace-nowrap transition-colors"
                   >
                     <span>{copy.skilledEmptyCta}</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -399,7 +399,7 @@ export function JobsLandingPage({
 
               return (
                 <section className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#5B6B7E]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-muted">
                     <p className="tabular-nums">
                       {copy.showingPage}{' '}
                       <span className="font-semibold text-[#1F2A37]">
@@ -418,7 +418,7 @@ export function JobsLandingPage({
                           ? `/jobs?category=${encodeURIComponent(category!)}`
                           : `/jobs?location=${encodeURIComponent(district!)}`
                       }
-                      className="text-xs font-semibold text-[#2F73BF] hover:text-[#1E4E8C] link-underline"
+                      className="text-xs font-semibold text-primary hover:text-primary-dark link-underline"
                     >
                       {copy.filterWithSearch} &rarr;
                     </Link>
@@ -500,7 +500,7 @@ export function JobsLandingPage({
       <RevealSection>
         <section className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
           <div className="ui-card p-6 space-y-4">
-            <h2 className="card-title text-[#1E4E8C]">
+            <h2 className="card-title text-primary-dark">
               {mode === 'category' ? copy.relatedCategoriesTitle : copy.exploreCategoriesTitle}
             </h2>
             <div className="flex flex-wrap gap-2">
@@ -510,7 +510,7 @@ export function JobsLandingPage({
                   <Link
                     key={cat}
                     to={`/jobs/category/${jobCategoryToSlug(cat)}`}
-                    className="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#E2ECF7] hover:border-[#2F73BF]/60 text-xs sm:text-sm font-medium text-[#1E4E8C] transition-all"
+                    className="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#E2ECF7] hover:border-primary/60 text-xs sm:text-sm font-medium text-primary-dark transition-all"
                   >
                     <JobCategoryIcon
                       category={cat}
@@ -519,7 +519,7 @@ export function JobsLandingPage({
                     />
                     <span>{translateJobCategory(cat, lang)}</span>
                     {typeof count === 'number' && count > 0 && (
-                      <span className="text-xs text-[#2F73BF] tabular-nums">
+                      <span className="text-xs text-primary tabular-nums">
                         ({formatStatNumber(count, lang)})
                       </span>
                     )}
@@ -530,7 +530,7 @@ export function JobsLandingPage({
           </div>
 
           <div className="ui-card p-6 space-y-4">
-            <h2 className="card-title text-[#1E4E8C]">
+            <h2 className="card-title text-primary-dark">
               {mode === 'location'
                 ? `${copy.nearbyDistrictsPrefix} ${displayDistrict}`
                 : copy.popularDistrictsTitle}
@@ -542,12 +542,12 @@ export function JobsLandingPage({
                   <Link
                     key={dist}
                     to={`/jobs/location/${districtToSlug(dist)}`}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#E2ECF7] hover:border-[#2F73BF]/60 text-xs sm:text-sm font-medium text-[#1E4E8C] transition-all"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#E2ECF7] hover:border-primary/60 text-xs sm:text-sm font-medium text-primary-dark transition-all"
                   >
-                    <MapPin className="w-4 h-4 text-[#2F73BF]" strokeWidth={1.75} aria-hidden="true" />
+                    <MapPin className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
                     <span>{translateLocation(dist, lang)}</span>
                     {typeof count === 'number' && count > 0 && (
-                      <span className="text-xs text-[#2F73BF] tabular-nums">
+                      <span className="text-xs text-primary tabular-nums">
                         ({formatStatNumber(count, lang)})
                       </span>
                     )}

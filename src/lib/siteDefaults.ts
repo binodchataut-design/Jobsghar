@@ -62,8 +62,8 @@ export const ANNOUNCEMENT_COLOR_STYLES: Record<
 > = {
   blue: {
     label: 'Mild Blue (Default)',
-    barClass: 'bg-[#1E4E8C] text-white border-[#163B6B]',
-    swatchClass: 'bg-[#1E4E8C]',
+    barClass: 'bg-primary-dark text-white border-[#163B6B]',
+    swatchClass: 'bg-primary-dark',
   },
   amber: {
     label: 'Warm Amber',

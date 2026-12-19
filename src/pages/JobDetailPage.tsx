@@ -345,7 +345,7 @@ export function JobDetailPage({
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
         <div className="ui-card p-10 text-center space-y-4">
           <LazyIllustration name="notFound" eager />
-          <h1 className="section-title text-[#1E4E8C]">{copy.notFoundTitle}</h1>
+          <h1 className="section-title text-primary-dark">{copy.notFoundTitle}</h1>
           <p className="muted-text">{copy.notFoundBody}</p>
           <Link to="/jobs" className="btn-primary">
             <ArrowLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />{' '}
@@ -563,22 +563,22 @@ export function JobDetailPage({
         return (
           <nav
             aria-label={common.breadcrumbAria}
-            className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E] mb-2"
+            className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted mb-2"
           >
-            <Link to="/kaam" className={`hover:text-[#1E4E8C] transition-colors font-medium ${neCls}`}>
+            <Link to="/kaam" className={`hover:text-primary-dark transition-colors font-medium ${neCls}`}>
               {SITE_COPY[lang].nav.kaam}
             </Link>
             <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <Link
               to={`/kaam/${kaamWorkKey}`}
-              className={`hover:text-[#1E4E8C] transition-colors font-medium ${neCls}`}
+              className={`hover:text-primary-dark transition-colors font-medium ${neCls}`}
             >
               {kaamWorkLabel}
             </Link>
             <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <Link
               to={`/kaam/${kaamWorkKey}/${kaamDist.districtSlug}`}
-              className={`font-semibold text-[#1E4E8C] hover:text-[#2F73BF] transition-colors truncate max-w-[240px] ${neCls}`}
+              className={`font-semibold text-primary-dark hover:text-primary transition-colors truncate max-w-[240px] ${neCls}`}
             >
               {kaamDistLabel}
             </Link>
@@ -593,10 +593,10 @@ export function JobDetailPage({
               : '/jobs'
           }
           onClick={handleBackClick}
-          className={`group inline-flex items-center gap-1.5 min-h-[44px] -my-3 text-sm font-medium transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2 ${
+          className={`group inline-flex items-center gap-1.5 min-h-[44px] -my-3 text-sm font-medium transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
             isSkilledField
-              ? 'text-[#1E4E8C] hover:text-[#2F73BF]'
-              : 'text-[#2F73BF] hover:text-[#1E4E8C]'
+              ? 'text-primary-dark hover:text-primary'
+              : 'text-primary hover:text-primary-dark'
           }`}
         >
           <ArrowLeft
@@ -636,12 +636,12 @@ export function JobDetailPage({
       {expired && similarOpenJobs.length > 0 && (
         <section className="mb-6 rounded-2xl border border-[#DCEBFA] bg-[#F8FBFF] p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C]">
+            <h2 className="font-heading text-lg sm:text-xl font-bold text-primary-dark">
               {copy.similarOpenJobs}
             </h2>
             <Link
               to={categoryPath}
-              className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C] min-h-[44px]"
+              className="group inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-dark min-h-[44px]"
             >
               <span className="link-underline">{copy.seeAllCategoryJobs(translatedCategory)}</span>
               <ArrowRight
@@ -787,7 +787,7 @@ export function JobDetailPage({
                     className="bg-white rounded-2xl border border-[#D3E4F6] shadow-[0_4px_16px_rgba(30,78,140,0.06)] p-6 sm:p-8 space-y-4"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-[#1E4E8C]">
+                      <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-primary-dark">
                         <IconBadge size="sm" tone="amber">
                           <Phone className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
                         </IconBadge>
@@ -797,7 +797,7 @@ export function JobDetailPage({
 
                     {kaamContactUnavailable ? (
                       <p
-                        className={`rounded-xl bg-[#F8FAFC] border border-[#E2ECF7] px-4 py-3 text-sm sm:text-base font-medium text-[#5B6B7E] ${
+                        className={`rounded-xl bg-[#F8FAFC] border border-[#E2ECF7] px-4 py-3 text-sm sm:text-base font-medium text-muted ${
                           lang === 'ne' ? 'leading-[1.6] tracking-normal' : ''
                         }`}
                       >
@@ -807,7 +807,7 @@ export function JobDetailPage({
                       <>
                         {!kaamRevealed && (
                           <p
-                            className={`text-xs sm:text-sm text-[#5B6B7E] ${
+                            className={`text-xs sm:text-sm text-muted ${
                               lang === 'ne' ? 'leading-[1.5] tracking-normal' : ''
                             }`}
                           >
@@ -834,7 +834,7 @@ export function JobDetailPage({
                           ) : kaamRevealed?.telHref ? (
                             <a
                               href={kaamRevealed.telHref}
-                              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] text-white text-base font-semibold tabular-nums transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-primary-dark hover:bg-primary active:scale-[0.98] text-white text-base font-semibold tabular-nums transition-all focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
                             >
                               <Phone className="w-5 h-5 shrink-0" strokeWidth={2} aria-hidden="true" />
                               <span>{kaamRevealed.phone}</span>
@@ -852,7 +852,7 @@ export function JobDetailPage({
                                 });
                                 void triggerKaamReveal('call', true);
                               }}
-                              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] disabled:opacity-70 text-white text-base font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-primary-dark hover:bg-primary active:scale-[0.98] disabled:opacity-70 text-white text-base font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
                             >
                               {kaamLoadingChannel === 'call' ? (
                                 <Loader2 className="w-5 h-5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
@@ -873,7 +873,7 @@ export function JobDetailPage({
                                 href={kaamRevealed.waHref}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
                               >
                                 <WhatsAppIcon />
                                 <span>{copy.openWhatsappBtn}</span>
@@ -891,7 +891,7 @@ export function JobDetailPage({
                                   });
                                   void triggerKaamReveal('whatsapp', true);
                                 }}
-                                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-70 text-white text-base font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-70 text-white text-base font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
                               >
                                 {kaamLoadingChannel === 'whatsapp' ? (
                                   <Loader2 className="w-5 h-5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
@@ -918,7 +918,7 @@ export function JobDetailPage({
                             <button
                               type="button"
                               onClick={() => retryKaamReveal()}
-                              className="font-semibold underline text-[#1E4E8C] cursor-pointer min-h-[32px]"
+                              className="font-semibold underline text-primary-dark cursor-pointer min-h-[32px]"
                             >
                               {copy.retryBtn}
                             </button>
@@ -939,13 +939,13 @@ export function JobDetailPage({
                       <div className="pl-7 flex flex-wrap items-center justify-between gap-2">
                         <Link
                           to="/blog/how-to-spot-fake-job-offers-and-stay-safe"
-                          className="text-sm font-semibold text-[#1E4E8C] underline underline-offset-2 hover:text-[#2F73BF]"
+                          className="text-sm font-semibold text-primary-dark underline underline-offset-2 hover:text-primary"
                         >
                           {copy.skilledSafetyGuideLink}
                         </Link>
                         <Link
                           to={`/contact?subject=${encodeURIComponent(`Report job: ${job.slug}`)}`}
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5B6B7E] hover:text-[#1E4E8C] underline-offset-2 hover:underline py-1"
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-primary-dark underline-offset-2 hover:underline py-1"
                         >
                           <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                           <span>{copy.reportThisJob}</span>
@@ -970,7 +970,7 @@ export function JobDetailPage({
                         className="bg-white rounded-2xl border border-[#D3E4F6] shadow-[0_4px_16px_rgba(30,78,140,0.06)] p-6 sm:p-8 space-y-4"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-[#1E4E8C]">
+                          <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-primary-dark">
                             <IconBadge size="sm" tone="amber">
                               <Phone className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
                             </IconBadge>
@@ -979,7 +979,7 @@ export function JobDetailPage({
                           <a
                             href={telHref}
                             onClick={() => recordContactTap(job, 'call')}
-                            className="text-sm sm:text-base font-bold text-[#1E4E8C] tabular-nums hover:underline"
+                            className="text-sm sm:text-base font-bold text-primary-dark tabular-nums hover:underline"
                           >
                             {safeContactPhone}
                           </a>
@@ -1005,7 +1005,7 @@ export function JobDetailPage({
                               });
                               recordContactTap(job, 'call');
                             }}
-                            className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                            className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-primary-dark hover:bg-primary active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
                           >
                             <Phone className="w-5 h-5 shrink-0" strokeWidth={2} aria-hidden="true" />
                             <span>{copy.callEmployer}</span>
@@ -1025,7 +1025,7 @@ export function JobDetailPage({
                                 });
                                 recordContactTap(job, 'whatsapp');
                               }}
-                              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
                             >
                               <WhatsAppIcon />
                               <span>{copy.whatsappEmployer}</span>
@@ -1044,7 +1044,7 @@ export function JobDetailPage({
                                 });
                                 recordContactTap(job, 'viber');
                               }}
-                              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-[#7360F2] hover:bg-[#5F4CE0] active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-[#7360F2] hover:bg-[#5F4CE0] active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
                             >
                               <ViberIcon />
                               <span>{copy.viberEmployer}</span>
@@ -1064,13 +1064,13 @@ export function JobDetailPage({
                           <div className="pl-7 flex flex-wrap items-center justify-between gap-2">
                             <Link
                               to="/blog/how-to-spot-fake-job-offers-and-stay-safe"
-                              className="text-sm font-semibold text-[#1E4E8C] underline underline-offset-2 hover:text-[#2F73BF]"
+                              className="text-sm font-semibold text-primary-dark underline underline-offset-2 hover:text-primary"
                             >
                               {copy.skilledSafetyGuideLink}
                             </Link>
                             <Link
                               to={`/contact?subject=${encodeURIComponent(`Report job: ${job.slug}`)}`}
-                              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5B6B7E] hover:text-[#1E4E8C] underline-offset-2 hover:underline py-1"
+                              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-primary-dark underline-offset-2 hover:underline py-1"
                             >
                               <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                               <span>{copy.reportThisJob}</span>
@@ -1091,7 +1091,7 @@ export function JobDetailPage({
                     style={{ scrollMarginTop: `${sectionScrollMarginTopPx}px` }}
                     className="bg-[#EAF3FC] rounded-2xl border border-[#D3E4F6] p-6 sm:p-8 space-y-5"
                   >
-                    <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-[#1E4E8C]">
+                    <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-primary-dark">
                       <IconBadge size="sm" tone="blue">
                         <Send className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
                       </IconBadge>
@@ -1120,7 +1120,7 @@ export function JobDetailPage({
                               placement: 'main',
                             })
                           }
-                          className="btn-primary bg-[#1E4E8C] hover:bg-[#2F73BF]"
+                          className="btn-primary bg-primary-dark hover:bg-primary"
                         >
                           <ExternalLink className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                           <span>{copy.applyOnline}</span>
@@ -1135,7 +1135,7 @@ export function JobDetailPage({
                             {copy.applyHelperPrepPrefix}
                             <Link
                               to="/resume-builder"
-                              className="font-semibold text-[#1E4E8C] underline underline-offset-2 hover:text-[#2F73BF]"
+                              className="font-semibold text-primary-dark underline underline-offset-2 hover:text-primary"
                             >
                               {copy.applyHelperPrepLink}
                             </Link>
@@ -1147,9 +1147,9 @@ export function JobDetailPage({
                       )}
 
                       <div className="flex flex-wrap items-center justify-between gap-3">
-                        <p className="flex items-start gap-2.5 text-xs sm:text-sm text-[#5B6B7E] leading-relaxed">
+                        <p className="flex items-start gap-2.5 text-xs sm:text-sm text-muted leading-relaxed">
                           <ShieldCheck
-                            className="w-4 h-4 text-[#2F73BF] shrink-0 mt-0.5"
+                            className="w-4 h-4 text-primary shrink-0 mt-0.5"
                             strokeWidth={1.75}
                             aria-hidden="true"
                           />
@@ -1158,7 +1158,7 @@ export function JobDetailPage({
 
                         <Link
                           to={`/contact?subject=${encodeURIComponent(`Report job: ${job.slug}`)}`}
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5B6B7E] hover:text-[#1E4E8C] underline-offset-2 hover:underline py-1"
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-primary-dark underline-offset-2 hover:underline py-1"
                         >
                           <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                           <span>{copy.reportThisJob}</span>
@@ -1191,7 +1191,7 @@ export function JobDetailPage({
                 <h2>{copy.safetyTitle}</h2>
               </div>
 
-              <ul className="space-y-2 list-disc pl-4 text-xs sm:text-sm text-[#5B6B7E] leading-relaxed">
+              <ul className="space-y-2 list-disc pl-4 text-xs sm:text-sm text-muted leading-relaxed">
                 {copy.safetyBullets.map((bullet, idx) => (
                   <li key={idx}>{bullet}</li>
                 ))}
@@ -1204,7 +1204,7 @@ export function JobDetailPage({
                   aria-haspopup="menu"
                   aria-controls={reportMenuId}
                   onClick={() => setReportMenuOpen((prev) => !prev)}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#E2ECF7] hover:border-[#2F73BF] text-xs sm:text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C] transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#2F73BF] focus-visible:outline-offset-2"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#E2ECF7] hover:border-primary text-xs sm:text-sm font-semibold text-primary hover:text-primary-dark transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                 >
                   <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>{copy.reportThisJob}</span>
@@ -1231,7 +1231,7 @@ export function JobDetailPage({
                           key={choice.en}
                           to={`/contact?subject=${encodeURIComponent(subjectVal)}`}
                           onClick={() => setReportMenuOpen(false)}
-                          className="flex items-center min-h-[44px] px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-[#1E4E8C] transition-colors"
+                          className="flex items-center min-h-[44px] px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-primary-dark transition-colors"
                         >
                           {choice.label}
                         </Link>
@@ -1247,11 +1247,11 @@ export function JobDetailPage({
               <IconBadge size="sm" tone="amber">
                 <FileText className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
               </IconBadge>
-              <h2 className="card-title text-[#1E4E8C]">{copy.cvCtaHeading}</h2>
+              <h2 className="card-title text-primary-dark">{copy.cvCtaHeading}</h2>
               <p className="text-sm text-[#1F2A37] leading-relaxed">{copy.cvCtaBody}</p>
               <Link
                 to="/resume-builder"
-                className="group w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 active:scale-[0.98] text-[#1F2A37] text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#1E4E8C] focus-visible:outline-offset-2"
+                className="group w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 active:scale-[0.98] text-[#1F2A37] text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
               >
                 <span>{copy.buildYourCv}</span>
                 <ArrowRight
@@ -1276,12 +1276,12 @@ export function JobDetailPage({
               {moreCategoryJobs.length > 0 && (
                 <section className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="section-title text-xl sm:text-2xl text-[#1E4E8C]">
+                    <h2 className="section-title text-xl sm:text-2xl text-primary-dark">
                       {copy.moreCategoryJobs(translatedCategory)}
                     </h2>
                     <Link
                       to={categoryPath}
-                      className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C]"
+                      className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-primary hover:text-primary-dark"
                     >
                       <span className="link-underline">
                         {copy.seeAllCategoryJobs(translatedCategory)}
@@ -1304,12 +1304,12 @@ export function JobDetailPage({
               {moreDistrictJobs.length > 0 && (
                 <section className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="section-title text-xl sm:text-2xl text-[#1E4E8C]">
+                    <h2 className="section-title text-xl sm:text-2xl text-primary-dark">
                       {copy.moreDistrictJobs(translatedDistrict)}
                     </h2>
                     <Link
                       to={districtPath}
-                      className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C]"
+                      className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-primary hover:text-primary-dark"
                     >
                       <span className="link-underline">
                         {copy.seeAllDistrictJobs(translatedDistrict)}
@@ -1334,12 +1334,12 @@ export function JobDetailPage({
                 latestOpenJobs.length > 0 && (
                   <section className="space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <h2 className="section-title text-xl sm:text-2xl text-[#1E4E8C]">
+                      <h2 className="section-title text-xl sm:text-2xl text-primary-dark">
                         {copy.latestOpenJobs}
                       </h2>
                       <Link
                         to={isSkilledField ? '/kaam' : '/jobs'}
-                        className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-[#2F73BF] hover:text-[#1E4E8C]"
+                        className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-primary hover:text-primary-dark"
                       >
                         <span className="link-underline">
                           {isSkilledField ? copy.backToKaam : copy.seeAllJobs}

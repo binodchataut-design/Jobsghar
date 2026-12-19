@@ -28,18 +28,18 @@ export function JobsSidebar({
         {/* 1. Build your free CV */}
         <Link
           to="/resume-builder"
-          className="group block rounded-2xl bg-white border border-[#E2ECF7] hover:border-[#2F73BF] p-4 shadow-[0_2px_10px_rgba(30,78,140,0.05)] hover:shadow-[0_6px_18px_rgba(30,78,140,0.1)] transition-all"
+          className="group block rounded-2xl bg-white border border-[#E2ECF7] hover:border-primary p-4 shadow-[0_2px_10px_rgba(30,78,140,0.05)] hover:shadow-[0_6px_18px_rgba(30,78,140,0.1)] transition-all"
         >
           <div className="flex items-start gap-3">
-            <span className="w-10 h-10 rounded-xl bg-[#EAF3FC] text-[#1E4E8C] flex items-center justify-center shrink-0">
+            <span className="w-10 h-10 rounded-xl bg-[#EAF3FC] text-primary-dark flex items-center justify-center shrink-0">
               <FileText className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="font-heading text-sm font-bold text-[#1E4E8C] group-hover:text-[#2F73BF] flex items-center justify-between gap-2 leading-[1.4]">
+              <p className="font-heading text-sm font-bold text-primary-dark group-hover:text-primary flex items-center justify-between gap-2 leading-[1.4]">
                 <span>{copy.sidebarCvTitle}</span>
                 <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </p>
-              <p className="text-xs text-[#5B6B7E] leading-[1.5] mt-1">{copy.sidebarCvDesc}</p>
+              <p className="text-xs text-muted leading-[1.5] mt-1">{copy.sidebarCvDesc}</p>
             </div>
           </div>
         </Link>
@@ -49,36 +49,36 @@ export function JobsSidebar({
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="w-full text-left group block rounded-2xl bg-white border border-[#E2ECF7] hover:border-[#2F73BF] p-4 shadow-[0_2px_10px_rgba(30,78,140,0.05)] hover:shadow-[0_6px_18px_rgba(30,78,140,0.1)] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF]"
+            className="w-full text-left group block rounded-2xl bg-white border border-[#E2ECF7] hover:border-primary p-4 shadow-[0_2px_10px_rgba(30,78,140,0.05)] hover:shadow-[0_6px_18px_rgba(30,78,140,0.1)] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <div className="flex items-start gap-3">
-              <span className="w-10 h-10 rounded-xl bg-[#EAF3FC] text-[#2F73BF] flex items-center justify-center shrink-0">
+              <span className="w-10 h-10 rounded-xl bg-[#EAF3FC] text-primary flex items-center justify-center shrink-0">
                 <FileSearch className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="font-heading text-sm font-bold text-[#1E4E8C] group-hover:text-[#2F73BF] flex items-center justify-between gap-2 leading-[1.4]">
+                <p className="font-heading text-sm font-bold text-primary-dark group-hover:text-primary flex items-center justify-between gap-2 leading-[1.4]">
                   <span>{copy.sidebarCheckCvTitle}</span>
                   <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </p>
-                <p className="text-xs text-[#5B6B7E] leading-[1.5] mt-1">{copy.sidebarCheckCvDesc}</p>
+                <p className="text-xs text-muted leading-[1.5] mt-1">{copy.sidebarCheckCvDesc}</p>
               </div>
             </div>
           </button>
         ) : (
           <Link
             to={checkCvTo}
-            className="group block rounded-2xl bg-white border border-[#E2ECF7] hover:border-[#2F73BF] p-4 shadow-[0_2px_10px_rgba(30,78,140,0.05)] hover:shadow-[0_6px_18px_rgba(30,78,140,0.1)] transition-all"
+            className="group block rounded-2xl bg-white border border-[#E2ECF7] hover:border-primary p-4 shadow-[0_2px_10px_rgba(30,78,140,0.05)] hover:shadow-[0_6px_18px_rgba(30,78,140,0.1)] transition-all"
           >
             <div className="flex items-start gap-3">
-              <span className="w-10 h-10 rounded-xl bg-[#EAF3FC] text-[#2F73BF] flex items-center justify-center shrink-0">
+              <span className="w-10 h-10 rounded-xl bg-[#EAF3FC] text-primary flex items-center justify-center shrink-0">
                 <FileSearch className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="font-heading text-sm font-bold text-[#1E4E8C] group-hover:text-[#2F73BF] flex items-center justify-between gap-2 leading-[1.4]">
+                <p className="font-heading text-sm font-bold text-primary-dark group-hover:text-primary flex items-center justify-between gap-2 leading-[1.4]">
                   <span>{copy.sidebarCheckCvTitle}</span>
                   <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </p>
-                <p className="text-xs text-[#5B6B7E] leading-[1.5] mt-1">{copy.sidebarCheckCvDesc}</p>
+                <p className="text-xs text-muted leading-[1.5] mt-1">{copy.sidebarCheckCvDesc}</p>
               </div>
             </div>
           </Link>
@@ -94,11 +94,11 @@ export function JobsSidebar({
               <Briefcase className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="font-heading text-sm font-bold text-[#1F2A37] group-hover:text-[#1E4E8C] flex items-center justify-between gap-2 leading-[1.4]">
+              <p className="font-heading text-sm font-bold text-[#1F2A37] group-hover:text-primary-dark flex items-center justify-between gap-2 leading-[1.4]">
                 <span>{copy.sidebarPostJobTitle}</span>
                 <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </p>
-              <p className="text-xs text-[#5B6B7E] leading-[1.5] mt-1">{copy.sidebarPostJobDesc}</p>
+              <p className="text-xs text-muted leading-[1.5] mt-1">{copy.sidebarPostJobDesc}</p>
             </div>
           </div>
         </Link>
@@ -159,9 +159,9 @@ export function JobsMobileActionStrip({
         <div className="flex items-stretch gap-2.5 min-w-max">
           <Link
             to="/resume-builder"
-            className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] text-[#1E4E8C] text-xs font-semibold shadow-2xs whitespace-nowrap"
+            className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] text-primary-dark text-xs font-semibold shadow-2xs whitespace-nowrap"
           >
-            <FileText className="w-4 h-4 text-[#2F73BF] shrink-0" aria-hidden="true" />
+            <FileText className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
             <span>{copy.sidebarCvTitle}</span>
           </Link>
 
@@ -169,17 +169,17 @@ export function JobsMobileActionStrip({
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#2F73BF] text-[#1E4E8C] text-xs font-semibold shadow-2xs whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF]"
+              className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] hover:border-primary text-primary-dark text-xs font-semibold shadow-2xs whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <FileSearch className="w-4 h-4 text-[#2F73BF] shrink-0" aria-hidden="true" />
+              <FileSearch className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
               <span>{copy.sidebarCheckCvTitle}</span>
             </button>
           ) : (
             <Link
               to={checkCvTo}
-              className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] text-[#1E4E8C] text-xs font-semibold shadow-2xs whitespace-nowrap"
+              className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] text-primary-dark text-xs font-semibold shadow-2xs whitespace-nowrap"
             >
-              <FileSearch className="w-4 h-4 text-[#2F73BF] shrink-0" aria-hidden="true" />
+              <FileSearch className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
               <span>{copy.sidebarCheckCvTitle}</span>
             </Link>
           )}

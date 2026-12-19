@@ -1,12 +1,32 @@
 @import "tailwindcss";
 
+/*
+ * Brand tokens: the single place where fonts and core colours are defined.
+ * Tailwind exposes these as CSS variables (var(--color-primary) …) and as
+ * utilities (bg-primary, text-primary-dark, text-muted …).
+ * Fonts are self-hosted via @fontsource (imported in src/main.tsx).
+ */
 @theme {
-  --font-hero: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
-  --font-heading: "Poppins", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
-  --font-sans: "Inter", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
-  --font-nepali: "Noto Sans Devanagari", "Inter", system-ui, sans-serif;
+  --font-hero: "Mukta", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-heading: "Mukta", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-sans: "Mukta", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-nepali: "Mukta", "Noto Sans Devanagari", system-ui, sans-serif;
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.45;
+
+  /* Primary buttons & links (white text on primary passes WCAG AA) */
+  --color-primary: #2F73BF;
+  /* Primary hover / dark brand blue */
+  --color-primary-dark: #1E4E8C;
+  --color-on-primary: #FFFFFF;
+  /* Muted body text (5.3:1 on white) */
+  --color-muted: #5B6B7E;
+}
+
+:root {
+  /* Small UI motion */
+  --motion-fast: 150ms;
+  --motion-lift: -2px;
 }
 
 @layer base {
@@ -44,7 +64,7 @@
   }
 
   .page-title {
-    @apply font-heading text-3xl sm:text-4xl font-bold text-[#1E4E8C] leading-tight;
+    @apply font-heading text-3xl sm:text-4xl font-bold text-primary-dark leading-tight;
   }
 
   .section-title {
@@ -60,7 +80,7 @@
   }
 
   .muted-text {
-    @apply text-sm sm:text-base text-[#5B6B7E];
+    @apply text-sm sm:text-base text-muted;
   }
 
   .ui-card {
@@ -68,15 +88,15 @@
   }
 
   .ui-card-interactive {
-    @apply bg-white rounded-2xl border border-[#E2ECF7] shadow-[0_1px_4px_rgba(30,78,140,0.04)] hover:shadow-[0_10px_28px_rgba(30,78,140,0.11)] hover:border-[#2F73BF] hover:-translate-y-[3px] transition-all duration-200;
+    @apply bg-white rounded-2xl border border-[#E2ECF7] shadow-[0_1px_4px_rgba(30,78,140,0.04)] hover:shadow-[0_10px_28px_rgba(30,78,140,0.11)] hover:border-primary;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer disabled:opacity-50 disabled:active:scale-100;
+    @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm font-semibold whitespace-nowrap cursor-pointer disabled:opacity-50;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-white border border-[#2F73BF] hover:bg-[#EAF3FC] text-[#1E4E8C] text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer disabled:opacity-50 disabled:active:scale-100;
+    @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-white border border-primary hover:bg-[#EAF3FC] text-primary-dark text-sm font-semibold whitespace-nowrap cursor-pointer disabled:opacity-50;
   }
 
   .link-underline {
@@ -109,6 +129,36 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* Lucide icons: consistent 1.75 stroke site-wide (Tailwind stroke-* utilities can still override) */
+@layer base {
+  svg.lucide {
+    stroke-width: 1.75;
+  }
+}
+
+/* Small UI motion for shared buttons & cards — CSS only, off for reduced-motion users */
+@media (prefers-reduced-motion: no-preference) {
+  .btn-primary,
+  .btn-secondary,
+  .ui-card-interactive {
+    transition-property: color, background-color, border-color, box-shadow, transform;
+    transition-duration: var(--motion-fast);
+    transition-timing-function: ease-out;
+  }
+
+  .btn-primary:not(:disabled):hover,
+  .btn-secondary:not(:disabled):hover,
+  .ui-card-interactive:hover {
+    transform: translateY(var(--motion-lift));
+  }
+}
+
+/* Visible keyboard focus ring on every link and button (unlayered so it always shows) */
+:where(a, button, [role="button"], summary):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 /* Subtle decorative hero ridge float & skeleton shimmer */

@@ -124,10 +124,10 @@ export function EmployersQueuePanel({
     <div className="space-y-6">
       <div className="space-y-3">
         <div>
-          <h2 className="font-heading text-lg font-bold text-[#1E4E8C]">
+          <h2 className="font-heading text-lg font-bold text-primary-dark">
             Pending Employers ({pendingEmployers.length})
           </h2>
-          <p className="text-xs sm:text-sm text-[#5B6B7E]">
+          <p className="text-xs sm:text-sm text-muted">
             Check each business PAN manually on IRD before marking it PAN verified.
           </p>
         </div>
@@ -137,7 +137,7 @@ export function EmployersQueuePanel({
             <p className="text-sm font-semibold text-[#1F2A37]">
               No pending employer verifications right now
             </p>
-            <p className="text-xs text-[#5B6B7E]">
+            <p className="text-xs text-muted">
               Employers submitting /kaam/employer will appear here for PAN verification.
             </p>
           </div>
@@ -153,7 +153,7 @@ export function EmployersQueuePanel({
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-heading text-base font-bold text-[#1E4E8C]">
+                        <h3 className="font-heading text-base font-bold text-primary-dark">
                           {emp.businessName}
                         </h3>
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FEF3DC] text-[#9A5B00] border border-[#F5A623]/40">
@@ -161,13 +161,13 @@ export function EmployersQueuePanel({
                           <span>Waiting for PAN verification</span>
                         </span>
                       </div>
-                      <p className="text-xs sm:text-sm text-[#5B6B7E]">
+                      <p className="text-xs sm:text-sm text-muted">
                         Contact: <strong className="text-[#1F2A37]">{emp.contactName}</strong> ·{' '}
                         Phone:{' '}
                         <strong className="text-[#1F2A37] tabular-nums">{emp.phone}</strong> ·{' '}
                         District: <strong className="text-[#1F2A37]">{emp.district}</strong>
                       </p>
-                      <p className="text-xs text-[#5B6B7E] tabular-nums">
+                      <p className="text-xs text-muted tabular-nums">
                         Updated: {formatDateLabel(emp.updatedAt || emp.createdAt)} · UID:{' '}
                         <span className="font-mono">{emp.id.slice(-8)}</span>
                       </p>
@@ -176,14 +176,14 @@ export function EmployersQueuePanel({
 
                   <div className="rounded-xl border border-[#CBEAD7] bg-[#F4FBF7] p-3 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="text-xs font-semibold text-[#5B6B7E]">PAN:</span>
-                      <code className="px-2.5 py-1 rounded-lg bg-white border border-[#DCE8F6] font-mono text-sm font-bold text-[#1E4E8C] tracking-wider select-all">
+                      <span className="text-xs font-semibold text-muted">PAN:</span>
+                      <code className="px-2.5 py-1 rounded-lg bg-white border border-[#DCE8F6] font-mono text-sm font-bold text-primary-dark tracking-wider select-all">
                         {emp.panNumber}
                       </code>
                       <button
                         type="button"
                         onClick={() => void handleCopyPan(emp.id, emp.panNumber)}
-                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1 rounded-lg bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
+                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1 rounded-lg bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-primary-dark cursor-pointer"
                       >
                         {copiedId === emp.id ? (
                           <>
@@ -202,7 +202,7 @@ export function EmployersQueuePanel({
                         href={IRD_PAN_SEARCH_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1 rounded-lg bg-[#EAF3FC] hover:bg-[#DCEBFA] border border-[#D4E6FA] text-xs font-semibold text-[#1E4E8C]"
+                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1 rounded-lg bg-[#EAF3FC] hover:bg-[#DCEBFA] border border-[#D4E6FA] text-xs font-semibold text-primary-dark"
                       >
                         <span>Check PAN on IRD</span>
                         <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -232,7 +232,7 @@ export function EmployersQueuePanel({
           Verified Employers ({verifiedEmployers.length})
         </h3>
         {verifiedEmployers.length === 0 ? (
-          <p className="text-xs sm:text-sm text-[#5B6B7E]">No verified employers yet.</p>
+          <p className="text-xs sm:text-sm text-muted">No verified employers yet.</p>
         ) : (
           <div className="space-y-2.5">
             {verifiedEmployers.map((emp) => {
@@ -254,9 +254,9 @@ export function EmployersQueuePanel({
                         <span>Verified</span>
                       </span>
                     </div>
-                    <p className="text-xs text-[#5B6B7E]">
+                    <p className="text-xs text-muted">
                       {emp.contactName} · {emp.phone} · {emp.district} · PAN:{' '}
-                      <span className="font-mono font-semibold text-[#1E4E8C]">
+                      <span className="font-mono font-semibold text-primary-dark">
                         {emp.panNumber}
                       </span>
                     </p>
@@ -266,7 +266,7 @@ export function EmployersQueuePanel({
                       type="button"
                       disabled={rowDisabled}
                       onClick={() => void onApplyBusinessNameToJobs(emp)}
-                      className="inline-flex items-center justify-center min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] border border-[#D4E6FA] text-xs font-semibold text-[#1E4E8C] cursor-pointer disabled:opacity-60"
+                      className="inline-flex items-center justify-center min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] border border-[#D4E6FA] text-xs font-semibold text-primary-dark cursor-pointer disabled:opacity-60"
                     >
                       {isApplyingName
                         ? 'Applying to open jobs...'
@@ -350,10 +350,10 @@ export function WorkersQueuePanel({
       {/* Pending Workers Queue */}
       <div className="space-y-3">
         <div>
-          <h2 className="font-heading text-lg font-bold text-[#1E4E8C]">
+          <h2 className="font-heading text-lg font-bold text-primary-dark">
             Pending Worker Profiles ({pendingWorkers.length})
           </h2>
-          <p className="text-xs sm:text-sm text-[#5B6B7E]">
+          <p className="text-xs sm:text-sm text-muted">
             Review worker skills, location, and private phone before approving to the Kaam Workers
             Board.
           </p>
@@ -364,7 +364,7 @@ export function WorkersQueuePanel({
             <p className="text-sm font-semibold text-[#1F2A37]">
               No pending worker profiles right now
             </p>
-            <p className="text-xs text-[#5B6B7E]">
+            <p className="text-xs text-muted">
               Workers who submit /kaam/profile will appear here for approval.
             </p>
           </div>
@@ -380,7 +380,7 @@ export function WorkersQueuePanel({
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1.5 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-heading text-base font-bold text-[#1E4E8C]">
+                        <h3 className="font-heading text-base font-bold text-primary-dark">
                           {w.firstName}
                         </h3>
                         <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FEF3DC] text-[#9A5B00] border border-[#F5A623]/40">
@@ -391,7 +391,7 @@ export function WorkersQueuePanel({
                           <span>{w.phone || 'No phone in workerContacts'}</span>
                           {w.whatsappViber ? ' (WhatsApp/Viber)' : ''}
                         </span>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-[#EAF3FC] text-[#1E4E8C] tabular-nums">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-[#EAF3FC] text-primary-dark tabular-nums">
                           <Eye className="w-3 h-3" aria-hidden="true" />
                           <span>Reveals: {revealCountByWorker.get(w.id) || 0}</span>
                         </span>
@@ -408,7 +408,7 @@ export function WorkersQueuePanel({
                         ))}
                       </div>
 
-                      <p className="text-xs sm:text-sm text-[#5B6B7E]">
+                      <p className="text-xs sm:text-sm text-muted">
                         District: <strong className="text-[#1F2A37]">{w.district}</strong>
                         {w.area ? ` (${w.area})` : ''} · Pay:{' '}
                         <strong className="text-[#1F2A37]">{formatWorkerPay(w)}</strong>
@@ -420,7 +420,7 @@ export function WorkersQueuePanel({
                         </p>
                       )}
 
-                      <p className="text-xs text-[#5B6B7E] tabular-nums">
+                      <p className="text-xs text-muted tabular-nums">
                         Updated: {formatDateLabel(w.updatedAt || w.createdAt)} · UID:{' '}
                         <span className="font-mono">{w.id.slice(-8)}</span>
                       </p>
@@ -463,7 +463,7 @@ export function WorkersQueuePanel({
         </div>
 
         {activeWorkers.length === 0 ? (
-          <p className="text-xs sm:text-sm text-[#5B6B7E]">No active workers yet.</p>
+          <p className="text-xs sm:text-sm text-muted">No active workers yet.</p>
         ) : (
           <div className="space-y-2.5">
             {activeWorkers.map((w) => {
@@ -491,12 +491,12 @@ export function WorkersQueuePanel({
                           Paused by worker
                         </span>
                       )}
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-[#EAF3FC] text-[#1E4E8C] tabular-nums">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-[#EAF3FC] text-primary-dark tabular-nums">
                         <Eye className="w-3 h-3" aria-hidden="true" />
                         <span>Reveals: {revealCountByWorker.get(w.id) || 0}</span>
                       </span>
                     </div>
-                    <p className="text-xs text-[#5B6B7E]">
+                    <p className="text-xs text-muted">
                       {formatWorkTypesSummary(w.workTypes)} ·{' '}
                       {w.district}
                       {w.area ? ` (${w.area})` : ''} · Phone:{' '}
@@ -504,7 +504,7 @@ export function WorkersQueuePanel({
                         {w.phone || '—'}
                       </strong>
                     </p>
-                    {w.note && <p className="text-xs text-[#5B6B7E] truncate">{w.note}</p>}
+                    {w.note && <p className="text-xs text-muted truncate">{w.note}</p>}
                   </div>
                   <button
                     type="button"
@@ -528,7 +528,7 @@ export function WorkersQueuePanel({
           <button
             type="button"
             onClick={() => setShowHidden((prev) => !prev)}
-            className="text-xs font-semibold text-[#5B6B7E] hover:text-[#1E4E8C] cursor-pointer"
+            className="text-xs font-semibold text-muted hover:text-primary-dark cursor-pointer"
           >
             {showHidden ? 'Hide' : 'Show'} hidden workers ({hiddenWorkers.length})
           </button>
@@ -548,12 +548,12 @@ export function WorkersQueuePanel({
                         <span className="inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">
                           Hidden
                         </span>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-[#EAF3FC] text-[#1E4E8C] tabular-nums">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-[#EAF3FC] text-primary-dark tabular-nums">
                           <Eye className="w-3 h-3" aria-hidden="true" />
                           <span>Reveals: {revealCountByWorker.get(w.id) || 0}</span>
                         </span>
                       </div>
-                      <p className="text-xs text-[#5B6B7E]">
+                      <p className="text-xs text-muted">
                         {formatWorkTypesSummary(w.workTypes)} ·{' '}
                         {w.district} · Phone: <span className="tabular-nums">{w.phone || '—'}</span>
                       </p>
@@ -581,19 +581,19 @@ export function WorkersQueuePanel({
           <h3 className="font-heading text-base font-bold text-[#1F2A37]">
             Recent Contact Reveals ({reveals.length})
           </h3>
-          <p className="text-xs text-[#5B6B7E]">
+          <p className="text-xs text-muted">
             Immutable audit log recorded whenever a PAN-verified employer reveals a worker phone
             number.
           </p>
         </div>
 
         {reveals.length === 0 ? (
-          <p className="text-xs sm:text-sm text-[#5B6B7E]">No contact reveals logged yet.</p>
+          <p className="text-xs sm:text-sm text-muted">No contact reveals logged yet.</p>
         ) : (
           <div className="rounded-2xl border border-[#E2ECF7] bg-white overflow-x-auto">
             <table className="w-full text-left text-xs sm:text-sm border-collapse">
               <thead>
-                <tr className="bg-[#F8FBFF] border-b border-[#E2ECF7] text-xs font-semibold text-[#5B6B7E]">
+                <tr className="bg-[#F8FBFF] border-b border-[#E2ECF7] text-xs font-semibold text-muted">
                   <th className="py-2.5 px-3.5">Employer</th>
                   <th className="py-2.5 px-3.5">Worker</th>
                   <th className="py-2.5 px-3.5">Revealed at</th>
@@ -609,7 +609,7 @@ export function WorkersQueuePanel({
                         <span className="font-semibold">
                           {emp?.businessName || 'Employer'}
                         </span>
-                        <span className="block text-[11px] font-mono text-[#5B6B7E]">
+                        <span className="block text-[11px] font-mono text-muted">
                           {emp?.panNumber ? `PAN ${emp.panNumber} · ` : ''}
                           {rev.employerUid.slice(-8)}
                         </span>
@@ -618,12 +618,12 @@ export function WorkersQueuePanel({
                         <span className="font-semibold">
                           {worker?.firstName || 'Worker'}
                         </span>
-                        <span className="block text-[11px] text-[#5B6B7E]">
+                        <span className="block text-[11px] text-muted">
                           {worker?.district ? `${worker.district} · ` : ''}
                           <span className="font-mono">{rev.workerId.slice(-8)}</span>
                         </span>
                       </td>
-                      <td className="py-2.5 px-3.5 text-xs text-[#5B6B7E] tabular-nums whitespace-nowrap">
+                      <td className="py-2.5 px-3.5 text-xs text-muted tabular-nums whitespace-nowrap">
                         {formatDateLabel(rev.createdAt)}
                       </td>
                     </tr>

@@ -107,7 +107,7 @@ export function JobRequirementsBlock({
                   className="flex items-start gap-3 px-4 py-3 text-[16px] sm:text-[17px] leading-[1.75] [html[lang='ne']_&]:leading-[1.9] text-[#1F2A37]/90"
                 >
                   <Check
-                    className="w-4 h-4 text-[#2F73BF] shrink-0 mt-1.5"
+                    className="w-4 h-4 text-primary shrink-0 mt-1.5"
                     strokeWidth={2.2}
                     aria-hidden="true"
                   />

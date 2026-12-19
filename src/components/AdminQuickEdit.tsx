@@ -121,7 +121,7 @@ export function AdminQuickEdit({
     <Link
       to={target.to}
       aria-label={target.label}
-      className="fixed bottom-5 right-5 z-40 print:hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-xs sm:text-sm font-semibold shadow-[0_8px_24px_rgba(30,78,140,0.35)] border border-white/20 transition-all"
+      className="fixed bottom-5 right-5 z-40 print:hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-xs sm:text-sm font-semibold shadow-[0_8px_24px_rgba(30,78,140,0.35)] border border-white/20 transition-all"
     >
       <Edit3 className="w-4 h-4 shrink-0" />
       <span>{target.label}</span>
