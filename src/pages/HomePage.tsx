@@ -294,24 +294,26 @@ export function HomePage({
   const tenderSectorCopy = SITE_COPY[lang].tendersSector;
 
   const [shouldAnimateHero] = useState(() => !heroEntrancePlayed);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const [liveNepalAd, setLiveNepalAd] = useState(() => todayAd);
   const [typedPlaceholder, setTypedPlaceholder] = useState<string>(copy.searchPlaceholders[0]);
 
   useEffect(() => {
     heroEntrancePlayed = true;
     setLiveNepalAd(getTodayNepalAd());
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
   }, []);
 
   const heroDateParts = formatHeroDateParts(liveNepalAd || todayAd, lang, copy);
 
   useEffect(() => {
     const phrases = copy.searchPlaceholders;
-    const reduced =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (searchFocused || keyword.length > 0 || reduced) {
+    if (searchFocused || keyword.length > 0 || reducedMotion) {
       setTypedPlaceholder(phrases[0]);
       return;
     }
@@ -1174,7 +1176,7 @@ export function HomePage({
           {/* 1) Date greeting pill */}
           <div
             className={`mb-2.5 sm:mb-3 flex justify-center ${
-              shouldAnimateHero ? 'hero-stagger-item hero-delay-0' : ''
+              shouldAnimateHero && !reducedMotion ? 'hero-stagger-item hero-delay-0' : ''
             }`}
           >
             <p className="inline-flex items-center justify-center gap-1.5 h-[26px] sm:h-[28px] pl-1 pr-2.5 sm:pr-3 rounded-full bg-white/90 backdrop-blur-sm border border-[#CFE2F7] shadow-[0_2px_10px_rgba(30,78,140,0.07)] text-[12px] sm:text-[12.5px] font-medium text-primary-dark leading-[1.4] tracking-normal whitespace-nowrap max-w-full">
@@ -1216,13 +1218,13 @@ export function HomePage({
             </p>
           </div>
 
-          {/* 2) Headline */}
+          {/* 2) Headline (immediately visible for LCP) */}
           <h1
             className={`mb-4 mx-auto max-w-[900px] text-balance font-heading font-bold text-[clamp(2rem,4.6vw,3.5rem)] text-primary-dark ${
               lang === 'ne'
                 ? 'tracking-normal! leading-[1.35]!'
                 : 'tracking-[-0.01em] leading-[1.15]'
-            } ${shouldAnimateHero ? 'hero-stagger-item hero-delay-1' : ''}`}
+            }`}
           >
             {heroHeadlineText}
           </h1>
@@ -1231,7 +1233,7 @@ export function HomePage({
           <form
             onSubmit={handleSearch}
             className={`mx-auto mb-6 sm:mb-[28px] w-full max-w-[760px] sm:h-16 bg-white/95 backdrop-blur-sm border border-[#D3E4F6] ring-4 ring-primary/[0.06] focus-within:ring-primary/15 focus-within:border-primary shadow-[0_10px_28px_rgba(30,78,140,0.09)] rounded-2xl sm:rounded-full p-2 sm:px-2 sm:py-1.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-1.5 text-left transition-all ${
-              shouldAnimateHero ? 'hero-stagger-item hero-delay-3' : ''
+              shouldAnimateHero && !reducedMotion ? 'hero-stagger-item hero-delay-2' : ''
             }`}
           >
             <div className="flex-1 min-w-0 flex items-center gap-2 px-3 min-h-[44px] sm:h-[50px]">
@@ -1281,11 +1283,11 @@ export function HomePage({
 
             <button
               type="submit"
-              className="group w-full sm:w-auto min-h-[44px] sm:h-[50px] px-6 rounded-xl sm:rounded-full bg-[linear-gradient(135deg,#2F73BF_0%,#1E4E8C_100%)] hover:opacity-95 active:scale-[0.98] text-white text-[16px] font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer"
+              className="group w-full sm:w-auto min-h-[44px] sm:h-[50px] px-6 rounded-xl sm:rounded-full bg-[linear-gradient(135deg,#2F73BF_0%,#1E4E8C_100%)] hover:opacity-95 hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(30,78,140,0.28)] active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 text-white text-[16px] font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer"
             >
               <span>{copy.searchButton}</span>
               <ArrowRight
-                className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
                 strokeWidth={2}
                 aria-hidden="true"
               />
@@ -1295,7 +1297,7 @@ export function HomePage({
           {/* 5) Live Stats Row */}
           <div
             className={`grid grid-cols-3 divide-x divide-[#D3E4F6] sm:divide-x-0 sm:flex sm:flex-nowrap sm:items-center sm:justify-center sm:gap-x-[24px] ${
-              shouldAnimateHero ? 'hero-stagger-item hero-delay-4' : ''
+              shouldAnimateHero && !reducedMotion ? 'hero-stagger-item hero-delay-3' : ''
             }`}
           >
             {heroStats.map((stat, idx) => (

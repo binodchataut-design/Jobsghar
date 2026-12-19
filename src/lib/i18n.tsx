@@ -444,11 +444,6 @@ export const SITE_COPY = {
     nav: {
       home: 'Home',
       jobs: 'Jobs',
-      jobsAll: 'All jobs',
-      jobsKaamLine: `होटल, रेस्टुरेन्ट र पसलमा काम → ${KAAM_SECTION_NAME.en}`,
-      jobsGov: 'Government jobs',
-      jobsNgo: 'NGO/INGO jobs',
-      jobsMenuAria: 'Jobs submenu',
       kaam: KAAM_SECTION_NAME.en,
       kaamHelper: 'होटल, रेस्टुरेन्ट र पसलमा काम',
       tenders: 'Business',
@@ -2321,11 +2316,6 @@ export const SITE_COPY = {
     nav: {
       home: 'गृहपृष्ठ',
       jobs: 'रोजगारी',
-      jobsAll: 'सबै रोजगारी',
-      jobsKaamLine: `होटल, रेस्टुरेन्ट र पसलमा काम → ${KAAM_SECTION_NAME.ne}`,
-      jobsGov: 'सरकारी रोजगारी',
-      jobsNgo: 'NGO/INGO रोजगारी',
-      jobsMenuAria: 'रोजगारी उप-मेनु',
       kaam: KAAM_SECTION_NAME.ne,
       kaamHelper: 'होटल, रेस्टुरेन्ट र पसलमा काम',
       tenders: 'व्यवसाय',
