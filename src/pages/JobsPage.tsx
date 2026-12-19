@@ -36,6 +36,7 @@ import {
 } from '../lib/i18n';
 import { JobRow } from '../components/JobRow';
 import { JobsQuickTabs } from '../components/jobs/JobsQuickTabs';
+import { BrowseBySectorLinks } from '../components/jobs/BrowseBySectorLinks';
 import { JobsMobileActionStrip, JobsSidebar } from '../components/jobs/JobsSidebar';
 import { PaginationNav } from '../components/PaginationNav';
 import { AdSlot } from '../components/AdSlot';
@@ -464,6 +465,9 @@ export function JobsPage({
           </div>
         </div>
       </div>
+
+      {/* Browse by sector */}
+      <BrowseBySectorLinks className="mb-4" />
 
       {/* Quick Category Tabs */}
       <JobsQuickTabs activeCategory={category as JobCategory | ''} />

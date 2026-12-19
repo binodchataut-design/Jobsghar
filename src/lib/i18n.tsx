@@ -705,6 +705,17 @@ export const SITE_COPY = {
       postJobFree: 'Post a job for free',
       featuredHeading: 'Featured jobs',
       allJobsTab: 'All jobs',
+      browseBy: {
+        heading: 'Browse by',
+        governmentNe: 'सरकारी',
+        governmentEn: 'Government',
+        ngoNe: 'NGO/INGO',
+        ngoEn: 'NGO/INGO',
+        privateNe: 'निजी',
+        privateEn: 'Private',
+        kaamNe: 'काम',
+        kaamEn: 'Skilled & Field',
+      },
       kaamNoticePrompt: 'Looking for cook, waiter, housekeeping, shop or mart staff jobs?',
       kaamNoticeCta: `Go to ${KAAM_SECTION_NAME.en}`,
       sidebarCvTitle: 'Build your free CV',
@@ -1277,7 +1288,7 @@ export const SITE_COPY = {
         'Direct call / WhatsApp',
       ],
       safetyLine:
-        'Beware of anyone asking for money to get a job! JobsGhar never charges a fee.',
+        'Workers never pay. If anyone asks for money for a job, report it.',
       safetyReportLink: 'Report an issue',
       safetyReportSubject: 'Report a Kaam issue on JobsGhar',
       safetyReportBody: (pageUrl: string) =>
@@ -2598,6 +2609,17 @@ export const SITE_COPY = {
       postJobFree: 'निःशुल्क विज्ञापन राख्नुहोस्',
       featuredHeading: 'विशेष रोजगारी',
       allJobsTab: 'सबै रोजगारी',
+      browseBy: {
+        heading: 'क्षेत्रअनुसार छान्नुहोस्',
+        governmentNe: 'सरकारी',
+        governmentEn: 'Government',
+        ngoNe: 'NGO/INGO',
+        ngoEn: 'गैरसरकारी संस्था',
+        privateNe: 'निजी',
+        privateEn: 'Private',
+        kaamNe: 'काम',
+        kaamEn: 'सीप र फिल्ड',
+      },
       kaamNoticePrompt: 'कुक, वेटर, हाउसकिपिङ, पसल वा मार्ट कामदारको काम खोज्दै हुनुहुन्छ?',
       kaamNoticeCta: `${KAAM_SECTION_NAME.ne} (${KAAM_SECTION_NAME.en}) मा जानुहोस्`,
       sidebarCvTitle: 'निःशुल्क CV बनाउनुहोस्',
@@ -3163,7 +3185,7 @@ export const SITE_COPY = {
         'सिधै फोन / WhatsApp',
       ],
       safetyLine:
-        'काम दिने बहानामा पैसा माग्नेसँग सावधान! JobsGhar ले कहिल्यै शुल्क माग्दैन।',
+        'कामदारले कहिल्यै पैसा तिर्नु पर्दैन। जागिरको नाममा पैसा मागे रिपोर्ट गर्नुहोस्।',
       safetyReportLink: 'रिपोर्ट गर्नुहोस्',
       safetyReportSubject: 'JobsGhar काम पृष्ठ रिपोर्ट',
       safetyReportBody: (pageUrl: string) =>

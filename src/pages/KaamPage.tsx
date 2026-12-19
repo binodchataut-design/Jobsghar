@@ -319,9 +319,16 @@ export function KaamPage({
               strokeWidth={2}
               aria-hidden="true"
             />
-            <p className={lang === 'ne' ? 'leading-[1.55] tracking-normal' : 'leading-relaxed'}>
-              {copy.safetyLine}
-            </p>
+            <div className="space-y-0.5">
+              <p className="text-primary-dark font-medium leading-[1.55] tracking-normal">
+                {SITE_COPY.ne.kaam.safetyLine}
+              </p>
+              {lang === 'en' && (
+                <p className="text-muted leading-relaxed">
+                  {SITE_COPY.en.kaam.safetyLine}
+                </p>
+              )}
+            </div>
           </div>
           <div className="pl-6.5 sm:pl-7.5">
             <a

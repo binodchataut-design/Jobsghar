@@ -34,6 +34,7 @@ import {
 } from '../lib/bsDate';
 import { jobCategoryToSlug, tenderSectorToSlug } from '../lib/landingData';
 import { getHomeVisibleCategories, groupHomeJobs } from '../lib/jobsView';
+import { BrowseBySectorLinks } from '../components/jobs/BrowseBySectorLinks';
 import { isSkilledFieldJob, isSkilledFieldUrgent } from '../lib/skilledField';
 import {
   getCategoryStats,
@@ -523,6 +524,7 @@ export function HomePage({
         if (!settings.homeShowCategories) return null;
         return (
           <section key="categories" className="page-container py-7 sm:py-9">
+            <BrowseBySectorLinks className="mb-6" />
             {visibleCategories.length > 0 && (
               <>
                 <RevealSection>

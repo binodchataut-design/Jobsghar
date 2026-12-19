@@ -4,20 +4,44 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  BedDouble,
+  Bike,
+  Briefcase,
   Building2,
+  Car,
   Check,
   CheckCircle2,
+  ChefHat,
   Clock,
+  Coffee,
+  ConciergeBell,
   Copy,
+  CreditCard,
+  Flame,
+  Hammer,
+  HardHat,
+  Home,
   Loader2,
   Lock,
   LogOut,
   MessageCircle,
   Minus,
+  Paintbrush,
   Phone,
   Plus,
+  Ruler,
+  Scissors,
+  Settings,
+  Shield,
   ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  Sprout,
+  Store,
+  UtensilsCrossed,
   Wrench,
+  Zap,
+  type LucideIcon,
 } from 'lucide-react';
 import type { EmployerProfile, ExperienceLevel, JobType } from '../types/portal';
 import { NEPAL_DISTRICTS } from '../types/portal';
@@ -44,23 +68,59 @@ import { PageHeader } from '../components/PageHeader';
 import { NepaliTypingPreview, NepaliTypingToggle } from '../components/NepaliTypingToggle';
 import { AnimatedCheckBadge, SlideInBlock } from '../components/MotionPrimitives';
 import { FacebookIcon, ViberIcon, WhatsAppIcon } from '../components/jobDetail/JobDetailHeader';
-import {
-  KAAM_WORK_TYPE_KEYS,
-  isKaamWorkTypeKey,
-  type KaamWorkTypeKey,
-} from '../lib/kaamWorkTypes';
 
 const FIELD_DRAFT_KEY = 'jobsghar_kaam_employer_job_draft_v2';
 const MAX_OPEN_KAAM_JOBS = 10;
 
-type WorkTypeKey = KaamWorkTypeKey;
+const POST_FIELD_WORK_TYPES = [
+  { key: 'cook', en: 'Cook / Chef', ne: 'कुक', icon: ChefHat },
+  { key: 'kitchenHelper', en: 'Kitchen helper', ne: 'भान्सा सहयोगी', icon: UtensilsCrossed },
+  { key: 'waiter', en: 'Waiter / Waitress', ne: 'वेटर', icon: ConciergeBell },
+  { key: 'housekeeping', en: 'Housekeeping / Room attendant', ne: 'हाउसकिपिङ', icon: BedDouble },
+  { key: 'shopHelper', en: 'Shop helper', ne: 'पसल सहयोगी', icon: ShoppingBag },
+  { key: 'martHelper', en: 'Mart / supermarket helper', ne: 'मार्ट सहयोगी', icon: Store },
+  { key: 'cashier', en: 'Cashier / Billing', ne: 'क्यासियर', icon: CreditCard },
+  { key: 'dishwasher', en: 'Dishwasher', ne: 'भाँडा माझ्ने', icon: Sparkles },
+  { key: 'barista', en: 'Barista / Tea & coffee maker', ne: 'चिया बनाउने', icon: Coffee },
+  { key: 'receptionist', en: 'Hotel receptionist / Front desk', ne: 'रिसेप्सनिस्ट', icon: Building2 },
+  { key: 'bakeryStaff', en: 'Bakery / Sweets helper', ne: 'बेकरी सहयोगी', icon: UtensilsCrossed },
+  { key: 'driver', en: 'Driver', ne: 'ड्राइभर', icon: Car },
+  { key: 'helper', en: 'Helper / Labourer', ne: 'हेल्पर / मजदुर', icon: HardHat },
+  { key: 'electrician', en: 'Electrician', ne: 'इलेक्ट्रिसियन', icon: Zap },
+  { key: 'plumber', en: 'Plumber', ne: 'प्लम्बर', icon: Wrench },
+  { key: 'mason', en: 'Mason', ne: 'डकर्मी / मिस्त्री', icon: Hammer },
+  { key: 'carpenter', en: 'Carpenter', ne: 'सिकर्मी', icon: Ruler },
+  { key: 'painter', en: 'Painter', ne: 'पेन्टर / रंगरोगन', icon: Paintbrush },
+  { key: 'welder', en: 'Welder', ne: 'वेल्डर', icon: Flame },
+  { key: 'securityGuard', en: 'Security guard', ne: 'सेक्युरिटी गार्ड', icon: Shield },
+  { key: 'deliveryRider', en: 'Delivery rider', ne: 'डेलिभरी राइडर', icon: Bike },
+  { key: 'cleaner', en: 'Cleaner', ne: 'सरसफाइ कामदार', icon: Sparkles },
+  { key: 'tailor', en: 'Tailor', ne: 'सिलाइ / दर्जी', icon: Scissors },
+  { key: 'mechanic', en: 'Mechanic', ne: 'मेकानिक', icon: Settings },
+  { key: 'farmWorker', en: 'Farm worker', ne: 'कृषि कामदार', icon: Sprout },
+  { key: 'domesticHelper', en: 'Domestic helper', ne: 'घरेलु कामदार', icon: Home },
+  { key: 'other', en: 'Other', ne: 'अन्य', icon: Briefcase },
+] as const;
+
+type WorkTypeKey = (typeof POST_FIELD_WORK_TYPES)[number]['key'];
 type PayUnitKey = 'daily' | 'monthly';
 type ShiftKey = 'day' | 'night' | 'fullTime' | 'partTime';
 type BenefitKey = 'food' | 'accommodation' | 'uniform' | 'overtime' | 'tips' | 'insurance';
 type ExperienceKey = 'notNeeded' | 'oneYear' | 'threeYears';
 type PhoneMode = 'business' | 'other';
 
-const WORK_TYPE_KEYS = KAAM_WORK_TYPE_KEYS;
+const WORK_TYPE_KEYS: WorkTypeKey[] = POST_FIELD_WORK_TYPES.map((item) => item.key);
+const WORK_TYPE_META: Record<
+  WorkTypeKey,
+  { en: string; ne: string; icon: LucideIcon }
+> = Object.fromEntries(
+  POST_FIELD_WORK_TYPES.map((item) => [item.key, { en: item.en, ne: item.ne, icon: item.icon }])
+) as Record<WorkTypeKey, { en: string; ne: string; icon: LucideIcon }>;
+
+function isPostFieldWorkTypeKey(value: unknown): value is WorkTypeKey {
+  return typeof value === 'string' && value in WORK_TYPE_META;
+}
+
 const PAY_UNIT_KEYS: PayUnitKey[] = ['daily', 'monthly'];
 const SHIFT_KEYS: ShiftKey[] = ['day', 'night', 'fullTime', 'partTime'];
 const BENEFIT_KEYS: BenefitKey[] = [
@@ -278,7 +338,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
       const raw = window.localStorage.getItem(FIELD_DRAFT_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<FieldDraft>;
-        if (parsed.workType && isKaamWorkTypeKey(parsed.workType)) {
+        if (parsed.workType && isPostFieldWorkTypeKey(parsed.workType)) {
           setWorkType(parsed.workType);
         }
         if (typeof parsed.otherWorkType === 'string') setOtherWorkType(parsed.otherWorkType);
@@ -549,13 +609,13 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
         workType === 'other'
           ? otherWorkType.trim()
           : workType
-            ? copy.workTypes[workType].en
+            ? WORK_TYPE_META[workType].en
             : 'Worker';
       const roleLabelNe =
         workType === 'other'
           ? otherWorkType.trim()
           : workType
-            ? copy.workTypes[workType].ne
+            ? WORK_TYPE_META[workType].ne
             : 'कामदार';
 
       const cleanArea = area.trim();
@@ -1047,6 +1107,24 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
               </div>
             )}
 
+            <div className="rounded-xl border border-[#DCEBFA] bg-[#EAF3FC]/75 px-3.5 py-2.5 flex items-start gap-2.5 text-xs sm:text-sm">
+              <ShieldCheck
+                className="w-5 h-5 text-primary shrink-0 mt-0.5"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <div className="space-y-0.5">
+                <p className="text-primary-dark font-medium leading-[1.5] tracking-normal">
+                  {SITE_COPY.ne.kaam.safetyLine}
+                </p>
+                {lang === 'en' && (
+                  <p className="text-muted leading-relaxed">
+                    {SITE_COPY.en.kaam.safetyLine}
+                  </p>
+                )}
+              </div>
+            </div>
+
             <div className="flex justify-end">
               <NepaliTypingToggle
                 enabled={nepaliTypingEnabled}
@@ -1064,7 +1142,8 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {WORK_TYPE_KEYS.map((key) => {
                   const selected = workType === key;
-                  const item = copy.workTypes[key];
+                  const item = WORK_TYPE_META[key];
+                  const Icon = item.icon;
                   return (
                     <button
                       key={key}
@@ -1075,14 +1154,32 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                         clearFieldError('workType');
                         if (key !== 'other') clearFieldError('otherWorkType');
                       }}
-                      className={`min-h-[48px] px-3 py-2 rounded-xl border text-left transition-all cursor-pointer active:scale-[0.98] ${
+                      className={`min-h-[48px] px-3 py-2 rounded-xl border text-left flex items-center gap-2.5 transition-all cursor-pointer active:scale-[0.98] ${
                         selected
                           ? 'bg-primary-dark border-primary-dark text-white shadow-sm'
                           : 'bg-[#F8FBFF] border-[#D3E4F6] text-[#1F2A37] hover:border-primary hover:bg-[#EAF3FC]/70'
                       }`}
                     >
-                      <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
-                        {item.ne}
+                      <Icon
+                        className={`w-5 h-5 shrink-0 ${
+                          selected ? 'text-white' : 'text-primary'
+                        }`}
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
+                          {item.ne}
+                        </span>
+                        {lang === 'en' && (
+                          <span
+                            className={`block text-[11px] leading-tight truncate ${
+                              selected ? 'text-white/85' : 'text-muted'
+                            }`}
+                          >
+                            {item.en}
+                          </span>
+                        )}
                       </span>
                     </button>
                   );
