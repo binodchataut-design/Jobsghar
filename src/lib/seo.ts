@@ -10,6 +10,7 @@ import type {
 } from '../types/portal.ts';
 import { formatJobLocation, getJobRequirementsText } from '../types/portal.ts';
 import { isJobExpired, isTenderClosed, formatAdDate, adToBs, toNepaliDigits } from './bsDate.ts';
+import { buildJobPostingJsonLd } from './jobPostingSchema.ts';
 import { CV_FAQS } from './cvGuide.ts';
 import {
   jobCategoryToSlug,
@@ -679,12 +680,6 @@ function resolvePageMetaInner(
       ? 'Open until filled.'
       : `Apply before ${formatAdDate(job.deadline)}.`;
 
-    const canEmitJobPostingJsonLd =
-      !expired &&
-      trimmedTitle.length > 0 &&
-      trimmedCompany.length > 0 &&
-      trimmedDescription.length >= 20;
-
     const kaamBreadcrumbItems =
       job.category === 'Skilled & Field'
         ? (() => {
@@ -710,92 +705,10 @@ function resolvePageMetaInner(
 
     const breadcrumbJsonLd = makeBreadcrumbJsonLd(base, kaamBreadcrumbItems);
 
-    const parsedSalary = parseBaseSalaryNpr(job.salary);
-    const employmentType = JOB_EMPLOYMENT_TYPE_MAP[job.jobType] || 'FULL_TIME';
-    const isRemote = job.jobType === 'Remote';
-
-    const parsedOpenings = job.vacancyCount
-      ? Number.parseInt(job.vacancyCount.replace(/[^\d]/g, ''), 10)
-      : NaN;
-    const totalJobOpenings =
-      Number.isFinite(parsedOpenings) && parsedOpenings > 0 ? parsedOpenings : undefined;
-
-    const expYearsTrim = job.experienceYears?.trim() || '';
-    const expLevelTrim =
-      job.experienceLevel && job.experienceLevel !== 'Not specified' ? job.experienceLevel : '';
-    let experienceRequirements: string | Record<string, unknown> | undefined;
-    if (expYearsTrim) {
-      if (/no\s+experience/i.test(expYearsTrim)) {
-        experienceRequirements = 'no requirements';
-      } else {
-        const monthsMatch = expYearsTrim.match(/(\d+)\s*months?/i);
-        const yearsMatch = expYearsTrim.match(/(\d+)/);
-        if (monthsMatch) {
-          experienceRequirements = {
-            '@type': 'OccupationalExperienceRequirements',
-            monthsOfExperience: Number.parseInt(monthsMatch[1], 10),
-          };
-        } else if (yearsMatch) {
-          experienceRequirements = {
-            '@type': 'OccupationalExperienceRequirements',
-            monthsOfExperience: Number.parseInt(yearsMatch[1], 10) * 12,
-          };
-        } else {
-          experienceRequirements = expYearsTrim;
-        }
-      }
-    } else if (expLevelTrim) {
-      experienceRequirements = expLevelTrim;
-    }
-
-    const jobPostingJsonLd: Record<string, unknown> | null = canEmitJobPostingJsonLd
-      ? {
-          '@context': 'https://schema.org',
-          '@type': 'JobPosting',
-          title: trimmedTitle,
-          description: schemaDescriptionHtml,
-          url: canonicalUrl,
-          identifier: {
-            '@type': 'PropertyValue',
-            name: trimmedCompany,
-            value: job.slug,
-          },
-          datePosted: job.publishedAt,
-          validThrough: `${job.deadline}T23:59:59+05:45`,
-          employmentType,
-          ...(directApplyHttps ? { directApply: true } : {}),
-          ...(totalJobOpenings !== undefined ? { totalJobOpenings } : {}),
-          ...(experienceRequirements !== undefined ? { experienceRequirements } : {}),
-          hiringOrganization: {
-            '@type': 'Organization',
-            name: trimmedCompany,
-            ...(!isSkilledField && safeWebsite ? { sameAs: safeWebsite } : {}),
-            ...(!isSkilledField && job.logoUrl
-              ? {
-                  logo: job.logoUrl.startsWith('/') ? `${base}${job.logoUrl}` : job.logoUrl,
-                }
-              : {}),
-          },
-          jobLocation: {
-            '@type': 'Place',
-            address: {
-              '@type': 'PostalAddress',
-              ...(isNationwide ? {} : { addressLocality: displayLocation }),
-              addressCountry: 'NP',
-            },
-          },
-          ...(isRemote
-            ? {
-                jobLocationType: 'TELECOMMUTE',
-                applicantLocationRequirements: {
-                  '@type': 'Country',
-                  name: 'Nepal',
-                },
-              }
-            : {}),
-          ...(parsedSalary ? { baseSalary: parsedSalary } : {}),
-        }
-      : null;
+    const jobPostingJsonLd = buildJobPostingJsonLd(job, canonicalUrl, {
+      todayAd,
+      baseUrl: base,
+    }) as Record<string, unknown> | null;
 
     const kaamDetailTitle = isSkilledField
       ? (() => {
