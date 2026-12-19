@@ -46,6 +46,7 @@ import { RevealGridItem } from '../components/MotionPrimitives';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Chip } from '../components/ui/chip';
+import { useListAnimate } from '../hooks/useListAnimate';
 
 export function JobsPage({
   jobs,
@@ -248,6 +249,8 @@ export function JobsPage({
     }
     return chips;
   }, [q, category, location, jobType, experienceLevel, lang, common.remove, common.nationwide]);
+
+  const chipsListRef = useListAnimate<HTMLDivElement>();
 
   return (
     <div className="page-container py-8 sm:py-10">
@@ -489,7 +492,7 @@ export function JobsPage({
 
       {/* Active Filter Chips */}
       {activeFilterChips.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 mb-4">
+        <div ref={chipsListRef} className="flex flex-wrap items-center gap-2 mb-4">
           {activeFilterChips.map((chip) => (
             <Chip
               key={chip.key}
