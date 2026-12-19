@@ -427,7 +427,7 @@ export function JobDetailPage({
   const shareUrl =
     typeof window !== 'undefined' ? window.location.href : `${origin}/jobs/${job.slug}`;
   const shareText = isSkilledField
-    ? `${job.title} – ${job.company}${job.panVerified ? ` (${copy.panVerifiedBadge})` : ''} (${fullLocationLabel}) · Kaam hospitality & shop job on JobsGhar`
+    ? `${job.title} – ${job.company}${job.panVerified ? ` (${copy.panVerifiedBadge})` : ''} (${fullLocationLabel}) · JobsGhar काम`
     : `${job.title} at ${job.company} (${fullLocationLabel}) on JobsGhar`;
 
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(`${shareText} — ${shareUrl}`)}`;

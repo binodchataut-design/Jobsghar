@@ -283,13 +283,73 @@ test('SSR Kaam job detail renders business name only and hides aboutCompany, log
     sitePages: DEFAULT_SITE_PAGES,
   });
 
+  const { SITE_COPY } = await import('../src/lib/i18n.tsx');
+
   assert.equal(out.status, 200);
   assert.ok(out.html.includes('Lakeside Bistro Pvt. Ltd.'));
   assert.ok(!out.html.includes('SECRET_ABOUT_COMPANY_TEXT_SHOULD_STAY_HIDDEN'));
   assert.ok(!out.html.includes('/logo/hidden-logo-id'));
   assert.ok(!out.html.includes('9809998877'));
   assert.ok(!/\btel:|\bhttps:\/\/wa\.me\//i.test(out.html));
-  assert.ok(out.html.includes('Employer is not taking calls right now'));
+  assert.ok(out.html.includes(SITE_COPY.ne.jobDetail.employerNotTakingCalls));
+  assert.ok(!out.html.includes(SITE_COPY.en.common.languageSwitchAria));
+  assert.ok(!out.html.includes(SITE_COPY.ne.common.languageSwitchAria));
+
+  const kaamHome = render('/kaam', {
+    origin: 'https://jobsghar.com',
+    todayAd: '2026-12-18',
+    source: 'sample',
+    jobs: [kaamJob],
+    tenders: [],
+    posts: [],
+    facetCounts: computeFacetCounts([kaamJob], [], [], '2026-12-18'),
+    siteSettings: DEFAULT_SITE_SETTINGS,
+    sitePages: DEFAULT_SITE_PAGES,
+  });
+  assert.equal(kaamHome.status, 200);
+  assert.ok(kaamHome.html.includes('कुक'));
+  assert.ok(kaamHome.html.includes('भान्सा सहयोगी'));
+  assert.ok(kaamHome.html.includes('चिया बनाउने'));
+  assert.ok(!kaamHome.html.includes('Cook / Chef'));
+  assert.ok(!kaamHome.html.includes(SITE_COPY.en.common.languageSwitchAria));
+  assert.ok(!kaamHome.html.includes(SITE_COPY.ne.common.languageSwitchAria));
+
+  const officeJobs = render('/jobs', {
+    origin: 'https://jobsghar.com',
+    todayAd: '2026-12-18',
+    source: 'sample',
+    jobs: [kaamJob],
+    tenders: [],
+    posts: [],
+    facetCounts: computeFacetCounts([kaamJob], [], [], '2026-12-18'),
+    siteSettings: DEFAULT_SITE_SETTINGS,
+    sitePages: DEFAULT_SITE_PAGES,
+  });
+  assert.equal(officeJobs.status, 200);
+  assert.ok(officeJobs.html.includes(SITE_COPY.en.common.languageSwitchAria));
+});
+
+test('Kaam work type Nepali labels are short one-line names without slashes', async () => {
+  const { KAAM_WORK_TYPES, KAAM_WORK_TYPE_LABELS } = await import('../src/lib/kaamWorkTypes.ts');
+  const expected: Record<string, string> = {
+    cook: 'कुक',
+    kitchenHelper: 'भान्सा सहयोगी',
+    waiter: 'वेटर',
+    housekeeping: 'हाउसकिपिङ',
+    shopHelper: 'पसल सहयोगी',
+    martHelper: 'मार्ट सहयोगी',
+    cashier: 'क्यासियर',
+    dishwasher: 'भाँडा माझ्ने',
+    barista: 'चिया बनाउने',
+    receptionist: 'रिसेप्सनिस्ट',
+    bakeryStaff: 'बेकरी सहयोगी',
+    other: 'अन्य',
+  };
+  for (const item of KAAM_WORK_TYPES) {
+    assert.equal(item.ne, expected[item.key]);
+    assert.equal(KAAM_WORK_TYPE_LABELS[item.key].ne, expected[item.key]);
+    assert.ok(!item.ne.includes('/'), `Work type label should not contain '/': ${item.ne}`);
+  }
 });
 
 console.log(`\n${passed} Kaam privacy tests passed.`);

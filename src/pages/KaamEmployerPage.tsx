@@ -51,17 +51,16 @@ type EmployerFieldKey = keyof EmployerFormState;
 
 function BilingualLabel({
   ne,
-  en,
   required,
   htmlFor,
 }: {
   ne: string;
-  en: string;
+  en?: string;
   required?: boolean;
   htmlFor?: string;
 }) {
   return (
-    <label htmlFor={htmlFor} className="block space-y-0.5">
+    <label htmlFor={htmlFor} className="block">
       <span className="block text-base font-bold text-[#1F2A37] leading-[1.45] tracking-normal">
         {ne}
         {required && (
@@ -70,7 +69,6 @@ function BilingualLabel({
           </span>
         )}
       </span>
-      <span className="block text-xs font-medium text-[#5B6B7E]">{en}</span>
     </label>
   );
 }
@@ -265,7 +263,7 @@ export function KaamEmployerPage() {
         <PageHeader
           icon={<Building2 className="w-6 h-6 text-[#0F766E]" strokeWidth={1.85} aria-hidden="true" />}
           tagline={copy.eyebrow}
-          title={`${copy.titleNe} — ${copy.titleEn}`}
+          title={copy.titleNe}
           subtitle={copy.subtitle}
           topBar={
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E] bg-[#F0FDF9] border border-[#0F766E]/25 px-3 py-1 rounded-full">

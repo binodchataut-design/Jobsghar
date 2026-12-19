@@ -34,6 +34,7 @@ import {
 } from '../lib/employerProfile';
 import {
   SITE_COPY,
+  toLocalizedDigits,
   translateLocation,
   useSiteLanguage,
 } from '../lib/i18n';
@@ -125,22 +126,20 @@ function mapExperienceLevel(exp: ExperienceKey): ExperienceLevel {
 
 function BilingualLabel({
   ne,
-  en,
   required,
   htmlFor,
 }: {
   ne: string;
-  en: string;
+  en?: string;
   required?: boolean;
   htmlFor?: string;
 }) {
   const content = (
-    <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+    <span className="inline-flex flex-wrap items-baseline gap-x-1">
       <span className="text-[15px] font-semibold text-[#1F2A37] leading-[1.45] tracking-normal">
         {ne}
         {required && <span className="text-rose-600 ml-0.5">*</span>}
       </span>
-      <span className="text-xs font-medium text-[#5B6B7E]">{en}</span>
     </span>
   );
 
@@ -708,9 +707,6 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             <h1 className="font-heading text-xl sm:text-2xl font-bold text-[#1E4E8C] leading-[1.45] tracking-normal">
               {copy.successTitleNe}
             </h1>
-            <p className="text-sm sm:text-base font-medium text-[#2F73BF]">
-              {copy.successTitleEn}
-            </p>
             <div className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#EAF3FC] border border-[#D3E4F6] text-sm font-semibold text-[#1E4E8C]">
               <span>{copy.referenceLabel}</span>
               <span className="font-mono font-bold text-[#1F2A37]">
@@ -730,9 +726,6 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             <div className="space-y-0.5 text-center">
               <p className="font-heading text-sm sm:text-base font-bold text-[#0F766E] leading-[1.45] tracking-normal">
                 {copy.shareHeadingNe}
-              </p>
-              <p className="text-xs sm:text-sm font-medium text-[#1F2A37]/80">
-                {copy.shareHeadingEn}
               </p>
             </div>
 
@@ -803,9 +796,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 onClick={resetForm}
                 className="btn-secondary min-h-[48px] justify-center cursor-pointer"
               >
-                <span>
-                  {copy.postAnotherNe} • {copy.postAnotherEn}
-                </span>
+                <span>{copy.postAnotherNe}</span>
               </button>
             )}
 
@@ -814,7 +805,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             </Link>
 
             <Link to="/kaam" className="btn-secondary min-h-[48px] justify-center">
-              <span>{lang === 'ne' ? copy.browseJobsNe : copy.browseJobsEn}</span>
+              <span>{copy.browseJobsNe}</span>
             </Link>
           </SlideInBlock>
         </div>
@@ -827,7 +818,6 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
       <div className="max-w-2xl mx-auto space-y-5">
         <PageHeader
           icon={<Wrench className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
-          tagline={copy.subtitleEn}
           title={copy.title}
           subtitle={copy.subtitle}
           topBar={
@@ -844,11 +834,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
               </Link>
             </div>
           }
-        >
-          <p className="text-xs sm:text-sm font-medium text-[#1E4E8C] bg-white/95 border border-[#D3E4F6] rounded-xl px-4 py-2.5 leading-[1.45]">
-            {copy.titleEn}
-          </p>
-        </PageHeader>
+        />
 
         {authError && (
           <div
@@ -873,7 +859,6 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
               <h2 className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C] leading-[1.45] tracking-normal">
                 {copy.registerGateTitleNe}
               </h2>
-              <p className="text-sm font-semibold text-[#0F766E]">{copy.registerGateTitleEn}</p>
               <p className="text-sm text-[#5B6B7E] leading-[1.6]">{copy.registerGateBody}</p>
             </div>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
@@ -904,7 +889,6 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
               <h2 className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C] leading-[1.45] tracking-normal">
                 {copy.missingProfileTitleNe}
               </h2>
-              <p className="text-sm font-semibold text-[#0F766E]">{copy.missingProfileTitleEn}</p>
               <p className="text-sm text-[#5B6B7E] leading-[1.6]">{copy.missingProfileBody}</p>
               <p className="text-xs text-[#5B6B7E] break-all">
                 {user.email || user.displayName}
@@ -937,7 +921,6 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 <h2 className="font-heading text-lg font-bold text-[#7C4800] leading-[1.45] tracking-normal">
                   {copy.waitingPanTitleNe}
                 </h2>
-                <p className="text-sm font-semibold text-[#9A5B00]">{copy.waitingPanTitleEn}</p>
                 <p className="text-sm text-[#8A5200] leading-[1.55]">{copy.waitingPanBody}</p>
                 <p className="text-xs font-semibold text-[#7C4800] pt-1 break-words">
                   {profile.businessName}
@@ -1101,13 +1084,6 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                       <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
                         {item.ne}
                       </span>
-                      <span
-                        className={`block text-[11px] font-medium ${
-                          selected ? 'text-[#DCEBFA]' : 'text-[#5B6B7E]'
-                        }`}
-                      >
-                        {item.en}
-                      </span>
                     </button>
                   );
                 })}
@@ -1236,7 +1212,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   <option value="">{copy.districtSelectPlaceholder}</option>
                   {NEPAL_DISTRICTS.map((d) => (
                     <option key={d} value={d}>
-                      {translateLocation(d, 'ne')} — {d}
+                      {translateLocation(d, 'ne')}
                     </option>
                   ))}
                 </select>
@@ -1300,13 +1276,6 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                       <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
                         {unit.ne}
                       </span>
-                      <span
-                        className={`block text-[11px] font-medium ${
-                          selected ? 'text-[#DCEBFA]' : 'text-[#5B6B7E]'
-                        }`}
-                      >
-                        {unit.en}
-                      </span>
                     </button>
                   );
                 })}
@@ -1315,7 +1284,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-stretch">
                 <div className="relative">
                   <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#1E4E8C] pointer-events-none">
-                    NPR
+                    रु.
                   </span>
                   <input
                     id="field-pay-amount"
@@ -1330,7 +1299,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                       clearFieldError('payAmount');
                     }}
                     placeholder={copy.payAmountPlaceholder}
-                    className={`w-full min-h-[46px] pl-12 pr-3.5 py-2.5 rounded-xl border text-sm font-medium focus:outline-none ${
+                    className={`w-full min-h-[46px] pl-10 pr-3.5 py-2.5 rounded-xl border text-sm font-medium focus:outline-none ${
                       payNegotiable
                         ? 'bg-slate-100 border-[#E2ECF7] text-[#5B6B7E]'
                         : fieldErrors.payAmount
@@ -1350,9 +1319,8 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                     }}
                     className="w-5 h-5 accent-[#1E4E8C] rounded shrink-0"
                   />
-                  <span className="leading-[1.4] tracking-normal">
-                    <span className="text-sm font-semibold text-[#1E4E8C]">{copy.negotiableLabelNe}</span>{' '}
-                    <span className="text-xs text-[#5B6B7E]">({copy.negotiableLabelEn})</span>
+                  <span className="text-sm font-semibold text-[#1E4E8C] leading-[1.4] tracking-normal">
+                    {copy.negotiableLabelNe}
                   </span>
                 </label>
               </div>
@@ -1384,13 +1352,6 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                     >
                       <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
                         {s.ne}
-                      </span>
-                      <span
-                        className={`block text-[11px] font-medium ${
-                          selected ? 'text-[#DCEBFA]' : 'text-[#5B6B7E]'
-                        }`}
-                      >
-                        {s.en}
                       </span>
                     </button>
                   );
@@ -1425,7 +1386,6 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                         aria-hidden="true"
                       />
                       <span className="text-sm leading-[1.4] tracking-normal">{b.ne}</span>
-                      <span className="text-[11px] text-[#5B6B7E]">{b.en}</span>
                     </button>
                   );
                 })}
@@ -1454,13 +1414,6 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                       <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
                         {exp.ne}
                       </span>
-                      <span
-                        className={`block text-[11px] font-medium ${
-                          selected ? 'text-[#DCEBFA]' : 'text-[#5B6B7E]'
-                        }`}
-                      >
-                        {exp.en}
-                      </span>
                     </button>
                   );
                 })}
@@ -1485,12 +1438,9 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                       : 'bg-[#F8FBFF] border-[#D3E4F6] text-[#1F2A37]'
                   }`}
                 >
-                  <div>
-                    <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
-                      {copy.urgentStartLabelNe}
-                    </span>
-                    <span className="block text-xs text-[#5B6B7E]">{copy.urgentStartLabelEn}</span>
-                  </div>
+                  <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
+                    {copy.urgentStartLabelNe}
+                  </span>
                   <span
                     aria-hidden="true"
                     className={`w-11 h-6 rounded-full p-0.5 transition-colors shrink-0 ${
@@ -1510,7 +1460,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                     htmlFor="field-start-date"
                     className="block text-xs font-medium text-[#5B6B7E] leading-[1.4]"
                   >
-                    {copy.startDateLabelNe} ({copy.startDateLabelEn})
+                    {copy.startDateLabelNe}
                   </label>
                   <input
                     id="field-start-date"
@@ -1532,7 +1482,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   />
                   {!startUrgent && startDateBs && (
                     <p className="text-xs font-medium text-[#2F73BF] tabular-nums">
-                      वि.सं.: {startDateBs.formattedNe} ({startDateBs.formattedEn})
+                      वि.सं.: {startDateBs.formattedNe}
                     </p>
                   )}
                 </div>
@@ -1549,7 +1499,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
               <div className="flex items-baseline justify-between gap-2">
                 <BilingualLabel htmlFor="field-note" ne={copy.noteLabelNe} en={copy.noteLabelEn} />
                 <span className="text-xs font-medium text-[#5B6B7E] tabular-nums shrink-0">
-                  {note.length} / 300
+                  {toLocalizedDigits(note.length, lang)} / {toLocalizedDigits(300, lang)}
                 </span>
               </div>
               <textarea
@@ -1605,7 +1555,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                       phoneMode === 'business' ? 'text-[#DCEBFA]' : 'text-[#5B6B7E]'
                     }`}
                   >
-                    {copy.useBusinessPhoneEn}: {profile.phone}
+                    {profile.phone}
                   </span>
                 </button>
 
@@ -1624,13 +1574,6 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 >
                   <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
                     {copy.useOtherPhoneNe}
-                  </span>
-                  <span
-                    className={`block text-xs font-medium ${
-                      phoneMode === 'other' ? 'text-[#DCEBFA]' : 'text-[#5B6B7E]'
-                    }`}
-                  >
-                    {copy.useOtherPhoneEn}
                   </span>
                 </button>
               </div>
@@ -1665,28 +1608,19 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
 
               <p className="flex items-start gap-1.5 text-xs text-[#1E4E8C] leading-[1.45] tracking-normal">
                 <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
-                <span>
-                  {copy.phonePrivacyNoteNe}{' '}
-                  <span className="text-[#5B6B7E]">({copy.phonePrivacyNoteEn})</span>
-                </span>
+                <span>{copy.phonePrivacyNoteNe}</span>
               </p>
             </div>
 
             {/* Submit */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-[#E2ECF7]">
-              <p className="text-xs text-[#5B6B7E] leading-[1.45]">
-                {copy.termsNoteNe} <span className="block">{copy.termsNoteEn}</span>
-              </p>
+              <p className="text-xs text-[#5B6B7E] leading-[1.45]">{copy.termsNoteNe}</p>
               <button
                 type="submit"
                 disabled={submitting || isLimitReached}
                 className="btn-primary min-h-[48px] px-6 justify-center shrink-0 disabled:opacity-50"
               >
-                <span>
-                  {submitting
-                    ? `${copy.submittingBtnNe} (${copy.submittingBtnEn})`
-                    : `${copy.submitBtnNe} • ${copy.submitBtnEn}`}
-                </span>
+                <span>{submitting ? copy.submittingBtnNe : copy.submitBtnNe}</span>
               </button>
             </div>
           </form>

@@ -1,6 +1,6 @@
 import type { Job } from '../types/portal';
 import { formatJobLocation } from '../types/portal';
-import { SITE_COPY, translateLocation, type SiteLanguage } from './i18n';
+import { SITE_COPY, toLocalizedDigits, translateLocation, type SiteLanguage } from './i18n';
 
 import {
   KAAM_WORK_TYPE_LABELS,
@@ -163,7 +163,7 @@ export function formatSkilledFieldPay(
   if (lang === 'ne') {
     const unitMatch = raw.match(/^(.*?)\s*\/\s*(Daily|Monthly|Per job)$/i);
     if (unitMatch) {
-      const amountPart = unitMatch[1].trim();
+      const amountPart = localizeNepaliAmount(unitMatch[1].trim());
       const unitKeyRaw = unitMatch[2].toLowerCase();
       const neUnits = SITE_COPY.ne.postFieldJob.payUnits;
       const neUnit =
@@ -174,9 +174,15 @@ export function formatSkilledFieldPay(
             : neUnits.perJob.ne;
       return `${amountPart} / ${neUnit}`;
     }
+    return localizeNepaliAmount(raw);
   }
 
   return raw;
+}
+
+function localizeNepaliAmount(value: string): string {
+  const withRupees = value.replace(/^(?:NPR|Rs\.?)\s+/i, 'रु. ');
+  return toLocalizedDigits(withRupees, 'ne');
 }
 
 export function compareSkilledFieldJobs(a: Job, b: Job): number {

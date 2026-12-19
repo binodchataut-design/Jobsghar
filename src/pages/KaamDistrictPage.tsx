@@ -3,7 +3,6 @@ import {
   ArrowRight,
   ChevronRight,
   Flag,
-  Globe,
   MapPin,
   ShieldAlert,
   UserPlus,
@@ -51,7 +50,7 @@ export function KaamDistrictPage({
   contactEmail?: string;
   origin?: string;
 }) {
-  const { lang, toggleLang } = useSiteLanguage();
+  const { lang } = useSiteLanguage();
   const { pathname } = useRouter();
   const copy = SITE_COPY[lang].kaam;
   const browse = copy.browse;
@@ -110,43 +109,29 @@ export function KaamDistrictPage({
 
   return (
     <div className="page-container py-5 sm:py-8 space-y-6 sm:space-y-8 overflow-x-clip">
-      {/* Breadcrumb: काम > {काम} > {जिल्ला} + Small Language Switch */}
-      <div className="flex items-center justify-between gap-2 min-w-0">
-        <nav
-          aria-label={common.breadcrumbAria}
-          className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E] min-w-0"
+      {/* Breadcrumb: काम > {काम} > {जिल्ला} */}
+      <nav
+        aria-label={common.breadcrumbAria}
+        className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E] min-w-0"
+      >
+        <Link
+          to="/kaam"
+          className={`inline-flex items-center min-h-[44px] -my-2 py-2 hover:text-[#1E4E8C] transition-colors font-medium rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${neTextClass}`}
         >
-          <Link
-            to="/kaam"
-            className={`inline-flex items-center min-h-[44px] -my-2 py-2 hover:text-[#1E4E8C] transition-colors font-medium rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${neTextClass}`}
-          >
-            {SITE_COPY[lang].nav.kaam}
-          </Link>
-          <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          <Link
-            to={`/kaam/${typeKey}`}
-            className={`inline-flex items-center min-h-[44px] -my-2 py-2 hover:text-[#1E4E8C] transition-colors font-medium rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${neTextClass}`}
-          >
-            {workLabel}
-          </Link>
-          <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          <span className={`font-semibold text-[#1E4E8C] truncate ${neTextClass}`}>
-            {districtLabel}
-          </span>
-        </nav>
-
-        <button
-          type="button"
-          onClick={toggleLang}
-          aria-label={copy.langSwitchAria}
-          className="inline-flex items-center justify-center min-h-[44px] px-1.5 shrink-0 cursor-pointer group rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF]"
+          {SITE_COPY[lang].nav.kaam}
+        </Link>
+        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <Link
+          to={`/kaam/${typeKey}`}
+          className={`inline-flex items-center min-h-[44px] -my-2 py-2 hover:text-[#1E4E8C] transition-colors font-medium rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${neTextClass}`}
         >
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DCEBFA] bg-[#EAF3FC]/80 group-hover:bg-[#DCEBFA] text-[#1E4E8C] text-xs font-semibold transition-colors">
-            <Globe className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-            <span>{copy.langSwitchLabel}</span>
-          </span>
-        </button>
-      </div>
+          {workLabel}
+        </Link>
+        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <span className={`font-semibold text-[#1E4E8C] truncate ${neTextClass}`}>
+          {districtLabel}
+        </span>
+      </nav>
 
       {/* District Page Title */}
       <header className="rounded-2xl border border-[#DCEBFA] bg-gradient-to-r from-[#EAF3FC] via-[#F5FAFF] to-white px-5 py-5 sm:px-7 sm:py-6 space-y-1.5">

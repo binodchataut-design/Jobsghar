@@ -26,52 +26,53 @@ export const KAAM_SECTION_NAME = {
 } as const;
 
 const LANG_STORAGE_KEY = 'jobsghar_lang';
-const KAAM_LANG_STORAGE_KEY = 'jobsghar_kaam_lang';
 
-function isKaamPathname(pathname?: string): boolean {
+export function isKaamPathname(pathname?: string): boolean {
   if (!pathname) return false;
   const clean = pathname.split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
-  return clean === '/kaam' || clean.startsWith('/kaam/');
+  return clean === '/kaam' || clean.startsWith('/kaam/') || clean === '/post-job/field';
 }
 
 interface LanguageContextValue {
   lang: SiteLanguage;
   setLang: (next: SiteLanguage) => void;
   toggleLang: () => void;
+  isNepaliOnly: boolean;
 }
 
 const LanguageContext = createContext<LanguageContextValue>({
   lang: 'en',
   setLang: () => {},
   toggleLang: () => {},
+  isNepaliOnly: false,
 });
 
 export function LanguageProvider({
   children,
   pathname,
+  forceNepali = false,
 }: {
   children: React.ReactNode;
   pathname?: string;
+  forceNepali?: boolean;
 }) {
-  const isKaam = isKaamPathname(pathname);
-  const defaultLang: SiteLanguage = isKaam ? 'ne' : 'en';
-  const storageKey = isKaam ? KAAM_LANG_STORAGE_KEY : LANG_STORAGE_KEY;
+  const isNepaliOnly = Boolean(forceNepali) || isKaamPathname(pathname);
 
-  // Match SSR HTML and initial client hydration cleanly ('ne' on /kaam*, 'en' elsewhere).
-  const [lang, setLangState] = useState<SiteLanguage>(defaultLang);
+  // Match SSR HTML and initial client hydration cleanly ('en' default outside Kaam, forced 'ne' on Kaam).
+  const [siteLang, setSiteLangState] = useState<SiteLanguage>('en');
 
   useEffect(() => {
-    let resolved: SiteLanguage = defaultLang;
     try {
-      const saved = window.localStorage.getItem(storageKey);
+      const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
       if (saved === 'ne' || saved === 'en') {
-        resolved = saved;
+        setSiteLangState(saved);
       }
     } catch {
       // Ignore storage access errors
     }
-    setLangState(resolved);
-  }, [defaultLang, storageKey]);
+  }, []);
+
+  const lang: SiteLanguage = isNepaliOnly ? 'ne' : siteLang;
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
@@ -80,19 +81,21 @@ export function LanguageProvider({
   }, [lang]);
 
   const setLang = (next: SiteLanguage) => {
-    setLangState(next);
+    if (isNepaliOnly) return;
+    setSiteLangState(next);
     if (typeof document !== 'undefined') {
       document.documentElement.lang = next;
     }
     try {
-      window.localStorage.setItem(storageKey, next);
+      window.localStorage.setItem(LANG_STORAGE_KEY, next);
     } catch {
       // Ignore storage write errors
     }
   };
 
   const toggleLang = () => {
-    setLang(lang === 'en' ? 'ne' : 'en');
+    if (isNepaliOnly) return;
+    setLang(siteLang === 'en' ? 'ne' : 'en');
   };
 
   const value = useMemo(
@@ -100,8 +103,9 @@ export function LanguageProvider({
       lang,
       setLang,
       toggleLang,
+      isNepaliOnly,
     }),
-    [lang, storageKey]
+    [lang, siteLang, isNepaliOnly]
   );
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
@@ -2981,23 +2985,23 @@ export const SITE_COPY = {
       workTypeLabelEn: 'Work type',
       otherWorkTypeLabelNe: 'अन्य कामको नाम लेख्नुहोस्',
       otherWorkTypeLabelEn: 'Specify work type',
-      otherWorkTypePlaceholder: 'जस्तै: क्याफे सहयोगी, केटरिङ स्टाफ / e.g., Cafe helper, Catering staff',
+      otherWorkTypePlaceholder: 'जस्तै: क्याफे सहयोगी, केटरिङ स्टाफ',
       workersCountLabelNe: 'कति जना कामदार चाहिन्छ?',
       workersCountLabelEn: 'Number of workers',
       workersDecreaseAria: 'कामदार संख्या घटाउनुहोस्',
       workersIncreaseAria: 'कामदार संख्या बढाउनुहोस्',
       districtLabelNe: 'जिल्ला',
       districtLabelEn: 'District',
-      districtSelectPlaceholder: 'जिल्ला छान्नुहोस् • Select district',
-      areaLabelNe: 'ठाउँ / वडा / चोक',
+      districtSelectPlaceholder: 'जिल्ला छान्नुहोस्',
+      areaLabelNe: 'ठाउँ वा वडा',
       areaLabelEn: 'Area / Ward',
-      areaPlaceholder: 'जस्तै: पोखरा-८, सिर्जनाचोक / e.g., Pokhara-8, Srijana Chowk',
-      payLabelNe: 'तलब / ज्याला (रु.)',
+      areaPlaceholder: 'जस्तै: पोखरा-८, सिर्जनाचोक',
+      payLabelNe: 'तलब वा ज्याला (रु.)',
       payLabelEn: 'Pay in NPR',
-      payAmountPlaceholder: 'जस्तै: 18000 वा 1000',
+      payAmountPlaceholder: 'जस्तै: १८००० वा १०००',
       negotiableLabelNe: 'सल्लाहमा तय हुने',
       negotiableLabelEn: 'Negotiable',
-      shiftLabelNe: 'ड्युटी समय / शिफ्ट',
+      shiftLabelNe: 'ड्युटी समय',
       shiftLabelEn: 'Shift',
       benefitsLabelNe: 'थप सुविधा (ऐच्छिक)',
       benefitsLabelEn: 'Benefits (optional)',
@@ -3009,20 +3013,20 @@ export const SITE_COPY = {
       urgentStartLabelEn: 'Urgent - start now',
       startDateLabelNe: 'वा सुरु हुने मिति छान्नुहोस्',
       startDateLabelEn: 'Or choose a date',
-      businessNameLabelNe: 'पसल / व्यवसाय वा कम्पनीको नाम',
+      businessNameLabelNe: 'पसल वा व्यवसायको नाम',
       businessNameLabelEn: 'Business or shop name',
-      businessNamePlaceholder: 'जस्तै: अन्नपूर्ण होटल तथा मार्ट / Annapurna Hotel & Mart',
+      businessNamePlaceholder: 'जस्तै: अन्नपूर्ण होटल तथा मार्ट',
       contactPersonLabelNe: 'सम्पर्क व्यक्तिको नाम',
       contactPersonLabelEn: 'Contact person name',
-      contactPersonPlaceholder: 'जस्तै: रामबहादुर गुरुङ / Ram Bahadur Gurung',
+      contactPersonPlaceholder: 'जस्तै: रामबहादुर गुरुङ',
       phoneLabelNe: 'मोबाइल नम्बर (नेपाल)',
       phoneLabelEn: 'Mobile number (97 or 98, 10 digits or +977)',
       phonePlaceholder: '98XXXXXXXX वा +977 98XXXXXXXX',
-      sameWhatsappViberNe: 'यो नम्बर WhatsApp / Viber मा पनि छ',
+      sameWhatsappViberNe: 'यो नम्बर WhatsApp वा Viber मा पनि छ',
       sameWhatsappViberEn: 'Same number on WhatsApp / Viber',
       panLabelNe: 'PAN नम्बर (९ अंक)',
       panLabelEn: 'PAN number (9 digits)',
-      panPlaceholder: '१२३४५६७८९ / 9 digits',
+      panPlaceholder: '१२३४५६७८९',
       panHelperNe: 'तपाईंको व्यवसाय प्रमाणित गर्न मात्र आवश्यक। यो सार्वजनिक रूपमा देखाइँदैन।',
       panHelperEn: 'Needed to verify your business. Not shown to the public.',
       noteLabelNe: 'थप जानकारी (ऐच्छिक)',
@@ -3031,7 +3035,7 @@ export const SITE_COPY = {
       robotCheckNe: 'सुरक्षा जाँच',
       robotCheckEn: 'Quick security check',
       mathQuestion: (a: string, b: string) => `${a} + ${b} = ?`,
-      mathLoading: 'तयार हुँदैछ... / Loading...',
+      mathLoading: 'तयार हुँदैछ...',
       termsNoteNe: 'विज्ञापन पेश गरेर तपाईं यो नेपालको वास्तविक काम भएको पुष्टि गर्नुहुन्छ।',
       termsNoteEn: 'By submitting, you confirm this is a real job opening in Nepal.',
       submitBtnNe: 'निःशुल्क काम प्रकाशित गर्नुहोस्',
@@ -3040,18 +3044,18 @@ export const SITE_COPY = {
       submittingBtnEn: 'Publishing...',
       successTitleNe: 'तपाईंको काम प्रकाशित भयो! अब कामदारहरूले सिधै देख्न सक्छन्।',
       successTitleEn: 'Your job is live! Workers can view it now.',
-      referenceLabel: 'सन्दर्भ नम्बर • Ref:',
+      referenceLabel: 'सन्दर्भ नम्बर:',
       shareHeadingNe: 'कामदार छिटो पाउन सेयर गर्नुहोस्',
       shareHeadingEn: 'Share this job to get calls faster',
       shareMessage: (workType: string, place: string) =>
         `${place} मा ${workType} (होटल, रेस्टुरेन्ट र पसल कामदार) आवश्यक छ। JobsGhar मा आवेदन दिनुहोस्`,
-      whatsappShareNe: 'WhatsApp मा सेयर',
+      whatsappShareNe: 'WhatsApp',
       whatsappShareEn: 'WhatsApp',
       viberShareEn: 'Viber',
       facebookShareEn: 'Facebook',
       messengerShareEn: 'Messenger',
-      copyShareEn: 'Copy link',
-      copiedShareEn: 'Copied!',
+      copyShareEn: 'लिङ्क कपी',
+      copiedShareEn: 'कपी भयो!',
       postAnotherNe: 'अर्को काम राख्नुहोस्',
       postAnotherEn: 'Post another',
       browseJobsNe: `${KAAM_SECTION_NAME.ne} हेर्नुहोस्`,
@@ -3063,7 +3067,7 @@ export const SITE_COPY = {
         perJob: { ne: 'काम अनुसार', en: 'Per job' },
       },
       shifts: {
-        day: { ne: 'बिहान/दिउँसो', en: 'Day' },
+        day: { ne: 'दिउँसो', en: 'Day' },
         night: { ne: 'राति', en: 'Night' },
         fullTime: { ne: 'पूर्णकालीन', en: 'Full-time' },
         partTime: { ne: 'अंशकालीन', en: 'Part-time' },
@@ -3083,27 +3087,27 @@ export const SITE_COPY = {
         threeYears: { ne: '३+ वर्ष', en: '3+ years' },
       },
       errors: {
-        tooFast: 'कृपया पेश गर्नुअघि केही सेकेन्ड विवरण जाँच गर्नुहोस्। (Please wait a few seconds before submitting.)',
+        tooFast: 'कृपया पेश गर्नुअघि केही सेकेन्ड विवरण जाँच गर्नुहोस्।',
         rateLimit: (max: string, mins: string, _plural: boolean) =>
-          `तपाईंले प्रति घण्टा अधिकतम ${max} विज्ञापन पठाउने सीमा पूरा गर्नुभयो। करिब ${mins} मिनेटपछि प्रयास गर्नुहोस्। (Limit ${max}/hour reached; retry in ~${mins} min.)`,
-        honeypot: 'पेश गर्न सकिएन। पृष्ठ रिफ्रेस गरी फेरि प्रयास गर्नुहोस्। (Could not submit. Please reload and try again.)',
-        workType: 'कृपया कामको प्रकार छान्नुहोस्। (Please choose a work type.)',
-        otherWorkType: 'कृपया कामको नाम लेख्नुहोस् (२–६० अक्षर)। (Please enter the work type, 2–60 chars.)',
-        workersCount: 'कामदार संख्या १ देखि ९९ भित्र राख्नुहोस्। (Workers count must be between 1 and 99.)',
-        district: 'कृपया जिल्ला छान्नुहोस्। (Please select a district.)',
-        area: 'कृपया ठाउँ वा वडा लेख्नुहोस् (८० अक्षर भित्र)। (Area/ward must be 80 characters or less.)',
-        payAmount: 'कृपया तलब रकम (रु.) लेख्नुहोस् वा "सल्लाहमा तय हुने" छान्नुहोस्। (Enter NPR amount or tick Negotiable.)',
-        startDate: 'कृपया सुरु हुने मिति छान्नुहोस् वा "तुरुन्तै सुरु" अन गर्नुहोस्। (Pick a start date or toggle Urgent.)',
-        businessName: 'कृपया व्यवसाय वा पसलको नाम लेख्नुहोस् (२–१२० अक्षर)। (Enter business/shop name, 2–120 chars.)',
-        contactPerson: 'कृपया सम्पर्क व्यक्तिको नाम लेख्नुहोस् (२–८० अक्षर)। (Enter contact person name, 2–80 chars.)',
-        phone: 'कृपया मान्य नेपाल फोन नम्बर लेख्नुहोस् (७–१५ अंक)। (Enter a valid Nepal phone number, 7–15 digits.)',
-        otherPhone: 'कृपया यस कामको लागि मान्य नेपाल फोन नम्बर लेख्नुहोस्। (Enter a valid Nepal phone number for this job.)',
-        openJobsLimit: 'तपाईंसँग पहिले नै १० वटा खुला कामहरू छन्। (You already have 10 open Kaam jobs.)',
-        pan: 'कृपया ठीक ९ अंकको PAN नम्बर लेख्नुहोस्। (PAN number must be exactly 9 digits.)',
-        note: 'थप जानकारी ३०० अक्षरभन्दा कम हुनुपर्छ। (Note must be 300 characters or less.)',
-        mathLoading: 'सुरक्षा जाँच तयार हुँदैछ। फेरि प्रयास गर्नुहोस्। (Security check loading, try again.)',
+          `तपाईंले प्रति घण्टा अधिकतम ${max} विज्ञापन पठाउने सीमा पूरा गर्नुभयो। करिब ${mins} मिनेटपछि प्रयास गर्नुहोस्।`,
+        honeypot: 'पेश गर्न सकिएन। पृष्ठ रिफ्रेस गरी फेरि प्रयास गर्नुहोस्।',
+        workType: 'कृपया कामको प्रकार छान्नुहोस्।',
+        otherWorkType: 'कृपया कामको नाम लेख्नुहोस् (२–६० अक्षर)।',
+        workersCount: 'कामदार संख्या १ देखि ९९ भित्र राख्नुहोस्।',
+        district: 'कृपया जिल्ला छान्नुहोस्।',
+        area: 'कृपया ठाउँ वा वडा लेख्नुहोस् (८० अक्षर भित्र)।',
+        payAmount: 'कृपया तलब रकम (रु.) लेख्नुहोस् वा "सल्लाहमा तय हुने" छान्नुहोस्।',
+        startDate: 'कृपया सुरु हुने मिति छान्नुहोस् वा "तुरुन्तै सुरु" अन गर्नुहोस्।',
+        businessName: 'कृपया व्यवसाय वा पसलको नाम लेख्नुहोस् (२–१२० अक्षर)।',
+        contactPerson: 'कृपया सम्पर्क व्यक्तिको नाम लेख्नुहोस् (२–८० अक्षर)।',
+        phone: 'कृपया मान्य नेपाल फोन नम्बर लेख्नुहोस् (७–१५ अंक)।',
+        otherPhone: 'कृपया यस कामको लागि मान्य नेपाल फोन नम्बर लेख्नुहोस्।',
+        openJobsLimit: 'तपाईंसँग पहिले नै १० वटा खुला कामहरू छन्।',
+        pan: 'कृपया ठीक ९ अंकको PAN नम्बर लेख्नुहोस्।',
+        note: 'थप जानकारी ३०० अक्षरभन्दा कम हुनुपर्छ।',
+        mathLoading: 'सुरक्षा जाँच तयार हुँदैछ। फेरि प्रयास गर्नुहोस्।',
         mathWrong: (a: string, b: string) =>
-          `कृपया सही उत्तर लेख्नुहोस् (${a} + ${b})। (Please enter the right sum for ${a} + ${b}.)`,
+          `कृपया सही उत्तर लेख्नुहोस् (${a} + ${b})।`,
       },
     },
     kaam: {
@@ -3186,13 +3190,13 @@ export const SITE_COPY = {
       },
       workersPage: {
         eyebrow: `${KAAM_SECTION_NAME.ne} · कामदार बोर्ड`,
-        title: 'काम (Kaam) कामदार बोर्ड',
+        title: 'कामदार बोर्ड',
         subtitle:
-          'नेपालभरिका सक्रिय होटल, रेस्टुरेन्ट र पसल कामदारहरू खोज्नुहोस् — कुक, किचन हेल्पर, वेटर, हाउसकिपिङ, क्यासियर, बरिस्ता र पसल/मार्ट सहयोगी।',
+          'नेपालभरिका सक्रिय होटल, रेस्टुरेन्ट र पसल कामदारहरू खोज्नुहोस् — कुक, भान्सा सहयोगी, वेटर, हाउसकिपिङ, क्यासियर, चिया बनाउने र पसल तथा मार्ट सहयोगी।',
         lockedTitle: 'PAN प्रमाणित रोजगारदाताका लागि मात्र खुला',
         body1:
           'कामदारहरूले यहाँ निःशुल्क प्रोफाइल बनाउँछन् र फोन नम्बर गोप्य राखिन्छ। JobsGhar बाट ९ अंकको IRD PAN प्रमाणित भएका व्यवसायले मात्र कामदार हेर्न र सम्पर्क नम्बर खोल्न सक्छन्।',
-        availableExplainerTitle: '"आज उपलब्ध" (Available today) कसरी काम गर्छ?',
+        availableExplainerTitle: '"आज उपलब्ध" कसरी काम गर्छ?',
         availableExplainerBody:
           'तुरुन्तै काम गर्न तयार कामदारले हरेक बिहान "म आज कामका लागि उपलब्ध छु" थिच्छन्। ती कामदारहरू हरियो ब्याजसहित बोर्डको सबैभन्दा माथि देखिन्छन् र हरेक राति (नेपाल समय) स्वतः रिसेट हुन्छ।',
         body2:
@@ -3201,7 +3205,7 @@ export const SITE_COPY = {
         pendingBannerBody: (businessName: string) =>
           `${businessName} को विवरण प्राप्त भएको छ। हाम्रो टोलीले IRD मा PAN जाँच गरिसकेपछि यो पृष्ठ रिफ्रेस गरेर कामदार हेर्न सक्नुहुन्छ।`,
         checkVerificationStatus: 'प्रमाणीकरण स्थिति हेर्नुहोस्',
-        verifyBusinessCta: 'आफ्नो व्यवसाय प्रमाणित गर्नुहोस् (Verify your business)',
+        verifyBusinessCta: 'आफ्नो व्यवसाय प्रमाणित गर्नुहोस्',
         workerProfileCta: 'म कामदार हुँ — मेरो प्रोफाइल बनाउनुहोस्',
         cta: 'निःशुल्क काम पोस्ट गर्नुहोस्',
         backToKaam: `${KAAM_SECTION_NAME.ne} मा फर्कनुहोस्`,
@@ -3223,14 +3227,16 @@ export const SITE_COPY = {
         availableTodayOnly: 'आज उपलब्ध मात्र',
         resetFilters: 'फिल्टर हटाउनुहोस्',
         showingWorkers: (shown: number, total: number) =>
-          total === 0 ? 'कुनै कामदार भेटिएन' : `कुल ${total} मध्ये ${shown} कामदार`,
-        availableTodayCount: (count: number) => `${count} जना आज उपलब्ध`,
+          total === 0
+            ? 'कुनै कामदार भेटिएन'
+            : `कुल ${toNepaliDigits(total)} मध्ये ${toNepaliDigits(shown)} कामदार`,
+        availableTodayCount: (count: number) => `${toNepaliDigits(count)} जना आज उपलब्ध`,
         availableTodayBadge: 'आज उपलब्ध',
         payPerDay: 'दिन',
         payPerMonth: 'महिना',
         payNegotiableLabel: 'सल्लाहमा तय हुने',
         expLabels: {
-          notNeeded: 'नयाँ / सामान्य',
+          notNeeded: 'नयाँ कामदार',
           oneYear: '१+ वर्ष अनुभव',
           threeYears: '३+ वर्ष अनुभव',
         },
@@ -3244,7 +3250,7 @@ export const SITE_COPY = {
         whatsappBtn: 'WhatsApp',
         viberBtn: 'Viber',
         reportProfile: 'यो प्रोफाइल रिपोर्ट गर्नुहोस्',
-        reportSubject: (workerId: string) => `Report Kaam worker profile (${workerId})`,
+        reportSubject: (workerId: string) => `कामदार प्रोफाइल रिपोर्ट (${workerId})`,
         reportBody: (workerId: string, district: string) =>
           `नमस्ते JobsGhar टोली,\n\nम यो कामदार प्रोफाइल रिपोर्ट गर्न चाहन्छु — ID: ${workerId} (${district})।\n\nकारण:\n`,
         emptyBoardTitle: 'अहिले सक्रिय कामदार प्रोफाइल छैन',
@@ -3266,13 +3272,13 @@ export const SITE_COPY = {
         signInTitle: 'अगाडि बढ्न Google बाट लगइन गर्नुहोस्',
         signInBody:
           'रोजगारदाताले Google खाताबाट लगइन गरी ९ अंकको IRD PAN नम्बर बुझाउनु पर्छ। कामदारको फोन नम्बर सुरक्षित राख्न हामी PAN जाँच गर्छौं।',
-        signInBtn: 'Google बाट लगइन गर्नुहोस् (Sign in with Google)',
+        signInBtn: 'Google बाट लगइन गर्नुहोस्',
         signedInAs: 'लगइन खाता',
         signOutBtn: 'खाता बदल्नुहोस्',
-        statusWaitingTitle: 'PAN प्रमाणीकरणको प्रतीक्षामा (Waiting for PAN verification)',
+        statusWaitingTitle: 'PAN प्रमाणीकरणको प्रतीक्षामा',
         statusWaitingBody:
           'तपाईंको व्यवसाय विवरण र ९ अंकको PAN प्राप्त भयो। हाम्रो टोलीले IRD मा PAN जाँच गरी छिट्टै प्रमाणित गर्नेछ।',
-        statusVerifiedTitle: 'प्रमाणित (Verified)',
+        statusVerifiedTitle: 'प्रमाणित व्यवसाय',
         statusVerifiedBody:
           'तपाईंको व्यवसायको PAN प्रमाणित भइसकेको छ। अब तपाईं कामदार बोर्ड हेर्न वा निःशुल्क होटल तथा पसल काम पोस्ट गर्न सक्नुहुन्छ।',
         viewWorkersBtn: 'कामदार बोर्ड हेर्नुहोस्',
@@ -3282,7 +3288,7 @@ export const SITE_COPY = {
         cancelEditBtn: 'रद्द गर्नुहोस्',
         editResetWarning:
           'व्यवसाय विवरण वा PAN परिवर्तन गर्दा प्रमाणीकरण स्थिति फेरि "PAN प्रमाणीकरणको प्रतीक्षामा" मा जानेछ।',
-        businessNameNe: 'व्यवसाय / कम्पनीको नाम',
+        businessNameNe: 'व्यवसाय वा कम्पनीको नाम',
         businessNameEn: 'Business name',
         businessNamePlaceholder: 'जस्तै: सगरमाथा होटल एण्ड सुपरमार्ट',
         contactNameNe: 'सम्पर्क व्यक्तिको नाम',
@@ -3297,7 +3303,7 @@ export const SITE_COPY = {
         panHelper: '९ अंक · गोप्य राखिन्छ (सार्वजनिक हुँदैन)',
         districtNe: 'जिल्ला',
         districtEn: 'District',
-        districtPlaceholder: 'जिल्ला छान्नुहोस् • Select district',
+        districtPlaceholder: 'जिल्ला छान्नुहोस्',
         submitBtn: 'PAN प्रमाणीकरणका लागि पठाउनुहोस्',
         saveChangesBtn: 'परिवर्तन सेभ गर्नुहोस्',
         submittingBtn: 'पठाउँदैछ...',
@@ -3324,7 +3330,7 @@ export const SITE_COPY = {
         titleNe: 'मेरा काम व्यवस्थापन',
         titleEn: 'Manage your Kaam jobs',
         subtitle:
-          'कामदार पाइसकेपछि फोन वा WhatsApp तुरुन्तै बन्द/खोल्नुहोस्, म्याद ३० दिन थप्नुहोस्, फोन नम्बर बदल्नुहोस् वा काम बन्द गर्नुहोस्।',
+          'कामदार पाइसकेपछि फोन वा WhatsApp तुरुन्तै बन्द वा खोल्नुहोस्, म्याद ३० दिन थप्नुहोस्, फोन नम्बर बदल्नुहोस् वा काम बन्द गर्नुहोस्।',
         checkingAuth: 'तपाईंको व्यवसाय प्रमाणीकरण स्थिति जाँच गरिँदैछ...',
         gateSignedOutTitleNe: 'पहिले व्यवसाय खाताबाट लगइन गर्नुहोस्',
         gateSignedOutTitleEn: 'Sign in to manage your Kaam jobs',
@@ -3351,8 +3357,8 @@ export const SITE_COPY = {
         emptyTitle: 'तपाईंले अझै कुनै काम पोस्ट गर्नुभएको छैन',
         emptyBody:
           '२ मिनेटमै निःशुल्क होटल वा पसल काम पोस्ट गर्नुहोस् — नेपालभरका कामदारले तुरुन्तै देख्न सक्छन्।',
-        statusPublished: 'खुला (Open)',
-        statusClosed: 'बन्द / भरियो (Closed)',
+        statusPublished: 'खुला',
+        statusClosed: 'बन्द',
         statusExpired: 'म्याद सकिएको',
         statusPending: 'स्वीकृतिको प्रतीक्षामा',
         daysLeftLabel: (days: number) =>
@@ -3369,9 +3375,9 @@ export const SITE_COPY = {
           `ट्याप ${n === null ? '—' : toNepaliDigits(n)}`,
         acceptCallLabel: 'फोन कल स्वीकार गर्नुहोस्',
         acceptWhatsappLabel: 'WhatsApp स्वीकार गर्नुहोस्',
-        switchesHelper: 'मान्छे पाइसकेपछि बन्द गर्नुहोस् (Turn off when you have found someone)',
+        switchesHelper: 'मान्छे पाइसकेपछि बन्द गर्नुहोस्',
         closedSwitchesNote: 'यो काम बन्द गरिएको छ — कामदारलाई सम्पर्क बटन देखाइँदैन।',
-        markFilledBtn: 'मान्छे पाइयो / काम बन्द गर्नुहोस्',
+        markFilledBtn: 'मान्छे पाइयो, बन्द गर्नुहोस्',
         confirmClosePrompt: 'यो काम भरिएको रूपमा बन्द गर्ने हो? अब कामदारलाई यो विज्ञापन देखिने छैन।',
         confirmCloseYes: 'हो, बन्द गर्नुहोस्',
         confirmCloseCancel: 'रद्द गर्नुहोस्',
@@ -3400,17 +3406,17 @@ export const SITE_COPY = {
         titleNe: 'कामदार प्रोफाइल बनाउनुहोस्',
         titleEn: 'Create your worker profile',
         subtitle:
-          'होटल, रेस्टुरेन्ट र पसल कामदारका लागि निःशुल्क प्रोफाइल — कुक, वेटर, किचन हेल्पर, हाउसकिपिङ, क्यासियर, बरिस्ता र मार्ट सहयोगी। तपाईंको फोन नम्बर गोप्य राखिन्छ।',
+          'होटल, रेस्टुरेन्ट र पसल कामदारका लागि निःशुल्क प्रोफाइल — कुक, वेटर, भान्सा सहयोगी, हाउसकिपिङ, क्यासियर, चिया बनाउने र मार्ट सहयोगी। तपाईंको फोन नम्बर गोप्य राखिन्छ।',
         loadingText: 'तपाईंको प्रोफाइल लोड हुँदैछ...',
         retryBtn: 'फेरि प्रयास गर्नुहोस्',
         authError:
-          'कामदार सत्र सुरु गर्न सकिएन। इन्टरनेट जाँच गर्नुहोस् वा Anonymous लगइन खोलिएको सुनिश्चित गरी फेरि प्रयास गर्नुहोस्।',
+          'कामदार सत्र सुरु गर्न सकिएन। इन्टरनेट जाँच गरी फेरि प्रयास गर्नुहोस्।',
         privacyBadge: 'तपाईंको फोन नम्बर सार्वजनिक रूपमा देखाइँदैन',
         statusPendingTitle: 'स्वीकृतिको प्रतीक्षामा — हामी चाँडै तपाईंको प्रोफाइल सक्रिय गर्नेछौं',
         statusPendingBody:
           'नक्कली विवरण रोक्न हामी प्रत्येक प्रोफाइल जाँच गर्छौं। स्वीकृत भएपछि तपाईं "म आज उपलब्ध छु" अन गर्न सक्नुहुनेछ।',
-        statusActiveBadge: 'सक्रिय (Active)',
-        statusPausedBadge: 'रोकिएको (Paused)',
+        statusActiveBadge: 'सक्रिय',
+        statusPausedBadge: 'रोकिएको',
         statusHiddenTitle: 'प्रोफाइल लुकाइएको छ',
         statusHiddenBody:
           'मोडरेसन कारणले यो प्रोफाइल अहिले लुकाइएको छ र रोजगारदातालाई देखाइँदैन।',
@@ -3418,8 +3424,8 @@ export const SITE_COPY = {
         availableActiveText: 'आजको उपलब्ध सूचीमा देखिएको छ',
         availableOffText: 'आज काम गर्न तयार हुँदा हरेक बिहान अन गर्नुहोस्',
         availableExpiresHint: 'नेपाल समयअनुसार हरेक राति उपलब्धता स्वतः बन्द हुन्छ।',
-        pauseBtn: 'प्रोफाइल रोक्नुहोस् (Pause)',
-        resumeBtn: 'फेरि सुरु गर्नुहोस् (Resume)',
+        pauseBtn: 'प्रोफाइल रोक्नुहोस्',
+        resumeBtn: 'फेरि सुरु गर्नुहोस्',
         pausedNote: 'तपाईंको प्रोफाइल रोकिएको छ — फेरि सुरु नगरेसम्म रोजगारदातालाई देखाइँदैन।',
         editProfileBtn: 'प्रोफाइल सच्याउनुहोस्',
         cancelEditBtn: 'रद्द गर्नुहोस्',
@@ -3427,35 +3433,35 @@ export const SITE_COPY = {
           'कामको प्रकार, जिल्ला वा सीप जानकारी परिवर्तन गर्दा सक्रिय प्रोफाइल फेरि स्वीकृतिका लागि पठाइनेछ।',
         firstNameNe: 'तपाईंको नाम (पहिलो नाम)',
         firstNameEn: 'First name (2–40 chars)',
-        firstNamePlaceholder: 'जस्तै: रमेश / e.g., Ramesh',
+        firstNamePlaceholder: 'जस्तै: रमेश',
         ageConfirmNe: 'म १८ वर्ष वा सोभन्दा माथि उमेरको छु',
         ageConfirmEn: 'I am 18 or older (required)',
         workTypesNe: 'तपाईं कुन काम गर्नुहुन्छ? (एक वा बढी छान्नुहोस्)',
         workTypesEn: 'Work types (choose one or more)',
         districtNe: 'जिल्ला',
         districtEn: 'District',
-        districtPlaceholder: 'जिल्ला छान्नुहोस् • Select district',
-        areaNe: 'ठाउँ / वडा / चोक (ऐच्छिक)',
+        districtPlaceholder: 'जिल्ला छान्नुहोस्',
+        areaNe: 'ठाउँ वा वडा (ऐच्छिक)',
         areaEn: 'Area / Ward (optional)',
-        areaPlaceholder: 'जस्तै: कोटेश्वर वा पोखरा-८ / e.g., Koteshwor or Pokhara-8',
+        areaPlaceholder: 'जस्तै: कोटेश्वर वा पोखरा-८',
         experienceNe: 'अनुभव',
         experienceEn: 'Experience',
-        payNe: 'अपेक्षित तलब / ज्याला (रु.)',
+        payNe: 'अपेक्षित तलब वा ज्याला (रु.)',
         payEn: 'Pay expectation',
         payDailyEn: 'Daily',
         payDailyNe: 'दैनिक',
         payMonthlyEn: 'Monthly',
         payMonthlyNe: 'मासिक',
-        payAmountPlaceholder: 'जस्तै: 1000 वा 20000',
+        payAmountPlaceholder: 'जस्तै: १००० वा २००००',
         negotiableNe: 'सल्लाहमा तय हुने',
         negotiableEn: 'Negotiable',
         noteNe: 'सीपबारे छोटो जानकारी (अधिकतम १४० अक्षर)',
         noteEn: 'Short note about skills (max 140 chars)',
-        notePlaceholder: 'जस्तै: ३ वर्ष होटल कुक वा मार्ट क्यासियर अनुभव, बिहान/दिउँसो सिफ्ट काम गर्न तयार...',
+        notePlaceholder: 'जस्तै: ३ वर्ष होटल कुक वा मार्ट क्यासियर अनुभव, बिहान वा दिउँसो काम गर्न तयार...',
         phoneNe: 'मोबाइल नम्बर (नेपाल, निजी राखिन्छ)',
         phoneEn: 'Mobile number (97 or 98, private)',
         phonePlaceholder: '98XXXXXXXX वा +977 98XXXXXXXX',
-        whatsappViberNe: 'यो नम्बर WhatsApp / Viber मा पनि छ',
+        whatsappViberNe: 'यो नम्बर WhatsApp वा Viber मा पनि छ',
         whatsappViberEn: 'Same on WhatsApp / Viber',
         consentNe:
           'JobsGhar मार्फत सम्पर्क गर्ने PAN प्रमाणित रोजगारदातालाई मेरो फोन नम्बर देखाइन सक्छ।',
@@ -3471,20 +3477,20 @@ export const SITE_COPY = {
         summaryExperience: 'अनुभव',
         summaryPay: 'अपेक्षित तलब',
         summaryPhonePrivate: 'निजी मोबाइल',
-        summaryWhatsapp: 'WhatsApp / Viber उपलब्ध',
+        summaryWhatsapp: 'WhatsApp वा Viber उपलब्ध',
         summaryNote: 'सीप विवरण',
         backToKaam: `${KAAM_SECTION_NAME.ne} मा फर्कनुहोस्`,
         charsLeftSuffix: 'अक्षर बाँकी',
         errors: {
-          firstName: 'कृपया आफ्नो नाम लेख्नुहोस् (२–४० अक्षर)। (Enter first name, 2–40 chars.)',
-          ageConfirm: 'कृपया तपाईं १८ वर्ष वा सोभन्दा माथि भएको पुष्टि गर्नुहोस्। (Confirm 18 or older.)',
-          workTypes: 'कृपया कम्तिमा एक कामको प्रकार छान्नुहोस्। (Choose at least one work type.)',
-          district: 'कृपया जिल्ला छान्नुहोस्। (Select your district.)',
-          area: 'ठाउँ ८० अक्षरभन्दा कम हुनुपर्छ। (Area must be 80 chars or less.)',
+          firstName: 'कृपया आफ्नो नाम लेख्नुहोस् (२–४० अक्षर)।',
+          ageConfirm: 'कृपया तपाईं १८ वर्ष वा सोभन्दा माथि भएको पुष्टि गर्नुहोस्।',
+          workTypes: 'कृपया कम्तिमा एक कामको प्रकार छान्नुहोस्।',
+          district: 'कृपया जिल्ला छान्नुहोस्।',
+          area: 'ठाउँ ८० अक्षरभन्दा कम हुनुपर्छ।',
           payAmount: 'कृपया सही रकम (रु. १००–५,००,०००) लेख्नुहोस् वा "सल्लाहमा तय हुने" छान्नुहोस्।',
-          note: 'सीप विवरण १४० अक्षरभन्दा कम हुनुपर्छ। (Max 140 characters.)',
+          note: 'सीप विवरण १४० अक्षरभन्दा कम हुनुपर्छ।',
           phone: 'कृपया ९७ वा ९८ बाट सुरु हुने १० अंकको नेपाल मोबाइल नम्बर लेख्नुहोस्।',
-          consent: 'कृपया सम्पर्क अनुमतिको बाकसमा टिक लगाउनुहोस्। (Confirm consent checkbox.)',
+          consent: 'कृपया सम्पर्क अनुमतिको बाकसमा टिक लगाउनुहोस्।',
         },
       },
     },

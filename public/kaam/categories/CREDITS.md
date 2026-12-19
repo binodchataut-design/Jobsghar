@@ -14,8 +14,8 @@ Specs for every image in `public/kaam/categories/`:
 | `housekeeping.webp` | हाउसकिपिङ / सफाइ (Housekeeping / Cleaner) | Added (800×600, ~37 KB) | AI-generated original asset for JobsGhar | Project-owned (commercial use permitted) | Replace anytime with local permissioned photo |
 | `shopHelper.webp` | पसल सहयोगी (Shop helper) | Added (800×600, ~75 KB) | AI-generated original asset for JobsGhar | Project-owned (commercial use permitted) | Replace anytime with local permissioned photo |
 | `martHelper.webp` | मार्ट / सुपरमार्केट सहयोगी (Mart helper) | Added (800×600, ~68 KB) | AI-generated original asset for JobsGhar | Project-owned (commercial use permitted) | Replace anytime with local permissioned photo |
-| `cashier.webp` | क्यासियर / बिलिङ (Cashier / Billing) | Pending (shows gradient + icon fallback) | — | — | Search: "cashier billing counter" |
-| `dishwasher.webp` | भाँडा माझ्ने (Dishwasher) | Pending (shows gradient + icon fallback) | — | — | Search: "dishwashing restaurant kitchen" |
-| `barista.webp` | चिया / कफी बनाउने (Barista / Tea maker) | Pending (shows gradient + icon fallback) | — | — | Search: "making tea or coffee cafe" |
-| `receptionist.webp` | रिसेप्सनिस्ट / फ्रन्ट डेस्क (Receptionist) | Pending (shows gradient + icon fallback) | — | — | Search: "hotel reception front desk" |
-| `bakeryStaff.webp` | बेकरी / मिठाइ पसल (Bakery / Sweets staff) | Pending (shows gradient + icon fallback) | — | — | Search: "bakery sweets shop" |
+| `cashier.webp` | क्यासियर (Cashier) | Added (800×600, ~70 KB) | AI-generated original asset for JobsGhar | Project-owned (commercial use permitted) | Replace anytime with local permissioned photo |
+| `dishwasher.webp` | भाँडा माझ्ने (Dishwasher) | Added (800×600, ~60 KB) | AI-generated original asset for JobsGhar | Project-owned (commercial use permitted) | Replace anytime with local permissioned photo |
+| `barista.webp` | चिया बनाउने (Barista / Tea maker) | Added (800×600, ~57 KB) | AI-generated original asset for JobsGhar | Project-owned (commercial use permitted) | Replace anytime with local permissioned photo |
+| `receptionist.webp` | रिसेप्सनिस्ट (Receptionist) | Added (800×600, ~59 KB) | AI-generated original asset for JobsGhar | Project-owned (commercial use permitted) | Replace anytime with local permissioned photo |
+| `bakeryStaff.webp` | बेकरी सहयोगी (Bakery / Sweets staff) | Added (800×600, ~75 KB) | AI-generated original asset for JobsGhar | Project-owned (commercial use permitted) | Replace anytime with local permissioned photo |

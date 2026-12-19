@@ -133,6 +133,87 @@ function ClientRedirect({ to }: { to: string }) {
   return <RouteChunkFallback />;
 }
 
+function NotFoundView({ siteName }: { siteName: string }) {
+  const { lang } = useSiteLanguage();
+  const notFoundCopy = SITE_COPY[lang].notFound;
+  return (
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-20 text-center space-y-5">
+      <div className="flex justify-center">
+        <LazyIllustration name="notFound" eager />
+      </div>
+      <h1 className="page-title">{notFoundCopy.title}</h1>
+      <p className="muted-text">
+        {notFoundCopy.descriptionPrefix} {siteName}.
+      </p>
+      <div className="pt-2 flex flex-wrap justify-center gap-3">
+        <Link to="/" className="btn-primary">
+          {notFoundCopy.goHome}
+        </Link>
+        <Link to="/jobs" className="btn-secondary">
+          {notFoundCopy.browseJobs}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function AppChrome({
+  cleanPath,
+  siteSettings,
+  activeJobCategory,
+  facetCounts,
+  pageContent,
+  isVerifiedAdmin,
+  QuickEditComp,
+  jobs,
+  tenders,
+  posts,
+  acceptConsent,
+  declineConsent,
+}: {
+  cleanPath: string;
+  siteSettings: SiteSettings;
+  activeJobCategory?: Job['category'];
+  facetCounts: FacetCounts;
+  pageContent: React.ReactNode;
+  isVerifiedAdmin: boolean;
+  QuickEditComp: ReturnType<typeof getRegisteredComponent<'AdminQuickEdit'>>;
+  jobs: Job[];
+  tenders: Tender[];
+  posts: BlogPost[];
+  acceptConsent: () => void;
+  declineConsent: () => void;
+}) {
+  const { lang } = useSiteLanguage();
+  return (
+    <div className="min-h-screen flex flex-col bg-white text-[#1F2A37]">
+      <ScrollChrome
+        hideProgress={cleanPath === '/resume-builder/print'}
+        backToTopLabel={SITE_COPY[lang].common.backToTop}
+      />
+      <Navbar siteSettings={siteSettings} activeJobCategory={activeJobCategory} />
+      <main className="flex-1">
+        <RouteFade routeKey={cleanPath}>{pageContent}</RouteFade>
+      </main>
+      <Footer facetCounts={facetCounts} siteSettings={siteSettings} />
+      {isVerifiedAdmin && QuickEditComp && cleanPath !== '/admin' && (
+        <QuickEditComp
+          pathname={cleanPath}
+          jobs={jobs}
+          tenders={tenders}
+          posts={posts}
+          isVerifiedAdmin={isVerifiedAdmin}
+        />
+      )}
+      <CookieConsentBanner
+        cleanPath={cleanPath}
+        onAccept={acceptConsent}
+        onDecline={declineConsent}
+      />
+    </div>
+  );
+}
+
 function AppShell({
   initialData,
   initialCleanPath,
@@ -140,8 +221,6 @@ function AppShell({
   initialData: InitialAppData;
   initialCleanPath: string;
 }) {
-  const { lang } = useSiteLanguage();
-  const notFoundCopy = SITE_COPY[lang].notFound;
   const { pathname, search } = useRouter();
   const cleanPath = normalizePath(pathname);
 
@@ -665,25 +744,7 @@ function AppShell({
   }
 
   if (!pageContent) {
-    pageContent = (
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-20 text-center space-y-5">
-        <div className="flex justify-center">
-          <LazyIllustration name="notFound" eager />
-        </div>
-        <h1 className="page-title">{notFoundCopy.title}</h1>
-        <p className="muted-text">
-          {notFoundCopy.descriptionPrefix} {siteSettings.siteName}.
-        </p>
-        <div className="pt-2 flex flex-wrap justify-center gap-3">
-          <Link to="/" className="btn-primary">
-            {notFoundCopy.goHome}
-          </Link>
-          <Link to="/jobs" className="btn-secondary">
-            {notFoundCopy.browseJobs}
-          </Link>
-        </div>
-      </div>
-    );
+    pageContent = <NotFoundView siteName={siteSettings.siteName} />;
   }
 
   const QuickEditComp = isVerifiedAdmin ? getRegisteredComponent('AdminQuickEdit') : undefined;
@@ -701,40 +762,28 @@ function AppShell({
     return undefined;
   }, [cleanPath, jobs]);
 
-  return (
-    <AdConfigProvider value={adConfigValue}>
-      <div className="min-h-screen flex flex-col bg-white text-[#1F2A37]">
-        <ScrollChrome
-          hideProgress={cleanPath === '/resume-builder/print'}
-          backToTopLabel={SITE_COPY[lang].common.backToTop}
-        />
-        <Navbar siteSettings={siteSettings} activeJobCategory={activeJobCategory} />
-        <main className="flex-1">
-          <RouteFade routeKey={cleanPath}>{pageContent}</RouteFade>
-        </main>
-        <Footer facetCounts={facetCounts} siteSettings={siteSettings} />
-        {isVerifiedAdmin && QuickEditComp && cleanPath !== '/admin' && (
-          <QuickEditComp
-            pathname={cleanPath}
-            jobs={jobs}
-            tenders={tenders}
-            posts={posts}
-            isVerifiedAdmin={isVerifiedAdmin}
-          />
-        )}
-        <CookieConsentBanner
-          cleanPath={cleanPath}
-          onAccept={acceptConsent}
-          onDecline={declineConsent}
-        />
-      </div>
-    </AdConfigProvider>
-  );
-}
+  const forceNepali = activeJobCategory === 'Skilled & Field';
 
-function RouteLanguageProvider({ children }: { children: React.ReactNode }) {
-  const { pathname } = useRouter();
-  return <LanguageProvider pathname={pathname}>{children}</LanguageProvider>;
+  return (
+    <LanguageProvider pathname={cleanPath} forceNepali={forceNepali}>
+      <AdConfigProvider value={adConfigValue}>
+        <AppChrome
+          cleanPath={cleanPath}
+          siteSettings={siteSettings}
+          activeJobCategory={activeJobCategory}
+          facetCounts={facetCounts}
+          pageContent={pageContent}
+          isVerifiedAdmin={isVerifiedAdmin}
+          QuickEditComp={QuickEditComp}
+          jobs={jobs}
+          tenders={tenders}
+          posts={posts}
+          acceptConsent={acceptConsent}
+          declineConsent={declineConsent}
+        />
+      </AdConfigProvider>
+    </LanguageProvider>
+  );
 }
 
 export default function App({
@@ -750,9 +799,7 @@ export default function App({
     <ErrorBoundary>
       <AppMotionProvider>
         <RouterProvider initialUrl={initialUrl}>
-          <RouteLanguageProvider>
-            <AppShell initialData={initialData} initialCleanPath={initialCleanPath} />
-          </RouteLanguageProvider>
+          <AppShell initialData={initialData} initialCleanPath={initialCleanPath} />
         </RouterProvider>
       </AppMotionProvider>
     </ErrorBoundary>

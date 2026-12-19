@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   ChevronRight,
-  Globe,
   MapPin,
   Search,
   Sparkles,
@@ -44,11 +43,11 @@ export function KaamCategoryPage({
   jobs: Job[];
   todayAd: string;
 }) {
-  const { lang, toggleLang } = useSiteLanguage();
+  const { lang } = useSiteLanguage();
   const copy = SITE_COPY[lang].kaam;
   const browse = copy.browse;
   const common = SITE_COPY[lang].common;
-  const neTextClass = lang === 'ne' ? 'leading-[1.45] tracking-normal' : '';
+  const neTextClass = 'leading-[1.45] tracking-normal';
 
   const [savedDistrictSlug, setSavedDistrictSlug] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -57,8 +56,7 @@ export function KaamCategoryPage({
     setSavedDistrictSlug(readSavedKaamDistrictSlug());
   }, []);
 
-  const workLabel = getKaamWorkTypeLabel(typeKey, lang);
-  const workSecondaryLabel = getKaamWorkTypeLabel(typeKey, lang === 'ne' ? 'en' : 'ne');
+  const workLabel = getKaamWorkTypeLabel(typeKey, 'ne');
 
   const { topDistricts, statsBySlug, urgentDistricts } = useMemo(() => {
     const stats = getDistrictStats(jobs, typeKey, todayAd);
@@ -165,52 +163,29 @@ export function KaamCategoryPage({
 
   return (
     <div className="page-container py-5 sm:py-8 space-y-7 sm:space-y-8 overflow-x-clip">
-      {/* Breadcrumb + Small Language Switch */}
-      <div className="flex items-center justify-between gap-2 min-w-0">
-        <nav
-          aria-label={common.breadcrumbAria}
-          className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E] min-w-0"
+      {/* Breadcrumb */}
+      <nav
+        aria-label={common.breadcrumbAria}
+        className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E] min-w-0"
+      >
+        <Link
+          to="/kaam"
+          className={`inline-flex items-center min-h-[44px] -my-2 py-2 hover:text-[#1E4E8C] transition-colors font-medium rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${neTextClass}`}
         >
-          <Link
-            to="/kaam"
-            className={`inline-flex items-center min-h-[44px] -my-2 py-2 hover:text-[#1E4E8C] transition-colors font-medium rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${neTextClass}`}
-          >
-            {SITE_COPY[lang].nav.kaam}
-          </Link>
-          <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          <span className={`font-semibold text-[#1E4E8C] truncate ${neTextClass}`}>
-            {workLabel}
-          </span>
-        </nav>
-
-        <button
-          type="button"
-          onClick={toggleLang}
-          aria-label={copy.langSwitchAria}
-          className="inline-flex items-center justify-center min-h-[44px] px-1.5 shrink-0 cursor-pointer group rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF]"
-        >
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DCEBFA] bg-[#EAF3FC]/80 group-hover:bg-[#DCEBFA] text-[#1E4E8C] text-xs font-semibold transition-colors">
-            <Globe className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-            <span>{copy.langSwitchLabel}</span>
-          </span>
-        </button>
-      </div>
+          {SITE_COPY[lang].nav.kaam}
+        </Link>
+        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <span className={`font-semibold text-[#1E4E8C] truncate ${neTextClass}`}>
+          {workLabel}
+        </span>
+      </nav>
 
       {/* Category Header */}
       <header className="rounded-3xl bg-gradient-to-br from-[#1E4E8C] via-[#265FA4] to-[#2F73BF] text-white px-5 py-6 sm:px-8 sm:py-8 space-y-2.5 shadow-[0_10px_28px_rgba(30,78,140,0.16)]">
-        <p className="text-xs font-semibold text-[#FDE6B8]">{workSecondaryLabel}</p>
-        <h1
-          className={`font-heading text-xl sm:text-2xl lg:text-3xl font-extrabold text-white ${
-            lang === 'ne' ? 'leading-[1.4] tracking-normal' : 'leading-tight'
-          }`}
-        >
+        <h1 className="font-heading text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-[1.4] tracking-normal">
           {browse.categoryTitle(workLabel)}
         </h1>
-        <p
-          className={`text-sm sm:text-base text-white/90 max-w-2xl ${
-            lang === 'ne' ? 'leading-[1.55] tracking-normal' : 'leading-relaxed'
-          }`}
-        >
+        <p className="text-sm sm:text-base text-white/90 max-w-2xl leading-[1.55] tracking-normal">
           {browse.categorySubtitle}
         </p>
       </header>
@@ -251,18 +226,13 @@ export function KaamCategoryPage({
               const neName = dist.isOther
                 ? SITE_COPY.ne.kaam.browse.otherDistrictName
                 : translateLocation(dist.districtName, 'ne');
-              const enName = dist.isOther
-                ? SITE_COPY.en.kaam.browse.otherDistrictName
-                : dist.districtName;
-              const primary = lang === 'ne' ? neName : enName;
-              const secondary = lang === 'ne' ? enName : neName;
               const hasUrgent = urgentDistricts.has(dist.districtSlug);
 
               return (
                 <Link
                   key={dist.districtSlug}
                   to={`/kaam/${typeKey}/${dist.districtSlug}`}
-                  className="group relative rounded-2xl border border-[#DCEBFA] bg-white hover:border-[#2F73BF] hover:bg-[#F8FBFF] p-4 sm:p-5 min-h-[96px] flex flex-col justify-between gap-2 shadow-[0_2px_10px_rgba(30,78,140,0.06)] hover:shadow-[0_8px_20px_rgba(30,78,140,0.12)] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF]"
+                  className="group relative rounded-2xl border border-[#DCEBFA] bg-white hover:border-[#2F73BF] hover:bg-[#F8FBFF] p-4 sm:p-5 min-h-[88px] flex flex-col justify-between gap-2 shadow-[0_2px_10px_rgba(30,78,140,0.06)] hover:shadow-[0_8px_20px_rgba(30,78,140,0.12)] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF]"
                 >
                   {hasUrgent && (
                     <span
@@ -273,14 +243,13 @@ export function KaamCategoryPage({
                     </span>
                   )}
 
-                  <div className="space-y-0.5 pr-4 min-w-0">
+                  <div className="pr-4 min-w-0">
                     <div className="flex items-center gap-1.5 text-[#1E4E8C]">
                       <MapPin className="w-4 h-4 shrink-0 text-[#2F73BF]" strokeWidth={2} aria-hidden="true" />
                       <span className={`font-heading text-base sm:text-lg font-bold truncate ${neTextClass}`}>
-                        {primary}
+                        {neName}
                       </span>
                     </div>
-                    <p className="text-xs text-[#5B6B7E] truncate pl-5.5">{secondary}</p>
                   </div>
 
                   <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#EAF3FC]">
@@ -363,8 +332,6 @@ export function KaamCategoryPage({
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[360px] overflow-y-auto pr-0.5">
             {filteredOtherDistricts.map((item) => {
-              const primary = lang === 'ne' ? item.neLabel : item.enLabel;
-              const secondary = lang === 'ne' ? item.enLabel : item.neLabel;
               const hasOpen = item.openPositions > 0;
 
               return (
@@ -373,14 +340,9 @@ export function KaamCategoryPage({
                   to={`/kaam/${typeKey}/${item.districtSlug}`}
                   className="flex items-center justify-between gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#E2ECF7] hover:border-[#2F73BF] hover:bg-[#EAF3FC]/40 transition-colors min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF]"
                 >
-                  <div className="min-w-0">
-                    <p className={`text-sm font-semibold text-[#1F2A37] truncate ${neTextClass}`}>
-                      {primary}
-                    </p>
-                    {!item.isOther && (
-                      <p className="text-[11px] text-[#5B6B7E] truncate">{secondary}</p>
-                    )}
-                  </div>
+                  <p className={`text-sm font-semibold text-[#1F2A37] truncate min-w-0 ${neTextClass}`}>
+                    {item.neLabel}
+                  </p>
                   <span
                     className={`text-xs font-semibold shrink-0 tabular-nums ${
                       hasOpen ? 'text-[#2F73BF]' : 'text-[#5B6B7E]'

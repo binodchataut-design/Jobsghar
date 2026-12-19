@@ -87,22 +87,20 @@ const FIELD_INPUT_IDS: Record<FieldErrorKey, string> = {
 
 function BilingualFieldLabel({
   ne,
-  en,
   required,
   htmlFor,
 }: {
   ne: string;
-  en: string;
+  en?: string;
   required?: boolean;
   htmlFor?: string;
 }) {
   const inner = (
-    <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+    <span className="inline-flex flex-wrap items-baseline gap-x-1">
       <span className="text-[15px] font-semibold text-[#1F2A37] leading-[1.5] tracking-normal">
         {ne}
         {required && <span className="text-rose-600 ml-0.5">*</span>}
       </span>
-      <span className="text-xs font-medium text-[#5B6B7E]">{en}</span>
     </span>
   );
 
@@ -530,17 +528,10 @@ export function KaamProfilePage() {
 
   const formatPaySummary = (p: WorkerProfile) => {
     if (p.payNegotiable || p.payAmount === null) {
-      return `${wp.negotiableNe} (${wp.negotiableEn})`;
+      return wp.negotiableNe;
     }
-    const unitLabel =
-      p.payType === 'daily'
-        ? lang === 'ne'
-          ? wp.payDailyNe
-          : wp.payDailyEn
-        : lang === 'ne'
-          ? wp.payMonthlyNe
-          : wp.payMonthlyEn;
-    return `NPR ${formatStatNumber(p.payAmount, lang)} / ${unitLabel}`;
+    const unitLabel = p.payType === 'daily' ? wp.payDailyNe : wp.payMonthlyNe;
+    return `रु. ${formatStatNumber(p.payAmount, lang)} / ${unitLabel}`;
   };
 
   const noteRemaining = Math.max(0, 140 - note.length);
@@ -567,7 +558,7 @@ export function KaamProfilePage() {
         <PageHeader
           icon={<UserCheck className="w-6 h-6 text-[#0F766E]" strokeWidth={1.85} aria-hidden="true" />}
           tagline={wp.eyebrow}
-          title={`${wp.titleNe} — ${wp.titleEn}`}
+          title={wp.titleNe}
           subtitle={wp.subtitle}
           topBar={
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E] bg-[#F0FDF9] border border-[#0F766E]/25 px-3 py-1 rounded-full">
@@ -720,7 +711,7 @@ export function KaamProfilePage() {
                               : 'bg-[#F0FDF9] text-[#0F766E] border border-[#0F766E]/30'
                           }`}
                         >
-                          {isAvailableTodayEffective ? 'ON' : 'OFF'}
+                          {isAvailableTodayEffective ? 'सक्रिय' : 'बन्द'}
                         </span>
                       </button>
                       <p className="text-xs text-[#5B6B7E] leading-[1.5] tracking-normal">
@@ -743,9 +734,9 @@ export function KaamProfilePage() {
                       return (
                         <span
                           key={wtKey}
-                          className="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold"
+                          className="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold leading-[1.4] tracking-normal"
                         >
-                          {`${wt.ne} · ${wt.en}`}
+                          {wt.ne}
                         </span>
                       );
                     })}
@@ -764,8 +755,7 @@ export function KaamProfilePage() {
                   <div className="rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] p-3">
                     <dt className="text-xs text-[#5B6B7E] font-medium">{wp.summaryExperience}</dt>
                     <dd className="font-semibold text-[#1F2A37] mt-0.5 leading-[1.45] tracking-normal">
-                      {fieldCopy.experiences[profile.experience].ne} ·{' '}
-                      {fieldCopy.experiences[profile.experience].en}
+                      {fieldCopy.experiences[profile.experience].ne}
                     </dd>
                   </div>
 
@@ -909,11 +899,8 @@ export function KaamProfilePage() {
                   }}
                   className="mt-1 w-5 h-5 rounded accent-[#0F766E] shrink-0 cursor-pointer"
                 />
-                <span className="space-y-0.5">
-                  <span className="block text-[15px] font-semibold text-[#1F2A37] leading-[1.45] tracking-normal">
-                    {wp.ageConfirmNe} <span className="text-rose-600">*</span>
-                  </span>
-                  <span className="block text-xs text-[#5B6B7E]">{wp.ageConfirmEn}</span>
+                <span className="block text-[15px] font-semibold text-[#1F2A37] leading-[1.45] tracking-normal">
+                  {wp.ageConfirmNe} <span className="text-rose-600">*</span>
                 </span>
               </label>
               {fieldErrors.ageConfirm && (
@@ -942,13 +929,6 @@ export function KaamProfilePage() {
                     >
                       {selected && <Check className="w-4 h-4 shrink-0" aria-hidden="true" />}
                       <span className="leading-[1.4] tracking-normal">{wt.ne}</span>
-                      <span
-                        className={`text-xs ${
-                          selected ? 'text-white/85' : 'text-[#5B6B7E]'
-                        }`}
-                      >
-                        · {wt.en}
-                      </span>
                     </button>
                   );
                 })}
@@ -979,7 +959,7 @@ export function KaamProfilePage() {
                   <option value="">{wp.districtPlaceholder}</option>
                   {NEPAL_DISTRICTS.map((d) => (
                     <option key={d} value={d}>
-                      {translateLocation(d, 'ne')} ({d})
+                      {translateLocation(d, 'ne')}
                     </option>
                   ))}
                 </select>
@@ -1034,13 +1014,6 @@ export function KaamProfilePage() {
                       <span className="block text-sm leading-[1.4] tracking-normal">
                         {expLabel.ne}
                       </span>
-                      <span
-                        className={`block text-xs ${
-                          selected ? 'text-white/85' : 'text-[#5B6B7E]'
-                        }`}
-                      >
-                        {expLabel.en}
-                      </span>
                     </button>
                   );
                 })}
@@ -1068,13 +1041,6 @@ export function KaamProfilePage() {
                       <span className="block text-sm leading-[1.4] tracking-normal">
                         {pt === 'daily' ? wp.payDailyNe : wp.payMonthlyNe}
                       </span>
-                      <span
-                        className={`block text-xs ${
-                          selected ? 'text-white/85' : 'text-[#5B6B7E]'
-                        }`}
-                      >
-                        {pt === 'daily' ? wp.payDailyEn : wp.payMonthlyEn}
-                      </span>
                     </button>
                   );
                 })}
@@ -1083,7 +1049,7 @@ export function KaamProfilePage() {
               <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                 <div className="relative flex-1 min-w-0">
                   <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#5B6B7E]">
-                    NPR
+                    रु.
                   </span>
                   <input
                     id={FIELD_INPUT_IDS.payAmount}
@@ -1096,7 +1062,7 @@ export function KaamProfilePage() {
                       setFieldErrors((prev) => ({ ...prev, payAmount: undefined }));
                     }}
                     placeholder={wp.payAmountPlaceholder}
-                    className="w-full min-h-[48px] pl-14 pr-4 py-2.5 rounded-xl border border-[#DCE8F6] bg-white text-base text-[#1F2A37] disabled:bg-slate-100 disabled:text-slate-400 focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20"
+                    className="w-full min-h-[48px] pl-11 pr-4 py-2.5 rounded-xl border border-[#DCE8F6] bg-white text-base text-[#1F2A37] disabled:bg-slate-100 disabled:text-slate-400 focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20"
                   />
                 </div>
 
@@ -1111,8 +1077,7 @@ export function KaamProfilePage() {
                     className="w-5 h-5 rounded accent-[#0F766E] cursor-pointer"
                   />
                   <span className="text-sm font-medium text-[#1F2A37] leading-[1.4] tracking-normal">
-                    {wp.negotiableNe}{' '}
-                    <span className="text-xs text-[#5B6B7E]">({wp.negotiableEn})</span>
+                    {wp.negotiableNe}
                   </span>
                 </label>
               </div>
@@ -1185,8 +1150,7 @@ export function KaamProfilePage() {
                   className="w-5 h-5 rounded accent-[#0F766E] shrink-0 cursor-pointer"
                 />
                 <span className="text-sm font-medium text-[#1F2A37] leading-[1.45] tracking-normal">
-                  {wp.whatsappViberNe}{' '}
-                  <span className="text-xs text-[#5B6B7E]">({wp.whatsappViberEn})</span>
+                  {wp.whatsappViberNe}
                 </span>
               </label>
             </div>
@@ -1207,13 +1171,8 @@ export function KaamProfilePage() {
                   }}
                   className="mt-1 w-5 h-5 rounded accent-[#0F766E] shrink-0 cursor-pointer"
                 />
-                <span className="space-y-1">
-                  <span className="block text-sm font-semibold text-[#1F2A37] leading-[1.55] tracking-normal">
-                    {wp.consentNe} <span className="text-rose-600">*</span>
-                  </span>
-                  <span className="block text-xs text-[#5B6B7E] leading-[1.5]">
-                    {wp.consentEn}
-                  </span>
+                <span className="block text-sm font-semibold text-[#1F2A37] leading-[1.55] tracking-normal">
+                  {wp.consentNe} <span className="text-rose-600">*</span>
                 </span>
               </label>
               {fieldErrors.consent && (

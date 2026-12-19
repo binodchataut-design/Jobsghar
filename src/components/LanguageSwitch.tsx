@@ -10,7 +10,8 @@ export function LanguageSwitch({
   compact?: boolean;
   className?: string;
 }) {
-  const { lang, setLang } = useSiteLanguage();
+  const { lang, setLang, isNepaliOnly } = useSiteLanguage();
+  if (isNepaliOnly) return null;
   const ariaLabel = SITE_COPY[lang].common.languageSwitchAria;
 
   if (compact) {

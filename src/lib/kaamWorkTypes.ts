@@ -1,17 +1,17 @@
 import type { SiteLanguage } from './i18n';
 
 export const KAAM_WORK_TYPES = [
-  { key: 'cook', en: 'Cook / Chef', ne: 'कुक / भान्से' },
-  { key: 'kitchenHelper', en: 'Kitchen helper', ne: 'किचन हेल्पर' },
-  { key: 'waiter', en: 'Waiter / Waitress', ne: 'वेटर / वेट्रेस' },
-  { key: 'housekeeping', en: 'Housekeeping / Room attendant', ne: 'हाउसकिपिङ / कोठा सफाइ' },
+  { key: 'cook', en: 'Cook / Chef', ne: 'कुक' },
+  { key: 'kitchenHelper', en: 'Kitchen helper', ne: 'भान्सा सहयोगी' },
+  { key: 'waiter', en: 'Waiter / Waitress', ne: 'वेटर' },
+  { key: 'housekeeping', en: 'Housekeeping / Room attendant', ne: 'हाउसकिपिङ' },
   { key: 'shopHelper', en: 'Shop helper', ne: 'पसल सहयोगी' },
-  { key: 'martHelper', en: 'Mart / supermarket helper', ne: 'मार्ट / सुपरमार्केट सहयोगी' },
-  { key: 'cashier', en: 'Cashier / Billing', ne: 'क्यासियर / बिलिङ' },
+  { key: 'martHelper', en: 'Mart / supermarket helper', ne: 'मार्ट सहयोगी' },
+  { key: 'cashier', en: 'Cashier / Billing', ne: 'क्यासियर' },
   { key: 'dishwasher', en: 'Dishwasher', ne: 'भाँडा माझ्ने' },
-  { key: 'barista', en: 'Barista / Tea & coffee maker', ne: 'बरिस्ता / चिया कफी बनाउने' },
-  { key: 'receptionist', en: 'Hotel receptionist / Front desk', ne: 'होटल रिसेप्सनिस्ट / फ्रन्ट डेस्क' },
-  { key: 'bakeryStaff', en: 'Bakery / Sweets helper', ne: 'बेकरी / मिठाई सहयोगी' },
+  { key: 'barista', en: 'Barista / Tea & coffee maker', ne: 'चिया बनाउने' },
+  { key: 'receptionist', en: 'Hotel receptionist / Front desk', ne: 'रिसेप्सनिस्ट' },
+  { key: 'bakeryStaff', en: 'Bakery / Sweets helper', ne: 'बेकरी सहयोगी' },
   { key: 'other', en: 'Other', ne: 'अन्य' },
 ] as const;
 
@@ -22,20 +22,20 @@ export const KAAM_WORK_TYPE_KEYS: KaamWorkTypeKey[] = KAAM_WORK_TYPES.map(
 );
 
 export const KAAM_WORK_TYPE_LABELS = {
-  cook: { en: 'Cook / Chef', ne: 'कुक / भान्से' },
-  kitchenHelper: { en: 'Kitchen helper', ne: 'किचन हेल्पर' },
-  waiter: { en: 'Waiter / Waitress', ne: 'वेटर / वेट्रेस' },
-  housekeeping: { en: 'Housekeeping / Room attendant', ne: 'हाउसकिपिङ / कोठा सफाइ' },
+  cook: { en: 'Cook / Chef', ne: 'कुक' },
+  kitchenHelper: { en: 'Kitchen helper', ne: 'भान्सा सहयोगी' },
+  waiter: { en: 'Waiter / Waitress', ne: 'वेटर' },
+  housekeeping: { en: 'Housekeeping / Room attendant', ne: 'हाउसकिपिङ' },
   shopHelper: { en: 'Shop helper', ne: 'पसल सहयोगी' },
-  martHelper: { en: 'Mart / supermarket helper', ne: 'मार्ट / सुपरमार्केट सहयोगी' },
-  cashier: { en: 'Cashier / Billing', ne: 'क्यासियर / बिलिङ' },
+  martHelper: { en: 'Mart / supermarket helper', ne: 'मार्ट सहयोगी' },
+  cashier: { en: 'Cashier / Billing', ne: 'क्यासियर' },
   dishwasher: { en: 'Dishwasher', ne: 'भाँडा माझ्ने' },
-  barista: { en: 'Barista / Tea & coffee maker', ne: 'बरिस्ता / चिया कफी बनाउने' },
+  barista: { en: 'Barista / Tea & coffee maker', ne: 'चिया बनाउने' },
   receptionist: {
     en: 'Hotel receptionist / Front desk',
-    ne: 'होटल रिसेप्सनिस्ट / फ्रन्ट डेस्क',
+    ne: 'रिसेप्सनिस्ट',
   },
-  bakeryStaff: { en: 'Bakery / Sweets helper', ne: 'बेकरी / मिठाई सहयोगी' },
+  bakeryStaff: { en: 'Bakery / Sweets helper', ne: 'बेकरी सहयोगी' },
   other: { en: 'Other', ne: 'अन्य' },
 } as const satisfies Record<KaamWorkTypeKey, { readonly en: string; readonly ne: string }>;
 
@@ -55,7 +55,7 @@ export const KAAM_WORK_TYPE_PATTERNS: Record<StandardKaamWorkTypeKey, RegExp> = 
   martHelper: /\bmart\b|supermarket|मार्ट|सुपरमार्केट/i,
   cashier: /\bcashier\b|\bbilling\b|क्यासियर|बिलिङ/i,
   dishwasher: /dish\s*washer|dishwashing|भाँडा\s*माझ्ने/i,
-  barista: /\bbarista\b|tea\s*(?:&|and)?\s*coffee|coffee\s*maker|बरिस्ता|चिया\s*कफी/i,
+  barista: /\bbarista\b|tea\s*(?:&|and)?\s*coffee|coffee\s*maker|बरिस्ता|चिया\s*कफी|चिया\s*बनाउने/i,
   receptionist: /receptionist|front\s*desk|रिसेप्सनिस्ट|फ्रन्ट\s*डेस्क/i,
   bakeryStaff: /\bbakery\b|\bbaker\b|\bsweets\b|बेकरी|मिठाई/i,
 };

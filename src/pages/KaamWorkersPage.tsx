@@ -22,7 +22,7 @@ import {
   Users,
 } from 'lucide-react';
 import { Link } from '../lib/router';
-import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
+import { SITE_COPY, formatStatNumber, translateLocation, useSiteLanguage } from '../lib/i18n';
 import { PageHeader } from '../components/PageHeader';
 import { getTodayNepalAd } from '../lib/bsDate';
 import { DEFAULT_SITE_SETTINGS } from '../lib/siteDefaults';
@@ -237,7 +237,7 @@ export function KaamWorkersPage({
     if (w.payNegotiable) return copy.payNegotiableLabel;
     if (typeof w.payAmount === 'number' && Number.isFinite(w.payAmount)) {
       const unit = w.payType === 'daily' ? copy.payPerDay : copy.payPerMonth;
-      return `NPR ${w.payAmount.toLocaleString()} / ${unit}`;
+      return `रु. ${formatStatNumber(w.payAmount, lang)} / ${unit}`;
     }
     return copy.payNegotiableLabel;
   };
@@ -450,7 +450,7 @@ export function KaamWorkersPage({
                   <option value="">{copy.allDistricts}</option>
                   {NEPAL_DISTRICTS.map((dist) => (
                     <option key={dist} value={dist}>
-                      {dist}
+                      {translateLocation(dist, lang)}
                     </option>
                   ))}
                 </select>
@@ -651,7 +651,7 @@ export function KaamWorkersPage({
                             aria-hidden="true"
                           />
                           <span>
-                            <strong>{worker.district}</strong>
+                            <strong>{translateLocation(worker.district, lang)}</strong>
                             {worker.area ? `, ${worker.area}` : ''}
                           </span>
                         </div>

@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   ChevronRight,
   Flag,
-  Globe,
   LayoutGrid,
   MapPin,
   PhoneCall,
@@ -45,7 +44,7 @@ export function KaamPage({
   contactEmail?: string;
   origin?: string;
 }) {
-  const { lang, toggleLang } = useSiteLanguage();
+  const { lang } = useSiteLanguage();
   const { pathname } = useRouter();
   const copy = SITE_COPY[lang].kaam;
   const common = SITE_COPY[lang].common;
@@ -177,36 +176,22 @@ export function KaamPage({
 
   return (
     <div className="page-container py-5 sm:py-8 space-y-8 sm:space-y-10 overflow-x-clip">
-      {/* Compact Breadcrumb + Small Language Switch */}
-      <div className="flex items-center justify-between gap-2 min-w-0">
-        <nav
-          aria-label={common.breadcrumbAria}
-          className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E] min-w-0"
+      {/* Compact Breadcrumb */}
+      <nav
+        aria-label={common.breadcrumbAria}
+        className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5B6B7E] min-w-0"
+      >
+        <Link
+          to="/"
+          className="inline-flex items-center min-h-[44px] -my-2 py-2 hover:text-[#1E4E8C] transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF]"
         >
-          <Link
-            to="/"
-            className="inline-flex items-center min-h-[44px] -my-2 py-2 hover:text-[#1E4E8C] transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF]"
-          >
-            {common.home}
-          </Link>
-          <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          <span className={`font-semibold text-[#1E4E8C] ${neTextClass}`}>
-            {SITE_COPY[lang].nav.kaam}
-          </span>
-        </nav>
-
-        <button
-          type="button"
-          onClick={toggleLang}
-          aria-label={copy.langSwitchAria}
-          className="inline-flex items-center justify-center min-h-[44px] px-1.5 shrink-0 cursor-pointer group rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF]"
-        >
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DCEBFA] bg-[#EAF3FC]/80 group-hover:bg-[#DCEBFA] text-[#1E4E8C] text-xs font-semibold transition-colors">
-            <Globe className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-            <span>{copy.langSwitchLabel}</span>
-          </span>
-        </button>
-      </div>
+          {common.home}
+        </Link>
+        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <span className={`font-semibold text-[#1E4E8C] ${neTextClass}`}>
+          {SITE_COPY[lang].nav.kaam}
+        </span>
+      </nav>
 
       {/* 1. Hero — Warm, Friendly Brand Blue with Soft Amber Accent */}
       <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1E4E8C] via-[#265FA4] to-[#2F73BF] text-white px-5 py-7 sm:px-9 sm:py-10 shadow-[0_14px_36px_rgba(30,78,140,0.18)]">

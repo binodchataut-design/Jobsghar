@@ -146,26 +146,22 @@ function CategoryTilePhoto({
 
 export function KaamCategoryTile({
   stat,
-  lang,
   hasUrgent = false,
   compact = false,
 }: {
   stat: KaamCategoryStat & { key: StandardKaamWorkTypeKey };
-  lang: SiteLanguage;
+  lang?: SiteLanguage;
   hasUrgent?: boolean;
   compact?: boolean;
 }) {
-  const copy = SITE_COPY[lang].kaam;
+  const copy = SITE_COPY.ne.kaam;
   const visual = CATEGORY_TILE_VISUALS[stat.key];
   const hasOpen = stat.openPositions > 0;
-  const primaryLabel = lang === 'ne' ? stat.ne : stat.en;
-  const secondaryLabel = lang === 'ne' ? stat.en : stat.ne;
-  const neTextClass = lang === 'ne' ? 'leading-[1.4] tracking-normal' : 'leading-snug';
 
   return (
     <Link
       to={`/kaam/${stat.key}`}
-      className="group relative block aspect-[4/3] w-full min-h-[112px] overflow-hidden rounded-2xl border border-[#DCEBFA] shadow-[0_3px_12px_rgba(30,78,140,0.08)] hover:shadow-[0_10px_24px_rgba(30,78,140,0.16)] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF]"
+      className="group relative block aspect-[4/3] w-full min-h-[100px] overflow-hidden rounded-2xl border border-[#DCEBFA] shadow-[0_3px_12px_rgba(30,78,140,0.08)] hover:shadow-[0_10px_24px_rgba(30,78,140,0.16)] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF]"
     >
       <CategoryTilePhoto
         typeKey={stat.key}
@@ -189,21 +185,16 @@ export function KaamCategoryTile({
         }`}
       >
         <p
-          className={`font-heading font-bold text-white drop-shadow-sm line-clamp-2 ${
+          className={`font-heading font-bold text-white drop-shadow-sm truncate leading-[1.4] tracking-normal ${
             compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base'
-          } ${neTextClass}`}
+          }`}
         >
-          {primaryLabel}
+          {stat.ne}
         </p>
-        {!compact && (
-          <p className="text-[11px] text-[#E5EEF9] truncate leading-tight">
-            {secondaryLabel}
-          </p>
-        )}
         <p
-          className={`pt-0.5 text-xs font-semibold tabular-nums ${
+          className={`text-xs font-semibold tabular-nums leading-[1.4] tracking-normal truncate ${
             hasOpen ? 'text-[#FDE6B8]' : 'text-[#E5EEF9]'
-          } ${lang === 'ne' ? 'leading-[1.4] tracking-normal' : ''}`}
+          }`}
         >
           {hasOpen ? copy.tileOpenCount(stat.openPositions) : copy.tileZeroText}
         </p>

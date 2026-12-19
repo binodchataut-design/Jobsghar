@@ -15,6 +15,7 @@ import { SITE_COPY, type SiteLanguage } from '../../lib/i18n';
 import { JobCategoryIcon } from '../../lib/domainIcons';
 import {
   extractSkilledFieldBenefits,
+  formatSkilledFieldPay,
   isKaamContactUnavailable,
   isSkilledFieldJob,
   isSkilledFieldUrgent,
@@ -396,7 +397,11 @@ export function JobDetailHeader({
                 : expYears || expLevel;
             const openings = job.vacancyCount?.trim() || '';
             const gender = job.genderPreference?.trim() || '';
-            const salary = job.salary?.trim() || '';
+            const rawSalary = job.salary?.trim() || '';
+            const salary =
+              isSkilledFieldJob(job) && rawSalary && rawSalary !== 'Not specified'
+                ? formatSkilledFieldPay(job, lang)
+                : rawSalary;
 
             const facts: Array<{ label: string; value: string; tabular?: boolean }> = [];
             if (fullLocationLabel && fullLocationLabel !== 'Not specified') {

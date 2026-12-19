@@ -366,7 +366,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
         <PageHeader
           icon={<Briefcase className="w-6 h-6 text-[#0F766E]" strokeWidth={1.85} aria-hidden="true" />}
           tagline={copy.eyebrow}
-          title={`${copy.titleNe} — ${copy.titleEn}`}
+          title={copy.titleNe}
           subtitle={copy.subtitle}
           actions={
             profile?.verified ? (
@@ -404,7 +404,6 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
               <h2 className="font-heading text-lg sm:text-xl font-bold text-[#1E4E8C] leading-[1.45] tracking-normal">
                 {copy.gateSignedOutTitleNe}
               </h2>
-              <p className="text-sm font-semibold text-[#0F766E]">{copy.gateSignedOutTitleEn}</p>
               <p className="text-sm text-[#5B6B7E] leading-[1.6]">{copy.gateSignedOutBody}</p>
             </div>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">

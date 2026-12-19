@@ -797,8 +797,20 @@ function resolvePageMetaInner(
         }
       : null;
 
+    const kaamDetailTitle = isSkilledField
+      ? (() => {
+          const workKey = resolveKaamJobWorkTypeKey(job);
+          const workNe = KAAM_WORK_TYPE_LABELS[workKey].ne;
+          const dist = resolveKaamDistrict(job.location);
+          const distNe = dist.isOther
+            ? 'नेपाल'
+            : DISTRICT_NE[dist.districtName] || dist.districtName;
+          return `${distNe}मा ${workNe} – ${trimmedCompany} | JobsGhar काम`;
+        })()
+      : formatJobPageTitle(trimmedTitle, trimmedCompany, displayLocation, isNationwide);
+
     return {
-      title: formatJobPageTitle(trimmedTitle, trimmedCompany, displayLocation, isNationwide),
+      title: kaamDetailTitle,
       description: expired
         ? `This job posting for ${trimmedTitle} at ${trimmedCompany} in ${locationPhrase} has expired.`
         : formatJobMetaDescription({
@@ -824,9 +836,9 @@ function resolvePageMetaInner(
     const hasFilterParams = ['role', 'location', 'urgent'].some((k) => qs.has(k));
     if (hasFilterParams) {
       return {
-        title: 'Search Kaam (काम) – Hospitality & Shop Jobs in Nepal | JobsGhar',
+        title: 'काम खोज्नुहोस् · होटल, रेस्टुरेन्ट र पसल | JobsGhar काम',
         description:
-          'Browse hospitality and shop jobs across Nepal — cook, waiter, housekeeping, kitchen helper, cashier, barista, receptionist, shop and mart staff.',
+          'तपाईंको नजिकैका होटल, रेस्टुरेन्ट, पसल र मार्टमा काम — कुक, वेटर, हाउसकिपिङ, भान्सा सहयोगी, क्यासियर, चिया बनाउने र पसल सहयोगी।',
         canonicalUrl: `${base}/kaam`,
         robots: 'noindex, follow',
         ogType: 'website',
@@ -846,27 +858,27 @@ function resolvePageMetaInner(
     return {
       title:
         page > 1
-          ? `Kaam (काम) – Hospitality & Shop Jobs in Nepal – Page ${page} | JobsGhar`
-          : 'Kaam (काम) – Hospitality & Shop Jobs in Nepal | JobsGhar',
+          ? `काम · होटल, रेस्टुरेन्ट र पसल – पृष्ठ ${toNepaliDigits(page)} | JobsGhar काम`
+          : 'काम · होटल, रेस्टुरेन्ट र पसलमा काम | JobsGhar काम',
       description:
-        'Find hospitality and shop jobs in Nepal — cook, waiter, housekeeping, kitchen helper, cashier, barista, receptionist, shop and mart staff on JobsGhar Kaam.',
+        'तपाईंको नजिकैका होटल, रेस्टुरेन्ट, पसल र मार्टमा काम — कुक, वेटर, हाउसकिपिङ, भान्सा सहयोगी, क्यासियर, चिया बनाउने र पसल सहयोगी। सिधै फोन, सिधै कुराकानी।',
       canonicalUrl: pager.canonicalUrl,
       prevUrl: pager.prevUrl,
       nextUrl: pager.nextUrl,
       robots: 'index, follow',
       ogType: 'website',
       jsonLd: makeBreadcrumbJsonLd(base, [
-        { name: 'Home', path: '/' },
-        { name: 'Kaam – Hospitality & Shop Jobs', path: '/kaam' },
+        { name: 'गृहपृष्ठ', path: '/' },
+        { name: 'काम', path: '/kaam' },
       ]),
     };
   }
 
   if (cleanPath === '/kaam/workers') {
     return {
-      title: 'Workers Board – Kaam Hospitality & Shop Staff | JobsGhar',
+      title: 'कामदार बोर्ड | JobsGhar काम',
       description:
-        'Available cook, waiter, housekeeping, shop and mart staff across Nepal on JobsGhar Kaam. Contact numbers are unlocked only for PAN-verified employers.',
+        'नेपालभरिका उपलब्ध कुक, वेटर, हाउसकिपिङ, पसल तथा मार्ट कामदारहरू — PAN प्रमाणित रोजगारदाताका लागि मात्र।',
       canonicalUrl: `${base}/kaam/workers`,
       robots: 'noindex, nofollow',
       ogType: 'website',
@@ -875,9 +887,9 @@ function resolvePageMetaInner(
 
   if (cleanPath === '/kaam/profile') {
     return {
-      title: 'Worker Profile – Kaam Hospitality & Shop Staff | JobsGhar',
+      title: 'कामदार प्रोफाइल | JobsGhar काम',
       description:
-        'Create and manage your free JobsGhar Kaam hospitality and shop staff profile and daily availability status.',
+        'JobsGhar काममा निःशुल्क कामदार प्रोफाइल बनाउनुहोस् र आज उपलब्ध स्थिति व्यवस्थापन गर्नुहोस्।',
       canonicalUrl: `${base}/kaam/profile`,
       robots: 'noindex, nofollow',
       ogType: 'website',
@@ -886,9 +898,9 @@ function resolvePageMetaInner(
 
   if (cleanPath === '/kaam/employer') {
     return {
-      title: 'Employer PAN Verification – Kaam | JobsGhar',
+      title: 'व्यवसाय PAN प्रमाणीकरण | JobsGhar काम',
       description:
-        'Sign in with Google and verify your 9-digit Nepal business PAN to access the Kaam Workers Board.',
+        'Google बाट लगइन गरी ९ अंकको नेपाल व्यवसाय PAN प्रमाणित गर्नुहोस् र निःशुल्क काम पोस्ट गर्नुहोस्।',
       canonicalUrl: `${base}/kaam/employer`,
       robots: 'noindex, nofollow',
       ogType: 'website',
@@ -897,9 +909,9 @@ function resolvePageMetaInner(
 
   if (cleanPath === '/kaam/employer/jobs') {
     return {
-      title: 'My Kaam Jobs – Employer Dashboard | JobsGhar',
+      title: 'मेरा काम व्यवस्थापन | JobsGhar काम',
       description:
-        'Manage your active hospitality and shop jobs, contact switches, deadlines, and phone numbers on JobsGhar Kaam.',
+        'आफ्ना होटल, रेस्टुरेन्ट र पसलका काम, फोन तथा WhatsApp स्विच र म्याद व्यवस्थापन गर्नुहोस्।',
       canonicalUrl: `${base}/kaam/employer/jobs`,
       robots: 'noindex, nofollow',
       ogType: 'website',
@@ -1324,9 +1336,9 @@ function resolvePageMetaInner(
 
   if (cleanPath === '/kaam/post' || cleanPath === '/post-job/field') {
     return {
-      title: 'Post a Hospitality & Shop Job for Free in Nepal | Kaam – JobsGhar',
+      title: 'निःशुल्क काम पोस्ट गर्नुहोस् · होटल, रेस्टुरेन्ट र पसल | JobsGhar काम',
       description:
-        'Quick 2-minute Nepali & English job posting form for hospitality and shop jobs in Nepal — cook, waiter, housekeeping, kitchen helper, cashier, barista, shop and mart staff.',
+        '२ मिनेटमै निःशुल्क होटल, रेस्टुरेन्ट, पसल र मार्टको काम पोस्ट गर्नुहोस् — कुक, वेटर, हाउसकिपिङ, भान्सा सहयोगी, क्यासियर र चिया बनाउने।',
       canonicalUrl: `${base}/kaam/post`,
       robots: 'index, follow',
       ogType: 'website',
