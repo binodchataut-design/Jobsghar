@@ -28,6 +28,7 @@ import { parseKaamBrowsePath } from './lib/kaamBrowse';
 import { AdminPage } from './pages/AdminPage';
 import { AdminReviewQueuePage } from './pages/AdminReviewQueuePage';
 import { AboutPage, ContactPage, PrivacyPage, TermsPage } from './pages/StaticPages';
+import { SafetyPage } from './pages/SafetyPage';
 
 registerSsrRoutes({
   AdminPage,
@@ -51,6 +52,7 @@ registerSsrRoutes({
   ContactPage,
   PrivacyPage,
   TermsPage,
+  SafetyPage,
 });
 
 function escapeHtmlAttr(value: string): string {

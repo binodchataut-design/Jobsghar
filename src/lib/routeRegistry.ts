@@ -75,6 +75,7 @@ export interface SplitRouteComponents {
   ContactPage?: ComponentType<{ page?: SitePageContent; settings?: SiteSettings }>;
   PrivacyPage?: ComponentType<{ page?: SitePageContent }>;
   TermsPage?: ComponentType<{ page?: SitePageContent }>;
+  SafetyPage?: ComponentType;
 }
 
 export type SplitRouteKey = keyof SplitRouteComponents;
@@ -123,6 +124,7 @@ export function resolveSplitKeyForPath(cleanPath: string): SplitRouteKey | null 
   if (cleanPath === '/contact') return 'ContactPage';
   if (cleanPath === '/privacy') return 'PrivacyPage';
   if (cleanPath === '/terms') return 'TermsPage';
+  if (cleanPath === '/safety') return 'SafetyPage';
   return null;
 }
 

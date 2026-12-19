@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -69,6 +69,8 @@ import { JobCvCheckerCard } from '../components/jobDetail/JobCvCheckerCard';
 import { AboutCompanyCard } from '../components/jobDetail/AboutCompanyCard';
 import { JobStickyBars } from '../components/jobDetail/JobStickyBars';
 
+const ScamReportModal = lazy(() => import('../components/jobDetail/ScamReportModal'));
+
 const SAVED_JOBS_KEY = 'jobsghar_saved_jobs';
 
 function readSavedSlugs(): string[] {
@@ -127,6 +129,7 @@ export function JobDetailPage({
   const [isDesktop, setIsDesktop] = useState(false);
   const [activeTabId, setActiveTabId] = useState('overview');
   const [reportMenuOpen, setReportMenuOpen] = useState(false);
+  const [scamModalOpen, setScamModalOpen] = useState(false);
 
   const applyPanelRef = useRef<HTMLDivElement | null>(null);
   const reportMenuRef = useRef<HTMLDivElement | null>(null);
@@ -136,6 +139,7 @@ export function JobDetailPage({
     setSaved(readSavedSlugs().includes(slug));
     setApplyPanelPastTop(false);
     setReportMenuOpen(false);
+    setScamModalOpen(false);
   }, [slug]);
 
   useEffect(() => {
@@ -1068,13 +1072,14 @@ export function JobDetailPage({
                             >
                               {copy.skilledSafetyGuideLink}
                             </Link>
-                            <Link
-                              to={`/contact?subject=${encodeURIComponent(`Report job: ${job.slug}`)}`}
-                              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-primary-dark underline-offset-2 hover:underline py-1"
+                            <button
+                              type="button"
+                              onClick={() => setScamModalOpen(true)}
+                              className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 py-1.5 rounded-lg text-xs font-semibold text-primary-dark hover:bg-[#EAF3FC] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
                             >
                               <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                              <span>{copy.reportThisJob}</span>
-                            </Link>
+                              <span>यो जागिर रिपोर्ट गर्नुहोस् / Report this job</span>
+                            </button>
                           </div>
                         </div>
                       </section>
@@ -1219,13 +1224,14 @@ export function JobDetailPage({
                           <span>{copy.applyCalmSafetyNote}</span>
                         </p>
 
-                        <Link
-                          to={`/contact?subject=${encodeURIComponent(`Report job: ${job.slug}`)}`}
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-primary-dark underline-offset-2 hover:underline py-1"
+                        <button
+                          type="button"
+                          onClick={() => setScamModalOpen(true)}
+                          className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 py-1.5 rounded-lg text-xs font-semibold text-primary-dark hover:bg-white/80 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
                         >
                           <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                          <span>{copy.reportThisJob}</span>
-                        </Link>
+                          <span>यो जागिर रिपोर्ट गर्नुहोस् / Report this job</span>
+                        </button>
                       </div>
                     </div>
                   </section>
@@ -1457,6 +1463,19 @@ export function JobDetailPage({
         }
         onMobileShare={handleMobileBarShare}
       />
+
+      {scamModalOpen && (
+        <Suspense fallback={null}>
+          <ScamReportModal
+            open={scamModalOpen}
+            onClose={() => setScamModalOpen(false)}
+            jobId={job.id}
+            jobTitle={job.title}
+            company={job.company}
+            section={isSkilledField ? 'kaam' : 'jobs'}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -1358,5 +1358,43 @@ service cloud.firestore {
         );
       allow update, delete: if false;
     }
+
+    function isValidScamReport(data) {
+      return data.keys().hasAll([
+          'jobTitle', 'company', 'section', 'reason', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'jobId', 'jobTitle', 'company', 'section', 'reason',
+          'details', 'reporterPhone', 'status', 'createdAt'
+        ])
+        && (!('jobId' in data) || (data.jobId is string && data.jobId.size() <= 128))
+        && data.jobTitle is string && data.jobTitle.size() >= 1 && data.jobTitle.size() <= 200
+        && data.company is string && data.company.size() <= 200
+        && data.section in ['jobs', 'kaam']
+        && data.reason in [
+          'asked_money',
+          'advance_fee',
+          'fake_company',
+          'foreign_job_fee',
+          'wrong_details',
+          'other'
+        ]
+        && (!('details' in data) || (data.details is string && data.details.size() <= 500))
+        && (!('reporterPhone' in data) || (data.reporterPhone is string && data.reporterPhone.size() <= 20))
+        && data.status in ['new', 'checked', 'action_taken']
+        && data.createdAt is timestamp;
+    }
+
+    match /scamReports/{reportId} {
+      allow get, list: if isAdmin();
+      allow create: if isRandomPublicId(reportId)
+        && isValidScamReport(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        && incoming().status in ['new', 'checked', 'action_taken'];
+      allow delete: if isAdmin();
+    }
   }
 }

@@ -64,4 +64,7 @@ export function registerClientRouteLoaders(): void {
   registerRouteLoader('TermsPage', () =>
     import('../pages/StaticPages').then((m) => m.TermsPage)
   );
+  registerRouteLoader('SafetyPage', () =>
+    import('../pages/SafetyPage').then((m) => m.SafetyPage)
+  );
 }

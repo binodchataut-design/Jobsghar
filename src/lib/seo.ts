@@ -1307,6 +1307,17 @@ function resolvePageMetaInner(
     };
   }
 
+  if (cleanPath === '/safety') {
+    return {
+      title: `ठगीबाट बच्नुहोस् / Avoid Job Scams | ${brand}`,
+      description:
+        'कामदारले कहिल्यै पैसा तिर्नु पर्दैन। नेपालमा नक्कली जागिर ठगीबाट बच्ने सरल जाँच र रिपोर्ट गाइड।',
+      canonicalUrl,
+      robots: 'index, follow',
+      ogType: 'website',
+    };
+  }
+
   if (cleanPath === '/admin/review-queue') {
     return {
       title: 'Newsroom Review Queue | JobsGhar Admin',

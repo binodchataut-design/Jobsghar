@@ -32,7 +32,9 @@ import {
   User as UserIcon,
   Building2,
   Users,
+  Flag,
 } from 'lucide-react';
+import { AdminReportsTab } from '../components/AdminReportsTab';
 import { useRouter } from '../lib/router';
 import {
   auth,
@@ -121,7 +123,8 @@ type AdminTab =
   | 'tenders'
   | 'blog'
   | 'resume'
-  | 'pages';
+  | 'pages'
+  | 'reports';
 
 function formatTimeHHMM(date: Date): string {
   const hh = String(date.getHours()).padStart(2, '0');
@@ -1523,6 +1526,21 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 >
                   <SlidersHorizontal className="w-4 h-4" />
                   <span>Pages &amp; Settings</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'reports'}
+                  onClick={() => switchTab('reports')}
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    activeTab === 'reports'
+                      ? 'bg-primary-dark text-white shadow-xs'
+                      : 'text-primary-dark hover:bg-white/70'
+                  }`}
+                >
+                  <Flag className="w-4 h-4" />
+                  <span>Reports</span>
                 </button>
               </div>
 
@@ -2957,6 +2975,9 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
             {activeTab === 'resume' && (
               <ResumeAdminPanel user={user} onDataChanged={onDataChanged} />
             )}
+
+            {/* REPORTS TAB */}
+            {activeTab === 'reports' && <AdminReportsTab jobs={jobs} />}
 
             {/* PAGES & SETTINGS TAB */}
             {activeTab === 'pages' && (

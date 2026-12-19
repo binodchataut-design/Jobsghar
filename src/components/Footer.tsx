@@ -210,6 +210,11 @@ export function Footer({
                     {copy.terms}
                   </Link>
                 </li>
+                <li>
+                  <Link to="/safety" className="hover:text-white transition-colors">
+                    {lang === 'ne' ? 'ठगीबाट बच्नुहोस्' : 'Avoid job scams'}
+                  </Link>
+                </li>
               </ul>
             </div>
           </div>

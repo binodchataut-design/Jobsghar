@@ -735,6 +735,9 @@ function AppShell({
   } else if (cleanPath === '/terms') {
     const TermsComp = getRegisteredComponent('TermsPage');
     pageContent = TermsComp ? <TermsComp page={sitePages.terms} /> : <RouteChunkFallback />;
+  } else if (cleanPath === '/safety') {
+    const SafetyComp = getRegisteredComponent('SafetyPage');
+    pageContent = SafetyComp ? <SafetyComp /> : <RouteChunkFallback />;
   } else if (cleanPath === '/admin/review-queue') {
     const ReviewQueueComp = getRegisteredComponent('AdminReviewQueuePage');
     pageContent = ReviewQueueComp ? (

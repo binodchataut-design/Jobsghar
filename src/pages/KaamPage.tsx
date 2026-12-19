@@ -330,7 +330,7 @@ export function KaamPage({
               )}
             </div>
           </div>
-          <div className="pl-6.5 sm:pl-7.5">
+          <div className="pl-6.5 sm:pl-7.5 flex flex-wrap items-center gap-x-4 gap-y-1">
             <a
               href={reportMailto}
               className={`inline-flex items-center gap-1.5 min-h-[44px] -my-2 py-2 text-xs sm:text-sm font-semibold text-primary-dark hover:text-primary underline underline-offset-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${neTextClass}`}
@@ -338,6 +338,12 @@ export function KaamPage({
               <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
               <span>{copy.safetyReportLink}</span>
             </a>
+            <Link
+              to="/safety"
+              className={`inline-flex items-center gap-1.5 min-h-[44px] -my-2 py-2 text-xs sm:text-sm font-semibold text-primary-dark hover:text-primary underline underline-offset-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${neTextClass}`}
+            >
+              <span>ठगीबाट बच्नुहोस् / Avoid job scams</span>
+            </Link>
           </div>
         </div>
       </section>
