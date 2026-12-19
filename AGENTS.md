@@ -34,3 +34,7 @@ JobsGhar (`jobsghar.com`) is a Nepal-only job and tender portal.
    - Do not upgrade major dependencies without asking.
 8. **Task Completion Workflow**:
    - After each task: run `npm install`, `npm run lint`, and `npm run build`, fix any errors, then summarise the files changed in plain language and commit with a clear message.
+9. **UI Primitives & Aliases**:
+   - UI primitives live in `src/components/ui` and use project tokens only.
+   - Never run `shadcn init` or let any tool edit `src/index.css`.
+   - `@` alias points to the repo root, not `src/`.

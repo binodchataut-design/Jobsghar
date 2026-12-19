@@ -43,6 +43,9 @@ import { EmptyState } from '../components/EmptyState';
 import { PageHeader } from '../components/PageHeader';
 import { JobCardSkeletonGrid } from '../components/ListSkeletons';
 import { RevealGridItem } from '../components/MotionPrimitives';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Chip } from '../components/ui/chip';
 
 export function JobsPage({
   jobs,
@@ -173,6 +176,79 @@ export function JobsPage({
             totalCount === 1 ? copy.jobSingular : copy.jobsPlural
           }`;
 
+  const activeFilterChips = useMemo(() => {
+    const chips: Array<{
+      key: string;
+      label: string;
+      removeLabel: string;
+      onRemove: () => void;
+    }> = [];
+    const removeWord = common.remove;
+
+    if (q.trim()) {
+      const trimmed = q.trim();
+      chips.push({
+        key: 'q',
+        label: trimmed,
+        removeLabel: `${removeWord}: ${trimmed}`,
+        onRemove: () => {
+          setQ('');
+          syncUrl({ q: '', category, location, type: jobType, level: experienceLevel });
+        },
+      });
+    }
+    if (category) {
+      const label = translateJobCategory(category as JobCategory, lang);
+      chips.push({
+        key: 'category',
+        label,
+        removeLabel: `${removeWord}: ${label}`,
+        onRemove: () => {
+          setCategory('');
+          syncUrl({ q, category: '', location, type: jobType, level: experienceLevel });
+        },
+      });
+    }
+    if (location) {
+      const label =
+        location === 'Nepal' ? common.nationwide : translateLocation(location, lang);
+      chips.push({
+        key: 'location',
+        label,
+        removeLabel: `${removeWord}: ${label}`,
+        onRemove: () => {
+          setLocation('');
+          syncUrl({ q, category, location: '', type: jobType, level: experienceLevel });
+        },
+      });
+    }
+    if (jobType) {
+      const label = translateJobType(jobType, lang);
+      chips.push({
+        key: 'type',
+        label,
+        removeLabel: `${removeWord}: ${label}`,
+        onRemove: () => {
+          setJobType('');
+          syncUrl({ q, category, location, type: '', level: experienceLevel });
+        },
+      });
+    }
+    if (experienceLevel) {
+      const label = translateExperienceLevel(experienceLevel, lang);
+      chips.push({
+        key: 'level',
+        label,
+        removeLabel: `${removeWord}: ${label}`,
+        onRemove: () => {
+          setExperienceLevel('');
+          syncUrl({ q, category, location, type: jobType, level: '' });
+        },
+      });
+    }
+    return chips;
+  }, [q, category, location, jobType, experienceLevel, lang, common.remove, common.nationwide]);
+
   return (
     <div className="page-container py-8 sm:py-10">
       <PageHeader
@@ -182,7 +258,42 @@ export function JobsPage({
         className="mb-7"
       />
 
-      {/* Search & Filters Card */}
+      {/* Sticky Search Bar */}
+      <div className="sticky top-14 md:top-16 z-20 -mx-4 px-4 sm:mx-0 sm:px-0 py-2 mb-3 bg-white/95 backdrop-blur-sm">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            syncUrl({ q, category, location, type: jobType, level: experienceLevel });
+          }}
+          className="flex items-center gap-2 rounded-2xl border border-[#CFE2F7] bg-white shadow-[0_4px_14px_rgba(30,78,140,0.06)] p-2"
+        >
+          <div className="relative flex-1 min-w-0">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+            <Input
+              type="text"
+              value={q}
+              onChange={(e) => {
+                const val = e.target.value;
+                setQ(val);
+                syncUrl({ q: val, category, location, type: jobType, level: experienceLevel });
+              }}
+              placeholder={copy.searchPlaceholder}
+              aria-label={copy.searchAria}
+              className="pl-10 border-[#DCE8F6]"
+            />
+          </div>
+          <Button type="submit" size="default" className="shrink-0 px-3.5 sm:px-5">
+            <Search className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span className="hidden sm:inline">{SITE_COPY[lang].home.searchSrLabel}</span>
+          </Button>
+        </form>
+      </div>
+
+      {/* Filters Card */}
       <div className="relative overflow-hidden rounded-2xl border border-[#CFE2F7] bg-[linear-gradient(135deg,#FFFFFF_0%,#F6FAFF_62%,#FFFDF7_100%)] shadow-[0_6px_22px_rgba(30,78,140,0.07)] p-2.5 sm:p-3 mb-5">
         <span
           aria-hidden="true"
@@ -197,34 +308,7 @@ export function JobsPage({
           className="pointer-events-none absolute -left-8 -bottom-8 w-28 h-28 rounded-full bg-[#DCEBFA]/50"
         />
 
-        <div className="relative z-10 grid grid-cols-2 lg:grid-cols-12 gap-2">
-          {/* Search Input */}
-          <div
-            className={`col-span-2 lg:col-span-4 flex items-center gap-2 pl-2 pr-3 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 focus-within:bg-white ${
-              q.trim()
-                ? 'bg-[#F4F9FF] border-primary/60 shadow-[0_2px_8px_rgba(47,115,191,0.1)]'
-                : 'bg-white/95 border-[#DCE8F6] hover:border-[#9CC3EC] shadow-[0_1px_3px_rgba(30,78,140,0.04)]'
-            }`}
-          >
-            <span
-              aria-hidden="true"
-              className="w-7 h-7 rounded-lg bg-[linear-gradient(135deg,#2F73BF_0%,#1E4E8C_100%)] text-white flex items-center justify-center shrink-0 shadow-[0_2px_6px_rgba(30,78,140,0.22)]"
-            >
-              <Search className="w-3.5 h-3.5" strokeWidth={2.25} />
-            </span>
-            <input
-              type="text"
-              value={q}
-              onChange={(e) => {
-                const val = e.target.value;
-                setQ(val);
-                syncUrl({ q: val, category, location, type: jobType, level: experienceLevel });
-              }}
-              placeholder={copy.searchPlaceholder}
-              aria-label={copy.searchAria}
-              className="w-full min-w-0 bg-transparent text-[13px] sm:text-sm text-[#1F2A37] placeholder:text-muted focus:outline-none"
-            />
-          </div>
+        <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-2">
 
           {/* Category Select */}
           <div
@@ -402,6 +486,34 @@ export function JobsPage({
           <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
         </Link>
       </div>
+
+      {/* Active Filter Chips */}
+      {activeFilterChips.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 mb-4">
+          {activeFilterChips.map((chip) => (
+            <Chip
+              key={chip.key}
+              selected
+              removable
+              removeLabel={chip.removeLabel}
+              onClick={chip.onRemove}
+            >
+              {chip.label}
+            </Chip>
+          ))}
+          {activeFilterChips.length >= 2 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleClear}
+              className="text-primary hover:text-primary-dark"
+            >
+              <RotateCcw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              <span>{copy.clearFilters}</span>
+            </Button>
+          )}
+        </div>
+      )}
 
       {/* Result Count Above List */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4 text-sm">
