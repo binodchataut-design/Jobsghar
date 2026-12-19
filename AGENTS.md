@@ -38,3 +38,4 @@ JobsGhar (`jobsghar.com`) is a Nepal-only job and tender portal.
    - UI primitives live in `src/components/ui` and use project tokens only.
    - Never run `shadcn init` or let any tool edit `src/index.css`.
    - `@` alias points to the repo root, not `src/`.
+   - Do not add `tailwind-merge`. `ui` components use `cva` variants; do not pass `className` to override a conflicting utility from the base classes.

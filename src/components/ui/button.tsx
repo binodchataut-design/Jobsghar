@@ -13,6 +13,7 @@ const buttonVariants = cva(
       },
       size: {
         default: 'px-5 py-2.5',
+        compact: 'px-3.5 sm:px-5 py-2.5',
         sm: 'px-3.5 py-2 text-xs sm:text-sm',
         icon: 'w-[44px] px-0',
       },

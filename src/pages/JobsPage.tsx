@@ -275,6 +275,7 @@ export function JobsPage({
             />
             <Input
               type="text"
+              leadingIcon
               value={q}
               onChange={(e) => {
                 const val = e.target.value;
@@ -283,10 +284,9 @@ export function JobsPage({
               }}
               placeholder={copy.searchPlaceholder}
               aria-label={copy.searchAria}
-              className="pl-10 border-[#DCE8F6]"
             />
           </div>
-          <Button type="submit" size="default" className="shrink-0 px-3.5 sm:px-5">
+          <Button type="submit" size="compact" className="shrink-0">
             <Search className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span className="hidden sm:inline">{SITE_COPY[lang].home.searchSrLabel}</span>
           </Button>
@@ -308,7 +308,7 @@ export function JobsPage({
           className="pointer-events-none absolute -left-8 -bottom-8 w-28 h-28 rounded-full bg-[#DCEBFA]/50"
         />
 
-        <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <div className="relative z-10 grid grid-cols-2 lg:grid-cols-8 gap-2">
 
           {/* Category Select */}
           <div
@@ -502,12 +502,7 @@ export function JobsPage({
             </Chip>
           ))}
           {activeFilterChips.length >= 2 && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleClear}
-              className="text-primary hover:text-primary-dark"
-            >
+            <Button variant="ghost" size="sm" onClick={handleClear}>
               <RotateCcw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
               <span>{copy.clearFilters}</span>
             </Button>
