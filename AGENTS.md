@@ -39,3 +39,4 @@ JobsGhar (`jobsghar.com`) is a Nepal-only job and tender portal.
    - Never run `shadcn init` or let any tool edit `src/index.css`.
    - `@` alias points to the repo root, not `src/`.
    - Do not add `tailwind-merge`. `ui` components use `cva` variants; do not pass `className` to override a conflicting utility from the base classes.
+10. **Animation**: the site already uses the `motion` package (see `src/components/MotionPrimitives.tsx`). Do not add another animation library; reuse the existing primitives, and keep motion small.
