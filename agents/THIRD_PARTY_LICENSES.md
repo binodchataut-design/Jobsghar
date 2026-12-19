@@ -10,3 +10,7 @@ All dependencies used by `agents/newsroom_crawlee.py`, `agents/ocr_notice.py`, a
 | `pdf2image` | `>=1.17.0` | MIT | Converts scanned PDF pages to images via `poppler-utils` (`pdftoppm`) |
 | `tesseract-ocr`, `tesseract-ocr-nep`, `tesseract-ocr-eng` | Ubuntu apt | Apache-2.0 | System OCR engine and Nepali + English traineddata |
 | `poppler-utils` | Ubuntu apt | GPL-2.0+ (system CLI binary, invoked out-of-process by `pdf2image`, not linked) | PDF-to-PPM page rasterizer |
+| `pdfplumber` | `0.11.11` | MIT | Digital-first PDF text, table, and hyperlink annotation extraction |
+| `pdfminer.six` | `20260107` | MIT | Underlying PDF text/layout parser for `pdfplumber` |
+| `pillow` | `13.0.0` | MIT-CMU | Image preprocessing and PDF rasterization support |
+| `pypdfium2` | `5.15.2` | BSD-3-Clause / Apache-2.0 | PDF rendering backend bundled with `pdfplumber` |

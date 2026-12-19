@@ -41,7 +41,8 @@ from dateparse import extract_deadline, normalize_ad_or_bs_date  # noqa: E402
 from extraction_prompts import validate_extracted_links  # noqa: E402
 from link_extractor import extract_links_from_html  # noqa: E402
 from metadata_extractor import extract_notice_metadata  # noqa: E402
-from ocr_notice import AGENTS_TMP_DIR, ensure_tmp_dir, extract_text_from_scanned_pdf  # noqa: E402
+from ocr_notice import AGENTS_TMP_DIR, ensure_tmp_dir  # noqa: E402
+from pdf_extract import HybridPdfResult, extract_pdf_hybrid  # noqa: E402
 from preeti_convert import convert_preeti_if_needed  # noqa: E402
 
 logger = logging.getLogger("newsroom_crawlee")
@@ -97,6 +98,10 @@ class IngestItem:
     missing_apply_url: bool = False
     missing_docs: bool = False
     missing_ref_no: bool = False
+    pdf_extraction_method: str = "none"
+    pdf_pages_processed: int = 0
+    pdf_tables_count: int = 0
+    pdf_hyperlinks_count: int = 0
 
 
 def compute_content_hash(title: str, organization: str, body: str) -> str:
@@ -229,6 +234,11 @@ def stage_items_to_firestore(items: list[IngestItem], sa_json: str) -> int:
             payload["issuing_organization"] = item.issuing_organization
         if item.access_note:
             payload["access_note"] = item.access_note
+        if item.pdf_pages_processed > 0 or item.pdf_extraction_method != "none":
+            payload["pdf_extraction_method"] = item.pdf_extraction_method
+            payload["pdf_pages_processed"] = item.pdf_pages_processed
+            payload["pdf_tables_count"] = item.pdf_tables_count
+            payload["pdf_hyperlinks_count"] = item.pdf_hyperlinks_count
         db.collection("drafts").document(doc_id).set(payload, merge=True)
         staged += 1
     return staged
@@ -296,25 +306,44 @@ def process_notice_content(
     html: str = "",
     ocr_confidence: Optional[float] = None,
     ocr_low_confidence: bool = False,
+    pdf_result: Optional[HybridPdfResult] = None,
 ) -> IngestItem:
     converted_title, title_preeti = convert_preeti_if_needed(title)
     converted_body, body_preeti = convert_preeti_if_needed(raw_text)
-    preeti_used = title_preeti or body_preeti
+    preeti_used = title_preeti or body_preeti or bool(pdf_result and pdf_result.preeti_converted)
 
     detail_sel = source.get("detail_container_selector", "")
     if html and (not raw_text or len(raw_text) > len(html) * 0.1):
-        # Prefer clean detail-container Markdown when HTML is provided
         clean_md = _extract_detail_body(html, url, source)
         if clean_md:
             converted_body, md_preeti = convert_preeti_if_needed(clean_md)
             preeti_used = preeti_used or md_preeti
 
+    if pdf_result is not None and pdf_result.text and not converted_body.strip():
+        converted_body = pdf_result.text
+
     harvest = extract_links_from_html(
         html,
         url,
-        ocr_text=converted_body if extraction_mode == "ocr" else "",
+        ocr_text=converted_body if extraction_mode in ("ocr", "pdfplumber", "hybrid") else "",
         detail_selector=detail_sel,
     )
+    if pdf_result is not None and pdf_result.harvest is not None:
+        seen_cand_urls = {c.url.rstrip("/") for c in harvest.candidates}
+        for c in pdf_result.harvest.candidates:
+            if c.url.rstrip("/") not in seen_cand_urls:
+                seen_cand_urls.add(c.url.rstrip("/"))
+                harvest.candidates.append(c)
+                if c.kind == "document":
+                    harvest.document_links.append(c)
+                elif c.kind == "reference":
+                    harvest.reference_links.append(c)
+        if not harvest.apply_url and pdf_result.harvest.apply_url:
+            harvest.apply_url = pdf_result.harvest.apply_url
+        for em in pdf_result.harvest.emails:
+            if em not in harvest.emails:
+                harvest.emails.append(em)
+
     validated_links = validate_extracted_links(
         proposed_apply_url=harvest.apply_url,
         proposed_document_links=[d.to_dict() for d in harvest.document_links],
@@ -352,12 +381,18 @@ def process_notice_content(
     missing_docs = source.get("type") == "tender" and not bool(doc_links)
     missing_ref = source.get("type") == "tender" and not bool(meta.reference_number)
 
+    eff_ocr_conf = pdf_result.ocr_confidence if pdf_result is not None else ocr_confidence
+    eff_low_conf = pdf_result.low_confidence if pdf_result is not None else ocr_low_confidence
+    eff_ocr_used = (pdf_result.ocr_pages > 0) if pdf_result is not None else (ocr_confidence is not None)
+
     notes: list[str] = []
     conf_score = "green" if source.get("trusted") else "yellow"
     if preeti_used:
         notes.append("Preeti-to-Unicode conversion applied")
-    if ocr_confidence is not None:
-        notes.append(f"Tesseract OCR mean confidence: {ocr_confidence:.1f}%")
+    if pdf_result is not None and pdf_result.error:
+        notes.append(f"PDF extraction note: {pdf_result.error}")
+    if eff_ocr_conf is not None:
+        notes.append(f"Tesseract OCR mean confidence: {eff_ocr_conf:.1f}%")
     if harvest.access_note:
         notes.append(harvest.access_note)
     if missing_apply or missing_docs or missing_ref:
@@ -373,9 +408,9 @@ def process_notice_content(
             if flag
         ]
         notes.append(f"Missing critical fields: {', '.join(missing_parts)}")
-    if ocr_low_confidence:
+    if eff_low_conf:
         conf_score = "red"
-        notes.append("Low OCR confidence — flagged for /admin/review-queue")
+        notes.append("Low OCR/PDF confidence — flagged for /admin/review-queue")
 
     return IngestItem(
         source_id=source.get("id", ""),
@@ -395,9 +430,9 @@ def process_notice_content(
         responsibilities=resps,
         summary_en=converted_body.strip()[:15000],
         preeti_converted=preeti_used,
-        ocr_used=ocr_confidence is not None,
-        ocr_confidence=ocr_confidence,
-        low_confidence=ocr_low_confidence,
+        ocr_used=eff_ocr_used,
+        ocr_confidence=eff_ocr_conf,
+        low_confidence=eff_low_conf,
         confidence_score=conf_score,
         confidence_notes=notes,
         status="pending",
@@ -414,6 +449,10 @@ def process_notice_content(
         missing_apply_url=missing_apply,
         missing_docs=missing_docs,
         missing_ref_no=missing_ref,
+        pdf_extraction_method=pdf_result.extraction_method if pdf_result else "none",
+        pdf_pages_processed=pdf_result.pages_processed if pdf_result else 0,
+        pdf_tables_count=pdf_result.tables_count if pdf_result else 0,
+        pdf_hyperlinks_count=len(pdf_result.hyperlinks) if pdf_result else 0,
     )
 
 
@@ -606,15 +645,16 @@ async def crawl_sources(
                         resp = httpx.get(context.request.url, timeout=20.0, follow_redirects=True)
                         resp.raise_for_status()
                         pdf_file.write_bytes(resp.content)
-                        ocr_res = extract_text_from_scanned_pdf(pdf_file)
+                        pdf_res = extract_pdf_hybrid(pdf_file, page_url=context.request.url)
                         item = process_notice_content(
                             source=source_ref,
                             url=context.request.url,
-                            title=source_ref.get("name", "Scanned Notice"),
-                            raw_text=ocr_res.text or "",
-                            extraction_mode="ocr",
-                            ocr_confidence=ocr_res.mean_confidence,
-                            ocr_low_confidence=ocr_res.low_confidence,
+                            title=source_ref.get("name", "PDF Notice"),
+                            raw_text=pdf_res.text or "",
+                            extraction_mode=pdf_res.extraction_method if pdf_res.extraction_method != "none" else "ocr",
+                            ocr_confidence=pdf_res.ocr_confidence,
+                            ocr_low_confidence=pdf_res.low_confidence,
+                            pdf_result=pdf_res,
                         )
                     finally:
                         import shutil
