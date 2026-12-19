@@ -35,3 +35,37 @@ export function NepaliTypingToggle({
     </button>
   );
 }
+
+export function NepaliTypingPreview({
+  preview,
+  onApply,
+}: {
+  preview: string;
+  onApply: (nepaliText: string) => void;
+}) {
+  const { lang } = useSiteLanguage();
+  const common = SITE_COPY[lang].common;
+
+  if (!preview) return null;
+
+  return (
+    <div className="mt-1.5 rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] px-3 py-2 space-y-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs sm:text-sm text-[#1F2A37] leading-[1.45] tracking-normal break-words min-w-0">
+          <span className="font-semibold text-primary-dark">नेपाली: </span>
+          <span>{preview}</span>
+        </p>
+        <button
+          type="button"
+          onClick={() => onApply(preview)}
+          className="inline-flex items-center justify-center min-h-[44px] px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 shrink-0"
+        >
+          {common.useNepaliTextBtn}
+        </button>
+      </div>
+      <p className="text-xs text-muted leading-[1.45] tracking-normal">
+        {common.nepaliPreviewHint}
+      </p>
+    </div>
+  );
+}

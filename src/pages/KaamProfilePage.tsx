@@ -47,7 +47,7 @@ import {
 } from '../lib/i18n';
 import { Link } from '../lib/router';
 import { PageHeader } from '../components/PageHeader';
-import { NepaliTypingToggle } from '../components/NepaliTypingToggle';
+import { NepaliTypingPreview, NepaliTypingToggle } from '../components/NepaliTypingToggle';
 
 const WORKER_DRAFT_KEY = 'jobsghar_worker_profile_draft_v1';
 
@@ -126,7 +126,7 @@ export function KaamProfilePage() {
   const {
     enabled: nepaliTypingEnabled,
     toggle: toggleNepaliTyping,
-    formatInput: formatNepaliInput,
+    getPreview: getNepaliPreview,
   } = useNepaliTyping();
 
   const [authUid, setAuthUid] = useState<string | null>(null);
@@ -887,11 +887,18 @@ export function KaamProfilePage() {
                 maxLength={40}
                 value={firstName}
                 onChange={(e) => {
-                  setFirstName(formatNepaliInput(e.target.value));
+                  setFirstName(e.target.value);
                   setFieldErrors((prev) => ({ ...prev, firstName: undefined }));
                 }}
                 placeholder={wp.firstNamePlaceholder}
                 className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-[#DCE8F6] bg-white text-base text-[#1F2A37] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20"
+              />
+              <NepaliTypingPreview
+                preview={getNepaliPreview(firstName)}
+                onApply={(txt) => {
+                  setFirstName(txt.slice(0, 40));
+                  setFieldErrors((prev) => ({ ...prev, firstName: undefined }));
+                }}
               />
               {fieldErrors.firstName && (
                 <p className="text-xs font-medium text-rose-600">{fieldErrors.firstName}</p>
@@ -995,11 +1002,18 @@ export function KaamProfilePage() {
                   maxLength={80}
                   value={area}
                   onChange={(e) => {
-                    setArea(formatNepaliInput(e.target.value));
+                    setArea(e.target.value);
                     setFieldErrors((prev) => ({ ...prev, area: undefined }));
                   }}
                   placeholder={wp.areaPlaceholder}
                   className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-[#DCE8F6] bg-white text-base text-[#1F2A37] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20"
+                />
+                <NepaliTypingPreview
+                  preview={getNepaliPreview(area)}
+                  onApply={(txt) => {
+                    setArea(txt.slice(0, 80));
+                    setFieldErrors((prev) => ({ ...prev, area: undefined }));
+                  }}
                 />
                 {fieldErrors.area && (
                   <p className="text-xs font-medium text-rose-600">{fieldErrors.area}</p>
@@ -1119,11 +1133,18 @@ export function KaamProfilePage() {
                 maxLength={140}
                 value={note}
                 onChange={(e) => {
-                  setNote(formatNepaliInput(e.target.value));
+                  setNote(e.target.value);
                   setFieldErrors((prev) => ({ ...prev, note: undefined }));
                 }}
                 placeholder={wp.notePlaceholder}
                 className="w-full px-4 py-3 rounded-xl border border-[#DCE8F6] bg-white text-base text-[#1F2A37] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20"
+              />
+              <NepaliTypingPreview
+                preview={getNepaliPreview(note)}
+                onApply={(txt) => {
+                  setNote(txt.slice(0, 140));
+                  setFieldErrors((prev) => ({ ...prev, note: undefined }));
+                }}
               />
               {fieldErrors.note && (
                 <p className="text-xs font-medium text-rose-600">{fieldErrors.note}</p>

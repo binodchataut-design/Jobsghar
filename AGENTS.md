@@ -40,4 +40,4 @@ JobsGhar (`jobsghar.com`) is a Nepal-only job and tender portal.
    - `@` alias points to the repo root, not `src/`.
    - Do not add `tailwind-merge`. `ui` components use `cva` variants; do not pass `className` to override a conflicting utility from the base classes.
 10. **Animation**: the site already uses the `motion` package (see `src/components/MotionPrimitives.tsx`). Do not add another animation library; reuse the existing primitives, and keep motion small.
-11. **Nepali Typing & Phone Helpers**: Nepali typing loads `nepalify` lazily via dynamic `import()`; never import it statically. Phone helpers live in `src/lib/phone.ts`; do not add `libphonenumber-js`.
+11. **Nepali Typing & Phone Helpers**: Nepali typing uses `indic-transliterator`, loaded lazily, with a preview and a 'Use Nepali text' button. Never convert text inside `onChange`. Never ship any text conversion without checking real outputs against known examples. Phone helpers live in `src/lib/phone.ts`; do not add `libphonenumber-js`.

@@ -32,7 +32,7 @@ import {
 import { SITE_COPY, translateLocation, useSiteLanguage } from '../lib/i18n';
 import { Link } from '../lib/router';
 import { PageHeader } from '../components/PageHeader';
-import { NepaliTypingToggle } from '../components/NepaliTypingToggle';
+import { NepaliTypingPreview, NepaliTypingToggle } from '../components/NepaliTypingToggle';
 
 interface EmployerFormState {
   businessName: string;
@@ -84,7 +84,7 @@ export function KaamEmployerPage() {
   const {
     enabled: nepaliTypingEnabled,
     toggle: toggleNepaliTyping,
-    formatInput: formatNepaliInput,
+    getPreview: getNepaliPreview,
   } = useNepaliTyping();
 
   const [authReady, setAuthReady] = useState(false);
@@ -518,12 +518,19 @@ export function KaamEmployerPage() {
                         onChange={(e) => {
                           setForm((f) => ({
                             ...f,
-                            businessName: formatNepaliInput(e.target.value),
+                            businessName: e.target.value,
                           }));
                           setFieldErrors((fe) => ({ ...fe, businessName: undefined }));
                         }}
                         placeholder={copy.businessNamePlaceholder}
                         className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus:bg-white focus:border-[#0F766E] focus:outline-none text-sm sm:text-base text-[#1F2A37]"
+                      />
+                      <NepaliTypingPreview
+                        preview={getNepaliPreview(form.businessName)}
+                        onApply={(txt) => {
+                          setForm((f) => ({ ...f, businessName: txt.slice(0, 120) }));
+                          setFieldErrors((fe) => ({ ...fe, businessName: undefined }));
+                        }}
                       />
                       {fieldErrors.businessName && (
                         <p role="alert" className="text-xs font-semibold text-rose-700">
@@ -547,12 +554,19 @@ export function KaamEmployerPage() {
                         onChange={(e) => {
                           setForm((f) => ({
                             ...f,
-                            contactName: formatNepaliInput(e.target.value),
+                            contactName: e.target.value,
                           }));
                           setFieldErrors((fe) => ({ ...fe, contactName: undefined }));
                         }}
                         placeholder={copy.contactNamePlaceholder}
                         className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus:bg-white focus:border-[#0F766E] focus:outline-none text-sm sm:text-base text-[#1F2A37]"
+                      />
+                      <NepaliTypingPreview
+                        preview={getNepaliPreview(form.contactName)}
+                        onApply={(txt) => {
+                          setForm((f) => ({ ...f, contactName: txt.slice(0, 80) }));
+                          setFieldErrors((fe) => ({ ...fe, contactName: undefined }));
+                        }}
                       />
                       {fieldErrors.contactName && (
                         <p role="alert" className="text-xs font-semibold text-rose-700">

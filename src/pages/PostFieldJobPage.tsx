@@ -41,7 +41,7 @@ import {
 } from '../lib/i18n';
 import { Link } from '../lib/router';
 import { PageHeader } from '../components/PageHeader';
-import { NepaliTypingToggle } from '../components/NepaliTypingToggle';
+import { NepaliTypingPreview, NepaliTypingToggle } from '../components/NepaliTypingToggle';
 import { AnimatedCheckBadge, SlideInBlock } from '../components/MotionPrimitives';
 import { FacebookIcon, ViberIcon, WhatsAppIcon } from '../components/jobDetail/JobDetailHeader';
 import {
@@ -162,7 +162,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
   const {
     enabled: nepaliTypingEnabled,
     toggle: toggleNepaliTyping,
-    formatInput: formatNepaliInput,
+    getPreview: getNepaliPreview,
   } = useNepaliTyping();
 
   const draftHydratedRef = useRef(false);
@@ -1124,7 +1124,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                     value={otherWorkType}
                     aria-invalid={Boolean(fieldErrors.otherWorkType)}
                     onChange={(e) => {
-                      setOtherWorkType(formatNepaliInput(e.target.value));
+                      setOtherWorkType(e.target.value);
                       clearFieldError('otherWorkType');
                     }}
                     placeholder={copy.otherWorkTypePlaceholder}
@@ -1133,6 +1133,13 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                         ? 'border-rose-400 focus:border-rose-500'
                         : 'border-[#D3E4F6] focus:border-primary'
                     }`}
+                  />
+                  <NepaliTypingPreview
+                    preview={getNepaliPreview(otherWorkType)}
+                    onApply={(txt) => {
+                      setOtherWorkType(txt.slice(0, 60));
+                      clearFieldError('otherWorkType');
+                    }}
                   />
                   {fieldErrors.otherWorkType && (
                     <p role="alert" className="text-xs text-rose-600 leading-[1.45]">
@@ -1251,7 +1258,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   value={area}
                   aria-invalid={Boolean(fieldErrors.area)}
                   onChange={(e) => {
-                    setArea(formatNepaliInput(e.target.value));
+                    setArea(e.target.value);
                     clearFieldError('area');
                   }}
                   placeholder={copy.areaPlaceholder}
@@ -1260,6 +1267,13 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                       ? 'border-rose-400 focus:border-rose-500'
                       : 'border-[#D3E4F6] focus:border-primary'
                   }`}
+                />
+                <NepaliTypingPreview
+                  preview={getNepaliPreview(area)}
+                  onApply={(txt) => {
+                    setArea(txt.slice(0, 80));
+                    clearFieldError('area');
+                  }}
                 />
                 {fieldErrors.area && (
                   <p role="alert" className="text-xs text-rose-600 leading-[1.45]">
@@ -1524,7 +1538,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 value={note}
                 aria-invalid={Boolean(fieldErrors.note)}
                 onChange={(e) => {
-                  setNote(formatNepaliInput(e.target.value).slice(0, 300));
+                  setNote(e.target.value.slice(0, 300));
                   clearFieldError('note');
                 }}
                 placeholder={copy.notePlaceholder}
@@ -1533,6 +1547,13 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                     ? 'border-rose-400 focus:border-rose-500'
                     : 'border-[#D3E4F6] focus:border-primary'
                 }`}
+              />
+              <NepaliTypingPreview
+                preview={getNepaliPreview(note)}
+                onApply={(txt) => {
+                  setNote(txt.slice(0, 300));
+                  clearFieldError('note');
+                }}
               />
               {fieldErrors.note && (
                 <p role="alert" className="text-xs text-rose-600 leading-[1.45]">
