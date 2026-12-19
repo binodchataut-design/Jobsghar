@@ -1,7 +1,7 @@
 import type { User } from 'firebase/auth';
 import type { EmployerProfile } from '../types/portal';
 import { fromNepaliDigits } from './bsDate';
-import { OperationType, handleFirestoreError, testConnection } from './firebase';
+import { OperationType, handleFirestoreError } from './firebase';
 
 export interface EmployerProfileInput {
   businessName: string;
@@ -58,6 +58,69 @@ export function mapEmployerDoc(id: string, d: Record<string, unknown>): Employer
   };
 }
 
+export function employerLoginEmail(phone: string): string {
+  const raw = (phone || '').trim();
+  if (!raw || /[a-zA-Z\u0900-\u097F]/.test(raw)) {
+    throw new Error('Invalid Nepal mobile number');
+  }
+  const stripped = fromNepaliDigits(raw).replace(/[\s\-().+]/g, '');
+  if (!/^\d+$/.test(stripped)) {
+    throw new Error('Invalid Nepal mobile number');
+  }
+  let digits = stripped;
+  if (digits.length === 13 && digits.startsWith('977')) {
+    digits = digits.slice(3);
+  } else if (digits.length === 11 && digits.startsWith('0')) {
+    digits = digits.slice(1);
+  }
+  if (!/^9[678]\d{8}$/.test(digits)) {
+    throw new Error('Invalid Nepal mobile number');
+  }
+  return `${digits}@id.jobsghar.com`;
+}
+
+export function employerPhoneFromLoginEmail(email?: string | null): string {
+  const raw = (email || '').trim().toLowerCase();
+  const match = /^(9[678]\d{8})@id\.jobsghar\.com$/.exec(raw);
+  return match ? match[1] : '';
+}
+
+export function mapEmployerAuthError(code: string, lang: 'en' | 'ne' = 'ne'): string {
+  const normalized = (code || '').trim();
+  if (normalized === 'auth/email-already-in-use') {
+    return lang === 'en'
+      ? 'This mobile number is already registered. Please log in.'
+      : 'यो नम्बर पहिले नै दर्ता भइसकेको छ। लगइन गर्नुहोस्।';
+  }
+  if (
+    normalized === 'auth/invalid-credential' ||
+    normalized === 'auth/wrong-password' ||
+    normalized === 'auth/user-not-found'
+  ) {
+    return lang === 'en'
+      ? 'Mobile number or password is incorrect.'
+      : 'नम्बर वा पासवर्ड मिलेन।';
+  }
+  if (normalized === 'auth/weak-password') {
+    return lang === 'en'
+      ? 'Password must be at least 8 characters.'
+      : 'पासवर्ड कम्तीमा ८ अक्षरको राख्नुहोस्।';
+  }
+  if (normalized === 'auth/too-many-requests') {
+    return lang === 'en'
+      ? 'Too many attempts. Please try again shortly.'
+      : 'धेरै प्रयास भयो। केही बेरपछि फेरि प्रयास गर्नुहोस्।';
+  }
+  if (normalized === 'auth/operation-not-allowed') {
+    return lang === 'en'
+      ? 'Login is not available right now. Please contact the JobsGhar team.'
+      : 'लगइन अहिले उपलब्ध छैन। JobsGhar टोलीलाई भन्नुहोस्।';
+  }
+  return lang === 'en'
+    ? 'Could not sign in or register. Please try again.'
+    : 'लगइन वा दर्ता गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।';
+}
+
 export function subscribeEmployerAuth(onChange: (user: User | null) => void): () => void {
   let active = true;
   let unsub: (() => void) | undefined;
@@ -81,10 +144,26 @@ export function subscribeEmployerAuth(onChange: (user: User | null) => void): ()
   };
 }
 
-export async function signInEmployerWithGoogle(): Promise<User> {
-  const { signInAdminWithGoogle } = await import('./firebase');
-  void testConnection();
-  return signInAdminWithGoogle();
+export async function registerEmployerAccount(phone: string, password: string): Promise<User> {
+  const email = employerLoginEmail(phone);
+  const [{ createUserWithEmailAndPassword }, { auth, testConnection: checkConn }] = await Promise.all([
+    import('firebase/auth'),
+    import('./firebase'),
+  ]);
+  void checkConn();
+  const cred = await createUserWithEmailAndPassword(auth, email, password);
+  return cred.user;
+}
+
+export async function signInEmployerWithPhone(phone: string, password: string): Promise<User> {
+  const email = employerLoginEmail(phone);
+  const [{ signInWithEmailAndPassword }, { auth, testConnection: checkConn }] = await Promise.all([
+    import('firebase/auth'),
+    import('./firebase'),
+  ]);
+  void checkConn();
+  const cred = await signInWithEmailAndPassword(auth, email, password);
+  return cred.user;
 }
 
 export async function signOutEmployer(): Promise<void> {

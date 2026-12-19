@@ -23,7 +23,6 @@ import type { EmployerProfile, Job } from '../types/portal';
 import {
   fetchOwnEmployerProfile,
   normalizeEmployerPhone,
-  signInEmployerWithGoogle,
   signOutEmployer,
   subscribeEmployerAuth,
 } from '../lib/employerProfile';
@@ -198,18 +197,6 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
 
   const setJobFeedback = (jobId: string, tone: 'ok' | 'err', text: string) => {
     setFeedbackMap((prev) => ({ ...prev, [jobId]: { tone, text } }));
-  };
-
-  const handleGoogleSignIn = async () => {
-    setAuthBusy(true);
-    setAuthError('');
-    try {
-      await signInEmployerWithGoogle();
-    } catch {
-      setAuthError(employerCopy.errors.signInFailed);
-    } finally {
-      setAuthBusy(false);
-    }
   };
 
   const handleSignOut = async () => {
@@ -407,20 +394,17 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
               <p className="text-sm text-muted leading-[1.6]">{copy.gateSignedOutBody}</p>
             </div>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
-              <button
-                type="button"
-                disabled={authBusy}
-                onClick={() => void handleGoogleSignIn()}
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-sm font-bold cursor-pointer disabled:opacity-60 transition-colors"
-              >
-                {authBusy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-                <span>{copy.signInBtn}</span>
-              </button>
               <Link
-                to="/kaam/employer"
+                to="/kaam/employer?mode=login"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm font-bold transition-colors"
+              >
+                <span>{copy.signInBtn}</span>
+              </Link>
+              <Link
+                to="/kaam/employer?mode=register"
                 className="btn-secondary min-h-[48px] w-full sm:w-auto justify-center"
               >
-                <span>{copy.goEmployerBtn}</span>
+                <span>{copy.registerBusinessBtn}</span>
               </Link>
             </div>
           </div>

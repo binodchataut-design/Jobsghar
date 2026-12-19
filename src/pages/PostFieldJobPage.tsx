@@ -27,9 +27,9 @@ import { isLikelyNepalMobile, sanitizeContactPhone } from '../lib/phone';
 import { useNepaliTyping } from '../lib/nepaliTyping';
 import { trackPostJobSubmitted } from '../lib/analytics';
 import {
+  employerPhoneFromLoginEmail,
   fetchOwnEmployerProfile,
   normalizeEmployerPhone,
-  signInEmployerWithGoogle,
   signOutEmployer,
   subscribeEmployerAuth,
 } from '../lib/employerProfile';
@@ -212,7 +212,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
     salaryLabel: string;
   } | null>(null);
 
-  // Subscribe to Google (non-anonymous) employer auth
+  // Subscribe to non-anonymous employer auth
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const unsub = subscribeEmployerAuth((u) => {
@@ -381,19 +381,6 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
 
   const toggleBenefit = (key: BenefitKey) => {
     setBenefits((prev) => (prev.includes(key) ? prev.filter((b) => b !== key) : [...prev, key]));
-  };
-
-  const handleGoogleSignIn = async () => {
-    setAuthBusy(true);
-    setAuthError('');
-    try {
-      await signInEmployerWithGoogle();
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : '';
-      setAuthError(msg ? `${copy.signInFailed} (${msg})` : copy.signInFailed);
-    } finally {
-      setAuthBusy(false);
-    }
   };
 
   const handleSignOut = async () => {
@@ -870,17 +857,15 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
               <p className="text-sm text-muted leading-[1.6]">{copy.registerGateBody}</p>
             </div>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
-              <button
-                type="button"
-                disabled={authBusy}
-                onClick={() => void handleGoogleSignIn()}
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-sm font-bold cursor-pointer disabled:opacity-60 transition-colors"
-              >
-                {authBusy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-                <span>{copy.signInGoogleBtn}</span>
-              </button>
               <Link
-                to="/kaam/employer"
+                to="/kaam/employer?mode=login"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm font-bold transition-colors"
+              >
+                <span>{copy.loginLinkBtn}</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+              <Link
+                to="/kaam/employer?mode=register"
                 className="btn-secondary min-h-[48px] w-full sm:w-auto justify-center"
               >
                 <span>{copy.registerBusinessLink}</span>
@@ -898,8 +883,8 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 {copy.missingProfileTitleNe}
               </h2>
               <p className="text-sm text-muted leading-[1.6]">{copy.missingProfileBody}</p>
-              <p className="text-xs text-muted break-all">
-                {user.email || user.displayName}
+              <p className="text-xs text-muted tabular-nums">
+                {employerPhoneFromLoginEmail(user.email)}
               </p>
             </div>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
