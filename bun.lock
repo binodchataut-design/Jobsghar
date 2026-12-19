@@ -25,6 +25,7 @@
         "lucide-react": "^0.546.0",
         "mammoth": "^1.13.1",
         "motion": "^12.23.24",
+        "nepalify": "^0.5.0",
         "pdfjs-dist": "^6.5.438",
         "react": "^19.0.1",
         "react-dom": "^19.0.1",
@@ -853,6 +854,8 @@
     "natural-compare": ["natural-compare@1.4.0", "", {}, "sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw=="],
 
     "negotiator": ["negotiator@0.6.3", "", {}, "sha512-+EUsqGPLsM+j/zdChZjsnX51g4XrHFOIXwfnCVPGlQk/k5giakcKsuxCObBRu6DSm9opw/O6slWbJdghQM4bBg=="],
+
+    "nepalify": ["nepalify@0.5.0", "", {}, "sha512-oVXLAWC8zzWCbLIdxTSKTvPXgRQkfbPeCKt2IobgwaW7ff1556xrgUDlb9lq0JiqpzZRBfgpzq3pMyRZwMqfbA=="],
 
     "node-domexception": ["node-domexception@1.0.0", "", {}, "sha512-/jKZoMpw0F8GRwl4/eLROPA3cfcXtLApP0QzLmUT/HuPCZWyB7IY9ZrMeKw2O/nFIqPQB3PVM9aYm0F312AXDQ=="],
 

@@ -13,14 +13,28 @@ export function sanitizeContactPhone(raw?: string): string | undefined {
   return trimmed;
 }
 
+export function isLikelyNepalMobile(raw?: string): boolean {
+  const cleaned = (raw || '').replace(/[\s-]/g, '');
+  if (!cleaned) return false;
+  let digits = cleaned;
+  if (digits.startsWith('+977')) {
+    digits = digits.slice(4);
+  } else if (digits.startsWith('977')) {
+    digits = digits.slice(3);
+  } else if (digits.startsWith('0')) {
+    digits = digits.slice(1);
+  }
+  return /^(96|97|98)\d{8}$/.test(digits);
+}
+
 export function normalizeNepalDigitsForChat(raw?: string): string {
   const digits = (raw || '').replace(/\D/g, '');
   if (!digits) return '';
   if (digits.startsWith('977')) return digits;
-  if (digits.startsWith('0') && digits.length === 11 && /^0(98|97)/.test(digits)) {
+  if (digits.startsWith('0') && digits.length === 11 && /^0(96|97|98)/.test(digits)) {
     return `977${digits.slice(1)}`;
   }
-  if (digits.length === 10 && (digits.startsWith('98') || digits.startsWith('97'))) {
+  if (digits.length === 10 && /^(96|97|98)/.test(digits)) {
     return `977${digits}`;
   }
   return digits;

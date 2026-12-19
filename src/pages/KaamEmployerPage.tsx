@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { NEPAL_DISTRICTS, type EmployerProfile } from '../types/portal';
 import { describeFirestoreFailure } from '../lib/firestoreErrors';
+import { isLikelyNepalMobile } from '../lib/phone';
+import { useNepaliTyping } from '../lib/nepaliTyping';
 import {
   createEmployerProfile,
   fetchOwnEmployerProfile,
@@ -30,6 +32,7 @@ import {
 import { SITE_COPY, translateLocation, useSiteLanguage } from '../lib/i18n';
 import { Link } from '../lib/router';
 import { PageHeader } from '../components/PageHeader';
+import { NepaliTypingToggle } from '../components/NepaliTypingToggle';
 
 interface EmployerFormState {
   businessName: string;
@@ -78,6 +81,11 @@ export function KaamEmployerPage() {
   const copy = SITE_COPY[lang].kaam.employer;
   const navCopy = SITE_COPY[lang].nav;
   const common = SITE_COPY[lang].common;
+  const {
+    enabled: nepaliTypingEnabled,
+    toggle: toggleNepaliTyping,
+    formatInput: formatNepaliInput,
+  } = useNepaliTyping();
 
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
@@ -488,6 +496,13 @@ export function KaamEmployerPage() {
                       </div>
                     )}
 
+                    <div className="flex justify-end">
+                      <NepaliTypingToggle
+                        enabled={nepaliTypingEnabled}
+                        onToggle={toggleNepaliTyping}
+                      />
+                    </div>
+
                     <div className="space-y-1.5">
                       <BilingualLabel
                         ne={copy.businessNameNe}
@@ -501,7 +516,10 @@ export function KaamEmployerPage() {
                         maxLength={120}
                         value={form.businessName}
                         onChange={(e) => {
-                          setForm((f) => ({ ...f, businessName: e.target.value }));
+                          setForm((f) => ({
+                            ...f,
+                            businessName: formatNepaliInput(e.target.value),
+                          }));
                           setFieldErrors((fe) => ({ ...fe, businessName: undefined }));
                         }}
                         placeholder={copy.businessNamePlaceholder}
@@ -527,7 +545,10 @@ export function KaamEmployerPage() {
                         maxLength={80}
                         value={form.contactName}
                         onChange={(e) => {
-                          setForm((f) => ({ ...f, contactName: e.target.value }));
+                          setForm((f) => ({
+                            ...f,
+                            contactName: formatNepaliInput(e.target.value),
+                          }));
                           setFieldErrors((fe) => ({ ...fe, contactName: undefined }));
                         }}
                         placeholder={copy.contactNamePlaceholder}
@@ -566,6 +587,13 @@ export function KaamEmployerPage() {
                             {fieldErrors.phone}
                           </p>
                         )}
+                        {!fieldErrors.phone &&
+                          form.phone.trim().length > 0 &&
+                          !isLikelyNepalMobile(form.phone) && (
+                            <p className="text-xs text-[#9A5B00] leading-[1.45]">
+                              {common.nepalMobileSoftHint}
+                            </p>
+                          )}
                       </div>
 
                       <div className="space-y-1.5">

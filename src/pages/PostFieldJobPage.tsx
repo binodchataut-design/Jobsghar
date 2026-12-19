@@ -23,7 +23,8 @@ import type { EmployerProfile, ExperienceLevel, JobType } from '../types/portal'
 import { NEPAL_DISTRICTS } from '../types/portal';
 import { addDaysAd, adToBs, daysBetweenAd, fromNepaliDigits } from '../lib/bsDate';
 import { describeFirestoreFailure } from '../lib/firestoreErrors';
-import { sanitizeContactPhone } from '../lib/phone';
+import { isLikelyNepalMobile, sanitizeContactPhone } from '../lib/phone';
+import { useNepaliTyping } from '../lib/nepaliTyping';
 import { trackPostJobSubmitted } from '../lib/analytics';
 import {
   fetchOwnEmployerProfile,
@@ -40,6 +41,7 @@ import {
 } from '../lib/i18n';
 import { Link } from '../lib/router';
 import { PageHeader } from '../components/PageHeader';
+import { NepaliTypingToggle } from '../components/NepaliTypingToggle';
 import { AnimatedCheckBadge, SlideInBlock } from '../components/MotionPrimitives';
 import { FacebookIcon, ViberIcon, WhatsAppIcon } from '../components/jobDetail/JobDetailHeader';
 import {
@@ -156,6 +158,12 @@ function BilingualLabel({
 export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
   const { lang } = useSiteLanguage();
   const copy = SITE_COPY[lang].postFieldJob;
+  const common = SITE_COPY[lang].common;
+  const {
+    enabled: nepaliTypingEnabled,
+    toggle: toggleNepaliTyping,
+    formatInput: formatNepaliInput,
+  } = useNepaliTyping();
 
   const draftHydratedRef = useRef(false);
 
@@ -1054,6 +1062,13 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
               </div>
             )}
 
+            <div className="flex justify-end">
+              <NepaliTypingToggle
+                enabled={nepaliTypingEnabled}
+                onToggle={toggleNepaliTyping}
+              />
+            </div>
+
             {/* 1. Work Type Tap Chips */}
             <div id="field-work-type" tabIndex={-1} className="space-y-2.5 outline-none">
               <BilingualLabel
@@ -1109,7 +1124,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                     value={otherWorkType}
                     aria-invalid={Boolean(fieldErrors.otherWorkType)}
                     onChange={(e) => {
-                      setOtherWorkType(e.target.value);
+                      setOtherWorkType(formatNepaliInput(e.target.value));
                       clearFieldError('otherWorkType');
                     }}
                     placeholder={copy.otherWorkTypePlaceholder}
@@ -1236,7 +1251,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   value={area}
                   aria-invalid={Boolean(fieldErrors.area)}
                   onChange={(e) => {
-                    setArea(e.target.value);
+                    setArea(formatNepaliInput(e.target.value));
                     clearFieldError('area');
                   }}
                   placeholder={copy.areaPlaceholder}
@@ -1509,7 +1524,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 value={note}
                 aria-invalid={Boolean(fieldErrors.note)}
                 onChange={(e) => {
-                  setNote(e.target.value.slice(0, 300));
+                  setNote(formatNepaliInput(e.target.value).slice(0, 300));
                   clearFieldError('note');
                 }}
                 placeholder={copy.notePlaceholder}
@@ -1597,6 +1612,13 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                         : 'border-[#D3E4F6] focus:border-primary'
                     }`}
                   />
+                  {!fieldErrors.otherPhone &&
+                    otherPhone.trim().length > 0 &&
+                    !isLikelyNepalMobile(otherPhone) && (
+                      <p className="text-xs text-[#9A5B00] leading-[1.45]">
+                        {common.nepalMobileSoftHint}
+                      </p>
+                    )}
                 </div>
               )}
 

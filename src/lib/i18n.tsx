@@ -429,6 +429,11 @@ export const SITE_COPY = {
       toolbarBoldTitle: 'Bold selected text',
       toolbarBulletTitle: 'Add bullet point',
       toolbarParagraphTitle: 'Add new paragraph',
+      nepaliTypingLabel: 'Nepali typing',
+      nepaliTypingOn: 'ON',
+      nepaliTypingOff: 'OFF',
+      nepalMobileSoftHint:
+        'This does not look like a Nepal mobile number. You can still save it.',
     },
     nav: {
       home: 'Home',
@@ -2295,6 +2300,11 @@ export const SITE_COPY = {
       toolbarBoldTitle: 'छानिएको पाठ गाढा बनाउनुहोस्',
       toolbarBulletTitle: 'बुँदा थप्नुहोस्',
       toolbarParagraphTitle: 'नयाँ अनुच्छेद थप्नुहोस्',
+      nepaliTypingLabel: 'नेपाली टाइपिङ',
+      nepaliTypingOn: 'सक्रिय',
+      nepaliTypingOff: 'बन्द',
+      nepalMobileSoftHint:
+        'यो नेपालको मोबाइल नम्बर जस्तो देखिएन। तैपनि तपाईंले सेभ गर्न सक्नुहुन्छ।',
     },
     nav: {
       home: 'गृहपृष्ठ',

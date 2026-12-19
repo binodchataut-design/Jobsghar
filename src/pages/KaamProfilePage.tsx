@@ -25,6 +25,8 @@ import type {
 import { NEPAL_DISTRICTS } from '../types/portal';
 import { fromNepaliDigits, getTodayNepalAd } from '../lib/bsDate';
 import { describeFirestoreFailure } from '../lib/firestoreErrors';
+import { isLikelyNepalMobile } from '../lib/phone';
+import { useNepaliTyping } from '../lib/nepaliTyping';
 import {
   KAAM_WORK_TYPE_KEYS,
   WORKER_EXPERIENCE_KEYS,
@@ -45,6 +47,7 @@ import {
 } from '../lib/i18n';
 import { Link } from '../lib/router';
 import { PageHeader } from '../components/PageHeader';
+import { NepaliTypingToggle } from '../components/NepaliTypingToggle';
 
 const WORKER_DRAFT_KEY = 'jobsghar_worker_profile_draft_v1';
 
@@ -120,6 +123,11 @@ export function KaamProfilePage() {
   const fieldCopy = SITE_COPY[lang].postFieldJob;
   const navCopy = SITE_COPY[lang].nav;
   const common = SITE_COPY[lang].common;
+  const {
+    enabled: nepaliTypingEnabled,
+    toggle: toggleNepaliTyping,
+    formatInput: formatNepaliInput,
+  } = useNepaliTyping();
 
   const [authUid, setAuthUid] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -858,6 +866,13 @@ export function KaamProfilePage() {
               </div>
             )}
 
+            <div className="flex justify-end">
+              <NepaliTypingToggle
+                enabled={nepaliTypingEnabled}
+                onToggle={toggleNepaliTyping}
+              />
+            </div>
+
             {/* First name */}
             <div className="space-y-1.5">
               <BilingualFieldLabel
@@ -872,7 +887,7 @@ export function KaamProfilePage() {
                 maxLength={40}
                 value={firstName}
                 onChange={(e) => {
-                  setFirstName(e.target.value);
+                  setFirstName(formatNepaliInput(e.target.value));
                   setFieldErrors((prev) => ({ ...prev, firstName: undefined }));
                 }}
                 placeholder={wp.firstNamePlaceholder}
@@ -980,7 +995,7 @@ export function KaamProfilePage() {
                   maxLength={80}
                   value={area}
                   onChange={(e) => {
-                    setArea(e.target.value);
+                    setArea(formatNepaliInput(e.target.value));
                     setFieldErrors((prev) => ({ ...prev, area: undefined }));
                   }}
                   placeholder={wp.areaPlaceholder}
@@ -1104,7 +1119,7 @@ export function KaamProfilePage() {
                 maxLength={140}
                 value={note}
                 onChange={(e) => {
-                  setNote(e.target.value);
+                  setNote(formatNepaliInput(e.target.value));
                   setFieldErrors((prev) => ({ ...prev, note: undefined }));
                 }}
                 placeholder={wp.notePlaceholder}
@@ -1140,6 +1155,13 @@ export function KaamProfilePage() {
                 {fieldErrors.phone && (
                   <p className="text-xs font-medium text-rose-600">{fieldErrors.phone}</p>
                 )}
+                {!fieldErrors.phone &&
+                  phone.trim().length > 0 &&
+                  !isLikelyNepalMobile(phone) && (
+                    <p className="text-xs text-[#9A5B00] leading-[1.45]">
+                      {common.nepalMobileSoftHint}
+                    </p>
+                  )}
               </div>
 
               <label className="flex items-center gap-3 min-h-[44px] cursor-pointer">
