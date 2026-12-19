@@ -195,7 +195,7 @@ function AppChrome({
   return (
     <div
       className={`min-h-screen flex flex-col bg-white text-[#1F2A37] ${
-        cookieBannerVisible ? 'pb-36 sm:pb-20' : ''
+        cookieBannerVisible ? 'pb-40 sm:pb-36' : ''
       }`}
     >
       <ScrollChrome

@@ -165,7 +165,7 @@ def stage_items_to_firestore(items: list[IngestItem], sa_json: str) -> int:
             cred = credentials.Certificate(sa_json)
         firebase_admin.initialize_app(cred)
 
-    db = firestore.client()
+    db = firestore.client(database_id=config.DEFAULT_DATABASE_ID)
     staged = 0
     for item in items:
         doc_id = config.compute_canonical_doc_id(
@@ -335,16 +335,40 @@ async def crawl_sources(
                 else:
                     if len(src_items) >= per_source_limit:
                         return
-                    title_el = context.soup.find(["h1", "h2", "title"])
-                    title = title_el.get_text(" ", strip=True) if title_el else "Untitled Notice"
-                    body_text = context.soup.get_text("\n", strip=True)
-                    item = process_notice_content(
-                        source=source_ref,
-                        url=context.request.url,
-                        title=title,
-                        raw_text=body_text,
-                        extraction_mode="http",
-                    )
+                    if context.request.url.lower().split("?", 1)[0].endswith(".pdf"):
+                        import httpx
+
+                        pdf_tmp = Path(tempfile.mkdtemp(prefix="pdf_", dir=str(AGENTS_TMP_DIR)))
+                        pdf_file = pdf_tmp / "notice.pdf"
+                        try:
+                            resp = httpx.get(context.request.url, timeout=20.0, follow_redirects=True)
+                            resp.raise_for_status()
+                            pdf_file.write_bytes(resp.content)
+                            ocr_res = extract_text_from_scanned_pdf(pdf_file)
+                            item = process_notice_content(
+                                source=source_ref,
+                                url=context.request.url,
+                                title=source_ref.get("name", "Scanned Notice"),
+                                raw_text=ocr_res.text or "",
+                                extraction_mode="ocr",
+                                ocr_confidence=ocr_res.mean_confidence,
+                                ocr_low_confidence=ocr_res.low_confidence,
+                            )
+                        finally:
+                            import shutil
+
+                            shutil.rmtree(pdf_tmp, ignore_errors=True)
+                    else:
+                        title_el = context.soup.find(["h1", "h2", "title"])
+                        title = title_el.get_text(" ", strip=True) if title_el else "Untitled Notice"
+                        body_text = context.soup.get_text("\n", strip=True)
+                        item = process_notice_content(
+                            source=source_ref,
+                            url=context.request.url,
+                            title=title,
+                            raw_text=body_text,
+                            extraction_mode="http",
+                        )
                     if item.canonical_url in seen_urls or item.content_hash in seen_hashes:
                         return
                     seen_urls.add(item.canonical_url)
