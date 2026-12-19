@@ -10,11 +10,11 @@ JobsGhar (`jobsghar.com`) is a Nepal-only job and tender portal.
 ## Core Rules
 1. **SSR & SEO**: Keep server-side rendering and SEO output working (titles, meta tags, canonical URLs, JSON-LD, sitemap, `robots.txt`).
 2. **Brand & Typography**:
-   - Primary colors: `#2F73BF` and `#1E4E8C`
+   - Brand colour tokens in `src/index.css`: `--color-primary` (`#2F73BF`), `--color-primary-dark` (`#1E4E8C`), `--color-muted` (`#5B6B7E`), `--color-on-primary` (`#FFFFFF`), used via Tailwind utilities (`bg-primary`, `text-primary-dark`, `text-muted`, etc.) instead of hard-coded hex
    - Tints: `#EAF3FC`, `#DCEBFA`, `#E2ECF7`
    - Accent: amber `#F5A623`
    - Text: `#1F2A37`, muted: `#5B6B7E`
-   - Fonts: `Poppins` (headings), `Inter` (body), `Plus Jakarta Sans` 800 (hero only), `Noto Sans Devanagari` (Nepali)
+   - Fonts: `Mukta` with `Noto Sans Devanagari` as fallback across the site (self-hosted via `@fontsource`). `Inter` and `Poppins` (self-hosted) are used only inside the resume feature.
 3. **Localization (`src/lib/i18n.tsx`)**:
    - All public UI text must exist in both English and Nepali in `src/lib/i18n.tsx`.
    - Admin screens stay in English.
@@ -26,7 +26,7 @@ JobsGhar (`jobsghar.com`) is a Nepal-only job and tender portal.
 5. **Job Forms**:
    - Only the job title and company name are required in the job forms.
 6. **Accessibility & Responsiveness**:
-   - Respect `prefers-reduced-motion`.
+   - No big animations; small CSS motion only, and always respect `prefers-reduced-motion`.
    - No horizontal overflow at `360px` width.
    - Tap targets must be at least `44px`.
 7. **Security & Dependencies**:

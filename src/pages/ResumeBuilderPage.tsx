@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ArrowRight, FileText } from 'lucide-react';
 import type { CvDocumentData } from '../types/cv';
 import { getCvFaqs, getCvWritingTips, getGovernmentJobTips } from '../lib/cvGuide';
+import { loadResumeBaseFonts } from '../lib/cvFonts';
 import { isCvEditorEmpty } from '../lib/cvSamples';
 import { Link, useRouter } from '../lib/router';
 import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
@@ -35,6 +36,7 @@ export function ResumeBuilderPage() {
   // Check for an existing non-empty browser draft after mount (SSR-safe)
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    void loadResumeBaseFonts();
     try {
       const raw = window.localStorage.getItem(CV_STORAGE_KEY);
       if (raw) {

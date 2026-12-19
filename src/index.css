@@ -463,7 +463,15 @@ html[lang="ne"] [lang="en"] :is(h1, h2, h3, h4, .font-heading) {
   }
 }
 
+/*
+ * Resume sheets keep the original "Template default" typography: the site-wide font
+ * tokens are re-pointed to Poppins / Inter / Noto Sans Devanagari inside the sheet only.
+ * These fonts are self-hosted and loaded on demand by loadResumeBaseFonts() (src/lib/cvFonts.ts).
+ */
 .cv-sheet-print {
+  --font-heading: "Poppins", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-nepali: "Noto Sans Devanagari", "Inter", system-ui, sans-serif;
   font-size: calc(var(--cv-base-pt, 11) * 1.3333px);
 }
 

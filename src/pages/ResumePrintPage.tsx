@@ -107,6 +107,8 @@ export function ResumePrintPage() {
         if (cleanName) {
           document.title = `${cleanName} - CV`;
         }
+      } else if (!cancelled) {
+        void ensureCvFontLoaded();
       }
       if (!cancelled) setReady(true);
     };

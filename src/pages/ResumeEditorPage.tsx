@@ -661,11 +661,10 @@ export function ResumeEditorPage({
     };
   }, [cv, lang, mobileTab, previewSheetOpen, measureSlices]);
 
-  // Lazy-load only the chosen CV web font (never all fonts on initial load)
+  // Lazy-load self-hosted resume base fonts + chosen CV web font (never all fonts on initial load)
   useEffect(() => {
     if (typeof document === 'undefined') return;
     const fam = resolveCvFontFamilyId(cv);
-    if (fam === 'template-default') return;
     let cancelled = false;
     ensureCvFontLoaded(fam).then(() => {
       if (!cancelled) {

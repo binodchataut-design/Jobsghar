@@ -255,12 +255,44 @@ function injectFontStylesheet(attrName: string, attrValue: string, href: string)
   });
 }
 
+let resumeBaseFontsPromise: Promise<void> | null = null;
+
+/**
+ * Loads the self-hosted resume "Template default" fonts (Inter, Poppins, Noto Sans
+ * Devanagari latin) via a dynamic import, so they live in a separate chunk that only
+ * resume pages download. Safe to call many times; it resolves once the fonts are ready.
+ */
+export function loadResumeBaseFonts(): Promise<void> {
+  if (typeof document === 'undefined') return Promise.resolve();
+  if (!resumeBaseFontsPromise) {
+    resumeBaseFontsPromise = import('./resumeFonts')
+      .then(async () => {
+        if (!('fonts' in document)) return;
+        await Promise.race([
+          Promise.allSettled([
+            document.fonts.load('400 16px "Inter"'),
+            document.fonts.load('600 16px "Poppins"'),
+            document.fonts.load('700 16px "Poppins"'),
+            document.fonts.load('400 16px "Noto Sans Devanagari"'),
+          ]),
+          new Promise<void>((res) => window.setTimeout(res, 2500)),
+        ]);
+      })
+      .catch(() => {
+        // Fall back cleanly to system/template stack
+        resumeBaseFontsPromise = null;
+      });
+  }
+  return resumeBaseFontsPromise;
+}
+
 /**
  * Lazily loads only the selected CV Google Font (if not already loaded in index.html
  * or system-safe) and waits for document.fonts to load it cleanly.
  */
 export async function ensureCvFontLoaded(familyId?: CvFontFamilyId): Promise<void> {
   if (typeof document === 'undefined') return;
+  await loadResumeBaseFonts();
   const opt = getCvFontOption(familyId);
 
   if (opt.googleQuery) {
