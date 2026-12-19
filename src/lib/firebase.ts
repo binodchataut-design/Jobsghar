@@ -994,7 +994,8 @@ export async function submitVerifiedEmployerKaamJobToFirestore(params: {
   howToApply?: string;
   deadline: string;
   todayAd: string;
-}): Promise<{ jobId: string; slug: string }> {
+  panVerified?: boolean;
+}): Promise<{ jobId: string; slug: string; status: 'published' | 'pending' }> {
   const jobId = generatePublicRandomId('kaamjob');
   const titleBase =
     params.title
@@ -1007,6 +1008,8 @@ export async function submitVerifiedEmployerKaamJobToFirestore(params: {
 
   const cleanBusiness = params.businessName.trim().slice(0, 120);
   const cleanPhone = (sanitizeContactPhone(params.contactPhone) || params.contactPhone.trim()).slice(0, 20);
+  const isVerified = params.panVerified !== false;
+  const targetStatus: 'published' | 'pending' = isVerified ? 'published' : 'pending';
 
   const batch = writeBatch(db);
 
@@ -1023,10 +1026,10 @@ export async function submitVerifiedEmployerKaamJobToFirestore(params: {
     deadline: params.deadline,
     deadlineAuto: true,
     publishedAt: params.todayAd,
-    status: 'published',
+    status: targetStatus,
     featured: false,
     submittedVia: 'kaam-employer',
-    panVerified: true,
+    panVerified: isVerified,
     employerUid: params.employerUid,
     contactCall: true,
     contactWhatsapp: true,
@@ -1052,7 +1055,7 @@ export async function submitVerifiedEmployerKaamJobToFirestore(params: {
 
   try {
     await batch.commit();
-    return { jobId, slug };
+    return { jobId, slug, status: targetStatus };
   } catch (error) {
     console.error('[JobsGhar] Verified employer Kaam job batch commit failed:', error);
     handleFirestoreError(error, OperationType.CREATE, `jobs/${jobId}`);

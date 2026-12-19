@@ -17,6 +17,8 @@ import {
   ConciergeBell,
   Copy,
   CreditCard,
+  Eye,
+  EyeOff,
   Flame,
   Hammer,
   HardHat,
@@ -51,9 +53,14 @@ import { isLikelyNepalMobile, sanitizeContactPhone } from '../lib/phone';
 import { useNepaliTyping } from '../lib/nepaliTyping';
 import { trackPostJobSubmitted } from '../lib/analytics';
 import {
-  employerPhoneFromLoginEmail,
+  createEmployerProfile,
+  employerLoginEmail,
   fetchOwnEmployerProfile,
+  mapEmployerAuthError,
+  normalizeEmployerPan,
   normalizeEmployerPhone,
+  registerEmployerAccount,
+  signInEmployerWithPhone,
   signOutEmployer,
   subscribeEmployerAuth,
 } from '../lib/employerProfile';
@@ -66,6 +73,13 @@ import {
 import { Link } from '../lib/router';
 import { PageHeader } from '../components/PageHeader';
 import { NepaliTypingPreview, NepaliTypingToggle } from '../components/NepaliTypingToggle';
+import {
+  EMPTY_EMPLOYER_BUSINESS_FORM,
+  KaamEmployerBusinessFields,
+  validateEmployerBusinessForm,
+  type EmployerBusinessFieldKey,
+  type EmployerBusinessFormState,
+} from '../components/KaamEmployerBusinessFields';
 import { AnimatedCheckBadge, SlideInBlock } from '../components/MotionPrimitives';
 import { FacebookIcon, ViberIcon, WhatsAppIcon } from '../components/jobDetail/JobDetailHeader';
 
@@ -218,6 +232,7 @@ function BilingualLabel({
 export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
   const { lang } = useSiteLanguage();
   const copy = SITE_COPY[lang].postFieldJob;
+  const employerCopy = SITE_COPY[lang].kaam.employer;
   const common = SITE_COPY[lang].common;
   const {
     enabled: nepaliTypingEnabled,
@@ -227,7 +242,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
 
   const draftHydratedRef = useRef(false);
 
-  // Auth + verified employer gate state
+  // Auth + employer profile state
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
@@ -236,6 +251,20 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
   const [profile, setProfile] = useState<EmployerProfile | null>(null);
   const [openJobsCount, setOpenJobsCount] = useState<number | null>(null);
   const [openJobsError, setOpenJobsError] = useState('');
+
+  // Business + password state for post-first flow (when not signed in)
+  const [businessForm, setBusinessForm] = useState<EmployerBusinessFormState>(
+    EMPTY_EMPLOYER_BUSINESS_FORM
+  );
+  const [businessFieldErrors, setBusinessFieldErrors] = useState<
+    Partial<Record<EmployerBusinessFieldKey, string>>
+  >({});
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
+  const [confirmPasswordError, setConfirmPasswordError] = useState('');
+  const [alreadyRegisteredMode, setAlreadyRegisteredMode] = useState(false);
 
   // Form fields
   const [workType, setWorkType] = useState<WorkTypeKey | ''>('');
@@ -270,6 +299,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
     referenceNumber: string;
     locationLabel: string;
     salaryLabel: string;
+    status: 'published' | 'pending';
   } | null>(null);
 
   // Subscribe to non-anonymous employer auth
@@ -289,7 +319,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
     return unsub;
   }, []);
 
-  // Load employer verification profile & open job count once signed in
+  // Load employer profile & open job count once signed in
   useEffect(() => {
     if (!user) return;
     let active = true;
@@ -301,7 +331,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
       .then(async (existing) => {
         if (!active) return;
         setProfile(existing);
-        if (existing?.verified) {
+        if (existing) {
           setDistrict((prev) => prev || existing.district || '');
           try {
             const { fetchEmployerOpenKaamJobCount } = await import('../lib/firebase');
@@ -537,8 +567,9 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
     }
 
     let resolvedPhone = '';
+    const activeBizPhone = profile?.phone || businessForm.phone;
     if (phoneMode === 'business') {
-      const bizPhone = normalizeEmployerPhone(profile?.phone || '');
+      const bizPhone = normalizeEmployerPhone(activeBizPhone);
       if (bizPhone.valid) {
         resolvedPhone = sanitizeContactPhone(bizPhone.formatted) || bizPhone.formatted;
       } else {
@@ -562,7 +593,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || !profile?.verified || submitting) return;
+    if (submitting) return;
 
     if (honeypot.trim().length > 0) {
       setTechnicalError('');
@@ -572,18 +603,65 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
       return;
     }
 
+    // Validate business details if no profile yet
+    let nextBizErrors: Partial<Record<EmployerBusinessFieldKey, string>> = {};
+    if (!profile) {
+      nextBizErrors = validateEmployerBusinessForm(businessForm, {
+        businessName: employerCopy.errors.businessName,
+        contactName: employerCopy.errors.contactName,
+        phone: employerCopy.errors.phone,
+        pan: employerCopy.errors.pan,
+        district: employerCopy.errors.district,
+      });
+      if (!user) {
+        try {
+          employerLoginEmail(businessForm.phone);
+        } catch {
+          nextBizErrors.phone = employerCopy.errors.mobile;
+        }
+      }
+    }
+
+    // Validate password if not signed in
+    let nextPassErr = '';
+    let nextConfirmErr = '';
+    if (!user) {
+      if (password.length < 8) {
+        nextPassErr = employerCopy.errors.passwordMin;
+      }
+      if (!alreadyRegisteredMode && confirmPassword !== password) {
+        nextConfirmErr = employerCopy.errors.passwordMismatch;
+      }
+    }
+
     const { formErrs, fieldErrs, resolvedPhone } = validate();
     const errorKeys = Object.keys(fieldErrs) as FieldErrorKey[];
-    if (formErrs.length > 0 || errorKeys.length > 0) {
+    const bizErrKeys = Object.keys(nextBizErrors) as EmployerBusinessFieldKey[];
+
+    setBusinessFieldErrors(nextBizErrors);
+    setPasswordError(nextPassErr);
+    setConfirmPasswordError(nextConfirmErr);
+
+    if (
+      bizErrKeys.length > 0 ||
+      nextPassErr ||
+      nextConfirmErr ||
+      formErrs.length > 0 ||
+      errorKeys.length > 0
+    ) {
       setTechnicalError('');
       setFormErrors(formErrs);
       setFieldErrors(fieldErrs);
       if (formErrs.length > 0) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
+      } else if (bizErrKeys.length > 0) {
+        document.getElementById('post-business-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else if (errorKeys.length > 0) {
         const firstEl = document.getElementById(FIELD_ELEMENT_IDS[errorKeys[0]]);
         firstEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         firstEl?.focus();
+      } else {
+        document.getElementById('post-field-password')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
       return;
     }
@@ -594,10 +672,78 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
     setSubmitting(true);
 
     try {
+      let activeUser = user;
+      const cleanDigits = fromNepaliDigits(businessForm.phone).replace(/\D/g, '').slice(-10);
+
+      // Step 1: Create account or sign in inline if not signed in
+      if (!activeUser) {
+        if (!alreadyRegisteredMode) {
+          try {
+            activeUser = await registerEmployerAccount(cleanDigits, password);
+          } catch (authErr) {
+            const code =
+              authErr && typeof authErr === 'object' && 'code' in authErr
+                ? String((authErr as { code?: unknown }).code || '')
+                : '';
+            if (code === 'auth/email-already-in-use') {
+              setAlreadyRegisteredMode(true);
+              setConfirmPassword('');
+              setPasswordError('यो नम्बर दर्ता भइसकेको छ — आफ्नो पासवर्ड हाल्नुहोस्');
+              document.getElementById('post-field-password')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              document.getElementById('post-field-password')?.focus();
+              return;
+            }
+            setFormErrors([mapEmployerAuthError(code, lang)]);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
+        } else {
+          try {
+            activeUser = await signInEmployerWithPhone(cleanDigits, password);
+          } catch (authErr) {
+            const code =
+              authErr && typeof authErr === 'object' && 'code' in authErr
+                ? String((authErr as { code?: unknown }).code || '')
+                : '';
+            setPasswordError(mapEmployerAuthError(code, lang));
+            document.getElementById('post-field-password')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('post-field-password')?.focus();
+            return;
+          }
+        }
+        setUser(activeUser);
+      }
+
+      // Step 2: Ensure employer doc exists (never create duplicate)
+      let activeProfile = profile || (await fetchOwnEmployerProfile(activeUser.uid));
+      if (!activeProfile) {
+        const cleanBiz = businessForm.businessName.trim();
+        const cleanContact = businessForm.contactName.trim();
+        const cleanPan = normalizeEmployerPan(businessForm.panNumber);
+        await createEmployerProfile(activeUser.uid, {
+          businessName: cleanBiz,
+          contactName: cleanContact,
+          phone: cleanDigits,
+          panNumber: cleanPan,
+          district: businessForm.district,
+        });
+        activeProfile = {
+          id: activeUser.uid,
+          businessName: cleanBiz,
+          contactName: cleanContact,
+          phone: cleanDigits,
+          panNumber: cleanPan,
+          district: businessForm.district,
+          verified: false,
+        };
+      }
+      setProfile(activeProfile);
+
+      // Step 3: Create the job (published if PAN verified, pending if unverified)
       const { fetchEmployerOpenKaamJobCount, submitVerifiedEmployerKaamJobToFirestore } =
         await import('../lib/firebase');
 
-      const freshCount = await fetchEmployerOpenKaamJobCount(user.uid, todayAd);
+      const freshCount = await fetchEmployerOpenKaamJobCount(activeUser.uid, todayAd);
       setOpenJobsCount(freshCount);
       if (freshCount >= MAX_OPEN_KAAM_JOBS) {
         setFormErrors([copy.errors.openJobsLimit]);
@@ -642,7 +788,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
       const benefitNamesEn = benefits.map((b) => copy.benefits[b].en);
       const benefitNamesNe = benefits.map((b) => copy.benefits[b].ne);
 
-      const cleanBusiness = profile.businessName.trim();
+      const cleanBusiness = activeProfile.businessName.trim();
       const cleanNote = note.trim();
       const locationSummary = cleanArea ? `${cleanArea}, ${district}` : district;
 
@@ -676,9 +822,9 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
       const resolvedDeadline = addDaysAd(todayAd, 30);
 
       const saved = await submitVerifiedEmployerKaamJobToFirestore({
-        employerUid: user.uid,
+        employerUid: activeUser.uid,
         businessName: cleanBusiness,
-        contactName: profile.contactName,
+        contactName: activeProfile.contactName,
         contactPhone: resolvedPhone,
         title: publicTitle,
         location: district,
@@ -690,6 +836,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
         howToApply: howToApplyText.slice(0, 1500),
         deadline: resolvedDeadline,
         todayAd,
+        panVerified: Boolean(activeProfile.verified),
       });
 
       if (!saved || !saved.jobId) {
@@ -716,6 +863,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
         referenceNumber: saved.jobId.slice(-8),
         locationLabel: locationSummary,
         salaryLabel: formattedSalary,
+        status: saved.status,
       });
       setLinkCopied(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -760,8 +908,16 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
 
           <SlideInBlock className="space-y-3">
             <h1 className="font-heading text-xl sm:text-2xl font-bold text-primary-dark leading-[1.45] tracking-normal">
-              {copy.successTitleNe}
+              {submittedJob.status === 'pending'
+                ? 'तपाईंको जागिर जाँचका लागि पठाइयो। तपाईंको PAN प्रमाणित भएपछि जागिर देखिन्छ।'
+                : copy.successTitleNe}
             </h1>
+            {submittedJob.status === 'pending' && (
+              <p className="text-sm sm:text-base text-[#1F2A37] leading-[1.6]">
+                जागिर पाएपछि बन्द गर्न वा परिवर्तन गर्न &apos;मेरो जागिर व्यवस्थापन&apos; मा आफ्नो मोबाइल
+                नम्बर र पासवर्डले जानुहोस्।
+              </p>
+            )}
             <div className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#EAF3FC] border border-[#D3E4F6] text-sm font-semibold text-primary-dark">
               <span>{copy.referenceLabel}</span>
               <span className="font-mono font-bold text-[#1F2A37]">
@@ -773,76 +929,92 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             </p>
           </SlideInBlock>
 
-          {/* 5-channel Share Panel */}
-          <SlideInBlock
-            delay={0.08}
-            className="rounded-2xl border border-[#0F766E]/25 bg-[#F0FDF9] p-4 sm:p-5 text-left space-y-3"
-          >
-            <div className="space-y-0.5 text-center">
-              <p className="font-heading text-sm sm:text-base font-bold text-[#0F766E] leading-[1.45] tracking-normal">
-                {copy.shareHeadingNe}
-              </p>
-            </div>
+          {submittedJob.status === 'published' && (
+            /* 5-channel Share Panel */
+            <SlideInBlock
+              delay={0.08}
+              className="rounded-2xl border border-[#0F766E]/25 bg-[#F0FDF9] p-4 sm:p-5 text-left space-y-3"
+            >
+              <div className="space-y-0.5 text-center">
+                <p className="font-heading text-sm sm:text-base font-bold text-[#0F766E] leading-[1.45] tracking-normal">
+                  {copy.shareHeadingNe}
+                </p>
+              </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              <a
-                href={whatsappShareUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition-colors"
-              >
-                <WhatsAppIcon />
-                <span>{copy.whatsappShareEn}</span>
-              </a>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                <a
+                  href={whatsappShareUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition-colors"
+                >
+                  <WhatsAppIcon />
+                  <span>{copy.whatsappShareEn}</span>
+                </a>
 
-              <a
-                href={viberShareUrl}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#7360F2] hover:bg-[#5F4CE0] text-white text-xs sm:text-sm font-semibold transition-colors"
-              >
-                <ViberIcon />
-                <span>{copy.viberShareEn}</span>
-              </a>
+                <a
+                  href={viberShareUrl}
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#7360F2] hover:bg-[#5F4CE0] text-white text-xs sm:text-sm font-semibold transition-colors"
+                >
+                  <ViberIcon />
+                  <span>{copy.viberShareEn}</span>
+                </a>
 
-              <a
-                href={facebookShareUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#1877F2] hover:bg-[#1464D0] text-white text-xs sm:text-sm font-semibold transition-colors"
-              >
-                <FacebookIcon />
-                <span>{copy.facebookShareEn}</span>
-              </a>
+                <a
+                  href={facebookShareUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#1877F2] hover:bg-[#1464D0] text-white text-xs sm:text-sm font-semibold transition-colors"
+                >
+                  <FacebookIcon />
+                  <span>{copy.facebookShareEn}</span>
+                </a>
 
-              <a
-                href={messengerShareUrl}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#0084FF] hover:bg-[#006FE0] text-white text-xs sm:text-sm font-semibold transition-colors"
-              >
-                <MessageCircle className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-                <span>{copy.messengerShareEn}</span>
-              </a>
+                <a
+                  href={messengerShareUrl}
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#0084FF] hover:bg-[#006FE0] text-white text-xs sm:text-sm font-semibold transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                  <span>{copy.messengerShareEn}</span>
+                </a>
 
-              <button
-                type="button"
-                onClick={() => void handleCopyShareLink()}
-                className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-white border border-[#0F766E]/35 hover:border-[#0F766E] text-[#0F766E] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
-              >
-                {linkCopied ? (
-                  <Check className="w-4 h-4 text-emerald-700 shrink-0" strokeWidth={2} aria-hidden="true" />
-                ) : (
-                  <Copy className="w-4 h-4 shrink-0" strokeWidth={1.85} aria-hidden="true" />
-                )}
-                <span>{linkCopied ? copy.copiedShareEn : copy.copyShareEn}</span>
-              </button>
-            </div>
-          </SlideInBlock>
+                <button
+                  type="button"
+                  onClick={() => void handleCopyShareLink()}
+                  className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-white border border-[#0F766E]/35 hover:border-[#0F766E] text-[#0F766E] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                >
+                  {linkCopied ? (
+                    <Check className="w-4 h-4 text-emerald-700 shrink-0" strokeWidth={2} aria-hidden="true" />
+                  ) : (
+                    <Copy className="w-4 h-4 shrink-0" strokeWidth={1.85} aria-hidden="true" />
+                  )}
+                  <span>{linkCopied ? copy.copiedShareEn : copy.copyShareEn}</span>
+                </button>
+              </div>
+            </SlideInBlock>
+          )}
 
           <SlideInBlock
             delay={0.14}
             className="pt-1 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3"
           >
-            <Link to={`/jobs/${submittedJob.slug}`} className="btn-primary min-h-[48px] justify-center">
-              <span>{copy.viewPostedJobBtn}</span>
-              <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+            {submittedJob.status === 'published' && (
+              <Link to={`/jobs/${submittedJob.slug}`} className="btn-primary min-h-[48px] justify-center">
+                <span>{copy.viewPostedJobBtn}</span>
+                <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              </Link>
+            )}
+
+            <Link
+              to="/kaam/employer/jobs"
+              className={`${
+                submittedJob.status === 'pending' ? 'btn-primary' : 'btn-secondary'
+              } min-h-[48px] justify-center`}
+            >
+              <span>मेरो जागिर व्यवस्थापन / Manage my job</span>
+              {submittedJob.status === 'pending' && (
+                <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              )}
             </Link>
 
             {(openJobsCount === null || openJobsCount < MAX_OPEN_KAAM_JOBS) && (
@@ -854,10 +1026,6 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 <span>{copy.postAnotherNe}</span>
               </button>
             )}
-
-            <Link to="/kaam/employer/jobs" className="btn-secondary min-h-[48px] justify-center">
-              <span>{copy.myJobsBtn}</span>
-            </Link>
 
             <Link to="/kaam" className="btn-secondary min-h-[48px] justify-center">
               <span>{copy.browseJobsNe}</span>
@@ -905,146 +1073,119 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             <Loader2 className="w-5 h-5 animate-spin text-[#0F766E] shrink-0" aria-hidden="true" />
             <span>{copy.checkingAccount}</span>
           </div>
-        ) : !user ? (
-          <div className="ui-card p-6 sm:p-8 text-center space-y-5">
-            <div className="w-12 h-12 rounded-2xl bg-[#EAF3FC] border border-[#DCEBFA] text-primary-dark flex items-center justify-center mx-auto">
-              <Building2 className="w-6 h-6" aria-hidden="true" />
-            </div>
-            <div className="space-y-2 max-w-md mx-auto">
-              <h2 className="font-heading text-lg sm:text-xl font-bold text-primary-dark leading-[1.45] tracking-normal">
-                {copy.registerGateTitleNe}
-              </h2>
-              <p className="text-sm text-muted leading-[1.6]">{copy.registerGateBody}</p>
-            </div>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
-              <Link
-                to="/kaam/employer?mode=login"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm font-bold transition-colors"
-              >
-                <span>{copy.loginLinkBtn}</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
-              <Link
-                to="/kaam/employer?mode=register"
-                className="btn-secondary min-h-[48px] w-full sm:w-auto justify-center"
-              >
-                <span>{copy.registerBusinessLink}</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-        ) : !profile ? (
-          <div className="ui-card p-6 sm:p-8 text-center space-y-5">
-            <div className="w-12 h-12 rounded-2xl bg-[#FEF7E8] border border-[#F5A623]/40 text-[#9A5B00] flex items-center justify-center mx-auto">
-              <ShieldCheck className="w-6 h-6" aria-hidden="true" />
-            </div>
-            <div className="space-y-2 max-w-md mx-auto">
-              <h2 className="font-heading text-lg sm:text-xl font-bold text-primary-dark leading-[1.45] tracking-normal">
-                {copy.missingProfileTitleNe}
-              </h2>
-              <p className="text-sm text-muted leading-[1.6]">{copy.missingProfileBody}</p>
-              <p className="text-xs text-muted tabular-nums">
-                {employerPhoneFromLoginEmail(user.email)}
-              </p>
-            </div>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-              <Link
-                to="/kaam/employer"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-sm font-bold transition-colors"
-              >
-                <span>{copy.completeRegistrationBtn}</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
-              <button
-                type="button"
-                disabled={authBusy}
-                onClick={() => void handleSignOut()}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-primary-dark cursor-pointer"
-              >
-                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{SITE_COPY[lang].kaam.employer.signOutBtn}</span>
-              </button>
-            </div>
-          </div>
-        ) : !profile.verified ? (
-          <div className="ui-card p-6 sm:p-8 space-y-5">
-            <div className="rounded-2xl border border-[#F5A623]/45 bg-[#FEF7E8] p-5 flex items-start gap-3">
-              <Clock className="w-6 h-6 text-[#9A5B00] shrink-0 mt-0.5" aria-hidden="true" />
-              <div className="space-y-1.5 min-w-0">
-                <h2 className="font-heading text-lg font-bold text-[#7C4800] leading-[1.45] tracking-normal">
-                  {copy.waitingPanTitleNe}
-                </h2>
-                <p className="text-sm text-[#8A5200] leading-[1.55]">{copy.waitingPanBody}</p>
-                <p className="text-xs font-semibold text-[#7C4800] pt-1 break-words">
-                  {profile.businessName}
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-              <Link
-                to="/kaam/employer"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-5 py-2.5 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-sm font-bold transition-colors"
-              >
-                <span>{copy.checkStatusBtn}</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
-              <button
-                type="button"
-                disabled={authBusy}
-                onClick={() => void handleSignOut()}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] w-full sm:w-auto px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-primary-dark cursor-pointer"
-              >
-                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{SITE_COPY[lang].kaam.employer.signOutBtn}</span>
-              </button>
-            </div>
-          </div>
         ) : (
           <form
             onSubmit={handleSubmit}
             noValidate
             className="ui-card shadow-[0_4px_20px_rgba(30,78,140,0.05)] p-4 sm:p-7 space-y-6"
           >
-            {/* Read-only Verified Business Banner */}
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/75 p-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0 space-y-1">
-                <p className="text-xs font-semibold text-emerald-800">
-                  {copy.verifiedBusinessLabel}
-                </p>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="font-heading text-base sm:text-lg font-bold text-[#1F2A37] break-words">
-                    {profile.businessName}
-                  </h2>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-700 text-white text-xs font-semibold shrink-0">
-                    <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>{copy.panVerifiedBadge}</span>
-                  </span>
-                </div>
-                {openJobsCount !== null && (
-                  <p className="text-xs font-medium text-emerald-900 tabular-nums">
-                    {copy.openJobsQuotaLabel(openJobsCount, MAX_OPEN_KAAM_JOBS)}
+            {user && profile ? (
+              /* Read-only Business Banner when signed in */
+              <div
+                className={`rounded-2xl border p-4 flex flex-wrap items-center justify-between gap-3 ${
+                  profile.verified
+                    ? 'border-emerald-200 bg-emerald-50/75'
+                    : 'border-[#DCEBFA] bg-[#EAF3FC]/75'
+                }`}
+              >
+                <div className="min-w-0 space-y-1">
+                  <p
+                    className={`text-xs font-semibold ${
+                      profile.verified ? 'text-emerald-800' : 'text-primary-dark'
+                    }`}
+                  >
+                    {profile.verified
+                      ? copy.verifiedBusinessLabel
+                      : 'व्यवसाय विवरण · PAN प्रमाणित भएपछि जागिर प्रकाशित हुन्छ'}
                   </p>
-                )}
-              </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="font-heading text-base sm:text-lg font-bold text-[#1F2A37] break-words">
+                      {profile.businessName}
+                    </h2>
+                    {profile.verified ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-700 text-white text-xs font-semibold shrink-0">
+                        <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>{copy.panVerifiedBadge}</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FEF7E8] border border-[#F5A623]/40 text-[#9A5B00] text-xs font-semibold shrink-0">
+                        <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>PAN जाँचमा</span>
+                      </span>
+                    )}
+                  </div>
+                  {openJobsCount !== null && (
+                    <p
+                      className={`text-xs font-medium tabular-nums ${
+                        profile.verified ? 'text-emerald-900' : 'text-muted'
+                      }`}
+                    >
+                      {copy.openJobsQuotaLabel(openJobsCount, MAX_OPEN_KAAM_JOBS)}
+                    </p>
+                  )}
+                </div>
 
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <Link
-                  to="/kaam/employer/jobs"
-                  className="inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-semibold transition-colors whitespace-nowrap"
-                >
-                  {copy.myJobsBtn}
-                </Link>
-                <button
-                  type="button"
-                  disabled={authBusy}
-                  onClick={() => void handleSignOut()}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-primary-dark cursor-pointer shrink-0"
-                >
-                  <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{SITE_COPY[lang].kaam.employer.signOutBtn}</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <Link
+                    to="/kaam/employer/jobs"
+                    className="inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-xs font-semibold transition-colors whitespace-nowrap"
+                  >
+                    मेरो जागिर व्यवस्थापन / Manage my job
+                  </Link>
+                  <button
+                    type="button"
+                    disabled={authBusy}
+                    onClick={() => void handleSignOut()}
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-primary-dark cursor-pointer shrink-0"
+                  >
+                    <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{SITE_COPY[lang].kaam.employer.signOutBtn}</span>
+                  </button>
+                </div>
               </div>
-            </div>
+            ) : (
+              /* Section (a): Business Details for new/unprofiled employers */
+              <div
+                id="post-business-section"
+                className="rounded-2xl border border-[#DCEBFA] bg-[#F8FBFF] p-4 sm:p-5 space-y-4"
+              >
+                <div className="space-y-0.5">
+                  <h2 className="font-heading text-base sm:text-lg font-bold text-primary-dark leading-[1.4]">
+                    क. व्यवसायको विवरण · Business details
+                  </h2>
+                  <p className="text-xs sm:text-sm text-muted leading-[1.5]">
+                    {employerCopy.privacyBadge}
+                  </p>
+                </div>
+                <KaamEmployerBusinessFields
+                  form={businessForm}
+                  fieldErrors={businessFieldErrors}
+                  onChange={setBusinessForm}
+                  onClearError={(field) =>
+                    setBusinessFieldErrors((prev) => ({ ...prev, [field]: undefined }))
+                  }
+                  lang={lang}
+                  nepaliTypingEnabled={nepaliTypingEnabled}
+                  onToggleNepaliTyping={toggleNepaliTyping}
+                  getNepaliPreview={getNepaliPreview}
+                  nepalMobileSoftHint={common.nepalMobileSoftHint}
+                  idPrefix="post-biz"
+                  copy={{
+                    mobileNe: employerCopy.mobileNe,
+                    phonePlaceholder: employerCopy.phonePlaceholder,
+                    businessNameNe: employerCopy.businessNameNe,
+                    businessNamePlaceholder: employerCopy.businessNamePlaceholder,
+                    contactNameNe: employerCopy.contactNameNe,
+                    contactNamePlaceholder: employerCopy.contactNamePlaceholder,
+                    panNe: employerCopy.panNe,
+                    panPlaceholder: employerCopy.panPlaceholder,
+                    panHelper: employerCopy.panHelper,
+                    districtNe: employerCopy.districtNe,
+                    districtPlaceholder: employerCopy.districtPlaceholder,
+                  }}
+                />
+              </div>
+            )}
 
             {openJobsError && (
               <div
@@ -1673,7 +1814,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                       phoneMode === 'business' ? 'text-[#DCEBFA]' : 'text-muted'
                     }`}
                   >
-                    {profile.phone}
+                    {profile?.phone || businessForm.phone || '—'}
                   </span>
                 </button>
 
@@ -1736,6 +1877,94 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 <span>{copy.phonePrivacyNoteNe}</span>
               </p>
             </div>
+
+            {!user && (
+              /* Section (c): Password for managing the job later */
+              <div className="rounded-2xl border border-[#DCEBFA] bg-[#F8FBFF] p-4 sm:p-5 space-y-4">
+                <div className="space-y-1">
+                  <h2 className="font-heading text-base font-bold text-primary-dark leading-[1.4]">
+                    {alreadyRegisteredMode
+                      ? 'यो नम्बर दर्ता भइसकेको छ — आफ्नो पासवर्ड हाल्नुहोस्'
+                      : 'ग. पासवर्ड राख्नुहोस् · Set a password'}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-muted leading-[1.5]">
+                    यो पासवर्डले पछि तपाईंले आफ्नो जागिर बन्द वा सम्पादन गर्न सक्नुहुन्छ।
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <BilingualLabel
+                      ne={
+                        alreadyRegisteredMode
+                          ? 'तपाईंको पासवर्ड'
+                          : employerCopy.passwordNe
+                      }
+                      required
+                      htmlFor="post-field-password"
+                    />
+                    <div className="relative">
+                      <input
+                        id="post-field-password"
+                        type={showPassword ? 'text' : 'password'}
+                        value={password}
+                        onChange={(e) => {
+                          setPassword(e.target.value);
+                          setPasswordError('');
+                        }}
+                        className="w-full min-h-[48px] pl-4 pr-12 py-2.5 rounded-xl bg-white border border-[#DCE8F6] focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        aria-label={
+                          showPassword
+                            ? employerCopy.hidePasswordAria
+                            : employerCopy.showPasswordAria
+                        }
+                        className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center rounded-lg text-muted hover:text-primary-dark cursor-pointer"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="w-5 h-5" aria-hidden="true" />
+                        ) : (
+                          <Eye className="w-5 h-5" aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
+                    {passwordError && (
+                      <p role="alert" className="text-xs font-semibold text-rose-700 leading-[1.45]">
+                        {passwordError}
+                      </p>
+                    )}
+                  </div>
+
+                  {!alreadyRegisteredMode && (
+                    <div className="space-y-1.5">
+                      <BilingualLabel
+                        ne={employerCopy.confirmPasswordNe}
+                        required
+                        htmlFor="post-field-confirm-password"
+                      />
+                      <input
+                        id="post-field-confirm-password"
+                        type={showPassword ? 'text' : 'password'}
+                        value={confirmPassword}
+                        onChange={(e) => {
+                          setConfirmPassword(e.target.value);
+                          setConfirmPasswordError('');
+                        }}
+                        className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
+                      />
+                      {confirmPasswordError && (
+                        <p role="alert" className="text-xs font-semibold text-rose-700 leading-[1.45]">
+                          {confirmPasswordError}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
 
             {/* Submit */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-[#E2ECF7]">

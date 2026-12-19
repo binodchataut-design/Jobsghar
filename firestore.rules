@@ -243,6 +243,30 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
+    function isValidPendingEmployerKaamJobCreate(data, jobId) {
+      return isNonAnonymousUser()
+        && exists(/databases/$(database)/documents/employers/$(request.auth.uid))
+        && isRandomPublicId(jobId)
+        && data.category == 'Skilled & Field'
+        && data.submittedVia == 'kaam-employer'
+        && data.employerUid == request.auth.uid
+        && data.authorId == request.auth.uid
+        && data.status == 'pending'
+        && data.panVerified == false
+        && (!('featured' in data) || data.featured == false)
+        && data.company == get(/databases/$(database)/documents/employers/$(request.auth.uid)).data.businessName
+        && data.contactCall is bool
+        && data.contactWhatsapp is bool
+        && !('contactPhone' in data)
+        && !('applyEmail' in data)
+        && !('requirements' in data)
+        && !('logoUrl' in data)
+        && (!('description' in data) || data.description.size() <= 5000)
+        && (!('deadline' in data) || isValidFutureDeadline90d(data.deadline))
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
     function isValidSubmissionContact(data) {
       return data.keys().hasAll([
           'jobId', 'company', 'authorId', 'submittedAt'
@@ -494,17 +518,18 @@ service cloud.firestore {
       allow get: if isValidId(jobId) && (
         existing().status == 'published'
         || isStaff()
-        || (isVerifiedEmployer() && 'employerUid' in existing() && existing().employerUid == request.auth.uid)
+        || (isNonAnonymousUser() && 'employerUid' in existing() && existing().employerUid == request.auth.uid)
       );
       allow list: if existing().status == 'published'
         || isStaff()
-        || (isVerifiedEmployer() && 'employerUid' in existing() && existing().employerUid == request.auth.uid);
+        || (isNonAnonymousUser() && 'employerUid' in existing() && existing().employerUid == request.auth.uid);
       allow create: if isStaff()
         || (
           isValidJob(incoming())
           && (
             isValidPublicJobCreate(incoming(), jobId)
             || isValidVerifiedEmployerKaamJobCreate(incoming(), jobId)
+            || isValidPendingEmployerKaamJobCreate(incoming(), jobId)
           )
         );
       allow update: if isAdmin()
@@ -513,23 +538,33 @@ service cloud.firestore {
           && !incoming().diff(existing()).affectedKeys().hasAny(['panVerified'])
         )
         || (
-          isVerifiedEmployer()
+          isNonAnonymousUser()
           && 'employerUid' in existing()
           && existing().employerUid == request.auth.uid
           && existing().category == 'Skilled & Field'
           && isValidJob(incoming())
           && incoming().createdAt == existing().createdAt
           && incoming().updatedAt == request.time
-          && incoming().diff(existing()).affectedKeys().hasOnly([
-            'contactCall', 'contactWhatsapp', 'status', 'deadline', 'updatedAt'
-          ])
           && (
-            incoming().status == existing().status
-            || incoming().status == 'closed'
-          )
-          && (
-            !incoming().diff(existing()).affectedKeys().hasAny(['deadline'])
-            || isValidFutureDeadline90d(incoming().deadline)
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'contactCall', 'contactWhatsapp', 'status', 'deadline', 'updatedAt'
+              ])
+              && (
+                incoming().status == existing().status
+                || incoming().status == 'closed'
+              )
+              && (
+                !incoming().diff(existing()).affectedKeys().hasAny(['deadline'])
+                || isValidFutureDeadline90d(incoming().deadline)
+              )
+            )
+            || (
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'title', 'description', 'status', 'updatedAt'
+              ])
+              && incoming().status == 'pending'
+            )
           )
         );
       allow delete: if isStaff();

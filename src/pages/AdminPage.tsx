@@ -235,6 +235,10 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
     title: string;
     isPendingReject?: boolean;
   } | null>(null);
+  const [panPublishTarget, setPanPublishTarget] = useState<{
+    job: Job;
+    employer: EmployerProfile;
+  } | null>(null);
 
   // Collapsible developer tools at bottom
   const [devOpen, setDevOpen] = useState(false);
@@ -1054,6 +1058,30 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
       setError(err instanceof Error ? err.message : 'Could not update employer verification.');
     } finally {
       setKaamBusyId(null);
+    }
+  };
+
+  const handleConfirmVerifyPanAndPublish = async () => {
+    if (!panPublishTarget) return;
+    const { job, employer } = panPublishTarget;
+    setBusy(true);
+    setError('');
+    setFeedback('');
+    try {
+      await updateEmployerVerifiedAdmin(employer.id, true);
+      await updateJobPanVerifiedAdmin(job.id, true);
+      await updateRecordStatusAdmin('jobs', job.id, 'published');
+      setEmployers((prev) =>
+        prev.map((emp) => (emp.id === employer.id ? { ...emp, verified: true } : emp))
+      );
+      setPanPublishTarget(null);
+      setFeedback(`Verified PAN for "${employer.businessName}" and published "${job.title}".`);
+      await loadAdminRecords();
+      onDataChanged();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not verify PAN and publish job.');
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -1913,9 +1941,15 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         {pendingJobsList.map((job) => {
                           const deadlineDual = formatDualDate(job.deadline);
                           const isFieldForm = job.submittedVia === 'field-form';
+                          const isKaamEmployer = job.submittedVia === 'kaam-employer';
+                          const kaamEmployer =
+                            isKaamEmployer && job.employerUid
+                              ? employers.find((e) => e.id === job.employerUid)
+                              : undefined;
                           const isPublicSubmission =
                             job.submittedVia === 'public-form' ||
                             isFieldForm ||
+                            isKaamEmployer ||
                             job.authorId === 'public';
                           const fieldContactEntry = isFieldForm
                             ? pendingFieldContacts[job.id]
@@ -1936,9 +1970,11 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                       </h3>
                                       {isPublicSubmission && (
                                         <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#EAF3FC] border border-[#D4E6FA] text-primary-dark text-xs font-semibold">
-                                          {isFieldForm
-                                            ? 'Submitted via field form'
-                                            : 'Submitted via public form'}
+                                          {isKaamEmployer
+                                            ? 'Kaam employer'
+                                            : isFieldForm
+                                              ? 'Submitted via field form'
+                                              : 'Submitted via public form'}
                                         </span>
                                       )}
                                       {isJobIncomplete(job) && (
@@ -1960,6 +1996,25 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                     <p className="text-sm font-medium text-[#1F2A37]">
                                       {job.company}
                                     </p>
+                                    {kaamEmployer && (
+                                      <p className="text-xs text-[#1F2A37] flex flex-wrap items-center gap-2">
+                                        <span>
+                                          Business: <strong>{kaamEmployer.businessName}</strong>
+                                        </span>
+                                        <span>·</span>
+                                        <span className="font-mono">PAN: {kaamEmployer.panNumber}</span>
+                                        <span>·</span>
+                                        <span
+                                          className={`inline-flex items-center px-2 py-0.5 rounded-md font-semibold ${
+                                            kaamEmployer.verified
+                                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                                              : 'bg-amber-50 text-amber-800 border border-amber-200'
+                                          }`}
+                                        >
+                                          {kaamEmployer.verified ? 'PAN verified' : 'PAN unverified'}
+                                        </span>
+                                      </p>
+                                    )}
                                     <p className="text-xs text-muted tabular-nums">
                                       {job.category} · {formatJobLocation(job.location)} · {job.jobType} · Submitted:{' '}
                                       {formatSubmissionTimestamp(job)} · Deadline:{' '}
@@ -2000,6 +2055,20 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                   <Eye className="w-3.5 h-3.5" />
                                   <span>Preview</span>
                                 </button>
+
+                                {kaamEmployer && !kaamEmployer.verified && (
+                                  <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() =>
+                                      setPanPublishTarget({ job, employer: kaamEmployer })
+                                    }
+                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-xs font-semibold cursor-pointer disabled:opacity-50"
+                                  >
+                                    <ShieldCheck className="w-3.5 h-3.5" />
+                                    <span>PAN प्रमाणित गरेर प्रकाशित गर्नुहोस्</span>
+                                  </button>
+                                )}
 
                                 <button
                                   type="button"
@@ -3465,6 +3534,17 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
         busy={busy}
         onCancel={() => setMigratePhonesConfirmOpen(false)}
         onConfirm={handleMigrateFieldPhonesToPrivate}
+      />
+
+      {/* Confirmation Dialog for Verifying Employer PAN and Publishing Kaam Job */}
+      <ConfirmDialog
+        open={Boolean(panPublishTarget)}
+        title="Verify employer PAN & publish job?"
+        message={`Verify PAN (${panPublishTarget?.employer.panNumber ?? ''}) for "${panPublishTarget?.employer.businessName ?? ''}" and publish "${panPublishTarget?.job.title ?? ''}"?`}
+        confirmLabel="Yes, verify PAN & publish"
+        busy={busy}
+        onCancel={() => setPanPublishTarget(null)}
+        onConfirm={handleConfirmVerifyPanAndPublish}
       />
     </div>
   );

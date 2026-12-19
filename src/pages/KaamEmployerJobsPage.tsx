@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock,
+  Edit3,
   ExternalLink,
   Loader2,
   LogOut,
@@ -34,6 +35,7 @@ import {
   fetchEmployerKaamJobs,
   toggleEmployerJobChannel,
   updateEmployerJobPhone,
+  updateEmployerJobText,
   type EmployerJobMetrics,
 } from '../lib/employerJobs';
 import { PageHeader } from '../components/PageHeader';
@@ -129,6 +131,10 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
   const [phoneInput, setPhoneInput] = useState('');
   const [phoneLoadingId, setPhoneLoadingId] = useState<string | null>(null);
   const [phoneError, setPhoneError] = useState('');
+  const [editingTextId, setEditingTextId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editDescription, setEditDescription] = useState('');
+  const [editTextError, setEditTextError] = useState('');
   const [feedbackMap, setFeedbackMap] = useState<Record<string, { tone: 'ok' | 'err'; text: string }>>({});
 
   useEffect(() => {
@@ -157,7 +163,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
         setProfile(existing);
         setProfileLoading(false);
 
-        if (!existing?.verified) {
+        if (!existing) {
           setJobs([]);
           setMetrics({});
           return;
@@ -328,6 +334,58 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
     }
   };
 
+  const openTextEditor = (job: Job) => {
+    setEditingPhoneId(null);
+    setConfirmCloseId(null);
+    setEditingTextId(job.id);
+    setEditTitle(job.title || '');
+    setEditDescription(job.description || '');
+    setEditTextError('');
+  };
+
+  const handleSaveTextEdit = async (e: React.FormEvent, job: Job) => {
+    e.preventDefault();
+    const cleanTitle = editTitle.trim();
+    const cleanDesc = editDescription.trim();
+    if (cleanTitle.length < 3 || cleanTitle.length > 140) {
+      setEditTextError('शीर्षक कम्तीमा ३ अक्षरको हुनुपर्छ · Title must be 3 to 140 characters.');
+      return;
+    }
+    if (cleanDesc.length > 5000) {
+      setEditTextError('विवरण ५००० अक्षरभित्र राख्नुहोस् · Description must be 5000 characters or fewer.');
+      return;
+    }
+
+    const busyKey = `${job.id}:editText`;
+    setBusyMap((prev) => ({ ...prev, [busyKey]: '1' }));
+    setEditTextError('');
+    try {
+      await updateEmployerJobText(job.id, cleanTitle, cleanDesc);
+      setJobs((prev) =>
+        prev.map((j) =>
+          j.id === job.id
+            ? { ...j, title: cleanTitle, description: cleanDesc, status: 'pending' }
+            : j
+        )
+      );
+      setEditingTextId(null);
+      setJobFeedback(
+        job.id,
+        'ok',
+        'परिवर्तन सेभ भयो — जागिर फेरि जाँचमा पठाइयो। · Saved and sent back for review.'
+      );
+    } catch (err) {
+      console.error('[JobsGhar] Failed to update job text:', err);
+      setEditTextError(copy.actionError);
+    } finally {
+      setBusyMap((prev) => {
+        const nextMap = { ...prev };
+        delete nextMap[busyKey];
+        return nextMap;
+      });
+    }
+  };
+
   return (
     <div className="page-container py-7 sm:py-10 space-y-6">
       <nav
@@ -356,7 +414,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
           title={copy.titleNe}
           subtitle={copy.subtitle}
           actions={
-            profile?.verified ? (
+            profile ? (
               <Link
                 to="/kaam/post"
                 className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-sm font-bold transition-colors whitespace-nowrap shrink-0"
@@ -395,16 +453,16 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
             </div>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
               <Link
-                to="/kaam/employer?mode=login"
+                to="/kaam/employer"
                 className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm font-bold transition-colors"
               >
-                <span>{copy.signInBtn}</span>
+                <span>मेरो जागिर व्यवस्थापन / Manage my job</span>
               </Link>
               <Link
-                to="/kaam/employer?mode=register"
+                to="/kaam/post"
                 className="btn-secondary min-h-[48px] w-full sm:w-auto justify-center"
               >
-                <span>{copy.registerBusinessBtn}</span>
+                <span>जागिर पोस्ट गर्नुहोस् / Post a job</span>
               </Link>
             </div>
           </div>
@@ -421,10 +479,10 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
             </div>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link
-                to="/kaam/employer"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-sm font-bold transition-colors"
+                to="/kaam/post"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm font-bold transition-colors"
               >
-                <span>{copy.registerBusinessBtn}</span>
+                <span>जागिर पोस्ट गर्नुहोस् / Post a job</span>
               </Link>
               <button
                 type="button"
@@ -437,53 +495,38 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
               </button>
             </div>
           </div>
-        ) : !profile.verified ? (
-          <div className="ui-card p-6 sm:p-8 space-y-5">
-            <div className="rounded-2xl border border-[#F5A623]/45 bg-[#FEF7E8] p-5 flex items-start gap-3">
-              <Clock className="w-6 h-6 text-[#9A5B00] shrink-0 mt-0.5" aria-hidden="true" />
-              <div className="space-y-1.5 min-w-0">
-                <h2 className="font-heading text-lg font-bold text-[#7C4800] leading-[1.45]">
-                  {copy.gateWaitingTitle}
-                </h2>
-                <p className="text-sm text-[#8A5200] leading-[1.55]">{copy.gateWaitingBody}</p>
-                <p className="text-xs font-semibold text-[#7C4800] pt-1 break-words">
-                  {profile.businessName}
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-              <Link
-                to="/kaam/employer"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-5 py-2.5 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-sm font-bold transition-colors"
-              >
-                <span>{copy.checkVerificationBtn}</span>
-              </Link>
-              <button
-                type="button"
-                disabled={authBusy}
-                onClick={() => void handleSignOut()}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] w-full sm:w-auto px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-primary-dark cursor-pointer"
-              >
-                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{employerCopy.signOutBtn}</span>
-              </button>
-            </div>
-          </div>
         ) : (
           <div className="space-y-5">
-            {/* Verified Business Strip */}
-            <section className="rounded-2xl border border-emerald-200 bg-emerald-50/75 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            {/* Business Strip */}
+            <section
+              className={`rounded-2xl border p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ${
+                profile.verified
+                  ? 'border-emerald-200 bg-emerald-50/75'
+                  : 'border-[#DCEBFA] bg-[#EAF3FC]/75'
+              }`}
+            >
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="font-heading text-base sm:text-lg font-bold text-[#1F2A37] break-words">
                     {profile.businessName}
                   </h2>
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800">
-                    <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
-                    <span>{copy.panVerifiedBadge}</span>
-                  </span>
+                  {profile.verified ? (
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800">
+                      <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
+                      <span>{copy.panVerifiedBadge}</span>
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FEF7E8] border border-[#F5A623]/40 text-xs font-semibold text-[#9A5B00]">
+                      <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>PAN जाँचमा · Pending verification</span>
+                    </span>
+                  )}
                 </div>
-                <p className="text-xs sm:text-sm text-emerald-900 tabular-nums">
+                <p
+                  className={`text-xs sm:text-sm tabular-nums ${
+                    profile.verified ? 'text-emerald-900' : 'text-muted'
+                  }`}
+                >
                   {copy.openSlotsLabel(openJobsCount, MAX_OPEN_KAAM_JOBS)}
                 </p>
               </div>
@@ -711,6 +754,17 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                           <span>{copy.editPhoneBtn}</span>
                         </button>
 
+                        {!isClosed && (
+                          <button
+                            type="button"
+                            onClick={() => openTextEditor(job)}
+                            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-primary-dark text-xs sm:text-sm font-semibold transition-colors cursor-pointer sm:whitespace-nowrap text-center max-w-full"
+                          >
+                            <Edit3 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            <span>सम्पादन गर्नुहोस् / Edit</span>
+                          </button>
+                        )}
+
                         {!isClosed && !isConfirmingClose && (
                           <button
                             type="button"
@@ -718,10 +772,89 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                             className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl bg-white hover:bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold transition-colors cursor-pointer sm:whitespace-nowrap text-center max-w-full sm:ml-auto"
                           >
                             <XCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                            <span>{copy.markFilledBtn}</span>
+                            <span>जागिर पाइयो / बन्द गर्नुहोस्</span>
                           </button>
                         )}
                       </div>
+
+                      {/* Inline Edit Title / Description Form */}
+                      {editingTextId === job.id && !isClosed && (
+                        <form
+                          onSubmit={(e) => void handleSaveTextEdit(e, job)}
+                          noValidate
+                          className="rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] p-3.5 sm:p-4 space-y-3"
+                        >
+                          <div className="rounded-xl border border-[#DCEBFA] bg-[#EAF3FC]/80 px-3 py-2 text-xs sm:text-sm font-medium text-primary-dark leading-[1.45]">
+                            परिवर्तन पछि जागिर फेरि जाँचमा जान्छ।
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <label
+                              htmlFor={`edit-title-${job.id}`}
+                              className="block text-xs sm:text-sm font-semibold text-primary-dark"
+                            >
+                              जागिरको शीर्षक · Job title
+                            </label>
+                            <input
+                              id={`edit-title-${job.id}`}
+                              type="text"
+                              maxLength={140}
+                              value={editTitle}
+                              onChange={(e) => {
+                                setEditTitle(e.target.value);
+                                setEditTextError('');
+                              }}
+                              className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] focus:border-primary focus:outline-none text-sm text-[#1F2A37]"
+                            />
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <label
+                              htmlFor={`edit-desc-${job.id}`}
+                              className="block text-xs sm:text-sm font-semibold text-primary-dark"
+                            >
+                              विवरण · Description
+                            </label>
+                            <textarea
+                              id={`edit-desc-${job.id}`}
+                              rows={4}
+                              maxLength={5000}
+                              value={editDescription}
+                              onChange={(e) => {
+                                setEditDescription(e.target.value);
+                                setEditTextError('');
+                              }}
+                              className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] focus:border-primary focus:outline-none text-sm text-[#1F2A37]"
+                            />
+                          </div>
+
+                          {editTextError && (
+                            <p role="alert" className="text-xs font-semibold text-rose-700">
+                              {editTextError}
+                            </p>
+                          )}
+
+                          <div className="flex flex-wrap items-center gap-2">
+                            <button
+                              type="submit"
+                              disabled={Boolean(busyMap[`${job.id}:editText`])}
+                              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-xs sm:text-sm font-bold cursor-pointer disabled:opacity-60"
+                            >
+                              {busyMap[`${job.id}:editText`] && (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                              )}
+                              <span>सेभ गर्नुहोस् / Save</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingTextId(null)}
+                              className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs sm:text-sm font-semibold text-[#1F2A37] cursor-pointer"
+                            >
+                              {copy.confirmCloseCancel}
+                            </button>
+                          </div>
+                        </form>
+                      )}
 
                       {/* Accessible Inline Close Confirmation */}
                       {isConfirmingClose && !isClosed && (

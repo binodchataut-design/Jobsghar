@@ -265,3 +265,43 @@ export async function updateEmployerJobPhone(jobId: string, rawPhone: string): P
     handleFirestoreError(err, OperationType.UPDATE, path);
   }
 }
+
+export function doesEmployerJobEditRequireReview(changes: {
+  title?: boolean;
+  description?: boolean;
+  contactCall?: boolean;
+  contactWhatsapp?: boolean;
+  status?: 'closed' | 'pending' | 'published';
+  deadline?: boolean;
+}): boolean {
+  return Boolean(changes.title || changes.description);
+}
+
+export async function updateEmployerJobText(
+  jobId: string,
+  title: string,
+  description: string
+): Promise<void> {
+  const cleanTitle = title.trim().slice(0, 140);
+  const cleanDescription = description.trim().slice(0, 5000);
+  if (cleanTitle.length < 3) {
+    throw new Error('INVALID_JOB_TITLE');
+  }
+
+  const [{ db }, { doc, serverTimestamp, updateDoc }] = await Promise.all([
+    import('./firebase'),
+    import('firebase/firestore'),
+  ]);
+  const path = `jobs/${jobId}`;
+  try {
+    await updateDoc(doc(db, 'jobs', jobId), {
+      title: cleanTitle,
+      description: cleanDescription,
+      status: 'pending',
+      updatedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.UPDATE, path);
+  }
+}
+

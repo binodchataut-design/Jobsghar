@@ -12,7 +12,6 @@ import {
   EyeOff,
   Loader2,
   Lock,
-  LogIn,
   LogOut,
   Phone,
 } from 'lucide-react';
@@ -30,14 +29,13 @@ import {
   mapEmployerAuthError,
   normalizeEmployerPan,
   normalizeEmployerPhone,
-  registerEmployerAccount,
   signInEmployerWithPhone,
   signOutEmployer,
   subscribeEmployerAuth,
   updateOwnEmployerProfile,
 } from '../lib/employerProfile';
 import { SITE_COPY, translateLocation, useSiteLanguage } from '../lib/i18n';
-import { Link, useRouter } from '../lib/router';
+import { Link } from '../lib/router';
 import { PageHeader } from '../components/PageHeader';
 import { NepaliTypingPreview, NepaliTypingToggle } from '../components/NepaliTypingToggle';
 
@@ -85,7 +83,6 @@ function BilingualLabel({
 
 export function KaamEmployerPage() {
   const { lang } = useSiteLanguage();
-  const { search } = useRouter();
   const copy = SITE_COPY[lang].kaam.employer;
   const navCopy = SITE_COPY[lang].nav;
   const common = SITE_COPY[lang].common;
@@ -95,9 +92,6 @@ export function KaamEmployerPage() {
     getPreview: getNepaliPreview,
   } = useNepaliTyping();
 
-  const initialMode = new URLSearchParams(search).get('mode') === 'login' ? 'login' : 'register';
-  const [authMode, setAuthMode] = useState<'register' | 'login'>(initialMode);
-
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
@@ -106,11 +100,6 @@ export function KaamEmployerPage() {
   const [loginPassword, setLoginPassword] = useState('');
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showForgotHelp, setShowForgotHelp] = useState(false);
-
-  const [regPassword, setRegPassword] = useState('');
-  const [regConfirmPassword, setRegConfirmPassword] = useState('');
-  const [showRegPassword, setShowRegPassword] = useState(false);
-  const [regErrors, setRegErrors] = useState<{ password?: string; confirmPassword?: string }>({});
 
   const [profileLoading, setProfileLoading] = useState(false);
   const [profile, setProfile] = useState<EmployerProfile | null>(null);
@@ -210,8 +199,6 @@ export function KaamEmployerPage() {
     try {
       await signOutEmployer();
       setForm(EMPTY_FORM);
-      setRegPassword('');
-      setRegConfirmPassword('');
       setLoginPassword('');
     } finally {
       setAuthBusy(false);
@@ -241,91 +228,6 @@ export function KaamEmployerPage() {
 
     setFieldErrors(errs);
     return Object.keys(errs).length === 0;
-  };
-
-  const handleRegisterSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (authBusy || saving) return;
-    setPageError('');
-    setStatusMessage('');
-
-    const nextFieldErrors: Partial<Record<EmployerFieldKey, string>> = {};
-    const nextRegErrors: { password?: string; confirmPassword?: string } = {};
-
-    let validMobile = true;
-    try {
-      employerLoginEmail(form.phone);
-    } catch {
-      validMobile = false;
-      nextFieldErrors.phone = copy.errors.mobile;
-    }
-
-    if (regPassword.length < 8) {
-      nextRegErrors.password = copy.errors.passwordMin;
-    }
-    if (regConfirmPassword !== regPassword) {
-      nextRegErrors.confirmPassword = copy.errors.passwordMismatch;
-    }
-
-    const biz = form.businessName.trim();
-    if (biz.length < 2 || biz.length > 120) {
-      nextFieldErrors.businessName = copy.errors.businessName;
-    }
-    const contact = form.contactName.trim();
-    if (contact.length < 2 || contact.length > 80) {
-      nextFieldErrors.contactName = copy.errors.contactName;
-    }
-    if (!isValidEmployerPan(form.panNumber)) {
-      nextFieldErrors.panNumber = copy.errors.pan;
-    }
-    if (!form.district || !NEPAL_DISTRICTS.includes(form.district)) {
-      nextFieldErrors.district = copy.errors.district;
-    }
-
-    setFieldErrors(nextFieldErrors);
-    setRegErrors(nextRegErrors);
-    if (!validMobile || Object.keys(nextFieldErrors).length > 0 || Object.keys(nextRegErrors).length > 0) {
-      return;
-    }
-
-    const cleanDigits = fromNepaliDigits(form.phone).replace(/\D/g, '').slice(-10);
-    const cleanPan = normalizeEmployerPan(form.panNumber);
-    const payload: EmployerFormState = {
-      businessName: biz,
-      contactName: contact,
-      phone: cleanDigits,
-      panNumber: cleanPan,
-      district: form.district,
-    };
-
-    setAuthBusy(true);
-    let createdUser: User;
-    try {
-      createdUser = await registerEmployerAccount(cleanDigits, regPassword);
-    } catch (err) {
-      const code =
-        err && typeof err === 'object' && 'code' in err
-          ? String((err as { code?: unknown }).code || '')
-          : '';
-      setPageError(mapEmployerAuthError(code, lang));
-      setAuthBusy(false);
-      return;
-    }
-    setAuthBusy(false);
-
-    setSaving(true);
-    try {
-      await createEmployerProfile(createdUser.uid, payload);
-      setStatusMessage(copy.submittedToast);
-      await loadEmployer(createdUser.uid, cleanDigits);
-    } catch (err) {
-      // Stay signed in and keep form visible with their entered values so they can retry
-      const detail = describeFirestoreFailure(err, 'public');
-      setPageError(detail.reason);
-      setEditing(true);
-    } finally {
-      setSaving(false);
-    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -441,65 +343,48 @@ export function KaamEmployerPage() {
           </div>
         ) : !user ? (
           <div className="space-y-5">
-            {/* Two big, simple mode selector cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthMode('register');
-                  setPageError('');
-                }}
-                className={`text-left rounded-2xl border p-4 sm:p-5 transition-colors cursor-pointer min-h-[84px] flex items-start gap-3.5 ${
-                  authMode === 'register'
-                    ? 'border-primary bg-[#EAF3FC]/80 ring-2 ring-primary/20'
-                    : 'border-[#E2ECF7] bg-white hover:bg-[#F8FBFF]'
-                }`}
-              >
-                <span className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0">
-                  <Building2 className="w-5 h-5" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-heading text-base font-bold text-primary-dark leading-[1.4]">
-                    {copy.registerCardTitle}
+            {/* Primary Post First CTA */}
+            <Link
+              to="/kaam/post"
+              className="group block rounded-2xl border border-primary/40 bg-[#EAF3FC] hover:bg-[#DCEBFA] p-5 sm:p-6 transition-colors shadow-[0_4px_16px_rgba(30,78,140,0.08)]"
+            >
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-start gap-3.5 min-w-0">
+                  <span className="w-11 h-11 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0">
+                    <Building2 className="w-5 h-5" aria-hidden="true" />
                   </span>
-                  <span className="block text-xs text-muted mt-0.5 leading-[1.45]">
-                    {copy.registerCardSubtitle}
-                  </span>
-                </span>
-              </button>
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="font-heading text-lg font-bold text-primary-dark leading-[1.4]">
+                      जागिर पोस्ट गर्नुहोस्
+                    </p>
+                    <p className="text-xs sm:text-sm text-muted leading-[1.45]">
+                      Post a job — व्यवसाय र कामको विवरण एकै फारममा पठाउनुहोस्।
+                    </p>
+                  </div>
+                </div>
+                <ArrowRight
+                  className="w-5 h-5 text-primary shrink-0 transition-transform group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </div>
+            </Link>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthMode('login');
-                  setPageError('');
-                }}
-                className={`text-left rounded-2xl border p-4 sm:p-5 transition-colors cursor-pointer min-h-[84px] flex items-start gap-3.5 ${
-                  authMode === 'login'
-                    ? 'border-primary bg-[#EAF3FC]/80 ring-2 ring-primary/20'
-                    : 'border-[#E2ECF7] bg-white hover:bg-[#F8FBFF]'
-                }`}
-              >
-                <span className="w-10 h-10 rounded-xl bg-[#DCEBFA] text-primary-dark flex items-center justify-center shrink-0">
-                  <LogIn className="w-5 h-5" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-heading text-base font-bold text-primary-dark leading-[1.4]">
-                    {copy.loginCardTitle}
-                  </span>
-                  <span className="block text-xs text-muted mt-0.5 leading-[1.45]">
-                    {copy.loginCardSubtitle}
-                  </span>
-                </span>
-              </button>
-            </div>
+            {/* Smaller Manage my job card with mobile + password form */}
+            <div className="ui-card p-5 sm:p-6 space-y-4">
+              <div className="space-y-0.5">
+                <h2 className="font-heading text-base font-bold text-primary-dark leading-[1.4]">
+                  {copy.loginCardTitle}
+                </h2>
+                <p className="text-xs sm:text-sm text-muted leading-[1.5]">
+                  {copy.signInBody}
+                </p>
+              </div>
 
-            {authMode === 'login' ? (
-              <form onSubmit={handlePhoneLogin} noValidate className="ui-card p-5 sm:p-7 space-y-5">
+              <form onSubmit={handlePhoneLogin} noValidate className="space-y-4">
                 <div className="space-y-1.5">
-                  <BilingualLabel ne={copy.mobileNe} required htmlFor="employer-login-phone" />
+                  <BilingualLabel ne={copy.mobileNe} required htmlFor="employer-manage-phone" />
                   <input
-                    id="employer-login-phone"
+                    id="employer-manage-phone"
                     type="tel"
                     inputMode="tel"
                     maxLength={10}
@@ -517,10 +402,10 @@ export function KaamEmployerPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <BilingualLabel ne={copy.passwordNe} required htmlFor="employer-login-password" />
+                  <BilingualLabel ne={copy.passwordNe} required htmlFor="employer-manage-password" />
                   <div className="relative">
                     <input
-                      id="employer-login-password"
+                      id="employer-manage-password"
                       type={showLoginPassword ? 'text' : 'password'}
                       value={loginPassword}
                       onChange={(e) => setLoginPassword(e.target.value)}
@@ -572,248 +457,7 @@ export function KaamEmployerPage() {
                   <span>{authBusy ? copy.loggingInBtn : copy.loginBtn}</span>
                 </button>
               </form>
-            ) : (
-              <form onSubmit={handleRegisterSubmit} noValidate className="ui-card p-5 sm:p-7 space-y-5">
-                <div className="rounded-xl border border-[#DCEBFA] bg-[#EAF3FC]/70 p-3.5 text-xs sm:text-sm font-medium text-primary-dark leading-[1.5]">
-                  {copy.verifyNote}
-                </div>
-
-                <div className="flex justify-end">
-                  <NepaliTypingToggle
-                    enabled={nepaliTypingEnabled}
-                    onToggle={toggleNepaliTyping}
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <BilingualLabel ne={copy.mobileNe} required htmlFor="employer-reg-phone" />
-                  <input
-                    id="employer-reg-phone"
-                    type="tel"
-                    inputMode="tel"
-                    maxLength={10}
-                    value={form.phone}
-                    onChange={(e) => {
-                      const digits = fromNepaliDigits(e.target.value).replace(/\D/g, '').slice(0, 10);
-                      setForm((f) => ({ ...f, phone: digits }));
-                      setFieldErrors((fe) => ({ ...fe, phone: undefined }));
-                    }}
-                    placeholder={copy.phonePlaceholder}
-                    className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37] tabular-nums"
-                  />
-                  {fieldErrors.phone && (
-                    <p role="alert" className="text-xs font-semibold text-rose-700">
-                      {fieldErrors.phone}
-                    </p>
-                  )}
-                  {!fieldErrors.phone &&
-                    form.phone.trim().length > 0 &&
-                    !isLikelyNepalMobile(form.phone) && (
-                      <p className="text-xs text-[#9A5B00] leading-[1.45]">
-                        {common.nepalMobileSoftHint}
-                      </p>
-                    )}
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <BilingualLabel ne={copy.passwordNe} required htmlFor="employer-reg-password" />
-                    <div className="relative">
-                      <input
-                        id="employer-reg-password"
-                        type={showRegPassword ? 'text' : 'password'}
-                        value={regPassword}
-                        onChange={(e) => {
-                          setRegPassword(e.target.value);
-                          setRegErrors((re) => ({ ...re, password: undefined }));
-                        }}
-                        className="w-full min-h-[48px] pl-4 pr-12 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowRegPassword((v) => !v)}
-                        aria-label={showRegPassword ? copy.hidePasswordAria : copy.showPasswordAria}
-                        className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center rounded-lg text-muted hover:text-primary-dark cursor-pointer"
-                      >
-                        {showRegPassword ? (
-                          <EyeOff className="w-5 h-5" aria-hidden="true" />
-                        ) : (
-                          <Eye className="w-5 h-5" aria-hidden="true" />
-                        )}
-                      </button>
-                    </div>
-                    {regErrors.password && (
-                      <p role="alert" className="text-xs font-semibold text-rose-700">
-                        {regErrors.password}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <BilingualLabel
-                      ne={copy.confirmPasswordNe}
-                      required
-                      htmlFor="employer-reg-confirm-password"
-                    />
-                    <input
-                      id="employer-reg-confirm-password"
-                      type={showRegPassword ? 'text' : 'password'}
-                      value={regConfirmPassword}
-                      onChange={(e) => {
-                        setRegConfirmPassword(e.target.value);
-                        setRegErrors((re) => ({ ...re, confirmPassword: undefined }));
-                      }}
-                      className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
-                    />
-                    {regErrors.confirmPassword && (
-                      <p role="alert" className="text-xs font-semibold text-rose-700">
-                        {regErrors.confirmPassword}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <BilingualLabel
-                    ne={copy.businessNameNe}
-                    en={copy.businessNameEn}
-                    required
-                    htmlFor="employer-reg-business-name"
-                  />
-                  <input
-                    id="employer-reg-business-name"
-                    type="text"
-                    maxLength={120}
-                    value={form.businessName}
-                    onChange={(e) => {
-                      setForm((f) => ({ ...f, businessName: e.target.value }));
-                      setFieldErrors((fe) => ({ ...fe, businessName: undefined }));
-                    }}
-                    placeholder={copy.businessNamePlaceholder}
-                    className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
-                  />
-                  <NepaliTypingPreview
-                    preview={getNepaliPreview(form.businessName)}
-                    onApply={(txt) => {
-                      setForm((f) => ({ ...f, businessName: txt.slice(0, 120) }));
-                      setFieldErrors((fe) => ({ ...fe, businessName: undefined }));
-                    }}
-                  />
-                  {fieldErrors.businessName && (
-                    <p role="alert" className="text-xs font-semibold text-rose-700">
-                      {fieldErrors.businessName}
-                    </p>
-                  )}
-                </div>
-
-                <div className="space-y-1.5">
-                  <BilingualLabel
-                    ne={copy.contactNameNe}
-                    en={copy.contactNameEn}
-                    required
-                    htmlFor="employer-reg-contact-name"
-                  />
-                  <input
-                    id="employer-reg-contact-name"
-                    type="text"
-                    maxLength={80}
-                    value={form.contactName}
-                    onChange={(e) => {
-                      setForm((f) => ({ ...f, contactName: e.target.value }));
-                      setFieldErrors((fe) => ({ ...fe, contactName: undefined }));
-                    }}
-                    placeholder={copy.contactNamePlaceholder}
-                    className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
-                  />
-                  <NepaliTypingPreview
-                    preview={getNepaliPreview(form.contactName)}
-                    onApply={(txt) => {
-                      setForm((f) => ({ ...f, contactName: txt.slice(0, 80) }));
-                      setFieldErrors((fe) => ({ ...fe, contactName: undefined }));
-                    }}
-                  />
-                  {fieldErrors.contactName && (
-                    <p role="alert" className="text-xs font-semibold text-rose-700">
-                      {fieldErrors.contactName}
-                    </p>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <BilingualLabel
-                      ne={copy.panNe}
-                      en={copy.panEn}
-                      required
-                      htmlFor="employer-reg-pan"
-                    />
-                    <input
-                      id="employer-reg-pan"
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={9}
-                      value={form.panNumber}
-                      onChange={(e) => {
-                        setForm((f) => ({
-                          ...f,
-                          panNumber: normalizeEmployerPan(e.target.value),
-                        }));
-                        setFieldErrors((fe) => ({ ...fe, panNumber: undefined }));
-                      }}
-                      placeholder={copy.panPlaceholder}
-                      className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base font-mono tracking-wider text-[#1F2A37] tabular-nums"
-                    />
-                    <p className="text-xs text-muted">{copy.panHelper}</p>
-                    {fieldErrors.panNumber && (
-                      <p role="alert" className="text-xs font-semibold text-rose-700">
-                        {fieldErrors.panNumber}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <BilingualLabel
-                      ne={copy.districtNe}
-                      en={copy.districtEn}
-                      required
-                      htmlFor="employer-reg-district"
-                    />
-                    <select
-                      id="employer-reg-district"
-                      value={form.district}
-                      onChange={(e) => {
-                        setForm((f) => ({ ...f, district: e.target.value }));
-                        setFieldErrors((fe) => ({ ...fe, district: undefined }));
-                      }}
-                      className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
-                    >
-                      <option value="">{copy.districtPlaceholder}</option>
-                      {NEPAL_DISTRICTS.map((d) => (
-                        <option key={d} value={d}>
-                          {translateLocation(d, lang)}
-                        </option>
-                      ))}
-                    </select>
-                    {fieldErrors.district && (
-                      <p role="alert" className="text-xs font-semibold text-rose-700">
-                        {fieldErrors.district}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={authBusy || saving}
-                  className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm sm:text-base font-bold cursor-pointer disabled:opacity-60 transition-colors"
-                >
-                  {(authBusy || saving) && (
-                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                  )}
-                  <span>{authBusy || saving ? copy.registeringBtn : copy.registerBtn}</span>
-                </button>
-              </form>
-            )}
+            </div>
           </div>
         ) : (
           <div className="space-y-5">
