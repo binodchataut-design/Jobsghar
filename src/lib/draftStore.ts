@@ -13,6 +13,7 @@ import type {
   DraftConfidence,
   DraftContentType,
   DraftStatus,
+  ExtractedLink,
   StagingDraft,
 } from '../types/draft';
 import {
@@ -304,6 +305,42 @@ function mapDraftDoc(id: string, raw: Record<string, unknown>): StagingDraft {
     estimated_budget: raw.estimated_budget ? String(raw.estimated_budget) : undefined,
     how_to_apply: String(raw.how_to_apply || ''),
     contact_phone: raw.contact_phone ? String(raw.contact_phone) : undefined,
+    apply_url: raw.apply_url ? String(raw.apply_url) : undefined,
+    document_links: Array.isArray(raw.document_links)
+      ? (raw.document_links as Array<Record<string, unknown>>)
+          .filter((d) => d && typeof d.url === 'string')
+          .map((d) => ({
+            id: d.id ? String(d.id) : undefined,
+            label: String(d.label || 'Document'),
+            url: String(d.url),
+            kind: d.kind ? String(d.kind) : undefined,
+            doc_type: d.doc_type ? String(d.doc_type) : undefined,
+            file_ext: d.file_ext ? String(d.file_ext) : undefined,
+            access_note: d.access_note ? String(d.access_note) : undefined,
+          }))
+      : undefined,
+    reference_links: Array.isArray(raw.reference_links)
+      ? (raw.reference_links as Array<Record<string, unknown>>)
+          .filter((d) => d && typeof d.url === 'string')
+          .map((d) => ({
+            id: d.id ? String(d.id) : undefined,
+            label: String(d.label || 'Reference'),
+            url: String(d.url),
+            kind: d.kind ? String(d.kind) : undefined,
+            doc_type: d.doc_type ? String(d.doc_type) : undefined,
+            file_ext: d.file_ext ? String(d.file_ext) : undefined,
+          }))
+      : undefined,
+    reference_number: raw.reference_number ? String(raw.reference_number) : undefined,
+    notice_subtype: raw.notice_subtype ? String(raw.notice_subtype) : undefined,
+    application_email: raw.application_email ? String(raw.application_email) : undefined,
+    closing_time: raw.closing_time ? String(raw.closing_time) : undefined,
+    issuing_organization: raw.issuing_organization ? String(raw.issuing_organization) : undefined,
+    access_note: raw.access_note ? String(raw.access_note) : undefined,
+    missing_apply_url: Boolean(raw.missing_apply_url),
+    missing_docs: Boolean(raw.missing_docs),
+    missing_ref_no: Boolean(raw.missing_ref_no),
+    ocr_low_confidence: Boolean(raw.ocr_low_confidence),
     seo_title: String(raw.seo_title || ''),
     meta_description: String(raw.meta_description || ''),
     slug: String(raw.slug || ''),
@@ -486,6 +523,27 @@ export async function updateDraftAdmin(draft: StagingDraft): Promise<void> {
     payload.estimated_budget = draft.estimated_budget.slice(0, 80);
   if (draft.contact_phone !== undefined)
     payload.contact_phone = draft.contact_phone.trim().slice(0, 20);
+  if (draft.apply_url !== undefined) payload.apply_url = draft.apply_url.trim().slice(0, 500);
+  if (draft.document_links !== undefined)
+    payload.document_links = draft.document_links
+      .filter((d): d is ExtractedLink => Boolean(d && d.url && d.url.trim()))
+      .slice(0, 20);
+  if (draft.reference_links !== undefined)
+    payload.reference_links = draft.reference_links
+      .filter((d): d is ExtractedLink => Boolean(d && d.url && d.url.trim()))
+      .slice(0, 20);
+  if (draft.reference_number !== undefined)
+    payload.reference_number = draft.reference_number.trim().slice(0, 80);
+  if (draft.notice_subtype !== undefined)
+    payload.notice_subtype = draft.notice_subtype.trim().slice(0, 40);
+  if (draft.application_email !== undefined)
+    payload.application_email = draft.application_email.trim().slice(0, 160);
+  if (draft.closing_time !== undefined)
+    payload.closing_time = draft.closing_time.trim().slice(0, 40);
+  if (draft.issuing_organization !== undefined)
+    payload.issuing_organization = draft.issuing_organization.trim().slice(0, 160);
+  if (draft.access_note !== undefined)
+    payload.access_note = draft.access_note.trim().slice(0, 240);
   if (draft.logo_url !== undefined) payload.logo_url = draft.logo_url;
   if (draft.cover_image_url !== undefined) payload.cover_image_url = draft.cover_image_url;
   if (draft.social_card_url !== undefined) payload.social_card_url = draft.social_card_url;
@@ -617,7 +675,19 @@ export async function approveAndPublishDraftAdmin(
       requirementsText: reqText || undefined,
       aboutCompany: draft.about_company?.trim().slice(0, 2950) || undefined,
       howToApply: applyText,
-      applyUrl: /^https:\/\//.test(draft.source_url) ? draft.source_url : undefined,
+      applyUrl:
+        draft.apply_url && /^(https?:\/\/|mailto:)/i.test(draft.apply_url.trim())
+          ? draft.apply_url.trim()
+          : /^https?:\/\//i.test(draft.source_url)
+            ? draft.source_url
+            : undefined,
+      sourceUrl: /^https?:\/\//i.test(draft.source_url) ? draft.source_url.slice(0, 500) : undefined,
+      referenceNumber: (draft.reference_number || draft.notice_number)?.trim().slice(0, 80) || undefined,
+      documentLinks:
+        draft.document_links && draft.document_links.length > 0
+          ? draft.document_links.filter((d) => /^(https?:\/\/|mailto:)/i.test(d.url)).slice(0, 20)
+          : undefined,
+      closingTime: draft.closing_time?.trim().slice(0, 40) || undefined,
       contactPhone: sanitizeContactPhone(draft.contact_phone),
       deadline: cleanDeadline,
       publishedAt: todayAd,
@@ -639,7 +709,8 @@ export async function approveAndPublishDraftAdmin(
       location: normalizeNepalLocation(draft.location),
       publishedDate: todayAd,
       closingDate: cleanDeadline,
-      noticeNumber: draft.notice_number?.trim().slice(0, 80) || undefined,
+      noticeNumber: (draft.reference_number || draft.notice_number)?.trim().slice(0, 80) || undefined,
+      noticeSubtype: draft.notice_subtype?.trim().slice(0, 40) || undefined,
       estimatedBudget: draft.estimated_budget?.trim().slice(0, 80) || undefined,
       description:
         fullDescription.length >= 20 ? fullDescription : `${fullDescription} Official notice.`,
@@ -647,9 +718,19 @@ export async function approveAndPublishDraftAdmin(
         draft.requirements.length > 0
           ? draft.requirements.slice(0, 20)
           : ['See the tender details above for eligibility requirements.'],
-      noticeUrl: /^https?:\/\//.test(draft.source_url)
+      noticeUrl: /^https?:\/\//i.test(draft.source_url)
         ? draft.source_url.slice(0, 300)
         : 'https://bolpatra.gov.np/',
+      applyUrl:
+        draft.apply_url && /^(https?:\/\/|mailto:)/i.test(draft.apply_url.trim())
+          ? draft.apply_url.trim().slice(0, 500)
+          : undefined,
+      documentLinks:
+        draft.document_links && draft.document_links.length > 0
+          ? draft.document_links.filter((d) => /^(https?:\/\/|mailto:)/i.test(d.url)).slice(0, 20)
+          : undefined,
+      closingTime: draft.closing_time?.trim().slice(0, 40) || undefined,
+      accessNote: draft.access_note?.trim().slice(0, 240) || undefined,
       status: 'published',
       featured: false,
       authorId: user.uid,
@@ -672,6 +753,11 @@ export async function approveAndPublishDraftAdmin(
       category: normalizeBlogCategory(draft.category),
       coverImageUrl: storedCoverUrl,
       body: bodyText.length >= 50 ? bodyText : `${bodyText}\n\nPublished via JobsGhar Newsroom.`,
+      sourceUrl: /^https?:\/\//i.test(draft.source_url) ? draft.source_url.slice(0, 500) : undefined,
+      referenceLinks:
+        draft.reference_links && draft.reference_links.length > 0
+          ? draft.reference_links.filter((d) => /^(https?:\/\/|mailto:)/i.test(d.url)).slice(0, 20)
+          : undefined,
       status: 'published',
       publishedAt: todayAd,
       authorName: 'JobsGhar Editorial',

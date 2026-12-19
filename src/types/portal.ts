@@ -145,6 +145,16 @@ export interface Job {
   requirements?: string[];
   howToApply?: string;
   applyUrl?: string;
+  sourceUrl?: string;
+  referenceNumber?: string;
+  documentLinks?: Array<{
+    label: string;
+    url: string;
+    doc_type?: string;
+    file_ext?: string;
+    access_note?: string;
+  }>;
+  closingTime?: string;
   contactPhone?: string;
   aboutCompany?: string;
   companyWebsite?: string;
@@ -225,10 +235,21 @@ export interface Tender {
   publishedDate: string; // YYYY-MM-DD (AD)
   closingDate: string; // YYYY-MM-DD (AD)
   noticeNumber?: string;
+  noticeSubtype?: string;
   estimatedBudget?: string;
   description: string;
   eligibility: string[];
   noticeUrl: string;
+  applyUrl?: string;
+  documentLinks?: Array<{
+    label: string;
+    url: string;
+    doc_type?: string;
+    file_ext?: string;
+    access_note?: string;
+  }>;
+  closingTime?: string;
+  accessNote?: string;
   status: RecordStatus;
   featured: boolean;
   createdAt?: string;
@@ -253,6 +274,13 @@ export interface BlogPost {
   category: BlogCategory;
   coverImageUrl?: string;
   body: string;
+  sourceUrl?: string;
+  referenceLinks?: Array<{
+    label: string;
+    url: string;
+    doc_type?: string;
+    file_ext?: string;
+  }>;
   status: BlogStatus;
   publishedAt: string; // YYYY-MM-DD (AD)
   updatedAt?: string; // ISO string or YYYY-MM-DD

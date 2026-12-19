@@ -2,6 +2,16 @@ export type DraftContentType = 'job' | 'tender' | 'blog';
 export type DraftStatus = 'pending' | 'draft' | 'approved' | 'rejected';
 export type DraftConfidence = 'green' | 'yellow' | 'red';
 
+export interface ExtractedLink {
+  id?: string;
+  label: string;
+  url: string;
+  kind?: string;
+  doc_type?: string;
+  file_ext?: string;
+  access_note?: string;
+}
+
 export interface StagingDraft {
   id: string; // Equals dedupe_hash (64-char hex SHA-256)
   type: DraftContentType;
@@ -38,6 +48,21 @@ export interface StagingDraft {
   estimated_budget?: string; // Optional Tender estimated budget
   how_to_apply: string; // Complete application instructions (<= 1450 chars)
   contact_phone?: string; // Optional employer contact phone (7-20 chars, digits/spaces/+/-)
+
+  // Preserved extraction & attribution fields (backward-compatible)
+  apply_url?: string;
+  document_links?: ExtractedLink[];
+  reference_links?: ExtractedLink[];
+  reference_number?: string;
+  notice_subtype?: string;
+  application_email?: string;
+  closing_time?: string;
+  issuing_organization?: string;
+  access_note?: string;
+  missing_apply_url?: boolean;
+  missing_docs?: boolean;
+  missing_ref_no?: boolean;
+  ocr_low_confidence?: boolean;
 
   // SEO fields
   seo_title: string; // max 60 chars

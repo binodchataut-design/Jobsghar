@@ -470,6 +470,16 @@ class ScoutItem(BaseModel):
     source_text_truncated: bool = False
     logo_hint: str = ""
     org_is_site_owner: bool = False
+    apply_url: str = ""
+    document_links: list[dict[str, Any]] = Field(default_factory=list)
+    reference_links: list[dict[str, Any]] = Field(default_factory=list)
+    harvested_links: list[dict[str, Any]] = Field(default_factory=list)
+    reference_number: str = ""
+    notice_subtype: str = ""
+    application_email: str = ""
+    closing_time: str = ""
+    issuing_organization: str = ""
+    access_note: str = ""
 
 
 class SourceRunStat(BaseModel):
@@ -529,6 +539,21 @@ class DraftDocument(BaseModel):
     notice_number: Optional[str] = None
     estimated_budget: Optional[str] = None
     how_to_apply: str = ""
+
+    # Backward-compatible extraction & attribution fields
+    apply_url: Optional[str] = None
+    document_links: list[dict[str, Any]] = Field(default_factory=list)
+    reference_links: list[dict[str, Any]] = Field(default_factory=list)
+    reference_number: Optional[str] = None
+    notice_subtype: Optional[str] = None
+    application_email: Optional[str] = None
+    closing_time: Optional[str] = None
+    issuing_organization: Optional[str] = None
+    access_note: Optional[str] = None
+    missing_apply_url: bool = False
+    missing_docs: bool = False
+    missing_ref_no: bool = False
+    ocr_low_confidence: bool = False
 
     seo_title: str
     meta_description: str

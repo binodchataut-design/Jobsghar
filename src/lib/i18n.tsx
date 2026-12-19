@@ -436,6 +436,10 @@ export const SITE_COPY = {
       nepaliPreviewHint: 'Check the Nepali text before using it. You can still edit it.',
       nepalMobileSoftHint:
         'This does not look like a Nepal mobile number. You can still save it.',
+      referenceNumberPrefix: 'Ref No.',
+      officialSourceLabel: 'Official Source',
+      documentsHeading: 'Official Documents & Downloads',
+      officialReferencesHeading: 'Official References',
     },
     nav: {
       home: 'Home',
@@ -2309,6 +2313,10 @@ export const SITE_COPY = {
       nepaliPreviewHint: 'प्रयोग गर्नुअघि नेपाली पाठ जाँच गर्नुहोस्। तपाईंले अझै सम्पादन गर्न सक्नुहुन्छ।',
       nepalMobileSoftHint:
         'यो नेपालको मोबाइल नम्बर जस्तो देखिएन। तैपनि तपाईंले सेभ गर्न सक्नुहुन्छ।',
+      referenceNumberPrefix: 'सूचना/दर्ता नं.',
+      officialSourceLabel: 'आधिकारिक स्रोत',
+      documentsHeading: 'आधिकारिक कागजात र डाउनलोड',
+      officialReferencesHeading: 'आधिकारिक सन्दर्भ लिंकहरू',
     },
     nav: {
       home: 'गृहपृष्ठ',

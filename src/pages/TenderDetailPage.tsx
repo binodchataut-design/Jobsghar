@@ -106,10 +106,18 @@ export function TenderDetailPage({
                   <TenderSectorIcon sector={tender.sector} size={16} />
                   <span>{translateTenderSector(tender.sector, lang)}</span>
                 </span>
+                {tender.noticeSubtype && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="px-2 py-0.5 rounded bg-[#EAF3FC] text-primary-dark text-xs font-bold uppercase">
+                      {tender.noticeSubtype}
+                    </span>
+                  </>
+                )}
                 {tender.noticeNumber && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className="tabular-nums">
+                    <span className="tabular-nums break-all">
                       {copy.noticeNoPrefix} {tender.noticeNumber}
                     </span>
                   </>
@@ -195,20 +203,70 @@ export function TenderDetailPage({
             </ul>
           </section>
 
+          {tender.documentLinks && tender.documentLinks.length > 0 && (
+            <section className="rounded-2xl border border-[#DCE8F6] bg-[#F8FBFF] p-5 space-y-2.5">
+              <h2 className="card-title text-primary-dark">{common.documentsHeading}</h2>
+              <ul className="space-y-2">
+                {tender.documentLinks
+                  .filter((d) => /^(https?:\/\/|mailto:)/i.test(d.url))
+                  .map((docItem, idx) => (
+                    <li key={idx} className="min-w-0">
+                      <a
+                        href={docItem.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-start gap-2 text-sm font-medium text-primary hover:text-primary-dark underline underline-offset-2 break-all"
+                      >
+                        <ExternalLink
+                          className="w-4 h-4 shrink-0 mt-0.5"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                        <span>
+                          {docItem.label || docItem.url}
+                          {docItem.doc_type && docItem.doc_type !== 'other'
+                            ? ` (${docItem.doc_type.toUpperCase()})`
+                            : ''}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+              </ul>
+            </section>
+          )}
+
           <section className="bg-[#EAF3FC] rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="space-y-1">
               <h2 className="card-title text-primary-dark">{copy.officialNoticeHeading}</h2>
               <p className="text-sm text-[#1F2A37]/80">{copy.officialNoticeBody}</p>
+              {tender.accessNote && (
+                <p className="text-xs font-medium text-[#9A5B00]">{tender.accessNote}</p>
+              )}
             </div>
-            <a
-              href={tender.noticeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary bg-primary-dark hover:bg-primary shrink-0"
-            >
-              <span>{copy.viewOriginalNotice}</span>
-              <ExternalLink className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-            </a>
+            <div className="flex flex-wrap gap-2.5 shrink-0">
+              {tender.applyUrl && /^(https?:\/\/|mailto:)/i.test(tender.applyUrl) && (
+                <a
+                  href={tender.applyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary bg-primary hover:bg-primary-dark shrink-0"
+                >
+                  <span>Apply / Submit Bid</span>
+                  <ExternalLink className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                </a>
+              )}
+              {/^https?:\/\//i.test(tender.noticeUrl) && (
+                <a
+                  href={tender.noticeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary bg-primary-dark hover:bg-primary shrink-0"
+                >
+                  <span>{copy.viewOriginalNotice}</span>
+                  <ExternalLink className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                </a>
+              )}
+            </div>
           </section>
 
           <footer className="pt-4 border-t border-[#E2ECF7] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">

@@ -86,11 +86,25 @@ def write_draft_to_firestore(draft: DraftDocument) -> str:
         "logo_url": 2000,
         "cover_image_url": 250000,
         "social_card_url": 400000,
+        "apply_url": 500,
+        "reference_number": 80,
+        "notice_subtype": 40,
+        "application_email": 160,
+        "closing_time": 40,
+        "issuing_organization": 160,
+        "access_note": 240,
     }
     for key, max_len in optional_caps.items():
         val = raw.get(key)
         if isinstance(val, str) and val.strip():
             payload[key] = val.strip()[:max_len]
+    for list_key in ("document_links", "reference_links"):
+        val = raw.get(list_key)
+        if isinstance(val, list) and val:
+            payload[list_key] = val[:20]
+    for bool_key in ("missing_apply_url", "missing_docs", "missing_ref_no", "ocr_low_confidence"):
+        if bool(raw.get(bool_key)):
+            payload[bool_key] = True
 
     return db.upsert_document(
         "drafts",
@@ -506,9 +520,21 @@ def run_pipeline(
             gender=item.gender or None,
             experience_years=item.experience_years or None,
             salary=item.salary or None,
-            notice_number=item.notice_number or None,
+            notice_number=written.reference_number or item.notice_number or None,
             estimated_budget=item.estimated_budget or None,
             how_to_apply=written.how_to_apply,
+            apply_url=written.apply_url or None,
+            document_links=written.document_links,
+            reference_links=written.reference_links,
+            reference_number=written.reference_number or None,
+            notice_subtype=written.notice_subtype or None,
+            application_email=written.application_email or None,
+            closing_time=written.closing_time or None,
+            issuing_organization=written.issuing_organization or None,
+            access_note=written.access_note or None,
+            missing_apply_url=written.missing_apply_url,
+            missing_docs=written.missing_docs,
+            missing_ref_no=written.missing_ref_no,
             contact_phone=item.contact_phone or None,
             seo_title=written.seo_title,
             meta_description=written.meta_description,

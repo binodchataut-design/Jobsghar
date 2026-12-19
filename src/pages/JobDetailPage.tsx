@@ -1128,6 +1128,69 @@ export function JobDetailPage({
                       </div>
                     )}
 
+                    {(job.referenceNumber ||
+                      (job.documentLinks && job.documentLinks.length > 0) ||
+                      (job.sourceUrl &&
+                        /^https?:\/\//i.test(job.sourceUrl) &&
+                        job.sourceUrl !== safeApplyUrl)) && (
+                      <div className="rounded-xl border border-[#D3E4F6] bg-white p-4 space-y-3">
+                        {job.referenceNumber && (
+                          <p className="text-xs sm:text-sm font-semibold text-primary-dark break-words">
+                            {common.referenceNumberPrefix}{' '}
+                            <span className="font-mono text-[#1F2A37]">{job.referenceNumber}</span>
+                          </p>
+                        )}
+                        {job.documentLinks && job.documentLinks.length > 0 && (
+                          <div className="space-y-1.5">
+                            <p className="text-xs font-semibold text-[#1F2A37]">
+                              {common.documentsHeading}
+                            </p>
+                            <ul className="space-y-1.5">
+                              {job.documentLinks
+                                .filter((d) => /^(https?:\/\/|mailto:)/i.test(d.url))
+                                .map((docItem, idx) => (
+                                  <li key={idx} className="min-w-0">
+                                    <a
+                                      href={docItem.url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-start gap-1.5 text-xs sm:text-sm font-medium text-primary hover:text-primary-dark underline underline-offset-2 break-all"
+                                    >
+                                      <ExternalLink
+                                        className="w-3.5 h-3.5 shrink-0 mt-1"
+                                        strokeWidth={1.75}
+                                        aria-hidden="true"
+                                      />
+                                      <span>
+                                        {docItem.label || docItem.url}
+                                        {docItem.doc_type && docItem.doc_type !== 'other'
+                                          ? ` (${docItem.doc_type.toUpperCase()})`
+                                          : ''}
+                                      </span>
+                                    </a>
+                                  </li>
+                                ))}
+                            </ul>
+                          </div>
+                        )}
+                        {job.sourceUrl &&
+                          /^https?:\/\//i.test(job.sourceUrl) &&
+                          job.sourceUrl !== safeApplyUrl && (
+                            <p className="text-xs text-muted break-all">
+                              {common.officialSourceLabel}:{' '}
+                              <a
+                                href={job.sourceUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-medium text-primary hover:underline"
+                              >
+                                {job.sourceUrl}
+                              </a>
+                            </p>
+                          )}
+                      </div>
+                    )}
+
                     <div className="border-t border-[#D3E4F6] pt-4 space-y-3 max-w-[72ch]">
                       {!isSkilledField && (
                         <ol className="list-decimal pl-5 space-y-1.5 text-sm sm:text-base text-[#1F2A37] leading-relaxed">

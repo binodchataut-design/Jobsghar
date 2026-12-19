@@ -997,6 +997,30 @@ def _extract_detail_page(
         if safe_phone:
             extracted["contact_phone"] = safe_phone
 
+    # Harvest links/buttons/PDFs BEFORE HTML stripping, and extract ref/metadata
+    from link_extractor import extract_links_from_html
+    from metadata_extractor import extract_notice_metadata
+
+    harvest = extract_links_from_html(html, url, ocr_text="")
+    meta = extract_notice_metadata(
+        title=str(extracted.get("title") or ""),
+        raw_text=plain_text or combined,
+        html=html,
+        default_organization=str(extracted.get("organization") or ""),
+    )
+    if meta.reference_number and not extracted.get("notice_number"):
+        extracted["notice_number"] = meta.reference_number
+    extracted["reference_number"] = meta.reference_number or str(extracted.get("notice_number") or "")
+    extracted["notice_subtype"] = meta.notice_subtype
+    extracted["application_email"] = meta.application_email or (harvest.emails[0] if harvest.emails else "")
+    extracted["closing_time"] = meta.closing_time
+    extracted["issuing_organization"] = meta.issuing_organization
+    extracted["apply_url"] = harvest.apply_url
+    extracted["document_links"] = [d.to_dict() for d in harvest.document_links]
+    extracted["reference_links"] = [r.to_dict() for r in harvest.reference_links]
+    extracted["harvested_links"] = [c.to_dict() for c in harvest.candidates]
+    extracted["access_note"] = harvest.access_note
+
     extracted["detail_fetched"] = "1"
     return extracted
 
@@ -1933,6 +1957,16 @@ def run_scout(
                                 source_text_truncated=bool(detail.get("source_text_truncated")),
                                 logo_hint=detail.get("logo_hint", ""),
                                 org_is_site_owner=bool(src.get("trusted", False)) and org == default_org,
+                                apply_url=str(detail.get("apply_url") or ""),
+                                document_links=list(detail.get("document_links") or []),
+                                reference_links=list(detail.get("reference_links") or []),
+                                harvested_links=list(detail.get("harvested_links") or []),
+                                reference_number=str(detail.get("reference_number") or detail.get("notice_number") or ""),
+                                notice_subtype=str(detail.get("notice_subtype") or ""),
+                                application_email=str(detail.get("application_email") or ""),
+                                closing_time=str(detail.get("closing_time") or ""),
+                                issuing_organization=str(detail.get("issuing_organization") or org),
+                                access_note=str(detail.get("access_note") or ""),
                             )
                         )
                         kept += 1

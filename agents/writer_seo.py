@@ -226,6 +226,21 @@ class WriterSeoOutput(BaseModel):
     extracted_experience_years: str = ""
     extracted_contact_phone: str = ""
     text_truncated: bool = False
+    # Locked verbatim pass-through fields (never altered by SEO rewriting)
+    original_source_url: str = ""
+    apply_url: str = ""
+    document_links: list[dict[str, Any]] = Field(default_factory=list)
+    reference_links: list[dict[str, Any]] = Field(default_factory=list)
+    reference_number: str = ""
+    notice_subtype: str = ""
+    application_email: str = ""
+    closing_time: str = ""
+    issuing_organization: str = ""
+    access_note: str = ""
+    missing_apply_url: bool = False
+    missing_docs: bool = False
+    missing_ref_no: bool = False
+    rejected_hallucinated_urls: list[str] = Field(default_factory=list)
 
 
 _LEADING_HASH_RE = re.compile(r"^\s*#+\s*", re.M)
@@ -439,6 +454,13 @@ def format_job_output(raw: JobAiExtraction, item: ScoutItem, deadline_ad: str = 
         dict.fromkeys(_clean_items(raw.keywords, limit=8) + skills[:4] + [eff_category, f"{item.location} Nepal"])
     )[:12]
 
+    locked_ref = item.reference_number or item.notice_number or ""
+    locked_apply = item.apply_url or ""
+    locked_docs = list(item.document_links or [])
+    locked_refs = list(item.reference_links or [])
+    missing_apply = not bool(locked_apply or item.application_email)
+    missing_ref = not bool(locked_ref)
+
     return WriterSeoOutput(
         summary_en=summary_en,
         summary_np="",
@@ -463,6 +485,19 @@ def format_job_output(raw: JobAiExtraction, item: ScoutItem, deadline_ad: str = 
         extracted_experience_years=resolved_experience_years,
         extracted_contact_phone=resolved_contact_phone,
         text_truncated=text_truncated,
+        original_source_url=item.source_url,
+        apply_url=locked_apply,
+        document_links=locked_docs,
+        reference_links=locked_refs,
+        reference_number=locked_ref,
+        notice_subtype=item.notice_subtype or "",
+        application_email=item.application_email or "",
+        closing_time=item.closing_time or "",
+        issuing_organization=item.issuing_organization or eff_company,
+        access_note=item.access_note or "",
+        missing_apply_url=missing_apply,
+        missing_docs=not bool(locked_docs),
+        missing_ref_no=missing_ref,
     )
 
 
@@ -516,6 +551,11 @@ def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: 
         dict.fromkeys(_clean_items(raw.keywords, limit=8) + [item.category, f"{eff_loc} Nepal", "Nepal Tender"])
     )[:12]
 
+    locked_ref = item.reference_number or resolved_notice or item.notice_number or ""
+    locked_apply = item.apply_url or ""
+    locked_docs = list(item.document_links or [])
+    locked_refs = list(item.reference_links or [])
+
     return WriterSeoOutput(
         summary_en=summary_en,
         summary_np="",
@@ -537,8 +577,21 @@ def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: 
         extracted_location=resolved_location,
         extracted_deadline_ad=resolved_dl,
         extracted_deadline_bs=resolved_dl_bs,
-        extracted_notice_number=resolved_notice,
+        extracted_notice_number=locked_ref or resolved_notice,
         text_truncated=text_truncated,
+        original_source_url=item.source_url,
+        apply_url=locked_apply,
+        document_links=locked_docs,
+        reference_links=locked_refs,
+        reference_number=locked_ref,
+        notice_subtype=item.notice_subtype or "",
+        application_email=item.application_email or "",
+        closing_time=item.closing_time or "",
+        issuing_organization=item.issuing_organization or eff_entity,
+        access_note=item.access_note or "",
+        missing_apply_url=not bool(locked_apply or item.application_email),
+        missing_docs=not bool(locked_docs),
+        missing_ref_no=not bool(locked_ref),
     )
 
 
@@ -967,7 +1020,9 @@ def generate_writer_seo(
                 f"Location: {item.location}\n"
                 f"Notice/IFB #: {item.notice_number or 'Not stated'} | Budget: {item.estimated_budget or 'Not stated'}\n"
                 f"Deadline (AD): {deadline_ad or 'Not stated'} | Deadline (BS): {(item.deadline_bs if deadline_ad else None) or 'Not stated'}\n"
-                f"Source: {item.source_name} ({item.source_url})\n\n"
+                f"Source: {item.source_name} ({item.source_url})\n"
+                f"Reference #: {item.reference_number or item.notice_number or 'Not stated'} | Subtype: {item.notice_subtype or 'Not stated'}\n"
+                f"Harvested Links (do NOT invent URLs): {', '.join(str(c.get('url', '')) for c in (item.harvested_links or [])[:10]) or 'None'}\n\n"
                 f"Extracted source page text:\n{item.raw_text[:20000]}\n"
             )
             resp = call_gemini_with_rate_limit(
@@ -1021,7 +1076,9 @@ def generate_writer_seo(
             f"Salary: {item.salary or 'Not stated'}\n"
             f"Deadline (AD): {deadline_ad or 'Not stated'} | Deadline (BS): {(item.deadline_bs if deadline_ad else None) or 'Not stated'}\n"
             f"Detected skills: {', '.join(dict_skills) if dict_skills else 'None'}\n"
-            f"Source: {item.source_name} ({item.source_url})\n\n"
+            f"Source: {item.source_name} ({item.source_url})\n"
+            f"Reference #: {item.reference_number or item.notice_number or 'Not stated'} | Apply URL: {item.apply_url or 'Not stated'}\n"
+            f"Harvested Links (do NOT invent URLs): {', '.join(str(c.get('url', '')) for c in (item.harvested_links or [])[:10]) or 'None'}\n\n"
             f"Extracted source page text:\n{item.raw_text[:20000]}\n"
         )
         resp = call_gemini_with_rate_limit(

@@ -25,10 +25,11 @@ from dataclasses import asdict, dataclass, field
 from datetime import timedelta
 from pathlib import Path
 from typing import Any, Optional
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 import yaml
 from bs4 import BeautifulSoup
+from crawlee import Request
 from crawlee.crawlers import BeautifulSoupCrawler, BeautifulSoupCrawlingContext
 
 AGENTS_DIR = Path(__file__).resolve().parent
@@ -37,6 +38,9 @@ if str(AGENTS_DIR) not in sys.path:
 
 import config  # noqa: E402
 from dateparse import extract_deadline, normalize_ad_or_bs_date  # noqa: E402
+from extraction_prompts import validate_extracted_links  # noqa: E402
+from link_extractor import extract_links_from_html  # noqa: E402
+from metadata_extractor import extract_notice_metadata  # noqa: E402
 from ocr_notice import AGENTS_TMP_DIR, ensure_tmp_dir, extract_text_from_scanned_pdf  # noqa: E402
 from preeti_convert import convert_preeti_if_needed  # noqa: E402
 
@@ -81,6 +85,18 @@ class IngestItem:
     confidence_notes: list[str] = field(default_factory=list)
     status: str = "pending"
     extraction_mode: str = "http"
+    apply_url: str = ""
+    document_links: list[dict[str, Any]] = field(default_factory=list)
+    reference_links: list[dict[str, Any]] = field(default_factory=list)
+    reference_number: str = ""
+    notice_subtype: str = ""
+    application_email: str = ""
+    closing_time: str = ""
+    issuing_organization: str = ""
+    access_note: str = ""
+    missing_apply_url: bool = False
+    missing_docs: bool = False
+    missing_ref_no: bool = False
 
 
 def compute_content_hash(title: str, organization: str, body: str) -> str:
@@ -133,7 +149,7 @@ def load_sources(only_ids: Optional[set[str]] = None) -> list[dict[str, Any]]:
         return []
     raw = yaml.safe_load(SOURCES_YAML_PATH.read_text(encoding="utf-8")) or {}
     sources = [s for s in raw.get("sources", []) if s.get("enabled", True)]
-    sources = [s for s in sources if s.get("type") in ("job", "tender")]
+    sources = [s for s in sources if s.get("type") in ("job", "tender", "blog")]
     if only_ids:
         sources = [s for s in sources if s.get("id") in only_ids]
     return sources
@@ -171,7 +187,7 @@ def stage_items_to_firestore(items: list[IngestItem], sa_json: str) -> int:
         doc_id = config.compute_canonical_doc_id(
             item.type, item.source_url, item.title, item.organization, item.deadline_ad
         )
-        payload = {
+        payload: dict[str, Any] = {
             "type": item.type,
             "status": "pending",
             "confidence_score": item.confidence_score,
@@ -189,7 +205,30 @@ def stage_items_to_firestore(items: list[IngestItem], sa_json: str) -> int:
             "requirements": item.requirements,
             "responsibilities": item.responsibilities,
             "slug": config.slugify(item.title),
+            "missing_apply_url": item.missing_apply_url,
+            "missing_docs": item.missing_docs,
+            "missing_ref_no": item.missing_ref_no,
+            "ocr_low_confidence": item.low_confidence,
         }
+        if item.apply_url:
+            payload["apply_url"] = item.apply_url
+        if item.document_links:
+            payload["document_links"] = item.document_links[:20]
+        if item.reference_links:
+            payload["reference_links"] = item.reference_links[:20]
+        if item.reference_number:
+            payload["reference_number"] = item.reference_number
+            payload["notice_number"] = item.reference_number
+        if item.notice_subtype:
+            payload["notice_subtype"] = item.notice_subtype
+        if item.application_email:
+            payload["application_email"] = item.application_email
+        if item.closing_time:
+            payload["closing_time"] = item.closing_time
+        if item.issuing_organization:
+            payload["issuing_organization"] = item.issuing_organization
+        if item.access_note:
+            payload["access_note"] = item.access_note
         db.collection("drafts").document(doc_id).set(payload, merge=True)
         staged += 1
     return staged
@@ -223,6 +262,7 @@ def process_notice_content(
     title: str,
     raw_text: str,
     extraction_mode: str,
+    html: str = "",
     ocr_confidence: Optional[float] = None,
     ocr_low_confidence: bool = False,
 ) -> IngestItem:
@@ -230,16 +270,47 @@ def process_notice_content(
     converted_body, body_preeti = convert_preeti_if_needed(raw_text)
     preeti_used = title_preeti or body_preeti
 
+    harvest = extract_links_from_html(
+        html,
+        url,
+        ocr_text=converted_body if extraction_mode == "ocr" else "",
+    )
+    validated_links = validate_extracted_links(
+        proposed_apply_url=harvest.apply_url,
+        proposed_document_links=[d.to_dict() for d in harvest.document_links],
+        proposed_reference_links=[r.to_dict() for r in harvest.reference_links],
+        harvest=harvest,
+        original_source_url=url,
+    )
+    org = source.get("default_organization") or source.get("name", "Nepal Organization")
+    meta = extract_notice_metadata(
+        title=converted_title,
+        raw_text=converted_body,
+        html=html,
+        default_organization=org,
+    )
+
     dl_res = extract_deadline(converted_body)
     dl_ad, dl_bs = dl_res.deadline_ad, dl_res.deadline_bs
+    today_iso = config.today_nepal_ad().isoformat()
+    if not dl_res.anchored and dl_ad == today_iso:
+        dl_ad = ""
+        dl_bs = None
     if dl_ad and not dl_bs:
         dl_bs = config.ad_to_bs_iso(dl_ad)
 
     reqs, resps = extract_bullets_by_heading(converted_body)
-    org = source.get("default_organization") or source.get("name", "Nepal Organization")
     canonical = config.normalize_url(url)
     c_hash = compute_content_hash(converted_title, org, converted_body)
     d_hash = config.compute_dedupe_hash(converted_title, org, dl_ad)
+
+    apply_url = str(validated_links["apply_url"] or "")
+    doc_links = list(validated_links["document_links"] or [])
+    ref_links = list(validated_links["reference_links"] or [])
+    app_email = meta.application_email or (harvest.emails[0] if harvest.emails else "")
+    missing_apply = source.get("type") in ("job", "tender") and not bool(apply_url or app_email)
+    missing_docs = source.get("type") == "tender" and not bool(doc_links)
+    missing_ref = source.get("type") == "tender" and not bool(meta.reference_number)
 
     notes: list[str] = []
     conf_score = "green" if source.get("trusted") else "yellow"
@@ -247,6 +318,21 @@ def process_notice_content(
         notes.append("Preeti-to-Unicode conversion applied")
     if ocr_confidence is not None:
         notes.append(f"Tesseract OCR mean confidence: {ocr_confidence:.1f}%")
+    if harvest.access_note:
+        notes.append(harvest.access_note)
+    if missing_apply or missing_docs or missing_ref:
+        if conf_score == "green":
+            conf_score = "yellow"
+        missing_parts = [
+            name
+            for name, flag in (
+                ("apply_url", missing_apply),
+                ("document_links", missing_docs),
+                ("reference_number", missing_ref),
+            )
+            if flag
+        ]
+        notes.append(f"Missing critical fields: {', '.join(missing_parts)}")
     if ocr_low_confidence:
         conf_score = "red"
         notes.append("Low OCR confidence — flagged for /admin/review-queue")
@@ -276,7 +362,151 @@ def process_notice_content(
         confidence_notes=notes,
         status="pending",
         extraction_mode=extraction_mode,
+        apply_url=apply_url,
+        document_links=doc_links,
+        reference_links=ref_links,
+        reference_number=meta.reference_number,
+        notice_subtype=meta.notice_subtype,
+        application_email=app_email,
+        closing_time=meta.closing_time,
+        issuing_organization=meta.issuing_organization or org,
+        access_note=harvest.access_note,
+        missing_apply_url=missing_apply,
+        missing_docs=missing_docs,
+        missing_ref_no=missing_ref,
     )
+
+
+_BLOCKED_CRAWL_HOSTS = (
+    "statcounter.com",
+    "google-analytics.com",
+    "googletagmanager.com",
+    "googlesyndication.com",
+    "doubleclick.net",
+    "facebook.com",
+    "fb.com",
+    "twitter.com",
+    "x.com",
+    "youtube.com",
+    "youtu.be",
+    "instagram.com",
+    "linkedin.com",
+    "t.me",
+    "wa.me",
+    "whatsapp.com",
+    "viber.com",
+    "addtoany.com",
+    "sharethis.com",
+    "hotjar.com",
+    "clarity.ms",
+)
+
+_NON_DETAIL_PATH_RE = re.compile(
+    r"(?:^|/)(?:search|jobseeker|login|signin|sign-in|register|signup|sign-up|"
+    r"account|profile|employer-zone|privacy|terms|cookie|contact|about|faq)(?:/|$|\?)",
+    re.IGNORECASE,
+)
+
+
+def _same_site_host(candidate_host: str, base_host: str) -> bool:
+    c = (candidate_host or "").lower().removeprefix("www.")
+    b = (base_host or "").lower().removeprefix("www.")
+    if not c or not b:
+        return False
+    return c == b or c.endswith(f".{b}") or b.endswith(f".{c}")
+
+
+def is_valid_detail_url(
+    candidate_url: str,
+    source: dict[str, Any],
+    start_url: str,
+) -> bool:
+    """Return True only if candidate_url is a real detail/notice URL, never a homepage, search, login, or tracker."""
+    if not candidate_url:
+        return False
+    low = candidate_url.strip().lower()
+    if not low.startswith(("http://", "https://")):
+        return False
+    try:
+        parsed = urlparse(candidate_url)
+        start_parsed = urlparse(start_url) if start_url else None
+    except Exception:
+        return False
+
+    host = (parsed.hostname or "").lower()
+    if not host or any(host == bh or host.endswith(f".{bh}") for bh in _BLOCKED_CRAWL_HOSTS):
+        return False
+
+    if start_parsed and not source.get("allow_external_detail"):
+        if not _same_site_host(host, start_parsed.hostname or ""):
+            return False
+
+    # Reject bare homepages and start URL itself
+    if parsed.path in ("", "/") and not parsed.fragment:
+        # Only allow root path if it has a meaningful non-search query param like ?id=123
+        if not parsed.query or "q=" in parsed.query.lower():
+            return False
+    if start_url and config.normalize_url(candidate_url) == config.normalize_url(start_url):
+        return False
+
+    # Reject non-detail routes (/search, /jobseeker, /login, /register, /account, etc.)
+    path_and_query = parsed.path + (f"?{parsed.query}" if parsed.query else "")
+    if _NON_DETAIL_PATH_RE.search(path_and_query):
+        return False
+
+    exclude_pats = source.get("url_exclude_patterns") or []
+    if exclude_pats and any(str(p).lower() in low for p in exclude_pats):
+        return False
+
+    include_regex = source.get("url_include_regex")
+    if include_regex:
+        try:
+            if not re.search(include_regex, candidate_url, re.IGNORECASE):
+                return False
+        except re.error:
+            pass
+
+    include_pats = source.get("url_include_patterns") or []
+    if include_pats and not any(str(p).lower() in low for p in include_pats):
+        return False
+
+    return True
+
+
+def extract_detail_urls_from_soup(
+    soup: BeautifulSoup,
+    base_url: str,
+    source: dict[str, Any],
+    limit: int,
+) -> list[str]:
+    """Discover detail/notice URLs inside listing containers, filtering out noise/navigation/trackers."""
+    containers: list[Any] = []
+    list_sel = source.get("list_container_selector")
+    if list_sel:
+        containers = soup.select(list_sel)
+    if not containers:
+        containers = [soup]
+
+    link_sel = source.get("link_selector") or "a[href]"
+    links: list[str] = []
+    seen: set[str] = set()
+    for container in containers:
+        anchors = container.select(link_sel) or container.select("a[href]")
+        for a in anchors:
+            href = (a.get("href") or "").strip()
+            if not href or href.startswith(("#", "javascript:", "mailto:", "tel:")):
+                continue
+            full = urljoin(base_url, href)
+            if not is_valid_detail_url(full, source, base_url):
+                continue
+            norm = config.normalize_url(full)
+            if norm in seen:
+                continue
+            seen.add(norm)
+            links.append(full)
+            if len(links) >= limit:
+                return links
+    return links
 
 
 async def crawl_sources(
@@ -300,7 +530,7 @@ async def crawl_sources(
 
         if mode == "http":
             crawler = BeautifulSoupCrawler(
-                max_requests_per_crawl=max(1, per_source_limit + 1),
+                max_requests_per_crawl=max(2, per_source_limit + 2),
                 request_handler_timeout=timedelta(seconds=20),
             )
             source_ref = src
@@ -312,93 +542,97 @@ async def crawl_sources(
                 if looks_like_js_shell(html):
                     mode = "playwright-fallback"
                     return
-                if context.request.url == src_url:
-                    include_pats = source_ref.get("url_include_patterns") or []
-                    exclude_pats = source_ref.get("url_exclude_patterns") or []
-                    links: list[str] = []
-                    for a in context.soup.select(source_ref.get("link_selector") or "a[href]"):
-                        href = (a.get("href") or "").strip()
-                        if not href or href.startswith("#"):
-                            continue
-                        full = urljoin(src_url, href)
-                        lower = full.lower()
-                        if exclude_pats and any(p in lower for p in exclude_pats):
-                            continue
-                        if include_pats and not any(p in lower for p in include_pats):
-                            continue
-                        if full not in links:
-                            links.append(full)
-                        if len(links) >= per_source_limit:
-                            break
-                    if links:
-                        await context.add_requests(links)
-                else:
-                    if len(src_items) >= per_source_limit:
-                        return
-                    if context.request.url.lower().split("?", 1)[0].endswith(".pdf"):
-                        import httpx
+                is_listing = bool(context.request.user_data.get("is_listing")) or not is_valid_detail_url(
+                    context.request.url, source_ref, src_url
+                )
+                if is_listing:
+                    detail_urls = extract_detail_urls_from_soup(
+                        context.soup, context.request.url, source_ref, per_source_limit
+                    )
+                    if detail_urls:
+                        await context.add_requests(
+                            [Request.from_url(u, user_data={"is_listing": False}) for u in detail_urls]
+                        )
+                    return
 
-                        pdf_tmp = Path(tempfile.mkdtemp(prefix="pdf_", dir=str(AGENTS_TMP_DIR)))
-                        pdf_file = pdf_tmp / "notice.pdf"
-                        try:
-                            resp = httpx.get(context.request.url, timeout=20.0, follow_redirects=True)
-                            resp.raise_for_status()
-                            pdf_file.write_bytes(resp.content)
-                            ocr_res = extract_text_from_scanned_pdf(pdf_file)
-                            item = process_notice_content(
-                                source=source_ref,
-                                url=context.request.url,
-                                title=source_ref.get("name", "Scanned Notice"),
-                                raw_text=ocr_res.text or "",
-                                extraction_mode="ocr",
-                                ocr_confidence=ocr_res.mean_confidence,
-                                ocr_low_confidence=ocr_res.low_confidence,
-                            )
-                        finally:
-                            import shutil
+                if len(src_items) >= per_source_limit:
+                    return
+                if context.request.url.lower().split("?", 1)[0].endswith(".pdf"):
+                    import httpx
 
-                            shutil.rmtree(pdf_tmp, ignore_errors=True)
-                    else:
-                        title_el = context.soup.find(["h1", "h2", "title"])
-                        title = title_el.get_text(" ", strip=True) if title_el else "Untitled Notice"
-                        body_text = context.soup.get_text("\n", strip=True)
+                    pdf_tmp = Path(tempfile.mkdtemp(prefix="pdf_", dir=str(AGENTS_TMP_DIR)))
+                    pdf_file = pdf_tmp / "notice.pdf"
+                    try:
+                        resp = httpx.get(context.request.url, timeout=20.0, follow_redirects=True)
+                        resp.raise_for_status()
+                        pdf_file.write_bytes(resp.content)
+                        ocr_res = extract_text_from_scanned_pdf(pdf_file)
                         item = process_notice_content(
                             source=source_ref,
                             url=context.request.url,
-                            title=title,
-                            raw_text=body_text,
-                            extraction_mode="http",
+                            title=source_ref.get("name", "Scanned Notice"),
+                            raw_text=ocr_res.text or "",
+                            extraction_mode="ocr",
+                            ocr_confidence=ocr_res.mean_confidence,
+                            ocr_low_confidence=ocr_res.low_confidence,
                         )
-                    if item.canonical_url in seen_urls or item.content_hash in seen_hashes:
-                        return
-                    seen_urls.add(item.canonical_url)
-                    seen_hashes.add(item.content_hash)
-                    src_items.append(item)
+                    finally:
+                        import shutil
+
+                        shutil.rmtree(pdf_tmp, ignore_errors=True)
+                else:
+                    title_el = context.soup.find(["h1", "h2", "title"])
+                    title = title_el.get_text(" ", strip=True) if title_el else "Untitled Notice"
+                    body_text = context.soup.get_text("\n", strip=True)
+                    item = process_notice_content(
+                        source=source_ref,
+                        url=context.request.url,
+                        title=title,
+                        raw_text=body_text,
+                        extraction_mode="http",
+                        html=html,
+                    )
+                if item.canonical_url in seen_urls or item.content_hash in seen_hashes:
+                    return
+                seen_urls.add(item.canonical_url)
+                seen_hashes.add(item.content_hash)
+                src_items.append(item)
 
             try:
-                await crawler.run([src_url])
+                await crawler.run([Request.from_url(src_url, user_data={"is_listing": True})])
             except Exception as exc:
                 error_msg = f"{type(exc).__name__}: {exc}"
 
         if mode.startswith("playwright") and not src_items:
-            html = await fetch_with_playwright_fallback(src_url)
-            if html:
-                soup = BeautifulSoup(html, "lxml")
-                title_el = soup.find(["h1", "h2", "title"])
-                title = title_el.get_text(" ", strip=True) if title_el else src.get("name", "Notice")
-                body_text = soup.get_text("\n", strip=True)
-                if len(body_text) > 100:
-                    item = process_notice_content(
-                        source=src,
-                        url=src_url,
-                        title=title,
-                        raw_text=body_text,
-                        extraction_mode=mode,
-                    )
-                    if item.canonical_url not in seen_urls and item.content_hash not in seen_hashes:
-                        seen_urls.add(item.canonical_url)
-                        seen_hashes.add(item.content_hash)
-                        src_items.append(item)
+            listing_html = await fetch_with_playwright_fallback(src_url)
+            if listing_html:
+                listing_soup = BeautifulSoup(listing_html, "lxml")
+                detail_urls = extract_detail_urls_from_soup(
+                    listing_soup, src_url, src, per_source_limit
+                )
+                for detail_url in detail_urls:
+                    if len(src_items) >= per_source_limit:
+                        break
+                    detail_html = await fetch_with_playwright_fallback(detail_url)
+                    if not detail_html:
+                        continue
+                    soup = BeautifulSoup(detail_html, "lxml")
+                    title_el = soup.find(["h1", "h2", "title"])
+                    title = title_el.get_text(" ", strip=True) if title_el else src.get("name", "Notice")
+                    body_text = soup.get_text("\n", strip=True)
+                    if len(body_text) > 100:
+                        item = process_notice_content(
+                            source=src,
+                            url=detail_url,
+                            title=title,
+                            raw_text=body_text,
+                            extraction_mode=mode,
+                            html=detail_html,
+                        )
+                        if item.canonical_url not in seen_urls and item.content_hash not in seen_hashes:
+                            seen_urls.add(item.canonical_url)
+                            seen_hashes.add(item.content_hash)
+                            src_items.append(item)
 
         collected.extend(src_items[:per_source_limit])
         source_stats.append(

@@ -204,6 +204,46 @@ export function BlogDetailPage({
                   />
                 </div>
 
+                {((post.referenceLinks && post.referenceLinks.length > 0) ||
+                  (post.sourceUrl && /^https?:\/\//i.test(post.sourceUrl))) && (
+                  <section className="rounded-2xl border border-[#DCE8F6] bg-[#F8FBFF] p-4 sm:p-5 space-y-2">
+                    <h2 className="text-sm font-semibold text-primary-dark">
+                      {common.officialReferencesHeading}
+                    </h2>
+                    {post.referenceLinks && post.referenceLinks.length > 0 && (
+                      <ul className="space-y-1.5">
+                        {post.referenceLinks
+                          .filter((r) => /^(https?:\/\/|mailto:)/i.test(r.url))
+                          .map((refItem, idx) => (
+                            <li key={idx} className="min-w-0">
+                              <a
+                                href={refItem.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-xs sm:text-sm font-medium text-primary hover:underline break-all"
+                              >
+                                {refItem.label || refItem.url}
+                              </a>
+                            </li>
+                          ))}
+                      </ul>
+                    )}
+                    {post.sourceUrl && /^https?:\/\//i.test(post.sourceUrl) && (
+                      <p className="text-xs text-muted break-all">
+                        {common.officialSourceLabel}:{' '}
+                        <a
+                          href={post.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-medium text-primary hover:underline"
+                        >
+                          {post.sourceUrl}
+                        </a>
+                      </p>
+                    )}
+                  </section>
+                )}
+
                 {/* Existing End CTAs (CV and jobs) */}
                 <section className="rounded-2xl bg-[#EAF3FC] border border-[#D3E4F6] p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">

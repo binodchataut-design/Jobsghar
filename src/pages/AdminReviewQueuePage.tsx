@@ -1013,6 +1013,26 @@ export function AdminReviewQueuePage({
                   </div>
 
                   <ConfidencePill score={editDraft.confidence_score} />
+                  {editDraft.missing_apply_url && (
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">
+                      Missing Apply URL
+                    </span>
+                  )}
+                  {editDraft.missing_docs && (
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">
+                      Missing Docs
+                    </span>
+                  )}
+                  {editDraft.missing_ref_no && (
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">
+                      Missing Ref No.
+                    </span>
+                  )}
+                  {editDraft.ocr_low_confidence && (
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">
+                      Low OCR Confidence
+                    </span>
+                  )}
                   <a
                     href={editDraft.source_url}
                     target="_blank"
@@ -1464,15 +1484,52 @@ export function AdminReviewQueuePage({
                         className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
                       />
                     </div>
+                  </>
+                )}
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                    Original Source URL
+                  </label>
+                  <input
+                    type="url"
+                    value={editDraft.source_url}
+                    onChange={(e) => setEditDraft({ ...editDraft, source_url: e.target.value })}
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs font-mono"
+                  />
+                </div>
+
+                {editDraft.type !== 'blog' && (
+                  <>
                     <div>
                       <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
-                        Apply / Source URL
+                        Apply URL (external button target)
                       </label>
                       <input
                         type="url"
-                        value={editDraft.source_url}
-                        onChange={(e) => setEditDraft({ ...editDraft, source_url: e.target.value })}
+                        value={editDraft.apply_url || ''}
+                        onChange={(e) => setEditDraft({ ...editDraft, apply_url: e.target.value })}
+                        placeholder="https://... or mailto:..."
                         className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs font-mono"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                        Reference / Notice Number
+                      </label>
+                      <input
+                        type="text"
+                        value={editDraft.reference_number || editDraft.notice_number || ''}
+                        onChange={(e) =>
+                          setEditDraft({
+                            ...editDraft,
+                            reference_number: e.target.value,
+                            notice_number: e.target.value,
+                          })
+                        }
+                        placeholder="e.g. IFB-NCB-2082/83-01 or Vacancy Code"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
                       />
                     </div>
                   </>
@@ -1482,17 +1539,24 @@ export function AdminReviewQueuePage({
                   <>
                     <div>
                       <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
-                        Notice / IFB Number
+                        Notice Subtype (EOI / RFQ / RFP / IFB / Bid)
                       </label>
-                      <input
-                        type="text"
-                        value={editDraft.notice_number || ''}
+                      <select
+                        value={editDraft.notice_subtype || ''}
                         onChange={(e) =>
-                          setEditDraft({ ...editDraft, notice_number: e.target.value })
+                          setEditDraft({ ...editDraft, notice_subtype: e.target.value })
                         }
-                        placeholder="e.g. IFB-NCB-2082/83-01"
-                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
-                      />
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm bg-white"
+                      >
+                        <option value="">Unspecified</option>
+                        <option value="eoi">EOI</option>
+                        <option value="rfq">RFQ</option>
+                        <option value="rfp">RFP</option>
+                        <option value="ifb">IFB</option>
+                        <option value="bid">Bid</option>
+                        <option value="tender">Tender</option>
+                        <option value="corrigendum">Corrigendum</option>
+                      </select>
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
@@ -1511,6 +1575,93 @@ export function AdminReviewQueuePage({
                   </>
                 )}
               </div>
+
+              {/* Document Links Editor (for Jobs & Tenders) */}
+              {editDraft.type !== 'blog' && (
+                <div className="rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#1F2A37]">
+                      Document Links (ToR / Bid Doc / Syllabus / Corrigendum)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEditDraft({
+                          ...editDraft,
+                          document_links: [
+                            ...(editDraft.document_links || []),
+                            { label: '', url: '', doc_type: 'other' },
+                          ],
+                        })
+                      }
+                      className="min-h-[36px] px-3 py-1 rounded-lg bg-[#EAF3FC] hover:bg-[#DCEBFA] text-primary-dark text-xs font-semibold cursor-pointer"
+                    >
+                      + Add Document
+                    </button>
+                  </div>
+                  {(editDraft.document_links || []).map((docLink, dIdx) => (
+                    <div
+                      key={dIdx}
+                      className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center"
+                    >
+                      <input
+                        type="text"
+                        value={docLink.label}
+                        onChange={(e) => {
+                          const next = [...(editDraft.document_links || [])];
+                          next[dIdx] = { ...next[dIdx], label: e.target.value };
+                          setEditDraft({ ...editDraft, document_links: next });
+                        }}
+                        placeholder="Label (e.g. Download ToR PDF)"
+                        className="sm:col-span-4 min-h-[40px] px-2.5 py-1.5 rounded-lg border border-[#DCE8F6] bg-white text-xs"
+                      />
+                      <input
+                        type="url"
+                        value={docLink.url}
+                        onChange={(e) => {
+                          const next = [...(editDraft.document_links || [])];
+                          next[dIdx] = { ...next[dIdx], url: e.target.value };
+                          setEditDraft({ ...editDraft, document_links: next });
+                        }}
+                        placeholder="https://..."
+                        className="sm:col-span-5 min-h-[40px] px-2.5 py-1.5 rounded-lg border border-[#DCE8F6] bg-white text-xs font-mono"
+                      />
+                      <select
+                        value={docLink.doc_type || 'other'}
+                        onChange={(e) => {
+                          const next = [...(editDraft.document_links || [])];
+                          next[dIdx] = { ...next[dIdx], doc_type: e.target.value };
+                          setEditDraft({ ...editDraft, document_links: next });
+                        }}
+                        className="sm:col-span-2 min-h-[40px] px-2 py-1.5 rounded-lg border border-[#DCE8F6] bg-white text-xs"
+                      >
+                        <option value="tor">ToR</option>
+                        <option value="rfp">RFP</option>
+                        <option value="eoi">EOI</option>
+                        <option value="rfq">RFQ</option>
+                        <option value="bid_document">Bid Doc</option>
+                        <option value="boq">BoQ</option>
+                        <option value="corrigendum">Corrigendum</option>
+                        <option value="addendum">Addendum</option>
+                        <option value="syllabus">Syllabus</option>
+                        <option value="application_form">Form</option>
+                        <option value="notice_pdf">Notice PDF</option>
+                        <option value="other">Other</option>
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = (editDraft.document_links || []).filter((_, i) => i !== dIdx);
+                          setEditDraft({ ...editDraft, document_links: next });
+                        }}
+                        className="sm:col-span-1 min-h-[40px] px-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {/* Full Details (full-width large editor) */}
               <div>
