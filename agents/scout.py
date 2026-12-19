@@ -659,11 +659,11 @@ _HEADING_TAGS = frozenset({"h1", "h2", "h3", "h4", "h5", "h6"})
 _SKIP_TAGS = frozenset({"script", "style", "noscript", "template", "svg"})
 
 
-def _html_to_markdown(node: Any) -> str:
+def _html_to_markdown(node: Any, base_url: str = "") -> str:
     """
     Convert an HTML detail container into clean structured Markdown while preserving ALL
-    visible text in exact document order (including text inside div, span, br, dd, dt, etc.)
-    and keeping repeated list items intact.
+    visible text in exact document order (including text inside div, span, br, dd, dt, etc.),
+    preserving clickable [label](url) links, and keeping repeated list items intact.
     """
     if node is None:
         return ""
@@ -671,6 +671,19 @@ def _html_to_markdown(node: Any) -> str:
 
     lines: list[str] = []
     inline_buf: list[str] = []
+
+    def _format_anchor(a_tag: Tag) -> str:
+        txt = " ".join(a_tag.get_text(" ", strip=True).split())
+        href = (a_tag.get("href") or "").strip()
+        if not txt:
+            return ""
+        if not href or href.startswith(("#", "javascript:", "tel:")):
+            return txt
+        low_href = href.lower()
+        if any(s in low_href for s in ("facebook.com/sharer", "twitter.com/intent", "linkedin.com/share")):
+            return ""
+        abs_url = href if low_href.startswith("mailto:") else (urljoin(base_url, href) if base_url else href)
+        return f"[{txt}]({abs_url})"
 
     def flush_inline() -> None:
         if not inline_buf:
@@ -696,6 +709,11 @@ def _html_to_markdown(node: Any) -> str:
         if name == "br":
             flush_inline()
             return
+        if name == "a":
+            rendered = _format_anchor(el)
+            if rendered:
+                inline_buf.append(f" {rendered}")
+            return
         if name in _HEADING_TAGS:
             flush_inline()
             txt = " ".join(el.get_text(" ", strip=True).split())
@@ -712,7 +730,17 @@ def _html_to_markdown(node: Any) -> str:
                         continue
                     if isinstance(child, Comment):
                         continue
-                    t = child.get_text(" ", strip=True) if isinstance(child, Tag) else str(child)
+                    if isinstance(child, Tag) and (child.name or "").lower() == "a":
+                        t = _format_anchor(child)
+                    elif isinstance(child, Tag):
+                        # Preserve nested anchors inside inline tags
+                        sub_parts: list[str] = []
+                        for sub in child.descendants:
+                            if isinstance(sub, Tag) and (sub.name or "").lower() == "a":
+                                sub_parts.append(_format_anchor(sub))
+                        t = " ".join(sub_parts) if sub_parts else child.get_text(" ", strip=True)
+                    else:
+                        t = str(child)
                     if t.strip():
                         direct_parts.append(t.strip())
                 direct_txt = " ".join(" ".join(direct_parts).split())
@@ -721,9 +749,15 @@ def _html_to_markdown(node: Any) -> str:
                 for nl in nested_lists:
                     walk(nl)
             else:
-                txt = " ".join(el.get_text(" ", strip=True).split())
-                if txt:
-                    lines.append(f"- {txt}")
+                saved = list(inline_buf)
+                inline_buf.clear()
+                for child in el.children:
+                    walk(child)
+                li_txt = " ".join("".join(inline_buf).split())
+                inline_buf.clear()
+                inline_buf.extend(saved)
+                if li_txt:
+                    lines.append(f"- {li_txt}")
             return
         if name == "tr":
             flush_inline()
@@ -740,7 +774,7 @@ def _html_to_markdown(node: Any) -> str:
                 walk(child)
             flush_inline()
             return
-        # Inline tags (span, a, strong, em, label, etc.)
+        # Inline tags (span, strong, em, label, etc.)
         for child in el.children:
             walk(child)
 
@@ -855,22 +889,23 @@ def _extract_detail_page(
     for tag in soup.select(_NOISE_SELECTORS):
         tag.decompose()
 
-    # Priority 2: Source-specific detail_container_selector (skip if tiny widget < 250 chars)
+    # Priority 2: Source-specific detail_container_selector (check each selector in order, skip tiny widgets < 250 chars)
     main_node = None
     if detail_selector:
-        candidate_node = soup.select_one(detail_selector)
-        if candidate_node is not None and len(candidate_node.get_text(" ", strip=True)) >= 250:
-            main_node = candidate_node
+        for sel in [s.strip() for s in detail_selector.split(",") if s.strip()]:
+            candidate_node = soup.select_one(sel)
+            if candidate_node is not None and len(candidate_node.get_text(" ", strip=True)) >= 250:
+                main_node = candidate_node
+                break
     # Priority 3: Main article / body clean fallback
     if main_node is None:
-        main_node = (
-            soup.find("main")
-            or soup.find("article")
-            or soup.select_one(
-                ".job-detail, .job-description, #job-detail, .vacancy-detail, .notice-detail, #content, .content"
-            )
-            or soup.body
-        )
+        for sel in ("main", "article", ".job-detail", ".job-details", ".job-description", "#job-detail", ".vacancy-detail", ".notice-detail", "#content", ".content"):
+            candidate_node = soup.select_one(sel)
+            if candidate_node is not None and len(candidate_node.get_text(" ", strip=True)) >= 200:
+                main_node = candidate_node
+                break
+        if main_node is None:
+            main_node = soup.body
 
     heading_scope = main_node if main_node is not None else soup
     for h in heading_scope.select(".job-title, [class*='job-title'], h1, h2")[:6]:
@@ -921,7 +956,7 @@ def _extract_detail_page(
         if link_org:
             extracted["organization"] = link_org
 
-    md_text = _html_to_markdown(main_node) if main_node else fallback_text
+    md_text = _html_to_markdown(main_node, base_url=url) if main_node else fallback_text
     plain_text = main_node.get_text("\n", strip=True) if main_node else fallback_text
 
     if extracted.get("jsonld_desc"):

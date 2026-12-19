@@ -255,6 +255,37 @@ async def fetch_with_playwright_fallback(url: str, timeout_ms: int = 20000) -> s
         return ""
 
 
+def _extract_detail_body(html: str, url: str, source: dict[str, Any]) -> str:
+    """Extract clean full-length Markdown from the detail container, stopping before Similar Jobs/Share/footer."""
+    from scout import _html_to_markdown
+
+    soup = BeautifulSoup(html or "", "lxml")
+    for tag in soup.select(
+        "script, style, noscript, svg, nav, footer, aside, "
+        ".similar-jobs, [class*='similar-job'], [class*='related-job'], "
+        "[class*='share'], [class*='social'], [id*='cookie'], [class*='cookie']"
+    ):
+        tag.decompose()
+
+    detail_sel = source.get("detail_container_selector") or ""
+    main_node = None
+    if detail_sel:
+        for sel in [s.strip() for s in detail_sel.split(",") if s.strip()]:
+            cand = soup.select_one(sel)
+            if cand is not None and len(cand.get_text(" ", strip=True)) >= 250:
+                main_node = cand
+                break
+    if main_node is None:
+        for sel in (".job-details", ".job-detail", "main", "article", "#content", ".content"):
+            cand = soup.select_one(sel)
+            if cand is not None and len(cand.get_text(" ", strip=True)) >= 200:
+                main_node = cand
+                break
+    if main_node is None:
+        main_node = soup.body or soup
+    return _html_to_markdown(main_node, base_url=url)
+
+
 def process_notice_content(
     *,
     source: dict[str, Any],
@@ -270,10 +301,19 @@ def process_notice_content(
     converted_body, body_preeti = convert_preeti_if_needed(raw_text)
     preeti_used = title_preeti or body_preeti
 
+    detail_sel = source.get("detail_container_selector", "")
+    if html and (not raw_text or len(raw_text) > len(html) * 0.1):
+        # Prefer clean detail-container Markdown when HTML is provided
+        clean_md = _extract_detail_body(html, url, source)
+        if clean_md:
+            converted_body, md_preeti = convert_preeti_if_needed(clean_md)
+            preeti_used = preeti_used or md_preeti
+
     harvest = extract_links_from_html(
         html,
         url,
         ocr_text=converted_body if extraction_mode == "ocr" else "",
+        detail_selector=detail_sel,
     )
     validated_links = validate_extracted_links(
         proposed_apply_url=harvest.apply_url,
@@ -353,7 +393,7 @@ def process_notice_content(
         deadline_bs=dl_bs,
         requirements=reqs,
         responsibilities=resps,
-        summary_en=converted_body.strip()[:600],
+        summary_en=converted_body.strip()[:15000],
         preeti_converted=preeti_used,
         ocr_used=ocr_confidence is not None,
         ocr_confidence=ocr_confidence,

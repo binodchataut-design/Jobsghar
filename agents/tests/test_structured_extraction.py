@@ -272,3 +272,94 @@ def test_blog_article_populates_reference_links_cleanly():
     assert len(item.reference_links) == 1
     assert item.reference_links[0]["url"] == "https://psc.gov.np/syllabus/kharidar-2083"
 
+
+def test_multi_position_145525_extracts_all_5_jd_links_and_full_body():
+    html = (FIXTURES_DIR / "jobsnepal_various_145525.html").read_text(encoding="utf-8")
+    src = {
+        "id": "jobsnepal",
+        "name": "JobsNepal",
+        "type": "job",
+        "url": "https://www.jobsnepal.com/",
+        "detail_container_selector": ".job-description, .job-detail, .job-details, main, article",
+    }
+    url = "https://www.jobsnepal.com/various-positions-145525"
+    item = process_notice_content(
+        source=src,
+        url=url,
+        title="Various Positions",
+        raw_text="",
+        extraction_mode="http",
+        html=html,
+    )
+
+    assert len(item.document_links) == 5
+    labels = [d["label"] for d in item.document_links]
+    assert all(lbl != "LINK" for lbl in labels)
+    assert any("Admin and Finance Officer" in lbl for lbl in labels)
+    assert any("Social Worker" in lbl for lbl in labels)
+    assert any("Child Protection Officer" in lbl for lbl in labels)
+    assert any("Psychosocial Counsellor" in lbl for lbl in labels)
+    assert any("Community Outreach Worker" in lbl for lbl in labels)
+
+    # Zero leakage from Similar Jobs / Jobs by Categories / Share
+    all_urls = [d["url"] for d in item.document_links] + [r["url"] for r in item.reference_links]
+    assert not any("driver-office-support-145544" in u for u in all_urls)
+    assert not any("facebook.com" in u for u in all_urls)
+
+    # Full body retains all 5 positions, application procedures, and email
+    assert "Admin and Finance Officer" in item.summary_en
+    assert "Community Outreach Worker" in item.summary_en
+    assert "Application procedures" in item.summary_en
+    assert "recruitment@ovnnepal.org" in item.summary_en
+    assert item.application_email == "recruitment@ovnnepal.org"
+
+    # writer_seo preserves all 5 JD links verbatim
+    scout_item = ScoutItem(
+        type="job",
+        title="Various Positions",
+        organization="Opportunity Village Nepal",
+        source_url=url,
+        source_name="JobsNepal",
+        raw_text=item.summary_en,
+        document_links=item.document_links,
+        application_email=item.application_email,
+    )
+    out = format_job_output(
+        JobAiExtraction(
+            job_title="Various Positions",
+            company_name="Opportunity Village Nepal",
+            full_details=item.summary_en,
+        ),
+        scout_item,
+        deadline_ad="2026-12-24",
+    )
+    assert len(out.document_links) == 5
+    assert [d["url"] for d in out.document_links] == [d["url"] for d in item.document_links]
+
+
+def test_multi_position_145539_145471_sharepoint_and_tinyurl_jd_links():
+    html = (FIXTURES_DIR / "jobsnepal_various_145539_145471.html").read_text(encoding="utf-8")
+    src = {
+        "id": "jobsnepal",
+        "name": "JobsNepal",
+        "type": "job",
+        "url": "https://www.jobsnepal.com/",
+        "detail_container_selector": ".job-description, .job-detail, .job-details, main, article",
+    }
+    item = process_notice_content(
+        source=src,
+        url="https://www.jobsnepal.com/job-vacancy-for-various-positions-145539",
+        title="Job Vacancy for Various Positions!",
+        raw_text="",
+        extraction_mode="http",
+        html=html,
+    )
+
+    doc_urls = [d["url"] for d in item.document_links]
+    assert len(doc_urls) == 5  # 3 SharePoint JDs + 1 tinyurl plain-text JD + 1 SharePoint Application Form
+    assert any("tinyurl.com/jd-field-officer-2083" in u for u in doc_urls)
+    assert any("sharepoint.com" in u and d["doc_type"] == "application_form" for d in item.document_links for u in [d["url"]])
+    assert item.application_email == "vacancy@csrcnepal.org"
+    assert not any("unrelated-job-999" in u for u in doc_urls + [r["url"] for r in item.reference_links])
+
+

@@ -69,17 +69,44 @@ Expected JSON:
 """.strip()
 
 
+FEW_SHOT_MULTI_POSITION_JOB_EXAMPLE = """
+Example A2 (Multi-Position "Various Positions" Listing):
+Input Candidates:
+- L1: [document (job_description)] Admin and Finance Officer, Kathmandu — Job Description -> https://drive.google.com/uc?export=download&id=1abc
+- L2: [document (job_description)] Social Worker, Kathmandu — Job Description -> https://drive.google.com/uc?export=download&id=2def
+- L3: [document (job_description)] Child Protection Officer, Pokhara — Job Description -> https://drive.google.com/uc?export=download&id=3ghi
+- L4: [document (application_form)] Job-Application-Form -> https://org.sharepoint.com/:w:/g/personal/form
+Input Text:
+"Vacancy Announcement: 1. Admin and Finance Officer, Kathmandu - 1 (Job Description: LINK) 2. Social Worker, Kathmandu - 1 (Job Description: LINK) 3. Child Protection Officer, Pokhara - 1 (Job Description: LINK). Send CV and Application Form to hr@example.org.np before 24 Dec 2026."
+Expected JSON:
+{
+  "title": "Various Positions (Admin & Finance Officer, Social Worker, Child Protection Officer)",
+  "organization": "Example NGO Nepal",
+  "document_link_ids": ["L1", "L2", "L3", "L4"],
+  "application_email": "hr@example.org.np",
+  "deadline_ad": "2026-12-24",
+  "positions": [
+    {"title": "Admin and Finance Officer", "location": "Kathmandu", "count": 1, "jd_link_id": "L1"},
+    {"title": "Social Worker", "location": "Kathmandu", "count": 1, "jd_link_id": "L2"},
+    {"title": "Child Protection Officer", "location": "Pokhara", "count": 1, "jd_link_id": "L3"}
+  ]
+}
+""".strip()
+
+
 def build_extraction_prompt_section(kind: str, harvest: LinkHarvestResult) -> str:
     """Return modular few-shot prompt block + harvested candidate ID table."""
-    example = {
-        "job": FEW_SHOT_JOB_EXAMPLE,
-        "tender": FEW_SHOT_TENDER_EXAMPLE,
-        "blog": FEW_SHOT_BLOG_EXAMPLE,
-    }.get(kind, FEW_SHOT_JOB_EXAMPLE)
+    if kind == "job":
+        example = f"{FEW_SHOT_JOB_EXAMPLE}\n\n{FEW_SHOT_MULTI_POSITION_JOB_EXAMPLE}"
+    else:
+        example = {
+            "tender": FEW_SHOT_TENDER_EXAMPLE,
+            "blog": FEW_SHOT_BLOG_EXAMPLE,
+        }.get(kind, FEW_SHOT_JOB_EXAMPLE)
     return (
         f"### Few-Shot Reference\n{example}\n\n"
         "### Harvested Link Candidates (SELECT BY ID OR VERBATIM URL ONLY — NEVER INVENT URLs)\n"
-        f"{harvest.candidate_table_text()}\n"
+        f"{harvest.candidate_table_text(limit=35)}\n"
     )
 
 
