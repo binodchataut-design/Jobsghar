@@ -1,0 +1,81 @@
+name: Newsroom ingest (Crawlee + OCR + Preeti)
+
+# Standalone decoupled workflow for Crawlee extraction, Tesseract Nepali OCR,
+# and MIT Preeti-to-Unicode conversion.
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Max items per source"
+        type: string
+        default: "2"
+      only:
+        description: "Comma-separated source IDs (empty = default)"
+        type: string
+        default: ""
+      dry_run:
+        description: "Dry run (write JSON summary to agents/tmp/ without mutating Firestore)"
+        type: boolean
+        default: true
+  # Conservative daily cadence to keep CI minutes safe:
+  schedule:
+    - cron: "30 2 * * *"
+
+concurrency:
+  group: newsroom-ingest
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: agents/requirements-newsroom.txt
+
+      - name: Install Tesseract Nepali + English OCR and Poppler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            tesseract-ocr \
+            tesseract-ocr-nep \
+            tesseract-ocr-eng \
+            poppler-utils
+
+      - name: Install newsroom ingest Python dependencies
+        run: pip install -r agents/requirements-newsroom.txt pytest
+
+      - name: Run unit tests
+        run: python -m pytest agents/tests -q
+
+      - name: Run Crawlee newsroom ingest
+        run: |
+          set -euo pipefail
+          ARGS="--limit ${{ inputs.limit || '2' }}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          if [ -n "${{ inputs.only }}" ]; then
+            ARGS="$ARGS --only ${{ inputs.only }}"
+          fi
+          python agents/newsroom_crawlee.py $ARGS
+
+      - name: Upload ingest artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: newsroom-ingest-report
+          path: agents/tmp/
+          if-no-files-found: ignore
+          retention-days: 14

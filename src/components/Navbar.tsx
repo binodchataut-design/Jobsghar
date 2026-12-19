@@ -209,7 +209,7 @@ export function Navbar({
 
           {/* Zone 2: Centered desktop navigation */}
           <nav
-            className="hidden md:flex flex-1 items-center justify-center gap-5 lg:gap-7"
+            className="hidden lg:flex flex-1 items-center justify-center gap-5 lg:gap-7"
             aria-label={common.primaryNavAria}
           >
             {desktopItems.map((item) => {
@@ -409,7 +409,7 @@ export function Navbar({
 
           {/* Zone 3: Language Switch + Post a Job + Mobile hamburger */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <div className="hidden md:block">
+            <div className="hidden lg:block">
               <LanguageSwitch variant="light" compact />
             </div>
 
@@ -445,7 +445,7 @@ export function Navbar({
               aria-label={mobileOpen ? common.closeMenuAria : common.openMenuAria}
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-panel"
-              className="md:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl text-primary-dark hover:bg-[#EAF3FC] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl text-primary-dark hover:bg-[#EAF3FC] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               {mobileOpen ? (
                 <X className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
@@ -463,7 +463,7 @@ export function Navbar({
         {mobileOpen && (
           <div
             id="mobile-nav-panel"
-            className="md:hidden border-t border-[#E2ECF7] bg-white px-4 pt-3 pb-5 space-y-3 max-h-[calc(100dvh-56px)] overflow-y-auto shadow-[0_12px_32px_rgba(30,78,140,0.14)]"
+            className="lg:hidden border-t border-[#E2ECF7] bg-white px-4 pt-3 pb-5 space-y-3 max-h-[calc(100dvh-56px)] overflow-y-auto shadow-[0_12px_32px_rgba(30,78,140,0.14)]"
           >
             <nav className="flex flex-col space-y-1" aria-label={common.mobileNavAria}>
               {regularMobileItems.map((item) => {
@@ -646,7 +646,7 @@ export function Navbar({
         <div
           aria-hidden="true"
           onClick={() => setMobileOpen(false)}
-          className="md:hidden fixed inset-0 z-30 bg-[#1F2A37]/30 backdrop-blur-[1px]"
+          className="lg:hidden fixed inset-0 z-30 bg-[#1F2A37]/30 backdrop-blur-[1px]"
         />
       )}
     </>

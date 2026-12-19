@@ -37,7 +37,7 @@ import {
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
-import { AdConfigProvider } from './components/AdSlot';
+import { AdConfigProvider, useAdConfig } from './components/AdSlot';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { HomePage } from './pages/HomePage';
 import { JobsPage } from './pages/JobsPage';
@@ -185,11 +185,23 @@ function AppChrome({
   declineConsent: () => void;
 }) {
   const { lang } = useSiteLanguage();
+  const { consent, consentHydrated } = useAdConfig();
+  const cookieBannerVisible =
+    consentHydrated &&
+    consent === 'unset' &&
+    cleanPath !== '/admin' &&
+    cleanPath !== '/resume-builder/print';
+
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#1F2A37]">
+    <div
+      className={`min-h-screen flex flex-col bg-white text-[#1F2A37] ${
+        cookieBannerVisible ? 'pb-36 sm:pb-20' : ''
+      }`}
+    >
       <ScrollChrome
         hideProgress={cleanPath === '/resume-builder/print'}
         backToTopLabel={SITE_COPY[lang].common.backToTop}
+        cookieBannerVisible={cookieBannerVisible}
       />
       <Navbar siteSettings={siteSettings} activeJobCategory={activeJobCategory} />
       <main className="flex-1">

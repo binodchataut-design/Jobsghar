@@ -9,6 +9,11 @@ coverage/
 !agents/.env.example
 agents/output/
 agents/service-account.json
+*firebase-adminsdk*.json
+*-service-account*.json
+tmp/
+agents/tmp/
+.venv/
 agents/.venv/
 __pycache__/
 *.pyc

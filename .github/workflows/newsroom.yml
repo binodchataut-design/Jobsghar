@@ -38,6 +38,9 @@ concurrency:
   group: newsroom
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   newsroom:
     runs-on: ubuntu-latest

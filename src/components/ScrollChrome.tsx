@@ -4,9 +4,11 @@ import { ArrowUp } from 'lucide-react';
 export function ScrollChrome({
   hideProgress = false,
   backToTopLabel = 'Back to top',
+  cookieBannerVisible = false,
 }: {
   hideProgress?: boolean;
   backToTopLabel?: string;
+  cookieBannerVisible?: boolean;
 }) {
   const [progress, setProgress] = useState(0);
   const [showTop, setShowTop] = useState(false);
@@ -49,6 +51,10 @@ export function ScrollChrome({
     window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
   };
 
+  const bottomPositionClass = cookieBannerVisible
+    ? 'bottom-36 sm:bottom-24'
+    : 'bottom-6 sm:bottom-8';
+
   return (
     <>
       {!hideProgress && (
@@ -68,7 +74,7 @@ export function ScrollChrome({
         onClick={scrollToTop}
         aria-label={backToTopLabel}
         title={backToTopLabel}
-        className={`fixed bottom-24 right-4 sm:bottom-20 sm:right-6 z-40 w-11 h-11 rounded-full bg-white/95 border border-[#D3E4F6] text-primary-dark shadow-[0_6px_20px_rgba(30,78,140,0.16)] hover:bg-[#EAF3FC] hover:border-primary active:scale-[0.98] inline-flex items-center justify-center transition-all duration-200 print:hidden cursor-pointer ${
+        className={`fixed ${bottomPositionClass} right-4 sm:right-6 z-40 w-11 h-11 rounded-full bg-white/95 border border-[#D3E4F6] text-primary-dark shadow-[0_6px_20px_rgba(30,78,140,0.16)] hover:bg-[#EAF3FC] hover:border-primary active:scale-[0.98] inline-flex items-center justify-center transition-all duration-200 print:hidden cursor-pointer ${
           showTop
             ? 'opacity-100 translate-y-0 pointer-events-auto'
             : 'opacity-0 translate-y-2 pointer-events-none'

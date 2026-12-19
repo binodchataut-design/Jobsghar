@@ -556,7 +556,7 @@ export function HomePage({
                           </span>
                           <div className="relative z-10 min-w-0 flex-1">
                             <p
-                              className={`font-heading font-semibold text-[13px] sm:text-[14px] text-[#1F2A37] group-hover:text-primary-dark truncate transition-colors ${
+                              className={`font-heading font-semibold text-[13px] sm:text-[14px] text-[#1F2A37] group-hover:text-primary-dark break-words transition-colors ${
                                 lang === 'ne' ? 'font-nepali leading-[1.45] tracking-normal' : 'leading-snug'
                               }`}
                             >
@@ -1294,7 +1294,7 @@ export function HomePage({
 
           {/* 5) Live Stats Row */}
           <div
-            className={`flex flex-wrap sm:flex-nowrap items-center justify-center gap-x-[14px] gap-y-4 sm:gap-x-[24px] ${
+            className={`grid grid-cols-3 divide-x divide-[#D3E4F6] sm:divide-x-0 sm:flex sm:flex-nowrap sm:items-center sm:justify-center sm:gap-x-[24px] ${
               shouldAnimateHero ? 'hero-stagger-item hero-delay-4' : ''
             }`}
           >
@@ -1303,14 +1303,14 @@ export function HomePage({
                 {idx > 0 && (
                   <span
                     aria-hidden="true"
-                    className="h-8 w-px bg-[#D3E4F6] shrink-0"
+                    className="hidden sm:block h-8 w-px bg-[#D3E4F6] shrink-0"
                   />
                 )}
-                <div className="text-center">
+                <div className="px-1.5 sm:px-0 text-center">
                   <div className="font-heading font-semibold text-[24px] sm:text-[28px] leading-tight text-primary-dark tabular-nums">
                     <CountUpNumber target={stat.numericValue} lang={lang} />
                   </div>
-                  <div className="text-[13px] sm:text-[14px] text-[#475569] mt-1 leading-[1.4] whitespace-nowrap">
+                  <div className="text-[13px] sm:text-[14px] text-[#475569] mt-1 leading-[1.35] sm:whitespace-nowrap">
                     {stat.label}
                   </div>
                 </div>
