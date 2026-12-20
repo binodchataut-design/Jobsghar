@@ -7,7 +7,8 @@ sources:
   # ===================== TIER 1: OFFICIAL TENDERS & LOK SEWA =====================
   - id: bolpatra-egp
     name: "Nepal e-GP / Bolpatra"
-    enabled: true
+    # Disabled 2026-12-20: JobsGhar Business section no longer tracks government tenders (kept for reference).
+    enabled: false
     type: tender
     tier: 1
     trusted: true
@@ -41,6 +42,108 @@ sources:
     link_selector: "a[href*='notice'], a[href*='tender'], .news-list a, article a, h3 a"
     url_include_patterns: ["notice", "tender", "procurement", "news", "detail"]
     url_exclude_patterns: ["login", "register", "contact", "about", "privacy", "gallery"]
+
+  # ===================== PRIVATE / NGO / INGO PROCUREMENT NOTICES =====================
+  - id: caritas-nepal-notices
+    name: "Caritas Nepal (RFT / Procurement)"
+    # Verified 2026-12-20: public, robots.txt allows /, active notice published 2026-12-09 (PDF parses via pdfplumber).
+    enabled: true
+    type: tender
+    tier: 1
+    trusted: true
+    url: "https://www.caritasnepal.org/"
+    default_organization: "Caritas Nepal"
+    default_location: "Lalitpur"
+    default_category: "Supply & Procurement"
+    list_container_selector: "body, .ays_content_box, main, article"
+    detail_container_selector: "main, article, .entry-content"
+    link_selector: "a[href*='REQUEST-FOR-TENDERS'], a[href*='tender'], a[href*='rfq'], a[href*='eoi'], a[href*='rfp'], a[href*='procurement']"
+    url_include_patterns: ["tender", "rft", "rfq", "eoi", "rfp", "procurement"]
+    url_exclude_patterns: ["officer", "career", "login", "contact", "about"]
+
+  - id: heifer-nepal-notices
+    name: "Heifer International Nepal (Notices)"
+    # Disabled 2026-12-20: robots.txt allows /, but newest notice on /notice/ is 2026-05-20 (>60 days old).
+    enabled: false
+    type: tender
+    tier: 1
+    trusted: true
+    url: "https://heifernepal.org/notice/"
+    default_organization: "Heifer International Nepal"
+    default_location: "Lalitpur"
+    default_category: "Consulting & Services"
+    list_container_selector: "main, .entry-content, article"
+    detail_container_selector: "main, article, .entry-content"
+    link_selector: "h2 a, h3 a, article a"
+
+  - id: adra-nepal-eoi
+    name: "ADRA Nepal (Expression of Interest)"
+    # Disabled 2026-12-20: robots.txt allows /, but /get-involved/express-of-interest-2/ had no recent dated notices.
+    enabled: false
+    type: tender
+    tier: 1
+    trusted: true
+    url: "https://adranepal.org/get-involved/express-of-interest-2/"
+    default_organization: "ADRA Nepal"
+    default_location: "Lalitpur"
+    default_category: "Consulting & Services"
+    list_container_selector: "main, .entry-content, article"
+    detail_container_selector: "main, article, .entry-content"
+    link_selector: "a[href*='eoi'], a[href*='rfq'], a[href*='tender'], a[href$='.pdf']"
+
+  - id: care-nepal-consultancy
+    name: "CARE Nepal (Consultancy & Procurement)"
+    # Disabled 2026-12-20: robots.txt allows /, but /consultancy/ had no active consultancy notices listed.
+    enabled: false
+    type: tender
+    tier: 1
+    trusted: true
+    url: "https://carenepal.org/consultancy/"
+    default_organization: "CARE Nepal"
+    default_location: "Lalitpur"
+    default_category: "Consulting & Services"
+    list_container_selector: "main, article, .entry-content"
+    detail_container_selector: "main, article, .entry-content"
+    link_selector: "a[href*='consult'], a[href*='rfp'], a[href*='eoi'], a[href$='.pdf']"
+
+  - id: pace-nepal-vacancy
+    name: "PACE-Nepal"
+    # Disabled 2026-12-20: robots.txt allows /, but newest item is August 2024 (>60 days old) and vacancies only.
+    enabled: false
+    type: tender
+    tier: 2
+    trusted: false
+    url: "https://pacenepal.world/category/vacancy/"
+    default_organization: "PACE-Nepal"
+    default_location: "Jumla"
+    default_category: "Consulting & Services"
+    list_container_selector: "main, article"
+    detail_container_selector: "main, article"
+    link_selector: "h2 a, h3 a, article a"
+
+  - id: crs-nepal-procurement
+    name: "Catholic Relief Services (CRS)"
+    # Disabled 2026-12-20: homepage returns HTTP 403 Forbidden from this environment.
+    enabled: false
+    type: tender
+    tier: 1
+    trusted: true
+    url: "https://www.crs.org/"
+    default_organization: "Catholic Relief Services Nepal"
+    default_location: "Kathmandu"
+    default_category: "Supply & Procurement"
+
+  - id: karkhana-notices
+    name: "Karkhana"
+    # Disabled 2026-12-20: robots.txt allows /, but no public procurement/tender/EOI page found on karkhana.asia.
+    enabled: false
+    type: tender
+    tier: 2
+    trusted: false
+    url: "https://www.karkhana.asia/"
+    default_organization: "Karkhana"
+    default_location: "Lalitpur"
+    default_category: "Education"
 
   - id: lok-sewa-aayog
     name: "Public Service Commission / Lok Sewa Aayog"

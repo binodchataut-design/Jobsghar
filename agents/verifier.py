@@ -307,7 +307,16 @@ def verify_item(
     today = today_nepal_ad()
     norm_url = normalize_url(item.source_url)
 
-    # 0. Freshness filter (safety net in addition to scout): skip old jobs/tenders before Gemini
+    # 0. Issuer check for tenders/notices (government issuers are skipped in run_pipeline)
+    if item.type == "tender":
+        from config import classify_issuer
+
+        issuer = classify_issuer(item.organization, item.source_url, item.raw_text)
+        item.issuer_type = issuer
+        if issuer == "unknown":
+            notes.append("issuer type unclear")
+
+    # 1. Freshness filter: jobs keep 1-day rule; notices keep future deadline or first-seen no-deadline
     max_age_env = os.getenv("MAX_POSTING_AGE_DAYS", "1").strip()
     try:
         max_age_days = int(max_age_env)
@@ -322,7 +331,7 @@ def verify_item(
             try:
                 posted_date = date.fromisoformat(posted_at_str)
                 age_days = (today - posted_date).days
-                if max_age_days >= 0 and age_days > max_age_days:
+                if item.type == "job" and max_age_days >= 0 and age_days > max_age_days:
                     return VerificationResult(
                         accepted=False,
                         reason=f"Skipped: older than {max_age_days} day(s) (posted {posted_at_str})",

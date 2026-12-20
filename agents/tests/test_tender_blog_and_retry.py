@@ -95,13 +95,13 @@ def test_egp_fixture_deadline_location_and_missing_deadline_red_note():
     # Missing deadline keeps empty deadline_ad and red confidence note
     no_dl_item = ScoutItem(
         type="tender",
-        source_id="bolpatra-egp",
+        source_id="caritas-nepal-notices",
         title="Supply of General Equipment",
-        organization="Public Office",
-        location="Nepal",
+        organization="Caritas Nepal",
+        location="Lalitpur",
         category="Supply & Procurement",
-        source_url="https://bolpatra.gov.np/egp/projectDetail/999",
-        source_name="Nepal e-GP",
+        source_url="https://www.caritasnepal.org/notices/999",
+        source_name="Caritas Nepal",
         raw_text="Invitation for bids without any stated deadline date.",
         deadline_ad="",
     )

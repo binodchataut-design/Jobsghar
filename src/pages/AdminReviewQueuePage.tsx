@@ -235,7 +235,8 @@ export function AdminReviewQueuePage({
   }, [user, loadDrafts]);
 
   const filteredDrafts = useMemo(() => {
-    return drafts.filter((d) => {
+    const confRank = (c: DraftConfidence) => (c === 'green' ? 0 : c === 'yellow' ? 1 : 2);
+    const filtered = drafts.filter((d) => {
       if (typeFilter !== 'all' && d.type !== typeFilter) return false;
       if (confidenceFilter !== 'all' && d.confidence_score !== confidenceFilter) return false;
       if (statusFilter !== 'all') {
@@ -246,6 +247,14 @@ export function AdminReviewQueuePage({
         }
       }
       return true;
+    });
+    return [...filtered].sort((a, b) => {
+      const rankA = typeof a.priority_rank === 'number' ? a.priority_rank : a.apply_route === 'direct' ? 1 : a.apply_route === 'portal' ? 2 : 3;
+      const rankB = typeof b.priority_rank === 'number' ? b.priority_rank : b.apply_route === 'direct' ? 1 : b.apply_route === 'portal' ? 2 : 3;
+      if (rankA !== rankB) return rankA - rankB;
+      const cDiff = confRank(a.confidence_score) - confRank(b.confidence_score);
+      if (cDiff !== 0) return cDiff;
+      return String(b.created_at || '').localeCompare(String(a.created_at || ''));
     });
   }, [drafts, typeFilter, confidenceFilter, statusFilter]);
 
@@ -950,7 +959,22 @@ export function AdminReviewQueuePage({
                         <span className="px-2 py-0.5 rounded-md bg-white border border-[#DCE8F6] text-[11px] font-bold uppercase text-primary-dark">
                           {item.type}
                         </span>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                              (item.priority_rank ?? (item.apply_route === 'direct' ? 1 : item.apply_route === 'portal' ? 2 : 3)) === 1
+                                ? 'bg-[#EAF3FC] border-[#B8D4F2] text-primary-dark'
+                                : (item.priority_rank ?? (item.apply_route === 'portal' ? 2 : 3)) === 2
+                                ? 'bg-slate-50 border-slate-200 text-slate-700'
+                                : 'bg-amber-50 border-amber-200 text-amber-800'
+                            }`}
+                          >
+                            {(item.priority_rank ?? (item.apply_route === 'direct' ? 1 : item.apply_route === 'portal' ? 2 : 3)) === 1
+                              ? 'सिधै आवेदन · Direct apply'
+                              : (item.priority_rank ?? (item.apply_route === 'portal' ? 2 : 3)) === 2
+                              ? 'अर्को पोर्टलमा · Via portal'
+                              : 'आवेदन लिङ्क छैन · No apply link'}
+                          </span>
                           <ConfidencePill score={item.confidence_score} />
                           {item.status !== 'pending' && item.status !== 'draft' && (
                             <span

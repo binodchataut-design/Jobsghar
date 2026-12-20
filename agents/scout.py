@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -787,6 +788,99 @@ def _html_to_markdown(node: Any, base_url: str = "") -> str:
     return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
 
 
+def _extract_pdf_or_image_notice(url: str, fallback_text: str) -> dict[str, Any] | None:
+    """When a notice URL itself is a PDF or image, run hybrid PDF/OCR and keep the file in document_links."""
+    low = (url or "").lower().split("?")[0]
+    ext = ""
+    if low.endswith(".pdf"):
+        ext = "pdf"
+    elif low.endswith((".jpg", ".jpeg", ".png", ".webp")):
+        ext = low.rsplit(".", 1)[-1]
+    if not ext:
+        return None
+    try:
+        from config import classify_apply_route, classify_issuer
+        from metadata_extractor import extract_notice_metadata
+
+        resp = httpx.get(url, headers=BROWSER_HEADERS, timeout=20.0, follow_redirects=True)
+        if resp.status_code != 200 or not resp.content:
+            return None
+        tmp_dir = AGENTS_DIR / "tmp"
+        tmp_dir.mkdir(parents=True, exist_ok=True)
+        fname = f"notice_{hashlib.sha256(url.encode('utf-8')).hexdigest()[:12]}.{ext}"
+        tmp_path = tmp_dir / fname
+        tmp_path.write_bytes(resp.content)
+        try:
+            text = ""
+            harvest = None
+            if ext == "pdf":
+                from pdf_extract import extract_pdf_hybrid
+
+                pdf_res = extract_pdf_hybrid(tmp_path, page_url=url)
+                text = pdf_res.text or ""
+                harvest = pdf_res.harvest
+            else:
+                from ocr_notice import ocr_image_file
+
+                ocr_res = ocr_image_file(tmp_path)
+                text = ocr_res.text or ""
+        finally:
+            tmp_path.unlink(missing_ok=True)
+
+        combined = (text or fallback_text or "").strip()
+        if not combined:
+            return None
+        meta = extract_notice_metadata(title=fallback_text, raw_text=combined, html="", default_organization="")
+        ad_dl, bs_dl = _extract_deadlines(combined)
+        doc_entry = {
+            "id": "L1",
+            "label": url.rsplit("/", 1)[-1][:100] or f"Notice ({ext.upper()})",
+            "url": url[:500],
+            "kind": "document",
+            "doc_type": "notice_pdf",
+            "file_ext": ext,
+            "source_origin": "notice_file",
+            "access_note": "",
+            "context": "",
+        }
+        docs = [doc_entry]
+        if harvest and harvest.document_links:
+            for d in harvest.document_links:
+                dd = d.to_dict()
+                if dd.get("url") != url:
+                    docs.append(dd)
+        app_email = meta.application_email or (harvest.emails[0] if harvest and harvest.emails else "")
+        apply_u = (harvest.apply_url if harvest else "") or (f"mailto:{app_email}" if app_email else "")
+        route, rank = classify_apply_route(
+            apply_url=apply_u,
+            application_email=app_email,
+            text=combined,
+        )
+        return {
+            "raw_text": combined[:20000],
+            "source_text_truncated": "1" if len(combined) > 20000 else "",
+            "deadline_ad": ad_dl,
+            "deadline_bs": bs_dl or (ad_to_bs_iso(ad_dl) if ad_dl else None),
+            "reference_number": meta.reference_number,
+            "notice_number": meta.reference_number,
+            "notice_subtype": meta.notice_subtype,
+            "application_email": app_email,
+            "closing_time": meta.closing_time,
+            "issuing_organization": meta.issuing_organization,
+            "issuer_type": classify_issuer(meta.issuing_organization, url, combined),
+            "apply_url": apply_u,
+            "apply_via_portal": "",
+            "apply_route": route,
+            "priority_rank": rank,
+            "document_links": docs,
+            "reference_links": [r.to_dict() for r in harvest.reference_links] if harvest else [],
+            "harvested_links": [c.to_dict() for c in harvest.candidates] if harvest else [],
+            "detail_fetched": "1",
+        }
+    except Exception:
+        return None
+
+
 def _extract_detail_page(
     fetcher: _ResilientFetcher,
     url: str,
@@ -796,10 +890,15 @@ def _extract_detail_page(
 ) -> dict[str, Any]:
     """
     Visit an individual job/tender detail page and extract structured factual detail in priority order:
-    1) Embedded JSON-LD JobPosting
-    2) Source-specific detail_container_selector from agents/sources.yaml
-    3) Clean main-article HTML-to-Markdown fallback (chrome/sidebars stripped)
+    1) Direct PDF/image notice via hybrid PDF/OCR
+    2) Embedded JSON-LD JobPosting
+    3) Source-specific detail_container_selector from agents/sources.yaml
+    4) Clean main-article HTML-to-Markdown fallback (chrome/sidebars stripped)
     """
+    pdf_or_img = _extract_pdf_or_image_notice(url, fallback_text)
+    if pdf_or_img is not None:
+        return pdf_or_img
+
     status, html, _ = fetcher.get(url, render=render) if render else fetcher.get(url)
     if status != 200 or not html:
         ad_dl, bs_dl = _extract_deadlines(fallback_text)
@@ -1084,6 +1183,23 @@ def _extract_detail_page(
     extracted["reference_links"] = [r.to_dict() for r in harvest.reference_links]
     extracted["harvested_links"] = [c.to_dict() for c in harvest.candidates]
     extracted["access_note"] = harvest.access_note
+
+    from config import classify_apply_route, classify_issuer
+
+    extracted["issuer_type"] = classify_issuer(
+        str(extracted.get("organization") or meta.issuing_organization or ""),
+        url,
+        plain_text or combined,
+    )
+    route, rank = classify_apply_route(
+        apply_url=harvest.apply_url,
+        application_email=str(extracted.get("application_email") or ""),
+        contact_phone=str(extracted.get("contact_phone") or ""),
+        apply_via_portal=harvest.apply_via_portal,
+        text=plain_text or combined,
+    )
+    extracted["apply_route"] = route
+    extracted["priority_rank"] = rank
 
     extracted["detail_fetched"] = "1"
     return extracted
@@ -1875,6 +1991,23 @@ def _discover_source_candidates(
     return candidates[:pool], stat
 
 
+def prioritize_items_for_quota(items: list[ScoutItem], limit: int | None = None) -> list[ScoutItem]:
+    """
+    Sort items by apply priority_rank (1=direct, 2=portal, 3=none), then freshness (posted_at desc)
+    BEFORE applying per-source or per-run caps.
+    """
+    def _sort_key(it: ScoutItem) -> tuple[int, int, str]:
+        rank = int(getattr(it, "priority_rank", 3) or 3)
+        p = str(getattr(it, "posted_at", "") or "")
+        # Newer posted_at sorts earlier: invert YYYYMMDD or use 0 vs 1
+        has_date = 0 if p else 1
+        inv_date = "".join(chr(ord("9") - ord(c) + ord("0")) if c.isdigit() else c for c in p[:10]) if p else "z"
+        return (rank, has_date, inv_date)
+
+    ordered = sorted(items, key=_sort_key)
+    return ordered[:limit] if limit is not None else ordered
+
+
 def run_scout(
     per_source_limit: int = 2,
     blog_limit: int = 2,
@@ -1922,11 +2055,12 @@ def run_scout(
                     )
                     all_stats.append(stat)
                     default_org = src.get("default_organization", src["name"])
-                    kept = 0
+                    src_discovered: list[ScoutItem] = []
                     not_listing = 0
+                    scan_cap = max(headroom * 2, headroom + 4)
 
                     for full_url, title, card_text in candidates:
-                        if kept >= headroom:
+                        if len(src_discovered) >= scan_cap:
                             break
                         if (time.monotonic() - source_t0) > per_source_timeout:
                             stat.last_error = f"Source timeout ({int(per_source_timeout)}s limit reached)"
@@ -1953,9 +2087,9 @@ def run_scout(
                                 stat.debug_samples.append(f"NOT-A-LISTING {full_url}")
                             continue
 
-                        # Only fresh jobs and tenders: skip older items BEFORE Gemini without using up quota
+                        # Jobs keep the 1-day freshness rule; notices keep future deadline or first-seen without deadline
                         posted_at = str(detail.get("posted_at") or "").strip()
-                        if posted_at and max_age_days >= 0:
+                        if item_type == "job" and posted_at and max_age_days >= 0:
                             try:
                                 age_days = (today_ad - date.fromisoformat(posted_at)).days
                                 if age_days > max_age_days:
@@ -2006,7 +2140,7 @@ def run_scout(
                                 detail.get("years_hint", ""),
                             )
 
-                        discovered.append(
+                        src_discovered.append(
                             ScoutItem(
                                 type=final_type,
                                 source_id=src["id"],
@@ -2042,11 +2176,17 @@ def run_scout(
                                 application_email=str(detail.get("application_email") or ""),
                                 closing_time=str(detail.get("closing_time") or ""),
                                 issuing_organization=str(detail.get("issuing_organization") or org),
+                                issuer_type=str(detail.get("issuer_type") or "unknown"),
+                                apply_route=str(detail.get("apply_route") or "none"),
+                                priority_rank=int(detail.get("priority_rank") or 3),
                                 access_note=str(detail.get("access_note") or ""),
                             )
                         )
-                        kept += 1
 
+                    # Sort by priority_rank (1=direct, 2=portal, 3=none) then freshness BEFORE per-source cap
+                    src_discovered = prioritize_items_for_quota(src_discovered, limit=headroom)
+                    discovered.extend(src_discovered)
+                    kept = len(src_discovered)
                     stat.links_found = kept
                     if kept == 0 and candidates and not stat.last_error:
                         if stat.skipped_old > 0:

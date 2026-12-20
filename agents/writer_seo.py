@@ -256,6 +256,9 @@ class WriterSeoOutput(BaseModel):
     application_email: str = ""
     closing_time: str = ""
     issuing_organization: str = ""
+    issuer_type: str = "unknown"
+    apply_route: str = "none"
+    priority_rank: int = 3
     access_note: str = ""
     missing_apply_url: bool = False
     missing_docs: bool = False
@@ -522,6 +525,9 @@ def format_job_output(raw: JobAiExtraction, item: ScoutItem, deadline_ad: str = 
         application_email=item.application_email or "",
         closing_time=item.closing_time or "",
         issuing_organization=item.issuing_organization or eff_company,
+        issuer_type=getattr(item, "issuer_type", "unknown") or "unknown",
+        apply_route=getattr(item, "apply_route", "none") or "none",
+        priority_rank=int(getattr(item, "priority_rank", 3) or 3),
         access_note=item.access_note or "",
         missing_apply_url=missing_apply,
         missing_docs=not bool(locked_docs),
@@ -655,6 +661,43 @@ def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: 
     locked_docs = list(item.document_links or [])
     locked_refs = list(item.reference_links or [])
 
+    # Build deterministic submission details for how_to_apply (email, subject format, postal address, phone, deadline+time)
+    sub_parts: list[str] = []
+    if item.application_email:
+        sub_parts.append(f"Email: {item.application_email}")
+    m_subj = re.search(r"(?:email\s+subject|subject\s+line)\s*[:\-]\s*([^\n]{3,100})", item.raw_text or "", re.I)
+    if m_subj:
+        sub_parts.append(f"Email subject: {m_subj.group(1).strip()}")
+    if item.contact_phone:
+        sub_parts.append(f"Phone: {item.contact_phone}")
+    m_addr = re.search(r"(?:postal\s+address|office\s+address|submit\s+(?:at|to))\s*[:\-]?\s*([^\n]{6,120})", item.raw_text or "", re.I)
+    if m_addr:
+        sub_parts.append(f"Address: {m_addr.group(1).strip()}")
+    if eff_dl:
+        time_part = f" {item.closing_time}" if item.closing_time else ""
+        sub_parts.append(f"Deadline: {eff_dl}{time_part}")
+    how_to_apply_text = " | ".join(sub_parts)[:1400]
+
+    docs_mentioned = bool(
+        re.search(
+            r"\b(?:tor|terms\s+of\s+reference|rfp|rfq\s+document|eoi\s+document|bidding\s+document|"
+            r"annex|specifications?|download\s+(?:the\s+)?(?:document|form|notice)|attached)\b",
+            f"{eff_title}\n{item.raw_text or ''}",
+            re.I,
+        )
+    )
+    from config import classify_apply_route, classify_issuer
+
+    eff_issuer_type = classify_issuer(eff_entity, item.source_url, item.raw_text)
+    route, rank = classify_apply_route(
+        apply_url=locked_apply,
+        application_email=item.application_email or "",
+        contact_phone=item.contact_phone or "",
+        apply_via_portal=apply_via,
+        how_to_apply=how_to_apply_text,
+        text=item.raw_text,
+    )
+
     return WriterSeoOutput(
         summary_en=summary_en,
         summary_np="",
@@ -662,7 +705,7 @@ def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: 
         requirements_text="",
         skills=[],
         about_company="",
-        how_to_apply="",
+        how_to_apply=how_to_apply_text,
         seo_title=seo_title,
         meta_description=meta_desc,
         slug=slug,
@@ -688,9 +731,12 @@ def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: 
         application_email=item.application_email or "",
         closing_time=item.closing_time or "",
         issuing_organization=item.issuing_organization or eff_entity,
+        issuer_type=eff_issuer_type,
+        apply_route=route,
+        priority_rank=rank,
         access_note=item.access_note or "",
-        missing_apply_url=not bool(locked_apply or item.application_email or apply_via),
-        missing_docs=not bool(locked_docs),
+        missing_apply_url=not bool(locked_apply or item.application_email or apply_via or route == "direct"),
+        missing_docs=bool(docs_mentioned and not locked_docs),
         missing_ref_no=not bool(locked_ref),
     )
 

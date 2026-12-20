@@ -367,6 +367,118 @@ def normalize_tender_category(
     return "Supply & Procurement"
 
 
+IssuerType = Literal["private", "ngo", "ingo", "un", "bank", "government", "unknown"]
+ApplyRouteType = Literal["direct", "portal", "none"]
+
+_UN_DOMAINS = (
+    "un.org", "undp.org", "unicef.org", "who.int", "ilo.org", "wfp.org",
+    "unfpa.org", "unhcr.org", "fao.org", "unesco.org", "unops.org", "iom.int",
+)
+
+
+def classify_issuer(name: str, domain: str = "", text: str = "") -> IssuerType:
+    """
+    Classify notice/job issuer into:
+    private | ngo | ingo | un | bank | government | unknown.
+    """
+    dom = (domain or "").strip().lower()
+    if "://" in dom:
+        dom = (urlparse(dom).netloc or "").lower()
+    dom = dom.split(":")[0]
+    if dom.startswith("www."):
+        dom = dom[4:]
+
+    if dom.endswith(".gov.np") or ".gov.np" in dom:
+        return "government"
+    if any(dom == u or dom.endswith("." + u) for u in _UN_DOMAINS):
+        return "un"
+
+    name_dom = f"{name or ''} {dom}".lower()
+    probe = f"{name_dom} {(text or '')[:1000].lower()}"
+
+    if re.search(
+        r"\b(?:government\s+of\s+nepal|nepal\s+government|ministry|department\s+of|"
+        r"commission|municipality|rural\s+municipality|metropolitan|sub-?metropolitan|"
+        r"province|provincial|public\s+entity|district\s+(?:office|administration|hospital|court)|"
+        r"government\s+(?:hospital|university|school|college)|tribhuvan\s+university|"
+        r"nepal\s+police|nepal\s+army|armed\s+police|lok\s+sewa|ppmo|bolpatra)\b",
+        probe,
+    ):
+        return "government"
+
+    if re.search(
+        r"\b(?:united\s+nations|undp|unicef|unfpa|unhcr|wfp|who|ilo|unesco|fao|unops|iom|un\s+women)\b",
+        probe,
+    ):
+        return "un"
+
+    if re.search(
+        r"\b(?:heifer|caritas|adra|catholic\s+relief|crs\s+nepal|oxfam|care\s+nepal|"
+        r"save\s+the\s+children|plan\s+international|world\s+vision|mercy\s+corps|"
+        r"helvetas|snv|wateraid|actionaid|habitat\s+for\s+humanity|lutheran\s+world|"
+        r"good\s+neighbors|international\s+ngo|ingo)\b",
+        probe,
+    ):
+        return "ingo"
+
+    if re.search(
+        r"\b(?:bank|microfinance|laghubitta|finance\s+limited|insurance|remit|"
+        r"securities|capital\s+limited)\b",
+        name_dom,
+    ):
+        return "bank"
+
+    if re.search(
+        r"\b(?:pace[\s-]*nepal|ngo|non[\s-]*governmental|samaj|sewa|foundation|"
+        r"sangh|manch|welfare\s+society|cooperative|sahakari)\b",
+        probe,
+    ) or dom.endswith(".org.np"):
+        return "ngo"
+
+    if re.search(
+        r"\b(?:pvt\.?\s*ltd\.?|private\s+limited|p\.?\s*ltd\.?|limited|ltd\.?|"
+        r"inc\.?|corp\.?|company|enterprises|traders|holdings|karkhana|"
+        r"solutions|technologies|hospital|college|school)\b",
+        name_dom,
+    ) or dom.endswith(".com.np"):
+        return "private"
+
+    return "unknown"
+
+
+def classify_apply_route(
+    *,
+    apply_url: str = "",
+    application_email: str = "",
+    contact_phone: str = "",
+    apply_via_portal: bool = False,
+    how_to_apply: str = "",
+    text: str = "",
+) -> tuple[ApplyRouteType, int]:
+    """
+    Classify application route and priority rank:
+      - 'direct' (rank 1): email, phone, external form, employer's site, postal/physical submission
+      - 'portal' (rank 2): must apply through another job portal (apply_via_portal=True)
+      - 'none'   (rank 3): no apply route found
+    """
+    if apply_via_portal:
+        return "portal", 2
+    if (application_email or "").strip() or (contact_phone or "").strip():
+        return "direct", 1
+    if (apply_url or "").strip():
+        return "direct", 1
+    probe = f"{how_to_apply or ''} {(text or '')[:1200]}".lower()
+    if re.search(
+        r"\b(?:submit\s+(?:your|the|bid|proposal|quotation|eoi|rfq|application)\s+(?:to|at|via)|"
+        r"send\s+(?:your\s+)?(?:cv|resume|application|proposal|quotation)|"
+        r"postal\s+address|drop\s+(?:at|in)|sealed\s+(?:envelope|quotation)\s+at|"
+        r"office\s+address|walk[\s-]*in)\b",
+        probe,
+    ):
+        return "direct", 1
+    return "none", 3
+
+
 JOB_CATEGORIES = (
     "IT", "Banking & Finance", "Education", "Health", "NGO/INGO",
     "Engineering", "Sales & Marketing", "Hospitality", "Government",
@@ -603,6 +715,9 @@ class ScoutItem(BaseModel):
     application_email: str = ""
     closing_time: str = ""
     issuing_organization: str = ""
+    issuer_type: str = "unknown"
+    apply_route: str = "none"
+    priority_rank: int = 3
     access_note: str = ""
 
 
@@ -674,6 +789,9 @@ class DraftDocument(BaseModel):
     application_email: Optional[str] = None
     closing_time: Optional[str] = None
     issuing_organization: Optional[str] = None
+    issuer_type: Optional[str] = None
+    apply_route: str = "none"
+    priority_rank: int = 3
     access_note: Optional[str] = None
     missing_apply_url: bool = False
     missing_docs: bool = False

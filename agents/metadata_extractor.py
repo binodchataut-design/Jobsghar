@@ -121,16 +121,20 @@ def detect_notice_subtype(title: str, text: str, reference_number: str = "") -> 
     for scope in scopes:
         if re.search(r"\beoi\b", scope) or "expression of interest" in scope:
             return "eoi"
-        if re.search(r"\brfq\b", scope) or "request for quotation" in scope or "दरभाउपत्र" in scope:
+        if re.search(r"\brfq\b", scope) or "request for quotation" in scope:
             return "rfq"
         if re.search(r"\brfp\b", scope) or "request for proposal" in scope or "प्रस्ताव" in scope:
             return "rfp"
+        if "quotation" in scope or "दरभाउपत्र" in scope:
+            return "quotation"
+        if re.search(r"\bconsultan(?:t|cy|cies)|consulting\b", scope) or "परामर्श" in scope:
+            return "consultancy"
         if re.search(r"\bifb\b", scope) or "invitation for bids" in scope:
             return "ifb"
         if re.search(r"\b(?:bid|ncb|icb)\b", scope) or "बोलपत्र" in scope or "शिलबन्दी" in scope:
             return "bid"
-        if re.search(r"\b(?:tender|procurement)\b", scope):
-            return "tender"
+        if re.search(r"\b(?:tender|procurement|notice)\b", scope):
+            return "other"
     return ""
 
 

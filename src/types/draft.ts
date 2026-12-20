@@ -58,6 +58,9 @@ export interface StagingDraft {
   application_email?: string;
   closing_time?: string;
   issuing_organization?: string;
+  issuer_type?: string;
+  apply_route?: 'direct' | 'portal' | 'none';
+  priority_rank?: number;
   access_note?: string;
   missing_apply_url?: boolean;
   missing_docs?: boolean;

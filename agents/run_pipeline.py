@@ -92,12 +92,19 @@ def write_draft_to_firestore(draft: DraftDocument) -> str:
         "application_email": 160,
         "closing_time": 40,
         "issuing_organization": 160,
+        "issuer_type": 30,
+        "apply_route": 20,
         "access_note": 240,
     }
     for key, max_len in optional_caps.items():
         val = raw.get(key)
         if isinstance(val, str) and val.strip():
             payload[key] = val.strip()[:max_len]
+    if raw.get("priority_rank") is not None:
+        payload["priority_rank"] = int(raw["priority_rank"])
+    if raw.get("type") == "tender":
+        for jf in ("job_type", "experience_level", "skills"):
+            payload.pop(jf, None)
     for list_key in ("document_links", "reference_links"):
         val = raw.get(list_key)
         if isinstance(val, list) and val:
@@ -242,6 +249,9 @@ def run_pipeline(
         f"and discovered {len(scout_items)} candidate items"
     )
 
+    from scout import prioritize_items_for_quota
+
+    scout_items = prioritize_items_for_quota(scout_items)
     staged_drafts: list[DraftDocument] = []
     skipped = 0
 
@@ -269,6 +279,16 @@ def run_pipeline(
             print(
                 f"  [SKIP] {item.type.upper():6s} | {item.source_name[:18]:<18} | "
                 f"{item.title[:44]} -> {ver.reason}"
+            )
+            continue
+
+        if item.type == "tender" and getattr(item, "issuer_type", "") == "government":
+            skipped += 1
+            gov_reason = "skipped: government issuer"
+            skip_reasons_by_source.setdefault(item.source_id, []).append(gov_reason)
+            print(
+                f"  [SKIP] {item.type.upper():6s} | {item.source_name[:18]:<18} | "
+                f"{item.title[:44]} -> {gov_reason}"
             )
             continue
 
@@ -541,6 +561,9 @@ def run_pipeline(
             application_email=written.application_email or None,
             closing_time=written.closing_time or None,
             issuing_organization=written.issuing_organization or None,
+            issuer_type=written.issuer_type or item.issuer_type or None,
+            apply_route=written.apply_route or item.apply_route or "none",
+            priority_rank=int(written.priority_rank or item.priority_rank or 3),
             access_note=written.access_note or None,
             missing_apply_url=written.missing_apply_url,
             missing_docs=written.missing_docs,
@@ -580,6 +603,9 @@ def run_pipeline(
         st = stats_by_id.get(sid)
         if st and st.drafts_created == 0 and not st.last_error:
             st.last_error = f"Filtered: {reasons[0]}"
+
+    # Sort staged_drafts by priority_rank (1=direct, 2=portal, 3=none) before saving latest_drafts.json
+    staged_drafts.sort(key=lambda d: int(getattr(d, "priority_rank", 3) or 3))
 
     # Save local JSON snapshots
     out_json = OUTPUT_DIR / "latest_drafts.json"
@@ -745,6 +771,52 @@ def run_pipeline(
             f"Firestore sync complete: {jobs_count} jobs, {tenders_count} tenders, "
             f"{blogs_count} blogs upserted ({stats_synced} source stats synced)"
         )
+
+    step_summary_path = os.getenv("GITHUB_STEP_SUMMARY", "").strip()
+    if step_summary_path:
+        try:
+            subtype_counts: dict[str, int] = {}
+            route_counts: dict[str, int] = {"direct": 0, "portal": 0, "none": 0}
+            for d in staged_drafts:
+                if d.type == "tender":
+                    st_k = (d.notice_subtype or "other").lower()
+                    subtype_counts[st_k] = subtype_counts.get(st_k, 0) + 1
+                rt = (getattr(d, "apply_route", "none") or "none").lower()
+                route_counts[rt] = route_counts.get(rt, 0) + 1
+
+            skip_tally: dict[str, int] = {
+                "government issuer": 0,
+                "expired": 0,
+                "duplicate": 0,
+                "no apply route": 0,
+                "other": 0,
+            }
+            for reasons in skip_reasons_by_source.values():
+                for r in reasons:
+                    rl = r.lower()
+                    if "government issuer" in rl:
+                        skip_tally["government issuer"] += 1
+                    elif "expired" in rl:
+                        skip_tally["expired"] += 1
+                    elif "duplicate" in rl:
+                        skip_tally["duplicate"] += 1
+                    elif "apply" in rl:
+                        skip_tally["no apply route"] += 1
+                    else:
+                        skip_tally["other"] += 1
+
+            sub_str = ", ".join(f"{k}: {v}" for k, v in sorted(subtype_counts.items())) or "none"
+            lines = [
+                "### JobsGhar Newsroom Run Summary",
+                f"- **Staged ({len(staged_drafts)})**: Jobs={jobs_count}, Tender-notices={tenders_count} ({sub_str}), Blogs={blogs_count}",
+                f"- **By apply_route**: direct={route_counts.get('direct', 0)}, portal={route_counts.get('portal', 0)}, none={route_counts.get('none', 0)}",
+                f"- **Skipped ({skipped})**: government issuer={skip_tally['government issuer']}, expired={skip_tally['expired']}, duplicate={skip_tally['duplicate']}, no apply route={skip_tally['no apply route']}, other={skip_tally['other']}",
+            ]
+            with open(step_summary_path, "a", encoding="utf-8") as sfh:
+                sfh.write("\n".join(lines) + "\n")
+        except Exception:
+            pass
+
     return staged_drafts
 
 

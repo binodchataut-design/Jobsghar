@@ -71,6 +71,7 @@ jobs:
         run: python -m playwright install --with-deps chromium
 
       - name: Check for undefined names (pyflakes)
+        if: ${{ github.event_name != 'schedule' }}
         run: |
           OUT=$(python -m pyflakes agents/*.py || true)
           if [ -n "$OUT" ]; then echo "$OUT"; fi
@@ -80,6 +81,7 @@ jobs:
           fi
 
       - name: Self-tests (no internet needed)
+        if: ${{ github.event_name != 'schedule' }}
         run: python -m pytest agents/tests -q
 
       - name: Check Firebase Bot & Gemini credentials before a live run
