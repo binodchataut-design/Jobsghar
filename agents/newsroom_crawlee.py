@@ -246,7 +246,9 @@ def stage_items_to_firestore(items: list[IngestItem], sa_json: str) -> int:
 
 
 async def fetch_with_playwright_details(
-    url: str, timeout_ms: int = 20000
+    url: str,
+    timeout_ms: int = 20000,
+    xhr_json_out: Optional[list[dict[str, Any]]] = None,
 ) -> tuple[str, Optional[int], str, int]:
     """Playwright fallback used only for SPA / bot-blocked portals, returning (html, status, final_url, ms)."""
     t0 = time.monotonic()
@@ -259,6 +261,45 @@ async def fetch_with_playwright_details(
             browser = await p.chromium.launch(headless=True)
             try:
                 page = await browser.new_page()
+                if xhr_json_out is not None:
+                    seen_xhr: set[str] = set()
+
+                    async def _on_response(response: Any) -> None:
+                        if len(xhr_json_out) >= 20:
+                            return
+                        try:
+                            req = response.request
+                            if getattr(req, "resource_type", "") not in ("xhr", "fetch"):
+                                return
+                            ctype = str(response.headers.get("content-type", "")).lower()
+                            if "json" not in ctype:
+                                return
+                            resp_url = str(response.url or "")
+                            if not resp_url or resp_url in seen_xhr:
+                                return
+                            seen_xhr.add(resp_url)
+                            clen_hdr = response.headers.get("content-length")
+                            size_bytes: Optional[int] = None
+                            if clen_hdr and str(clen_hdr).isdigit():
+                                size_bytes = int(clen_hdr)
+                            else:
+                                try:
+                                    body = await response.body()
+                                    size_bytes = len(body)
+                                except Exception:
+                                    size_bytes = None
+                            xhr_json_out.append(
+                                {
+                                    "url": resp_url[:500],
+                                    "status": int(response.status),
+                                    "bytes": size_bytes,
+                                }
+                            )
+                        except Exception:
+                            return
+
+                    page.on("response", _on_response)
+
                 resp = await page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
                 await page.wait_for_timeout(1200)
                 status = resp.status if resp is not None else None
@@ -272,9 +313,25 @@ async def fetch_with_playwright_details(
         return "", None, url, int((time.monotonic() - t0) * 1000)
 
 
+async def _call_playwright_details(
+    url: str,
+    timeout_ms: int = 20000,
+    xhr_json_out: Optional[list[dict[str, Any]]] = None,
+) -> tuple[str, Optional[int], str, int]:
+    """Call fetch_with_playwright_details, staying compatible with 2-arg test monkeypatches."""
+    import inspect
+
+    sig = inspect.signature(fetch_with_playwright_details)
+    if "xhr_json_out" in sig.parameters:
+        return await fetch_with_playwright_details(
+            url, timeout_ms=timeout_ms, xhr_json_out=xhr_json_out
+        )
+    return await fetch_with_playwright_details(url, timeout_ms=timeout_ms)
+
+
 async def fetch_with_playwright_fallback(url: str, timeout_ms: int = 20000) -> str:
     """Playwright fallback used only for SPA / bot-blocked portals."""
-    content, _, _, _ = await fetch_with_playwright_details(url, timeout_ms=timeout_ms)
+    content, _, _, _ = await _call_playwright_details(url, timeout_ms=timeout_ms)
     return content
 
 
@@ -649,6 +706,117 @@ def _extract_page_preview(html: str) -> tuple[str, str]:
     return page_title, text[:300]
 
 
+_NAV_CANDIDATE_KEYWORDS = (
+    "विज्ञापन",
+    "सूचना",
+    "नोटिस",
+    "notice",
+    "advertisement",
+    "vacancy",
+    "tender",
+    "bid",
+    "projects",
+    "pdf",
+)
+
+
+def collect_zero_item_link_diagnostics(
+    html: str,
+    base_url: str,
+    source: dict[str, Any],
+) -> dict[str, Any]:
+    """Collect anchors_sample, nav_candidates, and clickable_without_href for 0-item sources."""
+    if not html:
+        return {
+            "anchors_sample": [],
+            "nav_candidates": [],
+            "clickable_without_href": {"count": 0, "sample_texts": []},
+        }
+
+    soup = BeautifulSoup(html, "lxml")
+    base_host = (urlparse(base_url).hostname or "").lower()
+
+    list_sel = (source.get("list_container_selector") or "").strip()
+    in_container_ids: set[int] = set()
+    if list_sel:
+        try:
+            for container in soup.select(list_sel):
+                for a in container.select("a[href]"):
+                    in_container_ids.add(id(a))
+        except Exception:
+            pass
+
+    link_sel = (source.get("link_selector") or "").strip()
+    matched_selector_ids: set[int] = set()
+    if link_sel:
+        try:
+            for el in soup.select(link_sel):
+                matched_selector_ids.add(id(el))
+        except Exception:
+            pass
+
+    same_site_entries: list[dict[str, Any]] = []
+    external_entries: list[dict[str, Any]] = []
+    nav_candidates: list[dict[str, Any]] = []
+    seen_hrefs: set[str] = set()
+
+    for a in soup.select("a[href]"):
+        raw_href = (a.get("href") or "").strip()
+        if not raw_href or raw_href.startswith(("#", "javascript:")):
+            continue
+        abs_href = urljoin(base_url, raw_href)
+        if abs_href in seen_hrefs:
+            continue
+        seen_hrefs.add(abs_href)
+
+        text = " ".join(a.get_text(" ", strip=True).split())[:80]
+        entry = {
+            "text": text,
+            "href": abs_href[:400],
+            "in_container": id(a) in in_container_ids,
+            "matches_link_selector": id(a) in matched_selector_ids,
+        }
+
+        cand_host = (urlparse(abs_href).hostname or "").lower()
+        if _same_site_host(cand_host, base_host):
+            same_site_entries.append(entry)
+        else:
+            external_entries.append(entry)
+
+        hay_lower = f"{text} {abs_href}".lower()
+        if len(nav_candidates) < 80 and any(kw in hay_lower for kw in _NAV_CANDIDATE_KEYWORDS):
+            nav_candidates.append(entry)
+
+    anchors_sample = (same_site_entries + external_entries)[:80]
+
+    clickable_elements: list[Any] = []
+    seen_click_ids: set[int] = set()
+    for el in soup.select("[role='link'], [onclick]"):
+        if el.has_attr("href"):
+            continue
+        if id(el) in seen_click_ids:
+            continue
+        seen_click_ids.add(id(el))
+        clickable_elements.append(el)
+
+    sample_texts: list[str] = []
+    for el in clickable_elements:
+        txt = " ".join(el.get_text(" ", strip=True).split())[:80]
+        if txt:
+            sample_texts.append(txt)
+            if len(sample_texts) >= 20:
+                break
+
+    return {
+        "anchors_sample": anchors_sample,
+        "nav_candidates": nav_candidates,
+        "clickable_without_href": {
+            "count": len(clickable_elements),
+            "sample_texts": sample_texts,
+        },
+    }
+
+
 def classify_zero_reason(stats: dict[str, Any]) -> Optional[str]:
     """Classify why a source ended with 0 staged items."""
     if int(stats.get("items_staged") or 0) > 0:
@@ -729,6 +897,7 @@ async def crawl_sources(
         dropped_duplicate = 0
         dropped_allowlist = 0
         dropped_empty_body = 0
+        xhr_json_urls: list[dict[str, Any]] = []
 
         if mode == "http":
             crawler = BeautifulSoupCrawler(
@@ -739,7 +908,7 @@ async def crawl_sources(
 
             @crawler.router.default_handler
             async def handle_page(context: BeautifulSoupCrawlingContext) -> None:
-                nonlocal mode, main_http_status, main_final_url, main_fetch_time_ms
+                nonlocal mode, main_http_status, main_final_url
                 nonlocal main_response_bytes, main_html, anchor_links_found
                 nonlocal kept_after_link_selector, detail_urls_selected, detail_pages_fetched
                 nonlocal detail_fetch_errors, pdfs_found, dropped_duplicate
@@ -845,7 +1014,9 @@ async def crawl_sources(
             main_fetch_time_ms = int((time.monotonic() - t_crawl) * 1000)
 
         if mode.startswith("playwright") and not src_items:
-            listing_html, pw_status, pw_final_url, pw_ms = await fetch_with_playwright_details(src_url)
+            listing_html, pw_status, pw_final_url, pw_ms = await _call_playwright_details(
+                src_url, xhr_json_out=xhr_json_urls
+            )
             if pw_status is not None or main_http_status is None:
                 main_http_status = pw_status
             if pw_final_url:
@@ -869,7 +1040,7 @@ async def crawl_sources(
                     if len(src_items) >= per_source_limit:
                         break
                     detail_pages_fetched += 1
-                    detail_html, detail_status, _, _ = await fetch_with_playwright_details(detail_url)
+                    detail_html, detail_status, _, _ = await _call_playwright_details(detail_url)
                     if not detail_html or (detail_status is not None and detail_status >= 400):
                         detail_fetch_errors += 1
                         continue
@@ -930,6 +1101,12 @@ async def crawl_sources(
             page_title, page_text_preview = _extract_page_preview(main_html)
             stat_entry["page_title"] = page_title
             stat_entry["page_text_preview"] = page_text_preview
+            link_diag = collect_zero_item_link_diagnostics(main_html, main_final_url, src)
+            stat_entry["anchors_sample"] = link_diag["anchors_sample"]
+            stat_entry["nav_candidates"] = link_diag["nav_candidates"]
+            stat_entry["clickable_without_href"] = link_diag["clickable_without_href"]
+            if mode.startswith("playwright"):
+                stat_entry["xhr_json_urls"] = xhr_json_urls[:20]
             zero_reason = classify_zero_reason(stat_entry)
             stat_entry["zero_reason"] = zero_reason
         else:
@@ -975,6 +1152,45 @@ def deduplicate_items(items: list[IngestItem]) -> list[IngestItem]:
     return unique
 
 
+MAX_SUMMARY_JSON_BYTES = 300_000
+
+
+def _enforce_summary_size_cap(summary: dict[str, Any], max_bytes: int = MAX_SUMMARY_JSON_BYTES) -> dict[str, Any]:
+    """Ensure summary JSON stays under ~300 kB, recording truncation metadata if trimmed."""
+    def _byte_len(obj: dict[str, Any]) -> int:
+        return len(json.dumps(obj, ensure_ascii=False, indent=2).encode("utf-8"))
+
+    if _byte_len(summary) <= max_bytes:
+        summary["truncated"] = False
+        return summary
+
+    summary["truncated"] = True
+    summary["truncation_note"] = f"Summary JSON trimmed to stay under {max_bytes} bytes"
+
+    for s in summary.get("source_stats", []):
+        if isinstance(s.get("anchors_sample"), list) and len(s["anchors_sample"]) > 25:
+            s["anchors_sample"] = s["anchors_sample"][:25]
+        if isinstance(s.get("nav_candidates"), list) and len(s["nav_candidates"]) > 25:
+            s["nav_candidates"] = s["nav_candidates"][:25]
+        if isinstance(s.get("xhr_json_urls"), list) and len(s["xhr_json_urls"]) > 10:
+            s["xhr_json_urls"] = s["xhr_json_urls"][:10]
+    if _byte_len(summary) <= max_bytes:
+        return summary
+
+    for item in summary.get("items", []):
+        if isinstance(item.get("summary_en"), str) and len(item["summary_en"]) > 800:
+            item["summary_en"] = item["summary_en"][:800] + "..."
+    if _byte_len(summary) <= max_bytes:
+        return summary
+
+    for s in summary.get("source_stats", []):
+        if isinstance(s.get("anchors_sample"), list):
+            s["anchors_sample"] = s["anchors_sample"][:10]
+        if isinstance(s.get("nav_candidates"), list):
+            s["nav_candidates"] = s["nav_candidates"][:10]
+    return summary
+
+
 def build_ingest_summary(
     *,
     dry_run: bool,
@@ -991,7 +1207,7 @@ def build_ingest_summary(
                 f"{s.get('source_id')}: staged 0 items "
                 f"(HTTP {s.get('http_status')}, zero_reason={s.get('zero_reason')})"
             )
-    return {
+    summary: dict[str, Any] = {
         "dry_run": dry_run,
         "limit": limit,
         "sources_checked": sources_checked,
@@ -1000,6 +1216,7 @@ def build_ingest_summary(
         "source_stats": stats,
         "items": [asdict(i) for i in items],
     }
+    return _enforce_summary_size_cap(summary)
 
 
 def main(argv: Optional[list[str]] = None) -> int:

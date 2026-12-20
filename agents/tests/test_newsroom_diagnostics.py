@@ -178,3 +178,87 @@ def test_crawl_sources_empty_html_and_duplicates(monkeypatch):
     assert stats[2]["items_staged"] == 0
     assert stats[2]["dropped_by_filter"]["duplicate"] == 1
     assert stats[2]["zero_reason"] == "all_duplicates"
+
+
+def test_collect_zero_item_link_diagnostics_html_fixture():
+    html = """
+    <html>
+      <body>
+        <header>
+          <a href="https://external.example.com/partner">Partner Portal</a>
+          <a href="/about">About Us</a>
+          <a href="/सूचना-पाटी">नयाँ सूचना</a>
+        </header>
+        <main id="content">
+          <div class="notice-list">
+            <a href="/notice/2026-01" class="notice-link">विज्ञापन नं. ०१/२०८३</a>
+            <a href="/files/tor.pdf" class="plain-link">Download ToR PDF</a>
+          </div>
+          <button onclick="openNotice(42)">View Tender Details</button>
+          <span role="link" onclick="goNext()">Next Page</span>
+        </main>
+      </body>
+    </html>
+    """
+    source = {
+        "id": "psc-test",
+        "list_container_selector": ".notice-list",
+        "link_selector": "a.notice-link",
+    }
+    diag = nc.collect_zero_item_link_diagnostics(html, "https://psc.gov.np/", source)
+
+    anchors = diag["anchors_sample"]
+    by_href = {a["href"]: a for a in anchors}
+
+    # Same-site anchors appear before external anchors
+    assert anchors[0]["href"].startswith("https://psc.gov.np/")
+    assert anchors[-1]["href"] == "https://external.example.com/partner"
+
+    # In-container vs outside, matching link_selector vs not
+    assert by_href["https://psc.gov.np/notice/2026-01"]["in_container"] is True
+    assert by_href["https://psc.gov.np/notice/2026-01"]["matches_link_selector"] is True
+
+    assert by_href["https://psc.gov.np/files/tor.pdf"]["in_container"] is True
+    assert by_href["https://psc.gov.np/files/tor.pdf"]["matches_link_selector"] is False
+
+    assert by_href["https://psc.gov.np/about"]["in_container"] is False
+    assert by_href["https://psc.gov.np/about"]["matches_link_selector"] is False
+
+    # nav_candidates captures Nepali & English keywords
+    nav_hrefs = {n["href"] for n in diag["nav_candidates"]}
+    assert "https://psc.gov.np/notice/2026-01" in nav_hrefs
+    assert "https://psc.gov.np/files/tor.pdf" in nav_hrefs
+    assert "https://psc.gov.np/सूचना-पाटी" in nav_hrefs
+    assert "https://psc.gov.np/about" not in nav_hrefs
+
+    # clickable_without_href counts role=link and onclick elements without href
+    clickable = diag["clickable_without_href"]
+    assert clickable["count"] == 2
+    assert clickable["sample_texts"] == ["View Tender Details", "Next Page"]
+
+
+def test_enforce_summary_size_cap_truncates_large_payload():
+    big_anchors = [
+        {"text": f"Link {i} " + ("x" * 60), "href": f"https://psc.gov.np/n/{i}", "in_container": True, "matches_link_selector": False}
+        for i in range(80)
+    ]
+    summary = nc.build_ingest_summary(
+        dry_run=True,
+        limit=2,
+        sources_checked=1,
+        items=[],
+        stats=[
+            {
+                "source_id": "huge",
+                "items_staged": 0,
+                "http_status": 200,
+                "zero_reason": "no_matching_links",
+                "anchors_sample": big_anchors * 20,
+                "nav_candidates": big_anchors * 20,
+            }
+        ],
+    )
+    assert summary["truncated"] is True
+    assert "truncation_note" in summary
+    assert len(summary["source_stats"][0]["anchors_sample"]) <= 25
+
