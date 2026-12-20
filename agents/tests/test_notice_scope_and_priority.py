@@ -17,15 +17,55 @@ FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
 
 
 def test_classify_issuer_all_categories():
-    assert classify_issuer("Himalayan Tech Pvt. Ltd.", "himalayantech.com.np", "") == "private"
+    # Bug-fix regressions from body text
+    assert (
+        classify_issuer(
+            "ABC Construction Pvt. Ltd.",
+            "abcconstruction.com",
+            "Request for Bids\nRoad works in Koshi Province, 5% commission basis.",
+        )
+        == "private"
+    )
+    assert (
+        classify_issuer(
+            "Sunrise Foods Pvt Ltd",
+            "sunrisefoods.com",
+            "Procurement Notice\nSuppliers must be registered with the Ministry of Industry as required.",
+        )
+        == "private"
+    )
+    assert (
+        classify_issuer(
+            "Himalayan Agro Pvt. Ltd.",
+            "himalayanagro.com",
+            "Tender Notice\nBidders who wish to participate may submit proposals.",
+        )
+        == "private"
+    )
+    assert classify_issuer("Rukum East Hospital", "", "") == "unknown"
+
+    # Explicit issuer labels & standard cases
+    assert classify_issuer("Kathmandu Metropolitan City", "kathmandu.gov.np", "") == "government"
+    assert classify_issuer("Rukum East Hospital", "", "Public Entity: Rukum East Hospital") == "government"
+    assert (
+        classify_issuer(
+            "Nepal Traders Company",
+            "nepaltraders.com",
+            "Supply of Goods\nThis notice covers Province deliveries, Ministry registration, commission terms, and bidders who apply.",
+        )
+        == "private"
+    )
+    assert classify_issuer("Nabil Bank Limited", "nabilbank.com", "") == "bank"
+    assert classify_issuer("Heifer International Nepal", "heifernepal.org", "") == "ingo"
+    assert classify_issuer("Plan International Nepal", "plan-international.org", "") == "ingo"
+    assert classify_issuer("UNDP Nepal", "undp.org", "") == "un"
+    assert classify_issuer("World Health Organization", "", "") == "un"
     assert classify_issuer("PACE-Nepal", "pacenepal.org", "") == "ngo"
     assert classify_issuer("Caritas Nepal", "caritasnepal.org", "international NGO") == "ingo"
-    assert classify_issuer("Heifer International Nepal", "heifernepal.org", "") == "ingo"
-    assert classify_issuer("UNDP Nepal", "undp.org", "") == "un"
-    assert classify_issuer("Nabil Bank Limited", "nabilbank.com", "") == "bank"
     assert classify_issuer("Ministry of Health", "mohp.gov.np", "") == "government"
     assert classify_issuer("Chhatrakot Rural Municipality", "example.org", "") == "government"
     assert classify_issuer("Some Body", "example.gov.np", "") == "government"
+    assert classify_issuer("", "", "") == "unknown"
     assert classify_issuer("XYZ Entity", "example.org", "general notice") == "unknown"
 
 

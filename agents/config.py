@@ -376,10 +376,43 @@ _UN_DOMAINS = (
 )
 
 
+_ISSUER_LABEL_RE = re.compile(
+    r"(?im)^\s*(?:public\s+entity|procuring\s+entity|issued\s+by|notice\s+from|issuing\s+organization|organization|company|employer)\s*[:\-]\s*([^\n]{2,140})"
+)
+
+_UN_ACRONYM_RE = re.compile(
+    r"\b(?:UNDP|UNICEF|UNFPA|UNHCR|WFP|WHO|ILO|UNESCO|FAO|UNOPS|IOM)\b"
+)
+_UN_FULLNAME_RE = re.compile(
+    r"\b(?:united\s+nations|world\s+health\s+organization|world\s+food\s+programme|"
+    r"international\s+labour\s+organization|un\s+women)\b",
+    re.I,
+)
+
+
+def _extract_issuer_text_signals(text: str) -> str:
+    """Extract only explicit issuer labels (e.g. 'Public Entity: ...') and the first heading line."""
+    if not text:
+        return ""
+    parts: list[str] = []
+    for m in _ISSUER_LABEL_RE.finditer(text[:2000]):
+        parts.append(m.group(0).strip())
+    first_line = ""
+    for line in text.splitlines():
+        s = line.strip().lstrip("#").strip()
+        if s:
+            first_line = s[:160]
+            break
+    if first_line:
+        parts.append(first_line)
+    return " | ".join(parts)
+
+
 def classify_issuer(name: str, domain: str = "", text: str = "") -> IssuerType:
     """
     Classify notice/job issuer into:
     private | ngo | ingo | un | bank | government | unknown.
+    Inspects issuer name, domain, explicit issuer labels, and first heading line (never arbitrary body words).
     """
     dom = (domain or "").strip().lower()
     if "://" in dom:
@@ -393,23 +426,23 @@ def classify_issuer(name: str, domain: str = "", text: str = "") -> IssuerType:
     if any(dom == u or dom.endswith("." + u) for u in _UN_DOMAINS):
         return "un"
 
-    name_dom = f"{name or ''} {dom}".lower()
-    probe = f"{name_dom} {(text or '')[:1000].lower()}"
+    issuer_signals = _extract_issuer_text_signals(text)
+    scope_raw = f"{name or ''} {dom} {issuer_signals}".strip()
+    scope_low = scope_raw.lower()
+    name_dom_low = f"{name or ''} {dom}".lower()
+    name_low = (name or "").lower()
 
     if re.search(
         r"\b(?:government\s+of\s+nepal|nepal\s+government|ministry|department\s+of|"
         r"commission|municipality|rural\s+municipality|metropolitan|sub-?metropolitan|"
-        r"province|provincial|public\s+entity|district\s+(?:office|administration|hospital|court)|"
+        r"province|provincial\s+office|public\s+entity|district\s+(?:office|administration|hospital|court)|"
         r"government\s+(?:hospital|university|school|college)|tribhuvan\s+university|"
         r"nepal\s+police|nepal\s+army|armed\s+police|lok\s+sewa|ppmo|bolpatra)\b",
-        probe,
+        scope_low,
     ):
         return "government"
 
-    if re.search(
-        r"\b(?:united\s+nations|undp|unicef|unfpa|unhcr|wfp|who|ilo|unesco|fao|unops|iom|un\s+women)\b",
-        probe,
-    ):
+    if _UN_ACRONYM_RE.search(f"{name or ''} {issuer_signals}") or _UN_FULLNAME_RE.search(scope_low):
         return "un"
 
     if re.search(
@@ -417,30 +450,30 @@ def classify_issuer(name: str, domain: str = "", text: str = "") -> IssuerType:
         r"save\s+the\s+children|plan\s+international|world\s+vision|mercy\s+corps|"
         r"helvetas|snv|wateraid|actionaid|habitat\s+for\s+humanity|lutheran\s+world|"
         r"good\s+neighbors|international\s+ngo|ingo)\b",
-        probe,
+        scope_low,
     ):
         return "ingo"
 
     if re.search(
         r"\b(?:bank|microfinance|laghubitta|finance\s+limited|insurance|remit|"
         r"securities|capital\s+limited)\b",
-        name_dom,
+        scope_low,
     ):
         return "bank"
 
     if re.search(
         r"\b(?:pace[\s-]*nepal|ngo|non[\s-]*governmental|samaj|sewa|foundation|"
         r"sangh|manch|welfare\s+society|cooperative|sahakari)\b",
-        probe,
+        scope_low,
     ) or dom.endswith(".org.np"):
         return "ngo"
 
     if re.search(
-        r"\b(?:pvt\.?\s*ltd\.?|private\s+limited|p\.?\s*ltd\.?|limited|ltd\.?|"
-        r"inc\.?|corp\.?|company|enterprises|traders|holdings|karkhana|"
-        r"solutions|technologies|hospital|college|school)\b",
-        name_dom,
-    ) or dom.endswith(".com.np"):
+        r"\b(?:pvt\.?\s*ltd\.?|private\s+limited|p\.?\s*ltd\.?|pvt\.?|limited|ltd\.?|"
+        r"inc\.?|corp\.?|corporation|co\.?|company|group|industries|traders|"
+        r"enterprises|suppliers|holdings|karkhana)\b",
+        name_low,
+    ) or (name_dom_low.strip() and re.search(r"\b(?:pvt\.?\s*ltd\.?|private\s+limited|ltd\.?|limited)\b", scope_low)):
         return "private"
 
     return "unknown"
