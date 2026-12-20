@@ -257,6 +257,7 @@ class WriterSeoOutput(BaseModel):
     closing_time: str = ""
     issuing_organization: str = ""
     issuer_type: str = "unknown"
+    work_type: str = ""
     apply_route: str = "none"
     priority_rank: int = 3
     access_note: str = ""
@@ -686,7 +687,7 @@ def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: 
             re.I,
         )
     )
-    from config import classify_apply_route, classify_issuer
+    from config import classify_apply_route, classify_issuer, classify_work_type
 
     eff_issuer_type = classify_issuer(eff_entity, item.source_url, item.raw_text)
     route, rank = classify_apply_route(
@@ -732,6 +733,7 @@ def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: 
         closing_time=item.closing_time or "",
         issuing_organization=item.issuing_organization or eff_entity,
         issuer_type=eff_issuer_type,
+        work_type=getattr(item, "work_type", "") or classify_work_type(eff_title, item.raw_text),
         apply_route=route,
         priority_rank=rank,
         access_note=item.access_note or "",

@@ -93,6 +93,7 @@ def write_draft_to_firestore(draft: DraftDocument) -> str:
         "closing_time": 40,
         "issuing_organization": 160,
         "issuer_type": 30,
+        "work_type": 30,
         "apply_route": 20,
         "access_note": 240,
     }
@@ -291,6 +292,21 @@ def run_pipeline(
                 f"{item.title[:44]} -> {gov_reason}"
             )
             continue
+
+        if item.type == "tender":
+            from config import classify_work_type
+
+            wt = getattr(item, "work_type", "") or classify_work_type(item.title, item.raw_text)
+            item.work_type = wt
+            if wt == "civil_works":
+                skipped += 1
+                cw_reason = "skipped: construction/civil works"
+                skip_reasons_by_source.setdefault(item.source_id, []).append(cw_reason)
+                print(
+                    f"  [SKIP] {item.type.upper():6s} | {item.source_name[:18]:<18} | "
+                    f"{item.title[:44]} -> {cw_reason}"
+                )
+                continue
 
         notes = list(ver.confidence_notes)
 
@@ -562,6 +578,7 @@ def run_pipeline(
             closing_time=written.closing_time or None,
             issuing_organization=written.issuing_organization or None,
             issuer_type=written.issuer_type or item.issuer_type or None,
+            work_type=written.work_type or item.work_type or None,
             apply_route=written.apply_route or item.apply_route or "none",
             priority_rank=int(written.priority_rank or item.priority_rank or 3),
             access_note=written.access_note or None,
@@ -786,6 +803,7 @@ def run_pipeline(
 
             skip_tally: dict[str, int] = {
                 "government issuer": 0,
+                "construction/civil works": 0,
                 "expired": 0,
                 "duplicate": 0,
                 "no apply route": 0,
@@ -796,6 +814,8 @@ def run_pipeline(
                     rl = r.lower()
                     if "government issuer" in rl:
                         skip_tally["government issuer"] += 1
+                    elif "construction/civil works" in rl or "civil_works" in rl:
+                        skip_tally["construction/civil works"] += 1
                     elif "expired" in rl:
                         skip_tally["expired"] += 1
                     elif "duplicate" in rl:
@@ -810,7 +830,7 @@ def run_pipeline(
                 "### JobsGhar Newsroom Run Summary",
                 f"- **Staged ({len(staged_drafts)})**: Jobs={jobs_count}, Tender-notices={tenders_count} ({sub_str}), Blogs={blogs_count}",
                 f"- **By apply_route**: direct={route_counts.get('direct', 0)}, portal={route_counts.get('portal', 0)}, none={route_counts.get('none', 0)}",
-                f"- **Skipped ({skipped})**: government issuer={skip_tally['government issuer']}, expired={skip_tally['expired']}, duplicate={skip_tally['duplicate']}, no apply route={skip_tally['no apply route']}, other={skip_tally['other']}",
+                f"- **Skipped ({skipped})**: government issuer={skip_tally['government issuer']}, construction/civil works={skip_tally['construction/civil works']}, expired={skip_tally['expired']}, duplicate={skip_tally['duplicate']}, no apply route={skip_tally['no apply route']}, other={skip_tally['other']}",
             ]
             with open(step_summary_path, "a", encoding="utf-8") as sfh:
                 sfh.write("\n".join(lines) + "\n")

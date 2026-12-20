@@ -377,7 +377,7 @@ _UN_DOMAINS = (
 
 
 _ISSUER_LABEL_RE = re.compile(
-    r"(?im)^\s*(?:public\s+entity|procuring\s+entity|issued\s+by|notice\s+from|issuing\s+organization|organization|company|employer)\s*[:\-]\s*([^\n]{2,140})"
+    r"(?im)^\s*(public\s+entity|procuring\s+entity|issued\s+by|notice\s+from|issuing\s+organization)\s*[:\-]\s*([^\n]{1,120})"
 )
 
 _UN_ACRONYM_RE = re.compile(
@@ -388,31 +388,68 @@ _UN_FULLNAME_RE = re.compile(
     r"international\s+labour\s+organization|un\s+women)\b",
     re.I,
 )
+_GOV_NAME_RE = re.compile(
+    r"\b(?:government\s+of(?:\s+nepal)?|nepal\s+government|provincial\s+government|"
+    r"ministry|department\s+of|commission|municipality|rural\s+municipality|"
+    r"metropolitan|sub-?metropolitan|province\s+office|provincial\s+office|"
+    r"public\s+entity|district\s+(?:office|administration|hospital|court)|"
+    r"government\s+(?:hospital|university|school|college)|tribhuvan\s+university|"
+    r"nepal\s+police|nepal\s+army|armed\s+police|lok\s+sewa|ppmo|bolpatra)\b",
+    re.I,
+)
+_PRIVATE_NAME_RE = re.compile(
+    r"\b(?:pvt\.?\s*ltd\.?|private\s+limited|p\.?\s*ltd\.?|pvt\.?|limited|ltd\.?|"
+    r"inc\.?|corp\.?|corporation|co\.?|company|group|industries|traders|"
+    r"enterprises|suppliers|holdings|karkhana)\b",
+    re.I,
+)
+_INGO_RE = re.compile(
+    r"\b(?:heifer|caritas|adra|catholic\s+relief|crs\s+nepal|oxfam|care\s+nepal|"
+    r"save\s+the\s+children|plan\s+international|world\s+vision|mercy\s+corps|"
+    r"helvetas|snv|wateraid|actionaid|habitat\s+for\s+humanity|lutheran\s+world|"
+    r"good\s+neighbors|international\s+ngo|ingo)\b",
+    re.I,
+)
+_BANK_RE = re.compile(
+    r"\b(?:bank|microfinance|laghubitta|finance\s+limited|insurance|remit|"
+    r"securities|capital\s+limited)\b",
+    re.I,
+)
+_NGO_RE = re.compile(
+    r"\b(?:pace[\s-]*nepal|ngo|non[\s-]*governmental|samaj|sewa|foundation|"
+    r"sangh|manch|welfare\s+society|red\s+cross\s+society|cooperative|sahakari)\b",
+    re.I,
+)
 
 
-def _extract_issuer_text_signals(text: str) -> str:
-    """Extract only explicit issuer labels (e.g. 'Public Entity: ...') and the first heading line."""
+def _extract_issuer_text_signals(text: str) -> list[tuple[str, str]]:
+    """Extract (label_key, value_up_to_120_chars) from explicit issuer labels in text."""
     if not text:
-        return ""
-    parts: list[str] = []
+        return []
+    out: list[tuple[str, str]] = []
     for m in _ISSUER_LABEL_RE.finditer(text[:2000]):
-        parts.append(m.group(0).strip())
-    first_line = ""
-    for line in text.splitlines():
+        out.append((m.group(1).strip().lower(), m.group(2).strip()[:120]))
+    return out
+
+
+def _first_heading_line(text: str) -> str:
+    """Return the first non-empty line only if <= 120 chars; empty string otherwise."""
+    for line in (text or "").splitlines():
         s = line.strip().lstrip("#").strip()
         if s:
-            first_line = s[:160]
-            break
-    if first_line:
-        parts.append(first_line)
-    return " | ".join(parts)
+            return s if len(s) <= 120 else ""
+    return ""
 
 
 def classify_issuer(name: str, domain: str = "", text: str = "") -> IssuerType:
     """
-    Classify notice/job issuer into:
-    private | ngo | ingo | un | bank | government | unknown.
-    Inspects issuer name, domain, explicit issuer labels, and first heading line (never arbitrary body words).
+    Classify notice/job issuer in strict priority order:
+      (a) .gov.np -> government; UN domain -> un
+      (b) government keywords in issuer NAME -> government
+      (c) clear private company marker in issuer NAME (with no gov keyword) -> private
+      (d) bank / INGO / NGO / UN detection on NAME and DOMAIN
+      (e) only when NAME is empty or unknown: explicit issuer LABELS (value <= 120 chars),
+          or first heading line (<= 120 chars) ONLY when NAME is empty (gov/UN/INGO only).
     """
     dom = (domain or "").strip().lower()
     if "://" in dom:
@@ -421,62 +458,130 @@ def classify_issuer(name: str, domain: str = "", text: str = "") -> IssuerType:
     if dom.startswith("www."):
         dom = dom[4:]
 
+    # (a) Domain checks
     if dom.endswith(".gov.np") or ".gov.np" in dom:
         return "government"
     if any(dom == u or dom.endswith("." + u) for u in _UN_DOMAINS):
         return "un"
 
-    issuer_signals = _extract_issuer_text_signals(text)
-    scope_raw = f"{name or ''} {dom} {issuer_signals}".strip()
-    scope_low = scope_raw.lower()
-    name_dom_low = f"{name or ''} {dom}".lower()
-    name_low = (name or "").lower()
+    clean_name = (name or "").strip()
+    name_dom = f"{clean_name} {dom}".strip()
 
-    if re.search(
-        r"\b(?:government\s+of\s+nepal|nepal\s+government|ministry|department\s+of|"
-        r"commission|municipality|rural\s+municipality|metropolitan|sub-?metropolitan|"
-        r"province|provincial\s+office|public\s+entity|district\s+(?:office|administration|hospital|court)|"
-        r"government\s+(?:hospital|university|school|college)|tribhuvan\s+university|"
-        r"nepal\s+police|nepal\s+army|armed\s+police|lok\s+sewa|ppmo|bolpatra)\b",
-        scope_low,
-    ):
+    # (b) Government keywords in issuer NAME
+    if clean_name and _GOV_NAME_RE.search(clean_name):
         return "government"
 
-    if _UN_ACRONYM_RE.search(f"{name or ''} {issuer_signals}") or _UN_FULLNAME_RE.search(scope_low):
-        return "un"
+    # (c) Bank / INGO / NGO / UN on NAME and DOMAIN (before generic Limited/Pvt so 'Nabil Bank Limited' -> 'bank')
+    if name_dom:
+        if _UN_ACRONYM_RE.search(clean_name) or _UN_FULLNAME_RE.search(name_dom):
+            return "un"
+        if _INGO_RE.search(name_dom):
+            return "ingo"
+        if _BANK_RE.search(name_dom):
+            return "bank"
+        if _NGO_RE.search(name_dom) or dom.endswith(".org.np"):
+            return "ngo"
 
-    if re.search(
-        r"\b(?:heifer|caritas|adra|catholic\s+relief|crs\s+nepal|oxfam|care\s+nepal|"
-        r"save\s+the\s+children|plan\s+international|world\s+vision|mercy\s+corps|"
-        r"helvetas|snv|wateraid|actionaid|habitat\s+for\s+humanity|lutheran\s+world|"
-        r"good\s+neighbors|international\s+ngo|ingo)\b",
-        scope_low,
-    ):
-        return "ingo"
-
-    if re.search(
-        r"\b(?:bank|microfinance|laghubitta|finance\s+limited|insurance|remit|"
-        r"securities|capital\s+limited)\b",
-        scope_low,
-    ):
-        return "bank"
-
-    if re.search(
-        r"\b(?:pace[\s-]*nepal|ngo|non[\s-]*governmental|samaj|sewa|foundation|"
-        r"sangh|manch|welfare\s+society|cooperative|sahakari)\b",
-        scope_low,
-    ) or dom.endswith(".org.np"):
-        return "ngo"
-
-    if re.search(
-        r"\b(?:pvt\.?\s*ltd\.?|private\s+limited|p\.?\s*ltd\.?|pvt\.?|limited|ltd\.?|"
-        r"inc\.?|corp\.?|corporation|co\.?|company|group|industries|traders|"
-        r"enterprises|suppliers|holdings|karkhana)\b",
-        name_low,
-    ) or (name_dom_low.strip() and re.search(r"\b(?:pvt\.?\s*ltd\.?|private\s+limited|ltd\.?|limited)\b", scope_low)):
+    # (d) Clear private company marker in issuer NAME (no gov keyword in name -> body text never overrides)
+    if clean_name and _PRIVATE_NAME_RE.search(clean_name):
         return "private"
 
+    # (e) Only when name is empty or still unknown: explicit issuer labels in text
+    for lbl_key, lbl_val in _extract_issuer_text_signals(text):
+        if lbl_key in ("public entity", "procuring entity") or _GOV_NAME_RE.search(lbl_val):
+            return "government"
+        if _UN_ACRONYM_RE.search(lbl_val) or _UN_FULLNAME_RE.search(lbl_val):
+            return "un"
+        if _INGO_RE.search(lbl_val):
+            return "ingo"
+        if _BANK_RE.search(lbl_val):
+            return "bank"
+        if _NGO_RE.search(lbl_val):
+            return "ngo"
+        if _PRIVATE_NAME_RE.search(lbl_val):
+            return "private"
+
+    # First heading line ONLY when issuer name is empty, <= 120 chars, and ONLY for gov/UN/INGO
+    if not clean_name:
+        heading = _first_heading_line(text)
+        if heading:
+            if _GOV_NAME_RE.search(heading):
+                return "government"
+            if _UN_ACRONYM_RE.search(heading) or _UN_FULLNAME_RE.search(heading):
+                return "un"
+            if _INGO_RE.search(heading):
+                return "ingo"
+
     return "unknown"
+
+
+WorkType = Literal["consultancy", "services", "goods", "eoi_vendor", "civil_works", "other"]
+
+
+def classify_work_type(title: str, text: str = "") -> WorkType:
+    """
+    Classify notice work type:
+      consultancy | services | goods | eoi_vendor | civil_works | other.
+    Consultancy for construction (e.g. design and supervision consultancy) -> 'consultancy', NOT 'civil_works'.
+    Supply of construction materials/equipment -> 'goods', NOT 'civil_works'.
+    """
+    t = (title or "").strip()
+    probe = f"{t}\n{(text or '')[:800]}".lower()
+    t_low = t.lower()
+
+    # 1. Consultancy (including design/supervision consultancy for construction projects)
+    if re.search(
+        r"\b(?:consultan(?:t|cy|cies)|consulting\s+services?|design\s+and\s+supervision|"
+        r"feasibility\s+study|mid-?term\s+evaluation|baseline\s+(?:study|survey)|"
+        r"endline\s+(?:study|survey)|technical\s+assistance|advisory\s+services?|dpr\s+preparation)\b",
+        t_low,
+    ) or re.search(r"\b(?:design\s+and\s+supervision\s+consultancy|consultancy\s+services)\b", probe):
+        return "consultancy"
+
+    # 2. EOI / vendor or consultant roster
+    if re.search(
+        r"\b(?:vendor\s+(?:listing|roster|empanelment|registration)|supplier\s+(?:listing|roster)|"
+        r"consultant\s+roster|empanelment|roster\s+of\s+(?:vendors|suppliers|consultants)|"
+        r"(?:eoi|expression\s+of\s+interest)\s+(?:for\s+)?(?:vendor|supplier|empanelment|listing))\b",
+        probe,
+    ):
+        return "eoi_vendor"
+
+    # 3. Goods supply (including construction materials/equipment)
+    if re.search(
+        r"\b(?:supply\s+(?:and\s+(?:delivery|installation)\s+)?of|procurement\s+of\s+(?:goods|equipment|materials)|"
+        r"purchase\s+of|furniture|stationery|laptops?|computers?|vehicles?|medicines?|pharmacy|"
+        r"construction\s+materials|solar\s+panels?|equipment)\b",
+        t_low,
+    ):
+        return "goods"
+
+    # 4. Civil works / construction (skipped by JobsGhar Business)
+    if re.search(
+        r"\b(?:construction\s+of|civil\s+works?|road\s+(?:upgrade|upgrading|construction|maintenance|blacktop)|"
+        r"bridge\s+construction|building\s+construction|irrigation\s+(?:canal|scheme|works?)|"
+        r"water\s+supply\s+(?:scheme|project|construction)|hydropower\s+civil|"
+        r"(?:football|play)\s*ground|stadium\s+works?|culvert|retaining\s+wall|drainage\s+works?)\b",
+        probe,
+    ):
+        return "civil_works"
+
+    # 5. Services (non-consultancy / operational services)
+    if re.search(
+        r"\b(?:security\s+services?|cleaning\s+services?|catering|audit\s+services?|insurance\s+services?|"
+        r"printing\s+services?|courier|event\s+management|transportation\s+services?|non-?consultancy|"
+        r"maintenance\s+services?|it\s+services?)\b",
+        probe,
+    ):
+        return "services"
+
+    # Fallback on body goods/consultancy
+    if re.search(r"\b(?:supply\s+of|delivery\s+of\s+goods)\b", probe):
+        return "goods"
+    if re.search(r"\b(?:consultancy|consultant)\b", probe):
+        return "consultancy"
+
+    return "other"
 
 
 def classify_apply_route(
@@ -749,6 +854,7 @@ class ScoutItem(BaseModel):
     closing_time: str = ""
     issuing_organization: str = ""
     issuer_type: str = "unknown"
+    work_type: str = ""
     apply_route: str = "none"
     priority_rank: int = 3
     access_note: str = ""
@@ -823,6 +929,7 @@ class DraftDocument(BaseModel):
     closing_time: Optional[str] = None
     issuing_organization: Optional[str] = None
     issuer_type: Optional[str] = None
+    work_type: Optional[str] = None
     apply_route: str = "none"
     priority_rank: int = 3
     access_note: Optional[str] = None

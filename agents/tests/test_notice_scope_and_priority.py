@@ -7,7 +7,7 @@ if str(AGENTS_DIR) not in sys.path:
     sys.path.insert(0, str(AGENTS_DIR))
 
 import yaml  # noqa: E402
-from config import ScoutItem, classify_apply_route, classify_issuer  # noqa: E402
+from config import ScoutItem, classify_apply_route, classify_issuer, classify_work_type  # noqa: E402
 from link_extractor import extract_links_from_html  # noqa: E402
 from metadata_extractor import detect_notice_subtype  # noqa: E402
 from scout import prioritize_items_for_quota  # noqa: E402
@@ -17,23 +17,38 @@ FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
 
 
 def test_classify_issuer_all_categories():
-    # Bug-fix regressions from body text
+    # Exact single-line bug-fix cases
     assert (
         classify_issuer(
             "ABC Construction Pvt. Ltd.",
-            "abcconstruction.com",
-            "Request for Bids\nRoad works in Koshi Province, 5% commission basis.",
+            "",
+            "Request for quotation for road works in Koshi Province, payment on 5% commission basis.",
         )
         == "private"
     )
     assert (
         classify_issuer(
             "Sunrise Foods Pvt Ltd",
-            "sunrisefoods.com",
-            "Procurement Notice\nSuppliers must be registered with the Ministry of Industry as required.",
+            "",
+            "EOI for distributors. Registered with the Ministry of Industry as required.",
         )
         == "private"
     )
+    assert classify_issuer("Provincial Government Koshi", "", "Notice") == "government"
+    assert classify_issuer("Nepal Red Cross Society", "", "") in ("ngo", "unknown")
+    assert (
+        classify_issuer(
+            "Everest Tech Solutions Pvt Ltd",
+            "",
+            "Consultancy Notice. Must coordinate with Ministry and Province offices.",
+        )
+        == "private"
+    )
+    assert classify_issuer("", "", "Government of Nepal Ministry of Health\nInvitation for bids") == "government"
+    long_line_300 = ("Invitation for supply of materials across Koshi Province " * 6)[:300]
+    assert classify_issuer("", "", long_line_300) == "unknown"
+
+    # Prior cases
     assert (
         classify_issuer(
             "Himalayan Agro Pvt. Ltd.",
@@ -43,8 +58,6 @@ def test_classify_issuer_all_categories():
         == "private"
     )
     assert classify_issuer("Rukum East Hospital", "", "") == "unknown"
-
-    # Explicit issuer labels & standard cases
     assert classify_issuer("Kathmandu Metropolitan City", "kathmandu.gov.np", "") == "government"
     assert classify_issuer("Rukum East Hospital", "", "Public Entity: Rukum East Hospital") == "government"
     assert (
@@ -67,6 +80,16 @@ def test_classify_issuer_all_categories():
     assert classify_issuer("Some Body", "example.gov.np", "") == "government"
     assert classify_issuer("", "", "") == "unknown"
     assert classify_issuer("XYZ Entity", "example.org", "general notice") == "unknown"
+
+
+def test_classify_work_type_and_civil_works_filter():
+    assert classify_work_type("Construction of Chidichaur Football Ground", "") == "civil_works"
+    assert classify_work_type("Design and supervision consultancy for building", "") == "consultancy"
+    assert classify_work_type("Supply of office furniture", "") == "goods"
+    assert classify_work_type("EOI for vendor listing", "") == "eoi_vendor"
+    assert classify_work_type("Road upgrade works", "") == "civil_works"
+    assert classify_work_type("Supply of construction materials", "") == "goods"
+    assert classify_work_type("Security services for office", "") == "services"
 
 
 def test_detect_notice_subtype_covers_all_notice_types():
