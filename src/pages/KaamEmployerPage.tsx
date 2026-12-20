@@ -379,7 +379,7 @@ export function KaamEmployerPage() {
             <div className="rounded-2xl border border-[#E2ECF7] bg-white p-5 sm:p-6 space-y-4">
               <div className="space-y-0.5">
                 <h2 className="font-heading text-base font-bold text-primary-dark leading-[1.4]">
-                  मेरो जागिर व्यवस्थापन
+                  मोबाइल नम्बर र पासवर्डले खोल्नुहोस्
                 </h2>
                 <p className="text-xs sm:text-sm text-muted leading-[1.5]">
                   {copy.signInBody}

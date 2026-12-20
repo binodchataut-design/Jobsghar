@@ -322,25 +322,24 @@ export function KaamPage({
           {copy.howHeading}
         </h2>
 
-        <ol className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6 py-2">
+        <ol className="grid grid-cols-3 gap-2 sm:gap-4 py-2">
           {copy.howSteps.map((step, index) => {
             const StepIcon = HOW_STEP_ICONS[index] ?? LayoutGrid;
+            const cleanTitle = step.title.replace(/^[०-९0-9]+[.)]\s*/, '');
             return (
               <li
                 key={step.title}
-                className="flex items-center gap-3 min-w-0 flex-1"
+                className="flex flex-col items-center text-center gap-2 min-w-0"
               >
-                <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#EAF3FC] text-primary shrink-0">
+                <span className="relative inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#EAF3FC] border border-[#DCEBFA] text-primary shrink-0">
                   <StepIcon size={20} strokeWidth={1.75} aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <span className="text-xs font-bold text-primary tabular-nums block">
+                  <span className="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-[20px] h-5 px-1 rounded-full bg-primary text-on-primary text-[11px] font-bold tabular-nums">
                     {formatStatNumber(index + 1, lang)}
                   </span>
-                  <p className={`text-sm font-bold text-[#1F2A37] ${neTextClass}`}>
-                    {step.title}
-                  </p>
-                </div>
+                </span>
+                <p className={`text-xs sm:text-sm font-bold text-[#1F2A37] break-words ${neTextClass}`}>
+                  {cleanTitle}
+                </p>
               </li>
             );
           })}

@@ -1,59 +1,25 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { CallHoursPicker } from '../components/kaam/CallHoursPicker';
-import { ContactModePicker } from '../components/kaam/ContactModePicker';
-import { isValidCallWindow } from '../lib/callHours';
-import { canSaveContactFlags } from '../lib/interestHelpers';
 import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
-  BedDouble,
-  Bike,
-  Briefcase,
-  Building2,
-  Car,
   Check,
-  CheckCircle2,
-  ChefHat,
   Clock,
-  Coffee,
-  ConciergeBell,
   Copy,
-  CreditCard,
-  Eye,
-  EyeOff,
-  Flame,
-  Hammer,
-  HardHat,
-  Home,
   Loader2,
-  Lock,
   LogOut,
   MessageCircle,
-  Minus,
-  Paintbrush,
-  Phone,
-  Plus,
-  Ruler,
-  Scissors,
-  Settings,
-  Shield,
   ShieldCheck,
-  ShoppingBag,
-  Sparkles,
-  Sprout,
-  Store,
-  UtensilsCrossed,
   Wrench,
-  Zap,
-  type LucideIcon,
 } from 'lucide-react';
 import type { EmployerProfile, ExperienceLevel, JobType } from '../types/portal';
 import { NEPAL_DISTRICTS } from '../types/portal';
-import { addDaysAd, adToBs, daysBetweenAd, fromNepaliDigits } from '../lib/bsDate';
+import { addDaysAd, daysBetweenAd, fromNepaliDigits } from '../lib/bsDate';
+import { isValidCallWindow } from '../lib/callHours';
+import { canSaveContactFlags } from '../lib/interestHelpers';
 import { describeFirestoreFailure } from '../lib/firestoreErrors';
-import { isLikelyNepalMobile, sanitizeContactPhone } from '../lib/phone';
+import { sanitizeContactPhone } from '../lib/phone';
 import { useNepaliTyping } from '../lib/nepaliTyping';
 import { trackPostJobSubmitted } from '../lib/analytics';
 import {
@@ -68,111 +34,58 @@ import {
   signOutEmployer,
   subscribeEmployerAuth,
 } from '../lib/employerProfile';
-import {
-  SITE_COPY,
-  toLocalizedDigits,
-  translateLocation,
-  useSiteLanguage,
-} from '../lib/i18n';
+import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
 import { Link } from '../lib/router';
 import { PageHeader } from '../components/PageHeader';
-import { NepaliTypingPreview, NepaliTypingToggle } from '../components/NepaliTypingToggle';
 import {
   EMPTY_EMPLOYER_BUSINESS_FORM,
-  KaamEmployerBusinessFields,
   validateEmployerBusinessForm,
   type EmployerBusinessFieldKey,
   type EmployerBusinessFormState,
 } from '../components/KaamEmployerBusinessFields';
 import { AnimatedCheckBadge, SlideInBlock } from '../components/MotionPrimitives';
 import { FacebookIcon, ViberIcon, WhatsAppIcon } from '../components/jobDetail/JobDetailHeader';
+import {
+  getInitialPostStep,
+  getNextPostStep,
+  getPrevPostStep,
+  type PostFormStep,
+} from '../lib/postFieldStepHelpers';
+import {
+  BENEFIT_KEYS,
+  EXPERIENCE_KEYS,
+  FIELD_ELEMENT_IDS,
+  PAY_UNIT_KEYS,
+  SHIFT_KEYS,
+  WORK_TYPE_META,
+  isPostFieldWorkTypeKey,
+  type BenefitKey,
+  type ExperienceKey,
+  type FieldErrorKey,
+  type PayUnitKey,
+  type PhoneMode,
+  type ShiftKey,
+  type WorkTypeKey,
+} from '../components/kaam/post/postFieldTypes';
+
+const LazyPostStepBusiness = lazy(() =>
+  import('../components/kaam/post/PostStepBusiness').then((m) => ({
+    default: m.PostStepBusiness,
+  }))
+);
+const LazyPostStepWork = lazy(() =>
+  import('../components/kaam/post/PostStepWork').then((m) => ({
+    default: m.PostStepWork,
+  }))
+);
+const LazyPostStepContact = lazy(() =>
+  import('../components/kaam/post/PostStepContact').then((m) => ({
+    default: m.PostStepContact,
+  }))
+);
 
 const FIELD_DRAFT_KEY = 'jobsghar_kaam_employer_job_draft_v2';
 const MAX_OPEN_KAAM_JOBS = 10;
-
-const POST_FIELD_WORK_TYPES = [
-  { key: 'cook', en: 'Cook / Chef', ne: 'कुक', icon: ChefHat },
-  { key: 'kitchenHelper', en: 'Kitchen helper', ne: 'भान्सा सहयोगी', icon: UtensilsCrossed },
-  { key: 'waiter', en: 'Waiter / Waitress', ne: 'वेटर', icon: ConciergeBell },
-  { key: 'housekeeping', en: 'Housekeeping / Room attendant', ne: 'हाउसकिपिङ', icon: BedDouble },
-  { key: 'shopHelper', en: 'Shop helper', ne: 'पसल सहयोगी', icon: ShoppingBag },
-  { key: 'martHelper', en: 'Mart / supermarket helper', ne: 'मार्ट सहयोगी', icon: Store },
-  { key: 'cashier', en: 'Cashier / Billing', ne: 'क्यासियर', icon: CreditCard },
-  { key: 'dishwasher', en: 'Dishwasher', ne: 'भाँडा माझ्ने', icon: Sparkles },
-  { key: 'barista', en: 'Barista / Tea & coffee maker', ne: 'चिया बनाउने', icon: Coffee },
-  { key: 'receptionist', en: 'Hotel receptionist / Front desk', ne: 'रिसेप्सनिस्ट', icon: Building2 },
-  { key: 'bakeryStaff', en: 'Bakery / Sweets helper', ne: 'बेकरी सहयोगी', icon: UtensilsCrossed },
-  { key: 'driver', en: 'Driver', ne: 'ड्राइभर', icon: Car },
-  { key: 'helper', en: 'Helper / Labourer', ne: 'हेल्पर / मजदुर', icon: HardHat },
-  { key: 'electrician', en: 'Electrician', ne: 'इलेक्ट्रिसियन', icon: Zap },
-  { key: 'plumber', en: 'Plumber', ne: 'प्लम्बर', icon: Wrench },
-  { key: 'mason', en: 'Mason', ne: 'डकर्मी / मिस्त्री', icon: Hammer },
-  { key: 'carpenter', en: 'Carpenter', ne: 'सिकर्मी', icon: Ruler },
-  { key: 'painter', en: 'Painter', ne: 'पेन्टर / रंगरोगन', icon: Paintbrush },
-  { key: 'welder', en: 'Welder', ne: 'वेल्डर', icon: Flame },
-  { key: 'securityGuard', en: 'Security guard', ne: 'सेक्युरिटी गार्ड', icon: Shield },
-  { key: 'deliveryRider', en: 'Delivery rider', ne: 'डेलिभरी राइडर', icon: Bike },
-  { key: 'cleaner', en: 'Cleaner', ne: 'सरसफाइ कामदार', icon: Sparkles },
-  { key: 'tailor', en: 'Tailor', ne: 'सिलाइ / दर्जी', icon: Scissors },
-  { key: 'mechanic', en: 'Mechanic', ne: 'मेकानिक', icon: Settings },
-  { key: 'farmWorker', en: 'Farm worker', ne: 'कृषि कामदार', icon: Sprout },
-  { key: 'domesticHelper', en: 'Domestic helper', ne: 'घरेलु कामदार', icon: Home },
-  { key: 'other', en: 'Other', ne: 'अन्य', icon: Briefcase },
-] as const;
-
-type WorkTypeKey = (typeof POST_FIELD_WORK_TYPES)[number]['key'];
-type PayUnitKey = 'daily' | 'monthly';
-type ShiftKey = 'day' | 'night' | 'fullTime' | 'partTime';
-type BenefitKey = 'food' | 'accommodation' | 'uniform' | 'overtime' | 'tips' | 'insurance';
-type ExperienceKey = 'notNeeded' | 'oneYear' | 'threeYears';
-type PhoneMode = 'business' | 'other';
-
-const WORK_TYPE_KEYS: WorkTypeKey[] = POST_FIELD_WORK_TYPES.map((item) => item.key);
-const WORK_TYPE_META: Record<
-  WorkTypeKey,
-  { en: string; ne: string; icon: LucideIcon }
-> = Object.fromEntries(
-  POST_FIELD_WORK_TYPES.map((item) => [item.key, { en: item.en, ne: item.ne, icon: item.icon }])
-) as Record<WorkTypeKey, { en: string; ne: string; icon: LucideIcon }>;
-
-function isPostFieldWorkTypeKey(value: unknown): value is WorkTypeKey {
-  return typeof value === 'string' && value in WORK_TYPE_META;
-}
-
-const PAY_UNIT_KEYS: PayUnitKey[] = ['daily', 'monthly'];
-const SHIFT_KEYS: ShiftKey[] = ['day', 'night', 'fullTime', 'partTime'];
-const BENEFIT_KEYS: BenefitKey[] = [
-  'food',
-  'accommodation',
-  'uniform',
-  'overtime',
-  'tips',
-  'insurance',
-];
-const EXPERIENCE_KEYS: ExperienceKey[] = ['notNeeded', 'oneYear', 'threeYears'];
-
-type FieldErrorKey =
-  | 'workType'
-  | 'otherWorkType'
-  | 'workersCount'
-  | 'district'
-  | 'area'
-  | 'payAmount'
-  | 'startDate'
-  | 'otherPhone'
-  | 'note';
-
-const FIELD_ELEMENT_IDS: Record<FieldErrorKey, string> = {
-  workType: 'field-work-type',
-  otherWorkType: 'field-other-work-type',
-  workersCount: 'field-workers-count',
-  district: 'field-district',
-  area: 'field-area',
-  payAmount: 'field-pay-amount',
-  startDate: 'field-start-date',
-  otherPhone: 'field-other-phone',
-  note: 'field-note',
-};
 
 interface FieldDraft {
   workType: WorkTypeKey | '';
@@ -204,35 +117,6 @@ function mapExperienceLevel(exp: ExperienceKey): ExperienceLevel {
   return 'Entry Level';
 }
 
-function BilingualLabel({
-  ne,
-  required,
-  htmlFor,
-}: {
-  ne: string;
-  en?: string;
-  required?: boolean;
-  htmlFor?: string;
-}) {
-  const content = (
-    <span className="inline-flex flex-wrap items-baseline gap-x-1">
-      <span className="text-[15px] font-semibold text-[#1F2A37] leading-[1.45] tracking-normal">
-        {ne}
-        {required && <span className="text-rose-600 ml-0.5">*</span>}
-      </span>
-    </span>
-  );
-
-  if (htmlFor) {
-    return (
-      <label htmlFor={htmlFor} className="block cursor-pointer">
-        {content}
-      </label>
-    );
-  }
-  return <div>{content}</div>;
-}
-
 export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
   const { lang } = useSiteLanguage();
   const copy = SITE_COPY[lang].postFieldJob;
@@ -255,6 +139,10 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
   const [profile, setProfile] = useState<EmployerProfile | null>(null);
   const [openJobsCount, setOpenJobsCount] = useState<number | null>(null);
   const [openJobsError, setOpenJobsError] = useState('');
+
+  // Step wizard state
+  const [step, setStep] = useState<PostFormStep>(1);
+  const [optionalExpanded, setOptionalExpanded] = useState(false);
 
   // Business + password state for post-first flow (when not signed in)
   const [businessForm, setBusinessForm] = useState<EmployerBusinessFormState>(
@@ -311,6 +199,8 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
     status: 'published' | 'pending';
   } | null>(null);
 
+  const hasSignedInProfile = Boolean(user && profile);
+
   // Subscribe to non-anonymous employer auth
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -341,6 +231,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
         if (!active) return;
         setProfile(existing);
         if (existing) {
+          setStep((prev) => (prev === 1 ? 2 : prev));
           setDistrict((prev) => prev || existing.district || '');
           try {
             const { fetchEmployerOpenKaamJobCount } = await import('../lib/firebase');
@@ -467,7 +358,21 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
     submittedJob,
   ]);
 
-  const startDateBs = useMemo(() => (startDate ? adToBs(startDate) : null), [startDate]);
+  // Support browser back button across wizard steps without losing state
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onPopState = (e: PopStateEvent) => {
+      const stateStep = (e.state as { kaamPostStep?: PostFormStep } | null)?.kaamPostStep;
+      if (stateStep === 1 || stateStep === 2 || stateStep === 3) {
+        setStep(hasSignedInProfile && stateStep === 1 ? 2 : stateStep);
+      } else {
+        setStep(getInitialPostStep(hasSignedInProfile));
+      }
+      setFormErrors([]);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [hasSignedInProfile]);
 
   const clearFieldError = (key: FieldErrorKey) => {
     setFieldErrors((prev) => {
@@ -487,6 +392,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
     setAuthError('');
     try {
       await signOutEmployer();
+      setStep(1);
     } finally {
       setAuthBusy(false);
     }
@@ -519,22 +425,51 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
     setFieldErrors({});
     setTechnicalError('');
     setSubmittedJob(null);
+    setOptionalExpanded(false);
+    setStep(getInitialPostStep(Boolean(user && profile)));
   };
 
   const isLimitReached = openJobsCount !== null && openJobsCount >= MAX_OPEN_KAAM_JOBS;
 
-  const validate = (): {
-    formErrs: string[];
-    fieldErrs: Partial<Record<FieldErrorKey, string>>;
-    resolvedPhone: string;
-  } => {
-    const formErrs: string[] = [];
-    const fieldErrs: Partial<Record<FieldErrorKey, string>> = {};
-
-    if (openJobsCount !== null && openJobsCount >= MAX_OPEN_KAAM_JOBS) {
-      formErrs.push(copy.errors.openJobsLimit);
+  const validateStep1 = (): boolean => {
+    if (profile) return true;
+    const nextBizErrors = validateEmployerBusinessForm(businessForm, {
+      businessName: employerCopy.errors.businessName,
+      contactName: employerCopy.errors.contactName,
+      phone: employerCopy.errors.phone,
+      pan: employerCopy.errors.pan,
+      district: employerCopy.errors.district,
+    });
+    if (!user) {
+      try {
+        employerLoginEmail(businessForm.phone);
+      } catch {
+        nextBizErrors.phone = employerCopy.errors.mobile;
+      }
     }
+    setBusinessFieldErrors(nextBizErrors);
+    const bizErrKeys = Object.keys(nextBizErrors) as EmployerBusinessFieldKey[];
+    if (bizErrKeys.length > 0) {
+      setFormErrors([]);
+      const firstId = `post-biz-${
+        bizErrKeys[0] === 'businessName'
+          ? 'business-name'
+          : bizErrKeys[0] === 'contactName'
+            ? 'contact-name'
+            : bizErrKeys[0] === 'panNumber'
+              ? 'pan'
+              : bizErrKeys[0]
+      }`;
+      const el = document.getElementById(firstId);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el?.focus();
+      return false;
+    }
+    return true;
+  };
 
+  const validateStep2 = (): boolean => {
+    const fieldErrs: Partial<Record<FieldErrorKey, string>> = {};
     if (!workType) {
       fieldErrs.workType = copy.errors.workType;
     } else if (workType === 'other') {
@@ -543,27 +478,21 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
         fieldErrs.otherWorkType = copy.errors.otherWorkType;
       }
     }
-
     if (!Number.isInteger(workersCount) || workersCount < 1 || workersCount > 99) {
       fieldErrs.workersCount = copy.errors.workersCount;
     }
-
     if (!district || !NEPAL_DISTRICTS.includes(district)) {
       fieldErrs.district = copy.errors.district;
     }
-
-    const cleanArea = area.trim();
-    if (cleanArea.length > 80) {
+    if (area.trim().length > 80) {
       fieldErrs.area = copy.errors.area;
     }
-
     if (!payNegotiable) {
       const numericPay = Number(fromNepaliDigits(payAmount).replace(/[, ]/g, '').trim());
       if (!payAmount.trim() || !Number.isFinite(numericPay) || numericPay <= 0) {
         fieldErrs.payAmount = copy.errors.payAmount;
       }
     }
-
     if (!startUrgent) {
       const cleanDate = startDate.trim();
       if (
@@ -573,6 +502,40 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
       ) {
         fieldErrs.startDate = copy.errors.startDate;
       }
+    }
+    if (note.trim().length > 300) {
+      fieldErrs.note = copy.errors.note;
+    }
+
+    setFieldErrors(fieldErrs);
+    const errorKeys = Object.keys(fieldErrs) as FieldErrorKey[];
+    if (errorKeys.length > 0) {
+      if (fieldErrs.startDate || fieldErrs.note) {
+        setOptionalExpanded(true);
+      }
+      setFormErrors([]);
+      window.setTimeout(() => {
+        const firstEl = document.getElementById(FIELD_ELEMENT_IDS[errorKeys[0]]);
+        firstEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstEl?.focus();
+      }, 30);
+      return false;
+    }
+    return true;
+  };
+
+  const validateStep3 = (): { ok: boolean; resolvedPhone: string } => {
+    const formErrs: string[] = [];
+    const fieldErrs: Partial<Record<FieldErrorKey, string>> = {};
+
+    if (openJobsCount !== null && openJobsCount >= MAX_OPEN_KAAM_JOBS) {
+      formErrs.push(copy.errors.openJobsLimit);
+    }
+    if (!isValidCallWindow(callFromMin, callToMin)) {
+      formErrs.push('सुरु हुने समय अन्त्य हुने समयभन्दा अगाडि हुनुपर्छ।');
+    }
+    if (!canSaveContactFlags({ contactCall, contactWhatsapp, acceptInterest })) {
+      formErrs.push('कम्तीमा एउटा सम्पर्क माध्यम खुला राख्नुहोस्।');
     }
 
     let resolvedPhone = '';
@@ -593,45 +556,6 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
       }
     }
 
-    if (note.trim().length > 300) {
-      fieldErrs.note = copy.errors.note;
-    }
-
-    return { formErrs, fieldErrs, resolvedPhone };
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (submitting) return;
-
-    if (honeypot.trim().length > 0) {
-      setTechnicalError('');
-      setFieldErrors({});
-      setFormErrors([copy.errors.honeypot]);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    // Validate business details if no profile yet
-    let nextBizErrors: Partial<Record<EmployerBusinessFieldKey, string>> = {};
-    if (!profile) {
-      nextBizErrors = validateEmployerBusinessForm(businessForm, {
-        businessName: employerCopy.errors.businessName,
-        contactName: employerCopy.errors.contactName,
-        phone: employerCopy.errors.phone,
-        pan: employerCopy.errors.pan,
-        district: employerCopy.errors.district,
-      });
-      if (!user) {
-        try {
-          employerLoginEmail(businessForm.phone);
-        } catch {
-          nextBizErrors.phone = employerCopy.errors.mobile;
-        }
-      }
-    }
-
-    // Validate password if not signed in
     let nextPassErr = '';
     let nextConfirmErr = '';
     if (!user) {
@@ -643,44 +567,91 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
       }
     }
 
-    const { formErrs, fieldErrs, resolvedPhone } = validate();
-    if (!isValidCallWindow(callFromMin, callToMin)) {
-      formErrs.push('सुरु हुने समय अन्त्य हुने समयभन्दा अगाडि हुनुपर्छ। / Start call time must be before end time.');
-    }
-    if (!canSaveContactFlags({ contactCall, contactWhatsapp, acceptInterest })) {
-      formErrs.push('कम्तीमा एउटा सम्पर्क माध्यम खुला राख्नुहोस्। / Keep at least one contact option enabled.');
-    }
-    const errorKeys = Object.keys(fieldErrs) as FieldErrorKey[];
-    const bizErrKeys = Object.keys(nextBizErrors) as EmployerBusinessFieldKey[];
-
-    setBusinessFieldErrors(nextBizErrors);
     setPasswordError(nextPassErr);
     setConfirmPasswordError(nextConfirmErr);
+    setFieldErrors((prev) => ({ ...prev, otherPhone: fieldErrs.otherPhone }));
+    setFormErrors(formErrs);
 
-    if (
-      bizErrKeys.length > 0 ||
-      nextPassErr ||
-      nextConfirmErr ||
-      formErrs.length > 0 ||
-      errorKeys.length > 0
-    ) {
-      setTechnicalError('');
-      setFormErrors(formErrs);
-      setFieldErrors(fieldErrs);
+    if (formErrs.length > 0 || fieldErrs.otherPhone || nextPassErr || nextConfirmErr) {
       if (formErrs.length > 0) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else if (bizErrKeys.length > 0) {
-        document.getElementById('post-business-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      } else if (errorKeys.length > 0) {
-        const firstEl = document.getElementById(FIELD_ELEMENT_IDS[errorKeys[0]]);
-        firstEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        firstEl?.focus();
+      } else if (fieldErrs.otherPhone) {
+        const el = document.getElementById('field-other-phone');
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el?.focus();
       } else {
-        document.getElementById('post-field-password')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const el = document.getElementById('post-field-password');
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el?.focus();
+      }
+      return { ok: false, resolvedPhone: '' };
+    }
+    return { ok: true, resolvedPhone };
+  };
+
+  const handleNextStep = () => {
+    if (step === 1) {
+      if (!validateStep1()) return;
+      const next = getNextPostStep(1);
+      setStep(next);
+      if (typeof window !== 'undefined') {
+        window.history.pushState({ kaamPostStep: next }, '');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
       return;
     }
+    if (step === 2) {
+      if (!validateStep2()) return;
+      const next = getNextPostStep(2);
+      setStep(next);
+      if (typeof window !== 'undefined') {
+        window.history.pushState({ kaamPostStep: next }, '');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+  };
 
+  const handlePrevStep = () => {
+    const prev = getPrevPostStep(step, hasSignedInProfile);
+    if (prev !== step) {
+      setFormErrors([]);
+      setStep(prev);
+      if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submitting) return;
+    if (step < 3) {
+      handleNextStep();
+      return;
+    }
+
+    if (honeypot.trim().length > 0) {
+      setTechnicalError('');
+      setFieldErrors({});
+      setFormErrors([copy.errors.honeypot]);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    if (!validateStep1()) {
+      setStep(1);
+      return;
+    }
+    if (!validateStep2()) {
+      setStep(2);
+      return;
+    }
+    const step3Check = validateStep3();
+    if (!step3Check.ok) {
+      return;
+    }
+
+    const resolvedPhone = step3Check.resolvedPhone;
     setFormErrors([]);
     setFieldErrors({});
     setTechnicalError('');
@@ -921,7 +892,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
 
     return (
       <div className="page-container py-10 sm:py-14">
-        <div className="max-w-2xl mx-auto ui-card shadow-[0_6px_28px_rgba(30,78,140,0.06)] p-6 sm:p-10 text-center space-y-6">
+        <div className="max-w-2xl mx-auto rounded-2xl border border-[#E2ECF7] bg-white p-6 sm:p-10 text-center space-y-6">
           <div className="flex justify-center">
             <AnimatedCheckBadge />
           </div>
@@ -938,7 +909,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 नम्बर र पासवर्डले जानुहोस्।
               </p>
             )}
-            <div className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#EAF3FC] border border-[#D3E4F6] text-sm font-semibold text-primary-dark">
+            <div className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#EAF3FC] border border-[#DCEBFA] text-sm font-semibold text-primary-dark">
               <span>{copy.referenceLabel}</span>
               <span className="font-mono font-bold text-[#1F2A37]">
                 {submittedJob.referenceNumber}
@@ -950,13 +921,12 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
           </SlideInBlock>
 
           {submittedJob.status === 'published' && (
-            /* 5-channel Share Panel */
             <SlideInBlock
               delay={0.08}
-              className="rounded-2xl border border-[#0F766E]/25 bg-[#F0FDF9] p-4 sm:p-5 text-left space-y-3"
+              className="rounded-2xl border border-[#DCEBFA] bg-[#F8FBFF] p-4 sm:p-5 text-left space-y-3"
             >
               <div className="space-y-0.5 text-center">
-                <p className="font-heading text-sm sm:text-base font-bold text-[#0F766E] leading-[1.45] tracking-normal">
+                <p className="font-heading text-sm sm:text-base font-bold text-primary-dark leading-[1.45] tracking-normal">
                   {copy.shareHeadingNe}
                 </p>
               </div>
@@ -966,7 +936,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   href={whatsappShareUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition-colors"
                 >
                   <WhatsAppIcon />
                   <span>{copy.whatsappShareEn}</span>
@@ -974,7 +944,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
 
                 <a
                   href={viberShareUrl}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#7360F2] hover:bg-[#5F4CE0] text-white text-xs sm:text-sm font-semibold transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 py-2 rounded-xl bg-[#7360F2] hover:bg-[#5F4CE0] text-white text-xs sm:text-sm font-semibold transition-colors"
                 >
                   <ViberIcon />
                   <span>{copy.viberShareEn}</span>
@@ -984,7 +954,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   href={facebookShareUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#1877F2] hover:bg-[#1464D0] text-white text-xs sm:text-sm font-semibold transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 py-2 rounded-xl bg-[#1877F2] hover:bg-[#1464D0] text-white text-xs sm:text-sm font-semibold transition-colors"
                 >
                   <FacebookIcon />
                   <span>{copy.facebookShareEn}</span>
@@ -992,21 +962,21 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
 
                 <a
                   href={messengerShareUrl}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#0084FF] hover:bg-[#006FE0] text-white text-xs sm:text-sm font-semibold transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 py-2 rounded-xl bg-[#0084FF] hover:bg-[#006FE0] text-white text-xs sm:text-sm font-semibold transition-colors"
                 >
-                  <MessageCircle className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                  <MessageCircle size={20} strokeWidth={1.75} aria-hidden="true" />
                   <span>{copy.messengerShareEn}</span>
                 </a>
 
                 <button
                   type="button"
                   onClick={() => void handleCopyShareLink()}
-                  className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-white border border-[#0F766E]/35 hover:border-[#0F766E] text-[#0F766E] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                  className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 py-2 rounded-xl bg-white border border-[#DCEBFA] hover:border-primary text-primary-dark text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
                 >
                   {linkCopied ? (
-                    <Check className="w-4 h-4 text-emerald-700 shrink-0" strokeWidth={2} aria-hidden="true" />
+                    <Check size={20} strokeWidth={1.75} className="text-emerald-700 shrink-0" aria-hidden="true" />
                   ) : (
-                    <Copy className="w-4 h-4 shrink-0" strokeWidth={1.85} aria-hidden="true" />
+                    <Copy size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
                   )}
                   <span>{linkCopied ? copy.copiedShareEn : copy.copyShareEn}</span>
                 </button>
@@ -1021,7 +991,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             {submittedJob.status === 'published' && (
               <Link to={`/jobs/${submittedJob.slug}`} className="btn-primary min-h-[48px] justify-center">
                 <span>{copy.viewPostedJobBtn}</span>
-                <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />
               </Link>
             )}
 
@@ -1031,9 +1001,9 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 submittedJob.status === 'pending' ? 'btn-primary' : 'btn-secondary'
               } min-h-[48px] justify-center`}
             >
-              <span>मेरो जागिर व्यवस्थापन / Manage my job</span>
+              <span>मेरो जागिर व्यवस्थापन</span>
               {submittedJob.status === 'pending' && (
-                <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />
               )}
             </Link>
 
@@ -1056,11 +1026,22 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
     );
   }
 
+  const progressPct = hasSignedInProfile
+    ? step === 2
+      ? '50%'
+      : '100%'
+    : step === 1
+      ? '33.33%'
+      : step === 2
+        ? '66.66%'
+        : '100%';
+
   return (
-    <div className="page-container py-7 sm:py-10">
+    <div className="page-container py-6 sm:py-9">
       <div className="max-w-2xl mx-auto space-y-5">
         <PageHeader
-          icon={<Wrench className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
+          compact
+          icon={<Wrench size={20} strokeWidth={1.75} aria-hidden="true" />}
           title={copy.title}
           subtitle={copy.subtitle}
           topBar={
@@ -1070,9 +1051,9 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
               </span>
               <Link
                 to="/post-job"
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl bg-white border border-[#D3E4F6] text-xs font-semibold text-primary-dark hover:border-primary transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-[48px] -my-2 px-3 py-1.5 rounded-xl bg-white border border-[#E2ECF7] text-xs font-semibold text-primary-dark hover:border-primary transition-colors"
               >
-                <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
+                <ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" />
                 <span>{copy.backToChooser}</span>
               </Link>
             </div>
@@ -1089,57 +1070,65 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
         )}
 
         {!authReady || (user && profileLoading) ? (
-          <div className="ui-card p-8 flex items-center justify-center gap-3 text-sm text-muted">
-            <Loader2 className="w-5 h-5 animate-spin text-[#0F766E] shrink-0" aria-hidden="true" />
+          <div className="rounded-2xl border border-[#E2ECF7] bg-white p-8 flex items-center justify-center gap-3 text-sm text-muted">
+            <Loader2 size={20} strokeWidth={1.75} className="animate-spin text-primary shrink-0" aria-hidden="true" />
             <span>{copy.checkingAccount}</span>
           </div>
         ) : (
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="ui-card shadow-[0_4px_20px_rgba(30,78,140,0.05)] p-4 sm:p-7 space-y-6"
+            className="rounded-2xl border border-[#E2ECF7] bg-white p-4 sm:p-7 space-y-5"
           >
-            {user && profile ? (
-              /* Read-only Business Banner when signed in */
-              <div
-                className={`rounded-2xl border p-4 flex flex-wrap items-center justify-between gap-3 ${
-                  profile.verified
-                    ? 'border-emerald-200 bg-emerald-50/75'
-                    : 'border-[#DCEBFA] bg-[#EAF3FC]/75'
-                }`}
-              >
-                <div className="min-w-0 space-y-1">
-                  <p
-                    className={`text-xs font-semibold ${
-                      profile.verified ? 'text-emerald-800' : 'text-primary-dark'
-                    }`}
-                  >
-                    {profile.verified
-                      ? copy.verifiedBusinessLabel
-                      : 'व्यवसाय विवरण · PAN प्रमाणित भएपछि जागिर प्रकाशित हुन्छ'}
-                  </p>
+            {/* Progress Header */}
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm font-semibold">
+                {!hasSignedInProfile && (
+                  <>
+                    <span className={step === 1 ? 'text-primary-dark font-bold' : 'text-muted'}>
+                      १ व्यवसाय
+                    </span>
+                    <span aria-hidden="true" className="text-muted">·</span>
+                  </>
+                )}
+                <span className={step === 2 ? 'text-primary-dark font-bold' : 'text-muted'}>
+                  २ काम
+                </span>
+                <span aria-hidden="true" className="text-muted">·</span>
+                <span className={step === 3 ? 'text-primary-dark font-bold' : 'text-muted'}>
+                  ३ सम्पर्क
+                </span>
+              </div>
+              <div className="h-1.5 w-full rounded-full bg-[#EAF3FC] overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-primary transition-[width] duration-200 motion-reduce:transition-none"
+                  style={{ width: progressPct }}
+                />
+              </div>
+            </div>
+
+            {/* Signed-in Business Strip */}
+            {user && profile && (
+              <div className="rounded-2xl border border-[#DCEBFA] bg-[#EAF3FC] p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0 space-y-0.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-heading text-base sm:text-lg font-bold text-[#1F2A37] break-words">
+                    <p className="font-heading text-sm sm:text-base font-bold text-[#1F2A37] break-words">
                       {profile.businessName}
-                    </h2>
+                    </p>
                     {profile.verified ? (
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-700 text-white text-xs font-semibold shrink-0">
-                        <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                        <ShieldCheck size={14} strokeWidth={1.75} aria-hidden="true" />
                         <span>{copy.panVerifiedBadge}</span>
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FEF7E8] border border-[#F5A623]/40 text-[#9A5B00] text-xs font-semibold shrink-0">
-                        <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                        <Clock size={14} strokeWidth={1.75} aria-hidden="true" />
                         <span>PAN जाँचमा</span>
                       </span>
                     )}
                   </div>
                   {openJobsCount !== null && (
-                    <p
-                      className={`text-xs font-medium tabular-nums ${
-                        profile.verified ? 'text-emerald-900' : 'text-muted'
-                      }`}
-                    >
+                    <p className="text-xs font-medium text-muted tabular-nums">
                       {copy.openJobsQuotaLabel(openJobsCount, MAX_OPEN_KAAM_JOBS)}
                     </p>
                   )}
@@ -1148,62 +1137,20 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <Link
                     to="/kaam/employer/jobs"
-                    className="inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-xs font-semibold transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center min-h-[48px] px-3.5 py-2 rounded-xl bg-white border border-[#DCEBFA] hover:border-primary text-primary-dark text-xs font-semibold transition-colors whitespace-nowrap"
                   >
-                    मेरो जागिर व्यवस्थापन / Manage my job
+                    मेरो जागिर व्यवस्थापन
                   </Link>
                   <button
                     type="button"
                     disabled={authBusy}
                     onClick={() => void handleSignOut()}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-primary-dark cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCEBFA] text-xs font-semibold text-primary-dark cursor-pointer shrink-0"
                   >
-                    <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                    <LogOut size={16} strokeWidth={1.75} aria-hidden="true" />
                     <span>{SITE_COPY[lang].kaam.employer.signOutBtn}</span>
                   </button>
                 </div>
-              </div>
-            ) : (
-              /* Section (a): Business Details for new/unprofiled employers */
-              <div
-                id="post-business-section"
-                className="rounded-2xl border border-[#DCEBFA] bg-[#F8FBFF] p-4 sm:p-5 space-y-4"
-              >
-                <div className="space-y-0.5">
-                  <h2 className="font-heading text-base sm:text-lg font-bold text-primary-dark leading-[1.4]">
-                    क. व्यवसायको विवरण · Business details
-                  </h2>
-                  <p className="text-xs sm:text-sm text-muted leading-[1.5]">
-                    {employerCopy.privacyBadge}
-                  </p>
-                </div>
-                <KaamEmployerBusinessFields
-                  form={businessForm}
-                  fieldErrors={businessFieldErrors}
-                  onChange={setBusinessForm}
-                  onClearError={(field) =>
-                    setBusinessFieldErrors((prev) => ({ ...prev, [field]: undefined }))
-                  }
-                  lang={lang}
-                  nepaliTypingEnabled={nepaliTypingEnabled}
-                  onToggleNepaliTyping={toggleNepaliTyping}
-                  getNepaliPreview={getNepaliPreview}
-                  nepalMobileSoftHint={common.nepalMobileSoftHint}
-                  idPrefix="post-biz"
-                  copy={{
-                    mobileNe: employerCopy.mobileNe,
-                    phonePlaceholder: employerCopy.phonePlaceholder,
-                    businessNameNe: employerCopy.businessNameNe,
-                    businessNamePlaceholder: employerCopy.businessNamePlaceholder,
-                    contactNameNe: employerCopy.contactNameNe,
-                    contactNamePlaceholder: employerCopy.contactNamePlaceholder,
-                    panNe: employerCopy.panNe,
-                    panPlaceholder: employerCopy.panPlaceholder,
-                    panHelper: employerCopy.panHelper,
-                    districtNe: employerCopy.districtNe,
-                    districtPlaceholder: employerCopy.districtPlaceholder,
-                  }}
-                />
               </div>
             )}
 
@@ -1221,7 +1168,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 role="alert"
                 className="rounded-2xl border border-amber-300 bg-[#FEF7E8] p-4 flex items-start gap-3"
               >
-                <AlertTriangle className="w-5 h-5 text-[#9A5B00] shrink-0 mt-0.5" aria-hidden="true" />
+                <AlertTriangle size={20} strokeWidth={1.75} className="text-[#9A5B00] shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="space-y-1">
                   <p className="text-sm font-bold text-[#7C4800] leading-[1.45]">
                     {copy.limitReachedTitle}
@@ -1268,759 +1215,151 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
               </div>
             )}
 
-            <div className="rounded-xl border border-[#DCEBFA] bg-[#EAF3FC]/75 px-3.5 py-2.5 flex items-start gap-2.5 text-xs sm:text-sm">
-              <ShieldCheck
-                className="w-5 h-5 text-primary shrink-0 mt-0.5"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-              <div className="space-y-0.5">
-                <p className="text-primary-dark font-medium leading-[1.5] tracking-normal">
-                  {SITE_COPY.ne.kaam.safetyLine}
-                </p>
-                {lang === 'en' && (
-                  <p className="text-muted leading-relaxed">
-                    {SITE_COPY.en.kaam.safetyLine}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div className="flex justify-end">
-              <NepaliTypingToggle
-                enabled={nepaliTypingEnabled}
-                onToggle={toggleNepaliTyping}
-              />
-            </div>
-
-            {/* 1. Work Type Tap Chips */}
-            <div id="field-work-type" tabIndex={-1} className="space-y-2.5 outline-none">
-              <BilingualLabel
-                ne={copy.workTypeLabelNe}
-                en={copy.workTypeLabelEn}
-                required
-              />
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {WORK_TYPE_KEYS.map((key) => {
-                  const selected = workType === key;
-                  const item = WORK_TYPE_META[key];
-                  const Icon = item.icon;
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => {
-                        setWorkType(key);
-                        clearFieldError('workType');
-                        if (key !== 'other') clearFieldError('otherWorkType');
-                      }}
-                      className={`min-h-[48px] px-3 py-2 rounded-xl border text-left flex items-center gap-2.5 transition-all cursor-pointer active:scale-[0.98] ${
-                        selected
-                          ? 'bg-primary-dark border-primary-dark text-white shadow-sm'
-                          : 'bg-[#F8FBFF] border-[#D3E4F6] text-[#1F2A37] hover:border-primary hover:bg-[#EAF3FC]/70'
-                      }`}
-                    >
-                      <Icon
-                        className={`w-5 h-5 shrink-0 ${
-                          selected ? 'text-white' : 'text-primary'
-                        }`}
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                      />
-                      <span className="min-w-0">
-                        <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
-                          {item.ne}
-                        </span>
-                        {lang === 'en' && (
-                          <span
-                            className={`block text-[11px] leading-tight truncate ${
-                              selected ? 'text-white/85' : 'text-muted'
-                            }`}
-                          >
-                            {item.en}
-                          </span>
-                        )}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-              {fieldErrors.workType && (
-                <p role="alert" className="text-xs text-rose-600 leading-[1.45]">
-                  {fieldErrors.workType}
-                </p>
-              )}
-
-              {workType === 'other' && (
-                <div className="pt-1 space-y-1.5">
-                  <BilingualLabel
-                    htmlFor="field-other-work-type"
-                    ne={copy.otherWorkTypeLabelNe}
-                    en={copy.otherWorkTypeLabelEn}
-                    required
-                  />
-                  <input
-                    id="field-other-work-type"
-                    type="text"
-                    maxLength={60}
-                    value={otherWorkType}
-                    aria-invalid={Boolean(fieldErrors.otherWorkType)}
-                    onChange={(e) => {
-                      setOtherWorkType(e.target.value);
-                      clearFieldError('otherWorkType');
-                    }}
-                    placeholder={copy.otherWorkTypePlaceholder}
-                    className={`w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] focus:bg-white border text-sm focus:outline-none ${
-                      fieldErrors.otherWorkType
-                        ? 'border-rose-400 focus:border-rose-500'
-                        : 'border-[#D3E4F6] focus:border-primary'
-                    }`}
-                  />
-                  <NepaliTypingPreview
-                    preview={getNepaliPreview(otherWorkType)}
-                    onApply={(txt) => {
-                      setOtherWorkType(txt.slice(0, 60));
-                      clearFieldError('otherWorkType');
-                    }}
-                  />
-                  {fieldErrors.otherWorkType && (
-                    <p role="alert" className="text-xs text-rose-600 leading-[1.45]">
-                      {fieldErrors.otherWorkType}
-                    </p>
-                  )}
+            {/* Step Content (Lazy-loaded per step) */}
+            <Suspense
+              fallback={
+                <div className="py-10 flex items-center justify-center gap-2 text-sm text-muted">
+                  <Loader2 size={20} strokeWidth={1.75} className="animate-spin text-primary" aria-hidden="true" />
+                  <span>लोड हुँदैछ...</span>
                 </div>
-              )}
-            </div>
-
-            {/* 2. Workers Count Stepper */}
-            <div className="space-y-2">
-              <BilingualLabel
-                htmlFor="field-workers-count"
-                ne={copy.workersCountLabelNe}
-                en={copy.workersCountLabelEn}
-              />
-              <div className="inline-flex items-center gap-2 p-1.5 rounded-2xl bg-[#F8FBFF] border border-[#D3E4F6]">
-                <button
-                  type="button"
-                  aria-label={copy.workersDecreaseAria}
-                  onClick={() => {
-                    setWorkersCount((c) => Math.max(1, c - 1));
-                    clearFieldError('workersCount');
-                  }}
-                  disabled={workersCount <= 1}
-                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-white border border-[#D3E4F6] text-primary-dark hover:border-primary disabled:opacity-40 cursor-pointer active:scale-95 transition-all"
-                >
-                  <Minus className="w-4 h-4" strokeWidth={2.2} aria-hidden="true" />
-                </button>
-                <input
-                  id="field-workers-count"
-                  type="number"
-                  min={1}
-                  max={99}
-                  inputMode="numeric"
-                  value={workersCount}
-                  onChange={(e) => {
-                    const n = Math.floor(Number(e.target.value));
-                    if (Number.isFinite(n)) {
-                      setWorkersCount(Math.min(99, Math.max(1, n)));
-                    } else {
-                      setWorkersCount(1);
-                    }
-                    clearFieldError('workersCount');
-                  }}
-                  className="w-16 min-h-[44px] text-center bg-transparent text-base font-bold text-primary-dark tabular-nums focus:outline-none"
+              }
+            >
+              {step === 1 && !hasSignedInProfile && (
+                <LazyPostStepBusiness
+                  businessForm={businessForm}
+                  businessFieldErrors={businessFieldErrors}
+                  onChangeBusinessForm={setBusinessForm}
+                  onClearBusinessError={(field) =>
+                    setBusinessFieldErrors((prev) => ({ ...prev, [field]: undefined }))
+                  }
+                  lang={lang}
+                  nepaliTypingEnabled={nepaliTypingEnabled}
+                  onToggleNepaliTyping={toggleNepaliTyping}
+                  getNepaliPreview={getNepaliPreview}
                 />
-                <button
-                  type="button"
-                  aria-label={copy.workersIncreaseAria}
-                  onClick={() => {
-                    setWorkersCount((c) => Math.min(99, c + 1));
-                    clearFieldError('workersCount');
-                  }}
-                  disabled={workersCount >= 99}
-                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#EAF3FC] border border-[#D3E4F6] text-primary-dark hover:border-primary disabled:opacity-40 cursor-pointer active:scale-95 transition-all"
-                >
-                  <Plus className="w-4 h-4" strokeWidth={2.2} aria-hidden="true" />
-                </button>
-              </div>
-              {fieldErrors.workersCount && (
-                <p role="alert" className="text-xs text-rose-600 leading-[1.45]">
-                  {fieldErrors.workersCount}
-                </p>
               )}
-            </div>
 
-            {/* 3. District + Area / Ward */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <BilingualLabel
-                  htmlFor="field-district"
-                  ne={copy.districtLabelNe}
-                  en={copy.districtLabelEn}
-                  required
+              {step === 2 && (
+                <LazyPostStepWork
+                  todayAd={todayAd}
+                  lang={lang}
+                  nepaliTypingEnabled={nepaliTypingEnabled}
+                  onToggleNepaliTyping={toggleNepaliTyping}
+                  getNepaliPreview={getNepaliPreview}
+                  workType={workType}
+                  setWorkType={setWorkType}
+                  otherWorkType={otherWorkType}
+                  setOtherWorkType={setOtherWorkType}
+                  workersCount={workersCount}
+                  setWorkersCount={setWorkersCount}
+                  setWorkersCountDirect={setWorkersCount}
+                  district={district}
+                  setDistrict={setDistrict}
+                  area={area}
+                  setArea={setArea}
+                  payUnit={payUnit}
+                  setPayUnit={setPayUnit}
+                  payAmount={payAmount}
+                  setPayAmount={setPayAmount}
+                  payNegotiable={payNegotiable}
+                  setPayNegotiable={setPayNegotiable}
+                  shift={shift}
+                  setShift={setShift}
+                  benefits={benefits}
+                  onToggleBenefit={toggleBenefit}
+                  experience={experience}
+                  setExperience={setExperience}
+                  startUrgent={startUrgent}
+                  setStartUrgent={setStartUrgent}
+                  startDate={startDate}
+                  setStartDate={setStartDate}
+                  note={note}
+                  setNote={setNote}
+                  fieldErrors={fieldErrors}
+                  clearFieldError={clearFieldError}
+                  optionalExpanded={optionalExpanded}
+                  setOptionalExpanded={setOptionalExpanded}
                 />
-                <select
-                  id="field-district"
-                  value={district}
-                  aria-invalid={Boolean(fieldErrors.district)}
-                  onChange={(e) => {
-                    setDistrict(e.target.value);
-                    clearFieldError('district');
-                  }}
-                  className={`w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] focus:bg-white border text-sm focus:outline-none ${
-                    fieldErrors.district
-                      ? 'border-rose-400 focus:border-rose-500'
-                      : 'border-[#D3E4F6] focus:border-primary'
-                  }`}
-                >
-                  <option value="">{copy.districtSelectPlaceholder}</option>
-                  {NEPAL_DISTRICTS.map((d) => (
-                    <option key={d} value={d}>
-                      {translateLocation(d, 'ne')}
-                    </option>
-                  ))}
-                </select>
-                {fieldErrors.district && (
-                  <p role="alert" className="text-xs text-rose-600 leading-[1.45]">
-                    {fieldErrors.district}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-1.5">
-                <BilingualLabel
-                  htmlFor="field-area"
-                  ne={copy.areaLabelNe}
-                  en={copy.areaLabelEn}
-                />
-                <input
-                  id="field-area"
-                  type="text"
-                  maxLength={80}
-                  value={area}
-                  aria-invalid={Boolean(fieldErrors.area)}
-                  onChange={(e) => {
-                    setArea(e.target.value);
-                    clearFieldError('area');
-                  }}
-                  placeholder={copy.areaPlaceholder}
-                  className={`w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] focus:bg-white border text-sm focus:outline-none ${
-                    fieldErrors.area
-                      ? 'border-rose-400 focus:border-rose-500'
-                      : 'border-[#D3E4F6] focus:border-primary'
-                  }`}
-                />
-                <NepaliTypingPreview
-                  preview={getNepaliPreview(area)}
-                  onApply={(txt) => {
-                    setArea(txt.slice(0, 80));
-                    clearFieldError('area');
-                  }}
-                />
-                {fieldErrors.area && (
-                  <p role="alert" className="text-xs text-rose-600 leading-[1.45]">
-                    {fieldErrors.area}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {/* 4. Pay (Daily / Monthly / Negotiable + amount) */}
-            <div className="space-y-2.5">
-              <BilingualLabel ne={copy.payLabelNe} en={copy.payLabelEn} required={!payNegotiable} />
-              <div className="grid grid-cols-2 gap-2">
-                {PAY_UNIT_KEYS.map((unitKey) => {
-                  const selected = payUnit === unitKey;
-                  const unit = copy.payUnits[unitKey];
-                  return (
-                    <button
-                      key={unitKey}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => setPayUnit(unitKey)}
-                      className={`min-h-[46px] px-3 py-2 rounded-xl border text-center transition-all cursor-pointer ${
-                        selected
-                          ? 'bg-primary border-primary text-white'
-                          : 'bg-[#F8FBFF] border-[#D3E4F6] text-[#1F2A37] hover:border-primary'
-                      }`}
-                    >
-                      <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
-                        {unit.ne}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-stretch">
-                <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-primary-dark pointer-events-none">
-                    रु.
-                  </span>
-                  <input
-                    id="field-pay-amount"
-                    type="text"
-                    inputMode="numeric"
-                    disabled={payNegotiable}
-                    value={payAmount}
-                    aria-invalid={Boolean(fieldErrors.payAmount)}
-                    onChange={(e) => {
-                      const cleaned = fromNepaliDigits(e.target.value).replace(/[^0-9]/g, '');
-                      setPayAmount(cleaned);
-                      clearFieldError('payAmount');
-                    }}
-                    placeholder={copy.payAmountPlaceholder}
-                    className={`w-full min-h-[46px] pl-10 pr-3.5 py-2.5 rounded-xl border text-sm font-medium focus:outline-none ${
-                      payNegotiable
-                        ? 'bg-slate-100 border-[#E2ECF7] text-muted'
-                        : fieldErrors.payAmount
-                          ? 'bg-[#F8FBFF] focus:bg-white border-rose-400 focus:border-rose-500'
-                          : 'bg-[#F8FBFF] focus:bg-white border-[#D3E4F6] focus:border-primary'
-                    }`}
-                  />
-                </div>
-
-                <label className="min-h-[46px] px-3.5 py-2 rounded-xl bg-[#EAF3FC]/70 border border-[#D3E4F6] flex items-center gap-2.5 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={payNegotiable}
-                    onChange={(e) => {
-                      setPayNegotiable(e.target.checked);
-                      if (e.target.checked) clearFieldError('payAmount');
-                    }}
-                    className="w-5 h-5 accent-primary-dark rounded shrink-0"
-                  />
-                  <span className="text-sm font-semibold text-primary-dark leading-[1.4] tracking-normal">
-                    {copy.negotiableLabelNe}
-                  </span>
-                </label>
-              </div>
-              {fieldErrors.payAmount && (
-                <p role="alert" className="text-xs text-rose-600 leading-[1.45]">
-                  {fieldErrors.payAmount}
-                </p>
-              )}
-            </div>
-
-            {/* 5. Shift Chips */}
-            <div className="space-y-2">
-              <BilingualLabel ne={copy.shiftLabelNe} en={copy.shiftLabelEn} />
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {SHIFT_KEYS.map((key) => {
-                  const selected = shift === key;
-                  const s = copy.shifts[key];
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => setShift(key)}
-                      className={`min-h-[46px] px-3 py-2 rounded-xl border text-left transition-all cursor-pointer ${
-                        selected
-                          ? 'bg-primary-dark border-primary-dark text-white'
-                          : 'bg-[#F8FBFF] border-[#D3E4F6] text-[#1F2A37] hover:border-primary'
-                      }`}
-                    >
-                      <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
-                        {s.ne}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 6. Benefits Chips (Optional) */}
-            <div className="space-y-2">
-              <BilingualLabel ne={copy.benefitsLabelNe} en={copy.benefitsLabelEn} />
-              <div className="flex flex-wrap gap-2">
-                {BENEFIT_KEYS.map((key) => {
-                  const selected = benefits.includes(key);
-                  const b = copy.benefits[key];
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => toggleBenefit(key)}
-                      className={`min-h-[44px] px-3.5 py-2 rounded-xl border inline-flex items-center gap-2 transition-all cursor-pointer ${
-                        selected
-                          ? 'bg-[#EAF3FC] border-primary text-primary-dark font-semibold'
-                          : 'bg-white border-[#D3E4F6] text-[#1F2A37] hover:border-primary'
-                      }`}
-                    >
-                      <CheckCircle2
-                        className={`w-4 h-4 shrink-0 ${
-                          selected ? 'text-primary' : 'text-[#9CB3CC]'
-                        }`}
-                        strokeWidth={2}
-                        aria-hidden="true"
-                      />
-                      <span className="text-sm leading-[1.4] tracking-normal">{b.ne}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 7. Experience */}
-            <div className="space-y-2">
-              <BilingualLabel ne={copy.experienceLabelNe} en={copy.experienceLabelEn} />
-              <div className="grid grid-cols-3 gap-2">
-                {EXPERIENCE_KEYS.map((key) => {
-                  const selected = experience === key;
-                  const exp = copy.experiences[key];
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => setExperience(key)}
-                      className={`min-h-[46px] px-2.5 sm:px-3 py-2 rounded-xl border text-center transition-all cursor-pointer ${
-                        selected
-                          ? 'bg-primary border-primary text-white'
-                          : 'bg-[#F8FBFF] border-[#D3E4F6] text-[#1F2A37] hover:border-primary'
-                      }`}
-                    >
-                      <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
-                        {exp.ne}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 8. Start: Urgent Toggle OR Date */}
-            <div className="space-y-2.5">
-              <BilingualLabel ne={copy.startLabelNe} en={copy.startLabelEn} />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-stretch">
-                <button
-                  type="button"
-                  aria-pressed={startUrgent}
-                  onClick={() => {
-                    const next = !startUrgent;
-                    setStartUrgent(next);
-                    if (next) clearFieldError('startDate');
-                  }}
-                  className={`min-h-[48px] px-4 py-2.5 rounded-xl border text-left flex items-center justify-between gap-3 transition-all cursor-pointer ${
-                    startUrgent
-                      ? 'bg-[#EAF3FC] border-primary text-primary-dark'
-                      : 'bg-[#F8FBFF] border-[#D3E4F6] text-[#1F2A37]'
-                  }`}
-                >
-                  <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
-                    {copy.urgentStartLabelNe}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className={`w-11 h-6 rounded-full p-0.5 transition-colors shrink-0 ${
-                      startUrgent ? 'bg-primary' : 'bg-slate-300'
-                    }`}
-                  >
-                    <span
-                      className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${
-                        startUrgent ? 'translate-x-5' : 'translate-x-0'
-                      }`}
-                    />
-                  </span>
-                </button>
-
-                <div className="space-y-1">
-                  <label
-                    htmlFor="field-start-date"
-                    className="block text-xs font-medium text-muted leading-[1.4]"
-                  >
-                    {copy.startDateLabelNe}
-                  </label>
-                  <input
-                    id="field-start-date"
-                    type="date"
-                    min={todayAd}
-                    value={startDate}
-                    aria-invalid={Boolean(fieldErrors.startDate)}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setStartDate(val);
-                      if (val) setStartUrgent(false);
-                      clearFieldError('startDate');
-                    }}
-                    className={`w-full min-h-[46px] px-3.5 py-2 rounded-xl bg-[#F8FBFF] focus:bg-white border text-sm focus:outline-none ${
-                      fieldErrors.startDate
-                        ? 'border-rose-400 focus:border-rose-500'
-                        : 'border-[#D3E4F6] focus:border-primary'
-                    }`}
-                  />
-                  {!startUrgent && startDateBs && (
-                    <p className="text-xs font-medium text-primary tabular-nums">
-                      वि.सं.: {startDateBs.formattedNe}
-                    </p>
-                  )}
-                </div>
-              </div>
-              {fieldErrors.startDate && (
-                <p role="alert" className="text-xs text-rose-600 leading-[1.45]">
-                  {fieldErrors.startDate}
-                </p>
-              )}
-            </div>
-
-            {/* 9. Short Note (Max 300 chars) */}
-            <div className="space-y-1.5">
-              <div className="flex items-baseline justify-between gap-2">
-                <BilingualLabel htmlFor="field-note" ne={copy.noteLabelNe} en={copy.noteLabelEn} />
-                <span className="text-xs font-medium text-muted tabular-nums shrink-0">
-                  {toLocalizedDigits(note.length, lang)} / {toLocalizedDigits(300, lang)}
-                </span>
-              </div>
-              <textarea
-                id="field-note"
-                rows={3}
-                maxLength={300}
-                value={note}
-                aria-invalid={Boolean(fieldErrors.note)}
-                onChange={(e) => {
-                  setNote(e.target.value.slice(0, 300));
-                  clearFieldError('note');
-                }}
-                placeholder={copy.notePlaceholder}
-                className={`w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] focus:bg-white border text-sm leading-[1.45] focus:outline-none ${
-                  fieldErrors.note
-                    ? 'border-rose-400 focus:border-rose-500'
-                    : 'border-[#D3E4F6] focus:border-primary'
-                }`}
-              />
-              <NepaliTypingPreview
-                preview={getNepaliPreview(note)}
-                onApply={(txt) => {
-                  setNote(txt.slice(0, 300));
-                  clearFieldError('note');
-                }}
-              />
-              {fieldErrors.note && (
-                <p role="alert" className="text-xs text-rose-600 leading-[1.45]">
-                  {fieldErrors.note}
-                </p>
-              )}
-            </div>
-
-            {/* 10. Phone for this job (Business phone or another number) */}
-            <div className="rounded-2xl border border-[#D3E4F6] bg-[#EAF3FC]/55 p-4 space-y-3">
-              <div className="flex items-start gap-2">
-                <Phone className="w-4 h-4 text-primary-dark shrink-0 mt-1" strokeWidth={1.9} aria-hidden="true" />
-                <BilingualLabel ne={copy.phoneForJobNe} en={copy.phoneForJobEn} required />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  aria-pressed={phoneMode === 'business'}
-                  onClick={() => {
-                    setPhoneMode('business');
-                    clearFieldError('otherPhone');
-                  }}
-                  className={`min-h-[52px] px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                    phoneMode === 'business'
-                      ? 'bg-primary-dark border-primary-dark text-white shadow-sm'
-                      : 'bg-white border-[#D3E4F6] text-[#1F2A37] hover:border-primary'
-                  }`}
-                >
-                  <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
-                    {copy.useBusinessPhoneNe}
-                  </span>
-                  <span
-                    className={`block text-xs font-medium tabular-nums ${
-                      phoneMode === 'business' ? 'text-[#DCEBFA]' : 'text-muted'
-                    }`}
-                  >
-                    {profile?.phone || businessForm.phone || '—'}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  aria-pressed={phoneMode === 'other'}
-                  onClick={() => {
-                    setPhoneMode('other');
-                    clearFieldError('otherPhone');
-                  }}
-                  className={`min-h-[52px] px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                    phoneMode === 'other'
-                      ? 'bg-primary-dark border-primary-dark text-white shadow-sm'
-                      : 'bg-white border-[#D3E4F6] text-[#1F2A37] hover:border-primary'
-                  }`}
-                >
-                  <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
-                    {copy.useOtherPhoneNe}
-                  </span>
-                </button>
-              </div>
-
-              {phoneMode === 'other' && (
-                <div className="space-y-1.5">
-                  <input
-                    id="field-other-phone"
-                    type="tel"
-                    maxLength={20}
-                    value={otherPhone}
-                    aria-invalid={Boolean(fieldErrors.otherPhone)}
-                    onChange={(e) => {
-                      setOtherPhone(e.target.value);
-                      clearFieldError('otherPhone');
-                    }}
-                    placeholder={copy.otherPhonePlaceholder}
-                    className={`w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-white border text-sm font-medium tabular-nums focus:outline-none ${
-                      fieldErrors.otherPhone
-                        ? 'border-rose-400 focus:border-rose-500'
-                        : 'border-[#D3E4F6] focus:border-primary'
-                    }`}
-                  />
-                  {!fieldErrors.otherPhone &&
-                    otherPhone.trim().length > 0 &&
-                    !isLikelyNepalMobile(otherPhone) && (
-                      <p className="text-xs text-[#9A5B00] leading-[1.45]">
-                        {common.nepalMobileSoftHint}
-                      </p>
-                    )}
-                </div>
               )}
 
-              {fieldErrors.otherPhone && (
-                <p role="alert" className="text-xs text-rose-600 leading-[1.45]">
-                  {fieldErrors.otherPhone}
-                </p>
-              )}
-
-              <p className="flex items-start gap-1.5 text-xs text-primary-dark leading-[1.45] tracking-normal">
-                <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
-                <span>{copy.phonePrivacyNoteNe}</span>
-              </p>
-
-              <ContactModePicker
-                contactCall={contactCall}
-                contactWhatsapp={contactWhatsapp}
-                acceptInterest={acceptInterest}
-                lang={lang === 'en' ? 'en' : 'np'}
-                onChange={(next) => {
-                  setContactCall(next.contactCall);
-                  setContactWhatsapp(next.contactWhatsapp);
-                  setAcceptInterest(next.acceptInterest);
-                }}
-              />
-
-              {contactCall && (
-                <CallHoursPicker
-                  idPrefix="post-call-hours"
-                  fromMin={callFromMin}
-                  toMin={callToMin}
-                  lang={lang === 'ne' ? 'ne' : 'en'}
-                  onChange={(nextFrom, nextTo) => {
+              {step === 3 && (
+                <LazyPostStepContact
+                  lang={lang}
+                  isSignedIn={Boolean(user)}
+                  businessPhoneDisplay={profile?.phone || businessForm.phone}
+                  phoneMode={phoneMode}
+                  setPhoneMode={setPhoneMode}
+                  otherPhone={otherPhone}
+                  setOtherPhone={setOtherPhone}
+                  contactCall={contactCall}
+                  contactWhatsapp={contactWhatsapp}
+                  acceptInterest={acceptInterest}
+                  onChangeContactFlags={(next) => {
+                    setContactCall(next.contactCall);
+                    setContactWhatsapp(next.contactWhatsapp);
+                    setAcceptInterest(next.acceptInterest);
+                  }}
+                  callFromMin={callFromMin}
+                  callToMin={callToMin}
+                  onChangeCallHours={(nextFrom, nextTo) => {
                     setCallFromMin(nextFrom);
                     setCallToMin(nextTo);
                   }}
+                  password={password}
+                  setPassword={setPassword}
+                  confirmPassword={confirmPassword}
+                  setConfirmPassword={setConfirmPassword}
+                  showPassword={showPassword}
+                  setShowPassword={setShowPassword}
+                  passwordError={passwordError}
+                  clearPasswordError={() => setPasswordError('')}
+                  confirmPasswordError={confirmPasswordError}
+                  clearConfirmPasswordError={() => setConfirmPasswordError('')}
+                  alreadyRegisteredMode={alreadyRegisteredMode}
+                  fieldErrors={fieldErrors}
+                  clearFieldError={clearFieldError}
                 />
               )}
-            </div>
+            </Suspense>
 
-            {!user && (
-              /* Section (c): Password for managing the job later */
-              <div className="rounded-2xl border border-[#DCEBFA] bg-[#F8FBFF] p-4 sm:p-5 space-y-4">
-                <div className="space-y-1">
-                  <h2 className="font-heading text-base font-bold text-primary-dark leading-[1.4]">
-                    {alreadyRegisteredMode
-                      ? 'यो नम्बर दर्ता भइसकेको छ — आफ्नो पासवर्ड हाल्नुहोस्'
-                      : 'ग. पासवर्ड राख्नुहोस् · Set a password'}
-                  </h2>
-                  <p className="text-xs sm:text-sm text-muted leading-[1.5]">
-                    यो पासवर्डले पछि तपाईंले आफ्नो जागिर बन्द वा सम्पादन गर्न सक्नुहुन्छ।
-                  </p>
-                </div>
+            {/* Sticky Bottom Bar */}
+            <div className="sticky bottom-0 z-20 -mx-4 sm:-mx-7 px-4 sm:px-7 py-3 bg-white/95 backdrop-blur border-t border-[#E2ECF7] rounded-b-2xl flex items-center justify-between gap-3">
+              {(step === 3 || (step === 2 && !hasSignedInProfile)) ? (
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={handlePrevStep}
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2.5 rounded-xl border border-[#E2ECF7] bg-white hover:bg-[#EAF3FC] text-primary-dark text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" />
+                  <span>पछाडि</span>
+                </button>
+              ) : (
+                <span />
+              )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <BilingualLabel
-                      ne={
-                        alreadyRegisteredMode
-                          ? 'तपाईंको पासवर्ड'
-                          : employerCopy.passwordNe
-                      }
-                      required
-                      htmlFor="post-field-password"
-                    />
-                    <div className="relative">
-                      <input
-                        id="post-field-password"
-                        type={showPassword ? 'text' : 'password'}
-                        value={password}
-                        onChange={(e) => {
-                          setPassword(e.target.value);
-                          setPasswordError('');
-                        }}
-                        className="w-full min-h-[48px] pl-4 pr-12 py-2.5 rounded-xl bg-white border border-[#DCE8F6] focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((v) => !v)}
-                        aria-label={
-                          showPassword
-                            ? employerCopy.hidePasswordAria
-                            : employerCopy.showPasswordAria
-                        }
-                        className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center rounded-lg text-muted hover:text-primary-dark cursor-pointer"
-                      >
-                        {showPassword ? (
-                          <EyeOff className="w-5 h-5" aria-hidden="true" />
-                        ) : (
-                          <Eye className="w-5 h-5" aria-hidden="true" />
-                        )}
-                      </button>
-                    </div>
-                    {passwordError && (
-                      <p role="alert" className="text-xs font-semibold text-rose-700 leading-[1.45]">
-                        {passwordError}
-                      </p>
-                    )}
-                  </div>
-
-                  {!alreadyRegisteredMode && (
-                    <div className="space-y-1.5">
-                      <BilingualLabel
-                        ne={employerCopy.confirmPasswordNe}
-                        required
-                        htmlFor="post-field-confirm-password"
-                      />
-                      <input
-                        id="post-field-confirm-password"
-                        type={showPassword ? 'text' : 'password'}
-                        value={confirmPassword}
-                        onChange={(e) => {
-                          setConfirmPassword(e.target.value);
-                          setConfirmPasswordError('');
-                        }}
-                        className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
-                      />
-                      {confirmPasswordError && (
-                        <p role="alert" className="text-xs font-semibold text-rose-700 leading-[1.45]">
-                          {confirmPasswordError}
-                        </p>
-                      )}
-                    </div>
+              {step < 3 ? (
+                <button
+                  type="button"
+                  disabled={isLimitReached}
+                  onClick={handleNextStep}
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm sm:text-base font-bold transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <span>अर्को</span>
+                  <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={submitting || isLimitReached}
+                  className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm sm:text-base font-bold transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {submitting && (
+                    <Loader2 size={20} strokeWidth={1.75} className="animate-spin" aria-hidden="true" />
                   )}
-                </div>
-              </div>
-            )}
-
-            {/* Submit */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-[#E2ECF7]">
-              <p className="text-xs text-muted leading-[1.45]">{copy.termsNoteNe}</p>
-              <button
-                type="submit"
-                disabled={submitting || isLimitReached}
-                className="btn-primary min-h-[48px] px-6 justify-center shrink-0 disabled:opacity-50"
-              >
-                <span>{submitting ? copy.submittingBtnNe : copy.submitBtnNe}</span>
-              </button>
+                  <span>{submitting ? copy.submittingBtnNe : 'जागिर पोस्ट गर्नुहोस्'}</span>
+                </button>
+              )}
             </div>
           </form>
         )}
