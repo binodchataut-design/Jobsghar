@@ -178,7 +178,7 @@ function TemplateMiniThumb({ template }: { template: CvTemplateId }) {
   return (
     <div className="w-full aspect-[3/4] rounded-md border border-primary-line bg-white overflow-hidden p-1.5 flex flex-col gap-1">
       <div className="h-2 w-10 rounded" style={{ backgroundColor: accent }} />
-      <div className="h-px w-full bg-[#D3E4F6]" />
+      <div className="h-px w-full bg-primary-soft" />
       <div className="h-1 w-full rounded bg-[#E2ECF7]" />
       <div className="h-1 w-5/6 rounded bg-[#E2ECF7]" />
       <div className="h-1 w-8 rounded bg-[#CBD5E1] mt-1" />

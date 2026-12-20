@@ -500,7 +500,7 @@ export function PostStepWork({
               placeholder={copy.payAmountPlaceholder}
               className={`w-full min-h-[48px] pl-10 pr-3.5 py-2.5 rounded-xl border text-sm font-medium focus:outline-none ${
                 payNegotiable
-                  ? 'bg-slate-100 border-primary-line text-muted'
+                  ? 'bg-primary-soft border-primary-line text-muted'
                   : fieldErrors.payAmount
                     ? 'bg-primary-soft focus:bg-white border-rose-400 focus:border-rose-500'
                     : 'bg-primary-soft focus:bg-white border-primary-line focus:border-primary'

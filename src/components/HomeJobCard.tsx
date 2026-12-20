@@ -123,7 +123,7 @@ export function HomeJobCard({
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#F1F5F9] text-xs text-muted tabular-nums">
+      <div className="flex items-center justify-between gap-2 pt-2 border-t border-primary-line text-xs text-muted tabular-nums">
         <span className="inline-flex items-center gap-1 whitespace-nowrap">
           <Calendar className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
           <span>{deadlineText}</span>

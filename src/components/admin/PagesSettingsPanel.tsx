@@ -715,7 +715,7 @@ export function PagesSettingsPanel({
               type="button"
               disabled={saving}
               onClick={handleResetGeneralSettings}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-[#1F2A37] cursor-pointer self-start sm:self-auto"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-[#1F2A37] cursor-pointer self-start sm:self-auto"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset to default</span>
@@ -996,7 +996,7 @@ export function PagesSettingsPanel({
               type="button"
               disabled={saving}
               onClick={handleResetHomeSettings}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-[#1F2A37] cursor-pointer self-start sm:self-auto"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-[#1F2A37] cursor-pointer self-start sm:self-auto"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset Home to default</span>
@@ -1227,7 +1227,7 @@ export function PagesSettingsPanel({
                   <div
                     key={sectionKey}
                     className={`p-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                      isEnabled ? 'bg-white' : 'bg-slate-50/80 opacity-80'
+                      isEnabled ? 'bg-white' : 'bg-primary-soft/80 opacity-80'
                     }`}
                   >
                     <div className="flex items-start gap-3">
@@ -1261,7 +1261,7 @@ export function PagesSettingsPanel({
                         disabled={index === 0}
                         onClick={() => moveSection(index, -1)}
                         aria-label={`Move ${info.title} up`}
-                        className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-[#1F2A37] cursor-pointer"
+                        className="p-2 rounded-xl bg-primary-soft hover:bg-primary-tint disabled:opacity-40 text-[#1F2A37] cursor-pointer"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
                       </button>
@@ -1271,7 +1271,7 @@ export function PagesSettingsPanel({
                         disabled={index === settingsDraft.homeSectionOrder.length - 1}
                         onClick={() => moveSection(index, 1)}
                         aria-label={`Move ${info.title} down`}
-                        className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-[#1F2A37] cursor-pointer"
+                        className="p-2 rounded-xl bg-primary-soft hover:bg-primary-tint disabled:opacity-40 text-[#1F2A37] cursor-pointer"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
                       </button>
@@ -1322,7 +1322,7 @@ export function PagesSettingsPanel({
                 type="button"
                 disabled={saving}
                 onClick={handleResetAdsSettings}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-[#1F2A37] cursor-pointer self-start sm:self-auto"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-[#1F2A37] cursor-pointer self-start sm:self-auto"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset Ads &amp; Analytics</span>
@@ -1604,7 +1604,7 @@ export function PagesSettingsPanel({
                   type="button"
                   disabled={saving}
                   onClick={() => handleResetPageToDefault(activePageSlug)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-[#1F2A37] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-[#1F2A37] cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reset to default</span>

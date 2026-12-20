@@ -43,7 +43,7 @@ export function BlogCoverImage({
         <div
           role="img"
           aria-label={title}
-          className="relative w-full h-full flex flex-col items-center justify-center px-6 text-center bg-[linear-gradient(135deg,#00015E_0%,#00015E_60%,var(--color-primary-hover)_100%)] text-white"
+          className="relative w-full h-full flex flex-col items-center justify-center px-6 text-center bg-[linear-gradient(135deg,#0038A8_0%,#0038A8_60%,var(--color-primary-hover)_100%)] text-white"
         >
           <DhakaPatternOverlay stroke="#FFFFFF" className="opacity-[0.14]" />
           <svg

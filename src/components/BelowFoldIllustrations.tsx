@@ -8,12 +8,12 @@ export function MiniCvMockup() {
         className="w-full h-auto rounded-2xl border border-primary-line bg-white shadow-[0_12px_32px_rgba(0,1,94,0.12)]"
       >
         <rect width="264" height="372" rx="14" fill="#FFFFFF" />
-        <rect x="0" y="0" width="264" height="74" fill="#00015E" />
+        <rect x="0" y="0" width="264" height="74" fill="#0038A8" />
         <circle cx="38" cy="37" r="18" fill="#DCEBFA" />
-        <circle cx="38" cy="33" r="6" fill="#00015E" />
+        <circle cx="38" cy="33" r="6" fill="#0038A8" />
         <path
           d="M27 48C27 42.5 31.5 39 38 39C44.5 39 49 42.5 49 48"
-          fill="#00015E"
+          fill="#0038A8"
         />
         <rect x="68" y="22" width="128" height="10" rx="5" fill="#FFFFFF" />
         <rect x="68" y="38" width="94" height="6" rx="3" fill="#DCEBFA" />
@@ -21,15 +21,15 @@ export function MiniCvMockup() {
         <rect x="118" y="51" width="52" height="4" rx="2" fill="var(--color-primary-hover)" />
         <rect x="0" y="71" width="264" height="3" fill="#F5A623" />
 
-        <rect x="20" y="92" width="66" height="6" rx="3" fill="#00015E" />
+        <rect x="20" y="92" width="66" height="6" rx="3" fill="#0038A8" />
         <rect x="20" y="106" width="224" height="4.5" rx="2.25" fill="#DCEBFA" />
         <rect x="20" y="116" width="210" height="4.5" rx="2.25" fill="#DCEBFA" />
         <rect x="20" y="126" width="176" height="4.5" rx="2.25" fill="#E2ECF7" />
 
         <line x1="20" y1="144" x2="244" y2="144" stroke="#E2ECF7" strokeWidth="1" />
 
-        <rect x="20" y="156" width="84" height="6" rx="3" fill="#00015E" />
-        <rect x="20" y="170" width="118" height="5.5" rx="2.75" fill="#00015E" />
+        <rect x="20" y="156" width="84" height="6" rx="3" fill="#0038A8" />
+        <rect x="20" y="170" width="118" height="5.5" rx="2.75" fill="#0038A8" />
         <rect x="196" y="171" width="48" height="4" rx="2" fill="#DCEBFA" />
         <circle cx="23" cy="185" r="2" fill="var(--color-primary-hover)" />
         <rect x="30" y="183" width="198" height="4" rx="2" fill="#E2ECF7" />
@@ -38,7 +38,7 @@ export function MiniCvMockup() {
         <circle cx="23" cy="205" r="2" fill="var(--color-primary-hover)" />
         <rect x="30" y="203" width="164" height="4" rx="2" fill="#E2ECF7" />
 
-        <rect x="20" y="220" width="110" height="5.5" rx="2.75" fill="#00015E" />
+        <rect x="20" y="220" width="110" height="5.5" rx="2.75" fill="#0038A8" />
         <rect x="196" y="221" width="48" height="4" rx="2" fill="#DCEBFA" />
         <circle cx="23" cy="235" r="2" fill="var(--color-primary-hover)" />
         <rect x="30" y="233" width="192" height="4" rx="2" fill="#E2ECF7" />
@@ -47,16 +47,16 @@ export function MiniCvMockup() {
 
         <line x1="20" y1="262" x2="244" y2="262" stroke="#E2ECF7" strokeWidth="1" />
 
-        <rect x="20" y="274" width="54" height="6" rx="3" fill="#00015E" />
-        <rect x="20" y="288" width="66" height="18" rx="9" fill="var(--color-primary-soft)" stroke="#D3E4F6" />
-        <rect x="31" y="295" width="44" height="4" rx="2" fill="#00015E" />
-        <rect x="92" y="288" width="74" height="18" rx="9" fill="var(--color-primary-soft)" stroke="#D3E4F6" />
-        <rect x="103" y="295" width="52" height="4" rx="2" fill="#00015E" />
-        <rect x="172" y="288" width="70" height="18" rx="9" fill="var(--color-primary-soft)" stroke="#D3E4F6" />
-        <rect x="183" y="295" width="48" height="4" rx="2" fill="#00015E" />
+        <rect x="20" y="274" width="54" height="6" rx="3" fill="#0038A8" />
+        <rect x="20" y="288" width="66" height="18" rx="9" fill="var(--color-primary-soft)" stroke="#D5E0F5" />
+        <rect x="31" y="295" width="44" height="4" rx="2" fill="#0038A8" />
+        <rect x="92" y="288" width="74" height="18" rx="9" fill="var(--color-primary-soft)" stroke="#D5E0F5" />
+        <rect x="103" y="295" width="52" height="4" rx="2" fill="#0038A8" />
+        <rect x="172" y="288" width="70" height="18" rx="9" fill="var(--color-primary-soft)" stroke="#D5E0F5" />
+        <rect x="183" y="295" width="48" height="4" rx="2" fill="#0038A8" />
 
         <line x1="20" y1="320" x2="244" y2="320" stroke="#E2ECF7" strokeWidth="1" />
-        <rect x="20" y="330" width="70" height="5.5" rx="2.75" fill="#00015E" />
+        <rect x="20" y="330" width="70" height="5.5" rx="2.75" fill="#0038A8" />
         <rect x="20" y="343" width="142" height="4.5" rx="2.25" fill="var(--color-primary-hover)" />
         <rect x="20" y="353" width="106" height="4" rx="2" fill="#DCEBFA" />
       </svg>
@@ -76,9 +76,9 @@ export function PostJobIllustration() {
       className="w-44 h-auto shrink-0"
     >
       <circle cx="88" cy="76" r="58" fill="#DCEBFA" />
-      <circle cx="52" cy="46" r="14" fill="#00015E" />
+      <circle cx="52" cy="46" r="14" fill="#0038A8" />
       <path d="M28 118C28 94 38 78 52 78C66 78 76 94 76 118H28Z" fill="var(--color-primary-hover)" />
-      <path d="M66 90L88 84" stroke="#00015E" strokeWidth="7" strokeLinecap="round" />
+      <path d="M66 90L88 84" stroke="#0038A8" strokeWidth="7" strokeLinecap="round" />
       <rect
         x="76"
         y="40"
@@ -86,17 +86,17 @@ export function PostJobIllustration() {
         height="72"
         rx="10"
         fill="#FFFFFF"
-        stroke="#00015E"
+        stroke="#0038A8"
         strokeWidth="2.5"
       />
-      <rect x="88" y="54" width="38" height="6" rx="3" fill="#00015E" />
+      <rect x="88" y="54" width="38" height="6" rx="3" fill="#0038A8" />
       <rect x="88" y="66" width="52" height="4.5" rx="2.25" fill="var(--color-primary-hover)" />
       <rect x="88" y="76" width="44" height="4.5" rx="2.25" fill="#DCEBFA" />
       <rect x="88" y="88" width="46" height="12" rx="6" fill="#F5A623" />
       <circle cx="144" cy="40" r="8" fill="#F5A623" />
       <path
         d="M140.5 40L143 42.5L147.5 37.5"
-        stroke="#00015E"
+        stroke="#0038A8"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -133,7 +133,7 @@ export function NotFoundIllustration() {
         height="74"
         rx="10"
         fill="#FFFFFF"
-        stroke="#00015E"
+        stroke="#0038A8"
         strokeWidth="2.5"
       />
       <rect x="60" y="40" width="30" height="6" rx="3" fill="var(--color-primary-hover)" />
@@ -141,8 +141,8 @@ export function NotFoundIllustration() {
       <rect x="60" y="64" width="32" height="4.5" rx="2.25" fill="#DCEBFA" />
       <rect x="60" y="75" width="22" height="4.5" rx="2.25" fill="#DCEBFA" />
       {/* Compass / question seal */}
-      <circle cx="108" cy="84" r="18" fill="#00015E" />
-      <circle cx="108" cy="84" r="12" fill="#00015E" />
+      <circle cx="108" cy="84" r="18" fill="#0038A8" />
+      <circle cx="108" cy="84" r="12" fill="#0038A8" />
       <path
         d="M104.5 80.5C104.5 78.3 106.2 77 108.2 77C110.2 77 111.7 78.3 111.7 80.1C111.7 81.6 110.7 82.4 109.4 83.1C108.5 83.6 108 84.2 108 85.4V86"
         stroke="#FFFFFF"
@@ -179,11 +179,11 @@ export function JobPostedIllustration() {
         height="78"
         rx="10"
         fill="#FFFFFF"
-        stroke="#00015E"
+        stroke="#0038A8"
         strokeWidth="2.5"
       />
       <rect x="54" y="44" width="16" height="16" rx="4" fill="var(--color-primary-soft)" stroke="var(--color-primary-hover)" strokeWidth="1.8" />
-      <rect x="76" y="46" width="28" height="5.5" rx="2.75" fill="#00015E" />
+      <rect x="76" y="46" width="28" height="5.5" rx="2.75" fill="#0038A8" />
       <rect x="76" y="55" width="20" height="4" rx="2" fill="var(--color-primary-hover)" />
       <rect x="54" y="70" width="50" height="4.5" rx="2.25" fill="#DCEBFA" />
       <rect x="54" y="80" width="42" height="4.5" rx="2.25" fill="#DCEBFA" />
@@ -191,8 +191,8 @@ export function JobPostedIllustration() {
       {/* Paper plane taking off */}
       <path
         d="M104 42L136 28L124 58L115 49L104 42Z"
-        fill="#00015E"
-        stroke="#00015E"
+        fill="#0038A8"
+        stroke="#0038A8"
         strokeWidth="2.2"
         strokeLinejoin="round"
       />
@@ -227,22 +227,22 @@ export function ResumeHeaderIllustration() {
         height="92"
         rx="10"
         fill="#FFFFFF"
-        stroke="#00015E"
+        stroke="#0038A8"
         strokeWidth="2.4"
       />
-      <rect x="38" y="16" width="74" height="24" rx="10" fill="#00015E" />
-      <rect x="38" y="30" width="74" height="10" fill="#00015E" />
+      <rect x="38" y="16" width="74" height="24" rx="10" fill="#0038A8" />
+      <rect x="38" y="30" width="74" height="10" fill="#0038A8" />
       <circle cx="54" cy="28" r="6.5" fill="#DCEBFA" />
       <rect x="66" y="24" width="32" height="4.5" rx="2.25" fill="#FFFFFF" />
       <rect x="66" y="32" width="22" height="3.5" rx="1.75" fill="var(--color-primary-hover)" />
       {/* Body lines */}
-      <rect x="49" y="50" width="30" height="4.5" rx="2.25" fill="#00015E" />
+      <rect x="49" y="50" width="30" height="4.5" rx="2.25" fill="#0038A8" />
       <rect x="49" y="60" width="52" height="4" rx="2" fill="#DCEBFA" />
       <rect x="49" y="69" width="46" height="4" rx="2" fill="#DCEBFA" />
       <rect x="49" y="81" width="22" height="10" rx="5" fill="var(--color-primary-soft)" />
       <rect x="75" y="81" width="26" height="10" rx="5" fill="var(--color-primary-soft)" />
       {/* Checkmark seal */}
-      <circle cx="110" cy="86" r="18" fill="#00015E" stroke="#FFFFFF" strokeWidth="3" />
+      <circle cx="110" cy="86" r="18" fill="#0038A8" stroke="#FFFFFF" strokeWidth="3" />
       <path
         d="M102.5 86.5L107.5 91.5L118 81"
         stroke="#FFFFFF"
@@ -279,15 +279,15 @@ export function TendersHeaderIllustration() {
         height="88"
         rx="10"
         fill="#FFFFFF"
-        stroke="#00015E"
+        stroke="#0038A8"
         strokeWidth="2.4"
       />
-      <rect x="46" y="32" width="40" height="6" rx="3" fill="#00015E" />
+      <rect x="46" y="32" width="40" height="6" rx="3" fill="#0038A8" />
       <rect x="46" y="45" width="50" height="4.5" rx="2.25" fill="var(--color-primary-hover)" />
       <rect x="46" y="56" width="50" height="4" rx="2" fill="#DCEBFA" />
       <rect x="46" y="66" width="38" height="4" rx="2" fill="#DCEBFA" />
       {/* Official Stamp Seal */}
-      <circle cx="106" cy="82" r="20" fill="#00015E" stroke="#FFFFFF" strokeWidth="3" />
+      <circle cx="106" cy="82" r="20" fill="#0038A8" stroke="#FFFFFF" strokeWidth="3" />
       <circle
         cx="106"
         cy="82"

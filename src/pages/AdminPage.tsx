@@ -1354,7 +1354,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 <button
                   type="button"
                   onClick={() => signOutAdmin()}
-                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-[#1F2A37] cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-[#1F2A37] cursor-pointer"
                 >
                   Sign out
                 </button>
@@ -2082,7 +2082,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                   onClick={() => handleApprovePending(job)}
                                   className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer disabled:opacity-50 ${
                                     isBlockedByPan
-                                      ? 'bg-slate-200 hover:bg-slate-300 text-slate-700 border border-slate-300'
+                                      ? 'bg-slate-200 hover:bg-slate-300 text-slate-700 border border-primary-line'
                                       : 'bg-emerald-600 hover:bg-emerald-700 text-white'
                                   }`}
                                 >
@@ -2280,7 +2280,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                       ? 'bg-emerald-50 text-emerald-700'
                                       : job.status === 'pending'
                                         ? 'bg-[#FEF3DC] text-[#9A5B00]'
-                                        : 'bg-slate-100 text-slate-600'
+                                        : 'bg-primary-soft text-slate-600'
                                   }`}
                                 >
                                   {job.status}
@@ -2303,7 +2303,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                     type="button"
                                     disabled={busy}
                                     onClick={() => handleTogglePublish('jobs', job.id, job.status)}
-                                    className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#1F2A37] text-xs font-semibold cursor-pointer"
+                                    className="px-2.5 py-1.5 rounded-lg bg-primary-soft hover:bg-primary-tint text-[#1F2A37] text-xs font-semibold cursor-pointer"
                                   >
                                     {job.status === 'published' ? 'Unpublish' : 'Publish'}
                                   </button>
@@ -2317,7 +2317,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                     className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
                                       job.featured
                                         ? 'bg-[#FEF3DC] text-[#9A5B00]'
-                                        : 'bg-slate-100 text-muted hover:text-[#1F2A37]'
+                                        : 'bg-primary-soft text-muted hover:text-[#1F2A37]'
                                     }`}
                                   >
                                     {job.featured ? 'Featured' : 'Feature'}
@@ -2592,7 +2592,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                         ? 'bg-emerald-50 text-emerald-700'
                                         : t.status === 'pending'
                                           ? 'bg-[#FEF3DC] text-[#9A5B00]'
-                                          : 'bg-slate-100 text-slate-600'
+                                          : 'bg-primary-soft text-slate-600'
                                     }`}
                                   >
                                     {t.status}
@@ -2617,7 +2617,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                       onClick={() =>
                                         handleTogglePublish('tenders', t.id, t.status)
                                       }
-                                      className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#1F2A37] text-xs font-semibold cursor-pointer"
+                                      className="px-2.5 py-1.5 rounded-lg bg-primary-soft hover:bg-primary-tint text-[#1F2A37] text-xs font-semibold cursor-pointer"
                                     >
                                       {t.status === 'published' ? 'Unpublish' : 'Publish'}
                                     </button>
@@ -2630,7 +2630,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                       className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
                                         t.featured
                                           ? 'bg-[#FEF3DC] text-[#9A5B00]'
-                                          : 'bg-slate-100 text-muted hover:text-[#1F2A37]'
+                                          : 'bg-primary-soft text-muted hover:text-[#1F2A37]'
                                       }`}
                                     >
                                       {t.featured ? 'Featured' : 'Feature'}
@@ -2898,7 +2898,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                     type="button"
                                     disabled={busy}
                                     onClick={() => handleTogglePostStatus(post)}
-                                    className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#1F2A37] text-xs font-semibold cursor-pointer"
+                                    className="px-2.5 py-1.5 rounded-lg bg-primary-soft hover:bg-primary-tint text-[#1F2A37] text-xs font-semibold cursor-pointer"
                                   >
                                     {post.status === 'published' ? 'Unpublish' : 'Publish'}
                                   </button>
@@ -3165,7 +3165,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 type="button"
                 onClick={() => setPreviewJob(null)}
                 aria-label="Close preview"
-                className="p-2 rounded-xl text-muted hover:bg-slate-100 cursor-pointer shrink-0"
+                className="p-2 rounded-xl text-muted hover:bg-primary-soft cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -3315,7 +3315,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   setPreviewPanError('');
                   setPreviewJob(null);
                 }}
-                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-[#1F2A37] cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-[#1F2A37] cursor-pointer"
               >
                 Close
               </button>
@@ -3333,7 +3333,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 }}
                 className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold cursor-pointer disabled:opacity-50 ${
                   previewJob.submittedVia === 'field-form' && !previewJob.panVerified
-                    ? 'bg-slate-200 hover:bg-slate-300 text-slate-700 border border-slate-300'
+                    ? 'bg-slate-200 hover:bg-slate-300 text-slate-700 border border-primary-line'
                     : 'bg-emerald-600 hover:bg-emerald-700 text-white'
                 }`}
               >
@@ -3371,7 +3371,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 type="button"
                 onClick={() => setContactModalJob(null)}
                 aria-label="Close contact dialog"
-                className="p-1.5 rounded-lg text-muted hover:bg-slate-100 cursor-pointer"
+                className="p-1.5 rounded-lg text-muted hover:bg-primary-soft cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3482,7 +3482,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
               <button
                 type="button"
                 onClick={() => setContactModalJob(null)}
-                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-[#1F2A37] cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-[#1F2A37] cursor-pointer"
               >
                 Close
               </button>

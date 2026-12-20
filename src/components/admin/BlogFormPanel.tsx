@@ -637,7 +637,7 @@ export function BlogFormPanel({
         <button
           type="button"
           onClick={onCancel}
-          className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-[#1F2A37] cursor-pointer"
+          className="px-5 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-[#1F2A37] cursor-pointer"
         >
           Cancel
         </button>

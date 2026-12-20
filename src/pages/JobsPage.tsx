@@ -298,7 +298,7 @@ export function JobsPage({
       <div className="relative overflow-hidden rounded-2xl border border-primary-line bg-[linear-gradient(135deg,#FFFFFF_0%,#F6FAFF_62%,#FFFDF7_100%)] shadow-[0_6px_22px_rgba(0,1,94,0.07)] p-2.5 sm:p-3 mb-5">
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-[linear-gradient(90deg,#00015E_0%,var(--color-primary-hover)_52%,#F5A623_100%)]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-[linear-gradient(90deg,#0038A8_0%,var(--color-primary-hover)_52%,#F5A623_100%)]"
         />
         <span
           aria-hidden="true"

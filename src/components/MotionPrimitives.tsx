@@ -239,13 +239,13 @@ export function AnimatedCheckBadge() {
           cx="18"
           cy="18"
           r="15"
-          stroke="#00015E"
+          stroke="#0038A8"
           strokeWidth="2.5"
           className="check-ring-draw"
         />
         <path
           d="M11.5 18.5L16 23L25 13.5"
-          stroke="#00015E"
+          stroke="#0038A8"
           strokeWidth="2.8"
           strokeLinecap="round"
           strokeLinejoin="round"

@@ -276,7 +276,7 @@ export function EmployersQueuePanel({
                       type="button"
                       disabled={rowDisabled}
                       onClick={() => void onSetVerified(emp.id, false)}
-                      className="inline-flex items-center justify-center min-h-[38px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-[#1F2A37] cursor-pointer disabled:opacity-60"
+                      className="inline-flex items-center justify-center min-h-[38px] px-3.5 py-1.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-[#1F2A37] cursor-pointer disabled:opacity-60"
                     >
                       {isBusy ? 'Saving...' : 'Unverify'}
                     </button>
@@ -487,7 +487,7 @@ export function WorkersQueuePanel({
                         </span>
                       )}
                       {w.paused && (
-                        <span className="inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
+                        <span className="inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-primary-soft text-slate-600">
                           Paused by worker
                         </span>
                       )}
@@ -540,7 +540,7 @@ export function WorkersQueuePanel({
                 return (
                   <div
                     key={w.id}
-                    className="rounded-2xl border border-primary-line bg-slate-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    className="rounded-2xl border border-primary-line bg-primary-soft p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">

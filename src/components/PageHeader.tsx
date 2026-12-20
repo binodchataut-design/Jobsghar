@@ -35,12 +35,13 @@ export function PageHeader({
 }) {
   return (
     <header
-      className={`relative overflow-hidden rounded-2xl border border-primary-line bg-white ${
+      className={`relative overflow-hidden rounded-2xl glass-card ${
         compact ? 'p-4 sm:px-7 sm:py-5' : 'p-5 sm:p-8'
       } ${className}`}
     >
       <div className="ambient-mesh absolute inset-0" aria-hidden="true" />
       <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.04]" />
+      <div className="energy-hairline absolute inset-x-0 bottom-0 z-20" aria-hidden="true" />
       {/* Subtle decorative Himalayan ridge motif */}
       <svg
         aria-hidden="true"

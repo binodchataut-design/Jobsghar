@@ -27,7 +27,7 @@ export function BlogDetailHero({
 
   return (
     <header className="relative overflow-hidden rounded-2xl border border-primary-line bg-[linear-gradient(180deg,var(--color-primary-soft)_0%,#F6FAFF_68%,#FFFFFF_100%)] shadow-[0_4px_20px_rgba(0,1,94,0.06)] p-5 sm:p-8 lg:p-10">
-      <DhakaPatternOverlay stroke="#00015E" className="opacity-[0.05]" />
+      <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.05]" />
 
       {/* Decorative Himalayan ridge silhouette along bottom edge */}
       <svg

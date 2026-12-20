@@ -113,7 +113,7 @@ export function JobRow({
   const containerTone = expired
     ? 'bg-primary-soft/60 border-primary-line opacity-70'
     : featured
-      ? 'glass-card glass-card-interactive border-[#F5A623]/55 hover:border-[#D97706]'
+      ? 'glass-card-featured glass-card-interactive'
       : 'glass-card glass-card-interactive';
 
   // Fast-contact layout for Skilled & Field jobs:
@@ -217,7 +217,7 @@ export function JobRow({
               </Link>
             ) : isKaamContactUnavailable(job) ? (
               <p
-                className={`rounded-xl bg-[#F8FAFC] border border-primary-line px-3.5 py-2.5 text-xs sm:text-sm font-medium text-muted ${
+                className={`rounded-xl bg-primary-soft border border-primary-line px-3.5 py-2.5 text-xs sm:text-sm font-medium text-muted ${
                   lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
                 }`}
               >
@@ -241,7 +241,7 @@ export function JobRow({
                               type="button"
                               disabled
                               onClick={(e) => e.stopPropagation()}
-                              className={`min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 sm:px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 text-xs sm:text-sm font-semibold whitespace-nowrap cursor-not-allowed ${
+                              className={`min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 sm:px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-slate-500 text-xs sm:text-sm font-semibold whitespace-nowrap cursor-not-allowed ${
                                 lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
                               }`}
                             >

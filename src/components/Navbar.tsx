@@ -410,7 +410,7 @@ export function Navbar({
                 <span className="relative z-10 inline-flex items-center gap-2.5">
                   <span
                     aria-hidden="true"
-                    className="w-7 h-7 rounded-lg bg-[linear-gradient(135deg,#00015E_0%,#00015E_100%)] text-white flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_2px_6px_rgba(0,1,94,0.22)]"
+                    className="w-7 h-7 rounded-lg bg-[linear-gradient(135deg,#0038A8_0%,#0038A8_100%)] text-white flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_2px_6px_rgba(0,1,94,0.22)]"
                   >
                     <FileText className="w-4 h-4" strokeWidth={2} />
                   </span>

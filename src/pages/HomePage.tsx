@@ -124,7 +124,7 @@ const CATEGORY_STYLE_MAP: Record<
   },
   Government: {
     iconBg:
-      'bg-[linear-gradient(135deg,#00015E_0%,#00015E_100%)] text-white shadow-[0_4px_12px_rgba(0,1,94,0.26)]',
+      'bg-[linear-gradient(135deg,#0038A8_0%,#0038A8_100%)] text-white shadow-[0_4px_12px_rgba(0,1,94,0.26)]',
     tintBg: 'bg-primary-tint/80',
     hoverBorder: 'hover:border-primary/50',
   },
@@ -137,7 +137,7 @@ const CATEGORY_STYLE_MAP: Record<
   Other: {
     iconBg:
       'bg-[linear-gradient(135deg,#64748B_0%,#475569_100%)] text-white shadow-[0_4px_12px_rgba(71,85,105,0.22)]',
-    tintBg: 'bg-[#E2E8F0]/80',
+    tintBg: 'bg-primary-soft/80',
     hoverBorder: 'hover:border-[#64748B]/45',
   },
 };
@@ -166,7 +166,7 @@ const TENDER_SECTOR_STYLE_MAP: Record<
   },
   'Consulting & Services': {
     iconBg:
-      'bg-[linear-gradient(135deg,#00015E_0%,#00015E_100%)] text-white shadow-[0_4px_12px_rgba(0,1,94,0.26)]',
+      'bg-[linear-gradient(135deg,#0038A8_0%,#0038A8_100%)] text-white shadow-[0_4px_12px_rgba(0,1,94,0.26)]',
     tintBg: 'bg-primary-tint/80',
     hoverBorder: 'hover:border-primary/50',
   },
@@ -196,7 +196,7 @@ const WHY_CARD_STYLES: Record<
 > = {
   'free-everyone': {
     iconBg:
-      'bg-[linear-gradient(135deg,#00015E_0%,#00015E_100%)] text-white shadow-[0_4px_12px_rgba(0,1,94,0.26)]',
+      'bg-[linear-gradient(135deg,#0038A8_0%,#0038A8_100%)] text-white shadow-[0_4px_12px_rgba(0,1,94,0.26)]',
     tintBg: 'bg-primary-tint/75',
     hoverBorder: 'hover:border-primary/50',
     tagColor: 'text-primary-dark',
@@ -819,7 +819,7 @@ export function HomePage({
             key="why"
             className="relative overflow-hidden bg-[linear-gradient(180deg,#F8FBFF_0%,#FFFFFF_100%)] border-t border-primary-line"
           >
-            <DhakaPatternOverlay stroke="#00015E" className="opacity-[0.03]" />
+            <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.03]" />
             <div className="relative z-10 page-container py-10 sm:py-12">
               <RevealSection className="text-center max-w-[680px] mx-auto">
                 <p className="text-xs font-semibold text-primary tracking-wide">
@@ -969,8 +969,8 @@ export function HomePage({
         return (
           <section key="postJobBanner" className="page-container py-9 sm:py-12">
             <RevealSection>
-              <div className="relative overflow-hidden rounded-2xl border border-primary-line border-t-4 border-t-accent bg-[linear-gradient(135deg,#FFFFFF_0%,#F8FBFF_65%,var(--color-primary-soft)_100%)] p-6 sm:p-10 lg:p-12 shadow-[0_8px_28px_rgba(0,1,94,0.06)]">
-                <DhakaPatternOverlay stroke="#00015E" className="opacity-[0.03]" />
+              <div className="relative overflow-hidden rounded-2xl glass-card-featured p-6 sm:p-10 lg:p-12">
+                <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.03]" />
                 <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                   <div className="lg:col-span-6 space-y-4">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF3DC] border border-[#F5A623]/30 px-3 py-1 text-xs font-semibold text-[#9A5B00]">
@@ -1081,7 +1081,7 @@ export function HomePage({
         return (
           <section
             key="closingCta"
-            className="relative overflow-hidden bg-[linear-gradient(135deg,#00015E_0%,#00015E_100%)] text-white"
+            className="relative overflow-hidden bg-[linear-gradient(135deg,#0038A8_0%,#0038A8_100%)] text-white"
           >
             <DhakaPatternOverlay stroke="#FFFFFF" className="opacity-[0.06]" />
             <svg
@@ -1171,7 +1171,7 @@ export function HomePage({
   return (
     <div>
       {/* Hero Section — Himalaya Sunrise & Nepal identity */}
-      <section className="relative overflow-hidden bg-[linear-gradient(180deg,var(--color-primary-soft)_0%,#F7FBFF_70%,#FFFFFF_100%)]">
+      <section className="relative overflow-hidden">
         <HeroScene />
 
         <div className="relative z-10 max-w-[980px] mx-auto px-4 sm:px-6 pt-[28px] sm:pt-[40px] pb-[56px] sm:pb-[72px] text-center">
@@ -1234,7 +1234,7 @@ export function HomePage({
           {/* 4) Search bar */}
           <form
             onSubmit={handleSearch}
-            className={`glass-pill mx-auto mb-6 sm:mb-[28px] w-full max-w-[760px] sm:h-16 ring-4 ring-primary/[0.06] focus-within:ring-primary/15 focus-within:border-primary rounded-2xl sm:rounded-full p-2 sm:px-2 sm:py-1.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-1.5 text-left transition-all ${
+            className={`glass-pill glass-card-featured mx-auto mb-6 sm:mb-[28px] w-full max-w-[760px] sm:h-16 rounded-2xl sm:rounded-full p-2 sm:px-2 sm:py-1.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-1.5 text-left transition-all ${
               shouldAnimateHero && !reducedMotion ? 'hero-stagger-item hero-delay-2' : ''
             }`}
           >
@@ -1285,7 +1285,7 @@ export function HomePage({
 
             <button
               type="submit"
-              className="group w-full sm:w-auto min-h-[44px] sm:h-[50px] px-6 rounded-xl sm:rounded-full bg-primary hover:bg-primary-hover hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(0,56,168,0.28)] active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 text-on-primary text-[16px] font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer"
+              className="group w-full sm:w-auto min-h-[44px] sm:h-[50px] px-6 rounded-xl sm:rounded-full bg-[linear-gradient(135deg,#0B4AC9_0%,#0038A8_58%,#051367_100%)] hover:brightness-105 hover:-translate-y-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_6px_18px_rgba(0,56,168,0.32)] active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 text-on-primary text-[16px] font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer"
             >
               <span>{copy.searchButton}</span>
               <ArrowRight
@@ -1298,7 +1298,7 @@ export function HomePage({
 
           {/* 5) Live Stats Row */}
           <div
-            className={`glass-card rounded-2xl px-4 py-3.5 sm:px-6 sm:py-4 mx-auto max-w-2xl grid grid-cols-3 divide-x divide-primary-line sm:divide-x-0 sm:flex sm:flex-nowrap sm:items-center sm:justify-center sm:gap-x-[24px] ${
+            className={`glass-card-featured rounded-2xl px-4 py-3.5 sm:px-6 sm:py-4 mx-auto max-w-2xl grid grid-cols-3 divide-x divide-primary-line sm:divide-x-0 sm:flex sm:flex-nowrap sm:items-center sm:justify-center sm:gap-x-[24px] ${
               shouldAnimateHero && !reducedMotion ? 'hero-stagger-item hero-delay-3' : ''
             }`}
           >

@@ -140,7 +140,7 @@ export function TendersPage({
       <div className="relative overflow-hidden rounded-2xl border border-primary-line bg-[linear-gradient(135deg,#FFFFFF_0%,#F6FAFF_62%,#FFFDF7_100%)] shadow-[0_6px_22px_rgba(0,1,94,0.07)] p-2.5 sm:p-3 mb-6">
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-[linear-gradient(90deg,#00015E_0%,var(--color-primary-hover)_52%,#F5A623_100%)]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-[linear-gradient(90deg,#0038A8_0%,var(--color-primary-hover)_52%,#F5A623_100%)]"
         />
         <span
           aria-hidden="true"
@@ -162,7 +162,7 @@ export function TendersPage({
           >
             <span
               aria-hidden="true"
-              className="w-7 h-7 rounded-lg bg-[linear-gradient(135deg,#00015E_0%,#00015E_100%)] text-white flex items-center justify-center shrink-0 shadow-[0_2px_6px_rgba(0,1,94,0.22)]"
+              className="w-7 h-7 rounded-lg bg-[linear-gradient(135deg,#0038A8_0%,#0038A8_100%)] text-white flex items-center justify-center shrink-0 shadow-[0_2px_6px_rgba(0,1,94,0.22)]"
             >
               <Search className="w-3.5 h-3.5" strokeWidth={2.25} />
             </span>

@@ -198,10 +198,11 @@ function AppChrome({
 
   return (
     <div
-      className={`min-h-screen flex flex-col bg-white text-[#1F2A37] ${
+      className={`relative min-h-screen flex flex-col text-ink ${
         cookieBannerVisible ? 'pb-40 sm:pb-36' : ''
       }`}
     >
+      <div className="page-atmosphere" aria-hidden="true" />
       <ScrollChrome
         hideProgress={cleanPath === '/resume-builder/print'}
         backToTopLabel={SITE_COPY[lang].common.backToTop}

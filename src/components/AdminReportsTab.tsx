@@ -166,7 +166,7 @@ export function AdminReportsTab({ jobs }: { jobs: Job[] }) {
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-soft text-primary-dark">
                         {REASON_LABELS[r.reason]}
                       </span>
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-primary-soft text-slate-700">
                         {r.section}
                       </span>
                       {jobCount !== null && (

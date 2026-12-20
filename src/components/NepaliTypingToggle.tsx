@@ -27,7 +27,7 @@ export function NepaliTypingToggle({
       <span>{common.nepaliTypingLabel}</span>
       <span
         className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${
-          enabled ? 'bg-primary text-on-primary' : 'bg-[#F1F5F9] text-muted'
+          enabled ? 'bg-primary text-on-primary' : 'bg-primary-soft text-muted'
         }`}
       >
         {enabled ? common.nepaliTypingOn : common.nepaliTypingOff}

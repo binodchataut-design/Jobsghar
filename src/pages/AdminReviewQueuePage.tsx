@@ -965,7 +965,7 @@ export function AdminReviewQueuePage({
                               (item.priority_rank ?? (item.apply_route === 'direct' ? 1 : item.apply_route === 'portal' ? 2 : 3)) === 1
                                 ? 'bg-primary-soft border-primary-line text-primary-dark'
                                 : (item.priority_rank ?? (item.apply_route === 'portal' ? 2 : 3)) === 2
-                                ? 'bg-slate-50 border-slate-200 text-slate-700'
+                                ? 'bg-primary-soft border-primary-line text-slate-700'
                                 : 'bg-amber-50 border-amber-200 text-amber-800'
                             }`}
                           >

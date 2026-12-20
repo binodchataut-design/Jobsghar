@@ -213,7 +213,7 @@ export function BlogListPage({
                             className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
                           />
                         ) : (
-                          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-primary-soft to-[#D3E4F6] p-6 text-center">
+                          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-primary-soft to-primary-soft p-6 text-center">
                             <span className="w-12 h-12 rounded-xl bg-white/80 flex items-center justify-center mb-2">
                               <BookOpen
                                 className="w-6 h-6 text-primary"

@@ -826,7 +826,7 @@ export function JobDetailPage({
 
                     {kaamContactUnavailable ? (
                       <p
-                        className={`rounded-xl bg-[#F8FAFC] border border-primary-line px-4 py-3 text-sm sm:text-base font-medium text-muted ${
+                        className={`rounded-xl bg-primary-soft border border-primary-line px-4 py-3 text-sm sm:text-base font-medium text-muted ${
                           lang === 'ne' ? 'leading-[1.6] tracking-normal' : ''
                         }`}
                       >
@@ -865,7 +865,7 @@ export function JobDetailPage({
                                 <button
                                   type="button"
                                   disabled
-                                  className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 text-sm sm:text-base font-semibold cursor-not-allowed ${
+                                  className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-primary-soft border border-primary-line text-slate-500 text-sm sm:text-base font-semibold cursor-not-allowed ${
                                     lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
                                   }`}
                                 >

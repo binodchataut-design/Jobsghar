@@ -218,7 +218,7 @@ export function JobDetailHeader({
         aria-hidden="true"
         className="pointer-events-none select-none absolute inset-0 overflow-hidden rounded-2xl"
       >
-        <DhakaPatternOverlay stroke="#00015E" className="opacity-[0.05]" />
+        <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.05]" />
         <svg
           viewBox="0 0 1200 72"
           preserveAspectRatio="none"

@@ -1135,7 +1135,7 @@ export function KaamProfilePage() {
                         setFieldErrors((prev) => ({ ...prev, payAmount: undefined }));
                       }}
                       placeholder={wp.payAmountPlaceholder}
-                      className="w-full min-h-[48px] pl-11 pr-4 py-2.5 rounded-xl border border-primary-line bg-white text-base text-[#1F2A37] disabled:bg-slate-100 disabled:text-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      className="w-full min-h-[48px] pl-11 pr-4 py-2.5 rounded-xl border border-primary-line bg-white text-base text-[#1F2A37] disabled:bg-primary-soft disabled:text-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
 
