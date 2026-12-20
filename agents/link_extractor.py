@@ -48,18 +48,6 @@ _SHORTENER_HOSTS = (
 )
 
 _NOISE_HOSTS = (
-    "facebook.com",
-    "fb.com",
-    "twitter.com",
-    "x.com",
-    "linkedin.com",
-    "instagram.com",
-    "youtube.com",
-    "youtu.be",
-    "t.me",
-    "wa.me",
-    "whatsapp.com",
-    "viber.com",
     "pinterest.com",
     "doubleclick.net",
     "googlesyndication.com",
@@ -148,6 +136,7 @@ class HarvestedLink:
 class LinkHarvestResult:
     candidates: list[HarvestedLink] = field(default_factory=list)
     apply_url: str = ""
+    apply_via_portal: bool = False
     document_links: list[HarvestedLink] = field(default_factory=list)
     reference_links: list[HarvestedLink] = field(default_factory=list)
     emails: list[str] = field(default_factory=list)
@@ -466,10 +455,122 @@ _COOKIE_ANALYTICS_RE = re.compile(
 )
 
 
+_PORTAL_DOMAINS = (
+    "kumarijob.com",
+    "jobejee.com",
+    "kantipurjob.com",
+    "merojob.com",
+    "jobsnepal.com",
+    "ramrojob.com",
+    "merorojgari.com",
+    "rollingnexus.com",
+)
+_JUNK_UTILITY_SLUGS = (
+    "/about", "/about-us", "/faq", "/faqs", "/help", "/contact", "/contact-us",
+    "/pricing", "/jobplan", "/job-plan", "/release-notes", "/account-deletion",
+    "/terms", "/terms-and-conditions", "/privacy", "/privacy-policy",
+    "/login", "/signin", "/sign-in", "/register", "/signup", "/sign-up",
+    "/forgot-password", "/cookie", "/advertise",
+)
+_APP_STORE_HOSTS = ("play.google.com", "apps.apple.com", "itunes.apple.com")
+_SHARE_URL_RE = re.compile(
+    r"(?:facebook\.com/sharer|twitter\.com/intent|linkedin\.com/shareArticle|"
+    r"api\.whatsapp\.com/send|wa\.me/\?text=|t\.me/share)",
+    re.I,
+)
+_EGP_BACK_RE = re.compile(r"^\s*back\s+to\s+(?:projects?|list|home|search)\s*$", re.I)
+_PORTAL_SOCIAL_SLUGS = (
+    "kumarijob", "jobejee", "kantipurjob", "merojob", "jobsnepal", "ramrojob",
+    "merorojgari", "rollingnexus", "bolpatra", "ppmo",
+)
+
+
+def is_junk_link(url: str, label: str = "", page_url: str = "") -> bool:
+    """Shared filter for portal utility pages, app stores, share links, other jobs/employers, and e-GP nav."""
+    raw = (url or "").strip()
+    low = raw.lower()
+    lbl = " ".join((label or "").split()).strip().lower()
+    if not raw or low.startswith(("javascript:", "#", "mailto:undefined", "tel:undefined")):
+        return True
+    if _EGP_BACK_RE.match(lbl):
+        return True
+
+    parsed = urlparse(raw)
+    host = (parsed.netloc or "").lower().split(":")[0]
+    if host.startswith("www."):
+        host = host[4:]
+    path = (parsed.path or "").lower()
+
+    if any(host == h or host.endswith("." + h) for h in _APP_STORE_HOSTS):
+        return True
+    if _SHARE_URL_RE.search(low):
+        return True
+
+    # Portal's own social profile links (e.g. facebook.com/kumarijob)
+    if any(s in host for s in ("facebook.com", "twitter.com", "x.com", "instagram.com", "youtube.com", "tiktok.com", "linkedin.com")):
+        if any(p in path for p in _PORTAL_SOCIAL_SLUGS):
+            return True
+
+    page_parsed = urlparse(page_url) if page_url else None
+    page_host = (page_parsed.netloc or "").lower().split(":")[0] if page_parsed else ""
+    if page_host.startswith("www."):
+        page_host = page_host[4:]
+    page_path = (page_parsed.path or "").rstrip("/").lower() if page_parsed else ""
+
+    same_site = bool(page_host and (host == page_host or host.endswith("." + page_host)))
+    is_portal = any(host == p or host.endswith("." + p) for p in _PORTAL_DOMAINS)
+
+    if same_site or is_portal:
+        if any(slug in path for slug in _JUNK_UTILITY_SLUGS):
+            return True
+        if path in ("", "/") or path in ("/jobs", "/search", "/jobseeker", "/employers", "/companies"):
+            return True
+        # Other employer profile pages or other job listings on the same portal
+        if any(seg in path for seg in ("/employer/", "/company/", "/organization/", "/recruiter/", "/jobs-by-")):
+            return True
+        if same_site and page_path and path.rstrip("/") != page_path:
+            # Allow explicit apply/download/attachment endpoints on the same page, drop other job detail links
+            if not any(k in path for k in ("/apply", "/download", "/uploads", "/storage", "/attachment", "/file", ".pdf", ".doc")):
+                return True
+
+    # e-GP portal navigation back to project list
+    if "bolpatra.gov.np" in host and any(k in path for k in ("projectlist", "searchproject", "home", "login")):
+        return True
+
+    return False
+
+
+def _domain_label(url: str) -> str:
+    host = (urlparse(url).netloc or "").lower().split(":")[0]
+    if host.startswith("www."):
+        host = host[4:]
+    return host or "External Resource"
+
+
+def _clean_non_generic_label(label: str, url: str, context_text: str = "") -> str:
+    lbl = " ".join((label or "").split()).strip()
+    if lbl and lbl.lower() not in ("link", "here", "click here", "view", "download", "details", "url"):
+        return lbl[:80]
+    ctx = " ".join((context_text or "").split()).strip()
+    if ctx:
+        # Take the sentence/clause around the link, max 60 chars
+        first_sent = re.split(r"[.!?|\n]", ctx)[0].strip()
+        if len(first_sent) >= 4:
+            return first_sent[:60].rstrip(" ,;:-")
+    path = urlparse(url).path or ""
+    fname = path.rstrip("/").rsplit("/", 1)[-1]
+    if fname and "." in fname and len(fname) <= 60:
+        return fname
+    return _domain_label(url)
+
+
 def _strip_non_content_chrome(soup: BeautifulSoup, *, keep_card_apply_headers: bool = False) -> None:
     """Remove script, style, nav, footer, aside, global header, similar jobs, and cookie/analytics containers."""
     for tag in soup.find_all(["script", "style", "noscript", "svg", "nav", "footer", "aside"]):
         tag.decompose()
+    for tag in soup.select("[role='navigation'], [class*='footer'], [class*='sidebar'], [class*='related'], [class*='similar'], [class*='share'], [class*='app-download']"):
+        if tag.name not in ("html", "body", "main", "article"):
+            tag.decompose()
     for tag in soup.find_all("header"):
         inside_main = tag.find_parent(["main", "article"]) is not None
         if keep_card_apply_headers and inside_main:
@@ -588,7 +689,7 @@ def extract_links_from_html(
         for m in _PLAIN_URL_RE.finditer(line):
             raw_url = m.group(0).rstrip(".,;)]")
             origin = "ocr_text" if repaired_ocr and raw_url in repaired_ocr else "body_text"
-            raw_candidates.append(("Link", raw_url, origin, "", line[:180]))
+            raw_candidates.append(("", raw_url, origin, "", line[:180]))
 
     emails: list[str] = []
     for em in _EMAIL_RE.findall(plain_blob):
@@ -606,7 +707,7 @@ def extract_links_from_html(
             resolved = raw_url.strip()
         else:
             resolved = _unwrap_redirect(urljoin(page_url, raw_url))
-        if _is_noise_url(resolved, page_url):
+        if _is_noise_url(resolved, page_url) or is_junk_link(resolved, label, page_url):
             continue
         norm_key = resolved.rstrip("/")
         if norm_key in seen_urls:
@@ -614,7 +715,12 @@ def extract_links_from_html(
         seen_urls.add(norm_key)
 
         kind, doc_type, ext = _classify_link(label, resolved, ctx, classes, origin)
-        final_label = _build_smart_label(label, ctx, doc_type) if kind == "document" else label
+        if kind == "document":
+            final_label = _build_smart_label(label, ctx, doc_type)
+        else:
+            final_label = _clean_non_generic_label(label, resolved, ctx)
+        if final_label.strip().lower() == "link":
+            final_label = _clean_non_generic_label("", resolved, ctx)
         link_id = f"L{len(harvested) + 1}"
         harvested.append(
             HarvestedLink(
@@ -634,7 +740,50 @@ def extract_links_from_html(
     doc_links = [c for c in harvested if c.kind == "document"]
     ref_links = [c for c in harvested if c.kind == "reference"]
 
-    if page_access_note and not apply_links and not doc_links and page_url:
+    # Apply priority: (a) mailto/email in body, (b) form URL, (c) off-portal apply, (d) portal apply
+    page_host = (urlparse(page_url).netloc or "").lower().split(":")[0]
+    if page_host.startswith("www."):
+        page_host = page_host[4:]
+    is_portal_page = any(page_host == p or page_host.endswith("." + p) for p in _PORTAL_DOMAINS)
+
+    def _is_off_portal(u: str) -> bool:
+        h = (urlparse(u).netloc or "").lower().split(":")[0]
+        if h.startswith("www."):
+            h = h[4:]
+        if not h:
+            return False
+        return not (page_host and (h == page_host or h.endswith("." + page_host)))
+
+    _FORM_HOSTS = ("forms.gle", "docs.google.com/forms", "typeform.com", "jotform.com", "surveymonkey.com", "tally.so", "kobotoolbox.org")
+    resolved_apply_url = ""
+    apply_via_portal = False
+
+    mailto_apply = next((c for c in apply_links if c.url.lower().startswith("mailto:")), None)
+    if mailto_apply:
+        resolved_apply_url = mailto_apply.url
+    else:
+        form_link = next((c for c in harvested if any(fh in c.url.lower() for fh in _FORM_HOSTS)), None)
+        if form_link:
+            resolved_apply_url = form_link.url
+        else:
+            off_portal_apply = next((c for c in apply_links if _is_off_portal(c.url)), None)
+            if off_portal_apply:
+                resolved_apply_url = off_portal_apply.url
+            elif emails:
+                resolved_apply_url = f"mailto:{emails[0]}"
+            elif apply_links and is_portal_page:
+                resolved_apply_url = page_url
+                apply_via_portal = True
+            elif apply_links:
+                resolved_apply_url = apply_links[0].url
+            elif is_portal_page and re.search(r"\bapply\s*(?:now|online|for\s+this\s+job)?\b", (html or ""), re.I):
+                resolved_apply_url = page_url
+                apply_via_portal = True
+
+    if "bolpatra.gov.np" in page_url.lower() and not doc_links:
+        page_access_note = "bidding documents require e-GP login"
+
+    if page_access_note and not resolved_apply_url and not doc_links and page_url:
         harvested.append(
             HarvestedLink(
                 id=f"L{len(harvested) + 1}",
@@ -649,7 +798,8 @@ def extract_links_from_html(
 
     return LinkHarvestResult(
         candidates=harvested,
-        apply_url=apply_links[0].url if apply_links else "",
+        apply_url=resolved_apply_url,
+        apply_via_portal=apply_via_portal,
         document_links=doc_links,
         reference_links=ref_links,
         emails=emails[:5],

@@ -102,7 +102,7 @@ def write_draft_to_firestore(draft: DraftDocument) -> str:
         val = raw.get(list_key)
         if isinstance(val, list) and val:
             payload[list_key] = val[:20]
-    for bool_key in ("missing_apply_url", "missing_docs", "missing_ref_no", "ocr_low_confidence"):
+    for bool_key in ("missing_apply_url", "missing_docs", "missing_ref_no", "ocr_low_confidence", "apply_via_portal"):
         if bool(raw.get(bool_key)):
             payload[bool_key] = True
 
@@ -524,6 +524,7 @@ def run_pipeline(
             estimated_budget=item.estimated_budget or None,
             how_to_apply=written.how_to_apply,
             apply_url=written.apply_url or None,
+            apply_via_portal=written.apply_via_portal,
             document_links=written.document_links,
             reference_links=written.reference_links,
             reference_number=written.reference_number or None,

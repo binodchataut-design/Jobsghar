@@ -471,6 +471,7 @@ class ScoutItem(BaseModel):
     logo_hint: str = ""
     org_is_site_owner: bool = False
     apply_url: str = ""
+    apply_via_portal: bool = False
     document_links: list[dict[str, Any]] = Field(default_factory=list)
     reference_links: list[dict[str, Any]] = Field(default_factory=list)
     harvested_links: list[dict[str, Any]] = Field(default_factory=list)
@@ -542,6 +543,7 @@ class DraftDocument(BaseModel):
 
     # Backward-compatible extraction & attribution fields
     apply_url: Optional[str] = None
+    apply_via_portal: bool = False
     document_links: list[dict[str, Any]] = Field(default_factory=list)
     reference_links: list[dict[str, Any]] = Field(default_factory=list)
     reference_number: Optional[str] = None

@@ -1036,7 +1036,7 @@ def _extract_detail_page(
     from link_extractor import extract_links_from_html
     from metadata_extractor import extract_notice_metadata
 
-    harvest = extract_links_from_html(html, url, ocr_text="")
+    harvest = extract_links_from_html(html, url, ocr_text="", detail_selector=detail_selector or "")
     meta = extract_notice_metadata(
         title=str(extracted.get("title") or ""),
         raw_text=plain_text or combined,
@@ -1051,6 +1051,7 @@ def _extract_detail_page(
     extracted["closing_time"] = meta.closing_time
     extracted["issuing_organization"] = meta.issuing_organization
     extracted["apply_url"] = harvest.apply_url
+    extracted["apply_via_portal"] = "1" if harvest.apply_via_portal else ""
     extracted["document_links"] = [d.to_dict() for d in harvest.document_links]
     extracted["reference_links"] = [r.to_dict() for r in harvest.reference_links]
     extracted["harvested_links"] = [c.to_dict() for c in harvest.candidates]
@@ -1993,6 +1994,7 @@ def run_scout(
                                 logo_hint=detail.get("logo_hint", ""),
                                 org_is_site_owner=bool(src.get("trusted", False)) and org == default_org,
                                 apply_url=str(detail.get("apply_url") or ""),
+                                apply_via_portal=bool(detail.get("apply_via_portal")),
                                 document_links=list(detail.get("document_links") or []),
                                 reference_links=list(detail.get("reference_links") or []),
                                 harvested_links=list(detail.get("harvested_links") or []),

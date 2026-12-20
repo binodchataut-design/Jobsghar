@@ -229,6 +229,7 @@ class WriterSeoOutput(BaseModel):
     # Locked verbatim pass-through fields (never altered by SEO rewriting)
     original_source_url: str = ""
     apply_url: str = ""
+    apply_via_portal: bool = False
     document_links: list[dict[str, Any]] = Field(default_factory=list)
     reference_links: list[dict[str, Any]] = Field(default_factory=list)
     reference_number: str = ""
@@ -433,6 +434,12 @@ def format_job_output(raw: JobAiExtraction, item: ScoutItem, deadline_ad: str = 
     eff_category = resolved_category or item.category
 
     full_cleaned = _clean_full_details(raw.full_details)
+    full_cleaned = ensure_body_links_preserved(
+        full_cleaned,
+        item.raw_text,
+        page_url=item.source_url,
+        extra_emails=[item.application_email] if item.application_email else None,
+    )
     text_truncated = len(full_cleaned) > 15000 or bool(getattr(item, "source_text_truncated", False))
     summary_en = full_cleaned[:15000]
 
@@ -456,9 +463,10 @@ def format_job_output(raw: JobAiExtraction, item: ScoutItem, deadline_ad: str = 
 
     locked_ref = item.reference_number or item.notice_number or ""
     locked_apply = item.apply_url or ""
+    apply_via = bool(getattr(item, "apply_via_portal", False))
     locked_docs = list(item.document_links or [])
     locked_refs = list(item.reference_links or [])
-    missing_apply = not bool(locked_apply or item.application_email)
+    missing_apply = not bool(locked_apply or item.application_email or apply_via)
     missing_ref = not bool(locked_ref)
 
     return WriterSeoOutput(
@@ -487,6 +495,7 @@ def format_job_output(raw: JobAiExtraction, item: ScoutItem, deadline_ad: str = 
         text_truncated=text_truncated,
         original_source_url=item.source_url,
         apply_url=locked_apply,
+        apply_via_portal=apply_via,
         document_links=locked_docs,
         reference_links=locked_refs,
         reference_number=locked_ref,
@@ -499,6 +508,70 @@ def format_job_output(raw: JobAiExtraction, item: ScoutItem, deadline_ad: str = 
         missing_docs=not bool(locked_docs),
         missing_ref_no=missing_ref,
     )
+
+
+_MD_LINK_RE = re.compile(r"\[([^\]]{1,120})\]\((https?://[^)\s]+)\)")
+_BARE_URL_RE = re.compile(r"https?://[^\s<>()\[\]\"']+")
+_BODY_EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b")
+
+
+def ensure_body_links_preserved(
+    summary_en: str,
+    source_text: str,
+    page_url: str = "",
+    extra_emails: list[str] | None = None,
+) -> str:
+    """
+    Deterministic post-check: if the AI rewrite dropped any non-junk URL or email
+    that appeared in the original body text, re-insert it into summary_en.
+    """
+    from link_extractor import _clean_non_generic_label, is_junk_link
+
+    out = (summary_en or "").strip()
+    src = source_text or ""
+    out_low = out.lower()
+
+    found_urls: list[tuple[str, str]] = []
+    seen_norm: set[str] = set()
+
+    for m in _MD_LINK_RE.finditer(src):
+        lbl = " ".join(m.group(1).split()).strip()
+        url = m.group(2).strip().rstrip(".,;)")
+        norm = url.rstrip("/").lower()
+        if norm in seen_norm or is_junk_link(url, lbl, page_url):
+            continue
+        seen_norm.add(norm)
+        found_urls.append((_clean_non_generic_label(lbl, url), url))
+
+    for m in _BARE_URL_RE.finditer(src):
+        url = m.group(0).strip().rstrip(".,;)")
+        norm = url.rstrip("/").lower()
+        if norm in seen_norm or is_junk_link(url, "", page_url):
+            continue
+        seen_norm.add(norm)
+        found_urls.append((_clean_non_generic_label("", url), url))
+
+    found_emails: list[str] = []
+    for em in list(_BODY_EMAIL_RE.findall(src)) + list(extra_emails or []):
+        em_clean = (em or "").strip().lower()
+        if em_clean and em_clean != "undefined" and em_clean not in found_emails and not em_clean.endswith((".png", ".jpg", ".webp")):
+            found_emails.append(em_clean)
+
+    missing_lines: list[str] = []
+    for lbl, url in found_urls:
+        norm = url.rstrip("/").lower()
+        if norm not in out_low:
+            missing_lines.append(f"- [{lbl}]({url})")
+    for em in found_emails:
+        if em not in out_low:
+            missing_lines.append(f"- Email: {em}")
+
+    if not missing_lines:
+        return out
+    addition = "\n".join(missing_lines)
+    if "## links & contact" in out_low:
+        return f"{out}\n{addition}".strip()
+    return f"{out}\n\n## Links & Contact\n{addition}".strip()
 
 
 def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: str = "") -> WriterSeoOutput:
@@ -537,6 +610,12 @@ def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: 
     eff_dl = norm_item_dl or resolved_dl
 
     full_cleaned = _clean_full_details(raw.full_details)
+    full_cleaned = ensure_body_links_preserved(
+        _clean_full_details(raw.full_details),
+        item.raw_text,
+        page_url=item.source_url,
+        extra_emails=[item.application_email] if item.application_email else None,
+    )
     text_truncated = len(full_cleaned) > 15000 or bool(getattr(item, "source_text_truncated", False))
     summary_en = full_cleaned[:15000]
 
@@ -553,6 +632,7 @@ def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: 
 
     locked_ref = item.reference_number or resolved_notice or item.notice_number or ""
     locked_apply = item.apply_url or ""
+    apply_via = bool(getattr(item, "apply_via_portal", False))
     locked_docs = list(item.document_links or [])
     locked_refs = list(item.reference_links or [])
 
@@ -581,6 +661,7 @@ def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: 
         text_truncated=text_truncated,
         original_source_url=item.source_url,
         apply_url=locked_apply,
+        apply_via_portal=apply_via,
         document_links=locked_docs,
         reference_links=locked_refs,
         reference_number=locked_ref,
@@ -589,7 +670,7 @@ def format_tender_output(raw: TenderAiExtraction, item: ScoutItem, deadline_ad: 
         closing_time=item.closing_time or "",
         issuing_organization=item.issuing_organization or eff_entity,
         access_note=item.access_note or "",
-        missing_apply_url=not bool(locked_apply or item.application_email),
+        missing_apply_url=not bool(locked_apply or item.application_email or apply_via),
         missing_docs=not bool(locked_docs),
         missing_ref_no=not bool(locked_ref),
     )
@@ -1009,6 +1090,7 @@ def generate_writer_seo(
                 "4. Keep the source order and format sections with `## ` headings and `- ` bullets (never use `###`).\n"
                 "5. Keep Nepali text in Nepali and English text in English.\n"
                 "6. Leave out site menus, adverts, related jobs/tenders, share/login buttons, and cookie notices.\n"
+                "7. Keep EVERY URL, markdown link `[label](url)`, email address, and phone number that appears inside the body text EXACTLY as given at the same place. Never invent or drop a URL.\n"
                 f"{no_deadline_rule}"
                 "Also extract exact `tender_title`, `procuring_entity`, `project_location` (the district, municipality, "
                 "or project site stated in the notice — not Kathmandu unless the project is actually in Kathmandu), "
@@ -1056,6 +1138,7 @@ def generate_writer_seo(
             "4. Keep the source order and format sections with `## ` headings and `- ` bullets (never use `###`).\n"
             "5. Keep Nepali text in Nepali and English text in English.\n"
             "6. Leave out site menus, adverts, related jobs, share/login buttons, and cookie notices.\n"
+            "7. Keep EVERY URL, markdown link `[label](url)`, email address, and phone number that appears inside the body text EXACTLY as given at the same place. Never invent or drop a URL.\n"
             f"{no_deadline_rule}"
             "Also extract:\n"
             "- `job_title` and `company_name` ONLY if they appear verbatim in the page text (never put the "
