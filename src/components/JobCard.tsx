@@ -49,9 +49,19 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
   const displayLocation = rawLocation ? translateLocation(rawLocation, lang) : '';
 
   const isSkilledField = isSkilledFieldJob(job);
-  const { revealed, loadingChannel, error: revealError, triggerReveal, retryReveal } = useKaamReveal(
+  const {
+    revealed,
+    loadingChannel,
+    error: revealError,
+    callWindowOpen,
+    callHoursSummary,
+    closedCallMessage,
+    triggerReveal,
+    retryReveal,
+  } = useKaamReveal(
     isSkilledField ? job : null,
-    copy.revealContactError
+    copy.revealContactError,
+    lang === 'ne' ? 'ne' : 'en'
   );
 
   const categoryTag = job.category ? translateJobCategory(job.category, lang) : '';
@@ -187,7 +197,7 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
                     callEnabled && waEnabled ? 'grid-cols-2' : 'grid-cols-1'
                   }`}
                 >
-                  {!callEnabled ? (
+                  {!callEnabled || !callWindowOpen ? (
                     <button
                       type="button"
                       disabled
@@ -262,6 +272,18 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
                 </div>
               );
             })()
+          )}
+
+          {!expired && isKaamCallEnabled(job) && callHoursSummary && (
+            <p className={`text-xs text-muted ${lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''}`}>
+              {callHoursSummary}
+            </p>
+          )}
+
+          {!expired && isKaamCallEnabled(job) && !callWindowOpen && closedCallMessage && (
+            <p className={`text-xs text-[#9A5B00] font-medium ${lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''}`}>
+              {closedCallMessage}
+            </p>
           )}
 
           {revealError && (

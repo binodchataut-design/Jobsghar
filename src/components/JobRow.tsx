@@ -73,9 +73,19 @@ export function JobRow({
   const postedToday = Math.max(0, daysBetweenAd(job.publishedAt, todayAd)) === 0;
 
   const isSkilledField = isSkilledFieldJob(job);
-  const { revealed, loadingChannel, error: revealError, triggerReveal, retryReveal } = useKaamReveal(
+  const {
+    revealed,
+    loadingChannel,
+    error: revealError,
+    callWindowOpen,
+    callHoursSummary,
+    closedCallMessage,
+    triggerReveal,
+    retryReveal,
+  } = useKaamReveal(
     isSkilledField ? job : null,
-    copy.revealContactError
+    copy.revealContactError,
+    lang === 'ne' ? 'ne' : 'en'
   );
 
   const safeApplyUrl =
@@ -206,7 +216,7 @@ export function JobRow({
                       callEnabled && waEnabled ? 'grid-cols-2' : 'grid-cols-1'
                     }`}
                   >
-                    {!callEnabled ? (
+                    {!callEnabled || !callWindowOpen ? (
                       <button
                         type="button"
                         disabled
@@ -283,6 +293,18 @@ export function JobRow({
                   </div>
                 );
               })()
+            )}
+
+            {!expired && isKaamCallEnabled(job) && callHoursSummary && (
+              <p className={`text-xs text-muted ${lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''}`}>
+                {callHoursSummary}
+              </p>
+            )}
+
+            {!expired && isKaamCallEnabled(job) && !callWindowOpen && closedCallMessage && (
+              <p className={`text-xs text-[#9A5B00] font-medium ${lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''}`}>
+                {closedCallMessage}
+              </p>
             )}
 
             {revealError && (

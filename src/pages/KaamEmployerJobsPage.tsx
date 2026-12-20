@@ -34,10 +34,13 @@ import {
   fetchEmployerJobPhone,
   fetchEmployerKaamJobs,
   toggleEmployerJobChannel,
+  updateEmployerJobCallHours,
   updateEmployerJobPhone,
   updateEmployerJobText,
   type EmployerJobMetrics,
 } from '../lib/employerJobs';
+import { isValidCallWindow } from '../lib/callHours';
+import { CallHoursPicker } from '../components/kaam/CallHoursPicker';
 import { PageHeader } from '../components/PageHeader';
 
 const MAX_OPEN_KAAM_JOBS = 10;
@@ -237,6 +240,34 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
       console.error('[JobsGhar] Toggle contact switch failed:', err);
       // Revert optimistic update
       setJobs((prev) => prev.map((j) => (j.id === job.id ? { ...j, [field]: current } : j)));
+      setJobFeedback(job.id, 'err', copy.actionError);
+    } finally {
+      setBusyMap((prev) => {
+        const nextMap = { ...prev };
+        delete nextMap[busyKey];
+        return nextMap;
+      });
+    }
+  };
+
+  const handleCallHoursChange = async (job: Job, nextFrom: number, nextTo: number) => {
+    const prevFrom = job.callFromMin;
+    const prevTo = job.callToMin;
+    setJobs((prev) =>
+      prev.map((j) => (j.id === job.id ? { ...j, callFromMin: nextFrom, callToMin: nextTo } : j))
+    );
+    if (!isValidCallWindow(nextFrom, nextTo)) {
+      return;
+    }
+    const busyKey = `${job.id}:callHours`;
+    setBusyMap((prev) => ({ ...prev, [busyKey]: '1' }));
+    try {
+      await updateEmployerJobCallHours(job.id, nextFrom, nextTo);
+    } catch (err) {
+      console.error('[JobsGhar] Update call hours failed:', err);
+      setJobs((prev) =>
+        prev.map((j) => (j.id === job.id ? { ...j, callFromMin: prevFrom, callToMin: prevTo } : j))
+      );
       setJobFeedback(job.id, 'err', copy.actionError);
     } finally {
       setBusyMap((prev) => {
@@ -725,6 +756,18 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                         <p className="text-xs text-muted leading-[1.45]">
                           {isClosed ? copy.closedSwitchesNote : copy.switchesHelper}
                         </p>
+                        {!isClosed && (
+                          <CallHoursPicker
+                            idPrefix={`mgr-call-hours-${job.id}`}
+                            fromMin={job.callFromMin ?? 480}
+                            toMin={job.callToMin ?? 1200}
+                            lang={lang === 'ne' ? 'ne' : 'en'}
+                            disabled={Boolean(busyMap[`${job.id}:callHours`])}
+                            onChange={(nextFrom, nextTo) =>
+                              void handleCallHoursChange(job, nextFrom, nextTo)
+                            }
+                          />
+                        )}
                       </div>
 
                       {/* Job Management Actions */}

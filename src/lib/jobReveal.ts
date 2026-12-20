@@ -47,7 +47,7 @@ export function openRevealedChannelAction(
  * 3. Reads private phone from jobContacts/{jobId} and builds tel: / WhatsApp URLs.
  */
 export async function revealKaamJobContact(
-  job: Pick<Job, 'id' | 'slug' | 'category' | 'contactCall' | 'contactWhatsapp'>,
+  job: Pick<Job, 'id' | 'slug' | 'category' | 'contactCall' | 'contactWhatsapp' | 'callFromMin' | 'callToMin'>,
   channel: JobRevealChannel
 ): Promise<RevealedJobContact> {
   const jobId = (job.id || '').trim();
@@ -59,6 +59,12 @@ export async function revealKaamJobContact(
   }
   if (channel === 'call' && job.contactCall === false) {
     throw new Error('Employer is not taking calls right now.');
+  }
+  if (channel === 'call') {
+    const { isCallWindowOpenNow } = await import('./callHours');
+    if (!isCallWindowOpenNow(job)) {
+      throw new Error('CALL_OUTSIDE_HOURS');
+    }
   }
   if (channel === 'whatsapp' && job.contactWhatsapp === false) {
     throw new Error('WhatsApp contact is currently turned off.');

@@ -391,6 +391,10 @@ export async function getPublishedPortalDataSSR(): Promise<{
           employerUid: getOptStr(f, 'employerUid'),
           contactCall: getOptBool(f, 'contactCall'),
           contactWhatsapp: getOptBool(f, 'contactWhatsapp'),
+          callFromMin:
+            f?.callFromMin && 'integerValue' in f.callFromMin ? Number(f.callFromMin.integerValue) : undefined,
+          callToMin:
+            f?.callToMin && 'integerValue' in f.callToMin ? Number(f.callToMin.integerValue) : undefined,
           authorId: getOptStr(f, 'authorId'),
         };
       })

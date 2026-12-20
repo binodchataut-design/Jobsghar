@@ -142,6 +142,32 @@ service cloud.firestore {
         );
     }
 
+    function nepalMinuteOfDay() {
+      return int(((request.time.toMillis() + 20700000) % 86400000) / 60000);
+    }
+
+    function isValidCallMinute(val) {
+      return val is int && val >= 0 && val <= 1439 && (val % 15) == 0;
+    }
+
+    function isCallWindowOpen(jobData) {
+      return (
+        (
+          'callFromMin' in jobData
+          && 'callToMin' in jobData
+          && jobData.callFromMin is int
+          && jobData.callToMin is int
+          && nepalMinuteOfDay() >= jobData.callFromMin
+          && nepalMinuteOfDay() < jobData.callToMin
+        )
+        || (
+          !('callFromMin' in jobData && 'callToMin' in jobData)
+          && nepalMinuteOfDay() >= 480
+          && nepalMinuteOfDay() < 1200
+        )
+      );
+    }
+
     function isValidJob(data) {
       return data.keys().hasAll([
           'slug', 'title', 'company', 'status', 'authorId', 'createdAt', 'updatedAt'
@@ -155,6 +181,7 @@ service cloud.firestore {
           'deadline', 'deadlineAuto', 'publishedAt',
           'status', 'featured', 'submittedVia', 'panVerified',
           'employerUid', 'contactCall', 'contactWhatsapp',
+          'callFromMin', 'callToMin',
           'authorId', 'createdAt', 'updatedAt'
         ])
         && data.slug is string && data.slug.size() >= 3 && data.slug.size() <= 160 && data.slug.matches('^[a-z0-9\\-]+$')
@@ -194,6 +221,10 @@ service cloud.firestore {
         && (!('employerUid' in data) || isValidId(data.employerUid))
         && (!('contactCall' in data) || data.contactCall is bool)
         && (!('contactWhatsapp' in data) || data.contactWhatsapp is bool)
+        && (!('callFromMin' in data) || isValidCallMinute(data.callFromMin))
+        && (!('callToMin' in data) || isValidCallMinute(data.callToMin))
+        && (!('callFromMin' in data) || ('callToMin' in data && data.callFromMin < data.callToMin))
+        && (!('callToMin' in data) || 'callFromMin' in data)
         && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128;
     }
 
@@ -548,7 +579,7 @@ service cloud.firestore {
           && (
             (
               incoming().diff(existing()).affectedKeys().hasOnly([
-                'contactCall', 'contactWhatsapp', 'status', 'deadline', 'updatedAt'
+                'contactCall', 'contactWhatsapp', 'callFromMin', 'callToMin', 'status', 'deadline', 'updatedAt'
               ])
               && (
                 incoming().status == existing().status
@@ -1277,6 +1308,7 @@ service cloud.firestore {
                 !('contactCall' in get(/databases/$(database)/documents/jobs/$(jobId)).data)
                 || get(/databases/$(database)/documents/jobs/$(jobId)).data.contactCall == true
               )
+              && isCallWindowOpen(get(/databases/$(database)/documents/jobs/$(jobId)).data)
               && exists(/databases/$(database)/documents/jobReveals/$(request.auth.uid + '_' + jobId + '_call'))
             )
             || (
@@ -1382,6 +1414,7 @@ service cloud.firestore {
               !('contactCall' in get(/databases/$(database)/documents/jobs/$(incoming().jobId)).data)
               || get(/databases/$(database)/documents/jobs/$(incoming().jobId)).data.contactCall == true
             )
+            && isCallWindowOpen(get(/databases/$(database)/documents/jobs/$(incoming().jobId)).data)
           )
           || (
             incoming().channel == 'whatsapp'

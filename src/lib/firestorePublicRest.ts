@@ -209,6 +209,10 @@ export async function fetchPublishedJobsPublicRest(): Promise<Job[]> {
           : category === 'Skilled & Field' && !employerUid
             ? true
             : undefined,
+      callFromMin:
+        f?.callFromMin && 'integerValue' in f.callFromMin ? Number(f.callFromMin.integerValue) : undefined,
+      callToMin:
+        f?.callToMin && 'integerValue' in f.callToMin ? Number(f.callToMin.integerValue) : undefined,
       authorId: getOptStr(f, 'authorId'),
     };
   });

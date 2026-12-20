@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
+import { CallHoursPicker } from '../components/kaam/CallHoursPicker';
+import { isValidCallWindow } from '../lib/callHours';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -283,6 +285,8 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
   const [phoneMode, setPhoneMode] = useState<PhoneMode>('business');
   const [otherPhone, setOtherPhone] = useState('');
   const [note, setNote] = useState('');
+  const [callFromMin, setCallFromMin] = useState<number>(480);
+  const [callToMin, setCallToMin] = useState<number>(1200);
 
   const [honeypot, setHoneypot] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -635,6 +639,9 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
     }
 
     const { formErrs, fieldErrs, resolvedPhone } = validate();
+    if (!isValidCallWindow(callFromMin, callToMin)) {
+      formErrs.push('सुरु हुने समय अन्त्य हुने समयभन्दा अगाडि हुनुपर्छ। / Start call time must be before end time.');
+    }
     const errorKeys = Object.keys(fieldErrs) as FieldErrorKey[];
     const bizErrKeys = Object.keys(nextBizErrors) as EmployerBusinessFieldKey[];
 
@@ -837,6 +844,8 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
         deadline: resolvedDeadline,
         todayAd,
         panVerified: Boolean(activeProfile.verified),
+        callFromMin,
+        callToMin,
       });
 
       if (!saved || !saved.jobId) {
@@ -1876,6 +1885,17 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{copy.phonePrivacyNoteNe}</span>
               </p>
+
+              <CallHoursPicker
+                idPrefix="post-call-hours"
+                fromMin={callFromMin}
+                toMin={callToMin}
+                lang={lang === 'ne' ? 'ne' : 'en'}
+                onChange={(nextFrom, nextTo) => {
+                  setCallFromMin(nextFrom);
+                  setCallToMin(nextTo);
+                }}
+              />
             </div>
 
             {!user && (

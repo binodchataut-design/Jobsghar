@@ -249,6 +249,10 @@ function mapJobDoc(id: string, d: Record<string, unknown>): Job {
         : category === 'Skilled & Field' && !(typeof d.employerUid === 'string' && d.employerUid.trim())
           ? true
           : undefined,
+    callFromMin:
+      typeof d.callFromMin === 'number' && Number.isInteger(d.callFromMin) ? d.callFromMin : undefined,
+    callToMin:
+      typeof d.callToMin === 'number' && Number.isInteger(d.callToMin) ? d.callToMin : undefined,
     authorId: d.authorId ? String(d.authorId) : undefined,
   };
 }
@@ -995,6 +999,8 @@ export async function submitVerifiedEmployerKaamJobToFirestore(params: {
   deadline: string;
   todayAd: string;
   panVerified?: boolean;
+  callFromMin?: number;
+  callToMin?: number;
 }): Promise<{ jobId: string; slug: string; status: 'published' | 'pending' }> {
   const jobId = generatePublicRandomId('kaamjob');
   const titleBase =
@@ -1033,6 +1039,14 @@ export async function submitVerifiedEmployerKaamJobToFirestore(params: {
     employerUid: params.employerUid,
     contactCall: true,
     contactWhatsapp: true,
+    callFromMin:
+      typeof params.callFromMin === 'number' && Number.isInteger(params.callFromMin)
+        ? params.callFromMin
+        : 480,
+    callToMin:
+      typeof params.callToMin === 'number' && Number.isInteger(params.callToMin)
+        ? params.callToMin
+        : 1200,
     authorId: params.employerUid,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),

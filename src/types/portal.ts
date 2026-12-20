@@ -170,6 +170,8 @@ export interface Job {
   employerUid?: string;
   contactCall?: boolean;
   contactWhatsapp?: boolean;
+  callFromMin?: number;
+  callToMin?: number;
   authorId?: string;
 }
 

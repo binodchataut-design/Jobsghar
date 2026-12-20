@@ -64,6 +64,10 @@ function mapEmployerJobDoc(id: string, d: Record<string, unknown>, todayAd: stri
     employerUid: typeof d.employerUid === 'string' && d.employerUid.trim() ? d.employerUid.trim() : undefined,
     contactCall: typeof d.contactCall === 'boolean' ? d.contactCall : true,
     contactWhatsapp: typeof d.contactWhatsapp === 'boolean' ? d.contactWhatsapp : true,
+    callFromMin:
+      typeof d.callFromMin === 'number' && Number.isInteger(d.callFromMin) ? d.callFromMin : undefined,
+    callToMin:
+      typeof d.callToMin === 'number' && Number.isInteger(d.callToMin) ? d.callToMin : undefined,
   };
 }
 
@@ -266,11 +270,33 @@ export async function updateEmployerJobPhone(jobId: string, rawPhone: string): P
   }
 }
 
+export async function updateEmployerJobCallHours(
+  jobId: string,
+  callFromMin: number,
+  callToMin: number
+): Promise<void> {
+  const [{ db }, { doc, serverTimestamp, updateDoc }] = await Promise.all([
+    import('./firebase'),
+    import('firebase/firestore'),
+  ]);
+  const path = `jobs/${jobId}`;
+  try {
+    await updateDoc(doc(db, 'jobs', jobId), {
+      callFromMin,
+      callToMin,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.UPDATE, path);
+  }
+}
+
 export function doesEmployerJobEditRequireReview(changes: {
   title?: boolean;
   description?: boolean;
   contactCall?: boolean;
   contactWhatsapp?: boolean;
+  callHours?: boolean;
   status?: 'closed' | 'pending' | 'published';
   deadline?: boolean;
 }): boolean {

@@ -297,9 +297,16 @@ export function JobDetailPage({
     revealed: kaamRevealed,
     loadingChannel: kaamLoadingChannel,
     error: kaamRevealError,
+    callWindowOpen: kaamCallWindowOpen,
+    callHoursSummary: kaamCallHoursSummary,
+    closedCallMessage: kaamClosedCallMessage,
     triggerReveal: triggerKaamReveal,
     retryReveal: retryKaamReveal,
-  } = useKaamReveal(!expired && isSkilledField ? job : null, copy.revealContactError);
+  } = useKaamReveal(
+    !expired && isSkilledField ? job : null,
+    copy.revealContactError,
+    lang === 'ne' ? 'ne' : 'en'
+  );
 
   const showSectionTabs = sectionTabs.length >= 3;
   const hasKaamContactAction = Boolean(isSkilledField && !expired);
@@ -824,7 +831,7 @@ export function JobDetailPage({
                             kaamWaEnabled ? 'sm:grid-cols-2' : 'sm:grid-cols-1'
                           }`}
                         >
-                          {!kaamCallEnabled ? (
+                          {!kaamCallEnabled || !kaamCallWindowOpen ? (
                             <button
                               type="button"
                               disabled
@@ -910,6 +917,18 @@ export function JobDetailPage({
                               </button>
                             ))}
                         </div>
+
+                        {kaamCallEnabled && kaamCallHoursSummary && (
+                          <p className={`text-xs text-muted ${lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''}`}>
+                            {kaamCallHoursSummary}
+                          </p>
+                        )}
+
+                        {kaamCallEnabled && !kaamCallWindowOpen && kaamClosedCallMessage && (
+                          <p className={`text-xs text-[#9A5B00] font-medium ${lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''}`}>
+                            {kaamClosedCallMessage}
+                          </p>
+                        )}
 
                         {kaamRevealError && (
                           <div
