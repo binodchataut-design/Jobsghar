@@ -115,7 +115,7 @@ export function ResumeBuilderPage() {
             <h2 className="font-heading text-base sm:text-lg font-bold text-[#1E4E8C]">
               {g.continueTitle}
             </h2>
-            <p className="text-sm text-[#1F2A37]">{g.continueSubtitle(draftTitle)}</p>
+            <p className="text-sm text-ink">{g.continueSubtitle(draftTitle)}</p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link to="/resume-builder/editor" className="btn-primary group">
@@ -129,7 +129,7 @@ export function ResumeBuilderPage() {
             <button
               type="button"
               onClick={() => setStartOverConfirmOpen(true)}
-              className="min-h-[44px] px-3 py-2 text-xs sm:text-sm font-semibold text-[#5B6B7E] hover:text-rose-700 underline underline-offset-2 cursor-pointer transition-colors"
+              className="min-h-[44px] px-3 py-2 text-xs sm:text-sm font-semibold text-[#5B6B7E] hover:text-rose-700 dark:text-rose-300 underline underline-offset-2 cursor-pointer transition-colors"
             >
               {g.startOverBtn}
             </button>
@@ -171,7 +171,7 @@ export function ResumeBuilderPage() {
         <RevealSection className="space-y-4 bg-primary-soft rounded-2xl border border-primary-line p-5 sm:p-8">
           <div className="space-y-2 max-w-3xl">
             <h2 className="section-title text-[#1E4E8C]">{copy.govPrepTitle}</h2>
-            <p className="text-sm sm:text-base text-[#1F2A37] leading-relaxed">{copy.govPrepIntro}</p>
+            <p className="text-sm sm:text-base text-ink leading-relaxed">{copy.govPrepIntro}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
@@ -215,7 +215,7 @@ export function ResumeBuilderPage() {
                 <span>{copy.browseJobsCap}</span>
                 <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
               </Link>
-              <Link to="/tenders" className="btn-secondary bg-white">
+              <Link to="/tenders" className="btn-secondary bg-surface">
                 <span>{copy.viewTendersBtn}</span>
               </Link>
             </div>

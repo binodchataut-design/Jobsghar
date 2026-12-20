@@ -90,7 +90,7 @@ export function BlogDetailPage({
           <div className="flex justify-center">
             <LazyIllustration name="notFound" eager />
           </div>
-          <h1 className="section-title text-primary-dark">{copy.notFoundArticleTitle}</h1>
+          <h1 className="section-title text-primary-text">{copy.notFoundArticleTitle}</h1>
           <p className="muted-text">{copy.notFoundArticleBody}</p>
           <div className="pt-2 flex flex-wrap justify-center gap-3">
             <Link to="/blog" className="btn-primary">
@@ -154,21 +154,21 @@ export function BlogDetailPage({
           >
             <Link
               to="/"
-              className="hover:text-primary-dark transition-colors rounded focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              className="hover:text-primary-text transition-colors rounded focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               {common.home}
             </Link>
             <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <Link
               to="/blog"
-              className="hover:text-primary-dark transition-colors rounded focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              className="hover:text-primary-text transition-colors rounded focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               {common.blog}
             </Link>
             <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <Link
               to={`/blog/category/${blogCategoryToSlug(post.category)}`}
-              className="hover:text-primary-dark transition-colors rounded focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              className="hover:text-primary-text transition-colors rounded focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               {catLabel}
             </Link>
@@ -207,7 +207,7 @@ export function BlogDetailPage({
                 {((post.referenceLinks && post.referenceLinks.length > 0) ||
                   (post.sourceUrl && /^https?:\/\//i.test(post.sourceUrl))) && (
                   <section className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-5 space-y-2">
-                    <h2 className="text-sm font-semibold text-primary-dark">
+                    <h2 className="text-sm font-semibold text-primary-text">
                       {common.officialReferencesHeading}
                     </h2>
                     {post.referenceLinks && post.referenceLinks.length > 0 && (
@@ -247,13 +247,13 @@ export function BlogDetailPage({
                 {/* Existing End CTAs (CV and jobs) */}
                 <section className="rounded-2xl bg-primary-soft border border-primary-line p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <h2 className="card-title text-primary-dark">{copy.endCtaHeading}</h2>
-                    <p className="text-sm text-[#1F2A37] leading-relaxed">{copy.endCtaBody}</p>
+                    <h2 className="card-title text-primary-text">{copy.endCtaHeading}</h2>
+                    <p className="text-sm text-ink leading-relaxed">{copy.endCtaBody}</p>
                   </div>
                   <div className="flex flex-wrap gap-3 shrink-0">
                     <Link
                       to="/resume-builder"
-                      className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-95 active:scale-[0.98] text-[#1F2A37] text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
+                      className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-95 active:scale-[0.98] text-ink text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
                     >
                       <FileText className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                       <span>{copy.buildYourCv}</span>
@@ -298,7 +298,7 @@ export function BlogDetailPage({
           {relatedPosts.length > 0 && (
             <section className="space-y-4 pt-2">
               <RevealSection>
-                <h2 className="section-title text-xl sm:text-2xl text-primary-dark">
+                <h2 className="section-title text-xl sm:text-2xl text-primary-text">
                   {copy.relatedArticles}
                 </h2>
               </RevealSection>
@@ -317,14 +317,14 @@ export function BlogDetailPage({
                         >
                           {translateBlogCategory(rel.category, lang)}
                         </span>
-                        <h3 className="card-title text-base group-hover:text-primary-dark transition-colors">
+                        <h3 className="card-title text-base group-hover:text-primary-text transition-colors">
                           {rel.title}
                         </h3>
                         <p className="text-[13px] text-muted line-clamp-2 leading-relaxed">
                           {rel.excerpt}
                         </p>
                       </div>
-                      <span className="text-[13px] font-semibold text-primary-dark tabular-nums">
+                      <span className="text-[13px] font-semibold text-primary-text tabular-nums">
                         {formatLocalizedDate(rel.publishedAt, lang)}
                       </span>
                     </Link>

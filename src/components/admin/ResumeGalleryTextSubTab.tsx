@@ -8,7 +8,7 @@ import {
   type CvSettingsDoc,
 } from '../../lib/cvTemplateStore';
 import { SITE_COPY } from '../../lib/i18n';
-import { IconBadge } from '../IconBadge';
+import { IconPod } from '../ui/icon-pod';
 
 interface GalleryTextDraft {
   galleryTitle: LocalizedCvText;
@@ -139,7 +139,7 @@ export function ResumeGalleryTextSubTab({
     onChange: (next: LocalizedCvText) => void;
     onReset: () => void;
   }) => (
-    <div className="bg-white rounded-2xl border border-primary-line p-4 space-y-2.5">
+    <div className="bg-surface rounded-2xl border border-primary-line p-4 space-y-2.5">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-bold uppercase tracking-wide text-[#1E4E8C]">{label}</span>
         <button
@@ -208,7 +208,7 @@ export function ResumeGalleryTextSubTab({
           <span className="text-xs font-bold uppercase tracking-wide text-[#1E4E8C]">
             Live Preview — Gallery Top Section
           </span>
-          <div className="inline-flex items-center p-1 rounded-xl bg-white border border-primary-line">
+          <div className="inline-flex items-center p-1 rounded-xl bg-surface border border-primary-line">
             {(['en', 'ne'] as const).map((l) => (
               <button
                 key={l}
@@ -233,32 +233,28 @@ export function ResumeGalleryTextSubTab({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-2xl bg-white p-4 border border-primary-line border-l-4 border-l-[#F5A623] shadow-xs">
+          <div className="rounded-2xl bg-surface p-4 border border-primary-line border-l-4 border-l-[#F5A623] shadow-xs">
             <div className="flex items-start gap-3">
-              <IconBadge size="md" tone="amber">
-                <Landmark className="w-5 h-5" />
-              </IconBadge>
+              <IconPod size="md" tone="warm" icon={Landmark} />
               <div className="space-y-1">
-                <span className={`font-heading text-sm font-bold text-[#1F2A37] ${nepaliCls}`}>
+                <span className={`font-heading text-sm font-bold text-ink ${nepaliCls}`}>
                   {draft.governmentCard.title[previewLang]}
                 </span>
-                <p className={`text-xs text-[#5B6B7E] ${nepaliCls}`}>
+                <p className={`text-xs text-muted ${nepaliCls}`}>
                   {draft.governmentCard.line[previewLang]}
                 </p>
-                <p className={`text-[11px] text-[#5B6B7E] italic ${nepaliCls}`}>
+                <p className={`text-[11px] text-muted italic ${nepaliCls}`}>
                   {draft.governmentCard.note[previewLang]}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="rounded-2xl bg-white p-4 border border-primary-line shadow-xs">
+          <div className="rounded-2xl bg-surface p-4 border border-primary-line shadow-xs">
             <div className="flex items-start gap-3">
-              <IconBadge size="md" tone="blue">
-                <Sparkles className="w-5 h-5" />
-              </IconBadge>
+              <IconPod size="md" tone="cool" icon={Sparkles} />
               <div className="space-y-1">
-                <span className={`font-heading text-sm font-bold text-[#1F2A37] ${nepaliCls}`}>
+                <span className={`font-heading text-sm font-bold text-ink ${nepaliCls}`}>
                   {draft.modernCard.title[previewLang]}
                 </span>
                 <p className={`text-xs text-[#5B6B7E] ${nepaliCls}`}>

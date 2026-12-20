@@ -300,7 +300,7 @@ export function KaamWorkersPage({
               </div>
               <Link
                 to="/kaam/employer"
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-[#FEF3DC] border border-[#F5A623]/50 text-[#9A5B00] text-xs sm:text-sm font-semibold shrink-0 transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-surface hover:bg-[#FEF3DC] border border-[#F5A623]/50 text-[#9A5B00] text-xs sm:text-sm font-semibold shrink-0 transition-colors"
               >
                 <span>{copy.checkVerificationStatus}</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -309,7 +309,7 @@ export function KaamWorkersPage({
           )}
 
           <div className="ui-card p-6 sm:p-8 space-y-5">
-            <div className="flex items-start gap-3 rounded-xl bg-primary-soft border border-primary/25 p-4 text-sm sm:text-base text-[#1F2A37]">
+            <div className="flex items-start gap-3 rounded-xl bg-primary-soft border border-primary/25 p-4 text-sm sm:text-base text-ink">
               <Lock
                 className="w-5 h-5 text-primary shrink-0 mt-0.5"
                 strokeWidth={2}
@@ -324,14 +324,14 @@ export function KaamWorkersPage({
               </div>
             </div>
 
-            <div className="flex items-start gap-3 rounded-xl bg-primary-soft border border-primary-line p-4 text-sm text-[#1F2A37]">
+            <div className="flex items-start gap-3 rounded-xl bg-primary-soft border border-primary-line p-4 text-sm text-ink">
               <Sparkles
                 className="w-5 h-5 text-[#146C3B] shrink-0 mt-0.5"
                 strokeWidth={2}
                 aria-hidden="true"
               />
               <div className="space-y-1.5 leading-[1.6]">
-                <h3 className="font-heading text-sm sm:text-base font-bold text-primary-dark">
+                <h3 className="font-heading text-sm sm:text-base font-bold text-primary-text">
                   {copy.availableExplainerTitle}
                 </h3>
                 <p className="text-muted">{copy.availableExplainerBody}</p>
@@ -350,7 +350,7 @@ export function KaamWorkersPage({
 
               <Link
                 to="/kaam/profile"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint border border-[#D4E6FA] text-primary-dark text-sm font-semibold transition-colors"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint border border-[#D4E6FA] text-primary-text text-sm font-semibold transition-colors"
               >
                 <UserPlus className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{copy.workerProfileCta}</span>
@@ -360,14 +360,14 @@ export function KaamWorkersPage({
             <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-primary-line text-sm">
               <Link
                 to="/kaam/post"
-                className="inline-flex items-center gap-1.5 min-h-[44px] font-semibold text-primary-dark hover:text-primary"
+                className="inline-flex items-center gap-1.5 min-h-[44px] font-semibold text-primary-text hover:text-primary"
               >
                 <span>{copy.cta}</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </Link>
               <Link
                 to="/kaam"
-                className="inline-flex items-center gap-1.5 min-h-[44px] font-medium text-muted hover:text-primary-dark"
+                className="inline-flex items-center gap-1.5 min-h-[44px] font-medium text-muted hover:text-primary-text"
               >
                 <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{copy.backToKaam}</span>
@@ -396,7 +396,7 @@ export function KaamWorkersPage({
                 </span>
                 <Link
                   to="/kaam/employer"
-                  className="inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-primary-soft border border-primary-line text-xs sm:text-sm font-semibold text-primary-dark transition-colors"
+                  className="inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-xl bg-surface hover:bg-primary-soft border border-primary-line text-xs sm:text-sm font-semibold text-primary-text transition-colors"
                 >
                   {copy.manageEmployer}
                 </Link>
@@ -414,7 +414,7 @@ export function KaamWorkersPage({
                 className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border cursor-pointer transition-colors ${
                   selectedWorkType === 'all'
                     ? 'bg-primary text-white border-primary'
-                    : 'bg-white text-[#1F2A37] border-primary-line hover:bg-primary-soft hover:border-primary/40'
+                    : 'bg-surface text-ink border-primary-line hover:bg-primary-soft hover:border-primary/40'
                 }`}
               >
                 {copy.allWorkTypes}
@@ -429,7 +429,7 @@ export function KaamWorkersPage({
                     className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border cursor-pointer transition-colors ${
                       active
                         ? 'bg-primary text-white border-primary'
-                        : 'bg-white text-[#1F2A37] border-primary-line hover:bg-primary-soft hover:border-primary/40'
+                        : 'bg-surface text-ink border-primary-line hover:bg-primary-soft hover:border-primary/40'
                     }`}
                   >
                     {formatWorkType(key)}
@@ -445,7 +445,7 @@ export function KaamWorkersPage({
                   aria-label={copy.districtAria}
                   value={selectedDistrict}
                   onChange={(e) => setSelectedDistrict(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-primary-line bg-white text-sm text-[#1F2A37] focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-primary-line bg-surface text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/40"
                 >
                   <option value="">{copy.allDistricts}</option>
                   {NEPAL_DISTRICTS.map((dist) => (
@@ -461,7 +461,7 @@ export function KaamWorkersPage({
                   aria-label={copy.payFilterAria}
                   value={payFilter}
                   onChange={(e) => setPayFilter(e.target.value as WorkerPayFilter)}
-                  className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-primary-line bg-white text-sm text-[#1F2A37] focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-primary-line bg-surface text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/40"
                 >
                   <option value="all">{copy.payAll}</option>
                   <option value="daily">{copy.payDaily}</option>
@@ -478,7 +478,7 @@ export function KaamWorkersPage({
                 className={`min-h-[44px] px-4 py-2 rounded-xl border text-sm font-semibold flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                   availableTodayOnly
                     ? 'bg-[#E8F8EE] border-[#146C3B] text-[#146C3B]'
-                    : 'bg-white border-primary-line text-[#1F2A37] hover:bg-primary-soft'
+                    : 'bg-surface border-primary-line text-ink hover:bg-primary-soft'
                 }`}
               >
                 <span className="truncate">{copy.availableTodayOnly}</span>
@@ -501,7 +501,7 @@ export function KaamWorkersPage({
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="min-h-[44px] px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-primary-dark text-sm font-semibold cursor-pointer transition-colors"
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-primary-text text-sm font-semibold cursor-pointer transition-colors"
                   >
                     {copy.resetFilters}
                   </button>
@@ -510,7 +510,7 @@ export function KaamWorkersPage({
                   type="button"
                   disabled={loadingWorkers || !employerUid}
                   onClick={() => employerUid && void loadVerifiedBoard(employerUid)}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-primary-line bg-white hover:bg-primary-soft text-primary-dark text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft text-primary-text text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
                 >
                   <RefreshCw
                     className={`w-4 h-4 shrink-0 ${loadingWorkers ? 'animate-spin' : ''}`}
@@ -522,7 +522,7 @@ export function KaamWorkersPage({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-primary-line text-xs sm:text-sm text-muted">
-              <span className="font-semibold text-[#1F2A37]">
+              <span className="font-semibold text-ink">
                 {copy.showingWorkers(filteredWorkers.length, workers.length)}
               </span>
               {availableTodayCount > 0 && (
@@ -543,7 +543,7 @@ export function KaamWorkersPage({
           ) : loadError ? (
             <div
               role="alert"
-              className="rounded-2xl border border-rose-200 bg-rose-50 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-rose-900"
+              className="rounded-2xl border border-rose-200 bg-rose-50 dark:bg-rose-950/60 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-rose-900"
             >
               <div className="flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
@@ -559,7 +559,7 @@ export function KaamWorkersPage({
             </div>
           ) : workers.length === 0 ? (
             <div className="ui-card p-8 sm:p-10 text-center space-y-4">
-              <h2 className="font-heading text-lg font-bold text-primary-dark">
+              <h2 className="font-heading text-lg font-bold text-primary-text">
                 {copy.emptyBoardTitle}
               </h2>
               <p className="text-sm text-muted max-w-lg mx-auto leading-[1.6]">
@@ -577,7 +577,7 @@ export function KaamWorkersPage({
             </div>
           ) : filteredWorkers.length === 0 ? (
             <div className="ui-card p-8 sm:p-10 text-center space-y-4">
-              <h2 className="font-heading text-lg font-bold text-primary-dark">
+              <h2 className="font-heading text-lg font-bold text-primary-text">
                 {copy.emptyFilterTitle}
               </h2>
               <p className="text-sm text-muted max-w-lg mx-auto leading-[1.6]">
@@ -586,7 +586,7 @@ export function KaamWorkersPage({
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-primary-dark text-sm font-semibold cursor-pointer"
+                className="inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-primary-text text-sm font-semibold cursor-pointer"
               >
                 {copy.resetFilters}
               </button>
@@ -620,7 +620,7 @@ export function KaamWorkersPage({
                     <div className="space-y-3">
                       {/* Header: First name + Available today badge */}
                       <div className="flex flex-wrap items-start justify-between gap-2">
-                        <h2 className="font-heading text-lg font-bold text-primary-dark break-words">
+                        <h2 className="font-heading text-lg font-bold text-primary-text break-words">
                           {worker.firstName}
                         </h2>
                         {availToday && (
@@ -644,7 +644,7 @@ export function KaamWorkersPage({
                       </div>
 
                       {/* Location, Pay, Experience */}
-                      <div className="space-y-1.5 text-sm text-[#1F2A37]">
+                      <div className="space-y-1.5 text-sm text-ink">
                         <div className="flex items-start gap-2">
                           <MapPin
                             className="w-4 h-4 text-muted shrink-0 mt-0.5"
@@ -675,7 +675,7 @@ export function KaamWorkersPage({
 
                       {/* Worker note (never translated) */}
                       {worker.note && (
-                        <p className="text-sm text-[#1F2A37] bg-primary-soft border border-primary-line rounded-xl px-3.5 py-2.5 leading-[1.55] break-words">
+                        <p className="text-sm text-ink bg-primary-soft border border-primary-line rounded-xl px-3.5 py-2.5 leading-[1.55] break-words">
                           {worker.note}
                         </p>
                       )}
@@ -687,7 +687,7 @@ export function KaamWorkersPage({
                         revealedPhone ? (
                           <div className="space-y-2.5">
                             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary-soft border border-primary/25 px-3.5 py-2.5">
-                              <span className="inline-flex items-center gap-2 font-mono text-base font-bold text-primary-dark tabular-nums">
+                              <span className="inline-flex items-center gap-2 font-mono text-base font-bold text-primary-text tabular-nums">
                                 <PhoneCall
                                   className="w-4 h-4 text-primary shrink-0"
                                   aria-hidden="true"
@@ -758,7 +758,7 @@ export function KaamWorkersPage({
                           </button>
 
                           {revealErr && (
-                            <p role="alert" className="text-xs text-rose-700 font-medium">
+                            <p role="alert" className="text-xs text-rose-700 dark:text-rose-300 font-medium">
                               {revealErr}
                             </p>
                           )}
@@ -768,7 +768,7 @@ export function KaamWorkersPage({
                       <div className="flex justify-end">
                         <a
                           href={buildReportHref(worker)}
-                          className="inline-flex items-center gap-1.5 min-h-[44px] px-1 text-xs font-medium text-muted hover:text-rose-700 transition-colors"
+                          className="inline-flex items-center gap-1.5 min-h-[44px] px-1 text-xs font-medium text-muted hover:text-rose-700 dark:text-rose-300 transition-colors"
                         >
                           <Flag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                           <span>{copy.reportProfile}</span>

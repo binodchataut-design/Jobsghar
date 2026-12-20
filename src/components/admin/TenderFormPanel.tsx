@@ -161,12 +161,12 @@ export function TenderFormPanel({
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-dark cursor-pointer self-start"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-text cursor-pointer self-start"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Tenders list</span>
         </button>
-        <h2 className="font-heading text-xl font-bold text-primary-dark">
+        <h2 className="font-heading text-xl font-bold text-primary-text">
           {isEditing ? 'Edit Tender Notice' : 'Add New Tender Notice'}
         </h2>
       </div>
@@ -184,7 +184,7 @@ export function TenderFormPanel({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <label htmlFor="tender-title" className="block text-sm font-medium text-[#1F2A37]">
+          <label htmlFor="tender-title" className="block text-sm font-medium text-ink">
             Tender Title <span className="text-rose-600">*</span>
           </label>
           <input
@@ -193,12 +193,12 @@ export function TenderFormPanel({
             value={title}
             onChange={(e) => handleTitleChange(e.target.value)}
             placeholder="e.g., Upgrading of Rural Feeder Road"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
           />
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="tender-org" className="block text-sm font-medium text-[#1F2A37]">
+          <label htmlFor="tender-org" className="block text-sm font-medium text-ink">
             Issuing Organization <span className="text-rose-600">*</span>
           </label>
           <input
@@ -207,17 +207,17 @@ export function TenderFormPanel({
             value={organization}
             onChange={(e) => setOrganization(e.target.value)}
             placeholder="e.g., Bagmati Provincial Health Supply Center"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
           />
         </div>
       </div>
 
       {/* Slug */}
       <div className="space-y-1.5">
-        <label htmlFor="tender-slug" className="block text-sm font-medium text-[#1F2A37]">
+        <label htmlFor="tender-slug" className="block text-sm font-medium text-ink">
           Web Link Slug {isEditing ? '(locked for existing URLs)' : '(auto-generated)'}
         </label>
-        <div className="flex items-center rounded-xl bg-primary-soft border border-primary-line overflow-hidden focus-within:border-primary-hover focus-within:bg-white">
+        <div className="flex items-center rounded-xl bg-primary-soft border border-primary-line overflow-hidden focus-within:border-primary-hover focus-within:bg-surface">
           <span className="px-3 py-2.5 text-xs text-muted bg-[#F2F7FD] border-r border-primary-line shrink-0">
             /tenders/
           </span>
@@ -231,7 +231,7 @@ export function TenderFormPanel({
               setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-'));
             }}
             placeholder="rural-road-upgrading-9012"
-            className="w-full px-3 py-2.5 bg-transparent text-sm text-[#1F2A37] focus:outline-none disabled:opacity-65"
+            className="w-full px-3 py-2.5 bg-transparent text-sm text-ink focus:outline-none disabled:opacity-65"
           />
         </div>
       </div>
@@ -239,7 +239,7 @@ export function TenderFormPanel({
       {/* Sector & District */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <label htmlFor="tender-sector" className="block text-sm font-medium text-[#1F2A37]">
+          <label htmlFor="tender-sector" className="block text-sm font-medium text-ink">
             Sector <span className="text-rose-600">*</span>
           </label>
           <select
@@ -257,7 +257,7 @@ export function TenderFormPanel({
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="tender-location" className="block text-sm font-medium text-[#1F2A37]">
+          <label htmlFor="tender-location" className="block text-sm font-medium text-ink">
             District <span className="text-rose-600">*</span>
           </label>
           <select
@@ -278,7 +278,7 @@ export function TenderFormPanel({
       {/* Published Date & Closing Date with live BS display */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <label htmlFor="tender-pub" className="block text-sm font-medium text-[#1F2A37]">
+          <label htmlFor="tender-pub" className="block text-sm font-medium text-ink">
             Published Date (AD) <span className="text-rose-600">*</span>
           </label>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -287,7 +287,7 @@ export function TenderFormPanel({
               type="date"
               value={publishedDate}
               onChange={(e) => setPublishedDate(e.target.value)}
-              className="px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+              className="px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
             />
             {publishedBs && (
               <span className="text-xs font-medium text-primary tabular-nums">
@@ -298,7 +298,7 @@ export function TenderFormPanel({
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="tender-close" className="block text-sm font-medium text-[#1F2A37]">
+          <label htmlFor="tender-close" className="block text-sm font-medium text-ink">
             Closing Date (AD) <span className="text-rose-600">*</span>
           </label>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -307,10 +307,10 @@ export function TenderFormPanel({
               type="date"
               value={closingDate}
               onChange={(e) => setClosingDate(e.target.value)}
-              className="px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+              className="px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
             />
             {closingBs && (
-              <span className="text-xs font-semibold text-primary-dark tabular-nums">
+              <span className="text-xs font-semibold text-primary-text tabular-nums">
                 {closingBs.formattedEn} ({closingBs.formattedNe})
               </span>
             )}
@@ -321,7 +321,7 @@ export function TenderFormPanel({
       {/* Notice Number, Budget, Notice URL */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <label htmlFor="tender-num" className="block text-sm font-medium text-[#1F2A37]">
+          <label htmlFor="tender-num" className="block text-sm font-medium text-ink">
             Notice Number (Optional)
           </label>
           <input
@@ -330,12 +330,12 @@ export function TenderFormPanel({
             value={noticeNumber}
             onChange={(e) => setNoticeNumber(e.target.value)}
             placeholder="e.g., BPRIP/NCB/083-84/12"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
           />
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="tender-budget" className="block text-sm font-medium text-[#1F2A37]">
+          <label htmlFor="tender-budget" className="block text-sm font-medium text-ink">
             Estimated Budget (Optional)
           </label>
           <input
@@ -344,13 +344,13 @@ export function TenderFormPanel({
             value={estimatedBudget}
             onChange={(e) => setEstimatedBudget(e.target.value)}
             placeholder="e.g., NPR 4,85,00,000"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
           />
         </div>
       </div>
 
       <div className="space-y-1.5">
-        <label htmlFor="tender-url" className="block text-sm font-medium text-[#1F2A37]">
+        <label htmlFor="tender-url" className="block text-sm font-medium text-ink">
           Link to Original Notice <span className="text-rose-600">*</span>
         </label>
         <input
@@ -359,7 +359,7 @@ export function TenderFormPanel({
           value={noticeUrl}
           onChange={(e) => setNoticeUrl(e.target.value)}
           placeholder="https://bolpatra.gov.np/egp"
-          className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+          className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
         />
       </div>
 
@@ -384,7 +384,7 @@ export function TenderFormPanel({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center pt-2 border-t border-primary-line">
         <div className="space-y-1.5">
-          <label htmlFor="tender-status" className="block text-sm font-medium text-[#1F2A37]">
+          <label htmlFor="tender-status" className="block text-sm font-medium text-ink">
             Status
           </label>
           <select
@@ -404,9 +404,9 @@ export function TenderFormPanel({
             type="checkbox"
             checked={featured}
             onChange={(e) => setFeatured(e.target.checked)}
-            className="w-5 h-5 rounded border-primary-line text-primary-dark focus:ring-[var(--color-primary-hover)]"
+            className="w-5 h-5 rounded border-primary-line text-primary-text focus:ring-[var(--color-primary-hover)]"
           />
-          <span className="text-sm font-medium text-[#1F2A37]">
+          <span className="text-sm font-medium text-ink">
             Feature this tender notice
           </span>
         </label>
@@ -416,7 +416,7 @@ export function TenderFormPanel({
         <button
           type="button"
           onClick={onCancel}
-          className="px-5 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-[#1F2A37] cursor-pointer"
+          className="px-5 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-ink cursor-pointer"
         >
           Cancel
         </button>

@@ -34,7 +34,7 @@ export function PostStepBusiness({
   return (
     <div id="post-business-section" className="space-y-4">
       <div className="space-y-1">
-        <h2 className="font-heading text-lg font-bold text-primary-dark leading-[1.4]">
+        <h2 className="font-heading text-lg font-bold text-primary-text leading-[1.4]">
           १. व्यवसाय विवरण · Business
         </h2>
         <p className="text-xs sm:text-sm text-muted leading-[1.5]">

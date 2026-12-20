@@ -73,7 +73,7 @@ export function PostJobIllustration() {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      className="w-44 h-auto shrink-0"
+      className="w-44 h-auto shrink-0 dark:opacity-90"
     >
       <circle cx="88" cy="76" r="58" fill="#DCEBFA" />
       <circle cx="52" cy="46" r="14" fill="#0038A8" />

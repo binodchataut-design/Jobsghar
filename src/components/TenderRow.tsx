@@ -10,7 +10,8 @@ import {
   useSiteLanguage,
 } from '../lib/i18n';
 import { TenderSectorIcon } from '../lib/domainIcons';
-import { IconBadge, getTenderSectorBadgeTone } from './IconBadge';
+import { getTenderSectorBadgeTone } from './IconBadge';
+import { IconPod } from './ui/icon-pod';
 
 export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string }) {
   const { lang } = useSiteLanguage();
@@ -28,23 +29,24 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
     >
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex items-start gap-3.5 min-w-0 flex-1">
-          <IconBadge
-            size="sm"
-            tone={getTenderSectorBadgeTone(tender.sector)}
+          <IconPod
+            size="md"
+            tone={getTenderSectorBadgeTone(tender.sector) === 'amber' ? 'warm' : 'cool'}
+            interactive
             className="hidden sm:inline-flex mt-0.5"
           >
-            <TenderSectorIcon sector={tender.sector} size={24} />
-          </IconBadge>
+            <TenderSectorIcon sector={tender.sector} size={20} />
+          </IconPod>
 
           <div className="space-y-2 min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
-              <span className="inline-flex items-center gap-1.5 font-medium text-primary-dark">
+              <span className="inline-flex items-center gap-1.5 font-medium text-primary-text">
                 <TenderSectorIcon sector={tender.sector} size={16} className="sm:hidden" />
                 <span>{translateTenderSector(tender.sector, lang)}</span>
               </span>
               <span aria-hidden="true">·</span>
               <span className="inline-flex items-center gap-1">
-                <MapPin className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <MapPin className="w-3.5 h-3.5 text-primary-text shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>{translateLocation(tender.location, lang)}</span>
               </span>
               {tender.noticeNumber && (
@@ -57,11 +59,11 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
               )}
             </div>
 
-            <h3 className="card-title group-hover:text-primary-dark transition-colors">
+            <h3 className="card-title group-hover:text-primary-text transition-colors">
               {tender.title}
             </h3>
 
-            <p className="inline-flex items-center gap-1.5 text-sm text-primary font-medium">
+            <p className="inline-flex items-center gap-1.5 text-sm text-primary-text font-medium">
               <Building2 className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>{tender.organization}</span>
             </p>
@@ -71,14 +73,14 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
         <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-3 shrink-0 border-t lg:border-t-0 pt-3 lg:pt-0 border-primary-line">
           <div className="flex items-center gap-2">
             {closed ? (
-              <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-50 text-rose-700">
+              <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300">
                 {copy.closed}
               </span>
             ) : closingSoon ? (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#FEF3DC] text-[#9A5B00]">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#FEF3DC] dark:bg-amber-500/20 text-[#9A5B00] dark:text-[#FCD34D]">
                 <span
                   aria-hidden="true"
-                  className="closing-soon-dot w-1.5 h-1.5 rounded-full bg-[#9A5B00] shrink-0"
+                  className="closing-soon-dot w-1.5 h-1.5 rounded-full bg-[#9A5B00] dark:bg-[#FCD34D] shrink-0"
                 />
                 <span>{copy.closingSoon}</span>
               </span>
@@ -88,22 +90,22 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
           <div className="text-xs sm:text-right space-y-1 tabular-nums">
             <p className="text-muted">
               {copy.published}{' '}
-              <span className="text-[#1F2A37] font-medium">{pub.primary}</span>
+              <span className="text-ink font-medium">{pub.primary}</span>
               {pub.secondary ? <span className="text-muted"> ({pub.secondary})</span> : null}
             </p>
-            <p className="inline-flex items-center gap-1 text-muted">
-              <Calendar className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <p className="inline-flex items-center gap-1.5 text-muted">
+              <IconPod size="xs" tone={closingSoon ? 'warm' : 'cool'} icon={Calendar} />
               <span>
                 {copy.closing}{' '}
-                <span className="text-primary-dark font-semibold">{close.primary}</span>
+                <span className="text-primary-text font-semibold">{close.primary}</span>
                 {close.secondary ? (
-                  <span className="text-primary font-medium"> ({close.secondary})</span>
+                  <span className="text-primary-text font-medium"> ({close.secondary})</span>
                 ) : null}
               </span>
             </p>
           </div>
 
-          <span className="hidden lg:inline-flex items-center gap-1 text-xs font-semibold text-primary-dark">
+          <span className="hidden lg:inline-flex items-center gap-1 text-xs font-semibold text-primary-text">
             <span className="link-underline">{copy.viewNotice}</span>
             <ArrowRight
               className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"

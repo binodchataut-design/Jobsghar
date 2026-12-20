@@ -89,7 +89,7 @@ export function SmartCvTextarea({
       {(label || headerRight || undoSnapshot !== null || value.trim().length > 0) && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           {label ? (
-            <label htmlFor={id} className="text-xs font-medium text-[#1F2A37]">
+            <label htmlFor={id} className="text-xs font-medium text-ink">
               {label}
             </label>
           ) : (
@@ -135,7 +135,7 @@ export function SmartCvTextarea({
         onPaste={handlePaste}
         onBlur={handleBlur}
         placeholder={placeholder}
-        className={`w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm leading-relaxed focus:outline-none focus:border-[#4A90D9] focus:bg-white ${className}`}
+        className={`w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm leading-relaxed focus:outline-none focus:border-[#4A90D9] focus:bg-surface ${className}`}
       />
 
       {footerHint}

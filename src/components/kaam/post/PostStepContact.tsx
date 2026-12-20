@@ -74,7 +74,7 @@ export function PostStepContact({
 
   return (
     <div className="space-y-5">
-      <h2 className="font-heading text-lg font-bold text-primary-dark leading-[1.4]">
+      <h2 className="font-heading text-lg font-bold text-primary-text leading-[1.4]">
         ३. सम्पर्क र प्रकाशन · Contact &amp; Publish
       </h2>
 
@@ -102,7 +102,7 @@ export function PostStepContact({
       <div className="space-y-2.5">
         <div className="flex items-center gap-2">
           <Phone size={20} strokeWidth={1.75} className="text-primary shrink-0" aria-hidden="true" />
-          <span className="text-[15px] font-semibold text-[#1F2A37] leading-[1.45]">
+          <span className="text-[15px] font-semibold text-ink leading-[1.45]">
             {copy.phoneForJobNe}
             <span className="text-rose-600 ml-0.5">*</span>
           </span>
@@ -119,7 +119,7 @@ export function PostStepContact({
             className={`min-h-[48px] px-3.5 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
               phoneMode === 'business'
                 ? 'bg-primary-dark border-primary-dark text-white'
-                : 'bg-white border-primary-line text-[#1F2A37] hover:border-primary'
+                : 'bg-surface border-primary-line text-ink hover:border-primary'
             }`}
           >
             <span className="block text-sm font-semibold leading-[1.4]">
@@ -144,7 +144,7 @@ export function PostStepContact({
             className={`min-h-[48px] px-3.5 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
               phoneMode === 'other'
                 ? 'bg-primary-dark border-primary-dark text-white'
-                : 'bg-white border-primary-line text-[#1F2A37] hover:border-primary'
+                : 'bg-surface border-primary-line text-ink hover:border-primary'
             }`}
           >
             <span className="block text-sm font-semibold leading-[1.4]">
@@ -166,7 +166,7 @@ export function PostStepContact({
                 clearFieldError('otherPhone');
               }}
               placeholder={copy.otherPhonePlaceholder}
-              className={`w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-primary-soft focus:bg-white border text-sm font-medium tabular-nums focus:outline-none ${
+              className={`w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-primary-soft focus:bg-surface border text-sm font-medium tabular-nums focus:outline-none ${
                 fieldErrors.otherPhone
                   ? 'border-rose-400 focus:border-rose-500'
                   : 'border-primary-line focus:border-primary'
@@ -188,7 +188,7 @@ export function PostStepContact({
           </p>
         )}
 
-        <p className="flex items-start gap-1.5 text-xs text-primary-dark leading-[1.45]">
+        <p className="flex items-start gap-1.5 text-xs text-primary-text leading-[1.45]">
           <Lock size={14} strokeWidth={1.75} className="shrink-0 mt-0.5" aria-hidden="true" />
           <span>{copy.phonePrivacyNoteNe}</span>
         </p>
@@ -198,7 +198,7 @@ export function PostStepContact({
       {!isSignedIn && (
         <div className="pt-3 border-t border-primary-line space-y-3">
           <div className="space-y-0.5">
-            <h3 className="font-heading text-base font-bold text-primary-dark leading-[1.4]">
+            <h3 className="font-heading text-base font-bold text-primary-text leading-[1.4]">
               {alreadyRegisteredMode
                 ? 'यो नम्बर दर्ता भइसकेको छ — आफ्नो पासवर्ड हाल्नुहोस्'
                 : 'पासवर्ड राख्नुहोस्'}
@@ -212,7 +212,7 @@ export function PostStepContact({
             <div className="space-y-1.5">
               <label
                 htmlFor="post-field-password"
-                className="block text-[15px] font-semibold text-[#1F2A37] leading-[1.45]"
+                className="block text-[15px] font-semibold text-ink leading-[1.45]"
               >
                 {alreadyRegisteredMode ? 'तपाईंको पासवर्ड' : employerCopy.passwordNe}
                 <span className="text-rose-600 ml-0.5">*</span>
@@ -226,7 +226,7 @@ export function PostStepContact({
                     setPassword(e.target.value);
                     clearPasswordError();
                   }}
-                  className="w-full min-h-[48px] pl-4 pr-12 py-2.5 rounded-xl bg-primary-soft focus:bg-white border border-primary-line focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
+                  className="w-full min-h-[48px] pl-4 pr-12 py-2.5 rounded-xl bg-primary-soft focus:bg-surface border border-primary-line focus:border-primary focus:outline-none text-sm sm:text-base text-ink"
                 />
                 <button
                   type="button"
@@ -236,7 +236,7 @@ export function PostStepContact({
                       ? employerCopy.hidePasswordAria
                       : employerCopy.showPasswordAria
                   }
-                  className="absolute right-1 top-1/2 -translate-y-1/2 w-12 h-12 inline-flex items-center justify-center rounded-lg text-muted hover:text-primary-dark cursor-pointer"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 w-12 h-12 inline-flex items-center justify-center rounded-lg text-muted hover:text-primary-text cursor-pointer"
                 >
                   {showPassword ? (
                     <EyeOff size={20} strokeWidth={1.75} aria-hidden="true" />
@@ -256,7 +256,7 @@ export function PostStepContact({
               <div className="space-y-1.5">
                 <label
                   htmlFor="post-field-confirm-password"
-                  className="block text-[15px] font-semibold text-[#1F2A37] leading-[1.45]"
+                  className="block text-[15px] font-semibold text-ink leading-[1.45]"
                 >
                   {employerCopy.confirmPasswordNe}
                   <span className="text-rose-600 ml-0.5">*</span>
@@ -269,7 +269,7 @@ export function PostStepContact({
                     setConfirmPassword(e.target.value);
                     clearConfirmPasswordError();
                   }}
-                  className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft focus:bg-white border border-primary-line focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
+                  className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft focus:bg-surface border border-primary-line focus:border-primary focus:outline-none text-sm sm:text-base text-ink"
                 />
                 {confirmPasswordError && (
                   <p role="alert" className="text-xs font-semibold text-rose-700 leading-[1.45]">

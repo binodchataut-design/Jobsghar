@@ -1327,11 +1327,11 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
-      <div className="bg-white rounded-3xl border border-primary-line shadow-[0_4px_20px_rgba(0,1,94,0.05)] p-5 sm:p-8 space-y-6">
+      <div className="bg-surface rounded-3xl border border-primary-line shadow-[0_4px_20px_rgba(0,1,94,0.05)] p-5 sm:p-8 space-y-6">
         {/* Top Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-primary-line pb-5">
           <div>
-            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-primary-dark">
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-primary-text">
               JobsGhar Admin
             </h1>
             <p className="text-sm text-muted">
@@ -1343,7 +1343,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
               href="/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-[#D7E9FA] border border-[#D4E6FA] text-xs font-semibold text-primary-dark transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-[#D7E9FA] border border-[#D4E6FA] text-xs font-semibold text-primary-text transition-colors"
             >
               <span>View site</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -1354,7 +1354,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 <button
                   type="button"
                   onClick={() => signOutAdmin()}
-                  className="px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-[#1F2A37] cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-ink cursor-pointer"
                 >
                   Sign out
                 </button>
@@ -1396,7 +1396,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     activeTab === 'dashboard'
                       ? 'bg-primary-dark text-white shadow-xs'
-                      : 'text-primary-dark hover:bg-white/70'
+                      : 'text-primary-text hover:bg-white/70'
                   }`}
                 >
                   <LayoutDashboard className="w-4 h-4" />
@@ -1411,7 +1411,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     activeTab === 'pending'
                       ? 'bg-primary-dark text-white shadow-xs'
-                      : 'text-primary-dark hover:bg-white/70'
+                      : 'text-primary-text hover:bg-white/70'
                   }`}
                 >
                   <Clock className="w-4 h-4" />
@@ -1419,10 +1419,10 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   <span
                     className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold tabular-nums ${
                       activeTab === 'pending'
-                        ? 'bg-[#F5A623] text-[#1F2A37]'
+                        ? 'bg-[#F5A623] text-ink'
                         : pendingJobsList.length > 0
-                          ? 'bg-[#F5A623] text-[#1F2A37]'
-                          : 'bg-[#DCE8F6] text-primary-dark'
+                          ? 'bg-[#F5A623] text-ink'
+                          : 'bg-[#DCE8F6] text-primary-text'
                     }`}
                   >
                     {pendingJobsList.length}
@@ -1437,7 +1437,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     activeTab === 'jobs'
                       ? 'bg-primary-dark text-white shadow-xs'
-                      : 'text-primary-dark hover:bg-white/70'
+                      : 'text-primary-text hover:bg-white/70'
                   }`}
                 >
                   <Briefcase className="w-4 h-4" />
@@ -1452,7 +1452,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     activeTab === 'employers'
                       ? 'bg-primary-dark text-white shadow-xs'
-                      : 'text-primary-dark hover:bg-white/70'
+                      : 'text-primary-text hover:bg-white/70'
                   }`}
                 >
                   <Building2 className="w-4 h-4" />
@@ -1460,10 +1460,10 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   <span
                     className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold tabular-nums ${
                       pendingEmployersCount > 0
-                        ? 'bg-[#F5A623] text-[#1F2A37]'
+                        ? 'bg-[#F5A623] text-ink'
                         : activeTab === 'employers'
                           ? 'bg-white/20 text-white'
-                          : 'bg-[#DCE8F6] text-primary-dark'
+                          : 'bg-[#DCE8F6] text-primary-text'
                     }`}
                   >
                     {pendingEmployersCount}
@@ -1478,7 +1478,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     activeTab === 'workers'
                       ? 'bg-primary-dark text-white shadow-xs'
-                      : 'text-primary-dark hover:bg-white/70'
+                      : 'text-primary-text hover:bg-white/70'
                   }`}
                 >
                   <Users className="w-4 h-4" />
@@ -1486,10 +1486,10 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   <span
                     className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold tabular-nums ${
                       pendingWorkersCount > 0
-                        ? 'bg-[#F5A623] text-[#1F2A37]'
+                        ? 'bg-[#F5A623] text-ink'
                         : activeTab === 'workers'
                           ? 'bg-white/20 text-white'
-                          : 'bg-[#DCE8F6] text-primary-dark'
+                          : 'bg-[#DCE8F6] text-primary-text'
                     }`}
                   >
                     {pendingWorkersCount}
@@ -1504,7 +1504,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     activeTab === 'tenders'
                       ? 'bg-primary-dark text-white shadow-xs'
-                      : 'text-primary-dark hover:bg-white/70'
+                      : 'text-primary-text hover:bg-white/70'
                   }`}
                 >
                   <FileSpreadsheet className="w-4 h-4" />
@@ -1519,7 +1519,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     activeTab === 'blog'
                       ? 'bg-primary-dark text-white shadow-xs'
-                      : 'text-primary-dark hover:bg-white/70'
+                      : 'text-primary-text hover:bg-white/70'
                   }`}
                 >
                   <BookOpen className="w-4 h-4" />
@@ -1534,7 +1534,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     activeTab === 'resume'
                       ? 'bg-primary-dark text-white shadow-xs'
-                      : 'text-primary-dark hover:bg-white/70'
+                      : 'text-primary-text hover:bg-white/70'
                   }`}
                 >
                   <FileText className="w-4 h-4" />
@@ -1549,7 +1549,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     activeTab === 'pages'
                       ? 'bg-primary-dark text-white shadow-xs'
-                      : 'text-primary-dark hover:bg-white/70'
+                      : 'text-primary-text hover:bg-white/70'
                   }`}
                 >
                   <SlidersHorizontal className="w-4 h-4" />
@@ -1564,7 +1564,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     activeTab === 'reports'
                       ? 'bg-primary-dark text-white shadow-xs'
-                      : 'text-primary-dark hover:bg-white/70'
+                      : 'text-primary-text hover:bg-white/70'
                   }`}
                 >
                   <Flag className="w-4 h-4" />
@@ -1576,7 +1576,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 <button
                   type="button"
                   onClick={() => navigate('/admin/review-queue')}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 text-sm font-bold text-[#1F2A37] whitespace-nowrap shrink-0 cursor-pointer transition-opacity"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 text-sm font-bold text-ink whitespace-nowrap shrink-0 cursor-pointer transition-opacity"
                 >
                   <span>Review Queue</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -1585,7 +1585,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   type="button"
                   disabled={refreshing || busy}
                   onClick={() => void loadAdminRecords()}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary-soft hover:bg-[#D7E9FA] border border-[#D4E6FA] text-sm font-semibold text-primary-dark whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary-soft hover:bg-[#D7E9FA] border border-[#D4E6FA] text-sm font-semibold text-primary-text whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 transition-colors"
                 >
                   <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
                   <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
@@ -1602,12 +1602,12 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
               (activeTab === 'dashboard' || activeTab === 'pending' || activeTab === 'jobs') && (
                 <div
                   role="alert"
-                  className="bg-rose-50 border border-rose-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-rose-900"
+                  className="bg-rose-50 dark:bg-rose-950/60 border border-rose-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-rose-900"
                 >
                   <div className="space-y-1 min-w-0">
                     <p className="text-sm font-bold">Failed to load jobs</p>
-                    <p className="text-xs sm:text-sm text-rose-800">{jobsError.reason}</p>
-                    <p className="text-xs font-mono text-rose-700 break-words">
+                    <p className="text-xs sm:text-sm text-rose-800 dark:text-rose-200">{jobsError.reason}</p>
+                    <p className="text-xs font-mono text-rose-700 dark:text-rose-300 break-words">
                       {jobsError.technicalLine}
                     </p>
                   </div>
@@ -1624,12 +1624,12 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
             {tendersError && (activeTab === 'dashboard' || activeTab === 'tenders') && (
               <div
                 role="alert"
-                className="bg-rose-50 border border-rose-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-rose-900"
+                className="bg-rose-50 dark:bg-rose-950/60 border border-rose-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-rose-900"
               >
                 <div className="space-y-1 min-w-0">
                   <p className="text-sm font-bold">Failed to load tenders</p>
-                  <p className="text-xs sm:text-sm text-rose-800">{tendersError.reason}</p>
-                  <p className="text-xs font-mono text-rose-700 break-words">
+                  <p className="text-xs sm:text-sm text-rose-800 dark:text-rose-200">{tendersError.reason}</p>
+                  <p className="text-xs font-mono text-rose-700 dark:text-rose-300 break-words">
                     {tendersError.technicalLine}
                   </p>
                 </div>
@@ -1646,12 +1646,12 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
             {postsError && activeTab === 'blog' && (
               <div
                 role="alert"
-                className="bg-rose-50 border border-rose-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-rose-900"
+                className="bg-rose-50 dark:bg-rose-950/60 border border-rose-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-rose-900"
               >
                 <div className="space-y-1 min-w-0">
                   <p className="text-sm font-bold">Failed to load blog articles</p>
-                  <p className="text-xs sm:text-sm text-rose-800">{postsError.reason}</p>
-                  <p className="text-xs font-mono text-rose-700 break-words">
+                  <p className="text-xs sm:text-sm text-rose-800 dark:text-rose-200">{postsError.reason}</p>
+                  <p className="text-xs font-mono text-rose-700 dark:text-rose-300 break-words">
                     {postsError.technicalLine}
                   </p>
                 </div>
@@ -1668,7 +1668,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
             {error && (
               <div
                 role="alert"
-                className="text-xs sm:text-sm text-rose-900 bg-rose-50 border border-rose-200 rounded-xl p-3.5 break-words"
+                className="text-xs sm:text-sm text-rose-900 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 rounded-xl p-3.5 break-words"
               >
                 {error}
               </div>
@@ -1680,7 +1680,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <div className="rounded-2xl bg-primary-soft border border-[#D4E6FA] p-5 space-y-1">
                     <p className="text-xs font-semibold text-primary">Published Jobs</p>
-                    <p className="font-heading text-3xl font-bold text-primary-dark tabular-nums">
+                    <p className="font-heading text-3xl font-bold text-primary-text tabular-nums">
                       {metrics.publishedJobs}
                     </p>
                   </div>
@@ -1691,14 +1691,14 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                     className="text-left rounded-2xl bg-primary-soft hover:bg-primary-soft/70 border border-primary-line p-5 space-y-1 transition-colors cursor-pointer"
                   >
                     <p className="text-xs font-semibold text-muted">Pending Jobs</p>
-                    <p className="font-heading text-3xl font-bold text-[#1F2A37] tabular-nums">
+                    <p className="font-heading text-3xl font-bold text-ink tabular-nums">
                       {metrics.pendingJobs}
                     </p>
                   </button>
 
                   <div className="rounded-2xl bg-primary-soft border border-[#D4E6FA] p-5 space-y-1">
                     <p className="text-xs font-semibold text-primary">Published Tenders</p>
-                    <p className="font-heading text-3xl font-bold text-primary-dark tabular-nums">
+                    <p className="font-heading text-3xl font-bold text-primary-text tabular-nums">
                       {metrics.publishedTenders}
                     </p>
                   </div>
@@ -1715,7 +1715,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
 
                 <div className="rounded-2xl border border-primary-line bg-primary-soft p-5 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="font-heading text-base font-bold text-primary-dark">
+                    <h2 className="font-heading text-base font-bold text-primary-text">
                       Quick Actions
                     </h2>
                     <p className="text-xs text-muted tabular-nums">
@@ -1747,7 +1747,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         setEditingTender(null);
                         setTenderFormMode('add');
                       }}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-[#1F2A37] text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-ink text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                     >
                       <Plus className="w-4 h-4" />
                       Add tender
@@ -1770,7 +1770,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         setPagesSubTab('about');
                         switchTab('pages');
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-primary-line hover:border-primary-hover text-primary-dark text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface border border-primary-line hover:border-primary-hover text-primary-text text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                     >
                       <FileText className="w-4 h-4" />
                       Edit About page
@@ -1781,7 +1781,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         setPagesSubTab('contact');
                         switchTab('pages');
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-primary-line hover:border-primary-hover text-primary-dark text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface border border-primary-line hover:border-primary-hover text-primary-text text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                     >
                       <Mail className="w-4 h-4" />
                       Edit Contact page
@@ -1792,7 +1792,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         setPagesSubTab('home');
                         switchTab('pages');
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-primary-line hover:border-primary-hover text-primary-dark text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface border border-primary-line hover:border-primary-hover text-primary-text text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                     >
                       <Home className="w-4 h-4" />
                       Edit home page
@@ -1803,7 +1803,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         setPagesSubTab('settings');
                         switchTab('pages');
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-primary-line hover:border-primary-hover text-primary-dark text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface border border-primary-line hover:border-primary-hover text-primary-text text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                     >
                       <Settings className="w-4 h-4" />
                       Site settings
@@ -1814,7 +1814,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 {/* 5 Latest Changes */}
                 <div className="rounded-2xl border border-primary-line p-5 space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="font-heading text-base font-bold text-[#1F2A37]">
+                    <h2 className="font-heading text-base font-bold text-ink">
                       5 Latest Changes
                     </h2>
                     <span className="text-xs text-muted">
@@ -1833,11 +1833,11 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                           className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm"
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="inline-block px-2 py-0.5 rounded-md bg-primary-soft text-primary-dark text-xs font-semibold shrink-0">
+                            <span className="inline-block px-2 py-0.5 rounded-md bg-primary-soft text-primary-text text-xs font-semibold shrink-0">
                               {entry.kind}
                             </span>
                             <div className="min-w-0">
-                              <p className="font-semibold text-[#1F2A37] truncate">
+                              <p className="font-semibold text-ink truncate">
                                 {entry.title}
                               </p>
                               <p className="text-xs text-muted truncate">{entry.subtitle}</p>
@@ -1850,7 +1850,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                             <button
                               type="button"
                               onClick={entry.open}
-                              className="px-2.5 py-1 rounded-lg bg-primary-soft hover:bg-[#D7E9FA] text-primary-dark text-xs font-semibold cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg bg-primary-soft hover:bg-[#D7E9FA] text-primary-text text-xs font-semibold cursor-pointer"
                             >
                               Edit
                             </button>
@@ -1863,7 +1863,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
 
                 {metrics.closingSoonJobsList.length > 0 && (
                   <div className="rounded-2xl border border-primary-line p-5 space-y-3">
-                    <h2 className="font-heading text-base font-bold text-[#1F2A37]">
+                    <h2 className="font-heading text-base font-bold text-ink">
                       Jobs Closing Within 7 Days
                     </h2>
                     <div className="divide-y divide-[#F0F4F9]">
@@ -1873,7 +1873,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                           className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm"
                         >
                           <div>
-                            <span className="font-semibold text-[#1F2A37]">{j.title}</span>
+                            <span className="font-semibold text-ink">{j.title}</span>
                             <span className="text-muted"> · {j.company}</span>
                           </div>
                           <span className="text-xs font-semibold text-[#9A5B00] tabular-nums">
@@ -1909,7 +1909,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   <div className="space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                       <div>
-                        <h2 className="font-heading text-lg font-bold text-primary-dark">
+                        <h2 className="font-heading text-lg font-bold text-primary-text">
                           Pending Job Submissions ({pendingJobsList.length})
                         </h2>
                         <p className="text-xs sm:text-sm text-muted">
@@ -1921,13 +1921,13 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
 
                     {pendingJobsList.length === 0 ? (
                       jobsError ? (
-                        <div className="rounded-2xl border border-rose-300 bg-rose-50 p-6 text-center space-y-2 text-rose-900">
+                        <div className="rounded-2xl border border-rose-300 bg-rose-50 dark:bg-rose-950/60 p-6 text-center space-y-2 text-rose-900">
                           <p className="text-sm font-bold">Unable to load pending submissions</p>
-                          <p className="text-xs sm:text-sm text-rose-800">{jobsError.reason}</p>
+                          <p className="text-xs sm:text-sm text-rose-800 dark:text-rose-200">{jobsError.reason}</p>
                         </div>
                       ) : (
                         <div className="rounded-2xl border border-primary-line bg-primary-soft p-8 text-center space-y-2">
-                          <p className="text-sm font-semibold text-[#1F2A37]">
+                          <p className="text-sm font-semibold text-ink">
                             No pending job submissions right now
                           </p>
                           <p className="text-xs text-muted">
@@ -1965,11 +1965,11 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                   <CompanyLogo company={job.company} logoUrl={job.logoUrl} />
                                   <div className="min-w-0 space-y-1">
                                     <div className="flex flex-wrap items-center gap-2">
-                                      <h3 className="font-heading text-base font-bold text-primary-dark">
+                                      <h3 className="font-heading text-base font-bold text-primary-text">
                                         {job.title}
                                       </h3>
                                       {isPublicSubmission && (
-                                        <span className="inline-block px-2.5 py-0.5 rounded-md bg-primary-soft border border-[#D4E6FA] text-primary-dark text-xs font-semibold">
+                                        <span className="inline-block px-2.5 py-0.5 rounded-md bg-primary-soft border border-[#D4E6FA] text-primary-text text-xs font-semibold">
                                           {isKaamEmployer
                                             ? 'Kaam employer'
                                             : isFieldForm
@@ -1982,7 +1982,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                           Incomplete listing
                                         </span>
                                       )}
-                                      <span className="inline-block px-2 py-0.5 rounded-md bg-white border border-primary-line text-muted text-xs font-mono">
+                                      <span className="inline-block px-2 py-0.5 rounded-md bg-surface border border-primary-line text-muted text-xs font-mono">
                                         Ref: {job.id.slice(-8)}
                                       </span>
                                       {isSkilledFieldJob(job) &&
@@ -1993,11 +1993,11 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                           </span>
                                         )}
                                     </div>
-                                    <p className="text-sm font-medium text-[#1F2A37]">
+                                    <p className="text-sm font-medium text-ink">
                                       {job.company}
                                     </p>
                                     {kaamEmployer && (
-                                      <p className="text-xs text-[#1F2A37] flex flex-wrap items-center gap-2">
+                                      <p className="text-xs text-ink flex flex-wrap items-center gap-2">
                                         <span>
                                           Business: <strong>{kaamEmployer.businessName}</strong>
                                         </span>
@@ -2050,7 +2050,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                     setPreviewPanError('');
                                     setPreviewJob(job);
                                   }}
-                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-primary-line hover:border-primary-hover text-xs font-semibold text-primary-dark cursor-pointer"
+                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface border border-primary-line hover:border-primary-hover text-xs font-semibold text-primary-text cursor-pointer"
                                 >
                                   <Eye className="w-3.5 h-3.5" />
                                   <span>Preview</span>
@@ -2094,7 +2094,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                   type="button"
                                   disabled={busy}
                                   onClick={() => setPendingEditingJob(job)}
-                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-[#D7E9FA] text-xs font-semibold text-primary-dark cursor-pointer"
+                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-[#D7E9FA] text-xs font-semibold text-primary-text cursor-pointer"
                                 >
                                   <Edit3 className="w-3.5 h-3.5" />
                                   <span>Edit</span>
@@ -2121,7 +2121,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                       isPendingReject: true,
                                     })
                                   }
-                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-xs font-semibold text-rose-700 cursor-pointer"
+                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 hover:bg-rose-100 text-xs font-semibold text-rose-700 dark:text-rose-300 cursor-pointer"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                   <span>Reject</span>
@@ -2163,7 +2163,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   <div className="space-y-4">
                     {/* Search + Filter + Add button */}
                     <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                      <div className="flex-1 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus-within:border-primary-hover focus-within:bg-white">
+                      <div className="flex-1 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus-within:border-primary-hover focus-within:bg-surface">
                         <Search className="w-4 h-4 text-muted shrink-0" />
                         <input
                           type="text"
@@ -2205,7 +2205,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                     {/* Desktop Table */}
                     <div className="hidden md:block overflow-x-auto rounded-2xl border border-primary-line">
                       <table className="w-full text-left border-collapse text-sm">
-                        <thead className="bg-[#F2F7FD] text-xs font-semibold text-primary-dark border-b border-primary-line">
+                        <thead className="bg-[#F2F7FD] text-xs font-semibold text-primary-text border-b border-primary-line">
                           <tr>
                             <th className="py-3 px-4">Job &amp; Company</th>
                             <th className="py-3 px-3">District</th>
@@ -2221,7 +2221,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                 <div className="flex items-center gap-3">
                                   <CompanyLogo company={job.company} logoUrl={job.logoUrl} />
                                   <div className="min-w-0">
-                                    <p className="font-semibold text-[#1F2A37] truncate max-w-[260px]">
+                                    <p className="font-semibold text-ink truncate max-w-[260px]">
                                       {job.title}
                                     </p>
                                     <p className="text-xs text-muted truncate max-w-[260px]">
@@ -2265,7 +2265,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                   </div>
                                 </div>
                               </td>
-                              <td className="py-3.5 px-3 text-xs text-[#1F2A37] whitespace-nowrap">
+                              <td className="py-3.5 px-3 text-xs text-ink whitespace-nowrap">
                                 {formatJobLocation(job.location)}
                               </td>
                               <td className="py-3.5 px-3 text-xs text-muted tabular-nums whitespace-nowrap">
@@ -2295,7 +2295,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                       setEditingJob(job);
                                       setJobFormMode('edit');
                                     }}
-                                    className="px-2.5 py-1.5 rounded-lg bg-primary-soft hover:bg-[#D7E9FA] text-primary-dark text-xs font-semibold cursor-pointer"
+                                    className="px-2.5 py-1.5 rounded-lg bg-primary-soft hover:bg-[#D7E9FA] text-primary-text text-xs font-semibold cursor-pointer"
                                   >
                                     Edit
                                   </button>
@@ -2303,7 +2303,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                     type="button"
                                     disabled={busy}
                                     onClick={() => handleTogglePublish('jobs', job.id, job.status)}
-                                    className="px-2.5 py-1.5 rounded-lg bg-primary-soft hover:bg-primary-tint text-[#1F2A37] text-xs font-semibold cursor-pointer"
+                                    className="px-2.5 py-1.5 rounded-lg bg-primary-soft hover:bg-primary-tint text-ink text-xs font-semibold cursor-pointer"
                                   >
                                     {job.status === 'published' ? 'Unpublish' : 'Publish'}
                                   </button>
@@ -2317,7 +2317,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                     className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
                                       job.featured
                                         ? 'bg-[#FEF3DC] text-[#9A5B00]'
-                                        : 'bg-primary-soft text-muted hover:text-[#1F2A37]'
+                                        : 'bg-primary-soft text-muted hover:text-ink'
                                     }`}
                                   >
                                     {job.featured ? 'Featured' : 'Feature'}
@@ -2333,7 +2333,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                       })
                                     }
                                     aria-label={`Delete ${job.title}`}
-                                    className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                    className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:bg-rose-950/60 cursor-pointer"
                                   >
                                     <Trash2 className="w-4 h-4" />
                                   </button>
@@ -2345,7 +2345,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                       </table>
                       {filteredJobs.length === 0 && (
                         jobsError ? (
-                          <p className="p-8 text-center text-sm font-medium text-rose-700 bg-rose-50">
+                          <p className="p-8 text-center text-sm font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60">
                             Unable to load jobs: {jobsError.reason}
                           </p>
                         ) : (
@@ -2366,7 +2366,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                           <div className="flex items-start gap-3">
                             <CompanyLogo company={job.company} logoUrl={job.logoUrl} />
                             <div className="min-w-0 flex-1">
-                              <p className="text-sm font-semibold text-[#1F2A37]">{job.title}</p>
+                              <p className="text-sm font-semibold text-ink">{job.title}</p>
                               <p className="text-xs text-muted">
                                 {job.company} · {formatJobLocation(job.location)}
                               </p>
@@ -2423,7 +2423,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                 setEditingJob(job);
                                 setJobFormMode('edit');
                               }}
-                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white border border-primary-line text-xs font-semibold text-primary-dark cursor-pointer"
+                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs font-semibold text-primary-text cursor-pointer"
                             >
                               <Edit3 className="w-3.5 h-3.5" /> Edit
                             </button>
@@ -2431,7 +2431,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                               type="button"
                               disabled={busy}
                               onClick={() => handleTogglePublish('jobs', job.id, job.status)}
-                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white border border-primary-line text-xs font-semibold text-[#1F2A37] cursor-pointer"
+                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs font-semibold text-ink cursor-pointer"
                             >
                               {job.status === 'published' ? (
                                 <>
@@ -2450,7 +2450,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                               className={`inline-flex items-center gap-1 px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${
                                 job.featured
                                   ? 'bg-[#FEF3DC] border-[#F5A623] text-[#9A5B00]'
-                                  : 'bg-white border-primary-line text-muted'
+                                  : 'bg-surface border-primary-line text-muted'
                               }`}
                             >
                               <Star className="w-3.5 h-3.5" />
@@ -2466,7 +2466,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                   title: job.title,
                                 })
                               }
-                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 cursor-pointer"
+                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 text-xs font-semibold text-rose-700 dark:text-rose-300 cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" /> Delete
                             </button>
@@ -2475,7 +2475,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                       ))}
                       {filteredJobs.length === 0 && (
                         jobsError ? (
-                          <p className="p-6 text-center text-sm font-medium text-rose-700 bg-rose-50 rounded-xl border border-rose-200">
+                          <p className="p-6 text-center text-sm font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 rounded-xl border border-rose-200">
                             Unable to load jobs: {jobsError.reason}
                           </p>
                         ) : (
@@ -2512,7 +2512,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 ) : (
                   <div className="space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                      <div className="flex-1 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus-within:border-primary-hover focus-within:bg-white">
+                      <div className="flex-1 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus-within:border-primary-hover focus-within:bg-surface">
                         <Search className="w-4 h-4 text-muted shrink-0" />
                         <input
                           type="text"
@@ -2554,7 +2554,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                     {/* Desktop Table */}
                     <div className="hidden md:block overflow-x-auto rounded-2xl border border-primary-line">
                       <table className="w-full text-left border-collapse text-sm">
-                        <thead className="bg-[#F2F7FD] text-xs font-semibold text-primary-dark border-b border-primary-line">
+                        <thead className="bg-[#F2F7FD] text-xs font-semibold text-primary-text border-b border-primary-line">
                           <tr>
                             <th className="py-3 px-4">Tender &amp; Organization</th>
                             <th className="py-3 px-3">District</th>
@@ -2569,18 +2569,18 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                             return (
                               <tr key={t.id} className="hover:bg-primary-soft">
                                 <td className="py-3.5 px-4">
-                                  <p className="font-semibold text-[#1F2A37] max-w-[300px] truncate">
+                                  <p className="font-semibold text-ink max-w-[300px] truncate">
                                     {t.title}
                                   </p>
                                   <p className="text-xs text-muted max-w-[300px] truncate">
                                     {t.organization} · {t.sector}
                                   </p>
                                 </td>
-                                <td className="py-3.5 px-3 text-xs text-[#1F2A37] whitespace-nowrap">
+                                <td className="py-3.5 px-3 text-xs text-ink whitespace-nowrap">
                                   {t.location}
                                 </td>
                                 <td className="py-3.5 px-3 text-xs tabular-nums whitespace-nowrap">
-                                  <p className="font-medium text-[#1F2A37]">{closeDual.ad}</p>
+                                  <p className="font-medium text-ink">{closeDual.ad}</p>
                                   {closeDual.bs && (
                                     <p className="text-primary">{closeDual.bs}</p>
                                   )}
@@ -2607,7 +2607,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                         setEditingTender(t);
                                         setTenderFormMode('edit');
                                       }}
-                                      className="px-2.5 py-1.5 rounded-lg bg-primary-soft hover:bg-[#D7E9FA] text-primary-dark text-xs font-semibold cursor-pointer"
+                                      className="px-2.5 py-1.5 rounded-lg bg-primary-soft hover:bg-[#D7E9FA] text-primary-text text-xs font-semibold cursor-pointer"
                                     >
                                       Edit
                                     </button>
@@ -2617,7 +2617,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                       onClick={() =>
                                         handleTogglePublish('tenders', t.id, t.status)
                                       }
-                                      className="px-2.5 py-1.5 rounded-lg bg-primary-soft hover:bg-primary-tint text-[#1F2A37] text-xs font-semibold cursor-pointer"
+                                      className="px-2.5 py-1.5 rounded-lg bg-primary-soft hover:bg-primary-tint text-ink text-xs font-semibold cursor-pointer"
                                     >
                                       {t.status === 'published' ? 'Unpublish' : 'Publish'}
                                     </button>
@@ -2630,7 +2630,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                       className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
                                         t.featured
                                           ? 'bg-[#FEF3DC] text-[#9A5B00]'
-                                          : 'bg-primary-soft text-muted hover:text-[#1F2A37]'
+                                          : 'bg-primary-soft text-muted hover:text-ink'
                                       }`}
                                     >
                                       {t.featured ? 'Featured' : 'Feature'}
@@ -2646,7 +2646,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                         })
                                       }
                                       aria-label={`Delete ${t.title}`}
-                                      className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                      className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:bg-rose-950/60 cursor-pointer"
                                     >
                                       <Trash2 className="w-4 h-4" />
                                     </button>
@@ -2659,7 +2659,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                       </table>
                       {filteredTenders.length === 0 && (
                         tendersError ? (
-                          <p className="p-8 text-center text-sm font-medium text-rose-700 bg-rose-50">
+                          <p className="p-8 text-center text-sm font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60">
                             Unable to load tenders: {tendersError.reason}
                           </p>
                         ) : (
@@ -2680,14 +2680,14 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                             className="rounded-2xl border border-primary-line bg-primary-soft p-4 space-y-3"
                           >
                             <div>
-                              <p className="text-sm font-semibold text-[#1F2A37]">{t.title}</p>
+                              <p className="text-sm font-semibold text-ink">{t.title}</p>
                               <p className="text-xs text-muted mt-0.5">
                                 {t.organization} · {t.location}
                               </p>
                               <p className="text-xs text-primary tabular-nums mt-1">
                                 Closing: {closeDual.ad}
                                 {closeDual.bs ? ` (${closeDual.bs})` : ''} ·{' '}
-                                <span className="text-[#1F2A37] font-semibold">{t.status}</span>
+                                <span className="text-ink font-semibold">{t.status}</span>
                               </p>
                             </div>
 
@@ -2699,7 +2699,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                   setEditingTender(t);
                                   setTenderFormMode('edit');
                                 }}
-                                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white border border-primary-line text-xs font-semibold text-primary-dark cursor-pointer"
+                                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs font-semibold text-primary-text cursor-pointer"
                               >
                                 <Edit3 className="w-3.5 h-3.5" /> Edit
                               </button>
@@ -2707,7 +2707,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                 type="button"
                                 disabled={busy}
                                 onClick={() => handleTogglePublish('tenders', t.id, t.status)}
-                                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white border border-primary-line text-xs font-semibold text-[#1F2A37] cursor-pointer"
+                                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs font-semibold text-ink cursor-pointer"
                               >
                                 {t.status === 'published' ? (
                                   <>
@@ -2728,7 +2728,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                 className={`inline-flex items-center gap-1 px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${
                                   t.featured
                                     ? 'bg-[#FEF3DC] border-[#F5A623] text-[#9A5B00]'
-                                    : 'bg-white border-primary-line text-muted'
+                                    : 'bg-surface border-primary-line text-muted'
                                 }`}
                               >
                                 <Star className="w-3.5 h-3.5" />
@@ -2744,7 +2744,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                     title: t.title,
                                   })
                                 }
-                                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 cursor-pointer"
+                                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 text-xs font-semibold text-rose-700 dark:text-rose-300 cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" /> Delete
                               </button>
@@ -2754,7 +2754,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                       })}
                       {filteredTenders.length === 0 && (
                         tendersError ? (
-                          <p className="p-6 text-center text-sm font-medium text-rose-700 bg-rose-50 rounded-xl border border-rose-200">
+                          <p className="p-6 text-center text-sm font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 rounded-xl border border-rose-200">
                             Unable to load tenders: {tendersError.reason}
                           </p>
                         ) : (
@@ -2791,7 +2791,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 ) : (
                   <div className="space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                      <div className="flex-1 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus-within:border-primary-hover focus-within:bg-white">
+                      <div className="flex-1 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus-within:border-primary-hover focus-within:bg-surface">
                         <Search className="w-4 h-4 text-muted shrink-0" />
                         <input
                           type="text"
@@ -2821,7 +2821,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                           type="button"
                           disabled={busy}
                           onClick={handleLoadStarterDrafts}
-                          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary-soft hover:bg-[#D7E9FA] border border-primary-line text-primary-dark text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 transition-colors"
+                          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary-soft hover:bg-[#D7E9FA] border border-primary-line text-primary-text text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 transition-colors"
                         >
                           <BookOpen className="w-4 h-4" />
                           <span>Load Starter Drafts ({missingStarterCount})</span>
@@ -2844,7 +2844,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                     {/* Desktop Table */}
                     <div className="hidden md:block overflow-x-auto rounded-2xl border border-primary-line">
                       <table className="w-full text-left border-collapse text-sm">
-                        <thead className="bg-[#F2F7FD] text-xs font-semibold text-primary-dark border-b border-primary-line">
+                        <thead className="bg-[#F2F7FD] text-xs font-semibold text-primary-text border-b border-primary-line">
                           <tr>
                             <th className="py-3 px-4">Article</th>
                             <th className="py-3 px-3">Category</th>
@@ -2857,14 +2857,14 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                           {filteredPosts.map((post) => (
                             <tr key={post.id} className="hover:bg-primary-soft">
                               <td className="py-3.5 px-4">
-                                <p className="font-semibold text-[#1F2A37] max-w-[320px] truncate">
+                                <p className="font-semibold text-ink max-w-[320px] truncate">
                                   {post.title}
                                 </p>
                                 <p className="text-xs text-muted max-w-[320px] truncate tabular-nums">
                                   /blog/{post.slug} · {calculateReadingTimeMinutes(post.body)} min read
                                 </p>
                               </td>
-                              <td className="py-3.5 px-3 text-xs text-[#1F2A37] whitespace-nowrap">
+                              <td className="py-3.5 px-3 text-xs text-ink whitespace-nowrap">
                                 {post.category}
                               </td>
                               <td className="py-3.5 px-3 text-xs text-muted tabular-nums whitespace-nowrap">
@@ -2890,7 +2890,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                       setEditingPost(post);
                                       setBlogFormMode('edit');
                                     }}
-                                    className="px-2.5 py-1.5 rounded-lg bg-primary-soft hover:bg-[#D7E9FA] text-primary-dark text-xs font-semibold cursor-pointer"
+                                    className="px-2.5 py-1.5 rounded-lg bg-primary-soft hover:bg-[#D7E9FA] text-primary-text text-xs font-semibold cursor-pointer"
                                   >
                                     Edit
                                   </button>
@@ -2898,7 +2898,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                     type="button"
                                     disabled={busy}
                                     onClick={() => handleTogglePostStatus(post)}
-                                    className="px-2.5 py-1.5 rounded-lg bg-primary-soft hover:bg-primary-tint text-[#1F2A37] text-xs font-semibold cursor-pointer"
+                                    className="px-2.5 py-1.5 rounded-lg bg-primary-soft hover:bg-primary-tint text-ink text-xs font-semibold cursor-pointer"
                                   >
                                     {post.status === 'published' ? 'Unpublish' : 'Publish'}
                                   </button>
@@ -2913,7 +2913,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                       })
                                     }
                                     aria-label={`Delete ${post.title}`}
-                                    className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                    className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:bg-rose-950/60 cursor-pointer"
                                   >
                                     <Trash2 className="w-4 h-4" />
                                   </button>
@@ -2925,7 +2925,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                       </table>
                       {filteredPosts.length === 0 && (
                         postsError ? (
-                          <p className="p-8 text-center text-sm font-medium text-rose-700 bg-rose-50">
+                          <p className="p-8 text-center text-sm font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60">
                             Unable to load blog articles: {postsError.reason}
                           </p>
                         ) : (
@@ -2944,10 +2944,10 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                           className="rounded-2xl border border-primary-line bg-primary-soft p-4 space-y-3"
                         >
                           <div>
-                            <p className="text-sm font-semibold text-[#1F2A37]">{post.title}</p>
+                            <p className="text-sm font-semibold text-ink">{post.title}</p>
                             <p className="text-xs text-muted mt-0.5">
                               {post.category} · {post.publishedAt} ·{' '}
-                              <strong className="text-[#1F2A37]">{post.status}</strong>
+                              <strong className="text-ink">{post.status}</strong>
                             </p>
                           </div>
 
@@ -2959,7 +2959,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                 setEditingPost(post);
                                 setBlogFormMode('edit');
                               }}
-                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white border border-primary-line text-xs font-semibold text-primary-dark cursor-pointer"
+                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs font-semibold text-primary-text cursor-pointer"
                             >
                               <Edit3 className="w-3.5 h-3.5" /> Edit
                             </button>
@@ -2967,7 +2967,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                               type="button"
                               disabled={busy}
                               onClick={() => handleTogglePostStatus(post)}
-                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white border border-primary-line text-xs font-semibold text-[#1F2A37] cursor-pointer"
+                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs font-semibold text-ink cursor-pointer"
                             >
                               {post.status === 'published' ? (
                                 <>
@@ -2989,7 +2989,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                   title: post.title,
                                 })
                               }
-                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 cursor-pointer"
+                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 text-xs font-semibold text-rose-700 dark:text-rose-300 cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" /> Delete
                             </button>
@@ -2998,7 +2998,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                       ))}
                       {filteredPosts.length === 0 && (
                         postsError ? (
-                          <p className="p-6 text-center text-sm font-medium text-rose-700 bg-rose-50 rounded-xl border border-rose-200">
+                          <p className="p-6 text-center text-sm font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 rounded-xl border border-rose-200">
                             Unable to load blog articles: {postsError.reason}
                           </p>
                         ) : (
@@ -3079,7 +3079,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
           <button
             type="button"
             onClick={() => setDevOpen((prev) => !prev)}
-            className="w-full flex items-center justify-between text-xs font-semibold text-muted hover:text-primary-dark cursor-pointer"
+            className="w-full flex items-center justify-between text-xs font-semibold text-muted hover:text-primary-text cursor-pointer"
           >
             <span>Developer tools</span>
             {devOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -3092,7 +3092,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   type="button"
                   disabled={busy}
                   onClick={handleSeed}
-                  className="px-4 py-2 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-[#1F2A37] text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-ink text-xs font-semibold disabled:opacity-50 cursor-pointer"
                 >
                   Seed 8 Sample Jobs &amp; 5 Tenders to Firestore
                 </button>
@@ -3101,7 +3101,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 type="button"
                 disabled={busy}
                 onClick={loadAdminRecords}
-                className="px-4 py-2 rounded-xl bg-white border border-primary-line hover:border-primary-hover text-primary-dark text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-surface border border-primary-line hover:border-primary-hover text-primary-text text-xs font-semibold disabled:opacity-50 cursor-pointer"
               >
                 Refresh Firestore Records
               </button>
@@ -3117,7 +3117,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 type="button"
                 disabled={busy}
                 onClick={() => setCleanupConfirmOpen(true)}
-                className="px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 hover:bg-rose-100 text-rose-700 dark:text-rose-300 text-xs font-semibold disabled:opacity-50 cursor-pointer"
               >
                 Remove legacy public apply emails
               </button>
@@ -3134,7 +3134,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
           aria-labelledby="preview-job-title"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs"
         >
-          <div className="w-full max-w-2xl max-h-[88vh] overflow-y-auto bg-white rounded-3xl border border-primary-line shadow-xl p-6 sm:p-8 space-y-6">
+          <div className="w-full max-w-2xl max-h-[88vh] overflow-y-auto bg-surface rounded-3xl border border-primary-line shadow-xl p-6 sm:p-8 space-y-6">
             <div className="flex items-start justify-between gap-4 border-b border-primary-line pb-4">
               <div className="flex items-start gap-3.5 min-w-0">
                 <CompanyLogo company={previewJob.company} logoUrl={previewJob.logoUrl} />
@@ -3154,11 +3154,11 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   </div>
                   <h3
                     id="preview-job-title"
-                    className="font-heading text-xl font-bold text-primary-dark mt-0.5"
+                    className="font-heading text-xl font-bold text-primary-text mt-0.5"
                   >
                     {previewJob.title}
                   </h3>
-                  <p className="text-sm font-medium text-[#1F2A37]">{previewJob.company}</p>
+                  <p className="text-sm font-medium text-ink">{previewJob.company}</p>
                 </div>
               </div>
               <button
@@ -3173,13 +3173,13 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-muted">
               <div>
-                <strong className="text-[#1F2A37]">District:</strong>{' '}
+                <strong className="text-ink">District:</strong>{' '}
                 {!previewJob.location?.trim() || previewJob.location.trim().toLowerCase() === 'nepal'
                   ? 'Nationwide'
                   : `${formatJobLocation(previewJob.location)}, Nepal`}
               </div>
               <div>
-                <strong className="text-[#1F2A37]">Deadline:</strong>{' '}
+                <strong className="text-ink">Deadline:</strong>{' '}
                 {previewJob.deadlineAuto && daysBetweenAd(todayAd, previewJob.deadline) >= 0
                   ? `Open until filled (auto-expires ${previewJob.deadline})`
                   : `${formatDualDate(previewJob.deadline).ad}${
@@ -3190,11 +3190,11 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
               </div>
               {previewJob.salary?.trim() && (
                 <div>
-                  <strong className="text-[#1F2A37]">Salary:</strong> {previewJob.salary}
+                  <strong className="text-ink">Salary:</strong> {previewJob.salary}
                 </div>
               )}
               <div>
-                <strong className="text-[#1F2A37]">Slug:</strong> /jobs/{previewJob.slug}
+                <strong className="text-ink">Slug:</strong> /jobs/{previewJob.slug}
               </div>
             </div>
 
@@ -3208,7 +3208,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
               <>
                 {previewJob.description?.trim() && (
                   <div className="space-y-2">
-                    <h4 className="font-heading text-base font-semibold text-[#1F2A37]">
+                    <h4 className="font-heading text-base font-semibold text-ink">
                       Job Description
                     </h4>
                     <FormattedText text={previewJob.description} />
@@ -3218,13 +3218,13 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 {((previewJob.requirementsText && previewJob.requirementsText.trim()) ||
                   (previewJob.requirements && previewJob.requirements.length > 0)) && (
                   <div className="space-y-2">
-                    <h4 className="font-heading text-base font-semibold text-[#1F2A37]">
+                    <h4 className="font-heading text-base font-semibold text-ink">
                       Requirements
                     </h4>
                     {previewJob.requirementsText && previewJob.requirementsText.trim() ? (
                       <FormattedText text={previewJob.requirementsText} />
                     ) : previewJob.requirements && previewJob.requirements.length > 0 ? (
-                      <ul className="list-disc pl-5 text-sm text-[#1F2A37]/90 space-y-1.5">
+                      <ul className="list-disc pl-5 text-sm text-ink/90 space-y-1.5">
                         {previewJob.requirements.map((req, idx) => (
                           <li key={idx}>{req}</li>
                         ))}
@@ -3240,7 +3240,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 /^https:\/\//i.test(previewJob.companyWebsite.trim()))) && (
               <div className="rounded-2xl border border-primary-line bg-primary-soft p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h4 className="font-heading text-base font-semibold text-[#1F2A37]">
+                  <h4 className="font-heading text-base font-semibold text-ink">
                     About the Company
                   </h4>
                   {previewJob.companyWebsite &&
@@ -3249,7 +3249,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         href={previewJob.companyWebsite.trim()}
                         target="_blank"
                         rel="nofollow noopener"
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-dark underline"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-text underline"
                       >
                         <Globe className="w-3.5 h-3.5" />
                         <span>Visit website</span>
@@ -3266,16 +3266,16 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
             {previewJob.howToApply?.trim() ||
             (previewJob.applyUrl && /^https?:\/\//i.test(previewJob.applyUrl)) ? (
               <div className="rounded-2xl bg-primary-soft p-4 space-y-2">
-                <h4 className="font-heading text-sm font-bold text-primary-dark">How to Apply</h4>
+                <h4 className="font-heading text-sm font-bold text-primary-text">How to Apply</h4>
                 {previewJob.howToApply?.trim() ? (
                   <FormattedText text={previewJob.howToApply} variant="article" />
                 ) : previewJob.applyUrl ? (
-                  <p className="text-sm text-[#1F2A37]">
+                  <p className="text-sm text-ink">
                     Apply online via the employer&apos;s application link below.
                   </p>
                 ) : null}
                 {previewJob.applyUrl && /^https?:\/\//i.test(previewJob.applyUrl) && (
-                  <div className="flex flex-wrap gap-3 text-xs font-medium text-primary-dark pt-1">
+                  <div className="flex flex-wrap gap-3 text-xs font-medium text-primary-text pt-1">
                     <a
                       href={previewJob.applyUrl}
                       target="_blank"
@@ -3315,7 +3315,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   setPreviewPanError('');
                   setPreviewJob(null);
                 }}
-                className="px-4 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-[#1F2A37] cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-ink cursor-pointer"
               >
                 Close
               </button>
@@ -3353,7 +3353,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
           aria-labelledby="contact-dialog-title"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md bg-white rounded-2xl border border-primary-line shadow-xl p-6 space-y-5">
+          <div className="w-full max-w-md bg-surface rounded-2xl border border-primary-line shadow-xl p-6 space-y-5">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold text-primary">
@@ -3361,7 +3361,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 </p>
                 <h3
                   id="contact-dialog-title"
-                  className="font-heading text-lg font-bold text-primary-dark mt-0.5"
+                  className="font-heading text-lg font-bold text-primary-text mt-0.5"
                 >
                   {contactModalJob.company}
                 </h3>
@@ -3380,7 +3380,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
             {contactLoading ? (
               <p className="text-sm text-muted">Loading employer contact details...</p>
             ) : contactError ? (
-              <p className="text-xs sm:text-sm text-rose-800 bg-rose-50 border border-rose-200 rounded-xl p-3">
+              <p className="text-xs sm:text-sm text-rose-800 dark:text-rose-200 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 rounded-xl p-3">
                 {contactError}
               </p>
             ) : !contactDetails ||
@@ -3397,7 +3397,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 {contactDetails.contactName && (
                   <div className="flex items-center gap-2.5">
                     <UserIcon className="w-4 h-4 text-primary shrink-0" />
-                    <span className="font-medium text-[#1F2A37]">
+                    <span className="font-medium text-ink">
                       {contactDetails.contactName}
                     </span>
                   </div>
@@ -3407,7 +3407,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                     <Mail className="w-4 h-4 text-primary shrink-0" />
                     <a
                       href={`mailto:${contactDetails.contactEmail}`}
-                      className="font-medium text-primary-dark hover:underline break-all"
+                      className="font-medium text-primary-text hover:underline break-all"
                     >
                       {contactDetails.contactEmail}
                     </a>
@@ -3418,7 +3418,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                     <PhoneCall className="w-4 h-4 text-primary shrink-0" />
                     <a
                       href={`tel:${contactDetails.contactPhone}`}
-                      className="font-medium text-[#1F2A37] hover:underline tabular-nums"
+                      className="font-medium text-ink hover:underline tabular-nums"
                     >
                       {contactDetails.contactPhone}
                     </a>
@@ -3429,7 +3429,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                     <div className="flex flex-wrap items-center gap-2">
                       <ShieldCheck className="w-4 h-4 text-[#146C3B] shrink-0" />
                       <span className="text-xs font-semibold text-muted">PAN:</span>
-                      <code className="px-2 py-0.5 rounded bg-white border border-primary-line font-mono font-bold text-primary-dark tracking-wider select-all">
+                      <code className="px-2 py-0.5 rounded bg-surface border border-primary-line font-mono font-bold text-primary-text tracking-wider select-all">
                         {contactDetails.panNumber}
                       </code>
                       <button
@@ -3444,7 +3444,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                             // Ignore clipboard error
                           }
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-primary-soft border border-primary-line text-xs font-semibold text-primary-dark cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface hover:bg-primary-soft border border-primary-line text-xs font-semibold text-primary-text cursor-pointer"
                       >
                         {contactPanCopied ? (
                           <>
@@ -3463,7 +3463,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                       href={IRD_PAN_SEARCH_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-dark hover:underline"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-text hover:underline"
                     >
                       <span>Check PAN on IRD</span>
                       <ExternalLink className="w-3.5 h-3.5 shrink-0" />
@@ -3482,7 +3482,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
               <button
                 type="button"
                 onClick={() => setContactModalJob(null)}
-                className="px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-[#1F2A37] cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-ink cursor-pointer"
               >
                 Close
               </button>

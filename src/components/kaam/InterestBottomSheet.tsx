@@ -135,7 +135,7 @@ export function InterestBottomSheet({
           <div className="min-w-0">
             <h2
               id="interest-sheet-title"
-              className="text-base sm:text-lg font-bold text-[#1F2A37] leading-[1.4]"
+              className="text-base sm:text-lg font-bold text-ink leading-[1.4]"
             >
               {lang === 'en' ? "I'm interested" : 'म इच्छुक छु'}
             </h2>
@@ -145,7 +145,7 @@ export function InterestBottomSheet({
             type="button"
             onClick={onClose}
             aria-label={lang === 'en' ? 'Close' : 'बन्द गर्नुहोस्'}
-            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-muted hover:bg-primary-soft hover:text-primary-dark"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-muted hover:bg-primary-soft hover:text-primary-text"
           >
             <X size={20} strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -156,7 +156,7 @@ export function InterestBottomSheet({
             <div className="flex items-center justify-between gap-2 mb-1">
               <label
                 htmlFor="interest-name"
-                className="text-xs sm:text-sm font-semibold text-[#1F2A37] flex items-center gap-1.5"
+                className="text-xs sm:text-sm font-semibold text-ink flex items-center gap-1.5"
               >
                 <User size={15} strokeWidth={1.75} className="text-primary" aria-hidden="true" />
                 <span>{lang === 'en' ? 'First name' : 'तपाईंको नाम'} *</span>
@@ -169,7 +169,7 @@ export function InterestBottomSheet({
               onChange={(e) => setName(e.target.value)}
               maxLength={40}
               placeholder={lang === 'en' ? 'e.g. Ramesh' : 'जस्तै: रमेश'}
-              className="w-full min-h-[44px] rounded-xl border border-primary-line px-3.5 py-2 text-sm text-[#1F2A37] focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full min-h-[44px] rounded-xl border border-primary-line px-3.5 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary"
               required
             />
             <div className="mt-1.5 space-y-1.5">
@@ -189,7 +189,7 @@ export function InterestBottomSheet({
           <div>
             <label
               htmlFor="interest-phone"
-              className="block text-xs sm:text-sm font-semibold text-[#1F2A37] mb-1 flex items-center gap-1.5"
+              className="block text-xs sm:text-sm font-semibold text-ink mb-1 flex items-center gap-1.5"
             >
               <Phone size={15} strokeWidth={1.75} className="text-primary" aria-hidden="true" />
               <span>{lang === 'en' ? 'Mobile number' : 'मोबाइल नम्बर'} *</span>
@@ -202,7 +202,7 @@ export function InterestBottomSheet({
               onChange={(e) => setPhone(e.target.value)}
               maxLength={20}
               placeholder="98XXXXXXXX"
-              className="w-full min-h-[44px] rounded-xl border border-primary-line px-3.5 py-2 text-sm text-[#1F2A37] focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full min-h-[44px] rounded-xl border border-primary-line px-3.5 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary"
               required
             />
           </div>
@@ -210,7 +210,7 @@ export function InterestBottomSheet({
           <div>
             <label
               htmlFor="interest-district"
-              className="block text-xs sm:text-sm font-semibold text-[#1F2A37] mb-1 flex items-center gap-1.5"
+              className="block text-xs sm:text-sm font-semibold text-ink mb-1 flex items-center gap-1.5"
             >
               <MapPin size={15} strokeWidth={1.75} className="text-primary" aria-hidden="true" />
               <span>{lang === 'en' ? 'District' : 'जिल्ला'} *</span>
@@ -219,7 +219,7 @@ export function InterestBottomSheet({
               id="interest-district"
               value={district}
               onChange={(e) => setDistrict(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-primary-line bg-white px-3.5 py-2 text-sm text-[#1F2A37] focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full min-h-[44px] rounded-xl border border-primary-line bg-surface px-3.5 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary"
             >
               {NEPAL_DISTRICTS.map((d) => (
                 <option key={d} value={d}>
@@ -230,7 +230,7 @@ export function InterestBottomSheet({
           </div>
 
           <div>
-            <p className="text-xs sm:text-sm font-semibold text-[#1F2A37] mb-1.5 flex items-center gap-1.5">
+            <p className="text-xs sm:text-sm font-semibold text-ink mb-1.5 flex items-center gap-1.5">
               <Clock size={15} strokeWidth={1.75} className="text-primary" aria-hidden="true" />
               <span>{lang === 'en' ? 'Best time to call' : 'फोन गर्ने उपयुक्त समय'}</span>
             </p>
@@ -245,8 +245,8 @@ export function InterestBottomSheet({
                     onClick={() => setBestTime(opt.value)}
                     className={`min-h-[44px] rounded-xl border px-3 py-2 text-xs sm:text-sm font-medium transition-colors ${
                       active
-                        ? 'border-primary bg-primary-soft text-primary-dark font-semibold'
-                        : 'border-primary-line bg-white text-[#1F2A37] hover:bg-primary-soft'
+                        ? 'border-primary bg-primary-soft text-primary-text font-semibold'
+                        : 'border-primary-line bg-surface text-ink hover:bg-primary-soft'
                     }`}
                   >
                     {lang === 'en' ? opt.labelEn : opt.labelNp}
@@ -263,7 +263,7 @@ export function InterestBottomSheet({
               onChange={(e) => setConsent(e.target.checked)}
               className="mt-0.5 h-5 w-5 shrink-0 accent-primary"
             />
-            <span className="text-xs text-[#1F2A37] leading-[1.5]">
+            <span className="text-xs text-ink leading-[1.5]">
               {lang === 'en'
                 ? 'Only the verified business offering this job will see my name and number. I can withdraw my interest anytime.'
                 : 'मेरो नाम र नम्बर यो जागिर दिने प्रमाणित व्यवसायले मात्र देख्नेछ। म जुनसुकै बेला रुचि फिर्ता लिन सक्छु।'}

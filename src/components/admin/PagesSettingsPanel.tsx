@@ -628,7 +628,7 @@ export function PagesSettingsPanel({
           className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
             subTab === 'settings'
               ? 'bg-primary-dark text-white'
-              : 'bg-[#F2F7FD] text-primary-dark hover:bg-primary-soft'
+              : 'bg-[#F2F7FD] text-primary-text hover:bg-primary-soft'
           }`}
         >
           <Settings className="w-4 h-4" />
@@ -644,7 +644,7 @@ export function PagesSettingsPanel({
           className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
             subTab === 'home'
               ? 'bg-primary-dark text-white'
-              : 'bg-[#F2F7FD] text-primary-dark hover:bg-primary-soft'
+              : 'bg-[#F2F7FD] text-primary-text hover:bg-primary-soft'
           }`}
         >
           <Home className="w-4 h-4" />
@@ -660,7 +660,7 @@ export function PagesSettingsPanel({
           className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
             subTab === 'ads'
               ? 'bg-primary-dark text-white'
-              : 'bg-[#F2F7FD] text-primary-dark hover:bg-primary-soft'
+              : 'bg-[#F2F7FD] text-primary-text hover:bg-primary-soft'
           }`}
         >
           <BarChart3 className="w-4 h-4" />
@@ -679,7 +679,7 @@ export function PagesSettingsPanel({
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
               subTab === slug
                 ? 'bg-primary-dark text-white'
-                : 'bg-[#F2F7FD] text-primary-dark hover:bg-primary-soft'
+                : 'bg-[#F2F7FD] text-primary-text hover:bg-primary-soft'
             }`}
           >
             <FileText className="w-4 h-4" />
@@ -704,7 +704,7 @@ export function PagesSettingsPanel({
         <form onSubmit={(e) => handleSaveSettingsSubmit(e, 'settings')} className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-heading text-lg font-bold text-primary-dark">
+              <h2 className="font-heading text-lg font-bold text-primary-text">
                 Global Site Settings
               </h2>
               <p className="text-xs sm:text-sm text-muted">
@@ -715,7 +715,7 @@ export function PagesSettingsPanel({
               type="button"
               disabled={saving}
               onClick={handleResetGeneralSettings}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-[#1F2A37] cursor-pointer self-start sm:self-auto"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-ink cursor-pointer self-start sm:self-auto"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset to default</span>
@@ -724,7 +724,7 @@ export function PagesSettingsPanel({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-1.5">
-              <label htmlFor="cms-site-name" className="block text-sm font-medium text-[#1F2A37]">
+              <label htmlFor="cms-site-name" className="block text-sm font-medium text-ink">
                 Site Name <span className="text-rose-600">*</span>
               </label>
               <input
@@ -733,12 +733,12 @@ export function PagesSettingsPanel({
                 maxLength={80}
                 value={settingsDraft.siteName}
                 onChange={(e) => updateSettingsField('siteName', e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="cms-logo-text" className="block text-sm font-medium text-[#1F2A37]">
+              <label htmlFor="cms-logo-text" className="block text-sm font-medium text-ink">
                 Navbar Logo Text <span className="text-rose-600">*</span>
               </label>
               <input
@@ -747,12 +747,12 @@ export function PagesSettingsPanel({
                 maxLength={60}
                 value={settingsDraft.logoText}
                 onChange={(e) => updateSettingsField('logoText', e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="cms-tagline" className="block text-sm font-medium text-[#1F2A37]">
+              <label htmlFor="cms-tagline" className="block text-sm font-medium text-ink">
                 Site Tagline
               </label>
               <input
@@ -762,14 +762,14 @@ export function PagesSettingsPanel({
                 value={settingsDraft.tagline}
                 onChange={(e) => updateSettingsField('tagline', e.target.value)}
                 placeholder="Nepal's simple job portal"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-1.5">
-              <label htmlFor="cms-email" className="block text-sm font-medium text-[#1F2A37]">
+              <label htmlFor="cms-email" className="block text-sm font-medium text-ink">
                 Contact Email <span className="text-rose-600">*</span>
               </label>
               <input
@@ -778,12 +778,12 @@ export function PagesSettingsPanel({
                 maxLength={120}
                 value={settingsDraft.contactEmail}
                 onChange={(e) => updateSettingsField('contactEmail', e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="cms-phone" className="block text-sm font-medium text-[#1F2A37]">
+              <label htmlFor="cms-phone" className="block text-sm font-medium text-ink">
                 Contact Phone (optional)
               </label>
               <input
@@ -793,12 +793,12 @@ export function PagesSettingsPanel({
                 value={settingsDraft.contactPhone || ''}
                 onChange={(e) => updateSettingsField('contactPhone', e.target.value)}
                 placeholder="+977-1-4400000"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="cms-address" className="block text-sm font-medium text-[#1F2A37]">
+              <label htmlFor="cms-address" className="block text-sm font-medium text-ink">
                 Office Address <span className="text-rose-600">*</span>
               </label>
               <input
@@ -807,14 +807,14 @@ export function PagesSettingsPanel({
                 maxLength={160}
                 value={settingsDraft.contactAddress}
                 onChange={(e) => updateSettingsField('contactAddress', e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
               />
             </div>
           </div>
 
           {/* Social Links */}
           <div className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-5 space-y-4">
-            <h3 className="font-heading text-sm font-bold text-primary-dark">
+            <h3 className="font-heading text-sm font-bold text-primary-text">
               Social Media Links (shown in Footer when filled)
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -822,7 +822,7 @@ export function PagesSettingsPanel({
                 <div key={item.key} className="space-y-1">
                   <label
                     htmlFor={`cms-${item.key}`}
-                    className="block text-xs font-medium text-[#1F2A37]"
+                    className="block text-xs font-medium text-ink"
                   >
                     {item.label}
                   </label>
@@ -833,7 +833,7 @@ export function PagesSettingsPanel({
                     value={settingsDraft[item.key] || ''}
                     onChange={(e) => updateSettingsField(item.key, e.target.value)}
                     placeholder={item.placeholder}
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-xs sm:text-sm focus:outline-none focus:border-primary-hover"
+                    className="w-full px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs sm:text-sm focus:outline-none focus:border-primary-hover"
                   />
                 </div>
               ))}
@@ -843,7 +843,7 @@ export function PagesSettingsPanel({
           {/* Footer & Copyright */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label htmlFor="cms-footer-text" className="block text-sm font-medium text-[#1F2A37]">
+              <label htmlFor="cms-footer-text" className="block text-sm font-medium text-ink">
                 Footer Subtitle Text
               </label>
               <input
@@ -852,12 +852,12 @@ export function PagesSettingsPanel({
                 maxLength={300}
                 value={settingsDraft.footerText}
                 onChange={(e) => updateSettingsField('footerText', e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="cms-copyright" className="block text-sm font-medium text-[#1F2A37]">
+              <label htmlFor="cms-copyright" className="block text-sm font-medium text-ink">
                 Copyright Line <span className="text-rose-600">*</span>
               </label>
               <input
@@ -866,7 +866,7 @@ export function PagesSettingsPanel({
                 maxLength={160}
                 value={settingsDraft.copyrightText}
                 onChange={(e) => updateSettingsField('copyrightText', e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
               />
             </div>
           </div>
@@ -876,11 +876,11 @@ export function PagesSettingsPanel({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <Megaphone className="w-4 h-4 text-primary" />
-                <h3 className="font-heading text-sm font-bold text-primary-dark">
+                <h3 className="font-heading text-sm font-bold text-primary-text">
                   Top Announcement Banner
                 </h3>
               </div>
-              <label className="inline-flex items-center gap-2.5 text-sm font-semibold text-[#1F2A37] cursor-pointer">
+              <label className="inline-flex items-center gap-2.5 text-sm font-semibold text-ink cursor-pointer">
                 <input
                   type="checkbox"
                   checked={settingsDraft.announcementEnabled}
@@ -895,7 +895,7 @@ export function PagesSettingsPanel({
               <div className="space-y-1.5">
                 <label
                   htmlFor="cms-ann-text"
-                  className="block text-xs font-medium text-[#1F2A37]"
+                  className="block text-xs font-medium text-ink"
                 >
                   Banner Message
                 </label>
@@ -906,14 +906,14 @@ export function PagesSettingsPanel({
                   value={settingsDraft.announcementText || ''}
                   onChange={(e) => updateSettingsField('announcementText', e.target.value)}
                   placeholder="e.g., Employers can now post Nepal vacancies for free!"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label
                   htmlFor="cms-ann-link"
-                  className="block text-xs font-medium text-[#1F2A37]"
+                  className="block text-xs font-medium text-ink"
                 >
                   Optional Link (/path or https://...)
                 </label>
@@ -924,13 +924,13 @@ export function PagesSettingsPanel({
                   value={settingsDraft.announcementLink || ''}
                   onChange={(e) => updateSettingsField('announcementLink', e.target.value)}
                   placeholder="/post-job"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <span className="block text-xs font-medium text-[#1F2A37]">Banner Color</span>
+              <span className="block text-xs font-medium text-ink">Banner Color</span>
               <div className="flex flex-wrap gap-2">
                 {(Object.keys(ANNOUNCEMENT_COLOR_STYLES) as AnnouncementColor[]).map((colorKey) => {
                   const cfg = ANNOUNCEMENT_COLOR_STYLES[colorKey];
@@ -942,8 +942,8 @@ export function PagesSettingsPanel({
                       onClick={() => updateSettingsField('announcementColor', colorKey)}
                       className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${
                         active
-                          ? 'border-primary-dark bg-white ring-2 ring-[var(--color-primary-hover)]/30 text-primary-dark'
-                          : 'border-primary-line bg-white text-muted'
+                          ? 'border-primary-dark bg-surface ring-2 ring-[var(--color-primary-hover)]/30 text-primary-text'
+                          : 'border-primary-line bg-surface text-muted'
                       }`}
                     >
                       <span className={`w-3 h-3 rounded-full ${cfg.swatchClass}`} />
@@ -985,7 +985,7 @@ export function PagesSettingsPanel({
         <form onSubmit={(e) => handleSaveSettingsSubmit(e, 'home')} className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-heading text-lg font-bold text-primary-dark">
+              <h2 className="font-heading text-lg font-bold text-primary-text">
                 Home Page Content &amp; Sections
               </h2>
               <p className="text-xs sm:text-sm text-muted">
@@ -996,7 +996,7 @@ export function PagesSettingsPanel({
               type="button"
               disabled={saving}
               onClick={handleResetHomeSettings}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-[#1F2A37] cursor-pointer self-start sm:self-auto"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-ink cursor-pointer self-start sm:self-auto"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset Home to default</span>
@@ -1005,10 +1005,10 @@ export function PagesSettingsPanel({
 
           {/* Hero Section Text */}
           <div className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-5 space-y-4">
-            <h3 className="font-heading text-sm font-bold text-primary-dark">Hero &amp; Search Copy</h3>
+            <h3 className="font-heading text-sm font-bold text-primary-text">Hero &amp; Search Copy</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label htmlFor="home-hero-h1" className="block text-xs font-medium text-[#1F2A37]">
+                <label htmlFor="home-hero-h1" className="block text-xs font-medium text-ink">
                   Main Hero Headline <span className="text-rose-600">*</span>
                 </label>
                 <input
@@ -1017,12 +1017,12 @@ export function PagesSettingsPanel({
                   maxLength={140}
                   value={settingsDraft.homeHeroHeadline}
                   onChange={(e) => updateSettingsField('homeHeroHeadline', e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="home-hero-sub" className="block text-xs font-medium text-[#1F2A37]">
+                <label htmlFor="home-hero-sub" className="block text-xs font-medium text-ink">
                   Nepali / Secondary Subheadline
                 </label>
                 <input
@@ -1031,13 +1031,13 @@ export function PagesSettingsPanel({
                   maxLength={180}
                   value={settingsDraft.homeHeroSubheadline}
                   onChange={(e) => updateSettingsField('homeHeroSubheadline', e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-primary-line text-sm font-nepali focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-primary-line text-sm font-nepali focus:outline-none focus:border-primary-hover"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="home-hero-desc" className="block text-xs font-medium text-[#1F2A37]">
+              <label htmlFor="home-hero-desc" className="block text-xs font-medium text-ink">
                 Hero Description Paragraph
               </label>
               <textarea
@@ -1046,12 +1046,12 @@ export function PagesSettingsPanel({
                 maxLength={400}
                 value={settingsDraft.homeHeroDescription}
                 onChange={(e) => updateSettingsField('homeHeroDescription', e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="home-search-helper" className="block text-xs font-medium text-[#1F2A37]">
+              <label htmlFor="home-search-helper" className="block text-xs font-medium text-ink">
                 Search Box Helper Text
               </label>
               <input
@@ -1060,7 +1060,7 @@ export function PagesSettingsPanel({
                 maxLength={240}
                 value={settingsDraft.homeSearchHelperText}
                 onChange={(e) => updateSettingsField('homeSearchHelperText', e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
               />
             </div>
           </div>
@@ -1068,11 +1068,11 @@ export function PagesSettingsPanel({
           {/* Resume Builder & Post Job Banners */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-5 space-y-3.5">
-              <h3 className="font-heading text-sm font-bold text-primary-dark">
+              <h3 className="font-heading text-sm font-bold text-primary-text">
                 Resume Builder Banner Copy
               </h3>
               <div className="space-y-1">
-                <label htmlFor="home-rb-eye" className="block text-xs font-medium text-[#1F2A37]">
+                <label htmlFor="home-rb-eye" className="block text-xs font-medium text-ink">
                   Eyebrow Tag
                 </label>
                 <input
@@ -1081,11 +1081,11 @@ export function PagesSettingsPanel({
                   maxLength={60}
                   value={settingsDraft.homeResumeEyebrow}
                   onChange={(e) => updateSettingsField('homeResumeEyebrow', e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3 py-2 rounded-xl bg-surface border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor="home-rb-head" className="block text-xs font-medium text-[#1F2A37]">
+                <label htmlFor="home-rb-head" className="block text-xs font-medium text-ink">
                   Banner Headline <span className="text-rose-600">*</span>
                 </label>
                 <input
@@ -1094,11 +1094,11 @@ export function PagesSettingsPanel({
                   maxLength={140}
                   value={settingsDraft.homeResumeHeadline}
                   onChange={(e) => updateSettingsField('homeResumeHeadline', e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3 py-2 rounded-xl bg-surface border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor="home-rb-body" className="block text-xs font-medium text-[#1F2A37]">
+                <label htmlFor="home-rb-body" className="block text-xs font-medium text-ink">
                   Banner Body
                 </label>
                 <textarea
@@ -1107,11 +1107,11 @@ export function PagesSettingsPanel({
                   maxLength={400}
                   value={settingsDraft.homeResumeBody}
                   onChange={(e) => updateSettingsField('homeResumeBody', e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3 py-2 rounded-xl bg-surface border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor="home-rb-cta" className="block text-xs font-medium text-[#1F2A37]">
+                <label htmlFor="home-rb-cta" className="block text-xs font-medium text-ink">
                   Button Label <span className="text-rose-600">*</span>
                 </label>
                 <input
@@ -1120,17 +1120,17 @@ export function PagesSettingsPanel({
                   maxLength={60}
                   value={settingsDraft.homeResumeCtaText}
                   onChange={(e) => updateSettingsField('homeResumeCtaText', e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3 py-2 rounded-xl bg-surface border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
                 />
               </div>
             </div>
 
             <div className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-5 space-y-3.5">
-              <h3 className="font-heading text-sm font-bold text-primary-dark">
+              <h3 className="font-heading text-sm font-bold text-primary-text">
                 &ldquo;Post a job for free&rdquo; Section Copy
               </h3>
               <div className="space-y-1">
-                <label htmlFor="home-pj-head" className="block text-xs font-medium text-[#1F2A37]">
+                <label htmlFor="home-pj-head" className="block text-xs font-medium text-ink">
                   Section Heading <span className="text-rose-600">*</span>
                 </label>
                 <input
@@ -1139,11 +1139,11 @@ export function PagesSettingsPanel({
                   maxLength={120}
                   value={settingsDraft.homePostJobHeadline}
                   onChange={(e) => updateSettingsField('homePostJobHeadline', e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3 py-2 rounded-xl bg-surface border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor="home-pj-body" className="block text-xs font-medium text-[#1F2A37]">
+                <label htmlFor="home-pj-body" className="block text-xs font-medium text-ink">
                   Section Description
                 </label>
                 <textarea
@@ -1152,11 +1152,11 @@ export function PagesSettingsPanel({
                   maxLength={400}
                   value={settingsDraft.homePostJobBody}
                   onChange={(e) => updateSettingsField('homePostJobBody', e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3 py-2 rounded-xl bg-surface border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor="home-pj-cta" className="block text-xs font-medium text-[#1F2A37]">
+                <label htmlFor="home-pj-cta" className="block text-xs font-medium text-ink">
                   Button Label <span className="text-rose-600">*</span>
                 </label>
                 <input
@@ -1165,7 +1165,7 @@ export function PagesSettingsPanel({
                   maxLength={60}
                   value={settingsDraft.homePostJobCtaText}
                   onChange={(e) => updateSettingsField('homePostJobCtaText', e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3 py-2 rounded-xl bg-surface border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
                 />
               </div>
             </div>
@@ -1173,12 +1173,12 @@ export function PagesSettingsPanel({
 
           {/* Closing Call-to-Action Banner Copy */}
           <div className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-5 space-y-3.5">
-            <h3 className="font-heading text-sm font-bold text-primary-dark">
+            <h3 className="font-heading text-sm font-bold text-primary-text">
               Closing Call-to-Action Banner Copy
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label htmlFor="home-closing-head" className="block text-xs font-medium text-[#1F2A37]">
+                <label htmlFor="home-closing-head" className="block text-xs font-medium text-ink">
                   Closing Headline
                 </label>
                 <input
@@ -1187,12 +1187,12 @@ export function PagesSettingsPanel({
                   maxLength={140}
                   value={settingsDraft.homeClosingCtaHeadline || ''}
                   onChange={(e) => updateSettingsField('homeClosingCtaHeadline', e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3 py-2 rounded-xl bg-surface border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
                 />
               </div>
 
               <div className="space-y-1">
-                <label htmlFor="home-closing-sub" className="block text-xs font-medium text-[#1F2A37]">
+                <label htmlFor="home-closing-sub" className="block text-xs font-medium text-ink">
                   Closing Subtitle
                 </label>
                 <input
@@ -1201,16 +1201,16 @@ export function PagesSettingsPanel({
                   maxLength={300}
                   value={settingsDraft.homeClosingCtaSubtitle || ''}
                   onChange={(e) => updateSettingsField('homeClosingCtaSubtitle', e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3 py-2 rounded-xl bg-surface border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
                 />
               </div>
             </div>
           </div>
 
           {/* Section Order & Toggles */}
-          <div className="rounded-2xl border border-primary-line bg-white p-4 sm:p-5 space-y-3">
+          <div className="rounded-2xl border border-primary-line bg-surface p-4 sm:p-5 space-y-3">
             <div>
-              <h3 className="font-heading text-sm font-bold text-primary-dark">
+              <h3 className="font-heading text-sm font-bold text-primary-text">
                 Home Page Section Order &amp; Visibility
               </h3>
               <p className="text-xs text-muted">
@@ -1227,21 +1227,21 @@ export function PagesSettingsPanel({
                   <div
                     key={sectionKey}
                     className={`p-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                      isEnabled ? 'bg-white' : 'bg-primary-soft/80 opacity-80'
+                      isEnabled ? 'bg-surface' : 'bg-primary-soft/80 opacity-80'
                     }`}
                   >
                     <div className="flex items-start gap-3">
-                      <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-primary-soft text-primary-dark text-xs font-bold tabular-nums shrink-0 mt-0.5">
+                      <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-primary-soft text-primary-text text-xs font-bold tabular-nums shrink-0 mt-0.5">
                         {index + 1}
                       </span>
                       <div>
-                        <p className="text-sm font-semibold text-[#1F2A37]">{info.title}</p>
+                        <p className="text-sm font-semibold text-ink">{info.title}</p>
                         <p className="text-xs text-muted">{info.description}</p>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-                      <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-primary-soft border border-primary-line text-xs font-semibold text-primary-dark cursor-pointer">
+                      <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-primary-soft border border-primary-line text-xs font-semibold text-primary-text cursor-pointer">
                         <input
                           type="checkbox"
                           checked={isEnabled}
@@ -1261,7 +1261,7 @@ export function PagesSettingsPanel({
                         disabled={index === 0}
                         onClick={() => moveSection(index, -1)}
                         aria-label={`Move ${info.title} up`}
-                        className="p-2 rounded-xl bg-primary-soft hover:bg-primary-tint disabled:opacity-40 text-[#1F2A37] cursor-pointer"
+                        className="p-2 rounded-xl bg-primary-soft hover:bg-primary-tint disabled:opacity-40 text-ink cursor-pointer"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
                       </button>
@@ -1271,7 +1271,7 @@ export function PagesSettingsPanel({
                         disabled={index === settingsDraft.homeSectionOrder.length - 1}
                         onClick={() => moveSection(index, 1)}
                         aria-label={`Move ${info.title} down`}
-                        className="p-2 rounded-xl bg-primary-soft hover:bg-primary-tint disabled:opacity-40 text-[#1F2A37] cursor-pointer"
+                        className="p-2 rounded-xl bg-primary-soft hover:bg-primary-tint disabled:opacity-40 text-ink cursor-pointer"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
                       </button>
@@ -1311,7 +1311,7 @@ export function PagesSettingsPanel({
           <form onSubmit={(e) => handleSaveSettingsSubmit(e, 'ads')} className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="font-heading text-lg font-bold text-primary-dark">
+                <h2 className="font-heading text-lg font-bold text-primary-text">
                   Ads, Analytics &amp; Verification
                 </h2>
                 <p className="text-xs sm:text-sm text-muted">
@@ -1322,7 +1322,7 @@ export function PagesSettingsPanel({
                 type="button"
                 disabled={saving}
                 onClick={handleResetAdsSettings}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-[#1F2A37] cursor-pointer self-start sm:self-auto"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-ink cursor-pointer self-start sm:self-auto"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset Ads &amp; Analytics</span>
@@ -1333,7 +1333,7 @@ export function PagesSettingsPanel({
             <div className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-5 space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="font-heading text-base font-bold text-primary-dark">
+                  <h3 className="font-heading text-base font-bold text-primary-text">
                     Google AdSense
                   </h3>
                   <p className="text-xs text-muted">
@@ -1342,7 +1342,7 @@ export function PagesSettingsPanel({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-primary-line text-xs sm:text-sm font-semibold text-[#1F2A37] cursor-pointer">
+                  <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface border border-primary-line text-xs sm:text-sm font-semibold text-ink cursor-pointer">
                     <input
                       type="checkbox"
                       checked={settingsDraft.adsEnabled}
@@ -1352,7 +1352,7 @@ export function PagesSettingsPanel({
                     <span>Ads Enabled ({settingsDraft.adsEnabled ? 'ON' : 'OFF'})</span>
                   </label>
 
-                  <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-primary-line text-xs sm:text-sm font-semibold text-primary-dark cursor-pointer">
+                  <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface border border-primary-line text-xs sm:text-sm font-semibold text-primary-text cursor-pointer">
                     <input
                       type="checkbox"
                       checked={settingsDraft.adPreviewMode}
@@ -1373,7 +1373,7 @@ export function PagesSettingsPanel({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label htmlFor="cms-adsense-pub" className="block text-sm font-medium text-[#1F2A37]">
+                  <label htmlFor="cms-adsense-pub" className="block text-sm font-medium text-ink">
                     AdSense Publisher ID
                   </label>
                   <input
@@ -1383,15 +1383,15 @@ export function PagesSettingsPanel({
                     placeholder="ca-pub-1234567890123456"
                     value={settingsDraft.adsensePublisherId || ''}
                     onChange={(e) => updateSettingsField('adsensePublisherId', e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-primary-line font-mono text-sm focus:outline-none focus:border-primary-hover"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-primary-line font-mono text-sm focus:outline-none focus:border-primary-hover"
                   />
                   <p className="text-xs text-muted">
                     Format: <code className="font-mono">ca-pub-</code> followed by 16 digits.
                   </p>
                 </div>
 
-                <div className="rounded-xl bg-white border border-primary-line p-3.5 space-y-1">
-                  <p className="text-xs font-semibold text-primary-dark">Dynamic /ads.txt preview</p>
+                <div className="rounded-xl bg-surface border border-primary-line p-3.5 space-y-1">
+                  <p className="text-xs font-semibold text-primary-text">Dynamic /ads.txt preview</p>
                   {pubMatch ? (
                     <code className="block text-xs font-mono text-emerald-800 break-all">
                       google.com, pub-{pubMatch[1]}, DIRECT, f08c47fec0942fa0
@@ -1407,7 +1407,7 @@ export function PagesSettingsPanel({
               {/* Optional Placement Slot IDs */}
               <div className="space-y-4 pt-2 border-t border-primary-line">
                 <div>
-                  <h4 className="font-heading text-sm font-bold text-primary-dark">
+                  <h4 className="font-heading text-sm font-bold text-primary-text">
                     Placement Slot IDs (optional)
                   </h4>
                   <p className="text-xs text-muted">
@@ -1419,8 +1419,8 @@ export function PagesSettingsPanel({
                   {groups.map((grp) => {
                     const items = AD_PLACEMENT_META.filter((m) => m.group === grp.key);
                     return (
-                      <div key={grp.key} className="rounded-xl bg-white border border-primary-line p-4 space-y-3">
-                        <h5 className="text-xs font-bold uppercase tracking-wider text-primary-dark">
+                      <div key={grp.key} className="rounded-xl bg-surface border border-primary-line p-4 space-y-3">
+                        <h5 className="text-xs font-bold uppercase tracking-wider text-primary-text">
                           {grp.title}
                         </h5>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1431,7 +1431,7 @@ export function PagesSettingsPanel({
                               <div key={item.key} className="space-y-1">
                                 <label
                                   htmlFor={fieldId}
-                                  className="block text-xs font-semibold text-[#1F2A37]"
+                                  className="block text-xs font-semibold text-ink"
                                 >
                                   {item.label}
                                 </label>
@@ -1448,7 +1448,7 @@ export function PagesSettingsPanel({
                                       e.target.value as SiteSettings[typeof item.settingsField]
                                     )
                                   }
-                                  className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line font-mono text-xs focus:outline-none focus:border-primary-hover focus:bg-white"
+                                  className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line font-mono text-xs focus:outline-none focus:border-primary-hover focus:bg-surface"
                                 />
                                 <p className="text-xs text-muted">{item.description}</p>
                               </div>
@@ -1463,10 +1463,10 @@ export function PagesSettingsPanel({
             </div>
 
             {/* Google Analytics 4 */}
-            <div className="rounded-2xl border border-primary-line bg-white p-4 sm:p-5 space-y-4">
+            <div className="rounded-2xl border border-primary-line bg-surface p-4 sm:p-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="font-heading text-base font-bold text-primary-dark">
+                  <h3 className="font-heading text-base font-bold text-primary-text">
                     Google Analytics 4 (GA4)
                   </h3>
                   <p className="text-xs text-muted">
@@ -1474,7 +1474,7 @@ export function PagesSettingsPanel({
                   </p>
                 </div>
 
-                <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-primary-soft border border-primary-line text-xs sm:text-sm font-semibold text-[#1F2A37] cursor-pointer self-start sm:self-auto">
+                <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-primary-soft border border-primary-line text-xs sm:text-sm font-semibold text-ink cursor-pointer self-start sm:self-auto">
                   <input
                     type="checkbox"
                     checked={settingsDraft.analyticsEnabled}
@@ -1486,7 +1486,7 @@ export function PagesSettingsPanel({
               </div>
 
               <div className="max-w-md space-y-1.5">
-                <label htmlFor="cms-ga4-id" className="block text-sm font-medium text-[#1F2A37]">
+                <label htmlFor="cms-ga4-id" className="block text-sm font-medium text-ink">
                   GA4 Measurement ID
                 </label>
                 <input
@@ -1496,7 +1496,7 @@ export function PagesSettingsPanel({
                   placeholder="G-XXXXXXXXXX"
                   value={settingsDraft.gaMeasurementId || ''}
                   onChange={(e) => updateSettingsField('gaMeasurementId', e.target.value.toUpperCase())}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line font-mono text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line font-mono text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
                 />
                 <p className="text-xs text-muted">
                   Tracks safe aggregate events only: job Apply clicks, Share clicks, Resume downloads, job submissions, and 75% blog reads.
@@ -1505,11 +1505,11 @@ export function PagesSettingsPanel({
             </div>
 
             {/* Search Console & Bing Webmaster Verification */}
-            <div className="rounded-2xl border border-primary-line bg-white p-4 sm:p-5 space-y-4">
+            <div className="rounded-2xl border border-primary-line bg-surface p-4 sm:p-5 space-y-4">
               <div className="flex items-start gap-2.5">
                 <ShieldCheck className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="font-heading text-base font-bold text-primary-dark">
+                  <h3 className="font-heading text-base font-bold text-primary-text">
                     Search Console &amp; Bing Webmaster Verification
                   </h3>
                   <p className="text-xs text-muted">
@@ -1520,7 +1520,7 @@ export function PagesSettingsPanel({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label htmlFor="cms-gsc-code" className="block text-sm font-medium text-[#1F2A37]">
+                  <label htmlFor="cms-gsc-code" className="block text-sm font-medium text-ink">
                     Google Search Console Verification Code
                   </label>
                   <input
@@ -1530,7 +1530,7 @@ export function PagesSettingsPanel({
                     placeholder="e.g. abc123XYZ_verification_token"
                     value={settingsDraft.googleSiteVerification || ''}
                     onChange={(e) => updateSettingsField('googleSiteVerification', e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line font-mono text-xs sm:text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line font-mono text-xs sm:text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
                   />
                   <p className="text-xs text-muted">
                     Renders <code className="font-mono">&lt;meta name=&quot;google-site-verification&quot; ... /&gt;</code>
@@ -1538,7 +1538,7 @@ export function PagesSettingsPanel({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="cms-bing-code" className="block text-sm font-medium text-[#1F2A37]">
+                  <label htmlFor="cms-bing-code" className="block text-sm font-medium text-ink">
                     Bing Webmaster Verification Code (optional)
                   </label>
                   <input
@@ -1548,7 +1548,7 @@ export function PagesSettingsPanel({
                     placeholder="e.g. 1234567890ABCDEF1234567890ABCDEF"
                     value={settingsDraft.bingSiteVerification || ''}
                     onChange={(e) => updateSettingsField('bingSiteVerification', e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line font-mono text-xs sm:text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line font-mono text-xs sm:text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
                   />
                   <p className="text-xs text-muted">
                     Renders <code className="font-mono">&lt;meta name=&quot;msvalidate.01&quot; ... /&gt;</code>
@@ -1582,7 +1582,7 @@ export function PagesSettingsPanel({
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="font-heading text-lg font-bold text-primary-dark">
+                <h2 className="font-heading text-lg font-bold text-primary-text">
                   Edit {SITE_PAGE_LABELS[activePageSlug]}
                 </h2>
                 <p className="text-xs text-muted tabular-nums">
@@ -1595,7 +1595,7 @@ export function PagesSettingsPanel({
                   href={`/${activePageSlug}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary-soft hover:bg-[#D7E9FA] text-xs font-semibold text-primary-dark"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary-soft hover:bg-[#D7E9FA] text-xs font-semibold text-primary-text"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>Open /{activePageSlug}</span>
@@ -1604,7 +1604,7 @@ export function PagesSettingsPanel({
                   type="button"
                   disabled={saving}
                   onClick={() => handleResetPageToDefault(activePageSlug)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-[#1F2A37] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-ink cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reset to default</span>
@@ -1614,7 +1614,7 @@ export function PagesSettingsPanel({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label htmlFor="cms-page-title" className="block text-sm font-medium text-[#1F2A37]">
+                <label htmlFor="cms-page-title" className="block text-sm font-medium text-ink">
                   Page Title (H1 &amp; SEO Title) <span className="text-rose-600">*</span>
                 </label>
                 <input
@@ -1623,14 +1623,14 @@ export function PagesSettingsPanel({
                   maxLength={140}
                   value={draft.title}
                   onChange={(e) => updatePageField(activePageSlug, 'title', e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label
                   htmlFor="cms-page-subtitle"
-                  className="block text-sm font-medium text-[#1F2A37]"
+                  className="block text-sm font-medium text-ink"
                 >
                   Subtitle / Lead Line (optional)
                 </label>
@@ -1640,14 +1640,14 @@ export function PagesSettingsPanel({
                   maxLength={300}
                   value={draft.subtitle || ''}
                   onChange={(e) => updatePageField(activePageSlug, 'subtitle', e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label htmlFor="cms-page-meta" className="block text-sm font-medium text-[#1F2A37]">
+                <label htmlFor="cms-page-meta" className="block text-sm font-medium text-ink">
                   SEO Meta Description <span className="text-rose-600">*</span>
                 </label>
                 <span className="text-xs text-muted tabular-nums">
@@ -1662,14 +1662,14 @@ export function PagesSettingsPanel({
                 onChange={(e) =>
                   updatePageField(activePageSlug, 'metaDescription', e.target.value)
                 }
-                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
               />
             </div>
 
             {/* Rich text body editor + Live Preview */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label htmlFor="cms-page-body" className="block text-sm font-medium text-[#1F2A37]">
+                <label htmlFor="cms-page-body" className="block text-sm font-medium text-ink">
                   Page Body <span className="text-rose-600">*</span>
                 </label>
                 <span className="text-xs text-muted tabular-nums">
@@ -1683,48 +1683,48 @@ export function PagesSettingsPanel({
                     <button
                       type="button"
                       onClick={() => insertPageSnippet(activePageSlug, 'h2')}
-                      className="px-2.5 py-1 rounded-lg bg-white border border-primary-line hover:border-primary-hover text-xs font-semibold text-primary-dark cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-semibold text-primary-text cursor-pointer"
                     >
                       H2 ##
                     </button>
                     <button
                       type="button"
                       onClick={() => insertPageSnippet(activePageSlug, 'h3')}
-                      className="px-2.5 py-1 rounded-lg bg-white border border-primary-line hover:border-primary-hover text-xs font-semibold text-primary-dark cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-semibold text-primary-text cursor-pointer"
                     >
                       H3 ###
                     </button>
                     <button
                       type="button"
                       onClick={() => insertPageSnippet(activePageSlug, 'bold')}
-                      className="px-2.5 py-1 rounded-lg bg-white border border-primary-line hover:border-primary-hover text-xs font-bold text-[#1F2A37] cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-bold text-ink cursor-pointer"
                     >
                       Bold
                     </button>
                     <button
                       type="button"
                       onClick={() => insertPageSnippet(activePageSlug, 'bullet')}
-                      className="px-2.5 py-1 rounded-lg bg-white border border-primary-line hover:border-primary-hover text-xs font-medium text-[#1F2A37] cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-medium text-ink cursor-pointer"
                     >
                       • Bullet
                     </button>
                     <button
                       type="button"
                       onClick={() => insertPageSnippet(activePageSlug, 'numbered')}
-                      className="px-2.5 py-1 rounded-lg bg-white border border-primary-line hover:border-primary-hover text-xs font-medium text-[#1F2A37] cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-medium text-ink cursor-pointer"
                     >
                       1. Numbered
                     </button>
                     <button
                       type="button"
                       onClick={() => insertPageSnippet(activePageSlug, 'link')}
-                      className="px-2.5 py-1 rounded-lg bg-white border border-primary-line hover:border-primary-hover text-xs font-medium text-primary-dark cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-medium text-primary-text cursor-pointer"
                     >
                       Link
                     </button>
                   </div>
 
-                  <div className="inline-flex rounded-xl bg-white border border-primary-line p-0.5">
+                  <div className="inline-flex rounded-xl bg-surface border border-primary-line p-0.5">
                     <button
                       type="button"
                       onClick={() => setPageViewMode('edit')}
@@ -1755,12 +1755,12 @@ export function PagesSettingsPanel({
                     value={draft.body}
                     onChange={(e) => updatePageField(activePageSlug, 'body', e.target.value)}
                     placeholder="Write page content using ## Headings, ### Subheadings, **bold**, - bullets, 1. numbered lists, and [link text](https://...)..."
-                    className="w-full px-4 py-3.5 bg-white text-sm text-[#1F2A37] leading-relaxed focus:outline-none"
+                    className="w-full px-4 py-3.5 bg-surface text-sm text-ink leading-relaxed focus:outline-none"
                   />
                 ) : (
-                  <div className="bg-white p-6 sm:p-8 min-h-[280px] max-h-[520px] overflow-y-auto space-y-4">
+                  <div className="bg-surface p-6 sm:p-8 min-h-[280px] max-h-[520px] overflow-y-auto space-y-4">
                     <div className="border-b border-primary-line pb-4 space-y-1.5">
-                      <h3 className="font-heading text-2xl font-bold text-primary-dark">
+                      <h3 className="font-heading text-2xl font-bold text-primary-text">
                         {draft.title || DEFAULT_SITE_PAGES[activePageSlug].title}
                       </h3>
                       {draft.subtitle && (

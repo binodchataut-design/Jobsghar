@@ -45,7 +45,7 @@ function StepFieldLabel({
   htmlFor?: string;
 }) {
   const inner = (
-    <span className="text-[15px] font-semibold text-[#1F2A37] leading-[1.45] tracking-normal">
+    <span className="text-[15px] font-semibold text-ink leading-[1.45] tracking-normal">
       {text}
       {required && <span className="text-rose-600 ml-0.5">*</span>}
     </span>
@@ -177,7 +177,7 @@ export function PostStepWork({
         className={`min-h-[48px] px-3 py-2 rounded-xl border text-left flex items-center gap-2 transition-colors cursor-pointer ${
           selected
             ? 'bg-primary border-primary text-on-primary'
-            : 'bg-primary-soft border-primary-line text-[#1F2A37] hover:bg-primary-soft hover:border-primary/40'
+            : 'bg-primary-soft border-primary-line text-ink hover:bg-primary-soft hover:border-primary/40'
         }`}
       >
         <Icon
@@ -196,7 +196,7 @@ export function PostStepWork({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-heading text-lg font-bold text-primary-dark leading-[1.4]">
+        <h2 className="font-heading text-lg font-bold text-primary-text leading-[1.4]">
           २. कामको विवरण · Work
         </h2>
         <NepaliTypingToggle
@@ -223,14 +223,14 @@ export function PostStepWork({
                   />
                 );
               })()}
-              <span className="text-sm sm:text-base font-bold text-primary-dark truncate">
+              <span className="text-sm sm:text-base font-bold text-primary-text truncate">
                 {WORK_TYPE_META[workType].ne}
               </span>
             </div>
             <button
               type="button"
               onClick={() => setChangingWorkType(true)}
-              className="min-h-[48px] -my-2 px-2.5 text-xs sm:text-sm font-semibold text-primary-dark hover:text-primary underline underline-offset-2 cursor-pointer"
+              className="min-h-[48px] -my-2 px-2.5 text-xs sm:text-sm font-semibold text-primary-text hover:text-primary underline underline-offset-2 cursor-pointer"
             >
               बदल्नुहोस्
             </button>
@@ -245,7 +245,7 @@ export function PostStepWork({
               <button
                 type="button"
                 onClick={() => setShowMoreWorkTypes(true)}
-                className="inline-flex items-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl border border-primary-line bg-white hover:bg-primary-soft text-sm font-semibold text-primary-dark transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft text-sm font-semibold text-primary-text transition-colors cursor-pointer"
               >
                 <span>अरु काम देखाउनुहोस्</span>
                 <ChevronDown size={20} strokeWidth={1.75} aria-hidden="true" />
@@ -265,7 +265,7 @@ export function PostStepWork({
                     onChange={(e) => setWorkSearch(e.target.value)}
                     placeholder="काम खोज्नुहोस्..."
                     aria-label="काम खोज्नुहोस्"
-                    className="w-full min-h-[48px] pl-10 pr-3.5 py-2 rounded-xl border border-primary-line bg-primary-soft focus:bg-white focus:border-primary focus:outline-none text-sm text-[#1F2A37]"
+                    className="w-full min-h-[48px] pl-10 pr-3.5 py-2 rounded-xl border border-primary-line bg-primary-soft focus:bg-surface focus:border-primary focus:outline-none text-sm text-ink"
                   />
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -300,7 +300,7 @@ export function PostStepWork({
                 clearFieldError('otherWorkType');
               }}
               placeholder={copy.otherWorkTypePlaceholder}
-              className={`w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-primary-soft focus:bg-white border text-sm focus:outline-none ${
+              className={`w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-primary-soft focus:bg-surface border text-sm focus:outline-none ${
                 fieldErrors.otherWorkType
                   ? 'border-rose-400 focus:border-rose-500'
                   : 'border-primary-line focus:border-primary'
@@ -339,7 +339,7 @@ export function PostStepWork({
               clearFieldError('workersCount');
             }}
             disabled={workersCount <= 1}
-            className="min-w-[48px] min-h-[48px] inline-flex items-center justify-center rounded-xl bg-white border border-primary-line text-primary-dark hover:border-primary disabled:opacity-40 cursor-pointer transition-colors"
+            className="min-w-[48px] min-h-[48px] inline-flex items-center justify-center rounded-xl bg-surface border border-primary-line text-primary-text hover:border-primary disabled:opacity-40 cursor-pointer transition-colors"
           >
             <Minus size={20} strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -359,7 +359,7 @@ export function PostStepWork({
               }
               clearFieldError('workersCount');
             }}
-            className="w-16 min-h-[48px] text-center bg-transparent text-base font-bold text-primary-dark tabular-nums focus:outline-none"
+            className="w-16 min-h-[48px] text-center bg-transparent text-base font-bold text-primary-text tabular-nums focus:outline-none"
           />
           <button
             type="button"
@@ -369,7 +369,7 @@ export function PostStepWork({
               clearFieldError('workersCount');
             }}
             disabled={workersCount >= 99}
-            className="min-w-[48px] min-h-[48px] inline-flex items-center justify-center rounded-xl bg-primary-soft border border-primary-line text-primary-dark hover:border-primary disabled:opacity-40 cursor-pointer transition-colors"
+            className="min-w-[48px] min-h-[48px] inline-flex items-center justify-center rounded-xl bg-primary-soft border border-primary-line text-primary-text hover:border-primary disabled:opacity-40 cursor-pointer transition-colors"
           >
             <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -397,7 +397,7 @@ export function PostStepWork({
               setDistrict(e.target.value);
               clearFieldError('district');
             }}
-            className={`w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-primary-soft focus:bg-white border text-sm focus:outline-none ${
+            className={`w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-primary-soft focus:bg-surface border text-sm focus:outline-none ${
               fieldErrors.district
                 ? 'border-rose-400 focus:border-rose-500'
                 : 'border-primary-line focus:border-primary'
@@ -430,7 +430,7 @@ export function PostStepWork({
               clearFieldError('area');
             }}
             placeholder={copy.areaPlaceholder}
-            className={`w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-primary-soft focus:bg-white border text-sm focus:outline-none ${
+            className={`w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-primary-soft focus:bg-surface border text-sm focus:outline-none ${
               fieldErrors.area
                 ? 'border-rose-400 focus:border-rose-500'
                 : 'border-primary-line focus:border-primary'
@@ -469,7 +469,7 @@ export function PostStepWork({
                 className={`min-h-[48px] px-3 py-2 rounded-xl border text-center transition-colors cursor-pointer ${
                   selected
                     ? 'bg-primary border-primary text-on-primary'
-                    : 'bg-primary-soft border-primary-line text-[#1F2A37] hover:border-primary'
+                    : 'bg-primary-soft border-primary-line text-ink hover:border-primary'
                 }`}
               >
                 <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
@@ -482,7 +482,7 @@ export function PostStepWork({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-stretch">
           <div className="relative">
-            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-primary-dark pointer-events-none">
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-primary-text pointer-events-none">
               रु.
             </span>
             <input
@@ -502,8 +502,8 @@ export function PostStepWork({
                 payNegotiable
                   ? 'bg-primary-soft border-primary-line text-muted'
                   : fieldErrors.payAmount
-                    ? 'bg-primary-soft focus:bg-white border-rose-400 focus:border-rose-500'
-                    : 'bg-primary-soft focus:bg-white border-primary-line focus:border-primary'
+                    ? 'bg-primary-soft focus:bg-surface border-rose-400 focus:border-rose-500'
+                    : 'bg-primary-soft focus:bg-surface border-primary-line focus:border-primary'
               }`}
             />
           </div>
@@ -518,7 +518,7 @@ export function PostStepWork({
               }}
               className="w-5 h-5 accent-primary-dark rounded shrink-0"
             />
-            <span className="text-sm font-semibold text-primary-dark leading-[1.4] tracking-normal">
+            <span className="text-sm font-semibold text-primary-text leading-[1.4] tracking-normal">
               {copy.negotiableLabelNe}
             </span>
           </label>
@@ -536,7 +536,7 @@ export function PostStepWork({
           type="button"
           aria-expanded={optionalExpanded}
           onClick={() => setOptionalExpanded((v) => !v)}
-          className="w-full min-h-[48px] flex items-center justify-between gap-2 rounded-xl border border-primary-line bg-primary-soft hover:bg-primary-soft px-4 py-2.5 text-sm font-bold text-primary-dark transition-colors cursor-pointer"
+          className="w-full min-h-[48px] flex items-center justify-between gap-2 rounded-xl border border-primary-line bg-primary-soft hover:bg-primary-soft px-4 py-2.5 text-sm font-bold text-primary-text transition-colors cursor-pointer"
         >
           <span>थप विवरण (ऐच्छिक)</span>
           {optionalExpanded ? (
@@ -564,7 +564,7 @@ export function PostStepWork({
                       className={`min-h-[48px] px-2.5 sm:px-3 py-2 rounded-xl border text-center transition-colors cursor-pointer ${
                         selected
                           ? 'bg-primary border-primary text-on-primary'
-                          : 'bg-primary-soft border-primary-line text-[#1F2A37] hover:border-primary'
+                          : 'bg-primary-soft border-primary-line text-ink hover:border-primary'
                       }`}
                     >
                       <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
@@ -592,7 +592,7 @@ export function PostStepWork({
                       className={`min-h-[48px] px-3 py-2 rounded-xl border text-left transition-colors cursor-pointer ${
                         selected
                           ? 'bg-primary-dark border-primary-dark text-white'
-                          : 'bg-primary-soft border-primary-line text-[#1F2A37] hover:border-primary'
+                          : 'bg-primary-soft border-primary-line text-ink hover:border-primary'
                       }`}
                     >
                       <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
@@ -619,8 +619,8 @@ export function PostStepWork({
                       onClick={() => onToggleBenefit(key)}
                       className={`min-h-[48px] px-3.5 py-2 rounded-xl border inline-flex items-center gap-2 transition-colors cursor-pointer ${
                         selected
-                          ? 'bg-primary-soft border-primary text-primary-dark font-semibold'
-                          : 'bg-white border-primary-line text-[#1F2A37] hover:border-primary'
+                          ? 'bg-primary-soft border-primary text-primary-text font-semibold'
+                          : 'bg-surface border-primary-line text-ink hover:border-primary'
                       }`}
                     >
                       <CheckCircle2
@@ -650,8 +650,8 @@ export function PostStepWork({
                   }}
                   className={`min-h-[48px] px-4 py-2.5 rounded-xl border text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${
                     startUrgent
-                      ? 'bg-primary-soft border-primary text-primary-dark'
-                      : 'bg-primary-soft border-primary-line text-[#1F2A37]'
+                      ? 'bg-primary-soft border-primary text-primary-text'
+                      : 'bg-primary-soft border-primary-line text-ink'
                   }`}
                 >
                   <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
@@ -690,7 +690,7 @@ export function PostStepWork({
                       if (val) setStartUrgent(false);
                       clearFieldError('startDate');
                     }}
-                    className={`w-full min-h-[48px] px-3.5 py-2 rounded-xl bg-primary-soft focus:bg-white border text-sm focus:outline-none ${
+                    className={`w-full min-h-[48px] px-3.5 py-2 rounded-xl bg-primary-soft focus:bg-surface border text-sm focus:outline-none ${
                       fieldErrors.startDate
                         ? 'border-rose-400 focus:border-rose-500'
                         : 'border-primary-line focus:border-primary'
@@ -729,7 +729,7 @@ export function PostStepWork({
                   clearFieldError('note');
                 }}
                 placeholder={copy.notePlaceholder}
-                className={`w-full px-3.5 py-2.5 rounded-xl bg-primary-soft focus:bg-white border text-sm leading-[1.45] focus:outline-none ${
+                className={`w-full px-3.5 py-2.5 rounded-xl bg-primary-soft focus:bg-surface border text-sm leading-[1.45] focus:outline-none ${
                   fieldErrors.note
                     ? 'border-rose-400 focus:border-rose-500'
                     : 'border-primary-line focus:border-primary'

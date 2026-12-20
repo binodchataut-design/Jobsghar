@@ -103,22 +103,22 @@ export function TendersSectorPage({
         aria-label={common.breadcrumbAria}
         className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted"
       >
-        <Link to="/" className="hover:text-primary-dark transition-colors">
+        <Link to="/" className="hover:text-primary-text transition-colors">
           {common.home}
         </Link>
         <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-        <Link to="/tenders" className="hover:text-primary-dark transition-colors">
+        <Link to="/tenders" className="hover:text-primary-text transition-colors">
           {common.tenders}
         </Link>
         <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-        <span className="font-medium text-primary-dark">{displaySector}</span>
+        <span className="font-medium text-primary-text">{displaySector}</span>
       </nav>
 
       <PageHeader
         icon={<TenderSectorIcon sector={sector} size={24} />}
         topBar={
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-dark bg-white px-3 py-1 rounded-lg border border-primary-line tabular-nums">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-text bg-surface px-3 py-1 rounded-lg border border-primary-line tabular-nums">
               <FileSpreadsheet className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
               <span>
                 {formatStatNumber(totalOpenCount, lang)}{' '}
@@ -128,7 +128,7 @@ export function TendersSectorPage({
 
             <Link
               to="/blog/how-to-find-and-read-tender-notices-in-nepal-egp-basics"
-              className="text-xs font-semibold text-primary-dark hover:text-primary link-underline"
+              className="text-xs font-semibold text-primary-text hover:text-primary link-underline"
             >
               {copy.egpGuideLink}
             </Link>
@@ -165,11 +165,11 @@ export function TendersSectorPage({
           <div className="flex items-center justify-between text-xs sm:text-sm text-muted">
             <p className="tabular-nums">
               {copy.showingPage}{' '}
-              <span className="font-semibold text-[#1F2A37]">
+              <span className="font-semibold text-ink">
                 {formatStatNumber(safePage, lang)}
               </span>{' '}
               {lang === 'ne' ? '/' : copy.of}{' '}
-              <span className="font-semibold text-[#1F2A37]">
+              <span className="font-semibold text-ink">
                 {formatStatNumber(totalPages, lang)}
               </span>{' '}
               ({formatStatNumber(totalOpenCount, lang)}{' '}
@@ -208,7 +208,7 @@ export function TendersSectorPage({
       <RevealSection>
         <section className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
           <div className="ui-card p-6 space-y-4">
-            <h2 className="card-title text-primary-dark">{copy.otherSectorsTitle}</h2>
+            <h2 className="card-title text-primary-text">{copy.otherSectorsTitle}</h2>
             <div className="flex flex-wrap gap-2">
               {relatedSectors.map((sec) => {
                 const count = facetCounts?.tenderSectors[sec];
@@ -216,7 +216,7 @@ export function TendersSectorPage({
                   <Link
                     key={sec}
                     to={`/tenders/sector/${tenderSectorToSlug(sec)}`}
-                    className="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-soft border border-primary-line hover:border-primary/60 text-xs sm:text-sm font-medium text-primary-dark transition-all"
+                    className="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-soft border border-primary-line hover:border-primary/60 text-xs sm:text-sm font-medium text-primary-text transition-all"
                   >
                     <TenderSectorIcon
                       sector={sec}
@@ -236,13 +236,13 @@ export function TendersSectorPage({
           </div>
 
           <div className="ui-card p-6 space-y-4">
-            <h2 className="card-title text-primary-dark">{copy.exploreDistrictsTitle}</h2>
+            <h2 className="card-title text-primary-text">{copy.exploreDistrictsTitle}</h2>
             <div className="flex flex-wrap gap-2">
               {activeDistricts.map((d) => (
                 <Link
                   key={d.district}
                   to={`/jobs/location/${districtToSlug(d.district)}`}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-soft border border-primary-line hover:border-primary/60 text-xs sm:text-sm font-medium text-primary-dark transition-all"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-soft border border-primary-line hover:border-primary/60 text-xs sm:text-sm font-medium text-primary-text transition-all"
                 >
                   <MapPin className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
                   <span>{translateLocation(d.district, lang)}</span>

@@ -65,7 +65,7 @@ export function PanVerificationPanel({
           ) : (
             <ShieldAlert className="w-4 h-4 text-[#9A5B00] shrink-0" aria-hidden="true" />
           )}
-          <span className="text-xs font-bold uppercase tracking-wide text-primary-dark">
+          <span className="text-xs font-bold uppercase tracking-wide text-primary-text">
             Private PAN Verification (Admin Only)
           </span>
         </div>
@@ -92,13 +92,13 @@ export function PanVerificationPanel({
             <span className="text-xs font-medium text-muted">PAN Number:</span>
             {panNumber ? (
               <>
-                <code className="px-2.5 py-1 rounded-lg bg-white border border-primary-line font-mono text-sm font-bold text-primary-dark tracking-wider select-all">
+                <code className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line font-mono text-sm font-bold text-primary-text tracking-wider select-all">
                   {panNumber}
                 </code>
                 <button
                   type="button"
                   onClick={handleCopyPan}
-                  className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg bg-white hover:bg-primary-soft border border-primary-line text-xs font-semibold text-primary-dark cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg bg-surface hover:bg-primary-soft border border-primary-line text-xs font-semibold text-primary-text cursor-pointer transition-colors"
                 >
                   {copied ? (
                     <>
@@ -123,7 +123,7 @@ export function PanVerificationPanel({
               href={IRD_PAN_SEARCH_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg bg-primary-soft hover:bg-primary-tint border border-[#D4E6FA] text-xs font-semibold text-primary-dark transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg bg-primary-soft hover:bg-primary-tint border border-[#D4E6FA] text-xs font-semibold text-primary-text transition-colors"
             >
               <span>Check PAN on IRD</span>
               <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -134,13 +134,13 @@ export function PanVerificationPanel({
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
               {contactName && (
                 <span>
-                  Contact Person: <strong className="text-[#1F2A37]">{contactName}</strong>
+                  Contact Person: <strong className="text-ink">{contactName}</strong>
                 </span>
               )}
               {contactPhone && (
                 <span>
                   Phone:{' '}
-                  <strong className="text-[#1F2A37] tabular-nums">{contactPhone}</strong>
+                  <strong className="text-ink tabular-nums">{contactPhone}</strong>
                 </span>
               )}
             </div>
@@ -152,7 +152,7 @@ export function PanVerificationPanel({
         <div className="pt-1 border-t border-[#CBEAD7]/70 space-y-1.5">
           <label
             htmlFor={checkboxId}
-            className="inline-flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-primary-line hover:border-primary cursor-pointer select-none"
+            className="inline-flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-surface border border-primary-line hover:border-primary cursor-pointer select-none"
           >
             <input
               id={checkboxId}
@@ -162,7 +162,7 @@ export function PanVerificationPanel({
               onChange={(e) => onToggleVerified(e.target.checked)}
               className="w-4 h-4 accent-emerald-600 rounded shrink-0"
             />
-            <span className="text-sm font-semibold text-[#1F2A37]">
+            <span className="text-sm font-semibold text-ink">
               PAN verified
               {updatingVerified ? ' (saving...)' : ''}
             </span>

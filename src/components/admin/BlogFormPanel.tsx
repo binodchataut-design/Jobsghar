@@ -274,12 +274,12 @@ export function BlogFormPanel({
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-dark cursor-pointer self-start"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-text cursor-pointer self-start"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Blog articles</span>
         </button>
-        <h2 className="font-heading text-xl font-bold text-primary-dark">
+        <h2 className="font-heading text-xl font-bold text-primary-text">
           {isEditing ? 'Edit Blog Article' : 'New Blog Article'}
         </h2>
       </div>
@@ -297,7 +297,7 @@ export function BlogFormPanel({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <label htmlFor="blog-title" className="block text-sm font-medium text-[#1F2A37]">
+          <label htmlFor="blog-title" className="block text-sm font-medium text-ink">
             Article Title <span className="text-rose-600">*</span>
           </label>
           <input
@@ -307,15 +307,15 @@ export function BlogFormPanel({
             value={title}
             onChange={(e) => handleTitleChange(e.target.value)}
             placeholder="e.g., How to Write a CV in Nepal"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
           />
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="blog-slug" className="block text-sm font-medium text-[#1F2A37]">
+          <label htmlFor="blog-slug" className="block text-sm font-medium text-ink">
             URL Slug {isEditing ? '(locked for existing URLs)' : '(auto-generated)'}
           </label>
-          <div className="flex items-center rounded-xl bg-primary-soft border border-primary-line overflow-hidden focus-within:border-primary-hover focus-within:bg-white">
+          <div className="flex items-center rounded-xl bg-primary-soft border border-primary-line overflow-hidden focus-within:border-primary-hover focus-within:bg-surface">
             <span className="px-3 py-2.5 text-xs text-muted bg-[#F2F7FD] border-r border-primary-line shrink-0">
               /blog/
             </span>
@@ -330,7 +330,7 @@ export function BlogFormPanel({
                 setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-'));
               }}
               placeholder="how-to-write-a-cv-in-nepal"
-              className="w-full px-3 py-2.5 bg-transparent text-sm text-[#1F2A37] focus:outline-none disabled:opacity-65"
+              className="w-full px-3 py-2.5 bg-transparent text-sm text-ink focus:outline-none disabled:opacity-65"
             />
           </div>
         </div>
@@ -338,7 +338,7 @@ export function BlogFormPanel({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="space-y-1.5">
-          <label htmlFor="blog-category" className="block text-sm font-medium text-[#1F2A37]">
+          <label htmlFor="blog-category" className="block text-sm font-medium text-ink">
             Category <span className="text-rose-600">*</span>
           </label>
           <select
@@ -356,7 +356,7 @@ export function BlogFormPanel({
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="blog-author" className="block text-sm font-medium text-[#1F2A37]">
+          <label htmlFor="blog-author" className="block text-sm font-medium text-ink">
             Author Name <span className="text-rose-600">*</span>
           </label>
           <input
@@ -366,12 +366,12 @@ export function BlogFormPanel({
             value={authorName}
             onChange={(e) => setAuthorName(e.target.value)}
             placeholder="JobsGhar Team"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
           />
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="blog-date" className="block text-sm font-medium text-[#1F2A37]">
+          <label htmlFor="blog-date" className="block text-sm font-medium text-ink">
             Publish Date (AD) <span className="text-rose-600">*</span>
           </label>
           <input
@@ -379,7 +379,7 @@ export function BlogFormPanel({
             type="date"
             value={publishedAt}
             onChange={(e) => setPublishedAt(e.target.value)}
-            className="w-full px-3 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+            className="w-full px-3 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
           />
           {publishedBs && (
             <p className="text-xs font-medium text-primary tabular-nums">
@@ -389,7 +389,7 @@ export function BlogFormPanel({
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="blog-status" className="block text-sm font-medium text-[#1F2A37]">
+          <label htmlFor="blog-status" className="block text-sm font-medium text-ink">
             Status
           </label>
           <select
@@ -407,7 +407,7 @@ export function BlogFormPanel({
       {/* Excerpt */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <label htmlFor="blog-excerpt" className="block text-sm font-medium text-[#1F2A37]">
+          <label htmlFor="blog-excerpt" className="block text-sm font-medium text-ink">
             Short Excerpt / Meta Summary <span className="text-rose-600">*</span>
           </label>
           <span className="text-xs text-muted tabular-nums">{excerpt.length} / 400</span>
@@ -419,7 +419,7 @@ export function BlogFormPanel({
           value={excerpt}
           onChange={(e) => setExcerpt(e.target.value)}
           placeholder="Write a clear 1–2 sentence summary shown on blog cards and search snippets..."
-          className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+          className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
         />
       </div>
 
@@ -431,15 +431,15 @@ export function BlogFormPanel({
               <img
                 src={coverImageUrl}
                 alt="Cover preview"
-                className="w-24 h-14 rounded-xl object-cover border border-primary-line bg-white shrink-0"
+                className="w-24 h-14 rounded-xl object-cover border border-primary-line bg-surface shrink-0"
               />
             ) : (
-              <div className="w-24 h-14 rounded-xl border border-dashed border-primary-line bg-white flex items-center justify-center text-muted shrink-0">
+              <div className="w-24 h-14 rounded-xl border border-dashed border-primary-line bg-surface flex items-center justify-center text-muted shrink-0">
                 <BookOpen className="w-5 h-5" />
               </div>
             )}
             <div>
-              <p className="text-sm font-semibold text-[#1F2A37]">Cover Image (Optional)</p>
+              <p className="text-sm font-semibold text-ink">Cover Image (Optional)</p>
               <p className="text-xs text-muted">
                 Upload PNG/JPG/WebP (resized automatically to 1200px wide WebP under 150 KB) or
                 paste an https:// URL.
@@ -454,7 +454,7 @@ export function BlogFormPanel({
                 setCoverImageUrl('');
                 setCoverInfo('');
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-primary-line text-xs font-medium text-rose-600 hover:bg-rose-50 cursor-pointer self-start sm:self-center shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface border border-primary-line text-xs font-medium text-rose-600 hover:bg-rose-50 cursor-pointer self-start sm:self-center shrink-0"
             >
               <Trash2 className="w-3.5 h-3.5" />
               Remove cover
@@ -469,7 +469,7 @@ export function BlogFormPanel({
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
               coverMode === 'upload'
                 ? 'bg-primary-dark text-white'
-                : 'bg-white border border-primary-line text-[#1F2A37]'
+                : 'bg-surface border border-primary-line text-ink'
             }`}
           >
             <Upload className="w-3.5 h-3.5" />
@@ -481,7 +481,7 @@ export function BlogFormPanel({
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
               coverMode === 'link'
                 ? 'bg-primary-dark text-white'
-                : 'bg-white border border-primary-line text-[#1F2A37]'
+                : 'bg-surface border border-primary-line text-ink'
             }`}
           >
             <Link2 className="w-3.5 h-3.5" />
@@ -491,7 +491,7 @@ export function BlogFormPanel({
 
         {coverMode === 'upload' ? (
           <div className="space-y-2">
-            <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-primary-line hover:border-primary-hover text-sm font-medium text-primary-dark cursor-pointer">
+            <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface border border-primary-line hover:border-primary-hover text-sm font-medium text-primary-text cursor-pointer">
               <Upload className="w-4 h-4" />
               <span>{uploadingCover ? 'Optimizing & uploading...' : 'Choose PNG, JPG, or WebP'}</span>
               <input
@@ -516,7 +516,7 @@ export function BlogFormPanel({
               value={coverImageUrl}
               onChange={(e) => setCoverImageUrl(e.target.value)}
               placeholder="https://example.com/cover.webp"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
             />
           </div>
         )}
@@ -525,7 +525,7 @@ export function BlogFormPanel({
       {/* Article Body Editor with Live Preview */}
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <label htmlFor="blog-body" className="block text-sm font-medium text-[#1F2A37]">
+          <label htmlFor="blog-body" className="block text-sm font-medium text-ink">
             Article Body <span className="text-rose-600">*</span>
           </label>
           <div className="flex items-center gap-3 text-xs text-muted tabular-nums">
@@ -540,55 +540,55 @@ export function BlogFormPanel({
               <button
                 type="button"
                 onClick={() => insertBodySnippet('h2')}
-                className="px-2.5 py-1 rounded-lg bg-white border border-primary-line hover:border-primary-hover text-xs font-semibold text-primary-dark cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-semibold text-primary-text cursor-pointer"
               >
                 H2 ##
               </button>
               <button
                 type="button"
                 onClick={() => insertBodySnippet('h3')}
-                className="px-2.5 py-1 rounded-lg bg-white border border-primary-line hover:border-primary-hover text-xs font-semibold text-primary-dark cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-semibold text-primary-text cursor-pointer"
               >
                 H3 ###
               </button>
               <button
                 type="button"
                 onClick={() => insertBodySnippet('bold')}
-                className="px-2.5 py-1 rounded-lg bg-white border border-primary-line hover:border-primary-hover text-xs font-bold text-[#1F2A37] cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-bold text-ink cursor-pointer"
               >
                 Bold
               </button>
               <button
                 type="button"
                 onClick={() => insertBodySnippet('bullet')}
-                className="px-2.5 py-1 rounded-lg bg-white border border-primary-line hover:border-primary-hover text-xs font-medium text-[#1F2A37] cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-medium text-ink cursor-pointer"
               >
                 • Bullet
               </button>
               <button
                 type="button"
                 onClick={() => insertBodySnippet('numbered')}
-                className="px-2.5 py-1 rounded-lg bg-white border border-primary-line hover:border-primary-hover text-xs font-medium text-[#1F2A37] cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-medium text-ink cursor-pointer"
               >
                 1. Numbered
               </button>
               <button
                 type="button"
                 onClick={() => insertBodySnippet('link')}
-                className="px-2.5 py-1 rounded-lg bg-white border border-primary-line hover:border-primary-hover text-xs font-medium text-primary-dark cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-medium text-primary-text cursor-pointer"
               >
                 Link
               </button>
               <button
                 type="button"
                 onClick={() => insertBodySnippet('paragraph')}
-                className="px-2.5 py-1 rounded-lg bg-white border border-primary-line hover:border-primary-hover text-xs font-medium text-muted cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-medium text-muted cursor-pointer"
               >
                 Paragraph
               </button>
             </div>
 
-            <div className="inline-flex rounded-xl bg-white border border-primary-line p-0.5">
+            <div className="inline-flex rounded-xl bg-surface border border-primary-line p-0.5">
               <button
                 type="button"
                 onClick={() => setBodyMode('edit')}
@@ -619,10 +619,10 @@ export function BlogFormPanel({
               value={body}
               onChange={(e) => setBody(e.target.value)}
               placeholder="Write your article using ## Headings, ### Subheadings, **bold text**, - bullets, 1. numbered lists, and [link text](https://...)..."
-              className="w-full px-4 py-3.5 bg-white text-sm text-[#1F2A37] leading-relaxed focus:outline-none"
+              className="w-full px-4 py-3.5 bg-surface text-sm text-ink leading-relaxed focus:outline-none"
             />
           ) : (
-            <div className="bg-white p-5 sm:p-7 min-h-[320px] max-h-[560px] overflow-y-auto">
+            <div className="bg-surface p-5 sm:p-7 min-h-[320px] max-h-[560px] overflow-y-auto">
               {body.trim() ? (
                 <BlogArticleBody body={body} />
               ) : (
@@ -637,7 +637,7 @@ export function BlogFormPanel({
         <button
           type="button"
           onClick={onCancel}
-          className="px-5 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-[#1F2A37] cursor-pointer"
+          className="px-5 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-ink cursor-pointer"
         >
           Cancel
         </button>

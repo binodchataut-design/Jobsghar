@@ -1,6 +1,6 @@
 import { Briefcase, FileSpreadsheet, Search } from 'lucide-react';
 import { Link } from '../lib/router';
-import { IconBadge } from './IconBadge';
+import { IconPod } from './ui/icon-pod';
 
 export type EmptyStateVariant = 'tenders' | 'search' | 'jobs';
 
@@ -154,16 +154,18 @@ export function EmptyState({
     <div
       className={`group glass-card rounded-2xl px-6 py-10 sm:p-12 text-center space-y-4 ${className}`}
     >
-      <EmptyStateIllustration variant={variant} />
+      <div className="dark:opacity-90">
+        <EmptyStateIllustration variant={variant} />
+      </div>
 
       <div className="flex justify-center">
-        <IconBadge size="md" tone={variant === 'tenders' ? 'amber' : 'blue'}>
+        <IconPod size="lg" tone={variant === 'tenders' ? 'warm' : 'cool'}>
           {badgeIcon}
-        </IconBadge>
+        </IconPod>
       </div>
 
       <div className="space-y-1.5">
-        <p className={`font-heading text-xl font-bold text-[#1F2A37] ${langClass}`}>
+        <p className={`font-heading text-xl font-bold text-ink ${langClass}`}>
           {title}
         </p>
         <p className={`muted-text max-w-md mx-auto leading-relaxed ${langClass}`}>

@@ -24,7 +24,7 @@ import {
 import { TenderSectorIcon } from '../lib/domainIcons';
 import { FormattedText } from '../lib/richText';
 import { LazyIllustration } from '../components/LazyIllustration';
-import { IconBadge } from '../components/IconBadge';
+import { IconPod } from '../components/ui/icon-pod';
 
 export function TenderDetailPage({
   slug,
@@ -49,7 +49,7 @@ export function TenderDetailPage({
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
         <div className="ui-card p-10 text-center space-y-4">
           <LazyIllustration name="notFound" eager />
-          <h1 className="section-title text-primary-dark">{copy.notFoundTitle}</h1>
+          <h1 className="section-title text-primary-text">{copy.notFoundTitle}</h1>
           <p className="muted-text">{copy.notFoundBody}</p>
           <Link to="/tenders" className="btn-primary">
             <ArrowLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />{' '}
@@ -87,7 +87,7 @@ export function TenderDetailPage({
         <div className="mb-6">
           <Link
             to="/tenders"
-            className="group inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary-dark transition-colors"
+            className="group inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary-text transition-colors"
           >
             <ArrowLeft
               className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-0.5"
@@ -109,7 +109,7 @@ export function TenderDetailPage({
                 {tender.noticeSubtype && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className="px-2 py-0.5 rounded bg-primary-soft text-primary-dark text-xs font-bold uppercase">
+                    <span className="px-2 py-0.5 rounded bg-primary-soft text-primary-text text-xs font-bold uppercase">
                       {tender.noticeSubtype}
                     </span>
                   </>
@@ -125,7 +125,7 @@ export function TenderDetailPage({
               </div>
 
               {closed ? (
-                <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-50 text-rose-700">
+                <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300">
                   {copy.closed}
                 </span>
               ) : closingSoon ? (
@@ -137,7 +137,7 @@ export function TenderDetailPage({
 
             <h1 className="page-title text-2xl sm:text-3xl">{tender.title}</h1>
 
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[#1F2A37]">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink">
               <span className="inline-flex items-center gap-2 font-medium">
                 <Building2 className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
                 {tender.organization}
@@ -155,18 +155,18 @@ export function TenderDetailPage({
                   <Calendar className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
                   {copy.publishedDate}
                 </p>
-                <p className="text-sm font-semibold text-[#1F2A37]">{pub.primary}</p>
+                <p className="text-sm font-semibold text-ink">{pub.primary}</p>
                 {pub.secondary && <p className="text-xs text-primary">({pub.secondary})</p>}
               </div>
 
               <div className="rounded-2xl bg-primary-soft border border-primary-line p-4 space-y-1 tabular-nums">
-                <p className="text-xs font-medium text-primary-dark flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-primary-dark" strokeWidth={1.75} aria-hidden="true" />
+                <p className="text-xs font-medium text-primary-text flex items-center gap-1.5">
+                  <Calendar className="w-4 h-4 text-primary-text" strokeWidth={1.75} aria-hidden="true" />
                   {copy.closingDate}
                 </p>
-                <p className="text-sm font-bold text-primary-dark">{close.primary}</p>
+                <p className="text-sm font-bold text-primary-text">{close.primary}</p>
                 {close.secondary && (
-                  <p className="text-xs font-medium text-primary-dark/85">({close.secondary})</p>
+                  <p className="text-xs font-medium text-primary-text/85">({close.secondary})</p>
                 )}
               </div>
             </div>
@@ -174,29 +174,25 @@ export function TenderDetailPage({
             {tender.estimatedBudget && (
               <p className="text-sm text-muted tabular-nums">
                 {copy.estimatedValue}{' '}
-                <span className="font-semibold text-[#1F2A37]">{tender.estimatedBudget}</span>
+                <span className="font-semibold text-ink">{tender.estimatedBudget}</span>
               </p>
             )}
           </header>
 
           <section className="space-y-3.5">
-            <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-[#1F2A37]">
-              <IconBadge size="sm" tone="blue">
-                <FileText className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
-              </IconBadge>
+            <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-ink">
+              <IconPod size="md" tone="cool" icon={FileText} />
               <span>{copy.summaryHeading}</span>
             </h2>
             <FormattedText text={tender.description} />
           </section>
 
           <section className="space-y-3.5">
-            <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-[#1F2A37]">
-              <IconBadge size="sm" tone="teal">
-                <ListChecks className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
-              </IconBadge>
+            <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-ink">
+              <IconPod size="md" tone="cool" icon={ListChecks} />
               <span>{copy.eligibilityHeading}</span>
             </h2>
-            <ul className="space-y-2.5 list-disc pl-5 text-base text-[#1F2A37]/90 leading-relaxed">
+            <ul className="space-y-2.5 list-disc pl-5 text-base text-ink/90 leading-relaxed">
               {tender.eligibility.map((item, idx) => (
                 <li key={idx}>{item}</li>
               ))}
@@ -205,7 +201,7 @@ export function TenderDetailPage({
 
           {tender.documentLinks && tender.documentLinks.length > 0 && (
             <section className="rounded-2xl border border-primary-line bg-primary-soft p-5 space-y-2.5">
-              <h2 className="card-title text-primary-dark">{common.documentsHeading}</h2>
+              <h2 className="card-title text-primary-text">{common.documentsHeading}</h2>
               <ul className="space-y-2">
                 {tender.documentLinks
                   .filter((d) => /^(https?:\/\/|mailto:)/i.test(d.url))
@@ -215,7 +211,7 @@ export function TenderDetailPage({
                         href={docItem.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-start gap-2 text-sm font-medium text-primary hover:text-primary-dark underline underline-offset-2 break-all"
+                        className="inline-flex items-start gap-2 text-sm font-medium text-primary hover:text-primary-text underline underline-offset-2 break-all"
                       >
                         <ExternalLink
                           className="w-4 h-4 shrink-0 mt-0.5"
@@ -237,8 +233,8 @@ export function TenderDetailPage({
 
           <section className="bg-primary-soft rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="space-y-1">
-              <h2 className="card-title text-primary-dark">{copy.officialNoticeHeading}</h2>
-              <p className="text-sm text-[#1F2A37]/80">{copy.officialNoticeBody}</p>
+              <h2 className="card-title text-primary-text">{copy.officialNoticeHeading}</h2>
+              <p className="text-sm text-ink/80">{copy.officialNoticeBody}</p>
               {tender.accessNote && (
                 <p className="text-xs font-medium text-[#9A5B00]">{tender.accessNote}</p>
               )}
@@ -288,14 +284,14 @@ export function TenderDetailPage({
                 href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint active:scale-[0.98] text-primary-dark text-xs font-semibold transition-all"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint active:scale-[0.98] text-primary-text text-xs font-semibold transition-all"
               >
                 {common.facebook}
               </a>
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint active:scale-[0.98] text-primary-dark text-xs font-semibold transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint active:scale-[0.98] text-primary-text text-xs font-semibold transition-all cursor-pointer"
               >
                 {copied ? (
                   <Check className="w-4 h-4 text-emerald-700" strokeWidth={1.75} aria-hidden="true" />

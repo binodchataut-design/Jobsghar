@@ -152,12 +152,12 @@ export function ContactPage({
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
         <div className="md:col-span-5 space-y-5">
-          <div className="space-y-3 text-sm text-[#1F2A37] bg-primary-soft border border-primary-line rounded-2xl p-5">
+          <div className="space-y-3 text-sm text-ink bg-primary-soft border border-primary-line rounded-2xl p-5">
             <div className="flex items-center gap-2.5">
               <Mail className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <a
                 href={`mailto:${resolvedSettings.contactEmail}`}
-                className="link-underline hover:text-primary-dark break-all"
+                className="link-underline hover:text-primary-text break-all"
               >
                 {resolvedSettings.contactEmail}
               </a>
@@ -186,7 +186,7 @@ export function ContactPage({
             <div className="py-8 text-center space-y-4">
               <AnimatedCheckBadge />
               <SlideInBlock className="space-y-3">
-                <h2 className="font-heading text-xl font-bold text-primary-dark">
+                <h2 className="font-heading text-xl font-bold text-primary-text">
                   {copy.messageReceivedTitle}
                 </h2>
                 <p className="text-sm text-muted">
@@ -210,13 +210,13 @@ export function ContactPage({
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               {hasError && (
-                <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3">
+                <p className="text-xs text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 rounded-xl p-3">
                   {copy.contactError}
                 </p>
               )}
               <div>
                 <label
-                  className="block text-sm font-medium text-[#1F2A37] mb-1.5"
+                  className="block text-sm font-medium text-ink mb-1.5"
                   htmlFor="contact-name"
                 >
                   {copy.fullNameLabel}
@@ -227,12 +227,12 @@ export function ContactPage({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={copy.fullNamePlaceholder}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
                 />
               </div>
               <div>
                 <label
-                  className="block text-sm font-medium text-[#1F2A37] mb-1.5"
+                  className="block text-sm font-medium text-ink mb-1.5"
                   htmlFor="contact-email"
                 >
                   {copy.emailLabel}
@@ -243,12 +243,12 @@ export function ContactPage({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={copy.emailPlaceholder}
-                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
                 />
               </div>
               <div>
                 <label
-                  className="block text-sm font-medium text-[#1F2A37] mb-1.5"
+                  className="block text-sm font-medium text-ink mb-1.5"
                   htmlFor="contact-subject"
                 >
                   {copy.subjectLabel} <span className="text-xs text-muted font-normal">{common.optionalTag}</span>
@@ -259,12 +259,12 @@ export function ContactPage({
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder={copy.subjectPlaceholder}
-                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
                 />
               </div>
               <div>
                 <label
-                  className="block text-sm font-medium text-[#1F2A37] mb-1.5"
+                  className="block text-sm font-medium text-ink mb-1.5"
                   htmlFor="contact-msg"
                 >
                   {copy.messageLabel}
@@ -275,7 +275,7 @@ export function ContactPage({
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder={copy.messagePlaceholder}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
                 />
               </div>
               <button type="submit" className="btn-primary w-full">

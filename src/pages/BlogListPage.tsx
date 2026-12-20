@@ -99,20 +99,20 @@ export function BlogListPage({
         aria-label={common.breadcrumbAria}
         className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted"
       >
-        <Link to="/" className="hover:text-primary-dark transition-colors">
+        <Link to="/" className="hover:text-primary-text transition-colors">
           {common.home}
         </Link>
         <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         {activeCategory ? (
           <>
-            <Link to="/blog" className="hover:text-primary-dark transition-colors">
+            <Link to="/blog" className="hover:text-primary-text transition-colors">
               {common.blog}
             </Link>
             <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            <span className="font-medium text-primary-dark">{activeCategoryLabel}</span>
+            <span className="font-medium text-primary-text">{activeCategoryLabel}</span>
           </>
         ) : (
-          <span className="font-medium text-primary-dark">{common.blog}</span>
+          <span className="font-medium text-primary-text">{common.blog}</span>
         )}
       </nav>
 
@@ -134,7 +134,7 @@ export function BlogListPage({
             className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold active:scale-[0.98] transition-all ${
               !activeCategory
                 ? 'bg-primary-dark text-white'
-                : 'bg-white border border-primary-line text-primary-dark hover:bg-primary-soft'
+                : 'bg-surface border border-primary-line text-primary-text hover:bg-primary-soft'
             }`}
           >
             {copy.allArticles}
@@ -149,7 +149,7 @@ export function BlogListPage({
                 className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold active:scale-[0.98] transition-all ${
                   selected
                     ? 'bg-primary-dark text-white'
-                    : 'bg-white border border-primary-line text-primary-dark hover:bg-primary-soft'
+                    : 'bg-surface border border-primary-line text-primary-text hover:bg-primary-soft'
                 }`}
               >
                 {translateBlogCategory(cat, lang)}
@@ -179,7 +179,7 @@ export function BlogListPage({
             </Link>
             <Link
               to="/resume-builder"
-              className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 text-[#1F2A37] text-sm font-semibold transition-opacity"
+              className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 text-ink text-sm font-semibold transition-opacity"
             >
               {copy.buildYourCv}
             </Link>
@@ -221,7 +221,7 @@ export function BlogListPage({
                                 aria-hidden="true"
                               />
                             </span>
-                            <span className="text-[13px] font-semibold text-primary-dark">
+                            <span className="text-[13px] font-semibold text-primary-text">
                               {catLabel}
                             </span>
                           </div>
@@ -252,7 +252,7 @@ export function BlogListPage({
                           <h2 className="card-title">
                             <Link
                               to={`/blog/${post.slug}`}
-                              className="group-hover:text-primary-dark transition-colors"
+                              className="group-hover:text-primary-text transition-colors"
                             >
                               {post.title}
                             </Link>
@@ -274,7 +274,7 @@ export function BlogListPage({
                           </span>
                           <Link
                             to={`/blog/${post.slug}`}
-                            className="inline-flex items-center gap-1 font-semibold text-primary-dark hover:text-primary"
+                            className="inline-flex items-center gap-1 font-semibold text-primary-text hover:text-primary"
                           >
                             <span className="link-underline">{copy.readGuide}</span>
                             <ArrowRight

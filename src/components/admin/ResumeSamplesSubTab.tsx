@@ -133,14 +133,14 @@ export function ResumeSamplesSubTab({
   return (
     <div className="space-y-4">
       {/* Selector & Save Bar */}
-      <div className="bg-white rounded-2xl border border-primary-line p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-surface rounded-2xl border border-primary-line p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <div>
             <label className="block text-[11px] font-semibold text-[#5B6B7E] mb-1">Sector</label>
             <select
               value={sectorId}
               onChange={(e) => setSectorId(e.target.value as CvSectorId)}
-              className="min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-sm bg-white"
+              className="min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-sm bg-surface"
             >
               {CV_SECTORS.map((sec) => (
                 <option key={sec.id} value={sec.id}>
@@ -216,7 +216,7 @@ export function ResumeSamplesSubTab({
             </span>
             {dirty && <span className="text-xs font-semibold text-amber-700">Unsaved edits</span>}
           </div>
-          <div className="bg-white rounded-xl border border-[#D4E6FA] overflow-hidden shadow-sm mx-auto max-w-[440px]">
+          <div className="bg-surface rounded-xl border border-[#D4E6FA] overflow-hidden shadow-sm mx-auto max-w-[440px]">
             <div
               className="relative w-full overflow-hidden"
               style={{ aspectRatio: '794 / 1123' }}

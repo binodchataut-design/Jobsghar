@@ -99,13 +99,13 @@ function BigSwitchRow({
         <span
           className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
             checked && !disabled
-              ? 'bg-primary-soft text-primary-dark'
+              ? 'bg-primary-soft text-primary-text'
               : 'bg-slate-200/70 text-muted'
           }`}
         >
           {icon}
         </span>
-        <span className="text-sm font-semibold text-[#1F2A37] leading-[1.4] break-words">
+        <span className="text-sm font-semibold text-ink leading-[1.4] break-words">
           {label}
         </span>
       </label>
@@ -558,19 +558,19 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
         aria-label={common.breadcrumbAria}
         className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted"
       >
-        <Link to="/" className="inline-flex items-center min-h-[48px] -my-2 py-2 hover:text-primary-dark transition-colors">
+        <Link to="/" className="inline-flex items-center min-h-[48px] -my-2 py-2 hover:text-primary-text transition-colors">
           {common.home}
         </Link>
         <ChevronRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-        <Link to="/kaam" className="inline-flex items-center min-h-[48px] -my-2 py-2 hover:text-primary-dark transition-colors">
+        <Link to="/kaam" className="inline-flex items-center min-h-[48px] -my-2 py-2 hover:text-primary-text transition-colors">
           {navCopy.kaam}
         </Link>
         <ChevronRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-        <Link to="/kaam/employer" className="inline-flex items-center min-h-[48px] -my-2 py-2 hover:text-primary-dark transition-colors">
+        <Link to="/kaam/employer" className="inline-flex items-center min-h-[48px] -my-2 py-2 hover:text-primary-text transition-colors">
           {employerCopy.breadcrumb}
         </Link>
         <ChevronRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-        <span className="font-semibold text-primary-dark">{copy.breadcrumb}</span>
+        <span className="font-semibold text-primary-text">{copy.breadcrumb}</span>
       </nav>
 
       <div className="max-w-4xl mx-auto space-y-5">
@@ -595,24 +595,24 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
         {authError && (
           <div
             role="alert"
-            className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-900"
+            className="rounded-2xl border border-rose-200 bg-rose-50 dark:bg-rose-950/60 p-4 text-sm font-medium text-rose-900"
           >
             {authError}
           </div>
         )}
 
         {!authReady || (user && profileLoading) ? (
-          <div className="rounded-2xl border border-primary-line bg-white p-8 flex items-center justify-center gap-3 text-sm text-muted">
+          <div className="rounded-2xl border border-primary-line bg-surface p-8 flex items-center justify-center gap-3 text-sm text-muted">
             <Loader2 size={20} strokeWidth={1.75} className="animate-spin text-primary shrink-0" aria-hidden="true" />
             <span>{copy.checkingAuth}</span>
           </div>
         ) : !user ? (
-          <div className="rounded-2xl border border-primary-line bg-white p-6 sm:p-8 text-center space-y-4">
+          <div className="rounded-2xl border border-primary-line bg-surface p-6 sm:p-8 text-center space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center mx-auto">
               <Building2 size={20} strokeWidth={1.75} aria-hidden="true" />
             </div>
             <div className="space-y-1.5 max-w-md mx-auto">
-              <h2 className="font-heading text-lg font-bold text-primary-dark leading-[1.45]">
+              <h2 className="font-heading text-lg font-bold text-primary-text leading-[1.45]">
                 {copy.gateSignedOutTitleNe}
               </h2>
               <p className="text-sm text-muted leading-[1.6]">{copy.gateSignedOutBody}</p>
@@ -626,19 +626,19 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
               </Link>
               <Link
                 to="/kaam/post"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-primary-soft hover:bg-primary-tint text-primary-dark text-sm font-semibold transition-colors"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-primary-soft hover:bg-primary-tint text-primary-text text-sm font-semibold transition-colors"
               >
                 <span>जागिर पोस्ट गर्नुहोस्</span>
               </Link>
             </div>
           </div>
         ) : !profile ? (
-          <div className="rounded-2xl border border-primary-line bg-white p-6 sm:p-8 text-center space-y-4">
+          <div className="rounded-2xl border border-primary-line bg-surface p-6 sm:p-8 text-center space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-[#FEF7E8] border border-[#F5A623]/40 text-[#9A5B00] flex items-center justify-center mx-auto">
               <ShieldCheck size={20} strokeWidth={1.75} aria-hidden="true" />
             </div>
             <div className="space-y-1.5 max-w-md mx-auto">
-              <h2 className="font-heading text-lg font-bold text-primary-dark leading-[1.45]">
+              <h2 className="font-heading text-lg font-bold text-primary-text leading-[1.45]">
                 {copy.gateMissingTitle}
               </h2>
               <p className="text-sm text-muted leading-[1.6]">{copy.gateMissingBody}</p>
@@ -664,17 +664,17 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
         ) : (
           <div className="space-y-5">
             {/* 1. ONE Compact Summary Row */}
-            <section className="rounded-2xl border border-primary-line bg-white p-4 sm:p-5 space-y-3">
+            <section className="rounded-2xl border border-primary-line bg-surface p-4 sm:p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2.5 min-w-0">
-                  <span className="font-heading text-base sm:text-lg font-bold text-[#1F2A37] truncate">
+                  <span className="font-heading text-base sm:text-lg font-bold text-ink truncate">
                     {profile.businessName}
                   </span>
                   <StatusChip
                     tone={profile.verified ? 'verified' : 'pending'}
                     label={profile.verified ? 'PAN प्रमाणित' : 'PAN जाँचमा'}
                   />
-                  <span className="text-xs sm:text-sm font-semibold text-primary-dark tabular-nums">
+                  <span className="text-xs sm:text-sm font-semibold text-primary-text tabular-nums">
                     जागिर {toNepaliDigits(jobs.length)} · नयाँ इच्छुक {toNepaliDigits(newInterestsCount)}
                   </span>
                 </div>
@@ -682,7 +682,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <Link
                     to="/kaam/employer"
-                    className="inline-flex items-center justify-center min-h-[48px] px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-soft border border-primary-line text-xs sm:text-sm font-semibold text-primary-dark transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center min-h-[48px] px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-soft border border-primary-line text-xs sm:text-sm font-semibold text-primary-text transition-colors whitespace-nowrap"
                   >
                     {copy.businessProfileBtn}
                   </Link>
@@ -708,24 +708,24 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
             {jobsError && (
               <div
                 role="alert"
-                className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-900"
+                className="rounded-2xl border border-rose-200 bg-rose-50 dark:bg-rose-950/60 p-4 text-sm font-medium text-rose-900"
               >
                 {jobsError}
               </div>
             )}
 
             {jobsLoading ? (
-              <div className="rounded-2xl border border-primary-line bg-white p-8 flex items-center justify-center gap-3 text-sm text-muted">
+              <div className="rounded-2xl border border-primary-line bg-surface p-8 flex items-center justify-center gap-3 text-sm text-muted">
                 <Loader2 size={20} strokeWidth={1.75} className="animate-spin text-primary shrink-0" aria-hidden="true" />
                 <span>{copy.loadingJobs}</span>
               </div>
             ) : jobs.length === 0 ? (
-              <div className="rounded-2xl border border-primary-line bg-white p-7 sm:p-10 text-center space-y-4">
+              <div className="rounded-2xl border border-primary-line bg-surface p-7 sm:p-10 text-center space-y-4">
                 <div className="w-12 h-12 rounded-2xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center mx-auto">
                   <Briefcase size={20} strokeWidth={1.75} aria-hidden="true" />
                 </div>
                 <div className="space-y-1.5 max-w-md mx-auto">
-                  <h2 className="font-heading text-lg font-bold text-primary-dark">{copy.emptyTitle}</h2>
+                  <h2 className="font-heading text-lg font-bold text-primary-text">{copy.emptyTitle}</h2>
                   <p className="text-sm text-muted leading-[1.6]">{copy.emptyBody}</p>
                 </div>
                 <div>
@@ -787,12 +787,12 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                   return (
                     <article
                       key={job.id}
-                      className="rounded-2xl border border-primary-line bg-white p-4 sm:p-5 space-y-4"
+                      className="rounded-2xl border border-primary-line bg-surface p-4 sm:p-5 space-y-4"
                     >
                       {/* (a) Title + Status Badge + Meta Line */}
                       <div className="space-y-1.5">
                         <div className="flex flex-wrap items-start justify-between gap-2">
-                          <h3 className="font-heading text-base sm:text-lg font-bold text-[#1F2A37] leading-[1.4] break-words">
+                          <h3 className="font-heading text-base sm:text-lg font-bold text-ink leading-[1.4] break-words">
                             {job.title}
                           </h3>
                           <StatusChip tone={statusChipProps.tone} label={statusChipProps.label} />
@@ -817,7 +817,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
 
                       {/* (b) Stat Row: Interested Count + Days Left */}
                       <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-primary-line text-sm">
-                        <div className="flex items-center gap-2 font-semibold text-primary-dark tabular-nums">
+                        <div className="flex items-center gap-2 font-semibold text-primary-text tabular-nums">
                           {newJobInterestsCount > 0 && (
                             <span
                               className="inline-block w-2.5 h-2.5 rounded-full bg-primary shrink-0"
@@ -847,13 +847,13 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                           className={`rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-2 ${
                             feedback.tone === 'ok'
                               ? 'bg-emerald-50 border border-emerald-200 text-emerald-900'
-                              : 'bg-rose-50 border border-rose-200 text-rose-900'
+                              : 'bg-rose-50 dark:bg-rose-950/60 border border-rose-200 text-rose-900'
                           }`}
                         >
                           {feedback.tone === 'ok' ? (
                             <CheckCircle2 size={18} strokeWidth={1.75} className="text-emerald-700 shrink-0" aria-hidden="true" />
                           ) : (
-                            <XCircle size={18} strokeWidth={1.75} className="text-rose-700 shrink-0" aria-hidden="true" />
+                            <XCircle size={18} strokeWidth={1.75} className="text-rose-700 dark:text-rose-300 shrink-0" aria-hidden="true" />
                           )}
                           <span>{feedback.text}</span>
                         </div>
@@ -961,7 +961,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
 
                           <Link
                             to={`/jobs/${job.slug}`}
-                            className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2 rounded-xl border border-primary-line bg-white hover:bg-primary-soft text-primary-dark text-sm font-semibold transition-colors"
+                            className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft text-primary-text text-sm font-semibold transition-colors"
                           >
                             <ExternalLink size={18} strokeWidth={1.75} aria-hidden="true" />
                             <span>{copy.viewLiveJob}</span>
@@ -974,7 +974,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                         <div
                           role="alertdialog"
                           aria-label={copy.markFilledBtn}
-                          className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                          className="rounded-xl border border-rose-200 bg-rose-50 dark:bg-rose-950/60 p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
                         >
                           <p className="text-xs sm:text-sm font-semibold text-rose-900 leading-[1.45]">
                             {copy.confirmClosePrompt}
@@ -1012,7 +1012,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                           onClick={() =>
                             setOpenSettingsMap((prev) => ({ ...prev, [job.id]: !prev[job.id] }))
                           }
-                          className="w-full min-h-[48px] flex items-center justify-between gap-2 text-sm font-semibold text-primary-dark hover:text-primary cursor-pointer"
+                          className="w-full min-h-[48px] flex items-center justify-between gap-2 text-sm font-semibold text-primary-text hover:text-primary cursor-pointer"
                         >
                           <span className="inline-flex items-center gap-2">
                             <Settings size={20} strokeWidth={1.75} className="text-primary shrink-0" aria-hidden="true" />
@@ -1095,7 +1095,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                                 >
                                   <label
                                     htmlFor={`edit-phone-${job.id}`}
-                                    className="block text-sm font-semibold text-primary-dark"
+                                    className="block text-sm font-semibold text-primary-text"
                                   >
                                     {copy.phoneInputLabel}
                                   </label>
@@ -1147,7 +1147,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                                   )}
 
                                   {phoneError && (
-                                    <p role="alert" className="text-xs font-semibold text-rose-700">
+                                    <p role="alert" className="text-xs font-semibold text-rose-700 dark:text-rose-300">
                                       {phoneError}
                                     </p>
                                   )}
@@ -1173,14 +1173,14 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                                     noValidate
                                     className="space-y-3"
                                   >
-                                    <p className="text-xs sm:text-sm font-medium text-primary-dark">
+                                    <p className="text-xs sm:text-sm font-medium text-primary-text">
                                       परिवर्तन पछि जागिर फेरि जाँचमा जान्छ।
                                     </p>
 
                                     <div className="space-y-1.5">
                                       <label
                                         htmlFor={`edit-title-${job.id}`}
-                                        className="block text-xs sm:text-sm font-semibold text-primary-dark"
+                                        className="block text-xs sm:text-sm font-semibold text-primary-text"
                                       >
                                         जागिरको शीर्षक
                                       </label>
@@ -1199,7 +1199,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                                     <div className="space-y-1.5">
                                       <label
                                         htmlFor={`edit-desc-${job.id}`}
-                                        className="block text-xs sm:text-sm font-semibold text-primary-dark"
+                                        className="block text-xs sm:text-sm font-semibold text-primary-text"
                                       >
                                         विवरण
                                       </label>
@@ -1212,12 +1212,12 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                                           setEditDescription(e.target.value);
                                           setEditTextError('');
                                         }}
-                                        className="w-full px-3.5 py-2 rounded-xl bg-white border border-primary-line focus:border-primary focus:outline-none text-sm text-[#1F2A37]"
+                                        className="w-full px-3.5 py-2 rounded-xl bg-surface border border-primary-line focus:border-primary focus:outline-none text-sm text-ink"
                                       />
                                     </div>
 
                                     {editTextError && (
-                                      <p role="alert" className="text-xs font-semibold text-rose-700">
+                                      <p role="alert" className="text-xs font-semibold text-rose-700 dark:text-rose-300">
                                         {editTextError}
                                       </p>
                                     )}

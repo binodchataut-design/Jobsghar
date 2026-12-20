@@ -77,7 +77,7 @@ function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="bg-white rounded-2xl border border-primary-line shadow-[0_2px_12px_rgba(30,78,140,0.04)] overflow-hidden">
+    <section className="bg-surface rounded-2xl border border-primary-line shadow-[0_2px_12px_rgba(30,78,140,0.04)] overflow-hidden">
       <button
         type="button"
         onClick={onToggle}
@@ -375,7 +375,7 @@ export function CvLoksewaSections({
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div className="space-y-1">
-            <label htmlFor="lok-name-en" className="block text-xs font-medium text-[#1F2A37]">
+            <label htmlFor="lok-name-en" className="block text-xs font-medium text-ink">
               {ne ? 'पूरा नाम (अंग्रेजीमा)' : 'Full Name (English)'}
             </label>
             <input
@@ -384,12 +384,12 @@ export function CvLoksewaSections({
               value={cv.personal.fullName}
               onChange={(e) => updatePersonal('fullName', e.target.value)}
               placeholder={ne ? 'जस्तै: Sita Sharma' : 'e.g., Sita Sharma'}
-              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-surface"
             />
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="lok-name-ne" className="block text-xs font-medium text-[#1F2A37]">
+            <label htmlFor="lok-name-ne" className="block text-xs font-medium text-ink">
               {ne ? 'पूरा नाम (नेपाली / देवनागरीमा)' : 'पूरा नाम (नेपालीमा / Devanagari)'}
             </label>
             <input
@@ -398,12 +398,12 @@ export function CvLoksewaSections({
               value={gov.fullNameNepali}
               onChange={(e) => updateGov('fullNameNepali', e.target.value)}
               placeholder="जस्तै: सीता शर्मा"
-              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-surface"
             />
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="lok-headline" className="block text-xs font-medium text-[#1F2A37]">
+            <label htmlFor="lok-headline" className="block text-xs font-medium text-ink">
               {ne ? 'आवेदन दिने पद (ऐच्छिक)' : 'Applied Post / Position (Optional)'}
             </label>
             <input
@@ -416,12 +416,12 @@ export function CvLoksewaSections({
                   ? 'जस्तै: नायब सुब्बा / शाखा अधिकृत / लेखा अधिकृत'
                   : 'e.g., Nayab Subba / Section Officer / Accounts Officer'
               }
-              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-surface"
             />
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="lok-gender" className="block text-xs font-medium text-[#1F2A37]">
+            <label htmlFor="lok-gender" className="block text-xs font-medium text-ink">
               {ne ? 'लिङ्ग' : 'Gender (लिङ्ग)'}
             </label>
             <select
@@ -430,7 +430,7 @@ export function CvLoksewaSections({
               onChange={(e) =>
                 updateGov('gender', e.target.value as CvGovernmentDetails['gender'])
               }
-              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-surface"
             >
               <option value="">{ne ? 'लिङ्ग छान्नुहोस्' : 'Select gender'}</option>
               <option value="Male">{ne ? 'पुरुष' : 'Male / पुरुष'}</option>
@@ -441,7 +441,7 @@ export function CvLoksewaSections({
 
           {/* DOB AD <-> BS */}
           <div className="space-y-1">
-            <label htmlFor="lok-dob-ad" className="block text-xs font-medium text-[#1F2A37]">
+            <label htmlFor="lok-dob-ad" className="block text-xs font-medium text-ink">
               {ne ? 'जन्म मिति (ई.सं. · YYYY-MM-DD)' : 'Date of Birth (AD · YYYY-MM-DD)'}
             </label>
             <input
@@ -451,12 +451,12 @@ export function CvLoksewaSections({
                 /^\d{4}-\d{2}-\d{2}$/.test(cv.personal.dateOfBirth) ? cv.personal.dateOfBirth : ''
               }
               onChange={(e) => handleDobAdChange(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm tabular-nums focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm tabular-nums focus:outline-none focus:border-[#4A90D9] focus:bg-surface"
             />
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="lok-dob-bs" className="block text-xs font-medium text-[#1F2A37]">
+            <label htmlFor="lok-dob-bs" className="block text-xs font-medium text-ink">
               {ne ? 'जन्म मिति (वि.सं.)' : 'Date of Birth (BS · जन्म मिति वि.सं.)'}
             </label>
             <input
@@ -465,7 +465,7 @@ export function CvLoksewaSections({
               value={gov.dobBs}
               onChange={(e) => handleDobBsChange(e.target.value)}
               placeholder={ne ? 'YYYY-MM-DD (जस्तै 2054-01-05)' : 'YYYY-MM-DD (e.g. 2054-01-05)'}
-              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm tabular-nums focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm tabular-nums focus:outline-none focus:border-[#4A90D9] focus:bg-surface"
             />
           </div>
 
@@ -477,7 +477,7 @@ export function CvLoksewaSections({
 
           {/* Citizenship fields */}
           <div className="space-y-1">
-            <label htmlFor="lok-cit-no" className="block text-xs font-medium text-[#1F2A37]">
+            <label htmlFor="lok-cit-no" className="block text-xs font-medium text-ink">
               {ne ? 'नागरिकता नम्बर' : 'Citizenship Number (नागरिकता नं.)'}
             </label>
             <input
@@ -486,19 +486,19 @@ export function CvLoksewaSections({
               value={gov.citizenshipNumber}
               onChange={(e) => updateGov('citizenshipNumber', e.target.value)}
               placeholder={ne ? 'जस्तै: 27-01-74-01234' : 'e.g., 27-01-74-01234'}
-              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm tabular-nums focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm tabular-nums focus:outline-none focus:border-[#4A90D9] focus:bg-surface"
             />
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="lok-cit-dist" className="block text-xs font-medium text-[#1F2A37]">
+            <label htmlFor="lok-cit-dist" className="block text-xs font-medium text-ink">
               {ne ? 'नागरिकता जारी जिल्ला' : 'Citizenship Issuing District (जारी जिल्ला)'}
             </label>
             <select
               id="lok-cit-dist"
               value={gov.citizenshipDistrict}
               onChange={(e) => updateGov('citizenshipDistrict', e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-surface"
             >
               <option value="">{ne ? 'जारी जिल्ला छान्नुहोस्' : 'Select issuing district'}</option>
               {NEPAL_DISTRICTS.map((d) => (
@@ -510,7 +510,7 @@ export function CvLoksewaSections({
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="lok-cit-bs" className="block text-xs font-medium text-[#1F2A37]">
+            <label htmlFor="lok-cit-bs" className="block text-xs font-medium text-ink">
               {ne ? 'नागरिकता जारी मिति (वि.सं.)' : 'Citizenship Issue Date (BS · जारी मिति वि.सं.)'}
             </label>
             <input
@@ -519,12 +519,12 @@ export function CvLoksewaSections({
               value={gov.citizenshipIssueDateBs}
               onChange={(e) => handleCitBsChange(e.target.value)}
               placeholder={ne ? 'YYYY-MM-DD (जस्तै 2072-03-15)' : 'YYYY-MM-DD (e.g. 2072-03-15)'}
-              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm tabular-nums focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm tabular-nums focus:outline-none focus:border-[#4A90D9] focus:bg-surface"
             />
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="lok-cit-ad" className="block text-xs font-medium text-[#1F2A37]">
+            <label htmlFor="lok-cit-ad" className="block text-xs font-medium text-ink">
               {ne
                 ? 'नागरिकता जारी मिति (ई.सं. · स्वचालित)'
                 : 'Citizenship Issue Date (AD · Auto-synced)'}
@@ -538,7 +538,7 @@ export function CvLoksewaSections({
                   : ''
               }
               onChange={(e) => handleCitAdChange(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm tabular-nums focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm tabular-nums focus:outline-none focus:border-[#4A90D9] focus:bg-surface"
             />
           </div>
 
@@ -549,7 +549,7 @@ export function CvLoksewaSections({
           )}
 
           <div className="space-y-1">
-            <label htmlFor="lok-marital" className="block text-xs font-medium text-[#1F2A37]">
+            <label htmlFor="lok-marital" className="block text-xs font-medium text-ink">
               {ne ? 'वैवाहिक स्थिति' : 'Marital Status (वैवाहिक स्थिति)'}
             </label>
             <select
@@ -558,7 +558,7 @@ export function CvLoksewaSections({
               onChange={(e) =>
                 updateGov('maritalStatus', e.target.value as CvGovernmentDetails['maritalStatus'])
               }
-              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-surface"
             >
               <option value="">{ne ? 'वैवाहिक स्थिति छान्नुहोस्' : 'Select marital status'}</option>
               <option value="Single">{ne ? 'अविवाहित' : 'Single / अविवाहित'}</option>
@@ -570,7 +570,7 @@ export function CvLoksewaSections({
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="lok-nationality" className="block text-xs font-medium text-[#1F2A37]">
+            <label htmlFor="lok-nationality" className="block text-xs font-medium text-ink">
               {ne ? 'राष्ट्रियता' : 'Nationality (राष्ट्रियता)'}
             </label>
             <input
@@ -579,7 +579,7 @@ export function CvLoksewaSections({
               value={cv.personal.nationality}
               onChange={(e) => updatePersonal('nationality', e.target.value)}
               placeholder={ne ? 'नेपाली' : 'Nepali'}
-              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-surface"
             />
           </div>
         </div>
@@ -593,7 +593,7 @@ export function CvLoksewaSections({
                 : 'Passport-size Photo (Optional — leaves blank photo box if omitted)'}
             </span>
             {cv.personal.photoDataUrl && (
-              <label className="inline-flex items-center gap-2 text-xs text-[#1F2A37] cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs text-ink cursor-pointer">
                 <input
                   type="checkbox"
                   checked={cv.personal.showPhoto}
@@ -645,7 +645,7 @@ export function CvLoksewaSections({
 
         {/* Inclusion Fields (hidden behind toggle by default) */}
         <div className="pt-3 border-t border-[#F0F5FB] space-y-3">
-          <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#1F2A37] cursor-pointer">
+          <label className="inline-flex items-center gap-2 text-xs font-semibold text-ink cursor-pointer">
             <input
               type="checkbox"
               checked={gov.showInclusionFields}
@@ -662,7 +662,7 @@ export function CvLoksewaSections({
           {gov.showInclusionFields && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-primary-soft border border-primary-line">
               <div className="space-y-1">
-                <label htmlFor="lok-inclusion" className="block text-xs font-medium text-[#1F2A37]">
+                <label htmlFor="lok-inclusion" className="block text-xs font-medium text-ink">
                   {ne ? 'समावेशी समूह' : 'Ethnic / Inclusion Group (समावेशी समूह)'}
                 </label>
                 <input
@@ -675,13 +675,13 @@ export function CvLoksewaSections({
                       ? 'जस्तै: महिला, आदिवासी जनजाति, मधेसी, दलित, खुला'
                       : 'e.g., Women, Aadibasi Janajati, Madhesi, Dalit, Open'
                   }
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+                  className="w-full px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                 />
               </div>
               <div className="space-y-1">
                 <label
                   htmlFor="lok-disability"
-                  className="block text-xs font-medium text-[#1F2A37]"
+                  className="block text-xs font-medium text-ink"
                 >
                   {ne ? 'अपाङ्गता विवरण' : 'Disability Status (अपाङ्गता विवरण)'}
                 </label>
@@ -691,7 +691,7 @@ export function CvLoksewaSections({
                   value={gov.disabilityStatus}
                   onChange={(e) => updateGov('disabilityStatus', e.target.value)}
                   placeholder={ne ? 'जस्तै: छैन / सम्बन्धित वर्ग' : 'e.g., None / Applicable category'}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+                  className="w-full px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                 />
               </div>
             </div>
@@ -708,7 +708,7 @@ export function CvLoksewaSections({
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div className="space-y-1">
-            <label htmlFor="lok-father" className="block text-xs font-medium text-[#1F2A37]">
+            <label htmlFor="lok-father" className="block text-xs font-medium text-ink">
               {ne ? 'बुबाको नाम' : "Father's Name (बुबाको नाम)"}
             </label>
             <input
@@ -717,11 +717,11 @@ export function CvLoksewaSections({
               value={gov.fatherName}
               onChange={(e) => updateGov('fatherName', e.target.value)}
               placeholder={ne ? 'बुबाको पूरा नाम' : "Father's full name"}
-              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-surface"
             />
           </div>
           <div className="space-y-1">
-            <label htmlFor="lok-mother" className="block text-xs font-medium text-[#1F2A37]">
+            <label htmlFor="lok-mother" className="block text-xs font-medium text-ink">
               {ne ? 'आमाको नाम' : "Mother's Name (आमाको नाम)"}
             </label>
             <input
@@ -730,11 +730,11 @@ export function CvLoksewaSections({
               value={gov.motherName}
               onChange={(e) => updateGov('motherName', e.target.value)}
               placeholder={ne ? 'आमाको पूरा नाम' : "Mother's full name"}
-              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-surface"
             />
           </div>
           <div className="space-y-1">
-            <label htmlFor="lok-grandfather" className="block text-xs font-medium text-[#1F2A37]">
+            <label htmlFor="lok-grandfather" className="block text-xs font-medium text-ink">
               {ne ? 'बाजेको नाम' : "Grandfather's Name (बाजेको नाम)"}
             </label>
             <input
@@ -743,11 +743,11 @@ export function CvLoksewaSections({
               value={gov.grandfatherName}
               onChange={(e) => updateGov('grandfatherName', e.target.value)}
               placeholder={ne ? 'बाजेको पूरा नाम' : "Grandfather's full name"}
-              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-surface"
             />
           </div>
           <div className="space-y-1">
-            <label htmlFor="lok-spouse" className="block text-xs font-medium text-[#1F2A37]">
+            <label htmlFor="lok-spouse" className="block text-xs font-medium text-ink">
               {ne ? 'पति/पत्नीको नाम (ऐच्छिक)' : "Spouse's Name (पति/पत्नीको नाम · Optional)"}
             </label>
             <input
@@ -756,7 +756,7 @@ export function CvLoksewaSections({
               value={gov.spouseName}
               onChange={(e) => updateGov('spouseName', e.target.value)}
               placeholder={ne ? 'ऐच्छिक' : 'Optional'}
-              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-surface"
             />
           </div>
         </div>
@@ -780,7 +780,7 @@ export function CvLoksewaSections({
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div className="space-y-1">
-            <label htmlFor="lok-mobile" className="block text-xs font-medium text-[#1F2A37]">
+            <label htmlFor="lok-mobile" className="block text-xs font-medium text-ink">
               {ne ? 'मोबाइल नम्बर' : 'Mobile Number (मोबाइल नं.)'}
             </label>
             <input
@@ -789,11 +789,11 @@ export function CvLoksewaSections({
               value={cv.personal.phone}
               onChange={(e) => updatePersonal('phone', e.target.value)}
               placeholder="+977 9841000000"
-              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-surface"
             />
           </div>
           <div className="space-y-1">
-            <label htmlFor="lok-email" className="block text-xs font-medium text-[#1F2A37]">
+            <label htmlFor="lok-email" className="block text-xs font-medium text-ink">
               {ne ? 'इमेल ठेगाना' : 'Email Address (इमेल)'}
             </label>
             <input
@@ -802,7 +802,7 @@ export function CvLoksewaSections({
               value={cv.personal.email}
               onChange={(e) => updatePersonal('email', e.target.value)}
               placeholder="name@example.com"
-              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-surface"
             />
           </div>
         </div>
@@ -817,7 +817,7 @@ export function CvLoksewaSections({
               value={gov.permanentAddress.province}
               onChange={(e) => updateAddress('permanentAddress', { province: e.target.value })}
               aria-label={ne ? 'स्थायी प्रदेश' : 'Permanent Province'}
-              className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+              className="px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
             >
               <option value="">{ne ? 'प्रदेश' : 'Province'}</option>
               {NEPAL_PROVINCES.map((p) => (
@@ -830,7 +830,7 @@ export function CvLoksewaSections({
               value={gov.permanentAddress.district}
               onChange={(e) => updateAddress('permanentAddress', { district: e.target.value })}
               aria-label={ne ? 'स्थायी जिल्ला' : 'Permanent District'}
-              className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+              className="px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
             >
               <option value="">{ne ? 'जिल्ला' : 'District'}</option>
               {NEPAL_DISTRICTS.map((d) => (
@@ -845,7 +845,7 @@ export function CvLoksewaSections({
               onChange={(e) => updateAddress('permanentAddress', { localLevel: e.target.value })}
               placeholder={ne ? 'नगरपालिका / गाउँपालिका' : 'Municipality / Rural Mun.'}
               aria-label={ne ? 'स्थायी पालिका' : 'Permanent Local Level'}
-              className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+              className="px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -855,7 +855,7 @@ export function CvLoksewaSections({
               onChange={(e) => updateAddress('permanentAddress', { wardNo: e.target.value })}
               placeholder={ne ? 'वडा नं.' : 'Ward No. (वडा नं.)'}
               aria-label={ne ? 'स्थायी वडा नं.' : 'Permanent Ward Number'}
-              className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+              className="px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
             />
             <input
               type="text"
@@ -863,7 +863,7 @@ export function CvLoksewaSections({
               onChange={(e) => updateAddress('permanentAddress', { tole: e.target.value })}
               placeholder={ne ? 'टोल / गाउँ' : 'Tole / Village (टोल/गाउँ)'}
               aria-label={ne ? 'स्थायी टोल' : 'Permanent Tole'}
-              className="sm:col-span-2 px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+              className="sm:col-span-2 px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
             />
           </div>
         </div>
@@ -877,7 +877,7 @@ export function CvLoksewaSections({
             <button
               type="button"
               onClick={copyPermanentToTemporary}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-primary-line hover:border-[#4A90D9] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-[#4A90D9] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
             >
               <CopyCheck className="w-3.5 h-3.5" />
               <span>{ed.sameAsPermanent}</span>
@@ -888,7 +888,7 @@ export function CvLoksewaSections({
               value={gov.temporaryAddress.province}
               onChange={(e) => updateAddress('temporaryAddress', { province: e.target.value })}
               aria-label={ne ? 'अस्थायी प्रदेश' : 'Temporary Province'}
-              className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+              className="px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
             >
               <option value="">{ne ? 'प्रदेश' : 'Province'}</option>
               {NEPAL_PROVINCES.map((p) => (
@@ -901,7 +901,7 @@ export function CvLoksewaSections({
               value={gov.temporaryAddress.district}
               onChange={(e) => updateAddress('temporaryAddress', { district: e.target.value })}
               aria-label={ne ? 'अस्थायी जिल्ला' : 'Temporary District'}
-              className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+              className="px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
             >
               <option value="">{ne ? 'जिल्ला' : 'District'}</option>
               {NEPAL_DISTRICTS.map((d) => (
@@ -916,7 +916,7 @@ export function CvLoksewaSections({
               onChange={(e) => updateAddress('temporaryAddress', { localLevel: e.target.value })}
               placeholder={ne ? 'नगरपालिका / गाउँपालिका' : 'Municipality / Rural Mun.'}
               aria-label={ne ? 'अस्थायी पालिका' : 'Temporary Local Level'}
-              className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+              className="px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -926,7 +926,7 @@ export function CvLoksewaSections({
               onChange={(e) => updateAddress('temporaryAddress', { wardNo: e.target.value })}
               placeholder={ne ? 'वडा नं.' : 'Ward No. (वडा नं.)'}
               aria-label={ne ? 'अस्थायी वडा नं.' : 'Temporary Ward Number'}
-              className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+              className="px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
             />
             <input
               type="text"
@@ -934,7 +934,7 @@ export function CvLoksewaSections({
               onChange={(e) => updateAddress('temporaryAddress', { tole: e.target.value })}
               placeholder={ne ? 'टोल / मार्ग' : 'Tole / Street (टोल)'}
               aria-label={ne ? 'अस्थायी टोल' : 'Temporary Tole'}
-              className="sm:col-span-2 px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+              className="sm:col-span-2 px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
             />
           </div>
         </div>
@@ -998,7 +998,7 @@ export function CvLoksewaSections({
                       ? 'तह / उपाधि (SEE, +2, स्नातक, स्नातकोत्तर)'
                       : 'Level / Degree (SEE, +2, Bachelor, Master)'
                   }
-                  className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+                  className="px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                 />
                 <input
                   type="text"
@@ -1012,7 +1012,7 @@ export function CvLoksewaSections({
                     }))
                   }
                   placeholder={ed.institutionPh}
-                  className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+                  className="px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                 />
               </div>
 
@@ -1029,7 +1029,7 @@ export function CvLoksewaSections({
                     }))
                   }
                   placeholder={ne ? 'संकाय / मुख्य विषय' : 'Faculty / Major Subject'}
-                  className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+                  className="px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                 />
                 <input
                   type="text"
@@ -1043,7 +1043,7 @@ export function CvLoksewaSections({
                     }))
                   }
                   placeholder={ne ? 'उत्तीर्ण वर्ष (वि.सं. वा ई.सं.)' : 'Passed Year (BS or AD)'}
-                  className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+                  className="px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                 />
                 <input
                   type="text"
@@ -1057,7 +1057,7 @@ export function CvLoksewaSections({
                     }))
                   }
                   placeholder={ne ? 'श्रेणी / प्रतिशत / GPA' : 'Division / % / GPA'}
-                  className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+                  className="px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                 />
               </div>
             </div>
@@ -1165,7 +1165,7 @@ export function CvLoksewaSections({
                     }))
                   }
                   placeholder={ne ? 'तालिम प्रदायक संस्था' : 'Training Provider / Organization'}
-                  className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+                  className="px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                 />
                 <input
                   type="text"
@@ -1179,7 +1179,7 @@ export function CvLoksewaSections({
                     }))
                   }
                   placeholder={ne ? 'तालिमको विषय / शीर्षक' : 'Training Subject / Title'}
-                  className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+                  className="px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                 />
                 <input
                   type="text"
@@ -1195,7 +1195,7 @@ export function CvLoksewaSections({
                   placeholder={
                     ne ? 'अवधि / मिति (जस्तै: ३० दिन · २०८०)' : 'Duration / Date (e.g., 30 days · 2080)'
                   }
-                  className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+                  className="px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                 />
               </div>
             </div>
@@ -1270,7 +1270,7 @@ export function CvLoksewaSections({
                     )
                   }
                   placeholder={ne ? 'सहजीकरण गरिएको विषय' : 'Subject / Topic Facilitated'}
-                  className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+                  className="px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                 />
                 <input
                   type="text"
@@ -1284,7 +1284,7 @@ export function CvLoksewaSections({
                     )
                   }
                   placeholder={ne ? 'आयोजक संस्था / सहभागी' : 'Host Organization / Participants'}
-                  className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+                  className="px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                 />
                 <input
                   type="text"
@@ -1298,7 +1298,7 @@ export function CvLoksewaSections({
                     )
                   }
                   placeholder={ne ? 'अवधि / मिति (वि.सं. वा ई.सं.)' : 'Duration / Date (BS or AD)'}
-                  className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+                  className="px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                 />
                 <input
                   type="text"
@@ -1312,7 +1312,7 @@ export function CvLoksewaSections({
                     )
                   }
                   placeholder={ne ? 'स्थान' : 'Location'}
-                  className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+                  className="px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                 />
               </div>
             </div>
@@ -1394,7 +1394,7 @@ export function CvLoksewaSections({
                       }))
                     }
                     placeholder={ne ? 'संस्था / कार्यालयको नाम' : 'Organization / Office Name'}
-                    className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+                    className="px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                   />
                   <input
                     type="text"
@@ -1408,7 +1408,7 @@ export function CvLoksewaSections({
                       }))
                     }
                     placeholder={ne ? 'पद / तह' : 'Position / Level (पद/तह)'}
-                    className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+                    className="px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                   />
                   <input
                     type="text"
@@ -1426,7 +1426,7 @@ export function CvLoksewaSections({
                         ? 'सुरु – अन्त्य मिति वि.सं. वा ई.सं. (जस्तै: २०७९-०१-०१ देखि हालसम्म)'
                         : 'From – To Dates in BS or AD (e.g., 2079-01-01 to Present)'
                     }
-                    className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+                    className="px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                   />
                   <input
                     type="text"
@@ -1440,16 +1440,16 @@ export function CvLoksewaSections({
                       }))
                     }
                     placeholder={ne ? 'कार्यस्थल / जिल्ला' : 'Duty Station / District (कार्यस्थल)'}
-                    className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+                    className="px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                   />
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <label className="text-xs font-medium text-[#1F2A37]">{ed.serviceType}</label>
+                  <label className="text-xs font-medium text-ink">{ed.serviceType}</label>
                   {(['Government', 'Non-Government'] as const).map((sec) => (
                     <label
                       key={sec}
-                      className="inline-flex items-center gap-1.5 text-xs text-[#1F2A37] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs text-ink cursor-pointer"
                     >
                       <input
                         type="radio"
@@ -1495,7 +1495,7 @@ export function CvLoksewaSections({
                       ? 'सम्हालेका मुख्य जिम्मेवारीहरूको संक्षिप्त विवरण लेख्नुहोस्...'
                       : 'Concise summary of key responsibilities handled...'
                   }
-                  className="bg-white"
+                  className="bg-surface"
                 />
               </div>
             );
@@ -1578,7 +1578,7 @@ export function CvLoksewaSections({
                   }
                   placeholder={ed.languagePh}
                   aria-label={ed.languagesLabel}
-                  className="flex-1 px-3 py-1.5 rounded-lg bg-white border border-primary-line text-sm font-medium focus:outline-none focus:border-[#4A90D9]"
+                  className="flex-1 px-3 py-1.5 rounded-lg bg-surface border border-primary-line text-sm font-medium focus:outline-none focus:border-[#4A90D9]"
                 />
                 <ItemRowControls
                   index={idx}
@@ -1618,7 +1618,7 @@ export function CvLoksewaSections({
                           ),
                         }))
                       }
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-surface border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                     >
                       {CV_LANGUAGE_RATINGS.map((r) => (
                         <option key={r} value={r}>
@@ -1734,7 +1734,7 @@ export function CvLoksewaSections({
                   className="mt-0.5 rounded border-primary-line text-[#1E4E8C]"
                 />
                 <div className="text-xs leading-snug">
-                  <p className="font-medium text-[#1F2A37]">{att.labelNe}</p>
+                  <p className="font-medium text-ink">{att.labelNe}</p>
                   {!ne && <p className="text-[#5B6B7E]">{att.label}</p>}
                 </div>
               </label>
@@ -1743,7 +1743,7 @@ export function CvLoksewaSections({
         </div>
 
         <div className="pt-3 border-t border-[#F0F5FB] space-y-1">
-          <label htmlFor="lok-decl-date" className="block text-xs font-medium text-[#1F2A37]">
+          <label htmlFor="lok-decl-date" className="block text-xs font-medium text-ink">
             {ed.declarationDateLabel}
           </label>
           <input
@@ -1756,7 +1756,7 @@ export function CvLoksewaSections({
                 ? 'जस्तै: २०८३/०८/१६ वा खाली छोड्नुहोस्'
                 : 'e.g., २०८३/०८/१६ वा 2026-12-02 (or leave blank)'
             }
-            className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+            className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9] focus:bg-surface"
           />
         </div>
       </SectionCard>

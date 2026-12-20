@@ -74,7 +74,7 @@ export function SafetyPage() {
       {/* Core brand trust line */}
       <div className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-0.5">
-          <p className="font-heading text-base font-bold text-primary-dark leading-[1.45]">
+          <p className="font-heading text-base font-bold text-primary-text leading-[1.45]">
             कामदारले कहिल्यै पैसा तिर्नु पर्दैन।
           </p>
           <p className="text-xs sm:text-sm text-muted">
@@ -93,7 +93,7 @@ export function SafetyPage() {
       {/* Interactive Checklist */}
       <section className="ui-card p-5 sm:p-6 space-y-4">
         <div className="space-y-1">
-          <h2 className="font-heading text-lg font-bold text-primary-dark leading-[1.45]">
+          <h2 className="font-heading text-lg font-bold text-primary-text leading-[1.45]">
             संकेत जाँच गर्नुहोस् · Check warning signs
           </h2>
           <p className="text-xs sm:text-sm text-muted leading-[1.5]">
@@ -110,8 +110,8 @@ export function SafetyPage() {
                 key={id}
                 className={`flex items-start gap-3 min-h-[44px] px-3.5 py-3 rounded-xl border cursor-pointer transition-colors ${
                   checked
-                    ? 'bg-primary-soft border-primary text-primary-dark'
-                    : 'bg-white border-primary-line hover:bg-primary-soft text-[#1F2A37]'
+                    ? 'bg-primary-soft border-primary text-primary-text'
+                    : 'bg-surface border-primary-line hover:bg-primary-soft text-ink'
                 }`}
               >
                 <input
@@ -135,10 +135,10 @@ export function SafetyPage() {
         aria-live="polite"
         className={`rounded-2xl border p-5 space-y-2.5 ${
           risk === 'high'
-            ? 'bg-rose-50 border-rose-200 text-rose-900'
+            ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-200 text-rose-900'
             : risk === 'medium'
               ? 'bg-amber-50 border-amber-200 text-amber-900'
-              : 'bg-primary-soft/80 border-primary-line text-primary-dark'
+              : 'bg-primary-soft/80 border-primary-line text-primary-text'
         }`}
       >
         <div className="flex items-center gap-2.5">
@@ -174,8 +174,8 @@ export function SafetyPage() {
       </section>
 
       {/* Foreign employment guidance (no invented legal claims or URLs) */}
-      <section className="rounded-2xl border border-primary-line bg-white p-5 space-y-2">
-        <p className="text-sm font-semibold text-primary-dark leading-[1.5]">
+      <section className="rounded-2xl border border-primary-line bg-surface p-5 space-y-2">
+        <p className="text-sm font-semibold text-primary-text leading-[1.5]">
           विदेश रोजगारीको लागि सरकारी विभागमा एजेन्सीको इजाजतपत्र जाँच गर्नुहोस्।
         </p>
         <p className="text-xs sm:text-sm text-muted leading-[1.5]">
@@ -185,7 +185,7 @@ export function SafetyPage() {
         <div className="pt-2 flex flex-wrap gap-3">
           <Link
             to="/contact?subject=Report%20scam%20job"
-            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-primary-line bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-primary-dark transition-colors"
+            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-primary-line bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-primary-text transition-colors"
           >
             <Flag className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             <span>शंकास्पद जागिर रिपोर्ट गर्नुहोस् / Report a suspicious job</span>

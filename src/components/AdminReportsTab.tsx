@@ -22,7 +22,7 @@ const REASON_LABELS: Record<ScamReportReason, string> = {
 
 const STATUS_BADGE_STYLES: Record<ScamReportStatus, string> = {
   new: 'bg-rose-50 text-rose-800 border-rose-200',
-  checked: 'bg-primary-soft text-primary-dark border-primary-line',
+  checked: 'bg-primary-soft text-primary-text border-primary-line',
   action_taken: 'bg-emerald-50 text-emerald-800 border-emerald-200',
 };
 
@@ -103,7 +103,7 @@ export function AdminReportsTab({ jobs }: { jobs: Job[] }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-heading text-xl font-bold text-primary-dark flex items-center gap-2">
+          <h2 className="font-heading text-xl font-bold text-primary-text flex items-center gap-2">
             <Flag className="w-5 h-5 text-primary" strokeWidth={1.75} aria-hidden="true" />
             <span>Scam Reports ({reports.length})</span>
           </h2>
@@ -115,7 +115,7 @@ export function AdminReportsTab({ jobs }: { jobs: Job[] }) {
           type="button"
           onClick={() => void loadReports()}
           disabled={loading}
-          className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-[#D4E6FA] bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-primary-dark disabled:opacity-60 cursor-pointer"
+          className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-[#D4E6FA] bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-primary-text disabled:opacity-60 cursor-pointer"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
           <span>Refresh Reports</span>
@@ -129,12 +129,12 @@ export function AdminReportsTab({ jobs }: { jobs: Job[] }) {
       )}
 
       {loading ? (
-        <div className="rounded-2xl border border-primary-line bg-white p-8 flex items-center justify-center gap-2 text-sm text-muted">
+        <div className="rounded-2xl border border-primary-line bg-surface p-8 flex items-center justify-center gap-2 text-sm text-muted">
           <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
           <span>Loading reports...</span>
         </div>
       ) : reports.length === 0 ? (
-        <div className="rounded-2xl border border-primary-line bg-white p-8 text-center text-sm text-muted">
+        <div className="rounded-2xl border border-primary-line bg-surface p-8 text-center text-sm text-muted">
           No scam reports found.
         </div>
       ) : (
@@ -153,7 +153,7 @@ export function AdminReportsTab({ jobs }: { jobs: Job[] }) {
             return (
               <div
                 key={r.id}
-                className="rounded-2xl border border-primary-line bg-white p-4 sm:p-5 space-y-3"
+                className="rounded-2xl border border-primary-line bg-surface p-4 sm:p-5 space-y-3"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="space-y-1 min-w-0">
@@ -163,7 +163,7 @@ export function AdminReportsTab({ jobs }: { jobs: Job[] }) {
                       >
                         {r.status}
                       </span>
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-soft text-primary-dark">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-soft text-primary-text">
                         {REASON_LABELS[r.reason]}
                       </span>
                       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-primary-soft text-slate-700">
@@ -175,11 +175,11 @@ export function AdminReportsTab({ jobs }: { jobs: Job[] }) {
                         </span>
                       )}
                     </div>
-                    <h3 className="font-heading text-base font-bold text-[#1F2A37] break-words">
+                    <h3 className="font-heading text-base font-bold text-ink break-words">
                       {r.jobTitle || '(No title)'}
                     </h3>
                     <p className="text-sm text-muted">
-                      Company: <span className="font-medium text-[#1F2A37]">{r.company || '—'}</span>
+                      Company: <span className="font-medium text-ink">{r.company || '—'}</span>
                       {' · '}
                       <span>{createdLabel}</span>
                     </p>
@@ -193,7 +193,7 @@ export function AdminReportsTab({ jobs }: { jobs: Job[] }) {
                       onChange={(e) =>
                         void handleStatusChange(r.id, e.target.value as ScamReportStatus)
                       }
-                      className="min-h-[40px] rounded-xl border border-primary-line bg-white px-3 py-1.5 text-xs font-semibold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="min-h-[40px] rounded-xl border border-primary-line bg-surface px-3 py-1.5 text-xs font-semibold text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       <option value="new">new</option>
                       <option value="checked">checked</option>
@@ -201,7 +201,7 @@ export function AdminReportsTab({ jobs }: { jobs: Job[] }) {
                     </select>
                     <Link
                       to={jobLink}
-                      className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl border border-primary-line bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-primary-dark"
+                      className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl border border-primary-line bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-primary-text"
                     >
                       <span>View job</span>
                       <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -220,10 +220,10 @@ export function AdminReportsTab({ jobs }: { jobs: Job[] }) {
 
                 {(r.details || r.reporterPhone) && (
                   <div className="rounded-xl bg-primary-soft border border-primary-line px-3.5 py-2.5 text-xs sm:text-sm space-y-1">
-                    {r.details && <p className="text-[#1F2A37] whitespace-pre-wrap break-words">{r.details}</p>}
+                    {r.details && <p className="text-ink whitespace-pre-wrap break-words">{r.details}</p>}
                     {r.reporterPhone && (
                       <p className="text-muted">
-                        Reporter phone: <span className="font-mono text-[#1F2A37]">{r.reporterPhone}</span>
+                        Reporter phone: <span className="font-mono text-ink">{r.reporterPhone}</span>
                       </p>
                     )}
                   </div>

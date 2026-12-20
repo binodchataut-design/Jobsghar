@@ -32,8 +32,8 @@ export function CallHoursPicker({
   return (
     <div className="space-y-2.5 rounded-xl border border-primary-line bg-primary-soft p-3.5 sm:p-4">
       <div className="flex items-center gap-2">
-        <Clock className="w-4 h-4 text-primary-dark shrink-0" strokeWidth={1.75} aria-hidden="true" />
-        <span className="text-sm font-semibold text-[#1F2A37] leading-[1.45]">
+        <Clock className="w-4 h-4 text-primary-text shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <span className="text-sm font-semibold text-ink leading-[1.45]">
           फोन उठाउने समय / Call hours
         </span>
       </div>
@@ -46,7 +46,7 @@ export function CallHoursPicker({
           className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer disabled:opacity-55 ${
             isRecommended
               ? 'bg-primary text-on-primary border-primary'
-              : 'bg-white text-primary-dark border-primary-line hover:bg-primary-soft'
+              : 'bg-surface text-primary-text border-primary-line hover:bg-primary-soft'
           }`}
         >
           बिहान ८ देखि बेलुका ८ (सिफारिस)
@@ -59,7 +59,7 @@ export function CallHoursPicker({
           className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer disabled:opacity-55 ${
             isOffice
               ? 'bg-primary text-on-primary border-primary'
-              : 'bg-white text-primary-dark border-primary-line hover:bg-primary-soft'
+              : 'bg-surface text-primary-text border-primary-line hover:bg-primary-soft'
           }`}
         >
           बिहान ९ देखि साँझ ६
@@ -76,7 +76,7 @@ export function CallHoursPicker({
           className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer disabled:opacity-55 ${
             isCustom
               ? 'bg-primary text-on-primary border-primary'
-              : 'bg-white text-primary-dark border-primary-line hover:bg-primary-soft'
+              : 'bg-surface text-primary-text border-primary-line hover:bg-primary-soft'
           }`}
         >
           आफैँ छान्नुहोस्
@@ -88,7 +88,7 @@ export function CallHoursPicker({
           <div>
             <label
               htmlFor={`${idPrefix}-from`}
-              className="block text-xs font-semibold text-[#1F2A37] mb-1 leading-[1.4]"
+              className="block text-xs font-semibold text-ink mb-1 leading-[1.4]"
             >
               सुरु हुने समय / From
             </label>
@@ -97,7 +97,7 @@ export function CallHoursPicker({
               disabled={disabled}
               value={fromMin}
               onChange={(e) => onChange(Number(e.target.value), toMin)}
-              className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white border border-primary-line text-sm text-[#1F2A37] focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-surface border border-primary-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary"
             >
               {STEP_MINUTES.map((m) => (
                 <option key={m} value={m}>
@@ -109,7 +109,7 @@ export function CallHoursPicker({
           <div>
             <label
               htmlFor={`${idPrefix}-to`}
-              className="block text-xs font-semibold text-[#1F2A37] mb-1 leading-[1.4]"
+              className="block text-xs font-semibold text-ink mb-1 leading-[1.4]"
             >
               अन्त्य हुने समय / To
             </label>
@@ -118,7 +118,7 @@ export function CallHoursPicker({
               disabled={disabled}
               value={toMin}
               onChange={(e) => onChange(fromMin, Number(e.target.value))}
-              className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white border border-primary-line text-sm text-[#1F2A37] focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-surface border border-primary-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary"
             >
               {STEP_MINUTES.map((m) => (
                 <option key={m} value={m}>

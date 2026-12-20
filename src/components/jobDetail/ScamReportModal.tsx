@@ -123,7 +123,7 @@ export default function ScamReportModal({
             <div className="min-w-0">
               <h2
                 id="scam-report-modal-title"
-                className="font-heading text-base sm:text-lg font-bold text-primary-dark leading-[1.4]"
+                className="font-heading text-base sm:text-lg font-bold text-primary-text leading-[1.4]"
               >
                 यो जागिर रिपोर्ट गर्नुहोस्
               </h2>
@@ -134,13 +134,13 @@ export default function ScamReportModal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="min-h-[44px] min-w-[44px] rounded-xl inline-flex items-center justify-center text-muted hover:text-primary-dark hover:bg-primary-soft transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="min-h-[44px] min-w-[44px] rounded-xl inline-flex items-center justify-center text-muted hover:text-primary-text hover:bg-primary-soft transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="rounded-xl bg-primary-soft/70 border border-primary-line px-3.5 py-2.5 text-xs sm:text-sm text-primary-dark leading-[1.5]">
+        <div className="rounded-xl bg-primary-soft/70 border border-primary-line px-3.5 py-2.5 text-xs sm:text-sm text-primary-text leading-[1.5]">
           कामदारले कहिल्यै पैसा तिर्नु पर्दैन।
         </div>
 
@@ -149,7 +149,7 @@ export default function ScamReportModal({
             <div className="w-12 h-12 rounded-full bg-primary-soft text-primary mx-auto flex items-center justify-center">
               <CheckCircle2 className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
             </div>
-            <p className="font-heading text-lg font-bold text-primary-dark leading-[1.45]">
+            <p className="font-heading text-lg font-bold text-primary-text leading-[1.45]">
               धन्यवाद। हामी जाँच गर्छौं।
             </p>
             <p className="text-sm text-muted">Thank you. We will review this report.</p>
@@ -175,7 +175,7 @@ export default function ScamReportModal({
             </div>
 
             <fieldset className="space-y-2">
-              <legend className="text-sm font-semibold text-[#1F2A37] leading-[1.45]">
+              <legend className="text-sm font-semibold text-ink leading-[1.45]">
                 रिपोर्टको कारण छान्नुहोस् <span className="text-xs font-normal text-muted">(Reason)</span>
               </legend>
               <div className="space-y-2">
@@ -187,8 +187,8 @@ export default function ScamReportModal({
                       key={key}
                       className={`flex items-start gap-3 min-h-[44px] px-3 py-2.5 rounded-xl border cursor-pointer transition-colors ${
                         selected
-                          ? 'bg-primary-soft border-primary text-primary-dark'
-                          : 'bg-white border-primary-line hover:bg-primary-soft text-[#1F2A37]'
+                          ? 'bg-primary-soft border-primary text-primary-text'
+                          : 'bg-surface border-primary-line hover:bg-primary-soft text-ink'
                       }`}
                     >
                       <input
@@ -214,7 +214,7 @@ export default function ScamReportModal({
             <div className="space-y-1.5">
               <label
                 htmlFor="scam-report-details"
-                className="block text-sm font-semibold text-[#1F2A37] leading-[1.45]"
+                className="block text-sm font-semibold text-ink leading-[1.45]"
               >
                 थप विवरण (ऐच्छिक){' '}
                 <span className="text-xs font-normal text-muted">· Details (optional)</span>
@@ -226,14 +226,14 @@ export default function ScamReportModal({
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}
                 placeholder="के भयो लेख्नुहोस्... / What happened?"
-                className="w-full rounded-xl border border-primary-line bg-white px-3.5 py-2.5 text-sm text-[#1F2A37] placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="w-full rounded-xl border border-primary-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="scam-report-phone"
-                className="block text-sm font-semibold text-[#1F2A37] leading-[1.45]"
+                className="block text-sm font-semibold text-ink leading-[1.45]"
               >
                 तपाईंको फोन नम्बर (ऐच्छिक){' '}
                 <span className="text-xs font-normal text-muted">· Your phone (optional)</span>

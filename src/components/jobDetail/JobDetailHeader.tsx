@@ -243,7 +243,7 @@ export function JobDetailHeader({
             <div>
               <Link
                 to={categoryPath}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-dark transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-text transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
               >
                 <JobCategoryIcon category={job.category} size={16} />
                 <span>{translatedCategory}</span>
@@ -264,11 +264,11 @@ export function JobDetailHeader({
                     />
                   )}
                   <div className="min-w-0 flex-1 space-y-1.5 pt-0.5">
-                    <h1 className="font-heading text-2xl sm:text-3xl font-bold text-primary-dark leading-snug text-balance break-words">
+                    <h1 className="font-heading text-2xl sm:text-3xl font-bold text-primary-text leading-snug text-balance break-words">
                       {job.title}
                     </h1>
                     <div className="flex flex-wrap items-center gap-2 min-w-0">
-                      <p className="text-base sm:text-lg font-medium text-[#1F2A37] break-words">
+                      <p className="text-base sm:text-lg font-medium text-ink break-words">
                         {job.company}
                       </p>
                       {isKaam && job.panVerified === true && (
@@ -321,7 +321,7 @@ export function JobDetailHeader({
                     id={trustPopoverId}
                     role="dialog"
                     aria-label={copy.reviewedByBadge}
-                    className="absolute left-0 top-full mt-2 z-30 w-72 max-w-[calc(100vw-3rem)] rounded-xl border border-[#CBEAD7] bg-white p-3.5 text-xs leading-relaxed text-[#1F2A37] shadow-lg"
+                    className="absolute left-0 top-full mt-2 z-30 w-72 max-w-[calc(100vw-3rem)] rounded-xl border border-[#CBEAD7] bg-surface p-3.5 text-xs leading-relaxed text-ink shadow-lg"
                   >
                     {copy.reviewedByPopover}
                   </div>
@@ -336,7 +336,7 @@ export function JobDetailHeader({
               )}
 
               {fresh && (
-                <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold bg-primary-soft text-primary-dark whitespace-nowrap">
+                <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold bg-primary-soft text-primary-text whitespace-nowrap">
                   {copy.newBadge}
                 </span>
               )}
@@ -439,7 +439,7 @@ export function JobDetailHeader({
                       {fact.label}
                     </dt>
                     <dd
-                      className={`mt-0.5 text-xs sm:text-sm font-semibold text-[#1F2A37] break-words ${
+                      className={`mt-0.5 text-xs sm:text-sm font-semibold text-ink break-words ${
                         fact.tabular ? 'tabular-nums' : ''
                       } ${lang === 'ne' ? 'leading-[1.45]' : 'leading-snug'}`}
                     >
@@ -463,7 +463,7 @@ export function JobDetailHeader({
                     {benefits.map((key) => (
                       <span
                         key={key}
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 bg-primary-soft border border-[#C5DDF7] text-xs font-semibold text-primary-dark ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 bg-primary-soft border border-[#C5DDF7] text-xs font-semibold text-primary-text ${
                           lang === 'ne' ? 'leading-[1.4]' : ''
                         }`}
                       >
@@ -488,12 +488,12 @@ export function JobDetailHeader({
                 {copy.applicationDeadlineLabel}
               </p>
               {showOpenUntilFilled ? (
-                <p className="font-heading text-lg font-bold text-primary-dark">
+                <p className="font-heading text-lg font-bold text-primary-text">
                   {copy.openUntilFilled}
                 </p>
               ) : (
                 <div className="space-y-0.5">
-                  <p className="font-heading text-lg font-bold text-primary-dark tabular-nums">
+                  <p className="font-heading text-lg font-bold text-primary-text tabular-nums">
                     {deadlineDual.primary}
                   </p>
                   {deadlineDual.secondary && (
@@ -566,8 +566,8 @@ export function JobDetailHeader({
                 onClick={onToggleSave}
                 className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl border text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
                   saved
-                    ? 'bg-primary-soft border-primary text-primary-dark'
-                    : 'bg-white border-primary-line hover:border-primary hover:bg-primary-soft text-[#1F2A37]'
+                    ? 'bg-primary-soft border-primary text-primary-text'
+                    : 'bg-surface border-primary-line hover:border-primary hover:bg-primary-soft text-ink'
                 }`}
               >
                 <Heart
@@ -587,7 +587,7 @@ export function JobDetailHeader({
                   aria-haspopup="menu"
                   aria-controls={shareMenuId}
                   onClick={handleShareButtonClick}
-                  className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-primary-line hover:border-primary hover:bg-primary-soft text-[#1F2A37] text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                  className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-surface border border-primary-line hover:border-primary hover:bg-primary-soft text-ink text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                 >
                   <Share2 className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>{copy.shareBtn}</span>
@@ -598,7 +598,7 @@ export function JobDetailHeader({
                     id={shareMenuId}
                     role="menu"
                     aria-label={copy.shareMenuAria}
-                    className="absolute right-0 top-full mt-2 z-30 w-52 max-w-[calc(100vw-3rem)] rounded-xl border border-primary-line bg-white p-1.5 shadow-lg space-y-0.5"
+                    className="absolute right-0 top-full mt-2 z-30 w-52 max-w-[calc(100vw-3rem)] rounded-xl border border-primary-line bg-surface p-1.5 shadow-lg space-y-0.5"
                   >
                     <a
                       role="menuitem"
@@ -614,7 +614,7 @@ export function JobDetailHeader({
                         });
                         setShareMenuOpen(false);
                       }}
-                      className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-primary-soft hover:text-primary-dark transition-colors"
+                      className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-ink hover:bg-primary-soft hover:text-primary-text transition-colors"
                     >
                       <span className="text-emerald-700 shrink-0">
                         <WhatsAppIcon />
@@ -634,7 +634,7 @@ export function JobDetailHeader({
                         });
                         setShareMenuOpen(false);
                       }}
-                      className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-primary-soft hover:text-primary-dark transition-colors"
+                      className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-ink hover:bg-primary-soft hover:text-primary-text transition-colors"
                     >
                       <span className="text-violet-800 shrink-0">
                         <ViberIcon />
@@ -656,9 +656,9 @@ export function JobDetailHeader({
                         });
                         setShareMenuOpen(false);
                       }}
-                      className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-primary-soft hover:text-primary-dark transition-colors"
+                      className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-ink hover:bg-primary-soft hover:text-primary-text transition-colors"
                     >
-                      <span className="text-primary-dark shrink-0">
+                      <span className="text-primary-text shrink-0">
                         <FacebookIcon />
                       </span>
                       <span>{common.facebook}</span>
@@ -670,7 +670,7 @@ export function JobDetailHeader({
                       onClick={() => {
                         onCopyLink();
                       }}
-                      className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-primary-soft hover:text-primary-dark transition-colors cursor-pointer text-left"
+                      className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-ink hover:bg-primary-soft hover:text-primary-text transition-colors cursor-pointer text-left"
                     >
                       {copied ? (
                         <Check
@@ -697,7 +697,7 @@ export function JobDetailHeader({
                           window.print();
                         }
                       }}
-                      className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-primary-soft hover:text-primary-dark transition-colors cursor-pointer text-left"
+                      className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-ink hover:bg-primary-soft hover:text-primary-text transition-colors cursor-pointer text-left"
                     >
                       <Printer
                         className="w-4 h-4 text-muted shrink-0"

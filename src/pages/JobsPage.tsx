@@ -266,7 +266,7 @@ export function JobsPage({
             e.preventDefault();
             syncUrl({ q, category, location, type: jobType, level: experienceLevel });
           }}
-          className="flex items-center gap-2 rounded-2xl border border-primary-line bg-white/90 p-2"
+          className="flex items-center gap-2 rounded-2xl glass-card p-2"
         >
           <div className="relative flex-1 min-w-0">
             <Search
@@ -295,18 +295,18 @@ export function JobsPage({
       </div>
 
       {/* Filters Card */}
-      <div className="relative overflow-hidden rounded-2xl border border-primary-line bg-[linear-gradient(135deg,#FFFFFF_0%,#F6FAFF_62%,#FFFDF7_100%)] shadow-[0_6px_22px_rgba(0,1,94,0.07)] p-2.5 sm:p-3 mb-5">
+      <div className="relative overflow-hidden rounded-2xl glass-card p-2.5 sm:p-3 mb-5">
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-[linear-gradient(90deg,#0038A8_0%,var(--color-primary-hover)_52%,#F5A623_100%)]"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full bg-[#FEF3C7]/60"
+          className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full bg-[#FEF3C7]/60 dark:opacity-15"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -left-8 -bottom-8 w-28 h-28 rounded-full bg-primary-tint/50"
+          className="pointer-events-none absolute -left-8 -bottom-8 w-28 h-28 rounded-full bg-primary-tint/50 dark:opacity-15"
         />
 
         <div className="relative z-10 grid grid-cols-2 lg:grid-cols-8 gap-2">
@@ -315,8 +315,8 @@ export function JobsPage({
           <div
             className={`col-span-1 lg:col-span-2 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${
               category
-                ? 'bg-[#F0F7FF] border-primary/60 shadow-[0_2px_8px_rgba(0,1,94,0.1)]'
-                : 'bg-white/95 border-primary-line hover:border-[#9CC3EC] shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
+                ? 'bg-primary-soft border-primary/60 shadow-[0_2px_8px_rgba(0,1,94,0.1)]'
+                : 'bg-surface/90 border-primary-line hover:border-primary/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
             }`}
           >
             <span
@@ -333,7 +333,7 @@ export function JobsPage({
                 syncUrl({ q, category: val, location, type: jobType, level: experienceLevel });
               }}
               aria-label={copy.categoryAria}
-              className="w-full min-w-0 min-h-[44px] appearance-none bg-transparent text-[13px] sm:text-sm font-medium text-[#1F2A37] focus:outline-none cursor-pointer truncate"
+              className="w-full min-w-0 min-h-[44px] appearance-none bg-transparent text-[13px] sm:text-sm font-medium text-ink focus:outline-none cursor-pointer truncate"
             >
               <option value="">{copy.allCategories}</option>
               {JOB_CATEGORIES.filter((c) => c !== 'Skilled & Field').map((c) => (
@@ -354,7 +354,7 @@ export function JobsPage({
             className={`col-span-1 lg:col-span-2 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${
               location
                 ? 'bg-emerald-50/70 border-emerald-500/60 shadow-[0_2px_8px_rgba(16,185,129,0.1)]'
-                : 'bg-white/95 border-primary-line hover:border-[#9CC3EC] shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
+                : 'bg-surface/90 border-primary-line hover:border-primary/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
             }`}
           >
             <span
@@ -371,7 +371,7 @@ export function JobsPage({
                 syncUrl({ q, category, location: val, type: jobType, level: experienceLevel });
               }}
               aria-label={copy.districtAria}
-              className="w-full min-w-0 min-h-[44px] appearance-none bg-transparent text-[13px] sm:text-sm font-medium text-[#1F2A37] focus:outline-none cursor-pointer truncate"
+              className="w-full min-w-0 min-h-[44px] appearance-none bg-transparent text-[13px] sm:text-sm font-medium text-ink focus:outline-none cursor-pointer truncate"
             >
               <option value="">{copy.allDistricts}</option>
               <option value="Nepal">{common.nationwide}</option>
@@ -393,7 +393,7 @@ export function JobsPage({
             className={`col-span-1 lg:col-span-2 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${
               jobType
                 ? 'bg-[#FFF9ED] border-[#F5A623]/75 shadow-[0_2px_8px_rgba(245,166,35,0.12)]'
-                : 'bg-white/95 border-primary-line hover:border-[#9CC3EC] shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
+                : 'bg-surface/90 border-primary-line hover:border-primary/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
             }`}
           >
             <span
@@ -410,7 +410,7 @@ export function JobsPage({
                 syncUrl({ q, category, location, type: val, level: experienceLevel });
               }}
               aria-label={copy.jobTypeAria}
-              className="w-full min-w-0 min-h-[44px] appearance-none bg-transparent text-[13px] sm:text-sm font-medium text-[#1F2A37] focus:outline-none cursor-pointer truncate"
+              className="w-full min-w-0 min-h-[44px] appearance-none bg-transparent text-[13px] sm:text-sm font-medium text-ink focus:outline-none cursor-pointer truncate"
             >
               <option value="">{copy.allJobTypes}</option>
               {JOB_TYPES.map((t) => (
@@ -431,7 +431,7 @@ export function JobsPage({
             className={`col-span-1 lg:col-span-2 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${
               experienceLevel
                 ? 'bg-indigo-50/70 border-indigo-400/70 shadow-[0_2px_8px_rgba(99,102,241,0.1)]'
-                : 'bg-white/95 border-primary-line hover:border-[#9CC3EC] shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
+                : 'bg-surface/90 border-primary-line hover:border-primary/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
             }`}
           >
             <span
@@ -448,7 +448,7 @@ export function JobsPage({
                 syncUrl({ q, category, location, type: jobType, level: val });
               }}
               aria-label={copy.experienceAria}
-              className="w-full min-w-0 min-h-[44px] appearance-none bg-transparent text-[13px] sm:text-sm font-medium text-[#1F2A37] focus:outline-none cursor-pointer truncate"
+              className="w-full min-w-0 min-h-[44px] appearance-none bg-transparent text-[13px] sm:text-sm font-medium text-ink focus:outline-none cursor-pointer truncate"
             >
               <option value="">{copy.allExperience}</option>
               {EXPERIENCE_LEVELS.map((lvl) => (
@@ -473,21 +473,21 @@ export function JobsPage({
       <JobsQuickTabs activeCategory={category as JobCategory | ''} />
 
       {/* Slim Kaam Redirect Callout */}
-      <div className="mb-5 rounded-2xl bg-[#F0FDF9] border border-[#0F766E]/25 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div className="mb-5 rounded-2xl glass-card-featured px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-8 h-8 rounded-lg bg-[#0F766E] text-white flex items-center justify-center shrink-0">
-            <Phone className="w-4 h-4" aria-hidden="true" />
+          <span className="icon-pod icon-pod-warm h-8 w-8 rounded-lg shrink-0" aria-hidden="true">
+            <Phone className="w-4 h-4" strokeWidth={1.75} />
           </span>
-          <p className="text-xs sm:text-sm font-medium text-[#1F2A37] leading-[1.45]">
+          <p className="text-xs sm:text-sm font-medium text-ink leading-[1.45]">
             {copy.kaamNoticePrompt}
           </p>
         </div>
         <Link
           to="/kaam"
-          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-4 py-1.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors"
+          className="btn-accent !min-h-[38px] !px-4 !py-1.5 text-xs sm:text-sm shrink-0"
         >
           <span>{copy.kaamNoticeCta}</span>
-          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
         </Link>
       </div>
 
@@ -521,7 +521,7 @@ export function JobsPage({
           <button
             type="button"
             onClick={handleClear}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-dark active:scale-[0.98] transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-text active:scale-[0.98] transition-all cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             <span className="link-underline">{copy.resetFilters}</span>

@@ -72,7 +72,7 @@ function FieldLabel({
 }) {
   return (
     <label htmlFor={htmlFor} className="block">
-      <span className="block text-base font-bold text-[#1F2A37] leading-[1.45] tracking-normal">
+      <span className="block text-base font-bold text-ink leading-[1.45] tracking-normal">
         {ne}
         {required && (
           <span className="text-rose-600 ml-1" aria-hidden="true">
@@ -147,7 +147,7 @@ export function KaamEmployerBusinessFields({
             onClearError('phone');
           }}
           placeholder={copy.phonePlaceholder}
-          className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37] tabular-nums"
+          className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus:bg-surface focus:border-primary focus:outline-none text-sm sm:text-base text-ink tabular-nums"
         />
         {fieldErrors.phone && (
           <p role="alert" className="text-xs font-semibold text-rose-700">
@@ -177,7 +177,7 @@ export function KaamEmployerBusinessFields({
             onClearError('businessName');
           }}
           placeholder={copy.businessNamePlaceholder}
-          className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
+          className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus:bg-surface focus:border-primary focus:outline-none text-sm sm:text-base text-ink"
         />
         {nepaliTypingEnabled && (
           <NepaliTypingPreview
@@ -209,7 +209,7 @@ export function KaamEmployerBusinessFields({
             onClearError('contactName');
           }}
           placeholder={copy.contactNamePlaceholder}
-          className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
+          className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus:bg-surface focus:border-primary focus:outline-none text-sm sm:text-base text-ink"
         />
         {nepaliTypingEnabled && (
           <NepaliTypingPreview
@@ -243,7 +243,7 @@ export function KaamEmployerBusinessFields({
               onClearError('panNumber');
             }}
             placeholder={copy.panPlaceholder}
-            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37] font-mono tabular-nums"
+            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus:bg-surface focus:border-primary focus:outline-none text-sm sm:text-base text-ink font-mono tabular-nums"
           />
           <p className="text-xs text-muted leading-[1.45]">{copy.panHelper}</p>
           {fieldErrors.panNumber && (
@@ -263,7 +263,7 @@ export function KaamEmployerBusinessFields({
               onChange((f) => ({ ...f, district: val }));
               onClearError('district');
             }}
-            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
+            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus:bg-surface focus:border-primary focus:outline-none text-sm sm:text-base text-ink"
           >
             <option value="">{copy.districtPlaceholder}</option>
             {NEPAL_DISTRICTS.map((d) => (

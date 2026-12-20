@@ -54,9 +54,9 @@ export function PaginationNav({
       {currentPage > 1 && (
         <Link
           to={buildPaginatedHref(basePath, currentPage - 1, extraQuery)}
-          className="inline-flex items-center gap-1 min-h-[40px] px-3.5 py-2 rounded-xl border border-primary-line bg-white/85 hover:bg-primary-soft text-xs sm:text-sm font-semibold text-primary transition-colors"
+          className="inline-flex items-center gap-1 min-h-[40px] px-3.5 py-2 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft text-xs sm:text-sm font-semibold text-primary-text transition-colors"
         >
-          <ChevronLeft className="w-4 h-4" />
+          <ChevronLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
           <span>{common.previous}</span>
         </Link>
       )}
@@ -78,7 +78,7 @@ export function PaginationNav({
               className={`min-w-[40px] h-10 px-3 inline-flex items-center justify-center rounded-xl text-xs sm:text-sm font-semibold tabular-nums transition-colors ${
                 active
                   ? 'bg-primary text-on-primary shadow-sm'
-                  : 'border border-primary-line bg-white hover:bg-primary-soft text-primary-dark'
+                  : 'border border-primary-line bg-surface hover:bg-primary-soft text-primary-text'
               }`}
             >
               {formatStatNumber(p, lang)}
@@ -90,10 +90,10 @@ export function PaginationNav({
       {currentPage < totalPages && (
         <Link
           to={buildPaginatedHref(basePath, currentPage + 1, extraQuery)}
-          className="inline-flex items-center gap-1 min-h-[40px] px-3.5 py-2 rounded-xl border border-primary-line bg-white hover:bg-primary-soft text-xs sm:text-sm font-semibold text-primary-dark transition-colors"
+          className="inline-flex items-center gap-1 min-h-[40px] px-3.5 py-2 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft text-xs sm:text-sm font-semibold text-primary-text transition-colors"
         >
           <span>{common.next}</span>
-          <ChevronRight className="w-4 h-4" />
+          <ChevronRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
         </Link>
       )}
     </nav>

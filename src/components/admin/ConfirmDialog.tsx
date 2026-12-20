@@ -27,7 +27,7 @@ export function ConfirmDialog({
 
   const iconBg =
     variant === 'primary'
-      ? 'bg-primary-soft text-primary-dark'
+      ? 'bg-primary-soft text-primary-text'
       : variant === 'warning'
         ? 'bg-[#FEF3DC] text-[#9A5B00]'
         : 'bg-rose-50 text-rose-600';
@@ -46,13 +46,13 @@ export function ConfirmDialog({
       aria-labelledby="confirm-dialog-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs"
     >
-      <div className="w-full max-w-md bg-white rounded-2xl border border-primary-line shadow-xl p-6 space-y-5">
+      <div className="w-full max-w-md bg-surface rounded-2xl border border-primary-line shadow-xl p-6 space-y-5">
         <div className="flex items-start gap-3.5">
           <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconBg}`}>
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div className="space-y-1">
-            <h3 id="confirm-dialog-title" className="font-heading text-lg font-bold text-[#1F2A37]">
+            <h3 id="confirm-dialog-title" className="font-heading text-lg font-bold text-ink">
               {title}
             </h3>
             <p className="text-sm text-muted leading-relaxed">{message}</p>
@@ -64,7 +64,7 @@ export function ConfirmDialog({
             type="button"
             disabled={busy}
             onClick={onCancel}
-            className="px-4 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-[#1F2A37] cursor-pointer disabled:opacity-50"
+            className="px-4 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-ink cursor-pointer disabled:opacity-50"
           >
             {cancelLabel}
           </button>

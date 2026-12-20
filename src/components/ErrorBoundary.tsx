@@ -41,8 +41,8 @@ export class ErrorBoundary extends React.Component<
       const lang = getCurrentLanguage();
       const copy = SITE_COPY[lang].errorBoundary;
       return (
-        <div className="max-w-2xl mx-auto my-16 p-8 bg-white rounded-2xl border border-primary-line shadow-sm text-center space-y-4">
-          <h1 className="section-title text-primary-dark">{copy.title}</h1>
+        <div className="max-w-2xl mx-auto my-16 p-8 bg-surface rounded-2xl border border-primary-line shadow-sm text-center space-y-4">
+          <h1 className="section-title text-primary-text">{copy.title}</h1>
           <p className="muted-text">{copy.description}</p>
           <a href="/" className="btn-primary">
             {copy.backHome}

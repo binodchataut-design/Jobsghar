@@ -892,26 +892,26 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
 
     return (
       <div className="page-container py-10 sm:py-14">
-        <div className="max-w-2xl mx-auto rounded-2xl border border-primary-line bg-white p-6 sm:p-10 text-center space-y-6">
+        <div className="max-w-2xl mx-auto rounded-2xl border border-primary-line bg-surface p-6 sm:p-10 text-center space-y-6">
           <div className="flex justify-center">
             <AnimatedCheckBadge />
           </div>
 
           <SlideInBlock className="space-y-3">
-            <h1 className="font-heading text-xl sm:text-2xl font-bold text-primary-dark leading-[1.45] tracking-normal">
+            <h1 className="font-heading text-xl sm:text-2xl font-bold text-primary-text leading-[1.45] tracking-normal">
               {submittedJob.status === 'pending'
                 ? 'तपाईंको जागिर जाँचका लागि पठाइयो। तपाईंको PAN प्रमाणित भएपछि जागिर देखिन्छ।'
                 : copy.successTitleNe}
             </h1>
             {submittedJob.status === 'pending' && (
-              <p className="text-sm sm:text-base text-[#1F2A37] leading-[1.6]">
+              <p className="text-sm sm:text-base text-ink leading-[1.6]">
                 जागिर पाएपछि बन्द गर्न वा परिवर्तन गर्न &apos;मेरो जागिर व्यवस्थापन&apos; मा आफ्नो मोबाइल
                 नम्बर र पासवर्डले जानुहोस्।
               </p>
             )}
-            <div className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm font-semibold text-primary-dark">
+            <div className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm font-semibold text-primary-text">
               <span>{copy.referenceLabel}</span>
-              <span className="font-mono font-bold text-[#1F2A37]">
+              <span className="font-mono font-bold text-ink">
                 {submittedJob.referenceNumber}
               </span>
             </div>
@@ -926,7 +926,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
               className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-5 text-left space-y-3"
             >
               <div className="space-y-0.5 text-center">
-                <p className="font-heading text-sm sm:text-base font-bold text-primary-dark leading-[1.45] tracking-normal">
+                <p className="font-heading text-sm sm:text-base font-bold text-primary-text leading-[1.45] tracking-normal">
                   {copy.shareHeadingNe}
                 </p>
               </div>
@@ -971,7 +971,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 <button
                   type="button"
                   onClick={() => void handleCopyShareLink()}
-                  className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 py-2 rounded-xl bg-white border border-primary-line hover:border-primary text-primary-dark text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                  className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 py-2 rounded-xl bg-surface border border-primary-line hover:border-primary text-primary-text text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
                 >
                   {linkCopied ? (
                     <Check size={20} strokeWidth={1.75} className="text-emerald-700 shrink-0" aria-hidden="true" />
@@ -1051,7 +1051,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
               </span>
               <Link
                 to="/post-job"
-                className="inline-flex items-center gap-1.5 min-h-[48px] -my-2 px-3 py-1.5 rounded-xl bg-white border border-primary-line text-xs font-semibold text-primary-dark hover:border-primary transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-[48px] -my-2 px-3 py-1.5 rounded-xl bg-surface border border-primary-line text-xs font-semibold text-primary-text hover:border-primary transition-colors"
               >
                 <ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" />
                 <span>{copy.backToChooser}</span>
@@ -1063,14 +1063,14 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
         {authError && (
           <div
             role="alert"
-            className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900 font-medium leading-[1.5]"
+            className="rounded-2xl border border-rose-200 bg-rose-50 dark:bg-rose-950/60 p-4 text-sm text-rose-900 font-medium leading-[1.5]"
           >
             {authError}
           </div>
         )}
 
         {!authReady || (user && profileLoading) ? (
-          <div className="rounded-2xl border border-primary-line bg-white p-8 flex items-center justify-center gap-3 text-sm text-muted">
+          <div className="rounded-2xl border border-primary-line bg-surface p-8 flex items-center justify-center gap-3 text-sm text-muted">
             <Loader2 size={20} strokeWidth={1.75} className="animate-spin text-primary shrink-0" aria-hidden="true" />
             <span>{copy.checkingAccount}</span>
           </div>
@@ -1078,24 +1078,24 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="rounded-2xl border border-primary-line bg-white p-4 sm:p-7 space-y-5"
+            className="rounded-2xl border border-primary-line bg-surface p-4 sm:p-7 space-y-5"
           >
             {/* Progress Header */}
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm font-semibold">
                 {!hasSignedInProfile && (
                   <>
-                    <span className={step === 1 ? 'text-primary-dark font-bold' : 'text-muted'}>
+                    <span className={step === 1 ? 'text-primary-text font-bold' : 'text-muted'}>
                       १ व्यवसाय
                     </span>
                     <span aria-hidden="true" className="text-muted">·</span>
                   </>
                 )}
-                <span className={step === 2 ? 'text-primary-dark font-bold' : 'text-muted'}>
+                <span className={step === 2 ? 'text-primary-text font-bold' : 'text-muted'}>
                   २ काम
                 </span>
                 <span aria-hidden="true" className="text-muted">·</span>
-                <span className={step === 3 ? 'text-primary-dark font-bold' : 'text-muted'}>
+                <span className={step === 3 ? 'text-primary-text font-bold' : 'text-muted'}>
                   ३ सम्पर्क
                 </span>
               </div>
@@ -1112,7 +1112,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
               <div className="rounded-2xl border border-primary-line bg-primary-soft p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0 space-y-0.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-heading text-sm sm:text-base font-bold text-[#1F2A37] break-words">
+                    <p className="font-heading text-sm sm:text-base font-bold text-ink break-words">
                       {profile.businessName}
                     </p>
                     {profile.verified ? (
@@ -1137,7 +1137,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <Link
                     to="/kaam/employer/jobs"
-                    className="inline-flex items-center justify-center min-h-[48px] px-3.5 py-2 rounded-xl bg-white border border-primary-line hover:border-primary text-primary-dark text-xs font-semibold transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center min-h-[48px] px-3.5 py-2 rounded-xl bg-surface border border-primary-line hover:border-primary text-primary-text text-xs font-semibold transition-colors whitespace-nowrap"
                   >
                     मेरो जागिर व्यवस्थापन
                   </Link>
@@ -1145,7 +1145,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                     type="button"
                     disabled={authBusy}
                     onClick={() => void handleSignOut()}
-                    className="inline-flex items-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl bg-white hover:bg-primary-soft border border-primary-line text-xs font-semibold text-primary-dark cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl bg-surface hover:bg-primary-soft border border-primary-line text-xs font-semibold text-primary-text cursor-pointer shrink-0"
                   >
                     <LogOut size={16} strokeWidth={1.75} aria-hidden="true" />
                     <span>{SITE_COPY[lang].kaam.employer.signOutBtn}</span>
@@ -1197,18 +1197,18 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             {formErrors.length > 0 && (
               <div
                 role="alert"
-                className="bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-1.5"
+                className="bg-rose-50 dark:bg-rose-950/60 border border-rose-200 rounded-2xl p-4 space-y-1.5"
               >
                 <p className="text-sm font-semibold text-rose-900 leading-[1.45]">
                   {copy.checkErrorsHeading}
                 </p>
-                <ul className="list-disc pl-5 text-xs sm:text-sm text-rose-800 space-y-1 leading-[1.45]">
+                <ul className="list-disc pl-5 text-xs sm:text-sm text-rose-800 dark:text-rose-200 space-y-1 leading-[1.45]">
                   {formErrors.map((err, idx) => (
                     <li key={idx}>{err}</li>
                   ))}
                 </ul>
                 {technicalError && (
-                  <p className="text-xs font-mono text-rose-700 pt-1.5 mt-1.5 border-t border-rose-200 break-words">
+                  <p className="text-xs font-mono text-rose-700 dark:text-rose-300 pt-1.5 mt-1.5 border-t border-rose-200 break-words">
                     {copy.technicalCode} {technicalError}
                   </p>
                 )}
@@ -1329,7 +1329,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   type="button"
                   disabled={submitting}
                   onClick={handlePrevStep}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2.5 rounded-xl border border-primary-line bg-white hover:bg-primary-soft text-primary-dark text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2.5 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft text-primary-text text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" />
                   <span>पछाडि</span>

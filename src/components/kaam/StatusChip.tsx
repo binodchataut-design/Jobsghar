@@ -16,7 +16,7 @@ export function StatusChip({
         ? 'bg-[#FEF7E8] border-[#F5A623]/40 text-[#9A5B00]'
         : tone === 'closed'
           ? 'bg-primary-soft border-primary-line text-slate-700'
-          : 'bg-primary-soft border-primary-line text-primary-dark';
+          : 'bg-primary-soft border-primary-line text-primary-text';
 
   return (
     <span

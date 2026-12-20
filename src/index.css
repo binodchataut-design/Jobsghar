@@ -748,6 +748,11 @@ html.dark {
   animation: jgSkeletonShimmer 1.6s ease-in-out infinite;
 }
 
+html.dark .skeleton-shimmer {
+  background: linear-gradient(90deg, #18233A 25%, #21304E 50%, #18233A 75%);
+  background-size: 200% 100%;
+}
+
 @keyframes jgStrokeDraw {
   from {
     stroke-dashoffset: var(--stroke-len, 100);

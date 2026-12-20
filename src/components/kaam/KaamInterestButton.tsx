@@ -45,7 +45,7 @@ export function KaamInterestButton({
       {interested ? (
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-primary-soft border border-[#BFD9F5] text-primary-dark font-semibold ${
+            className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-primary-soft border border-[#BFD9F5] text-primary-text font-semibold ${
               compact ? 'text-xs sm:text-sm w-full sm:w-auto' : 'text-sm'
             }`}
           >
@@ -58,7 +58,7 @@ export function KaamInterestButton({
                 type="button"
                 disabled={busy}
                 onClick={() => void handleWithdraw()}
-                className="min-h-[44px] px-2.5 py-1.5 text-xs font-medium text-muted hover:text-primary-dark underline underline-offset-2 disabled:opacity-60"
+                className="min-h-[44px] px-2.5 py-1.5 text-xs font-medium text-muted hover:text-primary-text underline underline-offset-2 disabled:opacity-60"
               >
                 {lang === 'en' ? 'Withdraw' : 'रुचि फिर्ता लिनुहोस्'}
               </button>
@@ -66,7 +66,7 @@ export function KaamInterestButton({
                 type="button"
                 disabled={busy}
                 onClick={openSheetForEdit}
-                className="min-h-[44px] px-2.5 py-1.5 text-xs font-medium text-primary hover:text-primary-dark underline underline-offset-2 disabled:opacity-60"
+                className="min-h-[44px] px-2.5 py-1.5 text-xs font-medium text-primary hover:text-primary-text underline underline-offset-2 disabled:opacity-60"
               >
                 {lang === 'en' ? 'Change details' : 'बदल्नुहोस्'}
               </button>
@@ -108,7 +108,7 @@ export function KaamInterestButton({
               type="button"
               disabled={busy}
               onClick={openSheetForEdit}
-              className="min-h-[44px] px-2.5 py-1.5 text-xs font-medium text-primary hover:text-primary-dark underline underline-offset-2"
+              className="min-h-[44px] px-2.5 py-1.5 text-xs font-medium text-primary hover:text-primary-text underline underline-offset-2"
             >
               {lang === 'en' ? 'Edit my details' : 'बदल्नुहोस्'}
             </button>

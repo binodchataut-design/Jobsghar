@@ -66,7 +66,7 @@ export function BlogDetailHero({
         </div>
 
         {/* 3. Title (large, brand blue, text-balance) */}
-        <h1 className="font-heading text-2xl sm:text-3xl lg:text-[2.25rem] font-bold text-primary-dark leading-[1.25] sm:leading-[1.22] text-balance tracking-normal">
+        <h1 className="font-heading text-2xl sm:text-3xl lg:text-[2.25rem] font-bold text-primary-text leading-[1.25] sm:leading-[1.22] text-balance tracking-normal">
           {post.title}
         </h1>
 
@@ -79,7 +79,7 @@ export function BlogDetailHero({
 
         {/* 5. Meta row: author, published date, reading time */}
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 pt-2 text-xs sm:text-sm text-muted border-t border-primary-line/90">
-          <span className="inline-flex items-center gap-1.5 font-medium text-[#1F2A37]">
+          <span className="inline-flex items-center gap-1.5 font-medium text-ink">
             <UserIcon className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{post.authorName || copy.authorFallback}</span>
           </span>

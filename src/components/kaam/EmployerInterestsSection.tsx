@@ -74,7 +74,7 @@ export function EmployerInterestsSection({
     return (
       <div
         key={item.id}
-        className="rounded-xl border border-primary-line bg-white p-3 space-y-2.5"
+        className="rounded-xl border border-primary-line bg-surface p-3 space-y-2.5"
       >
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -85,11 +85,11 @@ export function EmployerInterestsSection({
                   className="inline-block h-2.5 w-2.5 rounded-full bg-primary shrink-0"
                 />
               )}
-              <p className="text-sm font-bold text-[#1F2A37] truncate">
+              <p className="text-sm font-bold text-ink truncate">
                 {item.name}
               </p>
               {item.status === 'called' && (
-                <span className="inline-flex items-center rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-primary-dark">
+                <span className="inline-flex items-center rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-primary-text">
                   {lang === 'en' ? 'Called' : 'फोन गरियो'}
                 </span>
               )}
@@ -99,7 +99,7 @@ export function EmployerInterestsSection({
               {item.createdAt ? ` · ${formatAgo(item.createdAt, lang)}` : ''}
             </p>
           </div>
-          <span className="text-xs font-semibold text-primary-dark tabular-nums shrink-0">
+          <span className="text-xs font-semibold text-primary-text tabular-nums shrink-0">
             {item.phone}
           </span>
         </div>
@@ -130,7 +130,7 @@ export function EmployerInterestsSection({
               type="button"
               disabled={isBusy}
               onClick={() => onUpdateStatus(item.id, 'called')}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-primary-dark text-xs font-semibold transition-colors disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-primary-text text-xs font-semibold transition-colors disabled:opacity-60"
             >
               <UserCheck size={15} strokeWidth={1.75} aria-hidden="true" />
               <span>{lang === 'en' ? 'Called' : 'फोन गरियो'}</span>
@@ -141,7 +141,7 @@ export function EmployerInterestsSection({
               type="button"
               disabled={isBusy}
               onClick={() => onUpdateStatus(item.id, 'not_suitable')}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl border border-primary-line bg-white hover:bg-primary-soft text-muted text-xs font-semibold transition-colors disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft text-muted text-xs font-semibold transition-colors disabled:opacity-60"
             >
               <UserX size={15} strokeWidth={1.75} aria-hidden="true" />
               <span>{lang === 'en' ? 'Not suitable' : 'मिल्दैन'}</span>
@@ -160,7 +160,7 @@ export function EmployerInterestsSection({
         onClick={() => setExpanded((v) => !v)}
         className="w-full min-h-[44px] flex items-center justify-between gap-2 rounded-xl bg-primary-soft hover:bg-primary-soft border border-primary-line px-3.5 py-2 text-left transition-colors"
       >
-        <span className="flex items-center gap-2 text-sm font-bold text-primary-dark">
+        <span className="flex items-center gap-2 text-sm font-bold text-primary-text">
           <Users size={16} strokeWidth={1.75} aria-hidden="true" />
           <span>
             {lang === 'en'
@@ -211,7 +211,7 @@ export function EmployerInterestsSection({
                     type="button"
                     aria-expanded={showHidden}
                     onClick={() => setShowHidden((v) => !v)}
-                    className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-primary-dark"
+                    className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-primary-text"
                   >
                     <span>
                       {lang === 'en'

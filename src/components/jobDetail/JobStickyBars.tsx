@@ -91,7 +91,7 @@ export function JobStickyBars({
                   className="!w-9 !h-9"
                 />
               )}
-              <p className="font-heading text-sm font-bold text-primary-dark truncate">
+              <p className="font-heading text-sm font-bold text-primary-text truncate">
                 {job.title}
               </p>
             </div>
@@ -141,7 +141,7 @@ export function JobStickyBars({
                         onClick={() => void kaamInterest.handleTapInterested()}
                         className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-150 ${
                           kaamInterest.interested
-                            ? 'bg-primary-soft border border-[#BFD9F5] text-primary-dark'
+                            ? 'bg-primary-soft border border-[#BFD9F5] text-primary-text'
                             : 'bg-primary hover:bg-primary-dark text-white cursor-pointer active:scale-[0.98]'
                         } disabled:opacity-75`}
                       >
@@ -237,7 +237,7 @@ export function JobStickyBars({
                   type="button"
                   onClick={onMobileShare}
                   aria-label={copy.mobileShareBtn}
-                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-white border border-primary-line text-primary-dark text-sm font-semibold shrink-0 cursor-pointer"
+                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-surface border border-primary-line text-primary-text text-sm font-semibold shrink-0 cursor-pointer"
                 >
                   {copied ? (
                     <Check className="w-4 h-4 text-emerald-700" strokeWidth={1.75} aria-hidden="true" />
@@ -255,7 +255,7 @@ export function JobStickyBars({
                     onClick={() => void kaamInterest.handleTapInterested()}
                     className={`flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${
                       kaamInterest.interested
-                        ? 'bg-primary-soft border border-[#BFD9F5] text-primary-dark'
+                        ? 'bg-primary-soft border border-[#BFD9F5] text-primary-text'
                         : 'bg-primary hover:bg-primary-dark active:scale-[0.98] text-white cursor-pointer'
                     } disabled:opacity-75`}
                   >
@@ -352,7 +352,7 @@ export function JobStickyBars({
                   type="button"
                   onClick={onMobileShare}
                   aria-label={copy.mobileShareBtn}
-                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-white border border-primary-line text-primary-dark text-sm font-semibold shrink-0 cursor-pointer"
+                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-surface border border-primary-line text-primary-text text-sm font-semibold shrink-0 cursor-pointer"
                 >
                   {copied ? (
                     <Check className="w-4 h-4 text-emerald-700" strokeWidth={1.75} aria-hidden="true" />

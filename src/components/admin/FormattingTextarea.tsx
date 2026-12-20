@@ -79,7 +79,7 @@ export function FormattingTextarea({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor={id} className="block text-sm font-medium text-[#1F2A37]">
+        <label htmlFor={id} className="block text-sm font-medium text-ink">
           {label}
           {required && <span className="ml-1 text-rose-600">*</span>}
           {optional && !required && (
@@ -92,7 +92,7 @@ export function FormattingTextarea({
       </div>
 
       <div
-        className={`rounded-xl border bg-primary-soft overflow-hidden focus-within:bg-white transition-colors ${
+        className={`rounded-xl border bg-primary-soft overflow-hidden focus-within:bg-surface transition-colors ${
           error
             ? 'border-rose-400 focus-within:border-rose-500'
             : 'border-primary-line focus-within:border-primary-hover'
@@ -103,7 +103,7 @@ export function FormattingTextarea({
             type="button"
             onClick={() => applySnippet('bold')}
             title={labels?.boldTitle || 'Bold selected text'}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-primary-dark hover:bg-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-primary-text hover:bg-surface transition-colors cursor-pointer"
           >
             <Bold className="w-3.5 h-3.5" />
             <span>{labels?.bold || 'Bold'}</span>
@@ -112,7 +112,7 @@ export function FormattingTextarea({
             type="button"
             onClick={() => applySnippet('bullet')}
             title={labels?.bulletTitle || 'Add bullet point'}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-primary-dark hover:bg-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-primary-text hover:bg-surface transition-colors cursor-pointer"
           >
             <List className="w-3.5 h-3.5" />
             <span>{labels?.bullet || 'Bullet'}</span>
@@ -121,7 +121,7 @@ export function FormattingTextarea({
             type="button"
             onClick={() => applySnippet('paragraph')}
             title={labels?.paragraphTitle || 'Add new paragraph'}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-primary-dark hover:bg-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-primary-text hover:bg-surface transition-colors cursor-pointer"
           >
             <Pilcrow className="w-3.5 h-3.5" />
             <span>{labels?.paragraph || 'Paragraph'}</span>
@@ -137,7 +137,7 @@ export function FormattingTextarea({
           aria-invalid={Boolean(error)}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="w-full px-3.5 py-2.5 bg-transparent text-sm text-[#1F2A37] placeholder:text-muted focus:outline-none resize-y"
+          className="w-full px-3.5 py-2.5 bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none resize-y"
         />
       </div>
 

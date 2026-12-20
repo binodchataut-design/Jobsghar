@@ -154,7 +154,7 @@ export function TendersPage({
         <div className="relative z-10 grid grid-cols-2 md:grid-cols-12 gap-2">
           {/* Search Input */}
           <div
-            className={`col-span-2 md:col-span-5 flex items-center gap-2 pl-2 pr-3 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 focus-within:bg-white ${
+            className={`col-span-2 md:col-span-5 flex items-center gap-2 pl-2 pr-3 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 focus-within:bg-surface ${
               q.trim()
                 ? 'bg-[#F4F9FF] border-primary/60 shadow-[0_2px_8px_rgba(0,1,94,0.1)]'
                 : 'bg-white/95 border-primary-line hover:border-[#9CC3EC] shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
@@ -176,7 +176,7 @@ export function TendersPage({
               }}
               placeholder={copy.searchPlaceholder}
               aria-label={copy.searchAria}
-              className="w-full min-w-0 bg-transparent text-[13px] sm:text-sm text-[#1F2A37] placeholder:text-muted focus:outline-none"
+              className="w-full min-w-0 bg-transparent text-[13px] sm:text-sm text-ink placeholder:text-muted focus:outline-none"
             />
           </div>
 
@@ -202,7 +202,7 @@ export function TendersPage({
                 syncUrl({ q, sector: val, location, closingSoon: onlyClosingSoon });
               }}
               aria-label={copy.sectorAria}
-              className="w-full min-w-0 min-h-[44px] appearance-none bg-transparent text-[13px] sm:text-sm font-medium text-[#1F2A37] focus:outline-none cursor-pointer truncate"
+              className="w-full min-w-0 min-h-[44px] appearance-none bg-transparent text-[13px] sm:text-sm font-medium text-ink focus:outline-none cursor-pointer truncate"
             >
               <option value="">{copy.allSectors}</option>
               {TENDER_SECTORS.map((s) => (
@@ -240,7 +240,7 @@ export function TendersPage({
                 syncUrl({ q, sector, location: val, closingSoon: onlyClosingSoon });
               }}
               aria-label={copy.districtAria}
-              className="w-full min-w-0 min-h-[44px] appearance-none bg-transparent text-[13px] sm:text-sm font-medium text-[#1F2A37] focus:outline-none cursor-pointer truncate"
+              className="w-full min-w-0 min-h-[44px] appearance-none bg-transparent text-[13px] sm:text-sm font-medium text-ink focus:outline-none cursor-pointer truncate"
             >
               <option value="">{copy.allDistricts}</option>
               {NEPAL_DISTRICTS.map((d) => (
@@ -269,7 +269,7 @@ export function TendersPage({
               className={`w-full min-h-[44px] px-2.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all duration-150 motion-reduce:transition-none active:scale-[0.98] cursor-pointer border ${
                 onlyClosingSoon
                   ? 'bg-[linear-gradient(135deg,#FEF3C7_0%,#FDE68A_100%)] border-[#F5A623] text-[#92400E] shadow-[0_2px_10px_rgba(245,166,35,0.22)]'
-                  : 'bg-white/95 border-primary-line text-[#1F2A37] hover:border-[#F5A623]/70 hover:bg-[#FFFDF7] shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
+                  : 'bg-white/95 border-primary-line text-ink hover:border-[#F5A623]/70 hover:bg-[#FFFDF7] shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
               }`}
             >
               <Clock
@@ -288,7 +288,7 @@ export function TendersPage({
           <p className="text-muted tabular-nums">
             {lang === 'ne' ? (
               <>
-                <span className="font-semibold text-[#1F2A37]">
+                <span className="font-semibold text-ink">
                   {formatStatNumber(totalCount, lang)}
                 </span>{' '}
                 {totalCount === 1 ? copy.noticeSingular : copy.noticesPlural} {copy.showingPrefix}
@@ -299,7 +299,7 @@ export function TendersPage({
             ) : (
               <>
                 {copy.showingPrefix}{' '}
-                <span className="font-semibold text-[#1F2A37]">
+                <span className="font-semibold text-ink">
                   {formatStatNumber(totalCount, lang)}
                 </span>{' '}
                 {totalCount === 1 ? copy.noticeSingular : copy.noticesPlural}
@@ -313,7 +313,7 @@ export function TendersPage({
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-dark active:scale-[0.98] transition-all motion-reduce:transition-none cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-text active:scale-[0.98] transition-all motion-reduce:transition-none cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
               <span className="link-underline">{copy.resetFilters}</span>

@@ -183,12 +183,12 @@ export function KaamPage({
       >
         <Link
           to="/"
-          className="inline-flex items-center min-h-[48px] -my-2 py-2 hover:text-primary-dark transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="inline-flex items-center min-h-[48px] -my-2 py-2 hover:text-primary-text transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           {common.home}
         </Link>
         <ChevronRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-        <span className={`font-semibold text-primary-dark ${neTextClass}`}>
+        <span className={`font-semibold text-primary-text ${neTextClass}`}>
           {SITE_COPY[lang].nav.kaam}
         </span>
       </nav>
@@ -222,7 +222,7 @@ export function KaamPage({
               <button
                 type="button"
                 onClick={scrollToCategories}
-                className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-[#F5A623] hover:bg-[#E59616] text-[#1F2A37] text-base font-bold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${neTextClass}`}
+                className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-[#F5A623] hover:bg-[#E59616] text-ink text-base font-bold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${neTextClass}`}
               >
                 <span>{copy.needWorkBtn}</span>
                 <ArrowDown size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
@@ -230,7 +230,7 @@ export function KaamPage({
 
               <Link
                 to="/kaam/post"
-                className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-white hover:bg-primary-soft text-primary-dark text-base font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${neTextClass}`}
+                className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-surface hover:bg-primary-soft text-primary-text text-base font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${neTextClass}`}
               >
                 <span>{copy.needWorkersBtn}</span>
                 <ArrowRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
@@ -241,7 +241,7 @@ export function KaamPage({
 
         {showLiveStrip && (
           <p
-            className={`text-xs sm:text-sm font-semibold text-primary-dark bg-primary-soft border border-primary-line rounded-2xl px-4 py-2.5 tabular-nums ${neTextClass}`}
+            className={`text-xs sm:text-sm font-semibold text-primary-text bg-primary-soft border border-primary-line rounded-2xl px-4 py-2.5 tabular-nums ${neTextClass}`}
           >
             {totalOpenPositions > 0 && availableWorkersCount > 0
               ? `आज ${formatStatNumber(totalOpenPositions, lang)} नयाँ काम · ${formatStatNumber(availableWorkersCount, lang)} कामदार उपलब्ध`
@@ -256,7 +256,7 @@ export function KaamPage({
       <section id="kaam-categories" className="scroll-mt-24 space-y-4">
         <div className="space-y-1">
           <h2
-            className={`font-heading text-xl sm:text-2xl font-bold text-primary-dark ${neTextClass}`}
+            className={`font-heading text-xl sm:text-2xl font-bold text-primary-text ${neTextClass}`}
           >
             {copy.categoryHeading}
           </h2>
@@ -267,7 +267,7 @@ export function KaamPage({
 
         {totalOpenPositions === 0 && (
           <div className="rounded-2xl border border-primary-line bg-primary-soft px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <p className={`text-sm font-semibold text-primary-dark ${neTextClass}`}>
+            <p className={`text-sm font-semibold text-primary-text ${neTextClass}`}>
               कामहरू छिट्टै थपिँदैछन् — रोजगारदाता भए पहिलो जागिर पोस्ट गर्नुहोस्
             </p>
             <Link
@@ -298,7 +298,7 @@ export function KaamPage({
           {TRUST_CHIPS.map(({ label, Icon }) => (
             <span
               key={label}
-              className={`inline-flex items-center gap-2 rounded-xl border border-primary-line bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-primary-dark ${neTextClass}`}
+              className={`inline-flex items-center gap-2 rounded-xl border border-primary-line bg-surface px-3 py-2 text-xs sm:text-sm font-semibold text-primary-text ${neTextClass}`}
             >
               <Icon size={20} strokeWidth={1.75} className="text-primary shrink-0" aria-hidden="true" />
               <span>{label}</span>
@@ -308,7 +308,7 @@ export function KaamPage({
 
         <Link
           to="/safety"
-          className={`inline-flex items-center gap-1.5 min-h-[48px] -my-1.5 py-1.5 text-sm font-semibold text-primary-dark hover:text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${neTextClass}`}
+          className={`inline-flex items-center gap-1.5 min-h-[48px] -my-1.5 py-1.5 text-sm font-semibold text-primary-text hover:text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${neTextClass}`}
         >
           <span>जागिरको नाममा पैसा माग्यो? रिपोर्ट गर्नुहोस् →</span>
         </Link>
@@ -317,7 +317,7 @@ export function KaamPage({
       {/* 4. How It Works — Compact Horizontal 3-Step Row (No Boxes) */}
       <section className="space-y-3">
         <h2
-          className={`font-heading text-lg sm:text-xl font-bold text-primary-dark ${neTextClass}`}
+          className={`font-heading text-lg sm:text-xl font-bold text-primary-text ${neTextClass}`}
         >
           {copy.howHeading}
         </h2>
@@ -337,7 +337,7 @@ export function KaamPage({
                     {formatStatNumber(index + 1, lang)}
                   </span>
                 </span>
-                <p className={`text-xs sm:text-sm font-bold text-[#1F2A37] break-words ${neTextClass}`}>
+                <p className={`text-xs sm:text-sm font-bold text-ink break-words ${neTextClass}`}>
                   {cleanTitle}
                 </p>
               </li>
@@ -348,13 +348,13 @@ export function KaamPage({
 
       {/* 5. Two Compact Cards: Employer CTA + Available Workers / Profile */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="rounded-2xl border border-primary-line bg-white p-5 flex flex-col justify-between gap-4">
+        <div className="rounded-2xl border border-primary-line bg-surface p-5 flex flex-col justify-between gap-4">
           <div className="flex items-start gap-3 min-w-0">
             <span className="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
               <Briefcase size={20} strokeWidth={1.75} aria-hidden="true" />
             </span>
             <div className="space-y-1 min-w-0">
-              <h2 className={`font-heading text-base sm:text-lg font-bold text-primary-dark ${neTextClass}`}>
+              <h2 className={`font-heading text-base sm:text-lg font-bold text-primary-text ${neTextClass}`}>
                 रोजगारदाताका लागि
               </h2>
               <p className={`text-sm text-muted ${neTextClass}`}>
@@ -373,25 +373,25 @@ export function KaamPage({
             </Link>
             <Link
               to={isVerifiedEmployer ? '/kaam/employer/jobs' : '/kaam/employer'}
-              className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-white border border-primary-line hover:bg-primary-soft text-primary-dark text-sm font-semibold transition-colors ${neTextClass}`}
+              className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-surface border border-primary-line hover:bg-primary-soft text-primary-text text-sm font-semibold transition-colors ${neTextClass}`}
             >
               <span>{isVerifiedEmployer ? copy.employerBandMyJobsBtn : 'मेरो जागिर व्यवस्थापन'}</span>
             </Link>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-primary-line bg-white p-5 flex flex-col justify-between gap-4">
+        <div className="rounded-2xl border border-primary-line bg-surface p-5 flex flex-col justify-between gap-4">
           <div className="flex items-start gap-3 min-w-0">
             <span className="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
               <Users size={20} strokeWidth={1.75} aria-hidden="true" />
             </span>
             <div className="space-y-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className={`font-heading text-base sm:text-lg font-bold text-primary-dark ${neTextClass}`}>
+                <h2 className={`font-heading text-base sm:text-lg font-bold text-primary-text ${neTextClass}`}>
                   {copy.workersTeaserTitle}
                 </h2>
                 {liveWorkerStats !== null && (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-soft text-primary-dark text-xs font-bold tabular-nums">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-soft text-primary-text text-xs font-bold tabular-nums">
                     {copy.workersStripLiveCount(
                       liveWorkerStats.availableToday,
                       liveWorkerStats.totalActive
@@ -408,14 +408,14 @@ export function KaamPage({
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
               to="/kaam/workers"
-              className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-primary-dark text-sm font-semibold transition-colors ${neTextClass}`}
+              className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-primary-text text-sm font-semibold transition-colors ${neTextClass}`}
             >
               <span>{liveWorkerStats !== null ? copy.workersStripOpenBoardBtn : copy.workersStripBoardBtn}</span>
               <ArrowRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
             </Link>
             <Link
               to="/kaam/profile"
-              className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-white border border-primary-line hover:bg-primary-soft text-[#1F2A37] text-sm font-semibold transition-colors ${neTextClass}`}
+              className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-surface border border-primary-line hover:bg-primary-soft text-ink text-sm font-semibold transition-colors ${neTextClass}`}
             >
               <UserPlus size={20} strokeWidth={1.75} className="text-primary shrink-0" aria-hidden="true" />
               <span>{copy.workerProfileHeroBtn}</span>

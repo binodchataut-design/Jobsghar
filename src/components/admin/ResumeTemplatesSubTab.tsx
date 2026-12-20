@@ -312,7 +312,7 @@ const TinyThumb = React.memo(function TinyThumb({ row }: { row: AdminTemplateRow
 
   return (
     <div
-      className="rounded-lg border border-primary-line bg-white overflow-hidden shrink-0 shadow-2xs"
+      className="rounded-lg border border-primary-line bg-surface overflow-hidden shrink-0 shadow-2xs"
       style={{ width: thumbW, height: thumbH }}
     >
       <div
@@ -730,11 +730,11 @@ export function ResumeTemplatesSubTab({
 
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
           {/* Form Column */}
-          <div className="xl:col-span-7 space-y-4 bg-white rounded-2xl border border-primary-line p-4 sm:p-5">
+          <div className="xl:col-span-7 space-y-4 bg-surface rounded-2xl border border-primary-line p-4 sm:p-5">
             {/* ID + Group + SortOrder */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                <label className="block text-xs font-semibold text-ink mb-1">
                   Template ID (slug) *
                 </label>
                 <input
@@ -752,7 +752,7 @@ export function ResumeTemplatesSubTab({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#1F2A37] mb-1">Group *</label>
+                <label className="block text-xs font-semibold text-ink mb-1">Group *</label>
                 <select
                   value={draft.group}
                   onChange={(e) => {
@@ -771,7 +771,7 @@ export function ResumeTemplatesSubTab({
                       return { ...prev, group: nextGroup };
                     });
                   }}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-sm bg-white"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-sm bg-surface"
                 >
                   <option value="modern">Modern &amp; Professional</option>
                   <option value="government">Lok Sewa &amp; Government</option>
@@ -779,7 +779,7 @@ export function ResumeTemplatesSubTab({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#1F2A37] mb-1">Sort Order</label>
+                <label className="block text-xs font-semibold text-ink mb-1">Sort Order</label>
                 <input
                   type="number"
                   value={draft.sortOrder}
@@ -792,7 +792,7 @@ export function ResumeTemplatesSubTab({
             {/* English & Nepali Names */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                <label className="block text-xs font-semibold text-ink mb-1">
                   English Name *
                 </label>
                 <input
@@ -818,7 +818,7 @@ export function ResumeTemplatesSubTab({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                <label className="block text-xs font-semibold text-ink mb-1">
                   Nepali Name (नेपाली) *
                 </label>
                 <input
@@ -839,7 +839,7 @@ export function ResumeTemplatesSubTab({
             {/* English & Nepali Descriptions */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                <label className="block text-xs font-semibold text-ink mb-1">
                   English Description *
                 </label>
                 <textarea
@@ -860,7 +860,7 @@ export function ResumeTemplatesSubTab({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                <label className="block text-xs font-semibold text-ink mb-1">
                   Nepali Description (नेपाली) *
                 </label>
                 <textarea
@@ -884,7 +884,7 @@ export function ResumeTemplatesSubTab({
             {/* Optional Badge */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                <label className="block text-xs font-semibold text-ink mb-1">
                   Optional Badge (English)
                 </label>
                 <input
@@ -902,7 +902,7 @@ export function ResumeTemplatesSubTab({
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                <label className="block text-xs font-semibold text-ink mb-1">
                   Optional Badge (Nepali)
                 </label>
                 <input
@@ -926,7 +926,7 @@ export function ResumeTemplatesSubTab({
 
             {/* Sectors Multi-Select */}
             <div>
-              <span className="block text-xs font-semibold text-[#1F2A37] mb-1.5">
+              <span className="block text-xs font-semibold text-ink mb-1.5">
                 Sectors (select up to 12)
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -952,7 +952,7 @@ export function ResumeTemplatesSubTab({
                       className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
                         active
                           ? 'bg-[#1E4E8C] text-white border-[#1E4E8C]'
-                          : 'bg-primary-soft text-[#1F2A37] border-primary-line hover:border-[#2F73BF]'
+                          : 'bg-primary-soft text-ink border-primary-line hover:border-[#2F73BF]'
                       }`}
                     >
                       {SITE_COPY.en.resumeBuilder.gallery.sectors[sec.id]}
@@ -966,7 +966,7 @@ export function ResumeTemplatesSubTab({
             {draft.kind === 'custom' && draft.style && (
               <div className="space-y-4 pt-3 border-t border-[#EEF4FB]">
                 <div>
-                  <span className="block text-xs font-semibold text-[#1F2A37] mb-2">
+                  <span className="block text-xs font-semibold text-ink mb-2">
                     Layout Engine *
                   </span>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -980,12 +980,12 @@ export function ResumeTemplatesSubTab({
                           className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-left cursor-pointer transition-colors ${
                             active
                               ? 'border-[#2F73BF] bg-[#EAF3FC] ring-2 ring-[#2F73BF]/30'
-                              : 'border-primary-line bg-white hover:border-[#4A90D9]'
+                              : 'border-primary-line bg-surface hover:border-[#4A90D9]'
                           }`}
                         >
                           <LayoutDiagram layout={opt.id} />
                           <div className="min-w-0">
-                            <p className="text-xs font-bold text-[#1F2A37] truncate">{opt.label}</p>
+                            <p className="text-xs font-bold text-ink truncate">{opt.label}</p>
                             <p className="text-[11px] text-[#5B6B7E] line-clamp-2">{opt.hint}</p>
                           </div>
                         </button>
@@ -996,7 +996,7 @@ export function ResumeTemplatesSubTab({
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       Heading Font
                     </label>
                     <select
@@ -1007,7 +1007,7 @@ export function ResumeTemplatesSubTab({
                           style: { ...draft.style!, headingFont: e.target.value as CvHeadingFont },
                         })
                       }
-                      className="w-full min-h-[44px] px-2.5 py-1.5 rounded-xl border border-primary-line text-xs bg-white"
+                      className="w-full min-h-[44px] px-2.5 py-1.5 rounded-xl border border-primary-line text-xs bg-surface"
                     >
                       <option value="poppins">Poppins (Modern)</option>
                       <option value="inter">Inter (Clean Sans)</option>
@@ -1016,7 +1016,7 @@ export function ResumeTemplatesSubTab({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       Name Size
                     </label>
                     <select
@@ -1027,7 +1027,7 @@ export function ResumeTemplatesSubTab({
                           style: { ...draft.style!, nameSize: e.target.value as CvNameSize },
                         })
                       }
-                      className="w-full min-h-[44px] px-2.5 py-1.5 rounded-xl border border-primary-line text-xs bg-white"
+                      className="w-full min-h-[44px] px-2.5 py-1.5 rounded-xl border border-primary-line text-xs bg-surface"
                     >
                       <option value="md">Medium</option>
                       <option value="lg">Large</option>
@@ -1036,7 +1036,7 @@ export function ResumeTemplatesSubTab({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       Header Style
                     </label>
                     <select
@@ -1047,7 +1047,7 @@ export function ResumeTemplatesSubTab({
                           style: { ...draft.style!, headerStyle: e.target.value as CvHeaderStyle },
                         })
                       }
-                      className="w-full min-h-[44px] px-2.5 py-1.5 rounded-xl border border-primary-line text-xs bg-white"
+                      className="w-full min-h-[44px] px-2.5 py-1.5 rounded-xl border border-primary-line text-xs bg-surface"
                     >
                       <option value="plain">Plain</option>
                       <option value="band">Coloured Band</option>
@@ -1057,7 +1057,7 @@ export function ResumeTemplatesSubTab({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       Section Headings
                     </label>
                     <select
@@ -1071,7 +1071,7 @@ export function ResumeTemplatesSubTab({
                           },
                         })
                       }
-                      className="w-full min-h-[44px] px-2.5 py-1.5 rounded-xl border border-primary-line text-xs bg-white"
+                      className="w-full min-h-[44px] px-2.5 py-1.5 rounded-xl border border-primary-line text-xs bg-surface"
                     >
                       <option value="underline">Underline</option>
                       <option value="left-bar">Left Accent Bar</option>
@@ -1082,7 +1082,7 @@ export function ResumeTemplatesSubTab({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       Bullet Style
                     </label>
                     <select
@@ -1093,7 +1093,7 @@ export function ResumeTemplatesSubTab({
                           style: { ...draft.style!, bulletStyle: e.target.value as CvBulletStyle },
                         })
                       }
-                      className="w-full min-h-[44px] px-2.5 py-1.5 rounded-xl border border-primary-line text-xs bg-white"
+                      className="w-full min-h-[44px] px-2.5 py-1.5 rounded-xl border border-primary-line text-xs bg-surface"
                     >
                       <option value="dot">Dot (•)</option>
                       <option value="dash">Dash (–)</option>
@@ -1103,7 +1103,7 @@ export function ResumeTemplatesSubTab({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       Photo Shape
                     </label>
                     <select
@@ -1114,7 +1114,7 @@ export function ResumeTemplatesSubTab({
                           style: { ...draft.style!, photoShape: e.target.value as CvPhotoShape },
                         })
                       }
-                      className="w-full min-h-[44px] px-2.5 py-1.5 rounded-xl border border-primary-line text-xs bg-white"
+                      className="w-full min-h-[44px] px-2.5 py-1.5 rounded-xl border border-primary-line text-xs bg-surface"
                     >
                       <option value="circle">Circle</option>
                       <option value="rounded-square">Rounded Square</option>
@@ -1125,7 +1125,7 @@ export function ResumeTemplatesSubTab({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       Density
                     </label>
                     <select
@@ -1136,7 +1136,7 @@ export function ResumeTemplatesSubTab({
                           style: { ...draft.style!, density: e.target.value as CvDensity },
                         })
                       }
-                      className="w-full min-h-[44px] px-2.5 py-1.5 rounded-xl border border-primary-line text-xs bg-white"
+                      className="w-full min-h-[44px] px-2.5 py-1.5 rounded-xl border border-primary-line text-xs bg-surface"
                     >
                       <option value="normal">Normal</option>
                       <option value="compact">Compact</option>
@@ -1144,7 +1144,7 @@ export function ResumeTemplatesSubTab({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       Skill Style
                     </label>
                     <select
@@ -1155,7 +1155,7 @@ export function ResumeTemplatesSubTab({
                           style: { ...draft.style!, skillStyle: e.target.value as CvSkillStyle },
                         })
                       }
-                      className="w-full min-h-[44px] px-2.5 py-1.5 rounded-xl border border-primary-line text-xs bg-white"
+                      className="w-full min-h-[44px] px-2.5 py-1.5 rounded-xl border border-primary-line text-xs bg-surface"
                     >
                       <option value="chips">Chips</option>
                       <option value="bars">Level Bars</option>
@@ -1170,7 +1170,7 @@ export function ResumeTemplatesSubTab({
             {/* Default Colour, Font & DOCX Mode */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-[#EEF4FB]">
               <div>
-                <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                <label className="block text-xs font-semibold text-ink mb-1">
                   Default Accent Colour
                 </label>
                 <div className="flex items-center gap-2">
@@ -1181,7 +1181,7 @@ export function ResumeTemplatesSubTab({
                       setHexInput(e.target.value.toUpperCase());
                       setDraft({ ...draft, defaultAccent: e.target.value.toUpperCase() });
                     }}
-                    className="w-11 h-11 rounded-lg border border-primary-line cursor-pointer p-0.5 bg-white shrink-0"
+                    className="w-11 h-11 rounded-lg border border-primary-line cursor-pointer p-0.5 bg-surface shrink-0"
                     aria-label="Pick default colour"
                   />
                   <input
@@ -1217,7 +1217,7 @@ export function ResumeTemplatesSubTab({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#1F2A37] mb-1">
+                <label className="block text-xs font-semibold text-ink mb-1">
                   Default Font
                 </label>
                 <select
@@ -1225,7 +1225,7 @@ export function ResumeTemplatesSubTab({
                   onChange={(e) =>
                     setDraft({ ...draft, defaultFontFamily: e.target.value as CvFontFamilyId })
                   }
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-xs bg-white"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-xs bg-surface"
                 >
                   {CV_FONT_OPTIONS.map((f) => (
                     <option key={f.id} value={f.id}>
@@ -1236,13 +1236,13 @@ export function ResumeTemplatesSubTab({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#1F2A37] mb-1">DOCX Mode</label>
+                <label className="block text-xs font-semibold text-ink mb-1">DOCX Mode</label>
                 <select
                   value={draft.docxMode}
                   onChange={(e) =>
                     setDraft({ ...draft, docxMode: e.target.value as 'full' | 'simplified' })
                   }
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-xs bg-white"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-xs bg-surface"
                 >
                   <option value="full">Full layout</option>
                   <option value="simplified">Simplified single-column</option>
@@ -1263,7 +1263,7 @@ export function ResumeTemplatesSubTab({
               ).map(([key, label]) => (
                 <label
                   key={key}
-                  className="inline-flex items-center gap-2 min-h-[44px] text-xs font-semibold text-[#1F2A37] cursor-pointer"
+                  className="inline-flex items-center gap-2 min-h-[44px] text-xs font-semibold text-ink cursor-pointer"
                 >
                   <input
                     type="checkbox"
@@ -1308,7 +1308,7 @@ export function ResumeTemplatesSubTab({
               <span className="text-[11px] text-[#5B6B7E]">Sample data</span>
             </div>
             {livePreviewCv && (
-              <div className="bg-white rounded-xl border border-[#D4E6FA] overflow-hidden shadow-sm mx-auto max-w-[420px]">
+              <div className="bg-surface rounded-xl border border-[#D4E6FA] overflow-hidden shadow-sm mx-auto max-w-[420px]">
                 <div
                   className="relative w-full overflow-hidden"
                   style={{ aspectRatio: '794 / 1123' }}
@@ -1344,7 +1344,7 @@ export function ResumeTemplatesSubTab({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search templates by name, ID, or sector..."
-              className="w-full min-h-[44px] pl-9 pr-3 py-2 rounded-xl border border-primary-line bg-white text-sm"
+              className="w-full min-h-[44px] pl-9 pr-3 py-2 rounded-xl border border-primary-line bg-surface text-sm"
             />
           </div>
           <div className="inline-flex items-center p-1 rounded-xl bg-[#F2F7FD] border border-primary-line">
@@ -1382,7 +1382,7 @@ export function ResumeTemplatesSubTab({
           return (
             <div
               key={row.id}
-              className={`bg-white rounded-2xl border p-3.5 flex flex-col md:flex-row md:items-center gap-4 transition-colors ${
+              className={`bg-surface rounded-2xl border p-3.5 flex flex-col md:flex-row md:items-center gap-4 transition-colors ${
                 row.enabled ? 'border-primary-line' : 'border-amber-200 bg-amber-50/30 opacity-85'
               }`}
             >
@@ -1390,7 +1390,7 @@ export function ResumeTemplatesSubTab({
                 <TinyThumb row={row} />
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-heading text-sm font-bold text-[#1F2A37]">
+                    <span className="font-heading text-sm font-bold text-ink">
                       {row.label.en}
                     </span>
                     <span className="text-xs text-[#5B6B7E] font-mono">({row.id})</span>
@@ -1446,7 +1446,7 @@ export function ResumeTemplatesSubTab({
                   className={`inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl border cursor-pointer disabled:opacity-50 ${
                     row.featured
                       ? 'bg-[#FFF7E6] border-[#F5A623] text-[#B45309]'
-                      : 'bg-white border-primary-line text-[#5B6B7E] hover:bg-[#EAF3FC]'
+                      : 'bg-surface border-primary-line text-[#5B6B7E] hover:bg-[#EAF3FC]'
                   }`}
                 >
                   <Star className={`w-4 h-4 ${row.featured ? 'fill-[#F5A623]' : ''}`} />

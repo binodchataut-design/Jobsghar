@@ -17,6 +17,7 @@ import type { KaamWorkTypeKey } from '../lib/kaamWorkTypes';
 import type { KaamCategoryStat } from '../lib/kaamBrowse';
 import { Link } from '../lib/router';
 import { formatStatNumber, SITE_COPY, type SiteLanguage } from '../lib/i18n';
+import { IconPod } from './ui/icon-pod';
 
 export const CATEGORY_TILE_ICONS: Record<KaamWorkTypeKey, LucideIcon> = {
   cook: ChefHat,
@@ -64,9 +65,12 @@ export function KaamCategoryTile({
         </span>
       )}
 
-      <span className="w-10 h-10 rounded-xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center shrink-0">
-        <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
-      </span>
+      <IconPod
+        size={compact ? 'md' : 'lg'}
+        tone={hasUrgent ? 'warm' : 'cool'}
+        interactive
+        icon={Icon}
+      />
 
       <div className="min-w-0 w-full space-y-0.5">
         <p
@@ -78,7 +82,7 @@ export function KaamCategoryTile({
         </p>
         <p
           className={`text-xs font-semibold tabular-nums leading-[1.4] tracking-normal ${
-            hasOpen ? 'text-primary-dark' : 'text-muted'
+            hasOpen ? 'text-primary-text' : 'text-muted'
           }`}
         >
           {hasOpen ? formatStatNumber(stat.openPositions, lang) : '—'}

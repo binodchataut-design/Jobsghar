@@ -48,7 +48,7 @@ export function CompanyLogo({
       <div
         className={`${boxSizeClass} ${
           isLarge ? 'rounded-2xl p-1.5 shadow-[0_2px_10px_rgba(0,56,168,0.06)]' : 'rounded-xl'
-        } border border-primary-line bg-white overflow-hidden flex items-center justify-center shrink-0 ${className}`}
+        } border border-primary-line bg-surface overflow-hidden flex items-center justify-center shrink-0 ${className}`}
       >
         <img
           src={logoUrl}

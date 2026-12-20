@@ -19,8 +19,8 @@ export function NepaliTypingToggle({
       onClick={onToggle}
       className={`inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
         enabled
-          ? 'bg-primary-soft border-primary text-primary-dark'
-          : 'bg-white border-primary-line text-[#1F2A37] hover:bg-primary-soft hover:border-primary'
+          ? 'bg-primary-soft border-primary text-primary-text'
+          : 'bg-surface border-primary-line text-ink hover:bg-primary-soft hover:border-primary'
       }`}
     >
       <Languages className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
@@ -51,8 +51,8 @@ export function NepaliTypingPreview({
   return (
     <div className="mt-1.5 rounded-xl border border-primary-line bg-primary-soft px-3 py-2 space-y-1.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs sm:text-sm text-[#1F2A37] leading-[1.45] tracking-normal break-words min-w-0">
-          <span className="font-semibold text-primary-dark">नेपाली: </span>
+        <p className="text-xs sm:text-sm text-ink leading-[1.45] tracking-normal break-words min-w-0">
+          <span className="font-semibold text-primary-text">नेपाली: </span>
           <span>{preview}</span>
         </p>
         <button

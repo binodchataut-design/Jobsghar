@@ -54,7 +54,7 @@ function MatchedJobRow({
     <div className="rounded-xl border border-primary-line bg-primary-soft/70 hover:border-[#2F73BF]/50 p-3 space-y-2 transition-colors">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 space-y-0.5">
-          <p className="font-heading text-xs sm:text-sm font-bold text-[#1F2A37] leading-[1.4] break-words">
+          <p className="font-heading text-xs sm:text-sm font-bold text-ink leading-[1.4] break-words">
             {job.title}
           </p>
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-[#5B6B7E] leading-[1.45]">
@@ -80,7 +80,7 @@ function MatchedJobRow({
         <Link
           to={`/jobs/${job.slug}`}
           onClick={onNavigate}
-          className="inline-flex items-center gap-1 min-h-[44px] px-3 py-1.5 rounded-xl bg-white border border-primary-line hover:border-[#2F73BF] hover:bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
+          className="inline-flex items-center gap-1 min-h-[44px] px-3 py-1.5 rounded-xl bg-surface border border-primary-line hover:border-[#2F73BF] hover:bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
         >
           <span>{copy.viewJob}</span>
           <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -96,7 +96,7 @@ function MatchedJobRow({
           {getBandLabel(match.band, copy)}
         </span>
         {match.limited && (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-primary-line bg-white text-[11px] font-medium text-[#5B6B7E] leading-[1.4]">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-primary-line bg-surface text-[11px] font-medium text-[#5B6B7E] leading-[1.4]">
             <Info className="w-3 h-3 shrink-0" aria-hidden="true" />
             <span>{copy.limitedDetailChip}</span>
           </span>
@@ -104,7 +104,7 @@ function MatchedJobRow({
         {chips.map((kw) => (
           <span
             key={kw}
-            className="inline-flex items-center px-2 py-0.5 rounded-md bg-white border border-primary-line text-[11px] font-medium text-[#1F2A37] leading-[1.4]"
+            className="inline-flex items-center px-2 py-0.5 rounded-md bg-surface border border-primary-line text-[11px] font-medium text-ink leading-[1.4]"
           >
             {kw}
           </span>
@@ -159,7 +159,7 @@ export function CvMatchingJobsCard({
   return (
     <section
       aria-label={copy.cardTitle}
-      className="bg-white rounded-2xl border border-primary-line overflow-hidden print:hidden"
+      className="bg-surface rounded-2xl border border-primary-line overflow-hidden print:hidden"
     >
       <button
         type="button"
@@ -172,7 +172,7 @@ export function CvMatchingJobsCard({
             <Briefcase className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h2 className="font-heading text-xs sm:text-sm font-bold text-[#1F2A37] leading-[1.4]">
+            <h2 className="font-heading text-xs sm:text-sm font-bold text-ink leading-[1.4]">
               {copy.cardTitle}
             </h2>
             <p className="text-[11px] text-[#5B6B7E] leading-[1.4]">
@@ -273,12 +273,12 @@ export function CvAllMatchingJobsModal({
         aria-label={copy.allMatchesTitle}
         onClick={(e) => e.stopPropagation()}
         style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))' }}
-        className="w-full sm:max-w-2xl max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white shadow-[0_18px_48px_rgba(15,23,42,0.28)] cv-sheet-slide-up overflow-hidden"
+        className="w-full sm:max-w-2xl max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-surface shadow-[0_18px_48px_rgba(15,23,42,0.28)] cv-sheet-slide-up overflow-hidden"
       >
         <div className="px-4 py-3 border-b border-[#EEF4FB] flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <Briefcase className="w-4 h-4 text-[#2F73BF] shrink-0" aria-hidden="true" />
-            <h2 className="font-heading text-sm sm:text-base font-bold text-[#1F2A37] truncate">
+            <h2 className="font-heading text-sm sm:text-base font-bold text-ink truncate">
               {copy.allMatchesTitle}
             </h2>
           </div>
@@ -319,7 +319,7 @@ export function CvAllMatchingJobsModal({
           <Link
             to="/jobs"
             onClick={onClose}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-primary-line hover:border-[#2F73BF] text-[#1E4E8C] text-xs font-semibold shrink-0"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-surface border border-primary-line hover:border-[#2F73BF] text-[#1E4E8C] text-xs font-semibold shrink-0"
           >
             <span>{copy.browseAllJobs}</span>
             <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -374,14 +374,14 @@ export function CvPostDownloadMatchModal({
         }
         onClick={(e) => e.stopPropagation()}
         style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))' }}
-        className="w-full sm:max-w-xl max-h-[85vh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white shadow-[0_18px_48px_rgba(15,23,42,0.28)] cv-sheet-slide-up overflow-hidden"
+        className="w-full sm:max-w-xl max-h-[85vh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-surface shadow-[0_18px_48px_rgba(15,23,42,0.28)] cv-sheet-slide-up overflow-hidden"
       >
         <div className="px-4 py-3.5 border-b border-[#EEF4FB] flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 inline-flex items-center justify-center shrink-0">
               <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
             </span>
-            <h2 className="font-heading text-sm sm:text-base font-bold text-[#1F2A37] leading-[1.4]">
+            <h2 className="font-heading text-sm sm:text-base font-bold text-ink leading-[1.4]">
               {matches.length > 0
                 ? copy.postDownloadTitle(countStr)
                 : copy.postDownloadTitleZero}
@@ -435,7 +435,7 @@ export function CvPostDownloadMatchModal({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-xl bg-white border border-primary-line hover:bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold cursor-pointer ml-auto transition-colors"
+              className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-xl bg-surface border border-primary-line hover:bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold cursor-pointer ml-auto transition-colors"
             >
               {copy.closeBtn}
             </button>
