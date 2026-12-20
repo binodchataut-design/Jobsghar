@@ -5,15 +5,19 @@ import {
   Building2,
   CalendarPlus,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
   Clock,
   Edit3,
   ExternalLink,
   Loader2,
   LogOut,
   MessageCircle,
+  MoreHorizontal,
   Phone,
   Plus,
+  Settings,
   ShieldCheck,
   XCircle,
 } from 'lucide-react';
@@ -41,10 +45,25 @@ import {
   type EmployerJobMetrics,
 } from '../lib/employerJobs';
 import { isValidCallWindow } from '../lib/callHours';
-import { canSaveContactFlags, toNepaliDigits, type ContactChannelFlags } from '../lib/interestHelpers';
+import {
+  canSaveContactFlags,
+  flagsToContactMode,
+  toNepaliDigits,
+  type ContactChannelFlags,
+} from '../lib/interestHelpers';
 import { CallHoursPicker } from '../components/kaam/CallHoursPicker';
 import { ContactModePicker } from '../components/kaam/ContactModePicker';
+import { StatusChip } from '../components/kaam/StatusChip';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
 import { PageHeader } from '../components/PageHeader';
+
+function formatPostedAgoLabel(publishedAt: string, todayAd: string, lang: 'en' | 'ne'): string {
+  const days = Math.max(0, daysBetweenAd(publishedAt.slice(0, 10), todayAd));
+  if (days === 0) return lang === 'ne' ? 'आज' : 'Today';
+  if (days === 1) return lang === 'ne' ? '१ दिन अघि' : '1d ago';
+  return lang === 'ne' ? `${toNepaliDigits(days)} दिन अघि` : `${days}d ago`;
+}
 
 const LazyEmployerInterestsSection = lazy(() =>
   import('../components/kaam/EmployerInterestsSection').then((m) => ({
@@ -80,7 +99,7 @@ function BigSwitchRow({
         <span
           className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
             checked && !disabled
-              ? 'bg-[#0F766E]/12 text-[#0F766E]'
+              ? 'bg-[#EAF3FC] text-primary-dark'
               : 'bg-slate-200/70 text-muted'
           }`}
         >
@@ -100,7 +119,7 @@ function BigSwitchRow({
         onClick={onToggle}
         className={`relative inline-flex items-center shrink-0 w-14 h-8 rounded-full transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-dark ${
           disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
-        } ${checked ? 'bg-[#0F766E]' : 'bg-slate-300'}`}
+        } ${checked ? 'bg-primary' : 'bg-slate-300'}`}
       >
         <span className="sr-only">{label}</span>
         <span
@@ -109,7 +128,7 @@ function BigSwitchRow({
             checked ? 'translate-x-7' : 'translate-x-1'
           }`}
         >
-          {busy && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0F766E]" />}
+          {busy && <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />}
         </span>
       </button>
     </div>
@@ -150,6 +169,8 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
   const [editDescription, setEditDescription] = useState('');
   const [editTextError, setEditTextError] = useState('');
   const [feedbackMap, setFeedbackMap] = useState<Record<string, { tone: 'ok' | 'err'; text: string }>>({});
+  const [openSettingsMap, setOpenSettingsMap] = useState<Record<string, boolean>>({});
+  const [openMoreMap, setOpenMoreMap] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -532,39 +553,39 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
   };
 
   return (
-    <div className="page-container py-7 sm:py-10 space-y-6">
+    <div className="page-container py-6 sm:py-9 space-y-5">
       <nav
         aria-label={common.breadcrumbAria}
         className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted"
       >
-        <Link to="/" className="hover:text-[#0F766E] transition-colors">
+        <Link to="/" className="inline-flex items-center min-h-[48px] -my-2 py-2 hover:text-primary-dark transition-colors">
           {common.home}
         </Link>
-        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-        <Link to="/kaam" className="hover:text-[#0F766E] transition-colors">
+        <ChevronRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+        <Link to="/kaam" className="inline-flex items-center min-h-[48px] -my-2 py-2 hover:text-primary-dark transition-colors">
           {navCopy.kaam}
         </Link>
-        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-        <Link to="/kaam/employer" className="hover:text-[#0F766E] transition-colors">
+        <ChevronRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+        <Link to="/kaam/employer" className="inline-flex items-center min-h-[48px] -my-2 py-2 hover:text-primary-dark transition-colors">
           {employerCopy.breadcrumb}
         </Link>
-        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-        <span className="font-semibold text-[#0F766E]">{copy.breadcrumb}</span>
+        <ChevronRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+        <span className="font-semibold text-primary-dark">{copy.breadcrumb}</span>
       </nav>
 
-      <div className="max-w-4xl mx-auto space-y-6">
+      <div className="max-w-4xl mx-auto space-y-5">
         <PageHeader
-          icon={<Briefcase className="w-6 h-6 text-[#0F766E]" strokeWidth={1.85} aria-hidden="true" />}
-          tagline={copy.eyebrow}
+          compact
+          icon={<Briefcase size={20} strokeWidth={1.75} className="text-primary" aria-hidden="true" />}
           title={copy.titleNe}
           subtitle={copy.subtitle}
           actions={
             profile ? (
               <Link
                 to="/kaam/post"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-sm font-bold transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm font-bold transition-colors whitespace-nowrap shrink-0"
               >
-                <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <Plus size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
                 <span>{copy.postNewJobBtn}</span>
               </Link>
             ) : undefined
@@ -581,17 +602,17 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
         )}
 
         {!authReady || (user && profileLoading) ? (
-          <div className="ui-card p-8 flex items-center justify-center gap-3 text-sm text-muted">
-            <Loader2 className="w-5 h-5 animate-spin text-[#0F766E] shrink-0" aria-hidden="true" />
+          <div className="rounded-2xl border border-[#E2ECF7] bg-white p-8 flex items-center justify-center gap-3 text-sm text-muted">
+            <Loader2 size={20} strokeWidth={1.75} className="animate-spin text-primary shrink-0" aria-hidden="true" />
             <span>{copy.checkingAuth}</span>
           </div>
         ) : !user ? (
-          <div className="ui-card p-6 sm:p-8 text-center space-y-5">
-            <div className="w-12 h-12 rounded-2xl bg-[#EAF3FC] border border-[#DCEBFA] text-primary-dark flex items-center justify-center mx-auto">
-              <Building2 className="w-6 h-6" aria-hidden="true" />
+          <div className="rounded-2xl border border-[#E2ECF7] bg-white p-6 sm:p-8 text-center space-y-4">
+            <div className="w-12 h-12 rounded-2xl bg-[#EAF3FC] border border-[#DCEBFA] text-primary flex items-center justify-center mx-auto">
+              <Building2 size={20} strokeWidth={1.75} aria-hidden="true" />
             </div>
-            <div className="space-y-2 max-w-md mx-auto">
-              <h2 className="font-heading text-lg sm:text-xl font-bold text-primary-dark leading-[1.45] tracking-normal">
+            <div className="space-y-1.5 max-w-md mx-auto">
+              <h2 className="font-heading text-lg font-bold text-primary-dark leading-[1.45]">
                 {copy.gateSignedOutTitleNe}
               </h2>
               <p className="text-sm text-muted leading-[1.6]">{copy.gateSignedOutBody}</p>
@@ -601,23 +622,23 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                 to="/kaam/employer"
                 className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm font-bold transition-colors"
               >
-                <span>मेरो जागिर व्यवस्थापन / Manage my job</span>
+                <span>मेरो जागिर व्यवस्थापन</span>
               </Link>
               <Link
                 to="/kaam/post"
-                className="btn-secondary min-h-[48px] w-full sm:w-auto justify-center"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-primary-dark text-sm font-semibold transition-colors"
               >
-                <span>जागिर पोस्ट गर्नुहोस् / Post a job</span>
+                <span>जागिर पोस्ट गर्नुहोस्</span>
               </Link>
             </div>
           </div>
         ) : !profile ? (
-          <div className="ui-card p-6 sm:p-8 text-center space-y-5">
+          <div className="rounded-2xl border border-[#E2ECF7] bg-white p-6 sm:p-8 text-center space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-[#FEF7E8] border border-[#F5A623]/40 text-[#9A5B00] flex items-center justify-center mx-auto">
-              <ShieldCheck className="w-6 h-6" aria-hidden="true" />
+              <ShieldCheck size={20} strokeWidth={1.75} aria-hidden="true" />
             </div>
-            <div className="space-y-2 max-w-md mx-auto">
-              <h2 className="font-heading text-lg sm:text-xl font-bold text-primary-dark leading-[1.45]">
+            <div className="space-y-1.5 max-w-md mx-auto">
+              <h2 className="font-heading text-lg font-bold text-primary-dark leading-[1.45]">
                 {copy.gateMissingTitle}
               </h2>
               <p className="text-sm text-muted leading-[1.6]">{copy.gateMissingBody}</p>
@@ -627,85 +648,61 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                 to="/kaam/post"
                 className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm font-bold transition-colors"
               >
-                <span>जागिर पोस्ट गर्नुहोस् / Post a job</span>
+                <span>जागिर पोस्ट गर्नुहोस्</span>
               </Link>
-              <button
-                type="button"
+              <Button
+                variant="outline"
+                size="lg"
                 disabled={authBusy}
                 onClick={() => void handleSignOut()}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-primary-dark cursor-pointer"
               >
-                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
                 <span>{employerCopy.signOutBtn}</span>
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
           <div className="space-y-5">
-            {/* Business Strip */}
-            <section
-              className={`rounded-2xl border p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ${
-                profile.verified
-                  ? 'border-emerald-200 bg-emerald-50/75'
-                  : 'border-[#DCEBFA] bg-[#EAF3FC]/75'
-              }`}
-            >
-              <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="font-heading text-base sm:text-lg font-bold text-[#1F2A37] break-words">
+            {/* 1. ONE Compact Summary Row */}
+            <section className="rounded-2xl border border-[#E2ECF7] bg-white p-4 sm:p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+                  <span className="font-heading text-base sm:text-lg font-bold text-[#1F2A37] truncate">
                     {profile.businessName}
-                  </h2>
-                  {profile.verified ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800">
-                      <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
-                      <span>{copy.panVerifiedBadge}</span>
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FEF7E8] border border-[#F5A623]/40 text-xs font-semibold text-[#9A5B00]">
-                      <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>PAN जाँचमा · Pending verification</span>
-                    </span>
-                  )}
-                  {profile.verified && newInterestsCount > 0 && (
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary text-white text-xs font-bold">
-                      {lang === 'en'
-                        ? `${newInterestsCount} new interested`
-                        : `${toNepaliDigits(newInterestsCount)} नयाँ इच्छुक`}
-                    </span>
-                  )}
+                  </span>
+                  <StatusChip
+                    tone={profile.verified ? 'verified' : 'pending'}
+                    label={profile.verified ? 'PAN प्रमाणित' : 'PAN जाँचमा'}
+                  />
+                  <span className="text-xs sm:text-sm font-semibold text-primary-dark tabular-nums">
+                    जागिर {toNepaliDigits(jobs.length)} · नयाँ इच्छुक {toNepaliDigits(newInterestsCount)}
+                  </span>
                 </div>
-                <p
-                  className={`text-xs sm:text-sm tabular-nums ${
-                    profile.verified ? 'text-emerald-900' : 'text-muted'
-                  }`}
-                >
-                  {copy.openSlotsLabel(openJobsCount, MAX_OPEN_KAAM_JOBS)}
-                </p>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <Link
+                    to="/kaam/employer"
+                    className="inline-flex items-center justify-center min-h-[48px] px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#E2ECF7] text-xs sm:text-sm font-semibold text-primary-dark transition-colors whitespace-nowrap"
+                  >
+                    {copy.businessProfileBtn}
+                  </Link>
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    disabled={authBusy}
+                    onClick={() => void handleSignOut()}
+                  >
+                    <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
+                    <span>{employerCopy.signOutBtn}</span>
+                  </Button>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <Link
-                  to="/kaam/employer"
-                  className="inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs sm:text-sm font-semibold text-primary-dark transition-colors whitespace-nowrap"
-                >
-                  {copy.businessProfileBtn}
-                </Link>
-                <Link
-                  to="/kaam/workers"
-                  className="inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs sm:text-sm font-semibold text-primary-dark transition-colors whitespace-nowrap"
-                >
-                  {copy.workersBoardBtn}
-                </Link>
-                <button
-                  type="button"
-                  disabled={authBusy}
-                  onClick={() => void handleSignOut()}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-muted cursor-pointer whitespace-nowrap"
-                >
-                  <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{employerCopy.signOutBtn}</span>
-                </button>
-              </div>
+              {!profile.verified && (
+                <p className="text-xs sm:text-sm text-[#9A5B00] leading-[1.5]">
+                  PAN प्रमाणित भएपछि तपाईंको जागिर तुरुन्तै प्रकाशित हुन्छ।
+                </p>
+              )}
             </section>
 
             {jobsError && (
@@ -718,14 +715,14 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
             )}
 
             {jobsLoading ? (
-              <div className="ui-card p-8 flex items-center justify-center gap-3 text-sm text-muted">
-                <Loader2 className="w-5 h-5 animate-spin text-[#0F766E] shrink-0" aria-hidden="true" />
+              <div className="rounded-2xl border border-[#E2ECF7] bg-white p-8 flex items-center justify-center gap-3 text-sm text-muted">
+                <Loader2 size={20} strokeWidth={1.75} className="animate-spin text-primary shrink-0" aria-hidden="true" />
                 <span>{copy.loadingJobs}</span>
               </div>
             ) : jobs.length === 0 ? (
-              <div className="ui-card p-7 sm:p-10 text-center space-y-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#EAF3FC] border border-[#DCEBFA] text-primary-dark flex items-center justify-center mx-auto">
-                  <Briefcase className="w-6 h-6" aria-hidden="true" />
+              <div className="rounded-2xl border border-[#E2ECF7] bg-white p-7 sm:p-10 text-center space-y-4">
+                <div className="w-12 h-12 rounded-2xl bg-[#EAF3FC] border border-[#DCEBFA] text-primary flex items-center justify-center mx-auto">
+                  <Briefcase size={20} strokeWidth={1.75} aria-hidden="true" />
                 </div>
                 <div className="space-y-1.5 max-w-md mx-auto">
                   <h2 className="font-heading text-lg font-bold text-primary-dark">{copy.emptyTitle}</h2>
@@ -734,9 +731,9 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                 <div>
                   <Link
                     to="/kaam/post"
-                    className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-sm font-bold transition-colors"
+                    className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm font-bold transition-colors"
                   >
-                    <Plus className="w-4 h-4" aria-hidden="true" />
+                    <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
                     <span>{copy.postNewJobBtn}</span>
                   </Link>
                 </div>
@@ -750,41 +747,32 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                   const daysLeft = daysBetweenAd(todayAd, job.deadline);
                   const canExtend = !isClosed && daysLeft < 89;
 
+                  const jobInterests = interests.filter((item) => item.jobId === job.id);
+                  const newJobInterestsCount = jobInterests.filter((i) => i.status === 'new').length;
                   const jobMetrics = metrics[job.id] ?? { reveals: null, taps: null };
                   const callEnabled = job.contactCall !== false;
                   const whatsappEnabled = job.contactWhatsapp !== false;
+                  const activeMode = flagsToContactMode({
+                    contactCall: callEnabled,
+                    contactWhatsapp: whatsappEnabled,
+                    acceptInterest: job.acceptInterest !== false,
+                  });
+                  const showChannelSwitches =
+                    activeMode === 'direct_only' ||
+                    (activeMode === 'all' && (!callEnabled || !whatsappEnabled));
                   const isPhoneEditing = editingPhoneId === job.id;
                   const isConfirmingClose = confirmCloseId === job.id;
+                  const settingsOpen = Boolean(openSettingsMap[job.id]);
+                  const moreOpen = Boolean(openMoreMap[job.id]);
                   const feedback = feedbackMap[job.id];
 
-                  const statusInfo = isClosed
-                    ? {
-                        label: copy.statusClosed,
-                        color: 'text-slate-700',
-                        icon: <XCircle className="w-4 h-4 text-slate-600 shrink-0" aria-hidden="true" />,
-                      }
+                  const statusChipProps = isClosed
+                    ? { tone: 'closed' as const, label: 'बन्द' }
                     : expired || job.status === 'expired'
-                      ? {
-                          label: copy.statusExpired,
-                          color: 'text-amber-800',
-                          icon: <Clock className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />,
-                        }
+                      ? { tone: 'pending' as const, label: copy.statusExpired }
                       : job.status === 'pending'
-                        ? {
-                            label: copy.statusPending,
-                            color: 'text-amber-800',
-                            icon: <Clock className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />,
-                          }
-                        : {
-                            label: copy.statusPublished,
-                            color: 'text-emerald-800',
-                            icon: (
-                              <CheckCircle2
-                                className="w-4 h-4 text-emerald-700 shrink-0"
-                                aria-hidden="true"
-                              />
-                            ),
-                          };
+                        ? { tone: 'pending' as const, label: 'जाँचमा' }
+                        : { tone: 'verified' as const, label: 'प्रकाशित' };
 
                   const daysText = isClosed
                     ? copy.closedLabel
@@ -792,46 +780,65 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                       ? copy.expiredLabel
                       : copy.daysLeftLabel(daysLeft);
 
+                  const postedAgo = job.publishedAt
+                    ? formatPostedAgoLabel(job.publishedAt, todayAd, lang)
+                    : '';
+
                   return (
                     <article
                       key={job.id}
-                      className="ui-card p-4 sm:p-6 space-y-4"
+                      className="rounded-2xl border border-[#E2ECF7] bg-white p-4 sm:p-5 space-y-4"
                     >
-                      {/* Title + Status + Metrics */}
-                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5">
-                        <div className="min-w-0 space-y-1.5">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="font-heading text-base sm:text-lg font-bold text-[#1F2A37] leading-[1.4] break-words">
-                              {job.title}
-                            </h3>
-                            <Link
-                              to={`/jobs/${job.slug}`}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-dark hover:underline whitespace-nowrap"
-                            >
-                              <span>{copy.viewLiveJob}</span>
-                              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                            </Link>
-                          </div>
-
-                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-muted tabular-nums">
-                            <span className={`inline-flex items-center gap-1 font-semibold ${statusInfo.color}`}>
-                              {statusInfo.icon}
-                              <span>{statusInfo.label}</span>
-                            </span>
-                            <span aria-hidden="true">·</span>
-                            <span>{translateLocation(job.location, lang)}</span>
-                            <span aria-hidden="true">·</span>
-                            <span>{daysText}</span>
-                            <span aria-hidden="true">·</span>
-                            <span className="font-semibold text-primary-dark">
-                              {copy.revealsLabel(jobMetrics.reveals)}
-                            </span>
-                            <span aria-hidden="true">·</span>
-                            <span className="font-semibold text-[#0F766E]">
-                              {copy.tapsLabel(jobMetrics.taps)}
-                            </span>
-                          </div>
+                      {/* (a) Title + Status Badge + Meta Line */}
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <h3 className="font-heading text-base sm:text-lg font-bold text-[#1F2A37] leading-[1.4] break-words">
+                            {job.title}
+                          </h3>
+                          <StatusChip tone={statusChipProps.tone} label={statusChipProps.label} />
                         </div>
+
+                        <p className="text-xs sm:text-sm text-muted tabular-nums flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                          <span>{translateLocation(job.location, lang)}</span>
+                          {job.salary && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span>{job.salary}</span>
+                            </>
+                          )}
+                          {postedAgo && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span>{postedAgo}</span>
+                            </>
+                          )}
+                        </p>
+                      </div>
+
+                      {/* (b) Stat Row: Interested Count + Days Left */}
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E2ECF7] text-sm">
+                        <div className="flex items-center gap-2 font-semibold text-primary-dark tabular-nums">
+                          {newJobInterestsCount > 0 && (
+                            <span
+                              className="inline-block w-2.5 h-2.5 rounded-full bg-primary shrink-0"
+                              aria-label="नयाँ"
+                            />
+                          )}
+                          <span>
+                            इच्छुक: {toNepaliDigits(jobInterests.length)}
+                            {newJobInterestsCount > 0
+                              ? ` (${toNepaliDigits(newJobInterestsCount)} नयाँ)`
+                              : ''}
+                          </span>
+                          {(jobMetrics.reveals !== null || jobMetrics.taps !== null) && (
+                            <span className="text-xs font-normal text-muted">
+                              · {copy.revealsLabel(jobMetrics.reveals)}
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-xs sm:text-sm font-medium text-muted tabular-nums">
+                          {daysText}
+                        </span>
                       </div>
 
                       {feedback && (
@@ -844,203 +851,122 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                           }`}
                         >
                           {feedback.tone === 'ok' ? (
-                            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
+                            <CheckCircle2 size={18} strokeWidth={1.75} className="text-emerald-700 shrink-0" aria-hidden="true" />
                           ) : (
-                            <XCircle className="w-4 h-4 text-rose-700 shrink-0" aria-hidden="true" />
+                            <XCircle size={18} strokeWidth={1.75} className="text-rose-700 shrink-0" aria-hidden="true" />
                           )}
                           <span>{feedback.text}</span>
                         </div>
                       )}
 
-                      {/* Contact Mode & Instant On / Off Switches */}
-                      <div className="space-y-2.5">
-                        {!isClosed && (
-                          <ContactModePicker
-                            contactCall={callEnabled}
-                            contactWhatsapp={whatsappEnabled}
-                            acceptInterest={job.acceptInterest !== false}
-                            lang={lang === 'en' ? 'en' : 'np'}
-                            disabled={Boolean(busyMap[`${job.id}:contactMode`])}
-                            onChange={(nextFlags) => void handleContactModeChange(job, nextFlags)}
-                          />
-                        )}
-                        {(callEnabled || whatsappEnabled || isClosed) && (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <BigSwitchRow
-                              id={`switch-call-${job.id}`}
-                              label={copy.acceptCallLabel}
-                              checked={callEnabled}
-                              disabled={isClosed}
-                              busy={Boolean(busyMap[`${job.id}:contactCall`])}
-                              icon={<Phone className="w-4 h-4" aria-hidden="true" />}
-                              onToggle={() => void handleToggleChannel(job, 'contactCall')}
-                            />
-                            <BigSwitchRow
-                              id={`switch-whatsapp-${job.id}`}
-                              label={copy.acceptWhatsappLabel}
-                              checked={whatsappEnabled}
-                              disabled={isClosed}
-                              busy={Boolean(busyMap[`${job.id}:contactWhatsapp`])}
-                              icon={<MessageCircle className="w-4 h-4" aria-hidden="true" />}
-                              onToggle={() => void handleToggleChannel(job, 'contactWhatsapp')}
-                            />
-                          </div>
-                        )}
-                        <p className="text-xs text-muted leading-[1.45]">
-                          {isClosed ? copy.closedSwitchesNote : copy.switchesHelper}
-                        </p>
-                        {!isClosed && callEnabled && (
-                          <CallHoursPicker
-                            idPrefix={`mgr-call-hours-${job.id}`}
-                            fromMin={job.callFromMin ?? 480}
-                            toMin={job.callToMin ?? 1200}
-                            lang={lang === 'ne' ? 'ne' : 'en'}
-                            disabled={Boolean(busyMap[`${job.id}:callHours`])}
-                            onChange={(nextFrom, nextTo) =>
-                              void handleCallHoursChange(job, nextFrom, nextTo)
-                            }
-                          />
-                        )}
-                      </div>
-
+                      {/* (c) Interested List directly visible, expanded by default when new interests exist */}
                       {profile.verified && (
-                        <Suspense fallback={null}>
-                          <LazyEmployerInterestsSection
-                            interests={interests.filter((item) => item.jobId === job.id)}
-                            busyId={interestBusyId}
-                            lang={lang === 'en' ? 'en' : 'np'}
-                            onUpdateStatus={(id, st) => void handleUpdateInterestStatus(id, st)}
-                          />
-                        </Suspense>
+                        <div id={`job-interests-${job.id}`}>
+                          <Suspense fallback={null}>
+                            <LazyEmployerInterestsSection
+                              interests={jobInterests}
+                              busyId={interestBusyId}
+                              lang={lang === 'en' ? 'en' : 'np'}
+                              defaultExpanded={newJobInterestsCount > 0}
+                              onUpdateStatus={(id, st) => void handleUpdateInterestStatus(id, st)}
+                            />
+                          </Suspense>
+                        </div>
                       )}
 
-                      {/* Job Management Actions */}
-                      <div className="flex flex-wrap items-center gap-2.5 pt-1 border-t border-[#E2ECF7]">
-                        {!isClosed && (
-                          <button
-                            type="button"
-                            disabled={!canExtend || Boolean(busyMap[`${job.id}:extend`])}
-                            onClick={() => void handleExtendDeadline(job)}
-                            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-primary-dark text-xs sm:text-sm font-semibold transition-colors cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed sm:whitespace-nowrap text-center max-w-full"
+                      {/* (d) Actions Row */}
+                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E2ECF7]">
+                        {profile.verified && jobInterests.length > 0 ? (
+                          <Button
+                            variant="default"
+                            size="lg"
+                            onClick={() => {
+                              document
+                                .getElementById(`job-interests-${job.id}`)
+                                ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                            }}
                           >
-                            {busyMap[`${job.id}:extend`] ? (
-                              <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
-                            ) : (
-                              <CalendarPlus className="w-4 h-4 shrink-0" aria-hidden="true" />
-                            )}
-                            <span>{canExtend ? copy.extendBtn : copy.atMaxDeadlineLabel}</span>
-                          </button>
+                            <span>इच्छुक हेर्नुहोस्</span>
+                          </Button>
+                        ) : (
+                          !isClosed &&
+                          !isConfirmingClose && (
+                            <Button
+                              variant="default"
+                              size="lg"
+                              onClick={() => setConfirmCloseId(job.id)}
+                            >
+                              <span>बन्द गर्नुहोस्</span>
+                            </Button>
+                          )
                         )}
 
-                        <button
-                          type="button"
-                          onClick={() => void openPhoneEditor(job)}
-                          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-primary-dark text-xs sm:text-sm font-semibold transition-colors cursor-pointer sm:whitespace-nowrap text-center max-w-full"
-                        >
-                          <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
-                          <span>{copy.editPhoneBtn}</span>
-                        </button>
-
-                        {!isClosed && (
-                          <button
-                            type="button"
-                            onClick={() => openTextEditor(job)}
-                            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-primary-dark text-xs sm:text-sm font-semibold transition-colors cursor-pointer sm:whitespace-nowrap text-center max-w-full"
-                          >
-                            <Edit3 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                            <span>सम्पादन गर्नुहोस् / Edit</span>
-                          </button>
-                        )}
-
-                        {!isClosed && !isConfirmingClose && (
-                          <button
-                            type="button"
+                        {profile.verified && jobInterests.length > 0 && !isClosed && !isConfirmingClose && (
+                          <Button
+                            variant="danger"
+                            size="lg"
                             onClick={() => setConfirmCloseId(job.id)}
-                            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl bg-white hover:bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold transition-colors cursor-pointer sm:whitespace-nowrap text-center max-w-full sm:ml-auto"
                           >
-                            <XCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                             <span>जागिर पाइयो / बन्द गर्नुहोस्</span>
-                          </button>
+                          </Button>
                         )}
+
+                        <div className="relative ml-auto">
+                          <Button
+                            variant="outline"
+                            size="lg"
+                            aria-expanded={moreOpen}
+                            onClick={() =>
+                              setOpenMoreMap((prev) => ({ ...prev, [job.id]: !prev[job.id] }))
+                            }
+                          >
+                            <MoreHorizontal size={20} strokeWidth={1.75} aria-hidden="true" />
+                            <span>थप</span>
+                          </Button>
+                        </div>
                       </div>
 
-                      {/* Inline Edit Title / Description Form */}
-                      {editingTextId === job.id && !isClosed && (
-                        <form
-                          onSubmit={(e) => void handleSaveTextEdit(e, job)}
-                          noValidate
-                          className="rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] p-3.5 sm:p-4 space-y-3"
-                        >
-                          <div className="rounded-xl border border-[#DCEBFA] bg-[#EAF3FC]/80 px-3 py-2 text-xs sm:text-sm font-medium text-primary-dark leading-[1.45]">
-                            परिवर्तन पछि जागिर फेरि जाँचमा जान्छ।
-                          </div>
-
-                          <div className="space-y-1.5">
-                            <label
-                              htmlFor={`edit-title-${job.id}`}
-                              className="block text-xs sm:text-sm font-semibold text-primary-dark"
+                      {/* Overflow Actions Strip ("थप") */}
+                      {moreOpen && (
+                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E2ECF7]">
+                          {!isClosed && (
+                            <Button
+                              variant="secondary"
+                              size="lg"
+                              disabled={!canExtend || Boolean(busyMap[`${job.id}:extend`])}
+                              onClick={() => void handleExtendDeadline(job)}
                             >
-                              जागिरको शीर्षक · Job title
-                            </label>
-                            <input
-                              id={`edit-title-${job.id}`}
-                              type="text"
-                              maxLength={140}
-                              value={editTitle}
-                              onChange={(e) => {
-                                setEditTitle(e.target.value);
-                                setEditTextError('');
-                              }}
-                              className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] focus:border-primary focus:outline-none text-sm text-[#1F2A37]"
-                            />
-                          </div>
-
-                          <div className="space-y-1.5">
-                            <label
-                              htmlFor={`edit-desc-${job.id}`}
-                              className="block text-xs sm:text-sm font-semibold text-primary-dark"
-                            >
-                              विवरण · Description
-                            </label>
-                            <textarea
-                              id={`edit-desc-${job.id}`}
-                              rows={4}
-                              maxLength={5000}
-                              value={editDescription}
-                              onChange={(e) => {
-                                setEditDescription(e.target.value);
-                                setEditTextError('');
-                              }}
-                              className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] focus:border-primary focus:outline-none text-sm text-[#1F2A37]"
-                            />
-                          </div>
-
-                          {editTextError && (
-                            <p role="alert" className="text-xs font-semibold text-rose-700">
-                              {editTextError}
-                            </p>
+                              {busyMap[`${job.id}:extend`] ? (
+                                <Loader2 size={18} strokeWidth={1.75} className="animate-spin shrink-0" aria-hidden="true" />
+                              ) : (
+                                <CalendarPlus size={18} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                              )}
+                              <span>{canExtend ? copy.extendBtn : copy.atMaxDeadlineLabel}</span>
+                            </Button>
                           )}
 
-                          <div className="flex flex-wrap items-center gap-2">
-                            <button
-                              type="submit"
-                              disabled={Boolean(busyMap[`${job.id}:editText`])}
-                              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-xs sm:text-sm font-bold cursor-pointer disabled:opacity-60"
+                          {!isClosed && (
+                            <Button
+                              variant="outline"
+                              size="lg"
+                              onClick={() => {
+                                openTextEditor(job);
+                                setOpenSettingsMap((prev) => ({ ...prev, [job.id]: true }));
+                              }}
                             >
-                              {busyMap[`${job.id}:editText`] && (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-                              )}
-                              <span>सेभ गर्नुहोस् / Save</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setEditingTextId(null)}
-                              className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs sm:text-sm font-semibold text-[#1F2A37] cursor-pointer"
-                            >
-                              {copy.confirmCloseCancel}
-                            </button>
-                          </div>
-                        </form>
+                              <Edit3 size={18} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                              <span>सम्पादन गर्नुहोस्</span>
+                            </Button>
+                          )}
+
+                          <Link
+                            to={`/jobs/${job.slug}`}
+                            className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2 rounded-xl border border-[#E2ECF7] bg-white hover:bg-[#EAF3FC] text-primary-dark text-sm font-semibold transition-colors"
+                          >
+                            <ExternalLink size={18} strokeWidth={1.75} aria-hidden="true" />
+                            <span>{copy.viewLiveJob}</span>
+                          </Link>
+                        </div>
                       )}
 
                       {/* Accessible Inline Close Confirmation */}
@@ -1054,101 +980,277 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                             {copy.confirmClosePrompt}
                           </p>
                           <div className="flex items-center gap-2 shrink-0">
-                            <button
-                              type="button"
+                            <Button
+                              variant="dangerSolid"
+                              size="lg"
                               disabled={Boolean(busyMap[`${job.id}:close`])}
                               onClick={() => void handleConfirmClose(job)}
-                              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs sm:text-sm font-bold cursor-pointer disabled:opacity-60"
                             >
                               {busyMap[`${job.id}:close`] && (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                                <Loader2 size={18} strokeWidth={1.75} className="animate-spin" aria-hidden="true" />
                               )}
                               <span>
                                 {busyMap[`${job.id}:close`] ? copy.closingBtn : copy.confirmCloseYes}
                               </span>
-                            </button>
-                            <button
-                              type="button"
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="lg"
                               onClick={() => setConfirmCloseId(null)}
-                              className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-xl bg-white border border-rose-200 text-xs sm:text-sm font-semibold text-[#1F2A37] cursor-pointer"
                             >
-                              {copy.confirmCloseCancel}
-                            </button>
+                              <span>{copy.confirmCloseCancel}</span>
+                            </Button>
                           </div>
                         </div>
                       )}
 
-                      {/* Inline Edit Phone Form */}
-                      {isPhoneEditing && (
-                        <form
-                          onSubmit={(e) => void handleSavePhone(e, job)}
-                          noValidate
-                          className="rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] p-3.5 sm:p-4 space-y-3"
+                      {/* 3. ONE Collapsed "सेटिङ" Section (closed by default) */}
+                      <div className="pt-2 border-t border-[#E2ECF7]">
+                        <button
+                          type="button"
+                          aria-expanded={settingsOpen}
+                          onClick={() =>
+                            setOpenSettingsMap((prev) => ({ ...prev, [job.id]: !prev[job.id] }))
+                          }
+                          className="w-full min-h-[48px] flex items-center justify-between gap-2 text-sm font-semibold text-primary-dark hover:text-primary cursor-pointer"
                         >
-                          <label
-                            htmlFor={`edit-phone-${job.id}`}
-                            className="block text-xs sm:text-sm font-semibold text-primary-dark"
-                          >
-                            {copy.phoneInputLabel}
-                          </label>
-
-                          {phoneLoadingId === job.id ? (
-                            <div className="flex items-center gap-2 text-xs text-muted min-h-[44px]">
-                              <Loader2 className="w-4 h-4 animate-spin text-[#0F766E]" aria-hidden="true" />
-                              <span>{copy.phoneLoading}</span>
-                            </div>
+                          <span className="inline-flex items-center gap-2">
+                            <Settings size={20} strokeWidth={1.75} className="text-primary shrink-0" aria-hidden="true" />
+                            <span>सेटिङ</span>
+                          </span>
+                          {settingsOpen ? (
+                            <ChevronUp size={20} strokeWidth={1.75} className="text-muted" aria-hidden="true" />
                           ) : (
-                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                              <input
-                                id={`edit-phone-${job.id}`}
-                                type="tel"
-                                inputMode="tel"
-                                maxLength={20}
-                                value={phoneInput}
-                                onChange={(e) => {
-                                  setPhoneInput(e.target.value);
-                                  setPhoneError('');
-                                }}
-                                placeholder={copy.phoneInputPlaceholder}
-                                className="flex-1 min-h-[48px] px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] focus:border-[#0F766E] focus:outline-none text-sm sm:text-base text-[#1F2A37] tabular-nums"
-                              />
-                              <div className="flex items-center gap-2 shrink-0">
-                                <button
-                                  type="submit"
-                                  disabled={Boolean(busyMap[`${job.id}:phone`])}
-                                  className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-sm font-bold cursor-pointer disabled:opacity-60"
-                                >
-                                  {busyMap[`${job.id}:phone`] && (
-                                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                                  )}
-                                  <span>
-                                    {busyMap[`${job.id}:phone`] ? copy.savingPhoneBtn : copy.savePhoneBtn}
-                                  </span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setEditingPhoneId(null);
-                                    setPhoneError('');
-                                  }}
-                                  className="inline-flex items-center justify-center min-h-[48px] px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] text-xs sm:text-sm font-semibold text-primary-dark cursor-pointer"
-                                >
-                                  {copy.cancelBtn}
-                                </button>
-                              </div>
-                            </div>
+                            <ChevronDown size={20} strokeWidth={1.75} className="text-muted" aria-hidden="true" />
                           )}
+                        </button>
 
-                          {phoneError && (
-                            <p role="alert" className="text-xs font-semibold text-rose-700">
-                              {phoneError}
-                            </p>
-                          )}
-                        </form>
-                      )}
+                        {settingsOpen && (
+                          <div className="pt-3 space-y-4">
+                            {!isClosed && (
+                              <ContactModePicker
+                                contactCall={callEnabled}
+                                contactWhatsapp={whatsappEnabled}
+                                acceptInterest={job.acceptInterest !== false}
+                                lang={lang === 'en' ? 'en' : 'np'}
+                                disabled={Boolean(busyMap[`${job.id}:contactMode`])}
+                                onChange={(nextFlags) => void handleContactModeChange(job, nextFlags)}
+                              />
+                            )}
+
+                            {(showChannelSwitches || isClosed) && (
+                              <div className="pt-3 border-t border-[#E2ECF7] divide-y divide-[#E2ECF7]">
+                                <BigSwitchRow
+                                  id={`switch-call-${job.id}`}
+                                  label={copy.acceptCallLabel}
+                                  checked={callEnabled}
+                                  disabled={isClosed}
+                                  busy={Boolean(busyMap[`${job.id}:contactCall`])}
+                                  icon={<Phone size={20} strokeWidth={1.75} aria-hidden="true" />}
+                                  onToggle={() => void handleToggleChannel(job, 'contactCall')}
+                                />
+                                <BigSwitchRow
+                                  id={`switch-whatsapp-${job.id}`}
+                                  label={copy.acceptWhatsappLabel}
+                                  checked={whatsappEnabled}
+                                  disabled={isClosed}
+                                  busy={Boolean(busyMap[`${job.id}:contactWhatsapp`])}
+                                  icon={<MessageCircle size={20} strokeWidth={1.75} aria-hidden="true" />}
+                                  onToggle={() => void handleToggleChannel(job, 'contactWhatsapp')}
+                                />
+                              </div>
+                            )}
+
+                            {!isClosed && callEnabled && (
+                              <div className="pt-3 border-t border-[#E2ECF7]">
+                                <CallHoursPicker
+                                  idPrefix={`mgr-call-hours-${job.id}`}
+                                  fromMin={job.callFromMin ?? 480}
+                                  toMin={job.callToMin ?? 1200}
+                                  lang={lang === 'ne' ? 'ne' : 'en'}
+                                  disabled={Boolean(busyMap[`${job.id}:callHours`])}
+                                  onChange={(nextFrom, nextTo) =>
+                                    void handleCallHoursChange(job, nextFrom, nextTo)
+                                  }
+                                />
+                              </div>
+                            )}
+
+                            {/* Phone Change */}
+                            <div className="pt-3 border-t border-[#E2ECF7] space-y-3">
+                              {!isPhoneEditing ? (
+                                <Button
+                                  variant="outline"
+                                  size="lg"
+                                  onClick={() => void openPhoneEditor(job)}
+                                >
+                                  <Phone size={18} strokeWidth={1.75} aria-hidden="true" />
+                                  <span>{copy.editPhoneBtn}</span>
+                                </Button>
+                              ) : (
+                                <form
+                                  onSubmit={(e) => void handleSavePhone(e, job)}
+                                  noValidate
+                                  className="space-y-3"
+                                >
+                                  <label
+                                    htmlFor={`edit-phone-${job.id}`}
+                                    className="block text-sm font-semibold text-primary-dark"
+                                  >
+                                    {copy.phoneInputLabel}
+                                  </label>
+
+                                  {phoneLoadingId === job.id ? (
+                                    <div className="flex items-center gap-2 text-xs text-muted min-h-[48px]">
+                                      <Loader2 size={18} strokeWidth={1.75} className="animate-spin text-primary" aria-hidden="true" />
+                                      <span>{copy.phoneLoading}</span>
+                                    </div>
+                                  ) : (
+                                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                                      <Input
+                                        id={`edit-phone-${job.id}`}
+                                        type="tel"
+                                        inputMode="tel"
+                                        maxLength={20}
+                                        value={phoneInput}
+                                        onChange={(e) => {
+                                          setPhoneInput(e.target.value);
+                                          setPhoneError('');
+                                        }}
+                                        placeholder={copy.phoneInputPlaceholder}
+                                      />
+                                      <div className="flex items-center gap-2 shrink-0">
+                                        <Button
+                                          type="submit"
+                                          size="lg"
+                                          disabled={Boolean(busyMap[`${job.id}:phone`])}
+                                        >
+                                          {busyMap[`${job.id}:phone`] && (
+                                            <Loader2 size={18} strokeWidth={1.75} className="animate-spin" aria-hidden="true" />
+                                          )}
+                                          <span>
+                                            {busyMap[`${job.id}:phone`] ? copy.savingPhoneBtn : copy.savePhoneBtn}
+                                          </span>
+                                        </Button>
+                                        <Button
+                                          variant="outline"
+                                          size="lg"
+                                          onClick={() => {
+                                            setEditingPhoneId(null);
+                                            setPhoneError('');
+                                          }}
+                                        >
+                                          <span>{copy.cancelBtn}</span>
+                                        </Button>
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {phoneError && (
+                                    <p role="alert" className="text-xs font-semibold text-rose-700">
+                                      {phoneError}
+                                    </p>
+                                  )}
+                                </form>
+                              )}
+                            </div>
+
+                            {/* Text Edit */}
+                            {!isClosed && (
+                              <div className="pt-3 border-t border-[#E2ECF7] space-y-3">
+                                {editingTextId !== job.id ? (
+                                  <Button
+                                    variant="outline"
+                                    size="lg"
+                                    onClick={() => openTextEditor(job)}
+                                  >
+                                    <Edit3 size={18} strokeWidth={1.75} aria-hidden="true" />
+                                    <span>शीर्षक / विवरण बदल्नुहोस्</span>
+                                  </Button>
+                                ) : (
+                                  <form
+                                    onSubmit={(e) => void handleSaveTextEdit(e, job)}
+                                    noValidate
+                                    className="space-y-3"
+                                  >
+                                    <p className="text-xs sm:text-sm font-medium text-primary-dark">
+                                      परिवर्तन पछि जागिर फेरि जाँचमा जान्छ।
+                                    </p>
+
+                                    <div className="space-y-1.5">
+                                      <label
+                                        htmlFor={`edit-title-${job.id}`}
+                                        className="block text-xs sm:text-sm font-semibold text-primary-dark"
+                                      >
+                                        जागिरको शीर्षक
+                                      </label>
+                                      <Input
+                                        id={`edit-title-${job.id}`}
+                                        type="text"
+                                        maxLength={140}
+                                        value={editTitle}
+                                        onChange={(e) => {
+                                          setEditTitle(e.target.value);
+                                          setEditTextError('');
+                                        }}
+                                      />
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                      <label
+                                        htmlFor={`edit-desc-${job.id}`}
+                                        className="block text-xs sm:text-sm font-semibold text-primary-dark"
+                                      >
+                                        विवरण
+                                      </label>
+                                      <textarea
+                                        id={`edit-desc-${job.id}`}
+                                        rows={4}
+                                        maxLength={5000}
+                                        value={editDescription}
+                                        onChange={(e) => {
+                                          setEditDescription(e.target.value);
+                                          setEditTextError('');
+                                        }}
+                                        className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#E2ECF7] focus:border-primary focus:outline-none text-sm text-[#1F2A37]"
+                                      />
+                                    </div>
+
+                                    {editTextError && (
+                                      <p role="alert" className="text-xs font-semibold text-rose-700">
+                                        {editTextError}
+                                      </p>
+                                    )}
+
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <Button
+                                        type="submit"
+                                        size="lg"
+                                        disabled={Boolean(busyMap[`${job.id}:editText`])}
+                                      >
+                                        {busyMap[`${job.id}:editText`] && (
+                                          <Loader2 size={18} strokeWidth={1.75} className="animate-spin" aria-hidden="true" />
+                                        )}
+                                        <span>सेभ गर्नुहोस्</span>
+                                      </Button>
+                                      <Button
+                                        variant="outline"
+                                        size="lg"
+                                        onClick={() => setEditingTextId(null)}
+                                      >
+                                        <span>{copy.confirmCloseCancel}</span>
+                                      </Button>
+                                    </div>
+                                  </form>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
 
                       {!isOpen && !isClosed && expired && (
-                        <p className="text-xs text-amber-800 leading-[1.45]">
+                        <p className="text-xs text-[#9A5B00] leading-[1.45]">
                           {copy.statusExpired}
                         </p>
                       )}

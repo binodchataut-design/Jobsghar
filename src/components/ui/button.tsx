@@ -8,12 +8,17 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: 'bg-primary text-on-primary hover:bg-primary-dark',
-        outline: 'bg-white border border-primary text-primary-dark hover:bg-[#EAF3FC]',
+        secondary: 'bg-[#EAF3FC] text-primary-dark hover:bg-[#DCEBFA]',
+        outline: 'bg-white border border-[#E2ECF7] text-primary-dark hover:bg-[#EAF3FC] hover:border-primary',
         ghost: 'bg-transparent text-primary-dark hover:bg-[#EAF3FC]',
+        danger: 'bg-white border border-rose-200 text-rose-800 hover:bg-rose-50',
+        dangerSolid: 'bg-rose-700 text-white hover:bg-rose-800',
       },
       size: {
         default: 'px-5 py-2.5',
         compact: 'px-3.5 sm:px-5 py-2.5',
+        lg: 'min-h-[48px] px-5 py-2.5',
+        full: 'min-h-[48px] w-full px-5 py-2.5',
         sm: 'px-3.5 py-2 text-xs sm:text-sm',
         icon: 'w-[44px] px-0',
       },

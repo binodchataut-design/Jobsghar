@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { lazy, Suspense, useState, useEffect, useCallback, useMemo } from 'react';
 import type {
   BlogPost,
   FacetCounts,
@@ -49,6 +49,10 @@ import { TenderDetailPage } from './pages/TenderDetailPage';
 import { AppMotionProvider, RouteFade } from './components/MotionPrimitives';
 import { LazyIllustration } from './components/LazyIllustration';
 import { ScrollChrome } from './components/ScrollChrome';
+
+const DevKaamDemoPage = import.meta.env.DEV
+  ? lazy(() => import('./dev/KaamDemoPage').then((m) => ({ default: m.KaamDemoPage })))
+  : null;
 
 const ADMIN_HINT_KEY = 'jobsghar_admin_hint';
 
@@ -500,7 +504,13 @@ function AppShell({
   }
 
   let pageContent: React.ReactNode;
-  if (cleanPath === '/') {
+  if (import.meta.env.DEV && cleanPath === '/__dev/kaam-demo' && DevKaamDemoPage) {
+    pageContent = (
+      <Suspense fallback={<RouteChunkFallback />}>
+        <DevKaamDemoPage />
+      </Suspense>
+    );
+  } else if (cleanPath === '/') {
     pageContent = (
       <HomePage
         jobs={jobs}

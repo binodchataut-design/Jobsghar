@@ -17,6 +17,7 @@ interface EmployerInterestsSectionProps {
   interests: JobInterest[];
   busyId: string | null;
   lang?: 'np' | 'en';
+  defaultExpanded?: boolean;
   onUpdateStatus: (interestId: string, status: JobInterestStatus) => void;
 }
 
@@ -54,9 +55,10 @@ export function EmployerInterestsSection({
   interests,
   busyId,
   lang = 'np',
+  defaultExpanded = false,
   onUpdateStatus,
 }: EmployerInterestsSectionProps) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(defaultExpanded);
   const [showHidden, setShowHidden] = useState(false);
 
   const visibleItems = interests.filter((i) => i.status !== 'not_suitable');

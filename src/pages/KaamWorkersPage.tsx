@@ -257,22 +257,22 @@ export function KaamWorkersPage({
         aria-label={common.breadcrumbAria}
         className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted"
       >
-        <Link to="/" className="hover:text-[#0F766E] transition-colors">
+        <Link to="/" className="hover:text-primary transition-colors">
           {common.home}
         </Link>
         <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-        <Link to="/kaam" className="hover:text-[#0F766E] transition-colors">
+        <Link to="/kaam" className="hover:text-primary transition-colors">
           {navCopy.kaam}
         </Link>
         <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-        <span className="font-semibold text-[#0F766E]">{copy.eyebrow}</span>
+        <span className="font-semibold text-primary">{copy.eyebrow}</span>
       </nav>
 
       {/* LOCKED / PENDING VIEW (also rendered on SSR — zero worker data loaded) */}
       {accessState !== 'verified' ? (
         <div className="max-w-3xl mx-auto space-y-6">
           <PageHeader
-            icon={<Users className="w-6 h-6 text-[#0F766E]" strokeWidth={1.85} aria-hidden="true" />}
+            icon={<Users className="w-6 h-6 text-primary" strokeWidth={1.85} aria-hidden="true" />}
             tagline={copy.eyebrow}
             title={copy.title}
             subtitle={copy.subtitle}
@@ -280,7 +280,7 @@ export function KaamWorkersPage({
 
           {checkingAuth && (
             <div className="rounded-xl border border-[#E2ECF7] bg-[#F8FBFF] px-4 py-3 flex items-center gap-2.5 text-sm text-muted">
-              <Loader2 className="w-4 h-4 text-[#0F766E] animate-spin shrink-0" aria-hidden="true" />
+              <Loader2 className="w-4 h-4 text-primary animate-spin shrink-0" aria-hidden="true" />
               <span>{copy.checkingAccess}</span>
             </div>
           )}
@@ -309,14 +309,14 @@ export function KaamWorkersPage({
           )}
 
           <div className="ui-card p-6 sm:p-8 space-y-5">
-            <div className="flex items-start gap-3 rounded-xl bg-[#F0FDF9] border border-[#0F766E]/25 p-4 text-sm sm:text-base text-[#1F2A37]">
+            <div className="flex items-start gap-3 rounded-xl bg-[#EAF3FC] border border-primary/25 p-4 text-sm sm:text-base text-[#1F2A37]">
               <Lock
-                className="w-5 h-5 text-[#0F766E] shrink-0 mt-0.5"
+                className="w-5 h-5 text-primary shrink-0 mt-0.5"
                 strokeWidth={2}
                 aria-hidden="true"
               />
               <div className="space-y-2 leading-[1.6]">
-                <h2 className="font-heading text-base sm:text-lg font-bold text-[#0F766E]">
+                <h2 className="font-heading text-base sm:text-lg font-bold text-primary">
                   {copy.lockedTitle}
                 </h2>
                 <p>{copy.body1}</p>
@@ -341,7 +341,7 @@ export function KaamWorkersPage({
             <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 pt-1">
               <Link
                 to="/kaam/employer"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-sm font-semibold transition-colors"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors"
               >
                 <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{copy.verifyBusinessCta}</span>
@@ -380,7 +380,7 @@ export function KaamWorkersPage({
         <div className="space-y-6">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <PageHeader
-              icon={<Users className="w-6 h-6 text-[#0F766E]" strokeWidth={1.85} aria-hidden="true" />}
+              icon={<Users className="w-6 h-6 text-primary" strokeWidth={1.85} aria-hidden="true" />}
               tagline={copy.eyebrow}
               title={copy.title}
               subtitle={copy.subtitle}
@@ -413,8 +413,8 @@ export function KaamWorkersPage({
                 onClick={() => setSelectedWorkType('all')}
                 className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border cursor-pointer transition-colors ${
                   selectedWorkType === 'all'
-                    ? 'bg-[#0F766E] text-white border-[#0F766E]'
-                    : 'bg-white text-[#1F2A37] border-[#DCE8F6] hover:bg-[#F0FDF9] hover:border-[#0F766E]/40'
+                    ? 'bg-primary text-white border-primary'
+                    : 'bg-white text-[#1F2A37] border-[#DCE8F6] hover:bg-[#EAF3FC] hover:border-primary/40'
                 }`}
               >
                 {copy.allWorkTypes}
@@ -428,8 +428,8 @@ export function KaamWorkersPage({
                     onClick={() => setSelectedWorkType(key)}
                     className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border cursor-pointer transition-colors ${
                       active
-                        ? 'bg-[#0F766E] text-white border-[#0F766E]'
-                        : 'bg-white text-[#1F2A37] border-[#DCE8F6] hover:bg-[#F0FDF9] hover:border-[#0F766E]/40'
+                        ? 'bg-primary text-white border-primary'
+                        : 'bg-white text-[#1F2A37] border-[#DCE8F6] hover:bg-[#EAF3FC] hover:border-primary/40'
                     }`}
                   >
                     {formatWorkType(key)}
@@ -445,7 +445,7 @@ export function KaamWorkersPage({
                   aria-label={copy.districtAria}
                   value={selectedDistrict}
                   onChange={(e) => setSelectedDistrict(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#DCE8F6] bg-white text-sm text-[#1F2A37] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/40"
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#DCE8F6] bg-white text-sm text-[#1F2A37] focus:outline-none focus:ring-2 focus:ring-primary/40"
                 >
                   <option value="">{copy.allDistricts}</option>
                   {NEPAL_DISTRICTS.map((dist) => (
@@ -461,7 +461,7 @@ export function KaamWorkersPage({
                   aria-label={copy.payFilterAria}
                   value={payFilter}
                   onChange={(e) => setPayFilter(e.target.value as WorkerPayFilter)}
-                  className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#DCE8F6] bg-white text-sm text-[#1F2A37] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/40"
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#DCE8F6] bg-white text-sm text-[#1F2A37] focus:outline-none focus:ring-2 focus:ring-primary/40"
                 >
                   <option value="all">{copy.payAll}</option>
                   <option value="daily">{copy.payDaily}</option>
@@ -537,7 +537,7 @@ export function KaamWorkersPage({
           {/* Loading / Error / Empty / Cards */}
           {loadingWorkers ? (
             <div className="ui-card p-10 flex flex-col items-center justify-center gap-3 text-center">
-              <Loader2 className="w-7 h-7 text-[#0F766E] animate-spin" aria-hidden="true" />
+              <Loader2 className="w-7 h-7 text-primary animate-spin" aria-hidden="true" />
               <p className="text-sm font-semibold text-muted">{copy.loadingWorkers}</p>
             </div>
           ) : loadError ? (
@@ -568,7 +568,7 @@ export function KaamWorkersPage({
               <div className="pt-1">
                 <Link
                   to="/kaam/post"
-                  className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-sm font-semibold transition-colors"
+                  className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors"
                 >
                   <span>{copy.cta}</span>
                   <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -636,7 +636,7 @@ export function KaamWorkersPage({
                         {normalizeKaamWorkTypeList(worker.workTypes).map((wt) => (
                           <span
                             key={wt}
-                            className="inline-block px-2.5 py-1 rounded-lg bg-[#F0FDF9] border border-[#0F766E]/25 text-[#0F766E] text-xs font-semibold"
+                            className="inline-block px-2.5 py-1 rounded-lg bg-[#EAF3FC] border border-primary/25 text-primary text-xs font-semibold"
                           >
                             {formatWorkType(wt)}
                           </span>
@@ -657,10 +657,10 @@ export function KaamWorkersPage({
                         </div>
                         <div className="flex items-center gap-2">
                           <Banknote
-                            className="w-4 h-4 text-[#0F766E] shrink-0"
+                            className="w-4 h-4 text-primary shrink-0"
                             aria-hidden="true"
                           />
-                          <span className="font-semibold text-[#0F766E]">{formatPay(worker)}</span>
+                          <span className="font-semibold text-primary">{formatPay(worker)}</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <Briefcase
@@ -686,10 +686,10 @@ export function KaamWorkersPage({
                       {revealedPhone !== undefined ? (
                         revealedPhone ? (
                           <div className="space-y-2.5">
-                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F0FDF9] border border-[#0F766E]/25 px-3.5 py-2.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#EAF3FC] border border-primary/25 px-3.5 py-2.5">
                               <span className="inline-flex items-center gap-2 font-mono text-base font-bold text-primary-dark tabular-nums">
                                 <PhoneCall
-                                  className="w-4 h-4 text-[#0F766E] shrink-0"
+                                  className="w-4 h-4 text-primary shrink-0"
                                   aria-hidden="true"
                                 />
                                 <span>{revealedPhone}</span>
@@ -703,7 +703,7 @@ export function KaamWorkersPage({
                               {telHref && (
                                 <a
                                   href={telHref}
-                                  className="flex-1 min-w-[120px] inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-sm font-bold transition-colors"
+                                  className="flex-1 min-w-[120px] inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold transition-colors"
                                 >
                                   <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
                                   <span>{copy.callNow}</span>
@@ -740,7 +740,7 @@ export function KaamWorkersPage({
                             type="button"
                             disabled={isRevealing}
                             onClick={() => void handleRevealContact(worker.id)}
-                            className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-sm sm:text-base font-bold cursor-pointer disabled:opacity-60 transition-colors"
+                            className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm sm:text-base font-bold cursor-pointer disabled:opacity-60 transition-colors"
                           >
                             {isRevealing ? (
                               <>

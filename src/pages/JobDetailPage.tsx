@@ -981,31 +981,16 @@ export function JobDetailPage({
                       </>
                     )}
 
-                    <div className="rounded-xl bg-[#FFF9EB] border border-[#F5A623]/40 p-4 text-sm sm:text-base text-[#1F2A37] leading-[1.6] space-y-1.5">
-                      <p className="flex items-start gap-2.5">
-                        <ShieldAlert
-                          className="w-5 h-5 text-[#9A5B00] shrink-0 mt-0.5"
-                          strokeWidth={2}
-                          aria-hidden="true"
-                        />
-                        <span>{copy.skilledSafetyWarning}</span>
-                      </p>
-                      <div className="pl-7 flex flex-wrap items-center justify-between gap-2">
-                        <Link
-                          to="/blog/how-to-spot-fake-job-offers-and-stay-safe"
-                          className="text-sm font-semibold text-primary-dark underline underline-offset-2 hover:text-primary"
-                        >
-                          {copy.skilledSafetyGuideLink}
-                        </Link>
-                        <Link
-                          to={`/contact?subject=${encodeURIComponent(`Report job: ${job.slug}`)}`}
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-primary-dark underline-offset-2 hover:underline py-1"
-                        >
-                          <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                          <span>{copy.reportThisJob}</span>
-                        </Link>
-                      </div>
-                    </div>
+                    <p className="pt-2 border-t border-[#E2ECF7] flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-muted leading-[1.5]">
+                      <span>कामदारले कहिल्यै पैसा तिर्नु पर्दैन।</span>
+                      <Link
+                        to="/safety"
+                        className="inline-flex items-center gap-1 font-semibold text-primary-dark hover:text-primary underline underline-offset-2 min-h-[44px]"
+                      >
+                        <Flag size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                        <span>{copy.reportThisJob}</span>
+                      </Link>
+                    </p>
                   </section>
                 </RevealSection>
               ) : (

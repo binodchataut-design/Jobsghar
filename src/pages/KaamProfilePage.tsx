@@ -48,6 +48,10 @@ import {
 import { Link } from '../lib/router';
 import { PageHeader } from '../components/PageHeader';
 import { NepaliTypingPreview, NepaliTypingToggle } from '../components/NepaliTypingToggle';
+import { Button } from '../components/ui/button';
+import { Chip } from '../components/ui/chip';
+import { Input } from '../components/ui/input';
+import { StatusChip } from '../components/kaam/StatusChip';
 
 const WORKER_DRAFT_KEY = 'jobsghar_worker_profile_draft_v1';
 
@@ -551,28 +555,25 @@ export function KaamProfilePage() {
         aria-label={common.breadcrumbAria}
         className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted"
       >
-        <Link to="/" className="hover:text-[#0F766E] transition-colors">
+        <Link to="/" className="hover:text-primary transition-colors">
           {common.home}
         </Link>
         <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-        <Link to="/kaam" className="hover:text-[#0F766E] transition-colors">
+        <Link to="/kaam" className="hover:text-primary transition-colors">
           {navCopy.kaam}
         </Link>
         <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-        <span className="font-semibold text-[#0F766E]">{wp.breadcrumb}</span>
+        <span className="font-semibold text-primary-dark">{wp.breadcrumb}</span>
       </nav>
 
       <div className="max-w-2xl mx-auto space-y-6">
         <PageHeader
-          icon={<UserCheck className="w-6 h-6 text-[#0F766E]" strokeWidth={1.85} aria-hidden="true" />}
+          icon={<UserCheck size={20} strokeWidth={1.75} className="text-primary-dark" aria-hidden="true" />}
           tagline={wp.eyebrow}
           title={wp.titleNe}
           subtitle={wp.subtitle}
           topBar={
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E] bg-[#F0FDF9] border border-[#0F766E]/25 px-3 py-1 rounded-full">
-              <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>{wp.privacyBadge}</span>
-            </span>
+            <StatusChip tone="info" label={wp.privacyBadge} />
           }
         />
 
@@ -581,7 +582,7 @@ export function KaamProfilePage() {
             role="status"
             className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 flex items-center gap-2.5 text-sm font-semibold text-emerald-900"
           >
-            <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0" aria-hidden="true" />
+            <CheckCircle2 size={20} strokeWidth={1.75} className="text-emerald-700 shrink-0" aria-hidden="true" />
             <span className={lang === 'ne' ? 'leading-[1.5] tracking-normal' : ''}>
               {statusMessage}
             </span>
@@ -593,7 +594,7 @@ export function KaamProfilePage() {
             role="alert"
             className="rounded-2xl border border-rose-200 bg-rose-50 p-4 flex items-start gap-2.5 text-sm text-rose-900"
           >
-            <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
+            <AlertTriangle size={20} strokeWidth={1.75} className="text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
             <span>{submitError}</span>
           </div>
         )}
@@ -608,20 +609,21 @@ export function KaamProfilePage() {
         {!loading && authError && (
           <div className="ui-card p-6 sm:p-8 space-y-4 border-rose-200 bg-rose-50/50">
             <div className="flex items-start gap-3 text-rose-900">
-              <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
+              <AlertTriangle size={20} strokeWidth={1.75} className="text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
               <p className="text-sm leading-[1.6] tracking-normal">{authError}</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <button
+              <Button
                 type="button"
+                variant="default"
+                size="lg"
                 onClick={() => window.location.reload()}
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-sm font-semibold cursor-pointer"
               >
-                <RefreshCw className="w-4 h-4" aria-hidden="true" />
+                <RefreshCw size={20} strokeWidth={1.75} aria-hidden="true" />
                 <span>{wp.retryBtn}</span>
-              </button>
+              </Button>
               <Link to="/kaam" className="btn-secondary min-h-[48px]">
-                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                <ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" />
                 <span>{wp.backToKaam}</span>
               </Link>
             </div>
@@ -665,25 +667,19 @@ export function KaamProfilePage() {
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
-                        <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>{wp.statusActiveBadge}</span>
-                      </span>
+                      <StatusChip tone="verified" label={wp.statusActiveBadge} />
                       {profile.paused && (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold">
-                          <PauseCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>{wp.statusPausedBadge}</span>
-                        </span>
+                        <StatusChip tone="closed" label={wp.statusPausedBadge} />
                       )}
                     </div>
                   </div>
 
                   {profile.paused ? (
-                    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-[#1F2A37] leading-[1.6] tracking-normal">
+                    <div className="rounded-xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 text-sm text-[#1F2A37] leading-[1.6] tracking-normal">
                       {wp.pausedNote}
                     </div>
                   ) : (
-                    <div className="rounded-2xl border-2 border-[#0F766E]/30 bg-[#F0FDF9] p-4 sm:p-5 space-y-3">
+                    <div className="rounded-xl border border-[#DCEBFA] bg-[#EAF3FC]/70 p-4 space-y-2.5">
                       <button
                         type="button"
                         disabled={togglingState}
@@ -691,12 +687,12 @@ export function KaamProfilePage() {
                         onClick={handleToggleAvailableToday}
                         className={`w-full min-h-[56px] px-5 py-3.5 rounded-xl flex items-center justify-between gap-3 text-left transition-all cursor-pointer disabled:opacity-60 ${
                           isAvailableTodayEffective
-                            ? 'bg-[#0F766E] text-white shadow-sm'
-                            : 'bg-white border-2 border-[#0F766E] text-[#0F766E] hover:bg-[#EAF8F5]'
+                            ? 'bg-primary text-white shadow-sm hover:bg-primary-dark'
+                            : 'bg-white border border-primary text-primary-dark hover:bg-[#EAF3FC]'
                         }`}
                       >
                         <span className="flex items-center gap-3 min-w-0">
-                          <Zap className="w-5 h-5 shrink-0" aria-hidden="true" />
+                          <Zap size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
                           <span className="min-w-0">
                             <span className="block font-heading text-base font-bold leading-[1.4] tracking-normal">
                               {wp.availableToggleTitle}
@@ -715,8 +711,8 @@ export function KaamProfilePage() {
                         <span
                           className={`shrink-0 px-3 py-1 rounded-full text-xs font-bold ${
                             isAvailableTodayEffective
-                              ? 'bg-white text-[#0F766E]'
-                              : 'bg-[#F0FDF9] text-[#0F766E] border border-[#0F766E]/30'
+                              ? 'bg-white text-primary-dark'
+                              : 'bg-[#EAF3FC] text-primary-dark border border-[#DCEBFA]'
                           }`}
                         >
                           {isAvailableTodayEffective ? 'सक्रिय' : 'बन्द'}
@@ -774,16 +770,16 @@ export function KaamProfilePage() {
                     </dd>
                   </div>
 
-                  <div className="rounded-xl bg-[#F0FDF9] border border-[#0F766E]/25 p-3">
-                    <dt className="text-xs text-[#0F766E] font-medium flex items-center gap-1">
-                      <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                  <div className="rounded-xl bg-[#EAF3FC]/70 border border-[#DCEBFA] p-3">
+                    <dt className="text-xs text-primary-dark font-medium flex items-center gap-1">
+                      <Lock className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                       <span>{wp.summaryPhonePrivate}</span>
                     </dt>
                     <dd className="font-semibold text-[#1F2A37] mt-0.5 tabular-nums">
                       {savedPhone || '—'}
                     </dd>
                     {profile.whatsappViber && (
-                      <dd className="text-xs text-[#0F766E] mt-0.5">{wp.summaryWhatsapp}</dd>
+                      <dd className="text-xs text-primary-dark mt-0.5">{wp.summaryWhatsapp}</dd>
                     )}
                   </div>
                 </dl>
@@ -799,47 +795,49 @@ export function KaamProfilePage() {
               {/* Action buttons */}
               <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-2 border-t border-[#E2ECF7]">
                 {profile.status !== 'hidden' && (
-                  <button
+                  <Button
                     type="button"
+                    variant="default"
+                    size="lg"
                     disabled={togglingState}
                     onClick={() => {
                       populateFormFromProfile(profile, savedPhone);
                       setEditing(true);
                       setStatusMessage('');
                     }}
-                    className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary-dark hover:bg-[#173E70] text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
                   >
-                    <Edit3 className="w-4 h-4" aria-hidden="true" />
+                    <Edit3 size={20} strokeWidth={1.75} aria-hidden="true" />
                     <span>{wp.editProfileBtn}</span>
-                  </button>
+                  </Button>
                 )}
 
                 {profile.status === 'active' && (
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
+                    size="lg"
                     disabled={togglingState}
                     onClick={handleTogglePaused}
-                    className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-primary text-[#1F2A37] text-sm font-semibold cursor-pointer disabled:opacity-60"
                   >
                     {profile.paused ? (
                       <>
-                        <PlayCircle className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
+                        <PlayCircle size={20} strokeWidth={1.75} className="text-primary" aria-hidden="true" />
                         <span>{wp.resumeBtn}</span>
                       </>
                     ) : (
                       <>
-                        <PauseCircle className="w-4 h-4 text-muted" aria-hidden="true" />
+                        <PauseCircle size={20} strokeWidth={1.75} className="text-muted" aria-hidden="true" />
                         <span>{wp.pauseBtn}</span>
                       </>
                     )}
-                  </button>
+                  </Button>
                 )}
 
                 <Link
                   to="/kaam"
                   className="btn-secondary min-h-[48px] justify-center sm:ml-auto"
                 >
-                  <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                  <ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" />
                   <span>{wp.backToKaam}</span>
                 </Link>
               </div>
@@ -852,385 +850,396 @@ export function KaamProfilePage() {
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="ui-card p-5 sm:p-7 space-y-6"
+            className="ui-card p-5 sm:p-7 pb-0 space-y-6"
           >
             {editing && profile?.status === 'active' && (
               <div
                 className={`rounded-xl border p-3.5 text-xs sm:text-sm leading-[1.55] tracking-normal ${
                   willResetToPendingOnSave
                     ? 'border-amber-300 bg-[#FEF8EA] text-[#9A5B00] font-medium'
-                    : 'border-[#DCE8F6] bg-[#F8FBFF] text-muted'
+                    : 'border-[#E2ECF7] bg-[#F8FBFF] text-muted'
                 }`}
               >
                 {wp.reapprovalWarning}
               </div>
             )}
 
-            <div className="flex justify-end">
-              <NepaliTypingToggle
-                enabled={nepaliTypingEnabled}
-                onToggle={toggleNepaliTyping}
-              />
-            </div>
-
-            {/* First name */}
-            <div className="space-y-1.5">
-              <BilingualFieldLabel
-                ne={wp.firstNameNe}
-                en={wp.firstNameEn}
-                required
-                htmlFor={FIELD_INPUT_IDS.firstName}
-              />
-              <input
-                id={FIELD_INPUT_IDS.firstName}
-                type="text"
-                maxLength={40}
-                value={firstName}
-                onChange={(e) => {
-                  setFirstName(e.target.value);
-                  setFieldErrors((prev) => ({ ...prev, firstName: undefined }));
-                }}
-                placeholder={wp.firstNamePlaceholder}
-                className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-[#DCE8F6] bg-white text-base text-[#1F2A37] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20"
-              />
-              <NepaliTypingPreview
-                preview={getNepaliPreview(firstName)}
-                onApply={(txt) => {
-                  setFirstName(txt.slice(0, 40));
-                  setFieldErrors((prev) => ({ ...prev, firstName: undefined }));
-                }}
-              />
-              {fieldErrors.firstName && (
-                <p className="text-xs font-medium text-rose-600">{fieldErrors.firstName}</p>
-              )}
-            </div>
-
-            {/* 18+ confirmation checkbox (never persisted) */}
-            <div className="space-y-1.5">
-              <label
-                htmlFor={FIELD_INPUT_IDS.ageConfirm}
-                className="flex items-start gap-3 p-3.5 rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] cursor-pointer min-h-[48px]"
-              >
-                <input
-                  id={FIELD_INPUT_IDS.ageConfirm}
-                  type="checkbox"
-                  checked={ageConfirmed}
-                  onChange={(e) => {
-                    setAgeConfirmed(e.target.checked);
-                    setFieldErrors((prev) => ({ ...prev, ageConfirm: undefined }));
-                  }}
-                  className="mt-1 w-5 h-5 rounded accent-[#0F766E] shrink-0 cursor-pointer"
+            {/* Section 1: About you */}
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-heading text-lg font-bold text-primary-dark leading-[1.4] tracking-normal">
+                  १. तपाईंको बारेमा
+                </h2>
+                <NepaliTypingToggle
+                  enabled={nepaliTypingEnabled}
+                  onToggle={toggleNepaliTyping}
                 />
-                <span className="block text-[15px] font-semibold text-[#1F2A37] leading-[1.45] tracking-normal">
-                  {wp.ageConfirmNe} <span className="text-rose-600">*</span>
-                </span>
-              </label>
-              {fieldErrors.ageConfirm && (
-                <p className="text-xs font-medium text-rose-600">{fieldErrors.ageConfirm}</p>
-              )}
-            </div>
-
-            {/* Work types multi-select chips */}
-            <div className="space-y-2" id={FIELD_INPUT_IDS.workTypes} tabIndex={-1}>
-              <BilingualFieldLabel ne={wp.workTypesNe} en={wp.workTypesEn} required />
-              <div className="flex flex-wrap gap-2">
-                {KAAM_WORK_TYPE_KEYS.map((key) => {
-                  const selected = workTypes.includes(key);
-                  const wt = fieldCopy.workTypes[key];
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => toggleWorkType(key)}
-                      className={`inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border text-sm font-medium transition-colors cursor-pointer ${
-                        selected
-                          ? 'bg-[#0F766E] border-[#0F766E] text-white'
-                          : 'bg-white border-[#DCE8F6] text-[#1F2A37] hover:border-[#0F766E]'
-                      }`}
-                    >
-                      {selected && <Check className="w-4 h-4 shrink-0" aria-hidden="true" />}
-                      <span className="leading-[1.4] tracking-normal">{wt.ne}</span>
-                    </button>
-                  );
-                })}
               </div>
-              {fieldErrors.workTypes && (
-                <p className="text-xs font-medium text-rose-600">{fieldErrors.workTypes}</p>
-              )}
-            </div>
 
-            {/* District + Area */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* First name */}
               <div className="space-y-1.5">
                 <BilingualFieldLabel
-                  ne={wp.districtNe}
-                  en={wp.districtEn}
+                  ne={wp.firstNameNe}
                   required
-                  htmlFor={FIELD_INPUT_IDS.district}
+                  htmlFor={FIELD_INPUT_IDS.firstName}
                 />
-                <select
-                  id={FIELD_INPUT_IDS.district}
-                  value={district}
-                  onChange={(e) => {
-                    setDistrict(e.target.value);
-                    setFieldErrors((prev) => ({ ...prev, district: undefined }));
-                  }}
-                  className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#DCE8F6] bg-white text-base text-[#1F2A37] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20"
-                >
-                  <option value="">{wp.districtPlaceholder}</option>
-                  {NEPAL_DISTRICTS.map((d) => (
-                    <option key={d} value={d}>
-                      {translateLocation(d, 'ne')}
-                    </option>
-                  ))}
-                </select>
-                {fieldErrors.district && (
-                  <p className="text-xs font-medium text-rose-600">{fieldErrors.district}</p>
-                )}
-              </div>
-
-              <div className="space-y-1.5">
-                <BilingualFieldLabel
-                  ne={wp.areaNe}
-                  en={wp.areaEn}
-                  htmlFor={FIELD_INPUT_IDS.area}
-                />
-                <input
-                  id={FIELD_INPUT_IDS.area}
+                <Input
+                  id={FIELD_INPUT_IDS.firstName}
                   type="text"
-                  maxLength={80}
-                  value={area}
+                  maxLength={40}
+                  value={firstName}
                   onChange={(e) => {
-                    setArea(e.target.value);
-                    setFieldErrors((prev) => ({ ...prev, area: undefined }));
+                    setFirstName(e.target.value);
+                    setFieldErrors((prev) => ({ ...prev, firstName: undefined }));
                   }}
-                  placeholder={wp.areaPlaceholder}
-                  className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-[#DCE8F6] bg-white text-base text-[#1F2A37] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20"
+                  placeholder={wp.firstNamePlaceholder}
                 />
                 <NepaliTypingPreview
-                  preview={getNepaliPreview(area)}
+                  preview={getNepaliPreview(firstName)}
                   onApply={(txt) => {
-                    setArea(txt.slice(0, 80));
-                    setFieldErrors((prev) => ({ ...prev, area: undefined }));
+                    setFirstName(txt.slice(0, 40));
+                    setFieldErrors((prev) => ({ ...prev, firstName: undefined }));
                   }}
                 />
-                {fieldErrors.area && (
-                  <p className="text-xs font-medium text-rose-600">{fieldErrors.area}</p>
+                {fieldErrors.firstName && (
+                  <p className="text-xs font-medium text-rose-600">{fieldErrors.firstName}</p>
                 )}
               </div>
-            </div>
 
-            {/* Experience */}
-            <div className="space-y-2">
-              <BilingualFieldLabel ne={wp.experienceNe} en={wp.experienceEn} required />
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                {WORKER_EXPERIENCE_KEYS.map((expKey) => {
-                  const selected = experience === expKey;
-                  const expLabel = fieldCopy.experiences[expKey];
-                  return (
-                    <button
-                      key={expKey}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => setExperience(expKey)}
-                      className={`min-h-[48px] px-3.5 py-2.5 rounded-xl border text-center transition-colors cursor-pointer ${
-                        selected
-                          ? 'bg-[#0F766E] border-[#0F766E] text-white font-semibold'
-                          : 'bg-white border-[#DCE8F6] text-[#1F2A37] hover:border-[#0F766E]'
-                      }`}
-                    >
-                      <span className="block text-sm leading-[1.4] tracking-normal">
-                        {expLabel.ne}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Pay expectation */}
-            <div className="space-y-3">
-              <BilingualFieldLabel ne={wp.payNe} en={wp.payEn} required />
-              <div className="grid grid-cols-2 gap-2.5">
-                {(['daily', 'monthly'] as WorkerPayType[]).map((pt) => {
-                  const selected = payType === pt;
-                  return (
-                    <button
-                      key={pt}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => setPayType(pt)}
-                      className={`min-h-[48px] px-3.5 py-2 rounded-xl border text-center transition-colors cursor-pointer ${
-                        selected
-                          ? 'bg-primary-dark border-primary-dark text-white font-semibold'
-                          : 'bg-white border-[#DCE8F6] text-[#1F2A37] hover:border-primary'
-                      }`}
-                    >
-                      <span className="block text-sm leading-[1.4] tracking-normal">
-                        {pt === 'daily' ? wp.payDailyNe : wp.payMonthlyNe}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                <div className="relative flex-1 min-w-0">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted">
-                    रु.
-                  </span>
+              {/* 18+ confirmation checkbox (never persisted) */}
+              <div className="space-y-1.5">
+                <label
+                  htmlFor={FIELD_INPUT_IDS.ageConfirm}
+                  className="flex items-start gap-3 py-2 cursor-pointer min-h-[48px]"
+                >
                   <input
-                    id={FIELD_INPUT_IDS.payAmount}
-                    type="text"
-                    inputMode="numeric"
-                    disabled={payNegotiable}
-                    value={payAmount}
+                    id={FIELD_INPUT_IDS.ageConfirm}
+                    type="checkbox"
+                    checked={ageConfirmed}
                     onChange={(e) => {
-                      setPayAmount(e.target.value);
-                      setFieldErrors((prev) => ({ ...prev, payAmount: undefined }));
+                      setAgeConfirmed(e.target.checked);
+                      setFieldErrors((prev) => ({ ...prev, ageConfirm: undefined }));
                     }}
-                    placeholder={wp.payAmountPlaceholder}
-                    className="w-full min-h-[48px] pl-11 pr-4 py-2.5 rounded-xl border border-[#DCE8F6] bg-white text-base text-[#1F2A37] disabled:bg-slate-100 disabled:text-slate-400 focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20"
+                    className="mt-1 w-5 h-5 rounded accent-primary shrink-0 cursor-pointer"
                   />
+                  <span className="block text-[15px] font-semibold text-[#1F2A37] leading-[1.45] tracking-normal">
+                    {wp.ageConfirmNe} <span className="text-rose-600">*</span>
+                  </span>
+                </label>
+                {fieldErrors.ageConfirm && (
+                  <p className="text-xs font-medium text-rose-600">{fieldErrors.ageConfirm}</p>
+                )}
+              </div>
+
+              {/* Phone (private) + Same on WhatsApp/Viber */}
+              <div className="space-y-2">
+                <div className="space-y-1.5">
+                  <BilingualFieldLabel
+                    ne={wp.phoneNe}
+                    required
+                    htmlFor={FIELD_INPUT_IDS.phone}
+                  />
+                  <Input
+                    id={FIELD_INPUT_IDS.phone}
+                    type="tel"
+                    inputMode="tel"
+                    maxLength={20}
+                    value={phone}
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      setFieldErrors((prev) => ({ ...prev, phone: undefined }));
+                    }}
+                    placeholder={wp.phonePlaceholder}
+                  />
+                  {fieldErrors.phone && (
+                    <p className="text-xs font-medium text-rose-600">{fieldErrors.phone}</p>
+                  )}
+                  {!fieldErrors.phone &&
+                    phone.trim().length > 0 &&
+                    !isLikelyNepalMobile(phone) && (
+                      <p className="text-xs text-[#9A5B00] leading-[1.45]">
+                        {common.nepalMobileSoftHint}
+                      </p>
+                    )}
                 </div>
 
-                <label className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] cursor-pointer min-h-[48px] shrink-0">
+                <label className="flex items-center gap-3 min-h-[48px] cursor-pointer">
                   <input
                     type="checkbox"
-                    checked={payNegotiable}
-                    onChange={(e) => {
-                      setPayNegotiable(e.target.checked);
-                      setFieldErrors((prev) => ({ ...prev, payAmount: undefined }));
-                    }}
-                    className="w-5 h-5 rounded accent-[#0F766E] cursor-pointer"
+                    checked={whatsappViber}
+                    onChange={(e) => setWhatsappViber(e.target.checked)}
+                    className="w-5 h-5 rounded accent-primary shrink-0 cursor-pointer"
                   />
-                  <span className="text-sm font-medium text-[#1F2A37] leading-[1.4] tracking-normal">
-                    {wp.negotiableNe}
+                  <span className="text-sm font-medium text-[#1F2A37] leading-[1.45] tracking-normal">
+                    {wp.whatsappViberNe}
                   </span>
                 </label>
               </div>
-              {fieldErrors.payAmount && (
-                <p className="text-xs font-medium text-rose-600">{fieldErrors.payAmount}</p>
-              )}
-            </div>
 
-            {/* Short note about skills */}
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <BilingualFieldLabel
-                  ne={wp.noteNe}
-                  en={wp.noteEn}
-                  htmlFor={FIELD_INPUT_IDS.note}
-                />
-                <span className="text-xs text-muted tabular-nums">
-                  {formatStatNumber(noteRemaining, lang)} {wp.charsLeftSuffix}
-                </span>
-              </div>
-              <textarea
-                id={FIELD_INPUT_IDS.note}
-                rows={3}
-                maxLength={140}
-                value={note}
-                onChange={(e) => {
-                  setNote(e.target.value);
-                  setFieldErrors((prev) => ({ ...prev, note: undefined }));
-                }}
-                placeholder={wp.notePlaceholder}
-                className="w-full px-4 py-3 rounded-xl border border-[#DCE8F6] bg-white text-base text-[#1F2A37] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20"
-              />
-              <NepaliTypingPreview
-                preview={getNepaliPreview(note)}
-                onApply={(txt) => {
-                  setNote(txt.slice(0, 140));
-                  setFieldErrors((prev) => ({ ...prev, note: undefined }));
-                }}
-              />
-              {fieldErrors.note && (
-                <p className="text-xs font-medium text-rose-600">{fieldErrors.note}</p>
-              )}
-            </div>
-
-            {/* Phone (private) + Same on WhatsApp/Viber */}
-            <div className="space-y-3 rounded-2xl border border-[#0F766E]/25 bg-[#F0FDF9]/70 p-4 sm:p-5">
-              <div className="space-y-1.5">
-                <BilingualFieldLabel
-                  ne={wp.phoneNe}
-                  en={wp.phoneEn}
-                  required
-                  htmlFor={FIELD_INPUT_IDS.phone}
-                />
-                <input
-                  id={FIELD_INPUT_IDS.phone}
-                  type="tel"
-                  inputMode="tel"
-                  maxLength={20}
-                  value={phone}
-                  onChange={(e) => {
-                    setPhone(e.target.value);
-                    setFieldErrors((prev) => ({ ...prev, phone: undefined }));
-                  }}
-                  placeholder={wp.phonePlaceholder}
-                  className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-[#DCE8F6] bg-white text-base text-[#1F2A37] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20"
-                />
-                {fieldErrors.phone && (
-                  <p className="text-xs font-medium text-rose-600">{fieldErrors.phone}</p>
-                )}
-                {!fieldErrors.phone &&
-                  phone.trim().length > 0 &&
-                  !isLikelyNepalMobile(phone) && (
-                    <p className="text-xs text-[#9A5B00] leading-[1.45]">
-                      {common.nepalMobileSoftHint}
-                    </p>
+              {/* District + Area */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <BilingualFieldLabel
+                    ne={wp.districtNe}
+                    required
+                    htmlFor={FIELD_INPUT_IDS.district}
+                  />
+                  <select
+                    id={FIELD_INPUT_IDS.district}
+                    value={district}
+                    onChange={(e) => {
+                      setDistrict(e.target.value);
+                      setFieldErrors((prev) => ({ ...prev, district: undefined }));
+                    }}
+                    className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#E2ECF7] bg-white text-base text-[#1F2A37] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  >
+                    <option value="">{wp.districtPlaceholder}</option>
+                    {NEPAL_DISTRICTS.map((d) => (
+                      <option key={d} value={d}>
+                        {translateLocation(d, 'ne')}
+                      </option>
+                    ))}
+                  </select>
+                  {fieldErrors.district && (
+                    <p className="text-xs font-medium text-rose-600">{fieldErrors.district}</p>
                   )}
+                </div>
+
+                <div className="space-y-1.5">
+                  <BilingualFieldLabel
+                    ne={wp.areaNe}
+                    htmlFor={FIELD_INPUT_IDS.area}
+                  />
+                  <Input
+                    id={FIELD_INPUT_IDS.area}
+                    type="text"
+                    maxLength={80}
+                    value={area}
+                    onChange={(e) => {
+                      setArea(e.target.value);
+                      setFieldErrors((prev) => ({ ...prev, area: undefined }));
+                    }}
+                    placeholder={wp.areaPlaceholder}
+                  />
+                  <NepaliTypingPreview
+                    preview={getNepaliPreview(area)}
+                    onApply={(txt) => {
+                      setArea(txt.slice(0, 80));
+                      setFieldErrors((prev) => ({ ...prev, area: undefined }));
+                    }}
+                  />
+                  {fieldErrors.area && (
+                    <p className="text-xs font-medium text-rose-600">{fieldErrors.area}</p>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            {/* Section 2: What work */}
+            <section className="space-y-4 border-t border-[#E2ECF7] pt-5">
+              <h2 className="font-heading text-lg font-bold text-primary-dark leading-[1.4] tracking-normal">
+                २. कस्तो काम
+              </h2>
+
+              {/* Work types multi-select chips */}
+              <div className="space-y-2" id={FIELD_INPUT_IDS.workTypes} tabIndex={-1}>
+                <BilingualFieldLabel ne={wp.workTypesNe} required />
+                <div className="flex flex-wrap gap-2">
+                  {KAAM_WORK_TYPE_KEYS.map((key) => {
+                    const selected = workTypes.includes(key);
+                    const wt = fieldCopy.workTypes[key];
+                    return (
+                      <Chip
+                        key={key}
+                        selected={selected}
+                        onClick={() => toggleWorkType(key)}
+                      >
+                        {selected && <Check className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
+                        <span className="leading-[1.4] tracking-normal">{wt.ne}</span>
+                      </Chip>
+                    );
+                  })}
+                </div>
+                {fieldErrors.workTypes && (
+                  <p className="text-xs font-medium text-rose-600">{fieldErrors.workTypes}</p>
+                )}
               </div>
 
-              <label className="flex items-center gap-3 min-h-[44px] cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={whatsappViber}
-                  onChange={(e) => setWhatsappViber(e.target.checked)}
-                  className="w-5 h-5 rounded accent-[#0F766E] shrink-0 cursor-pointer"
-                />
-                <span className="text-sm font-medium text-[#1F2A37] leading-[1.45] tracking-normal">
-                  {wp.whatsappViberNe}
-                </span>
-              </label>
-            </div>
+              {/* Experience */}
+              <div className="space-y-2">
+                <BilingualFieldLabel ne={wp.experienceNe} required />
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {WORKER_EXPERIENCE_KEYS.map((expKey) => {
+                    const selected = experience === expKey;
+                    const expLabel = fieldCopy.experiences[expKey];
+                    return (
+                      <button
+                        key={expKey}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => setExperience(expKey)}
+                        className={`min-h-[48px] px-3.5 py-2.5 rounded-xl border text-center transition-colors cursor-pointer ${
+                          selected
+                            ? 'bg-primary border-primary text-white font-semibold'
+                            : 'bg-white border-[#E2ECF7] text-[#1F2A37] hover:border-primary'
+                        }`}
+                      >
+                        <span className="block text-sm leading-[1.4] tracking-normal">
+                          {expLabel.ne}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
-            {/* Consent */}
-            <div className="space-y-1.5">
-              <label
-                htmlFor={FIELD_INPUT_IDS.consent}
-                className="flex items-start gap-3 p-4 rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] cursor-pointer min-h-[48px]"
-              >
-                <input
-                  id={FIELD_INPUT_IDS.consent}
-                  type="checkbox"
-                  checked={consentAccepted}
+              {/* Pay expectation */}
+              <div className="space-y-3">
+                <BilingualFieldLabel ne={wp.payNe} required />
+                <div className="grid grid-cols-2 gap-2.5">
+                  {(['daily', 'monthly'] as WorkerPayType[]).map((pt) => {
+                    const selected = payType === pt;
+                    return (
+                      <button
+                        key={pt}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => setPayType(pt)}
+                        className={`min-h-[48px] px-3.5 py-2 rounded-xl border text-center transition-colors cursor-pointer ${
+                          selected
+                            ? 'bg-primary-dark border-primary-dark text-white font-semibold'
+                            : 'bg-white border-[#E2ECF7] text-[#1F2A37] hover:border-primary'
+                        }`}
+                      >
+                        <span className="block text-sm leading-[1.4] tracking-normal">
+                          {pt === 'daily' ? wp.payDailyNe : wp.payMonthlyNe}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                  <div className="relative flex-1 min-w-0">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted">
+                      रु.
+                    </span>
+                    <input
+                      id={FIELD_INPUT_IDS.payAmount}
+                      type="text"
+                      inputMode="numeric"
+                      disabled={payNegotiable}
+                      value={payAmount}
+                      onChange={(e) => {
+                        setPayAmount(e.target.value);
+                        setFieldErrors((prev) => ({ ...prev, payAmount: undefined }));
+                      }}
+                      placeholder={wp.payAmountPlaceholder}
+                      className="w-full min-h-[48px] pl-11 pr-4 py-2.5 rounded-xl border border-[#E2ECF7] bg-white text-base text-[#1F2A37] disabled:bg-slate-100 disabled:text-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    />
+                  </div>
+
+                  <label className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-[#E2ECF7] bg-[#F8FBFF] cursor-pointer min-h-[48px] shrink-0">
+                    <input
+                      type="checkbox"
+                      checked={payNegotiable}
+                      onChange={(e) => {
+                        setPayNegotiable(e.target.checked);
+                        setFieldErrors((prev) => ({ ...prev, payAmount: undefined }));
+                      }}
+                      className="w-5 h-5 rounded accent-primary cursor-pointer"
+                    />
+                    <span className="text-sm font-medium text-[#1F2A37] leading-[1.4] tracking-normal">
+                      {wp.negotiableNe}
+                    </span>
+                  </label>
+                </div>
+                {fieldErrors.payAmount && (
+                  <p className="text-xs font-medium text-rose-600">{fieldErrors.payAmount}</p>
+                )}
+              </div>
+            </section>
+
+            {/* Section 3: Extra */}
+            <section className="space-y-4 border-t border-[#E2ECF7] pt-5">
+              <h2 className="font-heading text-lg font-bold text-primary-dark leading-[1.4] tracking-normal">
+                ३. थप
+              </h2>
+
+              {/* Short note about skills */}
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <BilingualFieldLabel
+                    ne={wp.noteNe}
+                    htmlFor={FIELD_INPUT_IDS.note}
+                  />
+                  <span className="text-xs text-muted tabular-nums">
+                    {formatStatNumber(noteRemaining, lang)} {wp.charsLeftSuffix}
+                  </span>
+                </div>
+                <textarea
+                  id={FIELD_INPUT_IDS.note}
+                  rows={3}
+                  maxLength={140}
+                  value={note}
                   onChange={(e) => {
-                    setConsentAccepted(e.target.checked);
-                    setFieldErrors((prev) => ({ ...prev, consent: undefined }));
+                    setNote(e.target.value);
+                    setFieldErrors((prev) => ({ ...prev, note: undefined }));
                   }}
-                  className="mt-1 w-5 h-5 rounded accent-[#0F766E] shrink-0 cursor-pointer"
+                  placeholder={wp.notePlaceholder}
+                  className="w-full px-4 py-3 rounded-xl border border-[#E2ECF7] bg-white text-base text-[#1F2A37] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
-                <span className="block text-sm font-semibold text-[#1F2A37] leading-[1.55] tracking-normal">
-                  {wp.consentNe} <span className="text-rose-600">*</span>
-                </span>
-              </label>
-              {fieldErrors.consent && (
-                <p className="text-xs font-medium text-rose-600">{fieldErrors.consent}</p>
-              )}
-            </div>
+                <NepaliTypingPreview
+                  preview={getNepaliPreview(note)}
+                  onApply={(txt) => {
+                    setNote(txt.slice(0, 140));
+                    setFieldErrors((prev) => ({ ...prev, note: undefined }));
+                  }}
+                />
+                {fieldErrors.note && (
+                  <p className="text-xs font-medium text-rose-600">{fieldErrors.note}</p>
+                )}
+              </div>
 
-            {/* Submit & Cancel */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
-              <button
+              {/* Calm consent / privacy note + checkbox */}
+              <div className="space-y-2">
+                <p className="text-xs text-muted leading-[1.5] tracking-normal flex items-center gap-1.5">
+                  <Lock className="w-3.5 h-3.5 text-primary-dark shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>{wp.privacyBadge}</span>
+                </p>
+                <label
+                  htmlFor={FIELD_INPUT_IDS.consent}
+                  className="flex items-start gap-3 py-2 cursor-pointer min-h-[48px]"
+                >
+                  <input
+                    id={FIELD_INPUT_IDS.consent}
+                    type="checkbox"
+                    checked={consentAccepted}
+                    onChange={(e) => {
+                      setConsentAccepted(e.target.checked);
+                      setFieldErrors((prev) => ({ ...prev, consent: undefined }));
+                    }}
+                    className="mt-1 w-5 h-5 rounded accent-primary shrink-0 cursor-pointer"
+                  />
+                  <span className="block text-sm font-semibold text-[#1F2A37] leading-[1.55] tracking-normal">
+                    {wp.consentNe} <span className="text-rose-600">*</span>
+                  </span>
+                </label>
+                {fieldErrors.consent && (
+                  <p className="text-xs font-medium text-rose-600">{fieldErrors.consent}</p>
+                )}
+              </div>
+            </section>
+
+            {/* Sticky bottom save bar */}
+            <div className="sticky bottom-0 z-20 -mx-5 sm:-mx-7 px-5 sm:px-7 py-3.5 bg-white/95 backdrop-blur border-t border-[#E2ECF7] rounded-b-2xl flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <Button
                 type="submit"
+                variant="default"
+                size="lg"
                 disabled={saving}
-                className="inline-flex items-center justify-center gap-2 min-h-[52px] px-6 py-3 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] active:scale-[0.98] text-white text-base font-semibold transition-all cursor-pointer disabled:opacity-60"
               >
-                <ShieldCheck className="w-5 h-5 shrink-0" aria-hidden="true" />
+                <ShieldCheck size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
                 <span>
                   {saving
                     ? wp.savingBtn
@@ -1238,27 +1247,28 @@ export function KaamProfilePage() {
                       ? wp.saveChangesBtn
                       : wp.saveProfileBtn}
                 </span>
-              </button>
+              </Button>
 
               {editing && profile && (
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="lg"
                   disabled={saving}
                   onClick={() => {
                     populateFormFromProfile(profile, savedPhone);
                     setEditing(false);
                   }}
-                  className="btn-secondary min-h-[52px] justify-center"
                 >
                   {wp.cancelEditBtn}
-                </button>
+                </Button>
               )}
 
               <Link
                 to="/kaam"
-                className="btn-secondary min-h-[52px] justify-center sm:ml-auto"
+                className="btn-secondary min-h-[48px] justify-center sm:ml-auto"
               >
-                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                <ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" />
                 <span>{wp.backToKaam}</span>
               </Link>
             </div>
