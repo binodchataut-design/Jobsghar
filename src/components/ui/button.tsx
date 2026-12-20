@@ -12,11 +12,13 @@ const buttonVariants = cva(
         accent: 'btn-accent',
         energy: 'btn-energy',
         accentSoft: 'btn-accent-soft',
-        secondary: 'bg-white/85 border border-primary-line text-primary hover:bg-primary-soft',
+        secondary:
+          'bg-white/85 dark:bg-[#121A2E]/80 border border-primary-line text-primary-text hover:bg-primary-soft',
         outline:
-          'bg-white/80 border border-primary-line text-primary hover:bg-primary-soft hover:border-primary',
-        ghost: 'bg-transparent text-primary hover:bg-primary-soft',
-        danger: 'bg-white border border-rose-200 text-rose-800 hover:bg-rose-50',
+          'bg-white/80 dark:bg-[#121A2E]/75 border border-primary-line text-primary-text hover:bg-primary-soft hover:border-primary',
+        ghost: 'bg-transparent text-primary-text hover:bg-primary-soft',
+        danger:
+          'bg-white dark:bg-rose-950/50 border border-rose-200 dark:border-rose-500/40 text-rose-800 dark:text-rose-200 hover:bg-rose-50 dark:hover:bg-rose-950/80',
         dangerSolid: 'bg-rose-700 text-white hover:bg-rose-800',
       },
       size: {

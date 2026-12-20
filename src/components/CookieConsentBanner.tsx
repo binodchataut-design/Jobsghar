@@ -36,7 +36,7 @@ export function CookieConsentBanner({
           {copy.message}{' '}
           <Link
             to="/privacy"
-            className="font-semibold text-primary underline underline-offset-2 hover:text-primary-hover"
+            className="font-semibold text-primary-text underline underline-offset-2 hover:opacity-80"
           >
             {copy.learnMore}
           </Link>
@@ -46,7 +46,7 @@ export function CookieConsentBanner({
           <button
             type="button"
             onClick={onDecline}
-            className="px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-line text-primary text-xs font-semibold cursor-pointer transition-colors"
+            className="px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-line text-primary-text text-xs font-semibold cursor-pointer transition-colors"
           >
             {copy.decline}
           </button>

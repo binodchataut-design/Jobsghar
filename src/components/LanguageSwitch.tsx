@@ -18,17 +18,17 @@ export function LanguageSwitch({
     const isDark = variant === 'dark';
     const compactContainer = isDark
       ? 'glass-dark h-7'
-      : 'h-7 border border-primary/20 bg-white/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]';
-    const globeClass = isDark ? 'text-primary-soft' : 'text-primary';
+      : 'h-7 border border-primary/20 bg-white/65 dark:border-white/15 dark:bg-[#121A2E]/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-none';
+    const globeClass = isDark ? 'text-primary-soft' : 'text-primary-text';
     const getCompactBtnClass = (active: boolean) => {
       if (isDark) {
         return active
-          ? 'bg-white text-navy shadow-sm'
+          ? 'bg-white text-[#00015E] shadow-sm'
           : 'text-white/80 hover:text-white hover:bg-white/10';
       }
       return active
         ? 'bg-[linear-gradient(135deg,#0B4AC9_0%,#0038A8_100%)] text-white shadow-sm'
-        : 'text-muted hover:text-primary hover:bg-primary-soft/80';
+        : 'text-muted hover:text-primary-text hover:bg-primary-soft/80';
     };
     const focusOutlineClass = isDark
       ? 'focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-1'
@@ -78,17 +78,17 @@ export function LanguageSwitch({
   const containerClass =
     variant === 'dark'
       ? 'glass-dark inline-flex items-center rounded-lg p-0.5 shrink-0'
-      : 'inline-flex items-center rounded-lg border border-primary-line bg-white/85 p-0.5 shrink-0';
+      : 'inline-flex items-center rounded-lg border border-primary-line bg-white/85 dark:bg-[#121A2E]/75 p-0.5 shrink-0';
 
   const getBtnClass = (active: boolean) => {
     if (variant === 'dark') {
       return active
-        ? 'bg-white text-navy'
+        ? 'bg-white text-[#00015E]'
         : 'text-white/80 hover:text-white';
     }
     return active
       ? 'bg-primary text-on-primary'
-      : 'text-muted hover:text-primary';
+      : 'text-muted hover:text-primary-text';
   };
 
   return (

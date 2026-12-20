@@ -17,6 +17,7 @@ import {
 } from '../lib/i18n';
 import { FileText, PlusCircle, ShieldCheck } from 'lucide-react';
 import { LanguageSwitch } from './LanguageSwitch';
+import { ThemeToggle } from './ThemeToggle';
 
 type SocialId = 'facebook' | 'instagram' | 'tiktok' | 'linkedin' | 'whatsapp';
 
@@ -106,10 +107,10 @@ export function Footer({
       className="mt-16 px-3 sm:px-6 lg:px-8 pt-6 pb-4 sm:pb-6 print:hidden"
     >
       <div
-        className="max-w-7xl mx-auto relative overflow-hidden rounded-[28px] sm:rounded-[32px] text-white border border-transparent"
+        className="max-w-7xl mx-auto relative overflow-hidden rounded-[28px] sm:rounded-[32px] text-white border border-transparent dark:ring-1 dark:ring-cyan/20 dark:shadow-[0_28px_70px_-16px_rgba(0,0,0,0.88)]"
         style={{
           backgroundImage:
-            'linear-gradient(160deg, #080C18 0%, #0B0F1A 52%, #0D1630 100%), linear-gradient(135deg, rgba(0,198,255,0.45) 0%, rgba(255,255,255,0.14) 50%, rgba(254,143,23,0.42) 100%)',
+            'linear-gradient(160deg, #060911 0%, #0B0F1A 52%, #0D1630 100%), linear-gradient(135deg, rgba(0,198,255,0.48) 0%, rgba(255,255,255,0.16) 50%, rgba(254,143,23,0.45) 100%)',
           backgroundOrigin: 'border-box',
           backgroundClip: 'padding-box, border-box',
           boxShadow: '0 24px 60px -20px rgba(5, 19, 103, 0.48)',
@@ -305,7 +306,7 @@ export function Footer({
               </p>
               {socialLinks.length > 0 ? (
                 <div className="flex flex-wrap items-center gap-2.5">
-                  {socialLinks.map((social) => (
+                  {socialLinks.map((social, idx) => (
                     <a
                       key={social.id}
                       href={social.url}
@@ -313,7 +314,9 @@ export function Footer({
                       rel="noopener noreferrer"
                       aria-label={social.label}
                       title={social.label}
-                      className="glass-dark inline-flex items-center justify-center w-9 h-9 rounded-xl text-[#B8C6DC] hover:text-white hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-150"
+                      className={`glass-dark inline-flex items-center justify-center w-9 h-9 rounded-xl text-[#B8C6DC] hover:text-white hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-150 ${
+                        idx % 2 === 0 ? 'hover:ring-1 hover:ring-cyan/45' : 'hover:ring-1 hover:ring-accent/45'
+                      }`}
                     >
                       <SocialIcon id={social.id} />
                     </a>
@@ -374,7 +377,7 @@ export function Footer({
             </div>
           </div>
 
-          {/* Row 4: Bottom Copyright Bar + Language Switch */}
+          {/* Row 4: Bottom Copyright Bar + Language Switch & Theme Toggle */}
           <div className="pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[13px] text-[#9FB0C8]">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <p>{copyrightDisplay}</p>
@@ -385,9 +388,10 @@ export function Footer({
                 {copy.terms}
               </Link>
             </div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
               <span className="text-[#9FB0C8]">{copy.languageLabel}:</span>
               <LanguageSwitch variant="dark" compact />
+              <ThemeToggle compact variant="dark" />
             </div>
           </div>
         </div>

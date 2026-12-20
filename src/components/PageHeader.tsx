@@ -1,12 +1,11 @@
 import React from 'react';
 import { DhakaPatternOverlay } from './DhakaPattern';
-import { IconBadge } from './IconBadge';
+import { IconPod } from './ui/icon-pod';
 
 /**
  * Shared public-page header band:
- * - Soft var(--color-primary-soft) to white vertical gradient
- * - Subtle inline Himalayan ridge motif (decorative, aria-hidden)
- * - Rounded IconBadge with #00015E Lucide icon
+ * - Glass surface with ambient mesh & Himalayan ridge motif
+ * - Glass IconPod (lg, energy)
  * - Consistent .page-title + one-line subtitle
  * - Optional right-side illustration (hidden on phones) & footer/controls children
  */
@@ -40,14 +39,14 @@ export function PageHeader({
       } ${className}`}
     >
       <div className="ambient-mesh absolute inset-0" aria-hidden="true" />
-      <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.04]" />
+      <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.04] dark:opacity-[0.08]" />
       <div className="energy-hairline absolute inset-x-0 bottom-0 z-20" aria-hidden="true" />
       {/* Subtle decorative Himalayan ridge motif */}
       <svg
         aria-hidden="true"
         viewBox="0 0 1200 72"
         preserveAspectRatio="none"
-        className={`pointer-events-none select-none absolute inset-x-0 bottom-0 w-full opacity-60 ${
+        className={`pointer-events-none select-none absolute inset-x-0 bottom-0 w-full opacity-60 dark:opacity-20 ${
           compact ? 'h-8 sm:h-10' : 'h-11 sm:h-14'
         }`}
       >
@@ -66,13 +65,13 @@ export function PageHeader({
 
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div className="flex items-start gap-3.5 sm:gap-4 min-w-0 flex-1">
-            <IconBadge size="md" tone="blue" className="mt-0.5">
+            <IconPod size="lg" tone="energy" className="mt-0.5">
               {icon}
-            </IconBadge>
+            </IconPod>
 
             <div className="min-w-0 flex-1 space-y-1.5">
               {tagline && (
-                <p className="text-[13px] font-semibold text-primary tracking-normal leading-[1.5]">
+                <p className="text-[13px] font-semibold text-primary-text tracking-normal leading-[1.5]">
                   {tagline}
                 </p>
               )}

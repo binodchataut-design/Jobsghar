@@ -1,6 +1,7 @@
 import { Building2, Globe, Landmark, Wrench } from 'lucide-react';
 import { Link } from '../../lib/router';
 import { SITE_COPY, useSiteLanguage } from '../../lib/i18n';
+import { IconPod } from '../ui/icon-pod';
 
 export function BrowseBySectorLinks({ className = '' }: { className?: string }) {
   const { lang } = useSiteLanguage();
@@ -56,26 +57,20 @@ export function BrowseBySectorLinks({ className = '' }: { className?: string }) 
           <Link
             key={key}
             to={to}
-            className={`group flex items-center gap-2.5 min-h-[48px] px-3 py-2.5 rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
-              prominent
-                ? 'bg-primary-soft border-primary/40 hover:bg-primary-tint text-primary-dark shadow-[0_2px_8px_rgba(0,1,94,0.06)]'
-                : 'bg-white border-primary-line hover:bg-primary-soft/60 hover:border-primary/35 text-[#1F2A37]'
+            className={`group flex items-center gap-2.5 min-h-[48px] px-3 py-2.5 rounded-xl glass-card glass-card-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+              prominent ? 'glass-card-featured' : ''
             }`}
           >
-            <span
-              className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                prominent
-                  ? 'bg-primary text-on-primary'
-                  : 'bg-primary-soft text-primary-dark group-hover:bg-primary-tint'
-              }`}
-              aria-hidden="true"
-            >
-              <Icon className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-            </span>
+            <IconPod
+              size="md"
+              tone={prominent ? 'energy' : key === 'kaam' ? 'warm' : 'cool'}
+              interactive
+              icon={Icon}
+            />
             <span className="min-w-0 flex-1">
               <span
                 className={`block text-sm font-bold truncate ${neTextClass} ${
-                  prominent ? 'text-primary-dark' : 'text-[#1F2A37]'
+                  prominent ? 'text-primary-text' : 'text-ink'
                 }`}
               >
                 {primary}

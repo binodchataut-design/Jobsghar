@@ -24,6 +24,7 @@ import type {
 import { JOB_CATEGORIES, NEPAL_DISTRICTS, TENDER_SECTORS } from '../types/portal';
 import { DEFAULT_SITE_SETTINGS, mergeSiteSettings } from '../lib/siteDefaults';
 import { Link, useRouter } from '../lib/router';
+import { IconPod } from '../components/ui/icon-pod';
 import {
   adToBs,
   getTodayNepalAd,
@@ -199,7 +200,7 @@ const WHY_CARD_STYLES: Record<
       'bg-[linear-gradient(135deg,#0038A8_0%,#0038A8_100%)] text-white shadow-[0_4px_12px_rgba(0,1,94,0.26)]',
     tintBg: 'bg-primary-tint/75',
     hoverBorder: 'hover:border-primary/50',
-    tagColor: 'text-primary-dark',
+    tagColor: 'text-primary-text',
   },
   'no-login': {
     iconBg:
@@ -547,7 +548,7 @@ export function HomePage({
                       <RevealGridItem key={cat} index={idx}>
                         <Link
                           to={cardHref}
-                          className={`group relative overflow-hidden rounded-xl bg-white border border-primary-line ${catStyle.hoverBorder} px-2.5 py-2.5 sm:px-3.5 sm:py-3 min-h-[56px] flex items-center gap-2.5 sm:gap-3 min-w-0 shadow-[0_2px_8px_rgba(0,1,94,0.04)] hover:shadow-[0_8px_22px_rgba(0,1,94,0.1)] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}
+                          className={`group relative overflow-hidden rounded-xl glass-card glass-card-interactive ${catStyle.hoverBorder} px-2.5 py-2.5 sm:px-3.5 sm:py-3 min-h-[56px] flex items-center gap-2.5 sm:gap-3 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}
                         >
                           <span
                             aria-hidden="true"
@@ -560,7 +561,7 @@ export function HomePage({
                           </span>
                           <div className="relative z-10 min-w-0 flex-1">
                             <p
-                              className={`font-heading font-semibold text-[13px] sm:text-[14px] text-[#1F2A37] group-hover:text-primary-dark break-words transition-colors ${
+                              className={`font-heading font-semibold text-[13px] sm:text-[14px] text-ink group-hover:text-primary-text break-words transition-colors ${
                                 lang === 'ne' ? 'font-nepali leading-[1.45] tracking-normal' : 'leading-snug'
                               }`}
                             >
@@ -574,7 +575,7 @@ export function HomePage({
                           </div>
                           <span
                             aria-hidden="true"
-                            className="relative z-10 hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-soft text-muted group-hover:bg-primary-soft group-hover:text-primary-dark group-hover:translate-x-0.5 transition-all duration-200 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 shrink-0"
+                            className="relative z-10 hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-soft text-muted group-hover:bg-primary-soft group-hover:text-primary-text group-hover:translate-x-0.5 transition-all duration-200 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 shrink-0"
                           >
                             <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
                           </span>
@@ -600,8 +601,8 @@ export function HomePage({
             {featuredHomeJobs.length > 0 && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-3">
-                  <h2 className="font-heading text-lg sm:text-xl font-bold text-primary-dark flex items-center gap-2">
-                    <Star className="w-5 h-5 fill-[#F5A623] text-[#D97706]" aria-hidden="true" />
+                  <h2 className="font-heading text-lg sm:text-xl font-bold text-primary-text flex items-center gap-2.5">
+                    <IconPod size="sm" tone="warm" icon={Star} />
                     <span>{copy.featuredJobsHeading}</span>
                   </h2>
                 </div>
@@ -768,7 +769,7 @@ export function HomePage({
                       <Link
                         key={sector}
                         to={`/tenders/sector/${tenderSectorToSlug(sector)}`}
-                        className={`group relative overflow-hidden rounded-xl bg-white border border-primary-line ${sectorStyle.hoverBorder} px-2.5 py-2.5 sm:px-3.5 sm:py-3 min-h-[56px] flex items-center gap-2.5 sm:gap-3 min-w-0 shadow-[0_2px_8px_rgba(0,1,94,0.04)] hover:shadow-[0_8px_22px_rgba(0,1,94,0.1)] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}
+                        className={`group relative overflow-hidden rounded-xl glass-card glass-card-interactive ${sectorStyle.hoverBorder} px-2.5 py-2.5 sm:px-3.5 sm:py-3 min-h-[56px] flex items-center gap-2.5 sm:gap-3 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}
                       >
                         <span
                           aria-hidden="true"
@@ -781,7 +782,7 @@ export function HomePage({
                         </span>
                         <div className="relative z-10 min-w-0 flex-1">
                           <p
-                            className={`font-heading font-semibold text-[13px] sm:text-[14px] text-[#1F2A37] group-hover:text-primary-dark truncate transition-colors ${
+                            className={`font-heading font-semibold text-[13px] sm:text-[14px] text-ink group-hover:text-primary-text truncate transition-colors ${
                               lang === 'ne' ? 'font-nepali leading-[1.45] tracking-normal' : 'leading-snug'
                             }`}
                           >
@@ -799,7 +800,7 @@ export function HomePage({
                         </div>
                         <span
                           aria-hidden="true"
-                          className="relative z-10 hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-soft text-muted group-hover:bg-primary-soft group-hover:text-primary-dark group-hover:translate-x-0.5 transition-all duration-200 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 shrink-0"
+                          className="relative z-10 hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-soft text-muted group-hover:bg-primary-soft group-hover:text-primary-text group-hover:translate-x-0.5 transition-all duration-200 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 shrink-0"
                         >
                           <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
                         </span>
@@ -817,12 +818,12 @@ export function HomePage({
         return (
           <section
             key="why"
-            className="relative overflow-hidden bg-[linear-gradient(180deg,#F8FBFF_0%,#FFFFFF_100%)] border-t border-primary-line"
+            className="relative overflow-hidden bg-[linear-gradient(180deg,#F8FBFF_0%,#FFFFFF_100%)] dark:bg-none dark:bg-transparent border-t border-primary-line"
           >
-            <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.03]" />
+            <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.03] dark:opacity-[0.07]" />
             <div className="relative z-10 page-container py-10 sm:py-12">
               <RevealSection className="text-center max-w-[680px] mx-auto">
-                <p className="text-xs font-semibold text-primary tracking-wide">
+                <p className="text-xs font-semibold text-primary-text tracking-wide">
                   {copy.whyEyebrow}
                 </p>
                 <h2 className={`${SECTION_H2_CLASS} mt-1.5 text-balance`}>{copy.whyTitle}</h2>
@@ -842,7 +843,7 @@ export function HomePage({
                   return (
                     <RevealGridItem key={card.id} index={idx} className="h-full">
                       <div
-                        className={`group relative overflow-hidden rounded-xl bg-white border border-primary-line ${style.hoverBorder} p-4 sm:p-5 flex flex-col items-start h-full shadow-[0_2px_8px_rgba(0,1,94,0.04)] hover:shadow-[0_10px_24px_rgba(0,1,94,0.09)] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-200 motion-reduce:transition-none`}
+                        className={`group relative overflow-hidden rounded-xl glass-card glass-card-interactive ${style.hoverBorder} p-4 sm:p-5 flex flex-col items-start h-full`}
                       >
                         <span
                           aria-hidden="true"
@@ -861,7 +862,7 @@ export function HomePage({
                           </span>
                         </div>
                         <h3
-                          className={`relative z-10 font-heading text-[15px] sm:text-base font-bold text-[#1F2A37] group-hover:text-primary-dark mt-3.5 transition-colors ${
+                          className={`relative z-10 font-heading text-[15px] sm:text-base font-bold text-ink group-hover:text-primary-text mt-3.5 transition-colors ${
                             lang === 'ne' ? 'font-nepali leading-[1.45] tracking-normal' : 'leading-snug'
                           }`}
                         >
@@ -911,17 +912,17 @@ export function HomePage({
         return (
           <section key="resumeBanner" className="page-container py-9 sm:py-14">
             <RevealSection>
-              <div className="bg-primary-soft rounded-2xl border border-primary-line p-6 sm:p-10 lg:p-12">
+              <div className="glass-card rounded-2xl p-6 sm:p-10 lg:p-12">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                   <div className="lg:col-span-7 space-y-4">
                     {resumeEyebrowText && (
-                      <p className="text-[13px] font-semibold tracking-wide text-primary uppercase">
+                      <p className="text-[13px] font-semibold tracking-wide text-primary-text uppercase">
                         {resumeEyebrowText}
                       </p>
                     )}
                     <SectionHeading
                       title={resumeHeadlineText}
-                      titleColorClass="text-primary-dark"
+                      titleColorClass="text-ink"
                       className="mb-0"
                     />
                     {resumeBodyText && (
@@ -931,23 +932,19 @@ export function HomePage({
                       {copy.resumeBenefits.map((benefit) => (
                         <li
                           key={benefit}
-                          className="flex items-start gap-2.5 text-sm font-medium text-[#1F2A37]"
+                          className="flex items-start gap-2.5 text-sm font-medium text-ink"
                         >
-                          <CheckCircle2
-                            className="w-4 h-4 text-primary shrink-0 mt-0.5"
-                            strokeWidth={1.75}
-                            aria-hidden="true"
-                          />
+                          <IconPod size="xs" tone="energy" className="rounded-full mt-0.5" icon={CheckCircle2} />
                           <span>{benefit}</span>
                         </li>
                       ))}
                     </ul>
                     <div className="pt-2">
                       <Link to="/resume-builder" className="btn-energy group">
-                        <FileText className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                        <IconPod size="xs" tone="energy" className="rounded-full" icon={FileText} />
                         <span>{resumeCtaText}</span>
                         <ArrowRight
-                          className="w-4 h-4 text-primary transition-transform duration-200 group-hover:translate-x-1"
+                          className="w-4 h-4 text-primary-text transition-transform duration-200 group-hover:translate-x-1"
                           strokeWidth={1.75}
                           aria-hidden="true"
                         />
@@ -970,10 +967,10 @@ export function HomePage({
           <section key="postJobBanner" className="page-container py-9 sm:py-12">
             <RevealSection>
               <div className="relative overflow-hidden rounded-2xl glass-card-featured p-6 sm:p-10 lg:p-12">
-                <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.03]" />
+                <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.03] dark:opacity-[0.07]" />
                 <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                   <div className="lg:col-span-6 space-y-4">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF3DC] border border-[#F5A623]/30 px-3 py-1 text-xs font-semibold text-[#9A5B00]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF3DC] dark:bg-amber-500/20 border border-[#F5A623]/30 px-3 py-1 text-xs font-semibold text-[#9A5B00] dark:text-[#FCD34D]">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#F5A623]" aria-hidden="true" />
                       <span>{copy.postJobEyebrow}</span>
                     </span>
@@ -985,13 +982,9 @@ export function HomePage({
                       {copy.postJobBenefits.map((benefit) => (
                         <li
                           key={benefit}
-                          className="inline-flex items-center gap-2 text-sm font-medium text-[#1F2A37]"
+                          className="inline-flex items-center gap-2 text-sm font-medium text-ink"
                         >
-                          <CheckCircle2
-                            className="w-4 h-4 text-primary shrink-0"
-                            strokeWidth={1.75}
-                            aria-hidden="true"
-                          />
+                          <IconPod size="xs" tone="warm" className="rounded-full" icon={CheckCircle2} />
                           <span>{benefit}</span>
                         </li>
                       ))}
@@ -1182,15 +1175,7 @@ export function HomePage({
             }`}
           >
             <p className="glass-pill inline-flex items-center justify-center gap-1.5 h-[26px] sm:h-[28px] pl-1 pr-2.5 sm:pr-3 rounded-full text-[12px] sm:text-[12.5px] font-medium text-navy leading-[1.4] tracking-normal whitespace-nowrap max-w-full">
-              <span
-                aria-hidden="true"
-                className="inline-flex items-center justify-center w-[18px] h-[18px] sm:w-5 sm:h-5 rounded-full bg-primary-soft shrink-0"
-              >
-                <Calendar
-                  className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-primary"
-                  strokeWidth={2.25}
-                />
-              </span>
+              <IconPod size="xs" tone="cool" className="rounded-full" icon={Calendar} />
               {heroDateParts.prefix ? (
                 <span className="truncate">
                   {heroDateParts.prefix.includes('·') ? (
@@ -1201,7 +1186,7 @@ export function HomePage({
                       <span aria-hidden="true" className="text-accent font-bold mx-1">
                         ·
                       </span>
-                      <span className="text-[#334155]">
+                      <span className="text-ink/80">
                         {heroDateParts.prefix.split('·').slice(1).join('·').trim()}
                       </span>
                     </>
@@ -1238,15 +1223,11 @@ export function HomePage({
               shouldAnimateHero && !reducedMotion ? 'hero-stagger-item hero-delay-2' : ''
             }`}
           >
-            <div className="flex-1 min-w-0 flex items-center gap-2 px-3 min-h-[44px] sm:h-[50px]">
+            <div className="flex-1 min-w-0 flex items-center gap-2 px-2 min-h-[44px] sm:h-[50px]">
               <label htmlFor="hero-job-keyword" className="sr-only">
                 {copy.searchSrLabel}
               </label>
-              <Search
-                className="w-[18px] h-[18px] text-primary shrink-0"
-                strokeWidth={2}
-                aria-hidden="true"
-              />
+              <IconPod size="sm" tone="cool" className="rounded-full" icon={Search} />
               <input
                 id="hero-job-keyword"
                 type="text"
@@ -1259,24 +1240,22 @@ export function HomePage({
               />
             </div>
 
-            <div className="sm:w-44 min-w-0 flex items-center gap-1.5 px-3 min-h-[44px] sm:h-[50px] rounded-xl sm:rounded-full bg-primary-soft hover:bg-primary-tint transition-colors">
+            <div className="sm:w-44 min-w-0 flex items-center gap-1.5 px-2 min-h-[44px] sm:h-[50px] rounded-xl sm:rounded-full bg-primary-soft hover:bg-primary-tint transition-colors">
               <label htmlFor="hero-job-district" className="sr-only">
                 {copy.allNepal}
               </label>
-              <MapPin
-                className="w-4 h-4 text-primary shrink-0"
-                strokeWidth={2}
-                aria-hidden="true"
-              />
+              <IconPod size="sm" tone="cool" className="rounded-full" icon={MapPin} />
               <select
                 id="hero-job-district"
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
                 className="w-full min-w-0 min-h-[44px] sm:h-[50px] bg-transparent text-[16px] sm:text-[14px] font-medium text-navy focus:outline-none cursor-pointer"
               >
-                <option value="">{copy.allNepal}</option>
+                <option value="" className="bg-surface text-ink">
+                  {copy.allNepal}
+                </option>
                 {NEPAL_DISTRICTS.map((d) => (
-                  <option key={d} value={d}>
+                  <option key={d} value={d} className="bg-surface text-ink">
                     {translateLocation(d, lang)}
                   </option>
                 ))}
@@ -1314,7 +1293,7 @@ export function HomePage({
                   <div className="font-heading font-semibold text-[24px] sm:text-[28px] leading-tight text-navy tabular-nums">
                     <CountUpNumber target={stat.numericValue} lang={lang} />
                   </div>
-                  <div className="text-[13px] sm:text-[14px] text-[#475569] mt-1 leading-[1.35] sm:whitespace-nowrap">
+                  <div className="text-[13px] sm:text-[14px] text-muted mt-1 leading-[1.35] sm:whitespace-nowrap">
                     {stat.label}
                   </div>
                 </div>

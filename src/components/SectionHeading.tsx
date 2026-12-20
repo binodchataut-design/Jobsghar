@@ -7,7 +7,7 @@ export const SECTION_H2_CLASS = 'section-title';
 export const SECTION_SUBTITLE_CLASS = 'muted-text mt-1';
 
 export const SECTION_VIEW_ALL_CLASS =
-  'group inline-flex items-center gap-1.5 text-sm font-semibold text-primary-dark hover:text-primary whitespace-nowrap shrink-0 transition-colors';
+  'group inline-flex items-center gap-1.5 text-sm font-semibold text-primary-text hover:text-primary whitespace-nowrap shrink-0 transition-colors';
 
 export function SectionHeading({
   title,
@@ -15,7 +15,7 @@ export function SectionHeading({
   viewAllTo,
   viewAllLabel,
   langClass = '',
-  titleColorClass = 'text-[#1F2A37]',
+  titleColorClass = 'text-ink',
   className = 'mb-6',
 }: {
   title: string;

@@ -6,6 +6,8 @@ import { Link, useRouter } from '../lib/router';
 import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
 import { getPrimaryNavItems, type PrimaryNavKey } from '../lib/navConfig';
 import { LanguageSwitch } from './LanguageSwitch';
+import { ThemeToggle } from './ThemeToggle';
+import { IconPod } from './ui/icon-pod';
 import { DhakaZigzagBorder } from './DhakaPattern';
 
 export function Navbar({
@@ -171,7 +173,16 @@ export function Navbar({
               height={40}
               alt="JobsGhar"
               fetchPriority="high"
-              className="h-9 md:h-10 w-auto shrink-0"
+              className="h-9 md:h-10 w-auto shrink-0 dark:hidden"
+            />
+            <img
+              src="/brand/logo-dark-1x.webp"
+              srcSet="/brand/logo-dark-1x.webp 1x, /brand/logo-dark-2x.webp 2x"
+              width={116}
+              height={40}
+              alt="JobsGhar"
+              fetchPriority="high"
+              className="h-9 md:h-10 w-auto shrink-0 hidden dark:block"
             />
           </Link>
 
@@ -191,15 +202,10 @@ export function Navbar({
                     to={item.to}
                     ariaCurrent={active ? 'page' : undefined}
                     className={`btn-energy !min-h-[36px] h-9 !rounded-full !pl-1.5 !pr-3 lg:!pr-3.5 !py-0 text-[13.5px] lg:text-[14px] font-semibold focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
-                      active ? 'ring-2 ring-primary/25' : ''
+                      active ? 'ring-2 ring-primary/25 dark:ring-cyan/40' : ''
                     }`}
                   >
-                    <span
-                      aria-hidden="true"
-                      className="w-5 h-5 rounded-full bg-[linear-gradient(135deg,#00C6FF_0%,#0038A8_100%)] text-white flex items-center justify-center shrink-0 shadow-xs"
-                    >
-                      <FileText className="w-[11px] h-[11px]" strokeWidth={2.2} />
-                    </span>
+                    <IconPod size="xs" tone="energy" className="rounded-full" icon={FileText} />
                     <span>{label}</span>
                   </Link>
                 );
@@ -213,8 +219,8 @@ export function Navbar({
                       ariaCurrent={active ? 'page' : undefined}
                       className={`inline-flex items-center gap-1.5 text-[15px] font-medium whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-4 rounded-sm ${
                         active
-                          ? 'text-primary border-accent font-semibold'
-                          : 'text-[#1F2A37] border-transparent hover:text-primary hover:border-primary/45'
+                          ? 'text-primary-text border-accent font-semibold'
+                          : 'text-ink border-transparent hover:text-primary-text hover:border-primary/45 dark:hover:border-cyan/50'
                       }`}
                     >
                       <span
@@ -227,8 +233,8 @@ export function Navbar({
                       role="note"
                       className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 motion-reduce:transition-none absolute left-1/2 -translate-x-1/2 top-full pt-2.5 z-50 w-52"
                     >
-                      <div className="rounded-xl bg-white border border-primary-line shadow-[0_8px_24px_rgba(0,1,94,0.12)] px-3.5 py-2 text-xs text-muted leading-[1.45] text-center">
-                        <p className="font-semibold text-primary">{label}</p>
+                      <div className="glass-modal rounded-xl px-3.5 py-2 text-xs text-muted leading-[1.45] text-center">
+                        <p className="font-semibold text-primary-text">{label}</p>
                         <p>{copy.kaamHelper}</p>
                       </div>
                     </div>
@@ -244,8 +250,8 @@ export function Navbar({
                       ariaCurrent={active ? 'page' : undefined}
                       className={`inline-flex items-center text-[15px] font-medium whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-4 rounded-sm ${
                         active
-                          ? 'text-primary-dark border-primary font-semibold'
-                          : 'text-[#1F2A37] border-transparent hover:text-primary-dark hover:border-primary/40'
+                          ? 'text-primary-text border-primary dark:border-cyan font-semibold'
+                          : 'text-ink border-transparent hover:text-primary-text hover:border-primary/40 dark:hover:border-cyan/45'
                       }`}
                     >
                       {label}
@@ -255,8 +261,8 @@ export function Navbar({
                       role="note"
                       className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 motion-reduce:transition-none absolute left-1/2 -translate-x-1/2 top-full pt-2.5 z-50 w-64"
                     >
-                      <div className="rounded-xl bg-white border border-primary-line shadow-[0_8px_24px_rgba(0,1,94,0.12)] px-3.5 py-2.5 text-xs text-muted leading-[1.5]">
-                        <p className="font-semibold text-primary-dark mb-0.5">{label}</p>
+                      <div className="glass-modal rounded-xl px-3.5 py-2.5 text-xs text-muted leading-[1.5]">
+                        <p className="font-semibold text-primary-text mb-0.5">{label}</p>
                         <p>{copy.businessHelper}</p>
                       </div>
                     </div>
@@ -271,8 +277,8 @@ export function Navbar({
                   ariaCurrent={active ? 'page' : undefined}
                   className={`inline-flex items-center text-[15px] font-medium whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-4 rounded-sm ${
                     active
-                      ? 'text-primary-dark border-primary font-semibold'
-                      : 'text-[#1F2A37] border-transparent hover:text-primary-dark hover:border-primary/40'
+                      ? 'text-primary-text border-primary dark:border-cyan font-semibold'
+                      : 'text-ink border-transparent hover:text-primary-text hover:border-primary/40 dark:hover:border-cyan/45'
                   }`}
                 >
                   {label}
@@ -281,10 +287,11 @@ export function Navbar({
             })}
           </nav>
 
-          {/* Zone 3: Language Switch + Post a Job + Mobile hamburger */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <div className="hidden lg:block">
+          {/* Zone 3: Language Switch + Theme Toggle + Post a Job + Mobile hamburger */}
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <div className="hidden lg:flex items-center gap-1.5">
               <LanguageSwitch variant="light" compact />
+              <ThemeToggle compact />
             </div>
 
             <Link
@@ -304,7 +311,7 @@ export function Navbar({
               aria-label={mobileOpen ? common.closeMenuAria : common.openMenuAria}
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-panel"
-              className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl text-primary hover:bg-primary-soft transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl text-primary-text hover:bg-primary-soft transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               {mobileOpen ? (
                 <X className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
@@ -322,7 +329,7 @@ export function Navbar({
         {mobileOpen && (
           <div
             id="mobile-nav-panel"
-            className="lg:hidden border-t border-primary-line bg-white/95 backdrop-blur-md px-4 pt-3 pb-5 space-y-3 max-h-[calc(100dvh-56px)] overflow-y-auto shadow-[0_12px_32px_rgba(0,56,168,0.14)]"
+            className="lg:hidden border-t border-primary-line bg-white/95 dark:bg-[#0B0F1A]/95 backdrop-blur-md px-4 pt-3 pb-5 space-y-3 max-h-[calc(100dvh-56px)] overflow-y-auto shadow-[0_12px_32px_rgba(0,56,168,0.14)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.65)]"
           >
             <nav className="flex flex-col space-y-1" aria-label={common.mobileNavAria}>
               {regularMobileItems.map((item) => {
@@ -337,8 +344,8 @@ export function Navbar({
                     className={`flex flex-col justify-center min-h-[48px] px-3.5 py-2.5 rounded-xl text-[15px] leading-[1.45] transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
                       active
                         ? item.key === 'kaam'
-                          ? 'bg-primary-soft text-primary font-semibold border-l-[3px] border-accent'
-                          : 'bg-primary-soft text-primary font-semibold border-l-[3px] border-primary'
+                          ? 'bg-primary-soft text-primary-text font-semibold border-l-[3px] border-accent'
+                          : 'bg-primary-soft text-primary-text font-semibold border-l-[3px] border-primary dark:border-cyan'
                         : 'text-ink font-medium hover:bg-primary-soft/60'
                     }`}
                   >
@@ -352,7 +359,7 @@ export function Navbar({
                       <span>{label}</span>
                     </span>
                     {item.key === 'kaam' && (
-                      <span className="text-xs font-normal text-primary leading-[1.45] mt-0.5">
+                      <span className="text-xs font-normal text-primary-text leading-[1.45] mt-0.5">
                         {copy.kaamHelper}
                       </span>
                     )}
@@ -375,16 +382,11 @@ export function Navbar({
                 className="btn-energy w-full min-h-[48px] !justify-between px-3.5 text-[15px]"
               >
                 <span className="inline-flex items-center gap-2.5">
-                  <span
-                    aria-hidden="true"
-                    className="w-7 h-7 rounded-full bg-[linear-gradient(135deg,#00C6FF_0%,#0038A8_100%)] text-white flex items-center justify-center shrink-0"
-                  >
-                    <FileText className="w-4 h-4" strokeWidth={2} />
-                  </span>
+                  <IconPod size="sm" tone="energy" className="rounded-full" icon={FileText} />
                   <span>{getLabel(freeCvItem.key)}</span>
                 </span>
                 <ArrowRight
-                  className="w-4 h-4 text-primary shrink-0"
+                  className="w-4 h-4 text-primary-text shrink-0"
                   strokeWidth={2}
                   aria-hidden="true"
                 />
@@ -402,11 +404,9 @@ export function Navbar({
               <span>{copy.postJob}</span>
             </Link>
 
-            {/* Language Switch row */}
-            <div className="pt-3 flex items-center justify-between gap-3 border-t border-primary-line min-h-[48px]">
-              <span className="text-sm font-medium text-muted">
-                {SITE_COPY[lang].footer.languageLabel}
-              </span>
+            {/* Language Switch & Theme Toggle row */}
+            <div className="pt-3 flex items-center justify-between gap-2 border-t border-primary-line min-h-[48px]">
+              <ThemeToggle />
               <LanguageSwitch variant="light" />
             </div>
           </div>
@@ -418,7 +418,7 @@ export function Navbar({
         <div
           aria-hidden="true"
           onClick={() => setMobileOpen(false)}
-          className="lg:hidden fixed inset-0 z-30 bg-[#1F2A37]/30 backdrop-blur-[1px]"
+          className="lg:hidden fixed inset-0 z-30 bg-[#1F2A37]/30 dark:bg-black/60 backdrop-blur-[1px]"
         />
       )}
     </>

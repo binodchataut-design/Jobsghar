@@ -74,7 +74,7 @@ export function ScrollChrome({
         onClick={scrollToTop}
         aria-label={backToTopLabel}
         title={backToTopLabel}
-        className={`fixed ${bottomPositionClass} right-4 sm:right-6 z-40 w-11 h-11 rounded-full glass-chrome text-primary hover:brightness-95 active:scale-[0.98] inline-flex items-center justify-center transition-all duration-200 print:hidden cursor-pointer ${
+        className={`fixed ${bottomPositionClass} right-4 sm:right-6 z-40 w-11 h-11 rounded-full glass-chrome text-primary-text hover:brightness-95 active:scale-[0.98] inline-flex items-center justify-center transition-all duration-200 print:hidden cursor-pointer ${
           showTop
             ? 'opacity-100 translate-y-0 pointer-events-auto'
             : 'opacity-0 translate-y-2 pointer-events-none'

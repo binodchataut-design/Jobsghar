@@ -9,7 +9,7 @@ const chipVariants = cva(
     variants: {
       selected: {
         true: 'bg-primary border-primary text-on-primary shadow-sm',
-        false: 'bg-white/80 border-primary-line text-ink hover:bg-primary-soft hover:border-primary hover:text-primary',
+        false: 'bg-white/80 dark:bg-[#121A2E]/75 border-primary-line text-ink hover:bg-primary-soft hover:border-primary hover:text-primary-text',
       },
     },
     defaultVariants: {
@@ -58,7 +58,7 @@ const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
         )}
         {removable && (
           <X
-            className="w-4 h-4 shrink-0 text-primary-dark"
+            className="w-4 h-4 shrink-0 text-primary-text"
             strokeWidth={1.75}
             aria-hidden="true"
           />
