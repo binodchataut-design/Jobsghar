@@ -58,15 +58,15 @@ export function BrowseBySectorLinks({ className = '' }: { className?: string }) 
             to={to}
             className={`group flex items-center gap-2.5 min-h-[48px] px-3 py-2.5 rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
               prominent
-                ? 'bg-primary-soft border-primary/40 hover:bg-[#DCEBFA] text-primary-dark shadow-[0_2px_8px_rgba(0,1,94,0.06)]'
-                : 'bg-white border-[#E2ECF7] hover:bg-primary-soft/60 hover:border-primary/35 text-[#1F2A37]'
+                ? 'bg-primary-soft border-primary/40 hover:bg-primary-tint text-primary-dark shadow-[0_2px_8px_rgba(0,1,94,0.06)]'
+                : 'bg-white border-primary-line hover:bg-primary-soft/60 hover:border-primary/35 text-[#1F2A37]'
             }`}
           >
             <span
               className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
                 prominent
                   ? 'bg-primary text-on-primary'
-                  : 'bg-primary-soft text-primary-dark group-hover:bg-[#DCEBFA]'
+                  : 'bg-primary-soft text-primary-dark group-hover:bg-primary-tint'
               }`}
               aria-hidden="true"
             >

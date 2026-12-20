@@ -315,7 +315,7 @@ export function KaamEmployerPage() {
               : 'नयाँ जागिर पोस्ट गर्न वा पहिले राखेको जागिर व्यवस्थापन गर्न तलको विकल्प छान्नुहोस्।'
           }
           topBar={
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-dark bg-primary-soft border border-[#DCEBFA] px-3 py-1 rounded-full">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-dark bg-primary-soft border border-primary-line px-3 py-1 rounded-full">
               <Lock size={14} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
               <span>{copy.privacyBadge}</span>
             </span>
@@ -342,7 +342,7 @@ export function KaamEmployerPage() {
         )}
 
         {!authReady ? (
-          <div className="rounded-2xl border border-[#E2ECF7] bg-white p-8 flex items-center justify-center gap-3 text-sm text-muted">
+          <div className="rounded-2xl border border-primary-line bg-white p-8 flex items-center justify-center gap-3 text-sm text-muted">
             <Loader2 size={20} strokeWidth={1.75} className="animate-spin text-primary" aria-hidden="true" />
             <span>{copy.loadingText}</span>
           </div>
@@ -351,7 +351,7 @@ export function KaamEmployerPage() {
             {/* Choice 1: Primary Post First CTA */}
             <Link
               to="/kaam/post"
-              className="group block rounded-2xl border border-primary/40 bg-primary-soft hover:bg-[#DCEBFA] p-5 transition-colors min-h-[48px]"
+              className="group block rounded-2xl border border-primary/40 bg-primary-soft hover:bg-primary-tint p-5 transition-colors min-h-[48px]"
             >
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3.5 min-w-0">
@@ -377,7 +377,7 @@ export function KaamEmployerPage() {
             </Link>
 
             {/* Choice 2: Manage my job sign-in card */}
-            <div className="rounded-2xl border border-[#E2ECF7] bg-white p-5 sm:p-6 space-y-4">
+            <div className="rounded-2xl border border-primary-line bg-white p-5 sm:p-6 space-y-4">
               <div className="space-y-0.5">
                 <h2 className="font-heading text-base font-bold text-primary-dark leading-[1.4]">
                   मोबाइल नम्बर र पासवर्डले खोल्नुहोस्
@@ -401,7 +401,7 @@ export function KaamEmployerPage() {
                       setLoginPhone(digits);
                     }}
                     placeholder={copy.phonePlaceholder}
-                    className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37] tabular-nums"
+                    className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37] tabular-nums"
                   />
                   {loginPhone.trim().length > 0 && !isLikelyNepalMobile(loginPhone) && (
                     <p className="text-xs text-[#9A5B00] leading-[1.45]">{common.nepalMobileSoftHint}</p>
@@ -416,7 +416,7 @@ export function KaamEmployerPage() {
                       type={showLoginPassword ? 'text' : 'password'}
                       value={loginPassword}
                       onChange={(e) => setLoginPassword(e.target.value)}
-                      className="w-full min-h-[48px] pl-4 pr-12 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
+                      className="w-full min-h-[48px] pl-4 pr-12 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
                     />
                     <button
                       type="button"
@@ -442,7 +442,7 @@ export function KaamEmployerPage() {
                     {copy.forgotPasswordLabel}
                   </button>
                   {showForgotHelp && (
-                    <div className="rounded-xl border border-[#DCEBFA] bg-primary-soft p-3.5 text-xs sm:text-sm text-[#1F2A37] space-y-1.5 leading-[1.5]">
+                    <div className="rounded-xl border border-primary-line bg-primary-soft p-3.5 text-xs sm:text-sm text-[#1F2A37] space-y-1.5 leading-[1.5]">
                       <p>{copy.forgotPasswordHelp}</p>
                       <Link
                         to="/contact"
@@ -469,12 +469,12 @@ export function KaamEmployerPage() {
         ) : (
           <div className="space-y-4">
             {profileLoading ? (
-              <div className="rounded-2xl border border-[#E2ECF7] bg-white p-8 flex items-center justify-center gap-3 text-sm text-muted">
+              <div className="rounded-2xl border border-primary-line bg-white p-8 flex items-center justify-center gap-3 text-sm text-muted">
                 <Loader2 size={20} strokeWidth={1.75} className="animate-spin text-primary" aria-hidden="true" />
                 <span>{copy.loadingText}</span>
               </div>
             ) : (
-              <div className="rounded-2xl border border-[#E2ECF7] bg-white p-5 sm:p-6 space-y-5">
+              <div className="rounded-2xl border border-primary-line bg-white p-5 sm:p-6 space-y-5">
                 {/* Single Header Row: Business Name + Verification Chip + Masked Mobile + Sign Out */}
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 space-y-1.5">
@@ -503,7 +503,7 @@ export function KaamEmployerPage() {
                     type="button"
                     disabled={authBusy}
                     onClick={() => void handleSignOut()}
-                    className="inline-flex items-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl bg-white hover:bg-primary-soft border border-[#E2ECF7] text-xs sm:text-sm font-semibold text-primary-dark cursor-pointer"
+                    className="inline-flex items-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl bg-white hover:bg-primary-soft border border-primary-line text-xs sm:text-sm font-semibold text-primary-dark cursor-pointer"
                   >
                     <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
                     <span>{copy.signOutBtn}</span>
@@ -528,7 +528,7 @@ export function KaamEmployerPage() {
                   </Link>
                   <Link
                     to="/kaam/employer/jobs"
-                    className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary-soft hover:bg-[#DCEBFA] text-primary-dark text-sm font-bold transition-colors"
+                    className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-primary-dark text-sm font-bold transition-colors"
                   >
                     <span>मेरा जागिर</span>
                   </Link>
@@ -536,7 +536,7 @@ export function KaamEmployerPage() {
 
                 {/* Collapsed Business Details + Edit Form */}
                 {profile && (
-                  <div className="pt-4 border-t border-[#E2ECF7] space-y-4">
+                  <div className="pt-4 border-t border-primary-line space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <dl className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-muted">
                         <span>{profile.contactName}</span>
@@ -556,7 +556,7 @@ export function KaamEmployerPage() {
                             startEdit();
                           }
                         }}
-                        className="inline-flex items-center gap-1.5 min-h-[48px] px-4 py-2 rounded-xl bg-white hover:bg-primary-soft border border-[#E2ECF7] text-xs sm:text-sm font-semibold text-primary-dark cursor-pointer"
+                        className="inline-flex items-center gap-1.5 min-h-[48px] px-4 py-2 rounded-xl bg-white hover:bg-primary-soft border border-primary-line text-xs sm:text-sm font-semibold text-primary-dark cursor-pointer"
                       >
                         <Edit3 size={18} strokeWidth={1.75} aria-hidden="true" />
                         <span>{editing ? copy.cancelEditBtn : 'विवरण बदल्नुहोस्'}</span>
@@ -564,7 +564,7 @@ export function KaamEmployerPage() {
                     </div>
 
                     {editing && (
-                      <form onSubmit={handleSubmit} noValidate className="pt-3 border-t border-[#E2ECF7] space-y-4">
+                      <form onSubmit={handleSubmit} noValidate className="pt-3 border-t border-primary-line space-y-4">
                         <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 flex items-start gap-2.5 text-xs sm:text-sm text-amber-900">
                           <AlertTriangle
                             size={20}
@@ -601,7 +601,7 @@ export function KaamEmployerPage() {
                               setFieldErrors((fe) => ({ ...fe, businessName: undefined }));
                             }}
                             placeholder={copy.businessNamePlaceholder}
-                            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
+                            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
                           />
                           {nepaliTypingEnabled && (
                             <NepaliTypingPreview
@@ -638,7 +638,7 @@ export function KaamEmployerPage() {
                               setFieldErrors((fe) => ({ ...fe, contactName: undefined }));
                             }}
                             placeholder={copy.contactNamePlaceholder}
-                            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
+                            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
                           />
                           {nepaliTypingEnabled && (
                             <NepaliTypingPreview
@@ -674,7 +674,7 @@ export function KaamEmployerPage() {
                                 setFieldErrors((fe) => ({ ...fe, phone: undefined }));
                               }}
                               placeholder={copy.phonePlaceholder}
-                              className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37] tabular-nums"
+                              className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37] tabular-nums"
                             />
                             {fieldErrors.phone && (
                               <p role="alert" className="text-xs font-semibold text-rose-700">
@@ -710,7 +710,7 @@ export function KaamEmployerPage() {
                                 setFieldErrors((fe) => ({ ...fe, panNumber: undefined }));
                               }}
                               placeholder={copy.panPlaceholder}
-                              className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base font-mono tracking-wider text-[#1F2A37] tabular-nums"
+                              className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base font-mono tracking-wider text-[#1F2A37] tabular-nums"
                             />
                             <p className="text-xs text-muted">{copy.panHelper}</p>
                             {fieldErrors.panNumber && (
@@ -734,7 +734,7 @@ export function KaamEmployerPage() {
                               setForm((f) => ({ ...f, district: e.target.value }));
                               setFieldErrors((fe) => ({ ...fe, district: undefined }));
                             }}
-                            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
+                            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
                           >
                             <option value="">{copy.districtPlaceholder}</option>
                             {NEPAL_DISTRICTS.map((d) => (
@@ -766,7 +766,7 @@ export function KaamEmployerPage() {
                               setEditing(false);
                               setFieldErrors({});
                             }}
-                            className="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 rounded-xl bg-white border border-[#E2ECF7] hover:bg-primary-soft text-primary-dark text-sm font-semibold cursor-pointer"
+                            className="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 rounded-xl bg-white border border-primary-line hover:bg-primary-soft text-primary-dark text-sm font-semibold cursor-pointer"
                           >
                             {copy.cancelEditBtn}
                           </button>

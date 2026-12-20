@@ -80,7 +80,7 @@ export function JobStickyBars({
       {showDesktop && (
         <div
           style={{ top: `${navHeight}px` }}
-          className="hidden md:block fixed inset-x-0 z-30 h-14 bg-white/95 backdrop-blur border-b border-[#E2ECF7] shadow-[0_4px_16px_rgba(0,1,94,0.06)] print:hidden"
+          className="hidden md:block fixed inset-x-0 z-30 h-14 glass-chrome border-b print:hidden"
         >
           <div className="page-container h-full flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -102,7 +102,7 @@ export function JobStickyBars({
                   className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums whitespace-nowrap ${
                     daysLeft <= 7
                       ? 'bg-[#FEF3DC] text-[#9A5B00]'
-                      : 'bg-[#F4F8FD] border border-[#E2ECF7] text-muted'
+                      : 'bg-primary-soft border border-primary-line text-muted'
                   }`}
                 >
                   {daysLeftChipLabel}
@@ -222,7 +222,7 @@ export function JobStickyBars({
 
       {/* Mobile bottom bar: Call + WhatsApp reveal buttons for Kaam, Apply + Share otherwise */}
       {showMobile && !footerVisible && !isCookieBannerVisible && (
-        <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[#E2ECF7] px-3 py-1.5 min-h-[56px] pb-[max(0.375rem,env(safe-area-inset-bottom))] flex items-center gap-2 shadow-[0_-4px_16px_rgba(0,1,94,0.08)] print:hidden">
+        <div className="md:hidden fixed bottom-0 inset-x-0 z-40 glass-chrome border-t px-3 py-1.5 min-h-[56px] pb-[max(0.375rem,env(safe-area-inset-bottom))] flex items-center gap-2 print:hidden">
           {isSkilledField ? (
             contactUnavailable ? (
               <>
@@ -237,7 +237,7 @@ export function JobStickyBars({
                   type="button"
                   onClick={onMobileShare}
                   aria-label={copy.mobileShareBtn}
-                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-white border border-[#E2ECF7] text-primary-dark text-sm font-semibold shrink-0 cursor-pointer"
+                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-white border border-primary-line text-primary-dark text-sm font-semibold shrink-0 cursor-pointer"
                 >
                   {copied ? (
                     <Check className="w-4 h-4 text-emerald-700" strokeWidth={1.75} aria-hidden="true" />
@@ -352,7 +352,7 @@ export function JobStickyBars({
                   type="button"
                   onClick={onMobileShare}
                   aria-label={copy.mobileShareBtn}
-                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-white border border-[#E2ECF7] text-primary-dark text-sm font-semibold shrink-0 cursor-pointer"
+                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-white border border-primary-line text-primary-dark text-sm font-semibold shrink-0 cursor-pointer"
                 >
                   {copied ? (
                     <Check className="w-4 h-4 text-emerald-700" strokeWidth={1.75} aria-hidden="true" />

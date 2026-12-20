@@ -663,7 +663,7 @@ export function JobDetailPage({
 
       {/* Prominent Similar Open Jobs right below Expired Notice */}
       {expired && similarOpenJobs.length > 0 && (
-        <section className="mb-6 rounded-2xl border border-[#DCEBFA] bg-[#F8FBFF] p-5 sm:p-6 space-y-4">
+        <section className="mb-6 rounded-2xl border border-primary-line bg-primary-soft p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-heading text-lg sm:text-xl font-bold text-primary-dark">
               {copy.similarOpenJobs}
@@ -769,7 +769,7 @@ export function JobDetailPage({
                       id="requirements"
                       style={{ scrollMarginTop: `${sectionScrollMarginTopPx}px` }}
                       className={`space-y-4 ${
-                        hasDescription ? 'pt-6 border-t border-[#E2ECF7]' : ''
+                        hasDescription ? 'pt-6 border-t border-primary-line' : ''
                       }`}
                     >
                       <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-[#1F2A37]">
@@ -813,7 +813,7 @@ export function JobDetailPage({
                     id="direct-contact"
                     style={{ scrollMarginTop: `${sectionScrollMarginTopPx}px` }}
                     aria-label={copy.directContactHeading}
-                    className="bg-white rounded-2xl border border-[#D3E4F6] shadow-[0_4px_16px_rgba(0,1,94,0.06)] p-6 sm:p-8 space-y-4"
+                    className="bg-white rounded-2xl border border-primary-line shadow-[0_4px_16px_rgba(0,1,94,0.06)] p-6 sm:p-8 space-y-4"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-primary-dark">
@@ -826,7 +826,7 @@ export function JobDetailPage({
 
                     {kaamContactUnavailable ? (
                       <p
-                        className={`rounded-xl bg-[#F8FAFC] border border-[#E2ECF7] px-4 py-3 text-sm sm:text-base font-medium text-muted ${
+                        className={`rounded-xl bg-[#F8FAFC] border border-primary-line px-4 py-3 text-sm sm:text-base font-medium text-muted ${
                           lang === 'ne' ? 'leading-[1.6] tracking-normal' : ''
                         }`}
                       >
@@ -981,7 +981,7 @@ export function JobDetailPage({
                       </>
                     )}
 
-                    <p className="pt-2 border-t border-[#E2ECF7] flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-muted leading-[1.5]">
+                    <p className="pt-2 border-t border-primary-line flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-muted leading-[1.5]">
                       <span>कामदारले कहिल्यै पैसा तिर्नु पर्दैन।</span>
                       <Link
                         to="/safety"
@@ -1006,7 +1006,7 @@ export function JobDetailPage({
                         id="direct-contact"
                         style={{ scrollMarginTop: `${sectionScrollMarginTopPx}px` }}
                         aria-label={copy.directContactHeading}
-                        className="bg-white rounded-2xl border border-[#D3E4F6] shadow-[0_4px_16px_rgba(0,1,94,0.06)] p-6 sm:p-8 space-y-4"
+                        className="bg-white rounded-2xl border border-primary-line shadow-[0_4px_16px_rgba(0,1,94,0.06)] p-6 sm:p-8 space-y-4"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-primary-dark">
@@ -1129,7 +1129,7 @@ export function JobDetailPage({
                   <section
                     id="how-to-apply"
                     style={{ scrollMarginTop: `${sectionScrollMarginTopPx}px` }}
-                    className="bg-primary-soft rounded-2xl border border-[#D3E4F6] p-6 sm:p-8 space-y-5"
+                    className="bg-primary-soft rounded-2xl border border-primary-line p-6 sm:p-8 space-y-5"
                   >
                     <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-primary-dark">
                       <IconBadge size="sm" tone="blue">
@@ -1173,7 +1173,7 @@ export function JobDetailPage({
                       (job.sourceUrl &&
                         /^https?:\/\//i.test(job.sourceUrl) &&
                         job.sourceUrl !== safeApplyUrl)) && (
-                      <div className="rounded-xl border border-[#D3E4F6] bg-white p-4 space-y-3">
+                      <div className="rounded-xl border border-primary-line bg-white p-4 space-y-3">
                         {job.referenceNumber && (
                           <p className="text-xs sm:text-sm font-semibold text-primary-dark break-words">
                             {common.referenceNumberPrefix}{' '}
@@ -1231,7 +1231,7 @@ export function JobDetailPage({
                       </div>
                     )}
 
-                    <div className="border-t border-[#D3E4F6] pt-4 space-y-3 max-w-[72ch]">
+                    <div className="border-t border-primary-line pt-4 space-y-3 max-w-[72ch]">
                       {!isSkilledField && (
                         <ol className="list-decimal pl-5 space-y-1.5 text-sm sm:text-base text-[#1F2A37] leading-relaxed">
                           <li>
@@ -1308,7 +1308,7 @@ export function JobDetailPage({
                   aria-haspopup="menu"
                   aria-controls={reportMenuId}
                   onClick={() => setReportMenuOpen((prev) => !prev)}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#E2ECF7] hover:border-primary text-xs sm:text-sm font-semibold text-primary hover:text-primary-dark transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-primary-line hover:border-primary text-xs sm:text-sm font-semibold text-primary hover:text-primary-dark transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                 >
                   <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>{copy.reportThisJob}</span>
@@ -1326,7 +1326,7 @@ export function JobDetailPage({
                     id={reportMenuId}
                     role="menu"
                     aria-label={copy.reportMenuAria}
-                    className="mt-2 rounded-xl border border-[#E2ECF7] bg-white p-1.5 shadow-lg space-y-0.5"
+                    className="mt-2 rounded-xl border border-primary-line bg-white p-1.5 shadow-lg space-y-0.5"
                   >
                     {copy.reportChoices.map((choice) => {
                       const subjectVal = `Report job: ${job.slug} - ${choice.en}`;
@@ -1347,7 +1347,7 @@ export function JobDetailPage({
             </div>
 
             {/* Card 2: Need a CV for this job? (unchanged copy) */}
-            <div className="bg-primary-soft rounded-2xl border border-[#D3E4F6] p-6 space-y-3.5">
+            <div className="bg-primary-soft rounded-2xl border border-primary-line p-6 space-y-3.5">
               <IconBadge size="sm" tone="amber">
                 <FileText className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
               </IconBadge>
@@ -1376,7 +1376,7 @@ export function JobDetailPage({
           (moreCategoryJobs.length > 0 ||
             moreDistrictJobs.length > 0 ||
             latestOpenJobs.length > 0) && (
-            <div className="pt-6 space-y-10 border-t border-[#E2ECF7]">
+            <div className="pt-6 space-y-10 border-t border-primary-line">
               {moreCategoryJobs.length > 0 && (
                 <section className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">

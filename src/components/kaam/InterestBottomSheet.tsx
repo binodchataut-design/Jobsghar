@@ -122,7 +122,7 @@ export function InterestBottomSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0B0F1A]/50 backdrop-blur-[2px] p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="interest-sheet-title"
@@ -130,7 +130,7 @@ export function InterestBottomSheet({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-white border border-[#E2ECF7] shadow-xl max-h-[92dvh] overflow-y-auto p-4 sm:p-5">
+      <div className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl glass-modal max-h-[92dvh] overflow-y-auto p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3 mb-3">
           <div className="min-w-0">
             <h2
@@ -169,7 +169,7 @@ export function InterestBottomSheet({
               onChange={(e) => setName(e.target.value)}
               maxLength={40}
               placeholder={lang === 'en' ? 'e.g. Ramesh' : 'जस्तै: रमेश'}
-              className="w-full min-h-[44px] rounded-xl border border-[#DCEBFA] px-3.5 py-2 text-sm text-[#1F2A37] focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full min-h-[44px] rounded-xl border border-primary-line px-3.5 py-2 text-sm text-[#1F2A37] focus:outline-none focus:ring-2 focus:ring-primary"
               required
             />
             <div className="mt-1.5 space-y-1.5">
@@ -202,7 +202,7 @@ export function InterestBottomSheet({
               onChange={(e) => setPhone(e.target.value)}
               maxLength={20}
               placeholder="98XXXXXXXX"
-              className="w-full min-h-[44px] rounded-xl border border-[#DCEBFA] px-3.5 py-2 text-sm text-[#1F2A37] focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full min-h-[44px] rounded-xl border border-primary-line px-3.5 py-2 text-sm text-[#1F2A37] focus:outline-none focus:ring-2 focus:ring-primary"
               required
             />
           </div>
@@ -219,7 +219,7 @@ export function InterestBottomSheet({
               id="interest-district"
               value={district}
               onChange={(e) => setDistrict(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-[#DCEBFA] bg-white px-3.5 py-2 text-sm text-[#1F2A37] focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full min-h-[44px] rounded-xl border border-primary-line bg-white px-3.5 py-2 text-sm text-[#1F2A37] focus:outline-none focus:ring-2 focus:ring-primary"
             >
               {NEPAL_DISTRICTS.map((d) => (
                 <option key={d} value={d}>
@@ -246,7 +246,7 @@ export function InterestBottomSheet({
                     className={`min-h-[44px] rounded-xl border px-3 py-2 text-xs sm:text-sm font-medium transition-colors ${
                       active
                         ? 'border-primary bg-primary-soft text-primary-dark font-semibold'
-                        : 'border-[#DCEBFA] bg-white text-[#1F2A37] hover:bg-[#F8FBFF]'
+                        : 'border-primary-line bg-white text-[#1F2A37] hover:bg-primary-soft'
                     }`}
                   >
                     {lang === 'en' ? opt.labelEn : opt.labelNp}
@@ -256,7 +256,7 @@ export function InterestBottomSheet({
             </div>
           </div>
 
-          <label className="flex items-start gap-2.5 rounded-xl border border-[#E2ECF7] bg-[#F8FBFF] p-3 cursor-pointer">
+          <label className="flex items-start gap-2.5 rounded-xl border border-primary-line bg-primary-soft p-3 cursor-pointer">
             <input
               type="checkbox"
               checked={consent}

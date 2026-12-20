@@ -675,11 +675,11 @@ export function KaamProfilePage() {
                   </div>
 
                   {profile.paused ? (
-                    <div className="rounded-xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 text-sm text-[#1F2A37] leading-[1.6] tracking-normal">
+                    <div className="rounded-xl border border-primary-line bg-primary-soft p-4 text-sm text-[#1F2A37] leading-[1.6] tracking-normal">
                       {wp.pausedNote}
                     </div>
                   ) : (
-                    <div className="rounded-xl border border-[#DCEBFA] bg-primary-soft/70 p-4 space-y-2.5">
+                    <div className="rounded-xl border border-primary-line bg-primary-soft/70 p-4 space-y-2.5">
                       <button
                         type="button"
                         disabled={togglingState}
@@ -712,7 +712,7 @@ export function KaamProfilePage() {
                           className={`shrink-0 px-3 py-1 rounded-full text-xs font-bold ${
                             isAvailableTodayEffective
                               ? 'bg-white text-primary-dark'
-                              : 'bg-primary-soft text-primary-dark border border-[#DCEBFA]'
+                              : 'bg-primary-soft text-primary-dark border border-primary-line'
                           }`}
                         >
                           {isAvailableTodayEffective ? 'सक्रिय' : 'बन्द'}
@@ -727,7 +727,7 @@ export function KaamProfilePage() {
               )}
 
               {/* Profile summary */}
-              <div className="pt-2 border-t border-[#E2ECF7] space-y-4">
+              <div className="pt-2 border-t border-primary-line space-y-4">
                 <div>
                   <h2 className="font-heading text-xl font-bold text-primary-dark">
                     {profile.firstName}
@@ -748,7 +748,7 @@ export function KaamProfilePage() {
                 </div>
 
                 <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                  <div className="rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] p-3">
+                  <div className="rounded-xl bg-primary-soft border border-primary-line p-3">
                     <dt className="text-xs text-muted font-medium">{wp.summaryLocation}</dt>
                     <dd className="font-semibold text-[#1F2A37] mt-0.5">
                       {translateLocation(profile.district, lang)}
@@ -756,21 +756,21 @@ export function KaamProfilePage() {
                     </dd>
                   </div>
 
-                  <div className="rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] p-3">
+                  <div className="rounded-xl bg-primary-soft border border-primary-line p-3">
                     <dt className="text-xs text-muted font-medium">{wp.summaryExperience}</dt>
                     <dd className="font-semibold text-[#1F2A37] mt-0.5 leading-[1.45] tracking-normal">
                       {fieldCopy.experiences[profile.experience].ne}
                     </dd>
                   </div>
 
-                  <div className="rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] p-3">
+                  <div className="rounded-xl bg-primary-soft border border-primary-line p-3">
                     <dt className="text-xs text-muted font-medium">{wp.summaryPay}</dt>
                     <dd className="font-semibold text-[#1F2A37] mt-0.5 tabular-nums">
                       {formatPaySummary(profile)}
                     </dd>
                   </div>
 
-                  <div className="rounded-xl bg-primary-soft/70 border border-[#DCEBFA] p-3">
+                  <div className="rounded-xl bg-primary-soft/70 border border-primary-line p-3">
                     <dt className="text-xs text-primary-dark font-medium flex items-center gap-1">
                       <Lock className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                       <span>{wp.summaryPhonePrivate}</span>
@@ -785,7 +785,7 @@ export function KaamProfilePage() {
                 </dl>
 
                 {profile.note && (
-                  <div className="rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] p-3 text-sm">
+                  <div className="rounded-xl bg-primary-soft border border-primary-line p-3 text-sm">
                     <p className="text-xs text-muted font-medium mb-1">{wp.summaryNote}</p>
                     <p className="text-[#1F2A37] leading-[1.6] tracking-normal">{profile.note}</p>
                   </div>
@@ -793,7 +793,7 @@ export function KaamProfilePage() {
               </div>
 
               {/* Action buttons */}
-              <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-2 border-t border-[#E2ECF7]">
+              <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-2 border-t border-primary-line">
                 {profile.status !== 'hidden' && (
                   <Button
                     type="button"
@@ -857,7 +857,7 @@ export function KaamProfilePage() {
                 className={`rounded-xl border p-3.5 text-xs sm:text-sm leading-[1.55] tracking-normal ${
                   willResetToPendingOnSave
                     ? 'border-amber-300 bg-[#FEF8EA] text-[#9A5B00] font-medium'
-                    : 'border-[#E2ECF7] bg-[#F8FBFF] text-muted'
+                    : 'border-primary-line bg-primary-soft text-muted'
                 }`}
               >
                 {wp.reapprovalWarning}
@@ -991,7 +991,7 @@ export function KaamProfilePage() {
                       setDistrict(e.target.value);
                       setFieldErrors((prev) => ({ ...prev, district: undefined }));
                     }}
-                    className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#E2ECF7] bg-white text-base text-[#1F2A37] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-primary-line bg-white text-base text-[#1F2A37] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   >
                     <option value="">{wp.districtPlaceholder}</option>
                     {NEPAL_DISTRICTS.map((d) => (
@@ -1036,7 +1036,7 @@ export function KaamProfilePage() {
             </section>
 
             {/* Section 2: What work */}
-            <section className="space-y-4 border-t border-[#E2ECF7] pt-5">
+            <section className="space-y-4 border-t border-primary-line pt-5">
               <h2 className="font-heading text-lg font-bold text-primary-dark leading-[1.4] tracking-normal">
                 २. कस्तो काम
               </h2>
@@ -1081,7 +1081,7 @@ export function KaamProfilePage() {
                         className={`min-h-[48px] px-3.5 py-2.5 rounded-xl border text-center transition-colors cursor-pointer ${
                           selected
                             ? 'bg-primary border-primary text-white font-semibold'
-                            : 'bg-white border-[#E2ECF7] text-[#1F2A37] hover:border-primary'
+                            : 'bg-white border-primary-line text-[#1F2A37] hover:border-primary'
                         }`}
                       >
                         <span className="block text-sm leading-[1.4] tracking-normal">
@@ -1108,7 +1108,7 @@ export function KaamProfilePage() {
                         className={`min-h-[48px] px-3.5 py-2 rounded-xl border text-center transition-colors cursor-pointer ${
                           selected
                             ? 'bg-primary-dark border-primary-dark text-white font-semibold'
-                            : 'bg-white border-[#E2ECF7] text-[#1F2A37] hover:border-primary'
+                            : 'bg-white border-primary-line text-[#1F2A37] hover:border-primary'
                         }`}
                       >
                         <span className="block text-sm leading-[1.4] tracking-normal">
@@ -1135,11 +1135,11 @@ export function KaamProfilePage() {
                         setFieldErrors((prev) => ({ ...prev, payAmount: undefined }));
                       }}
                       placeholder={wp.payAmountPlaceholder}
-                      className="w-full min-h-[48px] pl-11 pr-4 py-2.5 rounded-xl border border-[#E2ECF7] bg-white text-base text-[#1F2A37] disabled:bg-slate-100 disabled:text-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      className="w-full min-h-[48px] pl-11 pr-4 py-2.5 rounded-xl border border-primary-line bg-white text-base text-[#1F2A37] disabled:bg-slate-100 disabled:text-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
 
-                  <label className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-[#E2ECF7] bg-[#F8FBFF] cursor-pointer min-h-[48px] shrink-0">
+                  <label className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-primary-line bg-primary-soft cursor-pointer min-h-[48px] shrink-0">
                     <input
                       type="checkbox"
                       checked={payNegotiable}
@@ -1161,7 +1161,7 @@ export function KaamProfilePage() {
             </section>
 
             {/* Section 3: Extra */}
-            <section className="space-y-4 border-t border-[#E2ECF7] pt-5">
+            <section className="space-y-4 border-t border-primary-line pt-5">
               <h2 className="font-heading text-lg font-bold text-primary-dark leading-[1.4] tracking-normal">
                 ३. थप
               </h2>
@@ -1187,7 +1187,7 @@ export function KaamProfilePage() {
                     setFieldErrors((prev) => ({ ...prev, note: undefined }));
                   }}
                   placeholder={wp.notePlaceholder}
-                  className="w-full px-4 py-3 rounded-xl border border-[#E2ECF7] bg-white text-base text-[#1F2A37] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="w-full px-4 py-3 rounded-xl border border-primary-line bg-white text-base text-[#1F2A37] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
                 <NepaliTypingPreview
                   preview={getNepaliPreview(note)}
@@ -1232,7 +1232,7 @@ export function KaamProfilePage() {
             </section>
 
             {/* Sticky bottom save bar */}
-            <div className="sticky bottom-0 z-20 -mx-5 sm:-mx-7 px-5 sm:px-7 py-3.5 bg-white/95 backdrop-blur border-t border-[#E2ECF7] rounded-b-2xl flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div className="sticky bottom-0 z-20 -mx-5 sm:-mx-7 px-5 sm:px-7 py-3.5 bg-white/95 backdrop-blur border-t border-primary-line rounded-b-2xl flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <Button
                 type="submit"
                 variant="default"

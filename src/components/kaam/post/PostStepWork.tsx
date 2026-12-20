@@ -177,7 +177,7 @@ export function PostStepWork({
         className={`min-h-[48px] px-3 py-2 rounded-xl border text-left flex items-center gap-2 transition-colors cursor-pointer ${
           selected
             ? 'bg-primary border-primary text-on-primary'
-            : 'bg-[#F8FBFF] border-[#E2ECF7] text-[#1F2A37] hover:bg-primary-soft hover:border-primary/40'
+            : 'bg-primary-soft border-primary-line text-[#1F2A37] hover:bg-primary-soft hover:border-primary/40'
         }`}
       >
         <Icon
@@ -210,7 +210,7 @@ export function PostStepWork({
         <StepFieldLabel text={copy.workTypeLabelNe} required />
 
         {!showChooserGrid && workType ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DCEBFA] bg-primary-soft px-3.5 py-2.5 min-h-[48px]">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary-line bg-primary-soft px-3.5 py-2.5 min-h-[48px]">
             <div className="flex items-center gap-2.5 min-w-0">
               {(() => {
                 const SelectedIcon = WORK_TYPE_META[workType].icon;
@@ -245,7 +245,7 @@ export function PostStepWork({
               <button
                 type="button"
                 onClick={() => setShowMoreWorkTypes(true)}
-                className="inline-flex items-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl border border-[#E2ECF7] bg-white hover:bg-primary-soft text-sm font-semibold text-primary-dark transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl border border-primary-line bg-white hover:bg-primary-soft text-sm font-semibold text-primary-dark transition-colors cursor-pointer"
               >
                 <span>अरु काम देखाउनुहोस्</span>
                 <ChevronDown size={20} strokeWidth={1.75} aria-hidden="true" />
@@ -265,7 +265,7 @@ export function PostStepWork({
                     onChange={(e) => setWorkSearch(e.target.value)}
                     placeholder="काम खोज्नुहोस्..."
                     aria-label="काम खोज्नुहोस्"
-                    className="w-full min-h-[48px] pl-10 pr-3.5 py-2 rounded-xl border border-[#E2ECF7] bg-[#F8FBFF] focus:bg-white focus:border-primary focus:outline-none text-sm text-[#1F2A37]"
+                    className="w-full min-h-[48px] pl-10 pr-3.5 py-2 rounded-xl border border-primary-line bg-primary-soft focus:bg-white focus:border-primary focus:outline-none text-sm text-[#1F2A37]"
                   />
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -300,10 +300,10 @@ export function PostStepWork({
                 clearFieldError('otherWorkType');
               }}
               placeholder={copy.otherWorkTypePlaceholder}
-              className={`w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] focus:bg-white border text-sm focus:outline-none ${
+              className={`w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-primary-soft focus:bg-white border text-sm focus:outline-none ${
                 fieldErrors.otherWorkType
                   ? 'border-rose-400 focus:border-rose-500'
-                  : 'border-[#E2ECF7] focus:border-primary'
+                  : 'border-primary-line focus:border-primary'
               }`}
             />
             {nepaliTypingEnabled && (
@@ -330,7 +330,7 @@ export function PostStepWork({
           htmlFor="field-workers-count"
           text={copy.workersCountLabelNe}
         />
-        <div className="inline-flex items-center gap-2 p-1 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7]">
+        <div className="inline-flex items-center gap-2 p-1 rounded-xl bg-primary-soft border border-primary-line">
           <button
             type="button"
             aria-label={copy.workersDecreaseAria}
@@ -339,7 +339,7 @@ export function PostStepWork({
               clearFieldError('workersCount');
             }}
             disabled={workersCount <= 1}
-            className="min-w-[48px] min-h-[48px] inline-flex items-center justify-center rounded-xl bg-white border border-[#E2ECF7] text-primary-dark hover:border-primary disabled:opacity-40 cursor-pointer transition-colors"
+            className="min-w-[48px] min-h-[48px] inline-flex items-center justify-center rounded-xl bg-white border border-primary-line text-primary-dark hover:border-primary disabled:opacity-40 cursor-pointer transition-colors"
           >
             <Minus size={20} strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -369,7 +369,7 @@ export function PostStepWork({
               clearFieldError('workersCount');
             }}
             disabled={workersCount >= 99}
-            className="min-w-[48px] min-h-[48px] inline-flex items-center justify-center rounded-xl bg-primary-soft border border-[#DCEBFA] text-primary-dark hover:border-primary disabled:opacity-40 cursor-pointer transition-colors"
+            className="min-w-[48px] min-h-[48px] inline-flex items-center justify-center rounded-xl bg-primary-soft border border-primary-line text-primary-dark hover:border-primary disabled:opacity-40 cursor-pointer transition-colors"
           >
             <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -397,10 +397,10 @@ export function PostStepWork({
               setDistrict(e.target.value);
               clearFieldError('district');
             }}
-            className={`w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] focus:bg-white border text-sm focus:outline-none ${
+            className={`w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-primary-soft focus:bg-white border text-sm focus:outline-none ${
               fieldErrors.district
                 ? 'border-rose-400 focus:border-rose-500'
-                : 'border-[#E2ECF7] focus:border-primary'
+                : 'border-primary-line focus:border-primary'
             }`}
           >
             <option value="">{copy.districtSelectPlaceholder}</option>
@@ -430,10 +430,10 @@ export function PostStepWork({
               clearFieldError('area');
             }}
             placeholder={copy.areaPlaceholder}
-            className={`w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] focus:bg-white border text-sm focus:outline-none ${
+            className={`w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-primary-soft focus:bg-white border text-sm focus:outline-none ${
               fieldErrors.area
                 ? 'border-rose-400 focus:border-rose-500'
-                : 'border-[#E2ECF7] focus:border-primary'
+                : 'border-primary-line focus:border-primary'
             }`}
           />
           {nepaliTypingEnabled && (
@@ -469,7 +469,7 @@ export function PostStepWork({
                 className={`min-h-[48px] px-3 py-2 rounded-xl border text-center transition-colors cursor-pointer ${
                   selected
                     ? 'bg-primary border-primary text-on-primary'
-                    : 'bg-[#F8FBFF] border-[#E2ECF7] text-[#1F2A37] hover:border-primary'
+                    : 'bg-primary-soft border-primary-line text-[#1F2A37] hover:border-primary'
                 }`}
               >
                 <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
@@ -500,15 +500,15 @@ export function PostStepWork({
               placeholder={copy.payAmountPlaceholder}
               className={`w-full min-h-[48px] pl-10 pr-3.5 py-2.5 rounded-xl border text-sm font-medium focus:outline-none ${
                 payNegotiable
-                  ? 'bg-slate-100 border-[#E2ECF7] text-muted'
+                  ? 'bg-slate-100 border-primary-line text-muted'
                   : fieldErrors.payAmount
-                    ? 'bg-[#F8FBFF] focus:bg-white border-rose-400 focus:border-rose-500'
-                    : 'bg-[#F8FBFF] focus:bg-white border-[#E2ECF7] focus:border-primary'
+                    ? 'bg-primary-soft focus:bg-white border-rose-400 focus:border-rose-500'
+                    : 'bg-primary-soft focus:bg-white border-primary-line focus:border-primary'
               }`}
             />
           </div>
 
-          <label className="min-h-[48px] px-3.5 py-2 rounded-xl bg-primary-soft border border-[#DCEBFA] flex items-center gap-2.5 cursor-pointer select-none">
+          <label className="min-h-[48px] px-3.5 py-2 rounded-xl bg-primary-soft border border-primary-line flex items-center gap-2.5 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={payNegotiable}
@@ -531,12 +531,12 @@ export function PostStepWork({
       </div>
 
       {/* 5. Optional Details Accordion */}
-      <div className="pt-2 border-t border-[#E2ECF7]">
+      <div className="pt-2 border-t border-primary-line">
         <button
           type="button"
           aria-expanded={optionalExpanded}
           onClick={() => setOptionalExpanded((v) => !v)}
-          className="w-full min-h-[48px] flex items-center justify-between gap-2 rounded-xl border border-[#E2ECF7] bg-[#F8FBFF] hover:bg-primary-soft px-4 py-2.5 text-sm font-bold text-primary-dark transition-colors cursor-pointer"
+          className="w-full min-h-[48px] flex items-center justify-between gap-2 rounded-xl border border-primary-line bg-primary-soft hover:bg-primary-soft px-4 py-2.5 text-sm font-bold text-primary-dark transition-colors cursor-pointer"
         >
           <span>थप विवरण (ऐच्छिक)</span>
           {optionalExpanded ? (
@@ -564,7 +564,7 @@ export function PostStepWork({
                       className={`min-h-[48px] px-2.5 sm:px-3 py-2 rounded-xl border text-center transition-colors cursor-pointer ${
                         selected
                           ? 'bg-primary border-primary text-on-primary'
-                          : 'bg-[#F8FBFF] border-[#E2ECF7] text-[#1F2A37] hover:border-primary'
+                          : 'bg-primary-soft border-primary-line text-[#1F2A37] hover:border-primary'
                       }`}
                     >
                       <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
@@ -592,7 +592,7 @@ export function PostStepWork({
                       className={`min-h-[48px] px-3 py-2 rounded-xl border text-left transition-colors cursor-pointer ${
                         selected
                           ? 'bg-primary-dark border-primary-dark text-white'
-                          : 'bg-[#F8FBFF] border-[#E2ECF7] text-[#1F2A37] hover:border-primary'
+                          : 'bg-primary-soft border-primary-line text-[#1F2A37] hover:border-primary'
                       }`}
                     >
                       <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
@@ -620,7 +620,7 @@ export function PostStepWork({
                       className={`min-h-[48px] px-3.5 py-2 rounded-xl border inline-flex items-center gap-2 transition-colors cursor-pointer ${
                         selected
                           ? 'bg-primary-soft border-primary text-primary-dark font-semibold'
-                          : 'bg-white border-[#E2ECF7] text-[#1F2A37] hover:border-primary'
+                          : 'bg-white border-primary-line text-[#1F2A37] hover:border-primary'
                       }`}
                     >
                       <CheckCircle2
@@ -651,7 +651,7 @@ export function PostStepWork({
                   className={`min-h-[48px] px-4 py-2.5 rounded-xl border text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${
                     startUrgent
                       ? 'bg-primary-soft border-primary text-primary-dark'
-                      : 'bg-[#F8FBFF] border-[#E2ECF7] text-[#1F2A37]'
+                      : 'bg-primary-soft border-primary-line text-[#1F2A37]'
                   }`}
                 >
                   <span className="block text-sm font-semibold leading-[1.4] tracking-normal">
@@ -690,10 +690,10 @@ export function PostStepWork({
                       if (val) setStartUrgent(false);
                       clearFieldError('startDate');
                     }}
-                    className={`w-full min-h-[48px] px-3.5 py-2 rounded-xl bg-[#F8FBFF] focus:bg-white border text-sm focus:outline-none ${
+                    className={`w-full min-h-[48px] px-3.5 py-2 rounded-xl bg-primary-soft focus:bg-white border text-sm focus:outline-none ${
                       fieldErrors.startDate
                         ? 'border-rose-400 focus:border-rose-500'
-                        : 'border-[#E2ECF7] focus:border-primary'
+                        : 'border-primary-line focus:border-primary'
                     }`}
                   />
                   {!startUrgent && startDateBs && (
@@ -729,10 +729,10 @@ export function PostStepWork({
                   clearFieldError('note');
                 }}
                 placeholder={copy.notePlaceholder}
-                className={`w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] focus:bg-white border text-sm leading-[1.45] focus:outline-none ${
+                className={`w-full px-3.5 py-2.5 rounded-xl bg-primary-soft focus:bg-white border text-sm leading-[1.45] focus:outline-none ${
                   fieldErrors.note
                     ? 'border-rose-400 focus:border-rose-500'
-                    : 'border-[#E2ECF7] focus:border-primary'
+                    : 'border-primary-line focus:border-primary'
                 }`}
               />
               {nepaliTypingEnabled && (

@@ -618,7 +618,7 @@ export function PagesSettingsPanel({
       )}
 
       {/* Sub-navigation pills */}
-      <div className="flex flex-wrap items-center gap-2 pb-4 border-b border-[#E2ECF7]">
+      <div className="flex flex-wrap items-center gap-2 pb-4 border-b border-primary-line">
         <button
           type="button"
           onClick={() => {
@@ -733,7 +733,7 @@ export function PagesSettingsPanel({
                 maxLength={80}
                 value={settingsDraft.siteName}
                 onChange={(e) => updateSettingsField('siteName', e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
               />
             </div>
 
@@ -747,7 +747,7 @@ export function PagesSettingsPanel({
                 maxLength={60}
                 value={settingsDraft.logoText}
                 onChange={(e) => updateSettingsField('logoText', e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
               />
             </div>
 
@@ -762,7 +762,7 @@ export function PagesSettingsPanel({
                 value={settingsDraft.tagline}
                 onChange={(e) => updateSettingsField('tagline', e.target.value)}
                 placeholder="Nepal's simple job portal"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
               />
             </div>
           </div>
@@ -778,7 +778,7 @@ export function PagesSettingsPanel({
                 maxLength={120}
                 value={settingsDraft.contactEmail}
                 onChange={(e) => updateSettingsField('contactEmail', e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
               />
             </div>
 
@@ -793,7 +793,7 @@ export function PagesSettingsPanel({
                 value={settingsDraft.contactPhone || ''}
                 onChange={(e) => updateSettingsField('contactPhone', e.target.value)}
                 placeholder="+977-1-4400000"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
               />
             </div>
 
@@ -807,13 +807,13 @@ export function PagesSettingsPanel({
                 maxLength={160}
                 value={settingsDraft.contactAddress}
                 onChange={(e) => updateSettingsField('contactAddress', e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
               />
             </div>
           </div>
 
           {/* Social Links */}
-          <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 sm:p-5 space-y-4">
+          <div className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-5 space-y-4">
             <h3 className="font-heading text-sm font-bold text-primary-dark">
               Social Media Links (shown in Footer when filled)
             </h3>
@@ -833,7 +833,7 @@ export function PagesSettingsPanel({
                     value={settingsDraft[item.key] || ''}
                     onChange={(e) => updateSettingsField(item.key, e.target.value)}
                     placeholder={item.placeholder}
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs sm:text-sm focus:outline-none focus:border-primary-hover"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-xs sm:text-sm focus:outline-none focus:border-primary-hover"
                   />
                 </div>
               ))}
@@ -852,7 +852,7 @@ export function PagesSettingsPanel({
                 maxLength={300}
                 value={settingsDraft.footerText}
                 onChange={(e) => updateSettingsField('footerText', e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
               />
             </div>
 
@@ -866,13 +866,13 @@ export function PagesSettingsPanel({
                 maxLength={160}
                 value={settingsDraft.copyrightText}
                 onChange={(e) => updateSettingsField('copyrightText', e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
               />
             </div>
           </div>
 
           {/* Announcement Banner */}
-          <div className="rounded-2xl border border-[#DCE8F6] bg-[#F8FBFF] p-4 sm:p-5 space-y-4">
+          <div className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <Megaphone className="w-4 h-4 text-primary" />
@@ -906,7 +906,7 @@ export function PagesSettingsPanel({
                   value={settingsDraft.announcementText || ''}
                   onChange={(e) => updateSettingsField('announcementText', e.target.value)}
                   placeholder="e.g., Employers can now post Nepal vacancies for free!"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
                 />
               </div>
 
@@ -924,7 +924,7 @@ export function PagesSettingsPanel({
                   value={settingsDraft.announcementLink || ''}
                   onChange={(e) => updateSettingsField('announcementLink', e.target.value)}
                   placeholder="/post-job"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
                 />
               </div>
             </div>
@@ -943,7 +943,7 @@ export function PagesSettingsPanel({
                       className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${
                         active
                           ? 'border-primary-dark bg-white ring-2 ring-[var(--color-primary-hover)]/30 text-primary-dark'
-                          : 'border-[#DCE8F6] bg-white text-muted'
+                          : 'border-primary-line bg-white text-muted'
                       }`}
                     >
                       <span className={`w-3 h-3 rounded-full ${cfg.swatchClass}`} />
@@ -967,7 +967,7 @@ export function PagesSettingsPanel({
             )}
           </div>
 
-          <div className="flex justify-end pt-3 border-t border-[#E2ECF7]">
+          <div className="flex justify-end pt-3 border-t border-primary-line">
             <button
               type="submit"
               disabled={saving}
@@ -1004,7 +1004,7 @@ export function PagesSettingsPanel({
           </div>
 
           {/* Hero Section Text */}
-          <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 sm:p-5 space-y-4">
+          <div className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-5 space-y-4">
             <h3 className="font-heading text-sm font-bold text-primary-dark">Hero &amp; Search Copy</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
@@ -1017,7 +1017,7 @@ export function PagesSettingsPanel({
                   maxLength={140}
                   value={settingsDraft.homeHeroHeadline}
                   onChange={(e) => updateSettingsField('homeHeroHeadline', e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
                 />
               </div>
 
@@ -1031,7 +1031,7 @@ export function PagesSettingsPanel({
                   maxLength={180}
                   value={settingsDraft.homeHeroSubheadline}
                   onChange={(e) => updateSettingsField('homeHeroSubheadline', e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE8F6] text-sm font-nepali focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-primary-line text-sm font-nepali focus:outline-none focus:border-primary-hover"
                 />
               </div>
             </div>
@@ -1046,7 +1046,7 @@ export function PagesSettingsPanel({
                 maxLength={400}
                 value={settingsDraft.homeHeroDescription}
                 onChange={(e) => updateSettingsField('homeHeroDescription', e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
               />
             </div>
 
@@ -1060,14 +1060,14 @@ export function PagesSettingsPanel({
                 maxLength={240}
                 value={settingsDraft.homeSearchHelperText}
                 onChange={(e) => updateSettingsField('homeSearchHelperText', e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
               />
             </div>
           </div>
 
           {/* Resume Builder & Post Job Banners */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 sm:p-5 space-y-3.5">
+            <div className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-5 space-y-3.5">
               <h3 className="font-heading text-sm font-bold text-primary-dark">
                 Resume Builder Banner Copy
               </h3>
@@ -1081,7 +1081,7 @@ export function PagesSettingsPanel({
                   maxLength={60}
                   value={settingsDraft.homeResumeEyebrow}
                   onChange={(e) => updateSettingsField('homeResumeEyebrow', e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
                 />
               </div>
               <div className="space-y-1">
@@ -1094,7 +1094,7 @@ export function PagesSettingsPanel({
                   maxLength={140}
                   value={settingsDraft.homeResumeHeadline}
                   onChange={(e) => updateSettingsField('homeResumeHeadline', e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
                 />
               </div>
               <div className="space-y-1">
@@ -1107,7 +1107,7 @@ export function PagesSettingsPanel({
                   maxLength={400}
                   value={settingsDraft.homeResumeBody}
                   onChange={(e) => updateSettingsField('homeResumeBody', e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
                 />
               </div>
               <div className="space-y-1">
@@ -1120,12 +1120,12 @@ export function PagesSettingsPanel({
                   maxLength={60}
                   value={settingsDraft.homeResumeCtaText}
                   onChange={(e) => updateSettingsField('homeResumeCtaText', e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
                 />
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 sm:p-5 space-y-3.5">
+            <div className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-5 space-y-3.5">
               <h3 className="font-heading text-sm font-bold text-primary-dark">
                 &ldquo;Post a job for free&rdquo; Section Copy
               </h3>
@@ -1139,7 +1139,7 @@ export function PagesSettingsPanel({
                   maxLength={120}
                   value={settingsDraft.homePostJobHeadline}
                   onChange={(e) => updateSettingsField('homePostJobHeadline', e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
                 />
               </div>
               <div className="space-y-1">
@@ -1152,7 +1152,7 @@ export function PagesSettingsPanel({
                   maxLength={400}
                   value={settingsDraft.homePostJobBody}
                   onChange={(e) => updateSettingsField('homePostJobBody', e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
                 />
               </div>
               <div className="space-y-1">
@@ -1165,14 +1165,14 @@ export function PagesSettingsPanel({
                   maxLength={60}
                   value={settingsDraft.homePostJobCtaText}
                   onChange={(e) => updateSettingsField('homePostJobCtaText', e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
                 />
               </div>
             </div>
           </div>
 
           {/* Closing Call-to-Action Banner Copy */}
-          <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 sm:p-5 space-y-3.5">
+          <div className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-5 space-y-3.5">
             <h3 className="font-heading text-sm font-bold text-primary-dark">
               Closing Call-to-Action Banner Copy
             </h3>
@@ -1187,7 +1187,7 @@ export function PagesSettingsPanel({
                   maxLength={140}
                   value={settingsDraft.homeClosingCtaHeadline || ''}
                   onChange={(e) => updateSettingsField('homeClosingCtaHeadline', e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
                 />
               </div>
 
@@ -1201,14 +1201,14 @@ export function PagesSettingsPanel({
                   maxLength={300}
                   value={settingsDraft.homeClosingCtaSubtitle || ''}
                   onChange={(e) => updateSettingsField('homeClosingCtaSubtitle', e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover"
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
                 />
               </div>
             </div>
           </div>
 
           {/* Section Order & Toggles */}
-          <div className="rounded-2xl border border-[#E2ECF7] bg-white p-4 sm:p-5 space-y-3">
+          <div className="rounded-2xl border border-primary-line bg-white p-4 sm:p-5 space-y-3">
             <div>
               <h3 className="font-heading text-sm font-bold text-primary-dark">
                 Home Page Section Order &amp; Visibility
@@ -1218,7 +1218,7 @@ export function PagesSettingsPanel({
               </p>
             </div>
 
-            <div className="divide-y divide-[#F0F4F9] border border-[#E2ECF7] rounded-2xl overflow-hidden">
+            <div className="divide-y divide-[#F0F4F9] border border-primary-line rounded-2xl overflow-hidden">
               {settingsDraft.homeSectionOrder.map((sectionKey, index) => {
                 const info = HOME_SECTION_LABELS[sectionKey];
                 const toggleKey = HOME_SECTION_TOGGLE_KEY[sectionKey];
@@ -1241,7 +1241,7 @@ export function PagesSettingsPanel({
                     </div>
 
                     <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-                      <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-xs font-semibold text-primary-dark cursor-pointer">
+                      <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-primary-soft border border-primary-line text-xs font-semibold text-primary-dark cursor-pointer">
                         <input
                           type="checkbox"
                           checked={isEnabled}
@@ -1282,7 +1282,7 @@ export function PagesSettingsPanel({
             </div>
           </div>
 
-          <div className="flex justify-end pt-3 border-t border-[#E2ECF7]">
+          <div className="flex justify-end pt-3 border-t border-primary-line">
             <button
               type="submit"
               disabled={saving}
@@ -1330,7 +1330,7 @@ export function PagesSettingsPanel({
             </div>
 
             {/* Google AdSense & Preview Mode */}
-            <div className="rounded-2xl border border-[#DCE8F6] bg-[#F8FBFF] p-4 sm:p-5 space-y-5">
+            <div className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-5 space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h3 className="font-heading text-base font-bold text-primary-dark">
@@ -1342,7 +1342,7 @@ export function PagesSettingsPanel({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs sm:text-sm font-semibold text-[#1F2A37] cursor-pointer">
+                  <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-primary-line text-xs sm:text-sm font-semibold text-[#1F2A37] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={settingsDraft.adsEnabled}
@@ -1352,7 +1352,7 @@ export function PagesSettingsPanel({
                     <span>Ads Enabled ({settingsDraft.adsEnabled ? 'ON' : 'OFF'})</span>
                   </label>
 
-                  <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs sm:text-sm font-semibold text-primary-dark cursor-pointer">
+                  <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-primary-line text-xs sm:text-sm font-semibold text-primary-dark cursor-pointer">
                     <input
                       type="checkbox"
                       checked={settingsDraft.adPreviewMode}
@@ -1383,14 +1383,14 @@ export function PagesSettingsPanel({
                     placeholder="ca-pub-1234567890123456"
                     value={settingsDraft.adsensePublisherId || ''}
                     onChange={(e) => updateSettingsField('adsensePublisherId', e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE8F6] font-mono text-sm focus:outline-none focus:border-primary-hover"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-primary-line font-mono text-sm focus:outline-none focus:border-primary-hover"
                   />
                   <p className="text-xs text-muted">
                     Format: <code className="font-mono">ca-pub-</code> followed by 16 digits.
                   </p>
                 </div>
 
-                <div className="rounded-xl bg-white border border-[#DCE8F6] p-3.5 space-y-1">
+                <div className="rounded-xl bg-white border border-primary-line p-3.5 space-y-1">
                   <p className="text-xs font-semibold text-primary-dark">Dynamic /ads.txt preview</p>
                   {pubMatch ? (
                     <code className="block text-xs font-mono text-emerald-800 break-all">
@@ -1405,7 +1405,7 @@ export function PagesSettingsPanel({
               </div>
 
               {/* Optional Placement Slot IDs */}
-              <div className="space-y-4 pt-2 border-t border-[#DCE8F6]">
+              <div className="space-y-4 pt-2 border-t border-primary-line">
                 <div>
                   <h4 className="font-heading text-sm font-bold text-primary-dark">
                     Placement Slot IDs (optional)
@@ -1419,7 +1419,7 @@ export function PagesSettingsPanel({
                   {groups.map((grp) => {
                     const items = AD_PLACEMENT_META.filter((m) => m.group === grp.key);
                     return (
-                      <div key={grp.key} className="rounded-xl bg-white border border-[#E2ECF7] p-4 space-y-3">
+                      <div key={grp.key} className="rounded-xl bg-white border border-primary-line p-4 space-y-3">
                         <h5 className="text-xs font-bold uppercase tracking-wider text-primary-dark">
                           {grp.title}
                         </h5>
@@ -1448,7 +1448,7 @@ export function PagesSettingsPanel({
                                       e.target.value as SiteSettings[typeof item.settingsField]
                                     )
                                   }
-                                  className="w-full px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] font-mono text-xs focus:outline-none focus:border-primary-hover focus:bg-white"
+                                  className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line font-mono text-xs focus:outline-none focus:border-primary-hover focus:bg-white"
                                 />
                                 <p className="text-xs text-muted">{item.description}</p>
                               </div>
@@ -1463,7 +1463,7 @@ export function PagesSettingsPanel({
             </div>
 
             {/* Google Analytics 4 */}
-            <div className="rounded-2xl border border-[#E2ECF7] bg-white p-4 sm:p-5 space-y-4">
+            <div className="rounded-2xl border border-primary-line bg-white p-4 sm:p-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h3 className="font-heading text-base font-bold text-primary-dark">
@@ -1474,7 +1474,7 @@ export function PagesSettingsPanel({
                   </p>
                 </div>
 
-                <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-xs sm:text-sm font-semibold text-[#1F2A37] cursor-pointer self-start sm:self-auto">
+                <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-primary-soft border border-primary-line text-xs sm:text-sm font-semibold text-[#1F2A37] cursor-pointer self-start sm:self-auto">
                   <input
                     type="checkbox"
                     checked={settingsDraft.analyticsEnabled}
@@ -1496,7 +1496,7 @@ export function PagesSettingsPanel({
                   placeholder="G-XXXXXXXXXX"
                   value={settingsDraft.gaMeasurementId || ''}
                   onChange={(e) => updateSettingsField('gaMeasurementId', e.target.value.toUpperCase())}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] font-mono text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line font-mono text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
                 />
                 <p className="text-xs text-muted">
                   Tracks safe aggregate events only: job Apply clicks, Share clicks, Resume downloads, job submissions, and 75% blog reads.
@@ -1505,7 +1505,7 @@ export function PagesSettingsPanel({
             </div>
 
             {/* Search Console & Bing Webmaster Verification */}
-            <div className="rounded-2xl border border-[#E2ECF7] bg-white p-4 sm:p-5 space-y-4">
+            <div className="rounded-2xl border border-primary-line bg-white p-4 sm:p-5 space-y-4">
               <div className="flex items-start gap-2.5">
                 <ShieldCheck className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                 <div>
@@ -1530,7 +1530,7 @@ export function PagesSettingsPanel({
                     placeholder="e.g. abc123XYZ_verification_token"
                     value={settingsDraft.googleSiteVerification || ''}
                     onChange={(e) => updateSettingsField('googleSiteVerification', e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] font-mono text-xs sm:text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line font-mono text-xs sm:text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
                   />
                   <p className="text-xs text-muted">
                     Renders <code className="font-mono">&lt;meta name=&quot;google-site-verification&quot; ... /&gt;</code>
@@ -1548,7 +1548,7 @@ export function PagesSettingsPanel({
                     placeholder="e.g. 1234567890ABCDEF1234567890ABCDEF"
                     value={settingsDraft.bingSiteVerification || ''}
                     onChange={(e) => updateSettingsField('bingSiteVerification', e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] font-mono text-xs sm:text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line font-mono text-xs sm:text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
                   />
                   <p className="text-xs text-muted">
                     Renders <code className="font-mono">&lt;meta name=&quot;msvalidate.01&quot; ... /&gt;</code>
@@ -1557,7 +1557,7 @@ export function PagesSettingsPanel({
               </div>
             </div>
 
-            <div className="flex justify-end pt-3 border-t border-[#E2ECF7]">
+            <div className="flex justify-end pt-3 border-t border-primary-line">
               <button
                 type="submit"
                 disabled={saving}
@@ -1623,7 +1623,7 @@ export function PagesSettingsPanel({
                   maxLength={140}
                   value={draft.title}
                   onChange={(e) => updatePageField(activePageSlug, 'title', e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
                 />
               </div>
 
@@ -1640,7 +1640,7 @@ export function PagesSettingsPanel({
                   maxLength={300}
                   value={draft.subtitle || ''}
                   onChange={(e) => updatePageField(activePageSlug, 'subtitle', e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
                 />
               </div>
             </div>
@@ -1662,7 +1662,7 @@ export function PagesSettingsPanel({
                 onChange={(e) =>
                   updatePageField(activePageSlug, 'metaDescription', e.target.value)
                 }
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
               />
             </div>
 
@@ -1677,54 +1677,54 @@ export function PagesSettingsPanel({
                 </span>
               </div>
 
-              <div className="rounded-2xl border border-[#DCE8F6] bg-[#F8FBFF] overflow-hidden">
-                <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#F2F7FD] border-b border-[#E2ECF7]">
+              <div className="rounded-2xl border border-primary-line bg-primary-soft overflow-hidden">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#F2F7FD] border-b border-primary-line">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => insertPageSnippet(activePageSlug, 'h2')}
-                      className="px-2.5 py-1 rounded-lg bg-white border border-[#DCE8F6] hover:border-primary-hover text-xs font-semibold text-primary-dark cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-white border border-primary-line hover:border-primary-hover text-xs font-semibold text-primary-dark cursor-pointer"
                     >
                       H2 ##
                     </button>
                     <button
                       type="button"
                       onClick={() => insertPageSnippet(activePageSlug, 'h3')}
-                      className="px-2.5 py-1 rounded-lg bg-white border border-[#DCE8F6] hover:border-primary-hover text-xs font-semibold text-primary-dark cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-white border border-primary-line hover:border-primary-hover text-xs font-semibold text-primary-dark cursor-pointer"
                     >
                       H3 ###
                     </button>
                     <button
                       type="button"
                       onClick={() => insertPageSnippet(activePageSlug, 'bold')}
-                      className="px-2.5 py-1 rounded-lg bg-white border border-[#DCE8F6] hover:border-primary-hover text-xs font-bold text-[#1F2A37] cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-white border border-primary-line hover:border-primary-hover text-xs font-bold text-[#1F2A37] cursor-pointer"
                     >
                       Bold
                     </button>
                     <button
                       type="button"
                       onClick={() => insertPageSnippet(activePageSlug, 'bullet')}
-                      className="px-2.5 py-1 rounded-lg bg-white border border-[#DCE8F6] hover:border-primary-hover text-xs font-medium text-[#1F2A37] cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-white border border-primary-line hover:border-primary-hover text-xs font-medium text-[#1F2A37] cursor-pointer"
                     >
                       • Bullet
                     </button>
                     <button
                       type="button"
                       onClick={() => insertPageSnippet(activePageSlug, 'numbered')}
-                      className="px-2.5 py-1 rounded-lg bg-white border border-[#DCE8F6] hover:border-primary-hover text-xs font-medium text-[#1F2A37] cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-white border border-primary-line hover:border-primary-hover text-xs font-medium text-[#1F2A37] cursor-pointer"
                     >
                       1. Numbered
                     </button>
                     <button
                       type="button"
                       onClick={() => insertPageSnippet(activePageSlug, 'link')}
-                      className="px-2.5 py-1 rounded-lg bg-white border border-[#DCE8F6] hover:border-primary-hover text-xs font-medium text-primary-dark cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-white border border-primary-line hover:border-primary-hover text-xs font-medium text-primary-dark cursor-pointer"
                     >
                       Link
                     </button>
                   </div>
 
-                  <div className="inline-flex rounded-xl bg-white border border-[#DCE8F6] p-0.5">
+                  <div className="inline-flex rounded-xl bg-white border border-primary-line p-0.5">
                     <button
                       type="button"
                       onClick={() => setPageViewMode('edit')}
@@ -1759,7 +1759,7 @@ export function PagesSettingsPanel({
                   />
                 ) : (
                   <div className="bg-white p-6 sm:p-8 min-h-[280px] max-h-[520px] overflow-y-auto space-y-4">
-                    <div className="border-b border-[#E2ECF7] pb-4 space-y-1.5">
+                    <div className="border-b border-primary-line pb-4 space-y-1.5">
                       <h3 className="font-heading text-2xl font-bold text-primary-dark">
                         {draft.title || DEFAULT_SITE_PAGES[activePageSlug].title}
                       </h3>
@@ -1777,7 +1777,7 @@ export function PagesSettingsPanel({
               </div>
             </div>
 
-            <div className="flex justify-end pt-3 border-t border-[#E2ECF7]">
+            <div className="flex justify-end pt-3 border-t border-primary-line">
               <button
                 type="submit"
                 disabled={saving}

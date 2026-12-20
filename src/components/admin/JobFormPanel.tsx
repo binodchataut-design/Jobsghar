@@ -84,11 +84,11 @@ function generateJobSlug(title: string): string {
   return `${clean}-${num}`;
 }
 
-function fieldInputClass(hasError: boolean, bgClass = 'bg-[#F8FBFF] focus:bg-white'): string {
+function fieldInputClass(hasError: boolean, bgClass = 'bg-primary-soft focus:bg-white'): string {
   return `w-full px-3.5 py-2.5 rounded-xl ${bgClass} border text-sm focus:outline-none ${
     hasError
       ? 'border-rose-400 focus:border-rose-500'
-      : 'border-[#DCE8F6] focus:border-primary-hover'
+      : 'border-primary-line focus:border-primary-hover'
   }`;
 }
 
@@ -481,7 +481,7 @@ export function JobFormPanel({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#E2ECF7]">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-primary-line">
         <button
           type="button"
           onClick={onCancel}
@@ -495,7 +495,7 @@ export function JobFormPanel({
         </h2>
       </div>
 
-      <p className="text-sm text-muted bg-[#F8FBFF] border border-[#E2ECF7] rounded-2xl px-4 py-3">
+      <p className="text-sm text-muted bg-primary-soft border border-primary-line rounded-2xl px-4 py-3">
         Only the job title and company name are needed. Add more details to get more applications.
       </p>
 
@@ -562,13 +562,13 @@ export function JobFormPanel({
           </span>
         </label>
         <div
-          className={`flex items-center rounded-xl bg-[#F8FBFF] border overflow-hidden focus-within:bg-white ${
+          className={`flex items-center rounded-xl bg-primary-soft border overflow-hidden focus-within:bg-white ${
             fieldErrors.slug
               ? 'border-rose-400 focus-within:border-rose-500'
-              : 'border-[#DCE8F6] focus-within:border-primary-hover'
+              : 'border-primary-line focus-within:border-primary-hover'
           }`}
         >
-          <span className="px-3 py-2.5 text-xs text-muted bg-[#F2F7FD] border-r border-[#E2ECF7] shrink-0">
+          <span className="px-3 py-2.5 text-xs text-muted bg-[#F2F7FD] border-r border-primary-line shrink-0">
             /jobs/
           </span>
           <input
@@ -595,7 +595,7 @@ export function JobFormPanel({
 
       {/* Company Logo Section (hidden for Kaam jobs) */}
       {!isKaamJob && (
-      <div className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 sm:p-5 space-y-4">
+      <div className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3.5">
             <CompanyLogo company={company || 'JobsGhar'} logoUrl={logoUrl || undefined} />
@@ -618,7 +618,7 @@ export function JobFormPanel({
                 setLogoInfo('');
                 clearFieldError('logoUrl');
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#DCE8F6] text-xs font-medium text-rose-600 hover:bg-rose-50 cursor-pointer self-start sm:self-center shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-primary-line text-xs font-medium text-rose-600 hover:bg-rose-50 cursor-pointer self-start sm:self-center shrink-0"
             >
               <Trash2 className="w-3.5 h-3.5" />
               Remove logo
@@ -633,7 +633,7 @@ export function JobFormPanel({
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
               logoMode === 'upload'
                 ? 'bg-primary-dark text-white'
-                : 'bg-white border border-[#DCE8F6] text-[#1F2A37]'
+                : 'bg-white border border-primary-line text-[#1F2A37]'
             }`}
           >
             <Upload className="w-3.5 h-3.5" />
@@ -645,7 +645,7 @@ export function JobFormPanel({
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
               logoMode === 'link'
                 ? 'bg-primary-dark text-white'
-                : 'bg-white border border-[#DCE8F6] text-[#1F2A37]'
+                : 'bg-white border border-primary-line text-[#1F2A37]'
             }`}
           >
             <Link2 className="w-3.5 h-3.5" />
@@ -655,7 +655,7 @@ export function JobFormPanel({
 
         {logoMode === 'upload' ? (
           <div className="space-y-2">
-            <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-primary-hover text-sm font-medium text-primary-dark cursor-pointer">
+            <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-primary-line hover:border-primary-hover text-sm font-medium text-primary-dark cursor-pointer">
               <Upload className="w-4 h-4" />
               <span>{uploadingLogo ? 'Optimizing & uploading...' : 'Choose PNG, JPG, or WebP'}</span>
               <input
@@ -705,7 +705,7 @@ export function JobFormPanel({
 
         {/* Saved Company Logos Picker */}
         {(companyLogos.matching.length > 0 || companyLogos.others.length > 0) && (
-          <div className="space-y-2 pt-2 border-t border-[#E2ECF7]">
+          <div className="space-y-2 pt-2 border-t border-primary-line">
             <p className="text-xs font-semibold text-primary-dark">
               {companyLogos.matching.length > 0
                 ? `Saved logos matching "${company.trim()}"`
@@ -725,13 +725,13 @@ export function JobFormPanel({
                     className={`inline-flex items-center gap-2 p-1.5 pr-3 rounded-xl border text-xs cursor-pointer transition-colors ${
                       selected
                         ? 'border-primary-dark bg-primary-soft text-primary-dark font-semibold'
-                        : 'border-[#DCE8F6] bg-white text-[#1F2A37] hover:border-primary-hover'
+                        : 'border-primary-line bg-white text-[#1F2A37] hover:border-primary-hover'
                     }`}
                   >
                     <img
                       src={item.url}
                       alt={item.companyName}
-                      className="w-7 h-7 rounded-lg object-contain bg-white border border-[#E2ECF7]"
+                      className="w-7 h-7 rounded-lg object-contain bg-white border border-primary-line"
                     />
                     <span className="max-w-[130px] truncate">{item.companyName}</span>
                     {selected && <Check className="w-3.5 h-3.5 text-primary-dark" />}
@@ -758,7 +758,7 @@ export function JobFormPanel({
               setCategory(e.target.value as JobCategory | '');
               clearFieldError('category');
             }}
-            className={fieldInputClass(Boolean(fieldErrors.category), 'bg-[#F8FBFF]')}
+            className={fieldInputClass(Boolean(fieldErrors.category), 'bg-primary-soft')}
           >
             <option value="">Other (default)</option>
             {JOB_CATEGORIES.filter((c) => c !== 'Other').map((c) => (
@@ -786,7 +786,7 @@ export function JobFormPanel({
               setLocation(e.target.value);
               clearFieldError('location');
             }}
-            className={fieldInputClass(Boolean(fieldErrors.location), 'bg-[#F8FBFF]')}
+            className={fieldInputClass(Boolean(fieldErrors.location), 'bg-primary-soft')}
           >
             <option value="">Nationwide (default)</option>
             {NEPAL_DISTRICTS.map((d) => (
@@ -814,7 +814,7 @@ export function JobFormPanel({
               setJobType(e.target.value as JobType | '');
               clearFieldError('jobType');
             }}
-            className={fieldInputClass(Boolean(fieldErrors.jobType), 'bg-[#F8FBFF]')}
+            className={fieldInputClass(Boolean(fieldErrors.jobType), 'bg-primary-soft')}
           >
             <option value="">Full-time (default)</option>
             {JOB_TYPES.map((t) => (
@@ -843,7 +843,7 @@ export function JobFormPanel({
               setExperienceLevel(e.target.value as ExperienceLevel | '');
               clearFieldError('experienceLevel');
             }}
-            className={fieldInputClass(Boolean(fieldErrors.experienceLevel), 'bg-[#F8FBFF]')}
+            className={fieldInputClass(Boolean(fieldErrors.experienceLevel), 'bg-primary-soft')}
           >
             <option value="">Not specified</option>
             {EXPERIENCE_LEVELS.map((lvl) => (
@@ -880,7 +880,7 @@ export function JobFormPanel({
                     if (v === '__more__') setVacancyCount('11');
                     else setVacancyCount(v);
                   }}
-                  className={fieldInputClass(false, 'bg-[#F8FBFF]')}
+                  className={fieldInputClass(false, 'bg-primary-soft')}
                 >
                   <option value="">Not specified</option>
                   {VACANCY_COUNT_OPTIONS.map((n) => (
@@ -915,7 +915,7 @@ export function JobFormPanel({
             id="job-gender"
             value={genderPreference}
             onChange={(e) => setGenderPreference(e.target.value)}
-            className={fieldInputClass(false, 'bg-[#F8FBFF]')}
+            className={fieldInputClass(false, 'bg-primary-soft')}
           >
             <option value="">Not specified</option>
             {GENDER_PREFERENCE_OPTIONS.map((g) => (
@@ -939,7 +939,7 @@ export function JobFormPanel({
             id="job-exp-years"
             value={experienceYears}
             onChange={(e) => setExperienceYears(e.target.value)}
-            className={fieldInputClass(false, 'bg-[#F8FBFF]')}
+            className={fieldInputClass(false, 'bg-primary-soft')}
           >
             <option value="">Not specified</option>
             {EXPERIENCE_YEARS_OPTIONS.map((opt) => (
@@ -996,10 +996,10 @@ export function JobFormPanel({
                 setDeadline(e.target.value);
                 clearFieldError('deadline');
               }}
-              className={`px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border text-sm focus:outline-none focus:bg-white ${
+              className={`px-3.5 py-2.5 rounded-xl bg-primary-soft border text-sm focus:outline-none focus:bg-white ${
                 fieldErrors.deadline
                   ? 'border-rose-400 focus:border-rose-500'
-                  : 'border-[#DCE8F6] focus:border-primary-hover'
+                  : 'border-primary-line focus:border-primary-hover'
               }`}
             />
             {deadlineBs ? (
@@ -1054,7 +1054,7 @@ export function JobFormPanel({
       />
 
       {/* How to Apply */}
-      <div className="space-y-4 pt-2 border-t border-[#E2ECF7]">
+      <div className="space-y-4 pt-2 border-t border-primary-line">
         <div className="space-y-1.5">
           <label htmlFor="job-url" className="block text-sm font-medium text-[#1F2A37]">
             Apply Link <span className="text-xs font-normal text-muted">(optional)</span>
@@ -1138,7 +1138,7 @@ export function JobFormPanel({
 
       {/* About the Company (hidden for Kaam jobs) */}
       {!isKaamJob && (
-      <div className="space-y-4 pt-2 border-t border-[#E2ECF7]">
+      <div className="space-y-4 pt-2 border-t border-primary-line">
         <div className="space-y-1.5">
           <label htmlFor="job-company-website" className="block text-sm font-medium text-[#1F2A37]">
             Company Website <span className="text-xs font-normal text-muted">(optional)</span>
@@ -1181,7 +1181,7 @@ export function JobFormPanel({
       )}
 
       {isFieldFormJob && (
-        <div className="pt-2 border-t border-[#E2ECF7]">
+        <div className="pt-2 border-t border-primary-line">
           <PanVerificationPanel
             panNumber={panContact?.panNumber}
             contactName={panContact?.contactName}
@@ -1203,7 +1203,7 @@ export function JobFormPanel({
       )}
 
       {/* Status & Featured */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center pt-2 border-t border-[#E2ECF7]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center pt-2 border-t border-primary-line">
         <div className="space-y-1.5">
           <label htmlFor="job-status" className="block text-sm font-medium text-[#1F2A37]">
             Status
@@ -1219,7 +1219,7 @@ export function JobFormPanel({
                 if (formError.includes('PAN verified')) setFormError('');
               }
             }}
-            className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover"
+            className="w-full px-3 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover"
           >
             <option value="published">published (visible to everyone)</option>
             <option value="pending">pending (draft, hidden from visitors)</option>
@@ -1232,7 +1232,7 @@ export function JobFormPanel({
             type="checkbox"
             checked={featured}
             onChange={(e) => setFeatured(e.target.checked)}
-            className="w-5 h-5 rounded border-[#DCE8F6] text-primary-dark focus:ring-[var(--color-primary-hover)]"
+            className="w-5 h-5 rounded border-primary-line text-primary-dark focus:ring-[var(--color-primary-hover)]"
           />
           <span className="text-sm font-medium text-[#1F2A37]">
             Feature this job on the Home page
@@ -1240,7 +1240,7 @@ export function JobFormPanel({
         </label>
       </div>
 
-      <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-[#E2ECF7]">
+      <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-primary-line">
         <button
           type="button"
           onClick={onCancel}

@@ -56,7 +56,7 @@ export function JobCvCheckerCard({
       <section
         id="cv-checker"
         aria-label={copy.checkerTitle}
-        className={`bg-white rounded-2xl border border-[#DCE8F6] p-5 sm:p-6 space-y-3.5 shadow-[0_2px_12px_rgba(0,1,94,0.05)] ${className}`}
+        className={`bg-white rounded-2xl border border-primary-line p-5 sm:p-6 space-y-3.5 shadow-[0_2px_12px_rgba(0,1,94,0.05)] ${className}`}
       >
         <div className="flex items-start gap-3">
           <span className="w-10 h-10 rounded-xl bg-primary-soft text-primary-dark inline-flex items-center justify-center shrink-0">

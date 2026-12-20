@@ -152,7 +152,7 @@ export function EmptyState({
 
   return (
     <div
-      className={`group bg-white rounded-2xl border border-[#E2ECF7] px-6 py-10 sm:p-12 text-center space-y-4 ${className}`}
+      className={`group glass-card rounded-2xl px-6 py-10 sm:p-12 text-center space-y-4 ${className}`}
     >
       <EmptyStateIllustration variant={variant} />
 

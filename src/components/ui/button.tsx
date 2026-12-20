@@ -7,10 +7,13 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-on-primary hover:bg-primary-hover',
-        accent: 'bg-accent text-on-accent hover:opacity-90',
-        secondary: 'bg-primary-soft text-primary hover:bg-primary-line',
-        outline: 'bg-white border border-primary-line text-primary hover:bg-primary-soft hover:border-primary',
+        default:
+          'bg-primary text-on-primary hover:bg-primary-hover shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_4px_12px_-4px_rgba(0,56,168,0.36)]',
+        accent:
+          'bg-accent text-on-accent hover:opacity-90 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_12px_-4px_rgba(254,143,23,0.38)]',
+        secondary: 'bg-white/85 border border-primary-line text-primary hover:bg-primary-soft',
+        outline:
+          'bg-white/85 border border-primary-line text-primary hover:bg-primary-soft hover:border-primary',
         ghost: 'bg-transparent text-primary hover:bg-primary-soft',
         danger: 'bg-white border border-rose-200 text-rose-800 hover:bg-rose-50',
         dangerSolid: 'bg-rose-700 text-white hover:bg-rose-800',

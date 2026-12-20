@@ -159,13 +159,13 @@ function SectionAccordion({
   children: React.ReactNode;
 }) {
   return (
-    <section className="group bg-white rounded-2xl border border-[#E2ECF7] shadow-[0_2px_12px_rgba(30,78,140,0.04)] overflow-hidden">
+    <section className="group bg-white rounded-2xl border border-primary-line shadow-[0_2px_12px_rgba(30,78,140,0.04)] overflow-hidden">
       <div className="flex items-center justify-between gap-1 px-3 sm:px-4 py-2.5">
         <button
           type="button"
           onClick={onToggle}
           aria-expanded={open}
-          className="flex-1 min-w-0 min-h-[44px] px-1.5 py-1 flex items-center gap-3 text-left rounded-xl hover:bg-[#F8FBFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] transition-colors cursor-pointer"
+          className="flex-1 min-w-0 min-h-[44px] px-1.5 py-1 flex items-center gap-3 text-left rounded-xl hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] transition-colors cursor-pointer"
         >
           <IconBadge tone={tone} size="sm">
             {icon}
@@ -519,7 +519,7 @@ export function CvFormEditor({
   return (
     <div className="space-y-4">
       {/* Slim Resume Strength Progress Bar */}
-      <div className="bg-white rounded-2xl border border-[#E2ECF7] px-4 py-3 shadow-[0_2px_10px_rgba(30,78,140,0.03)] space-y-2">
+      <div className="bg-white rounded-2xl border border-primary-line px-4 py-3 shadow-[0_2px_10px_rgba(30,78,140,0.03)] space-y-2">
         <div className="flex items-center justify-between gap-3">
           <span className="text-xs font-bold text-[#1E4E8C]">{ws.strengthTitle}</span>
           <span className="text-xs font-bold text-[#2F73BF] tabular-nums">
@@ -564,7 +564,7 @@ export function CvFormEditor({
               value={cv.personal.fullName}
               onChange={(e) => updatePersonal('fullName', e.target.value)}
               placeholder={ed.fullNamePh}
-              className="w-full px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
             />
           </div>
 
@@ -578,7 +578,7 @@ export function CvFormEditor({
               value={cv.personal.headline}
               onChange={(e) => updatePersonal('headline', e.target.value)}
               placeholder={ed.headlinePh}
-              className="w-full px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
             />
           </div>
 
@@ -592,7 +592,7 @@ export function CvFormEditor({
               value={cv.personal.phone}
               onChange={(e) => updatePersonal('phone', e.target.value)}
               placeholder={ed.phonePh}
-              className="w-full px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
             />
           </div>
 
@@ -606,7 +606,7 @@ export function CvFormEditor({
               value={cv.personal.email}
               onChange={(e) => updatePersonal('email', e.target.value)}
               placeholder={ed.emailPh}
-              className="w-full px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
             />
           </div>
 
@@ -618,7 +618,7 @@ export function CvFormEditor({
               id="cv-district"
               value={cv.personal.district}
               onChange={(e) => updatePersonal('district', e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
             >
               <option value="">{ed.selectDistrict}</option>
               {NEPAL_DISTRICTS.map((d) => (
@@ -639,7 +639,7 @@ export function CvFormEditor({
               value={cv.personal.addressText}
               onChange={(e) => updatePersonal('addressText', e.target.value)}
               placeholder={ed.addressPh}
-              className="w-full px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
             />
           </div>
         </div>
@@ -654,7 +654,7 @@ export function CvFormEditor({
             value={cv.personal.portfolioUrl}
             onChange={(e) => updatePersonal('portfolioUrl', e.target.value)}
             placeholder={ed.portfolioPh}
-            className="w-full px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+            className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
           />
         </div>
 
@@ -668,7 +668,7 @@ export function CvFormEditor({
                   type="checkbox"
                   checked={cv.personal.showPhoto}
                   onChange={(e) => updatePersonal('showPhoto', e.target.checked)}
-                  className="rounded border-[#DCE8F6] text-[#1E4E8C]"
+                  className="rounded border-primary-line text-[#1E4E8C]"
                 />
                 <span>{ed.showPhoto}</span>
               </label>
@@ -676,7 +676,7 @@ export function CvFormEditor({
           </div>
 
           {disablePhotoUpload ? (
-            <p className="text-xs text-[#5B6B7E] bg-[#F8FBFF] border border-[#E2ECF7] rounded-xl px-3 py-2">
+            <p className="text-xs text-[#5B6B7E] bg-primary-soft border border-primary-line rounded-xl px-3 py-2">
               Sample CVs use the neutral avatar automatically. Photo uploads are disabled for samples.
             </p>
           ) : (
@@ -685,10 +685,10 @@ export function CvFormEditor({
                 <img
                   src={cv.personal.photoDataUrl}
                   alt={ed.photoLabel}
-                  className="w-12 h-12 rounded-xl object-cover border border-[#DCE8F6]"
+                  className="w-12 h-12 rounded-xl object-cover border border-primary-line"
                 />
               )}
-              <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] hover:border-[#4A90D9] text-xs font-semibold text-[#1E4E8C] cursor-pointer">
+              <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-primary-soft border border-primary-line hover:border-[#4A90D9] text-xs font-semibold text-[#1E4E8C] cursor-pointer">
                 <Upload className="w-3.5 h-3.5" />
                 <span>{photoBusy ? ed.resizingPhoto : ed.uploadPhoto}</span>
                 <input
@@ -721,7 +721,7 @@ export function CvFormEditor({
               type="checkbox"
               checked={cv.personal.showPersonalExtras}
               onChange={(e) => updatePersonal('showPersonalExtras', e.target.checked)}
-              className="rounded border-[#DCE8F6] text-[#1E4E8C]"
+              className="rounded border-primary-line text-[#1E4E8C]"
             />
             <span>{ed.showExtras}</span>
           </label>
@@ -738,7 +738,7 @@ export function CvFormEditor({
                   value={cv.personal.dateOfBirth}
                   onChange={(e) => updatePersonal('dateOfBirth', e.target.value)}
                   placeholder={ed.dobPh}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+                  className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
                 />
               </div>
               <div className="space-y-1">
@@ -754,7 +754,7 @@ export function CvFormEditor({
                   value={cv.personal.nationality}
                   onChange={(e) => updatePersonal('nationality', e.target.value)}
                   placeholder={ed.nationalityPh}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+                  className="w-full px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
                 />
               </div>
             </div>
@@ -877,7 +877,7 @@ export function CvFormEditor({
                     return (
                       <div
                         key={exp.id}
-                        className="rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] p-4 space-y-3"
+                        className="rounded-xl border border-primary-line bg-primary-soft p-4 space-y-3"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-bold text-[#1E4E8C]">
@@ -918,7 +918,7 @@ export function CvFormEditor({
                             onChange={(e) => updateExperience(exp.id, { jobTitle: e.target.value })}
                             placeholder={ed.jobTitlePh}
                             aria-label={ed.jobTitlePh}
-                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+                            className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9]"
                           />
                           <input
                             type="text"
@@ -928,7 +928,7 @@ export function CvFormEditor({
                             }
                             placeholder={ed.orgPh}
                             aria-label={ed.orgPh}
-                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+                            className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9]"
                           />
                           <input
                             type="text"
@@ -936,7 +936,7 @@ export function CvFormEditor({
                             onChange={(e) => updateExperience(exp.id, { location: e.target.value })}
                             placeholder={ed.locationPh}
                             aria-label={ed.locationPh}
-                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+                            className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9]"
                           />
                           <label className="inline-flex items-center gap-2 text-xs font-medium text-[#1F2A37] cursor-pointer px-1">
                             <input
@@ -945,7 +945,7 @@ export function CvFormEditor({
                               onChange={(e) =>
                                 updateExperience(exp.id, { isCurrent: e.target.checked })
                               }
-                              className="rounded border-[#DCE8F6] text-[#1E4E8C]"
+                              className="rounded border-primary-line text-[#1E4E8C]"
                             />
                             <span>{ed.currentlyWorking}</span>
                           </label>
@@ -958,7 +958,7 @@ export function CvFormEditor({
                               updateExperience(exp.id, { startMonth: e.target.value })
                             }
                             aria-label={ed.startMonth}
-                            className="px-2.5 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                            className="px-2.5 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                           >
                             <option value="">{ed.startMonth}</option>
                             {CV_MONTHS.map((m) => (
@@ -975,7 +975,7 @@ export function CvFormEditor({
                             }
                             placeholder={ed.startYearPh}
                             aria-label={ed.startYearPh}
-                            className="px-2.5 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                            className="px-2.5 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                           />
                           {!exp.isCurrent ? (
                             <>
@@ -985,7 +985,7 @@ export function CvFormEditor({
                                   updateExperience(exp.id, { endMonth: e.target.value })
                                 }
                                 aria-label={ed.endMonth}
-                                className="px-2.5 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                                className="px-2.5 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                               >
                                 <option value="">{ed.endMonth}</option>
                                 {CV_MONTHS.map((m) => (
@@ -1002,7 +1002,7 @@ export function CvFormEditor({
                                 }
                                 placeholder={ed.endYearPh}
                                 aria-label={ed.endYearPh}
-                                className="px-2.5 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                                className="px-2.5 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                               />
                             </>
                           ) : (
@@ -1068,7 +1068,7 @@ export function CvFormEditor({
                   {cv.education.map((edu, idx) => (
                     <div
                       key={edu.id}
-                      className="rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] p-4 space-y-3"
+                      className="rounded-xl border border-primary-line bg-primary-soft p-4 space-y-3"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-bold text-[#1E4E8C]">
@@ -1109,7 +1109,7 @@ export function CvFormEditor({
                           onChange={(e) => updateEducation(edu.id, { degree: e.target.value })}
                           placeholder={ed.degreePh}
                           aria-label={ed.degreePh}
-                          className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+                          className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9]"
                         />
                         <input
                           type="text"
@@ -1117,7 +1117,7 @@ export function CvFormEditor({
                           onChange={(e) => updateEducation(edu.id, { institution: e.target.value })}
                           placeholder={ed.institutionPh}
                           aria-label={ed.institutionPh}
-                          className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+                          className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9]"
                         />
                       </div>
 
@@ -1128,7 +1128,7 @@ export function CvFormEditor({
                           onChange={(e) => updateEducation(edu.id, { startYear: e.target.value })}
                           placeholder={ed.eduStartPh}
                           aria-label={ed.eduStartPh}
-                          className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                          className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                         />
                         <input
                           type="text"
@@ -1136,7 +1136,7 @@ export function CvFormEditor({
                           onChange={(e) => updateEducation(edu.id, { endYear: e.target.value })}
                           placeholder={ed.eduEndPh}
                           aria-label={ed.eduEndPh}
-                          className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                          className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                         />
                         <input
                           type="text"
@@ -1144,7 +1144,7 @@ export function CvFormEditor({
                           onChange={(e) => updateEducation(edu.id, { grade: e.target.value })}
                           placeholder={ed.gradePh}
                           aria-label={ed.gradePh}
-                          className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                          className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                         />
                       </div>
                     </div>
@@ -1202,7 +1202,7 @@ export function CvFormEditor({
                         }
                       }}
                       placeholder={ed.skillPh}
-                      className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+                      className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
                     />
                     <button
                       type="button"
@@ -1273,7 +1273,7 @@ export function CvFormEditor({
                           key={preset}
                           type="button"
                           onClick={() => addLanguage(preset)}
-                          className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[#F8FBFF] border border-[#DCE8F6] hover:border-[#4A90D9] text-xs text-[#1E4E8C] cursor-pointer"
+                          className="min-h-[36px] px-2.5 py-1 rounded-lg bg-primary-soft border border-primary-line hover:border-[#4A90D9] text-xs text-[#1E4E8C] cursor-pointer"
                         >
                           + {lang === 'ne' ? PRESET_LANG_NE[preset] || preset : preset}
                         </button>
@@ -1300,7 +1300,7 @@ export function CvFormEditor({
                           }
                           placeholder={ed.languagePh}
                           aria-label={ed.languagesLabel}
-                          className="flex-1 min-w-[140px] px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+                          className="flex-1 min-w-[140px] px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9]"
                         />
                         <select
                           value={langItem.level}
@@ -1315,7 +1315,7 @@ export function CvFormEditor({
                             }))
                           }
                           aria-label={ed.languagesLabel}
-                          className="px-3 py-2 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                          className="px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                         >
                           {CV_LANGUAGE_LEVELS.map((lvl) => (
                             <option key={lvl} value={lvl}>
@@ -1387,7 +1387,7 @@ export function CvFormEditor({
                   {cv.trainings.map((trn, idx) => (
                     <div
                       key={trn.id}
-                      className="rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] p-3.5 space-y-2.5"
+                      className="rounded-xl border border-primary-line bg-primary-soft p-3.5 space-y-2.5"
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-semibold text-[#1E4E8C]">
@@ -1432,7 +1432,7 @@ export function CvFormEditor({
                             }))
                           }
                           placeholder={ed.coursePh}
-                          className="sm:col-span-2 px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                          className="sm:col-span-2 px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                         />
                         <input
                           type="text"
@@ -1446,7 +1446,7 @@ export function CvFormEditor({
                             }))
                           }
                           placeholder={ed.yearPh}
-                          className="px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                          className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                         />
                       </div>
                       <input
@@ -1461,7 +1461,7 @@ export function CvFormEditor({
                           }))
                         }
                         placeholder={ed.providerPh}
-                        className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                        className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                       />
                       <input
                         type="text"
@@ -1475,7 +1475,7 @@ export function CvFormEditor({
                           }))
                         }
                         placeholder={ed.trainingNotesPh}
-                        className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                        className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                       />
                     </div>
                   ))}
@@ -1514,7 +1514,7 @@ export function CvFormEditor({
                   {cv.projects.map((prj, idx) => (
                     <div
                       key={prj.id}
-                      className="rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] p-3.5 space-y-2.5"
+                      className="rounded-xl border border-primary-line bg-primary-soft p-3.5 space-y-2.5"
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-semibold text-[#1E4E8C]">
@@ -1559,7 +1559,7 @@ export function CvFormEditor({
                             }))
                           }
                           placeholder={ed.projectTitlePh}
-                          className="px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                          className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                         />
                         <input
                           type="text"
@@ -1573,7 +1573,7 @@ export function CvFormEditor({
                             }))
                           }
                           placeholder={ed.roleOrYearPh}
-                          className="px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                          className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                         />
                       </div>
                       <input
@@ -1588,7 +1588,7 @@ export function CvFormEditor({
                           }))
                         }
                         placeholder={ed.optionalLinkPh}
-                        className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                        className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                       />
                       <SmartCvTextarea
                         label={ed.projectDescLabel}
@@ -1642,7 +1642,7 @@ export function CvFormEditor({
                   {cv.volunteering.map((vol, idx) => (
                     <div
                       key={vol.id}
-                      className="rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] p-3.5 space-y-2.5"
+                      className="rounded-xl border border-primary-line bg-primary-soft p-3.5 space-y-2.5"
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-semibold text-[#1E4E8C]">
@@ -1687,7 +1687,7 @@ export function CvFormEditor({
                             }))
                           }
                           placeholder={ed.awardTitlePh}
-                          className="sm:col-span-2 px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                          className="sm:col-span-2 px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                         />
                         <input
                           type="text"
@@ -1701,7 +1701,7 @@ export function CvFormEditor({
                             }))
                           }
                           placeholder={ed.yearSimplePh}
-                          className="px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                          className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                         />
                       </div>
                       <input
@@ -1716,7 +1716,7 @@ export function CvFormEditor({
                           }))
                         }
                         placeholder={ed.eventPh}
-                        className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                        className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                       />
                       <SmartCvTextarea
                         label={ed.shortDescLabel}
@@ -1777,7 +1777,7 @@ export function CvFormEditor({
                           referencesAvailableOnRequest: e.target.checked,
                         }))
                       }
-                      className="rounded border-[#DCE8F6] text-[#1E4E8C]"
+                      className="rounded border-primary-line text-[#1E4E8C]"
                     />
                     <span>{ed.showReferencesAvailable}</span>
                   </label>
@@ -1787,7 +1787,7 @@ export function CvFormEditor({
                       {cv.references.map((ref, idx) => (
                         <div
                           key={ref.id}
-                          className="rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] p-3.5 space-y-2.5"
+                          className="rounded-xl border border-primary-line bg-primary-soft p-3.5 space-y-2.5"
                         >
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-semibold text-[#1E4E8C]">
@@ -1832,7 +1832,7 @@ export function CvFormEditor({
                                 }))
                               }
                               placeholder={ed.refNamePh}
-                              className="px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                              className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                             />
                             <input
                               type="text"
@@ -1846,7 +1846,7 @@ export function CvFormEditor({
                                 }))
                               }
                               placeholder={ed.refTitlePh}
-                              className="px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                              className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                             />
                             <input
                               type="text"
@@ -1860,7 +1860,7 @@ export function CvFormEditor({
                                 }))
                               }
                               placeholder={ed.refOrgPh}
-                              className="px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                              className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                             />
                             <input
                               type="text"
@@ -1874,7 +1874,7 @@ export function CvFormEditor({
                                 }))
                               }
                               placeholder={ed.refPhonePh}
-                              className="px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                              className="px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                             />
                           </div>
                           <input
@@ -1889,7 +1889,7 @@ export function CvFormEditor({
                               }))
                             }
                             placeholder={ed.refEmailPh}
-                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-xs focus:outline-none focus:border-[#4A90D9]"
+                            className="w-full px-3 py-2 rounded-xl bg-white border border-primary-line text-xs focus:outline-none focus:border-[#4A90D9]"
                           />
                         </div>
                       ))}

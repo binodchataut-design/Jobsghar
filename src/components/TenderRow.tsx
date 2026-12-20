@@ -24,7 +24,7 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
   return (
     <Link
       to={`/tenders/${tender.slug}`}
-      className="group block bg-white rounded-2xl p-5 sm:p-6 border border-[#E2ECF7] shadow-[0_1px_4px_rgba(0,1,94,0.04)] hover:shadow-[0_10px_28px_rgba(0,1,94,0.11)] hover:border-primary hover:-translate-y-[3px] active:scale-[0.995] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      className="group block glass-card glass-card-interactive rounded-2xl p-5 sm:p-6 active:scale-[0.995] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
     >
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex items-start gap-3.5 min-w-0 flex-1">
@@ -68,7 +68,7 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-3 shrink-0 border-t lg:border-t-0 pt-3 lg:pt-0 border-[#E2ECF7]">
+        <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-3 shrink-0 border-t lg:border-t-0 pt-3 lg:pt-0 border-primary-line">
           <div className="flex items-center gap-2">
             {closed ? (
               <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-50 text-rose-700">

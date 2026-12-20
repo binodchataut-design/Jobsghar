@@ -99,7 +99,7 @@ export function JobRequirementsBlock({
           return (
             <ul
               key={`chk-${blockIdx}`}
-              className="divide-y divide-[#E2ECF7] rounded-xl border border-[#E2ECF7] bg-white"
+              className="divide-y divide-primary-line rounded-xl border border-primary-line bg-white"
             >
               {block.items.map((item, idx) => (
                 <li

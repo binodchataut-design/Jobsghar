@@ -17,18 +17,18 @@ export function LanguageSwitch({
   if (compact) {
     const isDark = variant === 'dark';
     const compactContainer = isDark
-      ? 'border-white/25 bg-white/10 shadow-[inset_0_1px_2px_rgba(15,23,42,0.18)]'
-      : 'border-[#D4E6FA] bg-[#F4F9FF] shadow-[inset_0_1px_2px_rgba(0,1,94,0.06)]';
-    const globeClass = isDark ? 'text-[#DCEBFA]' : 'text-primary';
+      ? 'glass-dark'
+      : 'border-primary-line bg-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]';
+    const globeClass = isDark ? 'text-primary-soft' : 'text-primary';
     const getCompactBtnClass = (active: boolean) => {
       if (isDark) {
         return active
-          ? 'bg-white text-primary-dark shadow-[0_1px_3px_rgba(15,23,42,0.22)]'
-          : 'text-primary-soft/85 hover:text-white hover:bg-white/10';
+          ? 'bg-white text-navy shadow-sm'
+          : 'text-white/80 hover:text-white hover:bg-white/10';
       }
       return active
-        ? 'bg-[linear-gradient(180deg,#00015E_0%,#00015E_100%)] text-white shadow-[0_1px_3px_rgba(0,1,94,0.28)]'
-        : 'text-muted hover:text-primary-dark hover:bg-white/70';
+        ? 'bg-primary text-on-primary shadow-sm'
+        : 'text-muted hover:text-primary hover:bg-primary-soft';
     };
     const focusOutlineClass = isDark
       ? 'focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-1'
@@ -77,18 +77,18 @@ export function LanguageSwitch({
 
   const containerClass =
     variant === 'dark'
-      ? 'inline-flex items-center rounded-lg border border-white/25 bg-white/10 p-0.5 shrink-0'
-      : 'inline-flex items-center rounded-lg border border-[#E2ECF7] bg-[#F8FBFF] p-0.5 shrink-0';
+      ? 'glass-dark inline-flex items-center rounded-lg p-0.5 shrink-0'
+      : 'inline-flex items-center rounded-lg border border-primary-line bg-white/85 p-0.5 shrink-0';
 
   const getBtnClass = (active: boolean) => {
     if (variant === 'dark') {
       return active
-        ? 'bg-white text-primary-dark'
-        : 'text-primary-soft/85 hover:text-white';
+        ? 'bg-white text-navy'
+        : 'text-white/80 hover:text-white';
     }
     return active
-      ? 'bg-primary text-white'
-      : 'text-muted hover:text-primary-dark';
+      ? 'bg-primary text-on-primary'
+      : 'text-muted hover:text-primary';
   };
 
   return (

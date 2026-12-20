@@ -35,11 +35,12 @@ export function PageHeader({
 }) {
   return (
     <header
-      className={`relative overflow-hidden rounded-2xl border border-[#E2ECF7] bg-[linear-gradient(180deg,var(--color-primary-soft)_0%,#F6FAFF_68%,#FFFFFF_100%)] ${
+      className={`relative overflow-hidden rounded-2xl border border-primary-line bg-white ${
         compact ? 'p-4 sm:px-7 sm:py-5' : 'p-5 sm:p-8'
       } ${className}`}
     >
-      <DhakaPatternOverlay stroke="#00015E" className="opacity-[0.05]" />
+      <div className="ambient-mesh absolute inset-0" aria-hidden="true" />
+      <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.04]" />
       {/* Subtle decorative Himalayan ridge motif */}
       <svg
         aria-hidden="true"

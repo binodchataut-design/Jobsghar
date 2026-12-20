@@ -30,7 +30,7 @@ export function CallHoursPicker({
   const valid = isValidCallWindow(fromMin, toMin);
 
   return (
-    <div className="space-y-2.5 rounded-xl border border-[#DCE8F6] bg-[#F7FAFE] p-3.5 sm:p-4">
+    <div className="space-y-2.5 rounded-xl border border-primary-line bg-primary-soft p-3.5 sm:p-4">
       <div className="flex items-center gap-2">
         <Clock className="w-4 h-4 text-primary-dark shrink-0" strokeWidth={1.75} aria-hidden="true" />
         <span className="text-sm font-semibold text-[#1F2A37] leading-[1.45]">
@@ -46,7 +46,7 @@ export function CallHoursPicker({
           className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer disabled:opacity-55 ${
             isRecommended
               ? 'bg-primary text-on-primary border-primary'
-              : 'bg-white text-primary-dark border-[#DCE8F6] hover:bg-primary-soft'
+              : 'bg-white text-primary-dark border-primary-line hover:bg-primary-soft'
           }`}
         >
           बिहान ८ देखि बेलुका ८ (सिफारिस)
@@ -59,7 +59,7 @@ export function CallHoursPicker({
           className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer disabled:opacity-55 ${
             isOffice
               ? 'bg-primary text-on-primary border-primary'
-              : 'bg-white text-primary-dark border-[#DCE8F6] hover:bg-primary-soft'
+              : 'bg-white text-primary-dark border-primary-line hover:bg-primary-soft'
           }`}
         >
           बिहान ९ देखि साँझ ६
@@ -76,7 +76,7 @@ export function CallHoursPicker({
           className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer disabled:opacity-55 ${
             isCustom
               ? 'bg-primary text-on-primary border-primary'
-              : 'bg-white text-primary-dark border-[#DCE8F6] hover:bg-primary-soft'
+              : 'bg-white text-primary-dark border-primary-line hover:bg-primary-soft'
           }`}
         >
           आफैँ छान्नुहोस्
@@ -97,7 +97,7 @@ export function CallHoursPicker({
               disabled={disabled}
               value={fromMin}
               onChange={(e) => onChange(Number(e.target.value), toMin)}
-              className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm text-[#1F2A37] focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white border border-primary-line text-sm text-[#1F2A37] focus:outline-none focus:ring-2 focus:ring-primary"
             >
               {STEP_MINUTES.map((m) => (
                 <option key={m} value={m}>
@@ -118,7 +118,7 @@ export function CallHoursPicker({
               disabled={disabled}
               value={toMin}
               onChange={(e) => onChange(fromMin, Number(e.target.value))}
-              className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-sm text-[#1F2A37] focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white border border-primary-line text-sm text-[#1F2A37] focus:outline-none focus:ring-2 focus:ring-primary"
             >
               {STEP_MINUTES.map((m) => (
                 <option key={m} value={m}>

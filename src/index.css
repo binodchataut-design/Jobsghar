@@ -7,45 +7,54 @@
  * Fonts are self-hosted via @fontsource (imported in src/main.tsx).
  */
 @theme {
-  --font-hero: "Mukta", "Noto Sans Devanagari", system-ui, sans-serif;
-  --font-heading: "Mukta", "Noto Sans Devanagari", system-ui, sans-serif;
-  --font-sans: "Mukta", "Noto Sans Devanagari", system-ui, sans-serif;
-  --font-nepali: "Mukta", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-hero: "Quicksand", "Mukta", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-heading: "Quicksand", "Mukta", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-sans: "Inter", "Mukta", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-nepali: "Mukta", "Noto Sans Devanagari", "Inter", system-ui, sans-serif;
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.45;
 
-  /* Brand tokens: Navy, Orange accent, Canvas, Midnight, and navy/white color-mix tints */
-  --color-primary: #00015E;
-  --color-primary-dark: #00015E;
+  /* Royal Blue primary, Wordmark Navy display ink, Electric Cyan dark/glow accents, Brand Orange CTA */
+  --color-primary: #0038A8;
+  --color-primary-dark: #051367;
+  --color-navy: #00015E;
   --color-on-primary: #FFFFFF;
+  --color-cyan: #00C6FF;
   --color-accent: #FE8F17;
   --color-on-accent: #00015E;
+
   --color-canvas: #F6F8FC;
+  --color-surface: #FFFFFF;
   --color-midnight: #0B0F1A;
+  --color-ink: #1F2A37;
   --color-muted: #5B6B7E;
-  --color-primary-soft: color-mix(in srgb, #00015E 6%, #FFFFFF);
-  --color-primary-line: color-mix(in srgb, #00015E 16%, #FFFFFF);
-  --color-primary-hover: color-mix(in srgb, #00015E 88%, #FFFFFF);
+
+  --color-primary-soft: color-mix(in srgb, #0038A8 7%, #FFFFFF);
+  --color-primary-tint: color-mix(in srgb, #0038A8 11%, #FFFFFF);
+  --color-primary-line: color-mix(in srgb, #0038A8 16%, #FFFFFF);
+  --color-primary-hover: color-mix(in srgb, #0038A8 76%, #051367);
 }
 
 :root {
   /* Small UI motion */
   --motion-fast: 150ms;
   --motion-lift: -2px;
+  --grad-cool: linear-gradient(135deg, #00C6FF 0%, #0038A8 55%, #051367 100%);
+  --grad-warm: linear-gradient(135deg, #FFD000 0%, #FF6B00 55%, #E62E00 100%);
+  --grad-energy-bar: linear-gradient(90deg, #00C6FF 0%, #0038A8 48%, #FE8F17 100%);
 }
 
 @layer base {
-  html {
+  html,
+  body {
     font-family: var(--font-sans);
-    color: #1F2A37;
+    color: var(--color-ink);
     background-color: var(--color-canvas);
-    scroll-behavior: smooth;
     overflow-x: clip;
   }
 
-  body {
-    overflow-x: clip;
-    background-color: var(--color-canvas);
+  html {
+    scroll-behavior: smooth;
   }
 
   h1, h2, h3, h4, .font-heading {
@@ -70,23 +79,113 @@
   }
 
   .page-title {
-    @apply font-heading text-3xl sm:text-4xl font-bold text-primary leading-tight;
+    @apply font-heading text-3xl sm:text-4xl font-bold text-navy leading-tight;
   }
 
   .section-title {
-    @apply font-heading text-2xl sm:text-3xl font-bold text-[#1F2A37] leading-snug;
+    @apply font-heading text-2xl sm:text-3xl font-bold text-ink leading-snug;
   }
 
   .card-title {
-    @apply font-heading text-lg font-semibold text-[#1F2A37] leading-snug;
+    @apply font-heading text-lg font-semibold text-ink leading-snug;
   }
 
   .body-text {
-    @apply text-base text-[#1F2A37] leading-relaxed;
+    @apply text-base text-ink leading-relaxed;
   }
 
   .muted-text {
     @apply text-sm sm:text-base text-muted;
+  }
+
+  /* Tier 1 Glass: Chrome, Pills, Modals (real backdrop-filter) */
+  .glass-chrome {
+    background-color: rgba(255, 255, 255, 0.78);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    backdrop-filter: blur(12px) saturate(150%);
+    border-color: rgba(0, 56, 168, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 8px 24px -16px rgba(5, 19, 103, 0.18);
+  }
+
+  @supports not (backdrop-filter: blur(1px)) {
+    .glass-chrome {
+      background-color: rgba(255, 255, 255, 0.96);
+    }
+  }
+
+  .glass-pill {
+    background-color: rgba(255, 255, 255, 0.82);
+    -webkit-backdrop-filter: blur(10px) saturate(140%);
+    backdrop-filter: blur(10px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 0 1px rgba(0, 56, 168, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 10px 28px -14px rgba(0, 56, 168, 0.2);
+  }
+
+  .glass-modal {
+    background-color: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(0, 56, 168, 0.14);
+    box-shadow: 0 24px 60px -20px rgba(5, 19, 103, 0.28);
+  }
+
+  /* Tier 2 Faux-Glass: Repeating cards (ZERO backdrop-filter for smooth Android scroll) */
+  .glass-card {
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(246, 248, 252, 0.86) 100%);
+    border: 1px solid rgba(0, 56, 168, 0.11);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 1px 2px rgba(5, 19, 103, 0.04), 0 8px 22px -14px rgba(0, 56, 168, 0.12);
+  }
+
+  .glass-card-interactive {
+    transition: transform var(--motion-fast) ease-out, border-color var(--motion-fast) ease-out, box-shadow var(--motion-fast) ease-out;
+  }
+
+  .glass-card-interactive:hover {
+    transform: translateY(var(--motion-lift));
+    border-color: rgba(0, 56, 168, 0.28);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glass-card-interactive {
+      transition: none;
+    }
+    .glass-card-interactive:hover {
+      transform: none;
+    }
+  }
+
+  /* Dark glass accent for Midnight footer */
+  .glass-dark {
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.025) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 28px -18px rgba(0, 0, 0, 0.55);
+  }
+
+  .glass-input {
+    background-color: rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(0, 56, 168, 0.16);
+    transition: border-color var(--motion-fast) ease-out, box-shadow var(--motion-fast) ease-out;
+  }
+
+  .glass-input:focus,
+  .glass-input:focus-visible {
+    outline: none;
+    border-color: #0038A8;
+    box-shadow: 0 0 0 3px rgba(0, 56, 168, 0.16);
+  }
+
+  .ambient-mesh {
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+      radial-gradient(ellipse 65% 55% at 12% 8%, rgba(0, 56, 168, 0.1) 0%, transparent 70%),
+      radial-gradient(ellipse 55% 50% at 90% 10%, rgba(0, 198, 255, 0.09) 0%, transparent 68%),
+      radial-gradient(ellipse 50% 45% at 86% 90%, rgba(254, 143, 23, 0.06) 0%, transparent 70%);
+  }
+
+  .energy-hairline {
+    height: 2px;
+    background: var(--grad-energy-bar);
   }
 
   .ui-card {

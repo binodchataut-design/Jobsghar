@@ -88,7 +88,7 @@ export function KaamDemoPage() {
 
   return (
     <div className="page-container py-7 sm:py-10 space-y-10 max-w-3xl mx-auto">
-      <div className="rounded-xl border border-[#DCEBFA] bg-primary-soft px-4 py-3 text-sm text-primary-dark font-semibold">
+      <div className="rounded-xl border border-primary-line bg-primary-soft px-4 py-3 text-sm text-primary-dark font-semibold">
         DEV PREVIEW: Kaam UI Presentation Demo (Mock Data)
       </div>
 
@@ -117,7 +117,7 @@ export function KaamDemoPage() {
               <span>विवरण बदल्नुहोस्</span>
             </Button>
           </div>
-          <div className="flex flex-wrap gap-3 pt-2 border-t border-[#E2ECF7]">
+          <div className="flex flex-wrap gap-3 pt-2 border-t border-primary-line">
             <Button type="button" variant="default" size="lg">
               <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
               <span>जागिर पोस्ट गर्नुहोस्</span>
@@ -151,7 +151,7 @@ export function KaamDemoPage() {
           <p className="text-xs text-[#9A5B00] leading-[1.5]">
             तपाईंको PAN जाँच हुँदैछ। प्रमाणित भएपछि तपाईंको जागिर तुरुन्तै प्रकाशित हुनेछ।
           </p>
-          <div className="flex flex-wrap gap-3 pt-2 border-t border-[#E2ECF7]">
+          <div className="flex flex-wrap gap-3 pt-2 border-t border-primary-line">
             <Button type="button" variant="default" size="lg">
               <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
               <span>जागिर पोस्ट गर्नुहोस्</span>
@@ -224,7 +224,7 @@ export function KaamDemoPage() {
             }
           />
 
-          <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-[#E2ECF7]">
+          <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-primary-line">
             <Button type="button" variant="danger" size="lg">
               जागिर पाइयो / बन्द गर्नुहोस्
             </Button>
@@ -254,7 +254,7 @@ export function KaamDemoPage() {
           </div>
 
           {moreOpen && (
-            <div className="flex flex-wrap gap-2 pt-2 border-t border-[#E2ECF7]">
+            <div className="flex flex-wrap gap-2 pt-2 border-t border-primary-line">
               <Button type="button" variant="secondary" size="sm">
                 १५ दिन थप्नुहोस्
               </Button>
@@ -269,7 +269,7 @@ export function KaamDemoPage() {
           )}
 
           {settingsOpen && (
-            <div className="pt-3 border-t border-[#E2ECF7] space-y-4">
+            <div className="pt-3 border-t border-primary-line space-y-4">
               <ContactModePicker
                 contactCall={contactCall}
                 contactWhatsapp={contactWhatsapp}
@@ -281,7 +281,7 @@ export function KaamDemoPage() {
                 }}
               />
               {contactCall && (
-                <div className="pt-3 border-t border-[#E2ECF7]">
+                <div className="pt-3 border-t border-primary-line">
                   <CallHoursPicker
                     fromMin={callFromMin}
                     toMin={callToMin}
@@ -360,7 +360,7 @@ export function KaamDemoPage() {
             </div>
           </div>
 
-          <div className="space-y-4 border-t border-[#E2ECF7] pt-5">
+          <div className="space-y-4 border-t border-primary-line pt-5">
             <h3 className="font-heading text-lg font-bold text-primary-dark">
               २. कस्तो काम
             </h3>
@@ -401,7 +401,7 @@ export function KaamDemoPage() {
                   className={`min-h-[48px] px-3.5 py-2.5 rounded-xl border text-sm cursor-pointer ${
                     selectedExp === exp.key
                       ? 'bg-primary border-primary text-white font-semibold'
-                      : 'bg-white border-[#E2ECF7] text-[#1F2A37]'
+                      : 'bg-white border-primary-line text-[#1F2A37]'
                   }`}
                 >
                   {exp.label}
@@ -417,7 +417,7 @@ export function KaamDemoPage() {
                   className={`min-h-[48px] px-3.5 py-2 rounded-xl border text-sm cursor-pointer ${
                     payType === pt
                       ? 'bg-primary-dark border-primary-dark text-white font-semibold'
-                      : 'bg-white border-[#E2ECF7] text-[#1F2A37]'
+                      : 'bg-white border-primary-line text-[#1F2A37]'
                   }`}
                 >
                   {pt === 'daily' ? 'दैनिक ज्याला' : 'मासिक तलब'}
@@ -426,7 +426,7 @@ export function KaamDemoPage() {
             </div>
           </div>
 
-          <div className="space-y-3 border-t border-[#E2ECF7] pt-5">
+          <div className="space-y-3 border-t border-primary-line pt-5">
             <h3 className="font-heading text-lg font-bold text-primary-dark">
               ३. थप
             </h3>
@@ -436,7 +436,7 @@ export function KaamDemoPage() {
             </p>
           </div>
 
-          <div className="sticky bottom-0 z-20 -mx-5 sm:-mx-7 px-5 sm:px-7 py-3.5 bg-white/95 backdrop-blur border-t border-[#E2ECF7] rounded-b-2xl flex flex-wrap gap-3">
+          <div className="sticky bottom-0 z-20 -mx-5 sm:-mx-7 px-5 sm:px-7 py-3.5 bg-white/95 backdrop-blur border-t border-primary-line rounded-b-2xl flex flex-wrap gap-3">
             <Button type="button" variant="default" size="lg">
               <ShieldCheck size={20} strokeWidth={1.75} aria-hidden="true" />
               <span>प्रोफाइल सेभ गर्नुहोस्</span>
@@ -476,7 +476,7 @@ export function KaamDemoPage() {
             </Button>
           </div>
 
-          <p className="text-xs text-muted leading-[1.5] flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#E2ECF7]">
+          <p className="text-xs text-muted leading-[1.5] flex flex-wrap items-center gap-1.5 pt-1 border-t border-primary-line">
             <ShieldAlert className="w-3.5 h-3.5 text-primary-dark shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>कामदारले कहिल्यै पैसा तिर्नु पर्दैन।</span>
             <a href="/safety" className="text-primary-dark font-semibold hover:underline">

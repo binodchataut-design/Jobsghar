@@ -120,8 +120,8 @@ export function Navbar({
     <>
       <header
         ref={headerRef}
-        className={`sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#E2ECF7] transition-shadow duration-150 motion-reduce:transition-none print:hidden ${
-          scrolled ? 'shadow-[0_4px_18px_rgba(0,1,94,0.08)]' : ''
+        className={`sticky top-0 z-40 glass-chrome border-b transition-shadow duration-150 motion-reduce:transition-none print:hidden ${
+          scrolled ? 'shadow-[0_6px_22px_-12px_rgba(5,19,103,0.22)]' : ''
         }`}
       >
         {showBanner && (
@@ -190,10 +190,10 @@ export function Navbar({
                     key={item.to}
                     to={item.to}
                     ariaCurrent={active ? 'page' : undefined}
-                    className={`group relative overflow-hidden inline-flex items-center gap-1.5 min-h-[38px] pl-2 pr-3 lg:pl-2.5 lg:pr-3.5 py-1.5 rounded-xl text-[14px] lg:text-[15px] font-semibold whitespace-nowrap shrink-0 border backdrop-blur-md transition-all duration-200 motion-reduce:transition-none hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
+                    className={`group relative overflow-hidden glass-pill inline-flex items-center gap-1.5 min-h-[38px] pl-2 pr-3 lg:pl-2.5 lg:pr-3.5 py-1.5 rounded-xl text-[14px] lg:text-[15px] font-semibold whitespace-nowrap shrink-0 transition-all duration-200 motion-reduce:transition-none hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
                       active
-                        ? 'bg-[linear-gradient(135deg,color-mix(in_srgb,#00015E_8%,#FFFFFF)_0%,color-mix(in_srgb,#00015E_14%,#FFFFFF)_100%)] border-primary text-primary ring-2 ring-primary/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_4px_14px_rgba(0,1,94,0.18)]'
-                        : 'bg-[linear-gradient(135deg,rgba(255,255,255,0.92)_0%,color-mix(in_srgb,#00015E_6%,#FFFFFF)_58%,color-mix(in_srgb,#00015E_10%,#FFFFFF)_100%)] border-primary-line text-primary hover:border-primary/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(0,1,94,0.08),0_3px_10px_rgba(0,1,94,0.08)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,1),inset_0_-1px_0_rgba(0,1,94,0.12),0_6px_18px_rgba(0,1,94,0.18)]'
+                        ? 'border-primary text-primary ring-2 ring-primary/20'
+                        : 'text-primary hover:border-primary/60'
                     }`}
                   >
                     <span
@@ -265,7 +265,7 @@ export function Navbar({
                       role="note"
                       className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 motion-reduce:transition-none absolute left-1/2 -translate-x-1/2 top-full pt-2.5 z-50 w-64"
                     >
-                      <div className="rounded-xl bg-white border border-[#E2ECF7] shadow-[0_8px_24px_rgba(0,1,94,0.12)] px-3.5 py-2.5 text-xs text-muted leading-[1.5]">
+                      <div className="rounded-xl bg-white border border-primary-line shadow-[0_8px_24px_rgba(0,1,94,0.12)] px-3.5 py-2.5 text-xs text-muted leading-[1.5]">
                         <p className="font-semibold text-primary-dark mb-0.5">{label}</p>
                         <p>{copy.businessHelper}</p>
                       </div>
@@ -347,7 +347,7 @@ export function Navbar({
         {mobileOpen && (
           <div
             id="mobile-nav-panel"
-            className="lg:hidden border-t border-[#E2ECF7] bg-white px-4 pt-3 pb-5 space-y-3 max-h-[calc(100dvh-56px)] overflow-y-auto shadow-[0_12px_32px_rgba(0,1,94,0.14)]"
+            className="lg:hidden border-t border-primary-line bg-white px-4 pt-3 pb-5 space-y-3 max-h-[calc(100dvh-56px)] overflow-y-auto shadow-[0_12px_32px_rgba(0,1,94,0.14)]"
           >
             <nav className="flex flex-col space-y-1" aria-label={common.mobileNavAria}>
               {regularMobileItems.map((item) => {
@@ -445,7 +445,7 @@ export function Navbar({
             </Link>
 
             {/* Language Switch row */}
-            <div className="pt-3 flex items-center justify-between gap-3 border-t border-[#E2ECF7] min-h-[48px]">
+            <div className="pt-3 flex items-center justify-between gap-3 border-t border-primary-line min-h-[48px]">
               <span className="text-sm font-medium text-muted">
                 {SITE_COPY[lang].footer.languageLabel}
               </span>

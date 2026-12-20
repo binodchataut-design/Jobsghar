@@ -147,7 +147,7 @@ export function ResumeBuilderPage() {
       />
 
       {/* Helper Guides & FAQs (SEO & Career Resources) */}
-      <section className="pt-6 border-t border-[#E2ECF7] space-y-12">
+      <section className="pt-6 border-t border-primary-line space-y-12">
         {/* General CV Tips */}
         <div className="space-y-4">
           <RevealSection className="space-y-1.5">
@@ -168,7 +168,7 @@ export function ResumeBuilderPage() {
         </div>
 
         {/* Nepal Government Job Prep Guide */}
-        <RevealSection className="space-y-4 bg-[#F8FBFF] rounded-2xl border border-[#DCE8F6] p-5 sm:p-8">
+        <RevealSection className="space-y-4 bg-primary-soft rounded-2xl border border-primary-line p-5 sm:p-8">
           <div className="space-y-2 max-w-3xl">
             <h2 className="section-title text-[#1E4E8C]">{copy.govPrepTitle}</h2>
             <p className="text-sm sm:text-base text-[#1F2A37] leading-relaxed">{copy.govPrepIntro}</p>
@@ -194,7 +194,7 @@ export function ResumeBuilderPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {faqs.map((faq, idx) => (
               <RevealGridItem key={faq.question} index={idx} className="h-full">
-                <article className="bg-[#F8FBFF] rounded-2xl border border-[#DCE8F6] hover:border-[#2F73BF]/50 p-5 space-y-2 h-full transition-colors">
+                <article className="bg-primary-soft rounded-2xl border border-primary-line hover:border-[#2F73BF]/50 p-5 space-y-2 h-full transition-colors">
                   <h3 className="card-title">{faq.question}</h3>
                   <p className="text-sm text-[#5B6B7E] leading-relaxed">{faq.answer}</p>
                 </article>

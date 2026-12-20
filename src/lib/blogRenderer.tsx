@@ -15,7 +15,7 @@ export function calculateReadingTimeMinutes(text: string): number {
 
 export function getGuideCategoryPillClass(category: string): string {
   if (category === 'Interview Tips') {
-    return 'bg-[#DCEBFA] text-primary-dark';
+    return 'bg-primary-tint text-primary-dark';
   }
   if (category === 'CV & Cover Letter') {
     return 'bg-[#FEF3DC] text-[#9A5B00]';

@@ -126,7 +126,7 @@ function TemplateMiniThumb({ template }: { template: CvTemplateId }) {
     const isRight = def.layout === 'sidebar-right';
     return (
       <div
-        className={`w-full aspect-[3/4] rounded-md border border-[#D3E4F6] bg-white overflow-hidden flex ${
+        className={`w-full aspect-[3/4] rounded-md border border-primary-line bg-white overflow-hidden flex ${
           isRight ? 'flex-row-reverse' : 'flex-row'
         }`}
       >
@@ -146,7 +146,7 @@ function TemplateMiniThumb({ template }: { template: CvTemplateId }) {
   }
   if (def.layout === 'header-band') {
     return (
-      <div className="w-full aspect-[3/4] rounded-md border border-[#D3E4F6] bg-white overflow-hidden flex flex-col">
+      <div className="w-full aspect-[3/4] rounded-md border border-primary-line bg-white overflow-hidden flex flex-col">
         <div
           className={`h-4 flex items-center px-1.5 gap-1 ${
             def.style.headerStyle === 'rounded' ? 'rounded-b-lg' : ''
@@ -165,7 +165,7 @@ function TemplateMiniThumb({ template }: { template: CvTemplateId }) {
   }
   if (def.layout === 'gov-table') {
     return (
-      <div className="w-full aspect-[3/4] rounded-md border border-[#D3E4F6] bg-white overflow-hidden p-1.5 flex flex-col gap-1">
+      <div className="w-full aspect-[3/4] rounded-md border border-primary-line bg-white overflow-hidden p-1.5 flex flex-col gap-1">
         <div className="h-2 w-10 mx-auto rounded bg-[#1F2A37]" />
         <div className="border border-[#CBD5E1] rounded-xs p-1 space-y-1 flex-1">
           <div className="h-1 w-full bg-[#CBD5E1]" />
@@ -176,7 +176,7 @@ function TemplateMiniThumb({ template }: { template: CvTemplateId }) {
     );
   }
   return (
-    <div className="w-full aspect-[3/4] rounded-md border border-[#D3E4F6] bg-white overflow-hidden p-1.5 flex flex-col gap-1">
+    <div className="w-full aspect-[3/4] rounded-md border border-primary-line bg-white overflow-hidden p-1.5 flex flex-col gap-1">
       <div className="h-2 w-10 rounded" style={{ backgroundColor: accent }} />
       <div className="h-px w-full bg-[#D3E4F6]" />
       <div className="h-1 w-full rounded bg-[#E2ECF7]" />
@@ -1033,7 +1033,7 @@ export function ResumeEditorPage({
   const renderFontSizeControls = () => (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <div className="inline-flex items-center rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] p-0.5">
+        <div className="inline-flex items-center rounded-xl border border-primary-line bg-primary-soft p-0.5">
           <button
             type="button"
             onClick={() => handleSetFontSizePt(activeFontSizePt - CV_FONT_SIZE_STEP)}
@@ -1068,7 +1068,7 @@ export function ResumeEditorPage({
                 className={`min-h-[44px] min-w-[40px] px-2 rounded-xl border text-xs font-semibold tabular-nums cursor-pointer transition-colors ${
                   active
                     ? 'bg-[#EAF3FC] border-[#2F73BF] text-[#1E4E8C]'
-                    : 'bg-white border-[#DCE8F6] text-[#5B6B7E] hover:border-[#4A90D9]'
+                    : 'bg-white border-primary-line text-[#5B6B7E] hover:border-[#4A90D9]'
                 }`}
               >
                 {chipPt}
@@ -1130,7 +1130,7 @@ export function ResumeEditorPage({
             className={`w-full min-h-[44px] px-3 py-2 rounded-xl border text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] ${
               selected
                 ? 'border-[#2F73BF] bg-[#EAF3FC] ring-2 ring-[#2F73BF]/40'
-                : 'border-[#E2ECF7] bg-white hover:border-[#4A90D9]'
+                : 'border-primary-line bg-white hover:border-[#4A90D9]'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
@@ -1269,7 +1269,7 @@ export function ResumeEditorPage({
   );
 
   const renderCompactDesignBar = () => (
-    <div className="flex items-center gap-1 bg-white rounded-xl border border-[#DCE8F6] p-1 print:hidden">
+    <div className="flex items-center gap-1 bg-white rounded-xl border border-primary-line p-1 print:hidden">
       <button
         type="button"
         onClick={() => setActiveBottomSheet('template')}
@@ -1286,7 +1286,7 @@ export function ResumeEditorPage({
         className={`flex-auto inline-flex items-center justify-center gap-1 min-h-[44px] px-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap ${
           currentTplDef.supportsColor
             ? 'bg-white hover:bg-[#EAF3FC] text-[#1E4E8C] cursor-pointer active:scale-[0.98]'
-            : 'bg-[#F8FBFF] text-[#5B6B7E]/60 cursor-not-allowed'
+            : 'bg-primary-soft text-[#5B6B7E]/60 cursor-not-allowed'
         }`}
       >
         <span
@@ -1334,7 +1334,7 @@ export function ResumeEditorPage({
         )}
       </span>
 
-      <div className="inline-flex items-center gap-0.5 bg-white/95 border border-[#D3E4F6] rounded-xl p-0.5">
+      <div className="inline-flex items-center gap-0.5 bg-white/95 border border-primary-line rounded-xl p-0.5">
         <button
           type="button"
           onClick={() => setFitMode(true)}
@@ -1439,9 +1439,9 @@ export function ResumeEditorPage({
   };
 
   return (
-    <div className="relative overflow-x-clip bg-[#F8FBFF] min-h-screen print:bg-white print:min-h-0">
+    <div className="relative overflow-x-clip bg-primary-soft min-h-screen print:bg-white print:min-h-0">
       {/* Slim Editor Top Bar */}
-      <div className="bg-white border-b border-[#E2ECF7] sticky top-16 z-30 print:hidden">
+      <div className="bg-white border-b border-primary-line sticky top-16 z-30 print:hidden">
         <div className="max-w-7xl mx-auto px-2.5 sm:px-6 min-h-[56px] lg:min-h-[60px] py-1.5 lg:py-2 flex flex-nowrap lg:flex-wrap items-center justify-between gap-2 lg:gap-3">
           {/* Left: Back to Templates + Privacy Badge */}
           <div className="flex items-center gap-2 lg:gap-3 shrink-0 min-w-0">
@@ -1454,7 +1454,7 @@ export function ResumeEditorPage({
               <span className="hidden sm:inline">{ed.allTemplates}</span>
             </Link>
 
-            <span className="hidden xl:inline-flex items-center gap-1.5 text-xs text-[#5B6B7E] bg-[#F8FBFF] border border-[#E2ECF7] rounded-lg px-2.5 py-1.5">
+            <span className="hidden xl:inline-flex items-center gap-1.5 text-xs text-[#5B6B7E] bg-primary-soft border border-primary-line rounded-lg px-2.5 py-1.5">
               <Lock className="w-3.5 h-3.5 text-[#2F73BF] shrink-0" aria-hidden="true" />
               <span>{copy.privacyBadge}</span>
             </span>
@@ -1469,7 +1469,7 @@ export function ResumeEditorPage({
               placeholder={ed.defaultResumeTitle}
               aria-label={ed.resumeTitleAria}
               maxLength={80}
-              className="w-full min-h-[44px] px-2.5 sm:px-3 py-1.5 rounded-xl border border-transparent hover:border-[#D3E4F6] focus:border-[#2F73BF] focus:bg-white bg-[#F8FBFF] text-center font-heading text-xs sm:text-sm font-semibold text-[#1F2A37] focus:outline-none transition-colors truncate"
+              className="w-full min-h-[44px] px-2.5 sm:px-3 py-1.5 rounded-xl border border-transparent hover:border-primary-line focus:border-[#2F73BF] focus:bg-white bg-primary-soft text-center font-heading text-xs sm:text-sm font-semibold text-[#1F2A37] focus:outline-none transition-colors truncate"
             />
           </div>
 
@@ -1516,7 +1516,7 @@ export function ResumeEditorPage({
               </button>
 
               {downloadMenuOpen && (
-                <div className="absolute right-0 top-full mt-2 w-64 rounded-2xl bg-white border border-[#DCE8F6] shadow-[0_12px_32px_rgba(30,78,140,0.16)] p-2 z-50 space-y-1">
+                <div className="absolute right-0 top-full mt-2 w-64 rounded-2xl bg-white border border-primary-line shadow-[0_12px_32px_rgba(30,78,140,0.16)] p-2 z-50 space-y-1">
                   {renderDownloadMenuItems(() => setDownloadMenuOpen(false))}
                 </div>
               )}
@@ -1532,11 +1532,11 @@ export function ResumeEditorPage({
         </div>
 
         {/* Mobile Segmented Switch (< 768px only; tablets 768px+ show side-by-side) */}
-        <div className="md:hidden border-t border-[#EEF4FB] bg-[#F8FBFF] px-3 py-1.5">
+        <div className="md:hidden border-t border-[#EEF4FB] bg-primary-soft px-3 py-1.5">
           <div
             role="tablist"
             aria-label={copy.viewSwitchAria}
-            className="grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-white border border-[#DCE8F6]"
+            className="grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-white border border-primary-line"
           >
             <button
               type="button"
@@ -1691,7 +1691,7 @@ export function ResumeEditorPage({
                             key={kw}
                             type="button"
                             onClick={() => handleInsertSkill(kw)}
-                            className="inline-flex items-center gap-1 min-h-[44px] px-3 py-1.5 rounded-xl bg-white border border-[#C5DDF7] hover:border-[#2F73BF] hover:bg-[#F8FBFF] text-[#1E4E8C] text-xs font-semibold cursor-pointer transition-colors"
+                            className="inline-flex items-center gap-1 min-h-[44px] px-3 py-1.5 rounded-xl bg-white border border-[#C5DDF7] hover:border-[#2F73BF] hover:bg-primary-soft text-[#1E4E8C] text-xs font-semibold cursor-pointer transition-colors"
                           >
                             <Plus className="w-3.5 h-3.5 text-[#2F73BF] shrink-0" aria-hidden="true" />
                             <span>{kw}</span>
@@ -1702,7 +1702,7 @@ export function ResumeEditorPage({
                         <button
                           type="button"
                           onClick={handleCopyMissing}
-                          className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#2F73BF] text-[#1E4E8C] text-xs font-semibold cursor-pointer transition-colors"
+                          className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl bg-white border border-primary-line hover:border-[#2F73BF] text-[#1E4E8C] text-xs font-semibold cursor-pointer transition-colors"
                         >
                           {copiedTargetKeywords ? (
                             <Check className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
@@ -1723,11 +1723,11 @@ export function ResumeEditorPage({
             })()}
 
             {/* Draft Utility Row */}
-            <div className="flex flex-wrap items-center gap-2 bg-white rounded-2xl border border-[#E2ECF7] p-3">
+            <div className="flex flex-wrap items-center gap-2 bg-white rounded-2xl border border-primary-line p-3">
               <button
                 type="button"
                 onClick={handleLoadSample}
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-xs font-semibold cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#EAF3FC] hover:bg-primary-tint text-[#1E4E8C] text-xs font-semibold cursor-pointer transition-colors"
               >
                 <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{copy.loadSampleBtn}</span>
@@ -1735,7 +1735,7 @@ export function ResumeEditorPage({
               <button
                 type="button"
                 onClick={handleStartFresh}
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-[#1E4E8C] text-xs font-semibold cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-white border border-primary-line hover:border-[#4A90D9] text-[#1E4E8C] text-xs font-semibold cursor-pointer transition-colors"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{copy.startFreshBtn}</span>
@@ -1764,7 +1764,7 @@ export function ResumeEditorPage({
             <div className="lg:hidden">{renderCompactDesignBar()}</div>
 
             {/* Full Desktop Design Toolbar (1024px+ unchanged) */}
-            <div className="hidden lg:flex bg-white rounded-2xl border border-[#DCE8F6] p-3 flex-wrap items-center justify-between gap-3 print:hidden">
+            <div className="hidden lg:flex bg-white rounded-2xl border border-primary-line p-3 flex-wrap items-center justify-between gap-3 print:hidden">
               <div className="flex flex-wrap items-center gap-2.5">
                 {/* Template Picker Popover */}
                 <div className="relative" ref={templatePopoverRef}>
@@ -1772,7 +1772,7 @@ export function ResumeEditorPage({
                     type="button"
                     onClick={() => setTemplatePopoverOpen((v) => !v)}
                     aria-expanded={templatePopoverOpen}
-                    className="inline-flex items-center gap-2 min-h-[44px] px-3 py-1.5 rounded-xl bg-[#EAF3FC] border border-[#D3E4F6] hover:border-[#2F73BF] text-xs font-semibold text-[#1E4E8C] cursor-pointer transition-colors"
+                    className="inline-flex items-center gap-2 min-h-[44px] px-3 py-1.5 rounded-xl bg-[#EAF3FC] border border-primary-line hover:border-[#2F73BF] text-xs font-semibold text-[#1E4E8C] cursor-pointer transition-colors"
                   >
                     <LayoutTemplate className="w-4 h-4 text-[#2F73BF]" aria-hidden="true" />
                     <span>
@@ -1782,7 +1782,7 @@ export function ResumeEditorPage({
                   </button>
 
                   {templatePopoverOpen && (
-                    <div className="absolute left-0 top-full mt-2 w-72 sm:w-80 max-h-[70vh] overflow-y-auto rounded-2xl bg-white border border-[#DCE8F6] shadow-[0_14px_36px_rgba(30,78,140,0.18)] p-3 z-50">
+                    <div className="absolute left-0 top-full mt-2 w-72 sm:w-80 max-h-[70vh] overflow-y-auto rounded-2xl bg-white border border-primary-line shadow-[0_14px_36px_rgba(30,78,140,0.18)] p-3 z-50">
                       <div className="grid grid-cols-3 gap-2">
                         {templateOptions.map((tpl) => {
                           const active = cv.template === tpl.id;
@@ -1797,7 +1797,7 @@ export function ResumeEditorPage({
                               className={`p-1.5 rounded-xl border text-left cursor-pointer transition-all ${
                                 active
                                   ? 'border-[#2F73BF] bg-[#EAF3FC] ring-2 ring-[#2F73BF]/50'
-                                  : 'border-[#E2ECF7] hover:border-[#4A90D9] bg-white'
+                                  : 'border-primary-line hover:border-[#4A90D9] bg-white'
                               }`}
                             >
                               <TemplateMiniThumb template={tpl.id} />
@@ -1820,7 +1820,7 @@ export function ResumeEditorPage({
                       onClick={() => setColorPopoverOpen((v) => !v)}
                       aria-expanded={colorPopoverOpen}
                       aria-label={copy.accentAria}
-                      className="inline-flex items-center gap-2 min-h-[44px] px-3 py-1.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#2F73BF] text-xs font-semibold text-[#1E4E8C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-2 min-h-[44px] px-3 py-1.5 rounded-xl bg-white border border-primary-line hover:border-[#2F73BF] text-xs font-semibold text-[#1E4E8C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] cursor-pointer transition-colors"
                     >
                       <span
                         className="w-4 h-4 rounded-full border border-black/15 shrink-0"
@@ -1832,7 +1832,7 @@ export function ResumeEditorPage({
                     </button>
 
                     {colorPopoverOpen && (
-                      <div className="absolute left-0 top-full mt-2 w-72 rounded-2xl bg-white border border-[#DCE8F6] shadow-[0_14px_36px_rgba(30,78,140,0.18)] p-3.5 z-50 space-y-3.5">
+                      <div className="absolute left-0 top-full mt-2 w-72 rounded-2xl bg-white border border-primary-line shadow-[0_14px_36px_rgba(30,78,140,0.18)] p-3.5 z-50 space-y-3.5">
                         <div>
                           <p className="text-[11px] font-bold uppercase tracking-wide text-[#5B6B7E] mb-2">
                             {ed.colorPaletteLabel}
@@ -1891,7 +1891,7 @@ export function ResumeEditorPage({
                                   setCv((prev) => ({ ...prev, accentHex: next }));
                                 }
                               }}
-                              className="w-11 h-11 p-1 rounded-xl border border-[#DCE8F6] bg-white cursor-pointer shrink-0"
+                              className="w-11 h-11 p-1 rounded-xl border border-primary-line bg-white cursor-pointer shrink-0"
                             />
                             <input
                               type="text"
@@ -1913,7 +1913,7 @@ export function ResumeEditorPage({
                               className={`flex-1 min-w-0 min-h-[44px] px-3 py-2 rounded-xl border text-xs font-mono uppercase focus:outline-none ${
                                 hexInvalid
                                   ? 'border-rose-400 bg-rose-50 text-rose-900'
-                                  : 'border-[#DCE8F6] bg-[#F8FBFF] text-[#1F2A37] focus:border-[#2F73BF] focus:bg-white'
+                                  : 'border-primary-line bg-primary-soft text-[#1F2A37] focus:border-[#2F73BF] focus:bg-white'
                               }`}
                             />
                           </div>
@@ -1933,7 +1933,7 @@ export function ResumeEditorPage({
                               }));
                               setColorPopoverOpen(false);
                             }}
-                            className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-[#1E4E8C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] cursor-pointer transition-colors"
+                            className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-primary-soft hover:bg-[#EAF3FC] border border-primary-line text-xs font-semibold text-[#1E4E8C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] cursor-pointer transition-colors"
                           >
                             {ed.resetColorBtn}
                           </button>
@@ -1949,7 +1949,7 @@ export function ResumeEditorPage({
                     onClick={() => setFontPopoverOpen((v) => !v)}
                     aria-expanded={fontPopoverOpen}
                     aria-label={ed.fontPickerAria}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#2F73BF] text-xs font-semibold text-[#1E4E8C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] cursor-pointer transition-colors"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl bg-white border border-primary-line hover:border-[#2F73BF] text-xs font-semibold text-[#1E4E8C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] cursor-pointer transition-colors"
                   >
                     <Type className="w-3.5 h-3.5 text-[#2F73BF] shrink-0" aria-hidden="true" />
                     <span className="max-w-[110px] truncate">
@@ -1961,7 +1961,7 @@ export function ResumeEditorPage({
                   </button>
 
                   {fontPopoverOpen && (
-                    <div className="absolute left-0 top-full mt-2 w-80 max-h-[68vh] overflow-y-auto rounded-2xl bg-white border border-[#DCE8F6] shadow-[0_14px_36px_rgba(30,78,140,0.18)] p-3 z-50 space-y-2">
+                    <div className="absolute left-0 top-full mt-2 w-80 max-h-[68vh] overflow-y-auto rounded-2xl bg-white border border-primary-line shadow-[0_14px_36px_rgba(30,78,140,0.18)] p-3 z-50 space-y-2">
                       <p className="text-[11px] font-bold uppercase tracking-wide text-[#5B6B7E]">
                         {ed.fontFamilyLabel}
                       </p>
@@ -1974,7 +1974,7 @@ export function ResumeEditorPage({
               <div className="flex flex-wrap items-center gap-2">
                 {/* Font Size Stepper + Slider/Chips Popover */}
                 <div className="relative" ref={sizePopoverRef}>
-                  <div className="inline-flex items-center p-0.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6]">
+                  <div className="inline-flex items-center p-0.5 rounded-xl bg-primary-soft border border-primary-line">
                     <button
                       type="button"
                       onClick={() => handleSetFontSizePt(activeFontSizePt - CV_FONT_SIZE_STEP)}
@@ -2005,7 +2005,7 @@ export function ResumeEditorPage({
                   </div>
 
                   {sizePopoverOpen && (
-                    <div className="absolute right-0 top-full mt-2 w-72 rounded-2xl bg-white border border-[#DCE8F6] shadow-[0_14px_36px_rgba(30,78,140,0.18)] p-3.5 z-50 space-y-2.5">
+                    <div className="absolute right-0 top-full mt-2 w-72 rounded-2xl bg-white border border-primary-line shadow-[0_14px_36px_rgba(30,78,140,0.18)] p-3.5 z-50 space-y-2.5">
                       <p className="text-[11px] font-bold uppercase tracking-wide text-[#5B6B7E]">
                         {ed.fontSizeLabel}
                       </p>
@@ -2015,7 +2015,7 @@ export function ResumeEditorPage({
                 </div>
 
                 {/* Line Spacing */}
-                <div className="inline-flex p-0.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6]">
+                <div className="inline-flex p-0.5 rounded-xl bg-primary-soft border border-primary-line">
                   {(['compact', 'normal', 'relaxed'] as CvLineSpacing[]).map((sp) => (
                     <button
                       key={sp}
@@ -2048,7 +2048,7 @@ export function ResumeEditorPage({
                   className={`inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] transition-colors ${
                     cv.personal.showPhoto
                       ? 'bg-[#EAF3FC] border-[#2F73BF]/40 text-[#1E4E8C]'
-                      : 'bg-white border-[#DCE8F6] text-[#5B6B7E]'
+                      : 'bg-white border-primary-line text-[#5B6B7E]'
                   }`}
                 >
                   {cv.personal.showPhoto ? (
@@ -2064,7 +2064,7 @@ export function ResumeEditorPage({
             {/* Soft #EAF3FC Preview Canvas with Zoom & Stacked A4 Pages */}
             <div
               ref={previewCanvasRef}
-              className="rounded-2xl border border-[#D3E4F6] bg-[#EAF3FC] p-2 lg:p-5 space-y-2 lg:space-y-4 print:border-0 print:bg-white print:p-0"
+              className="rounded-2xl border border-primary-line bg-[#EAF3FC] p-2 lg:p-5 space-y-2 lg:space-y-4 print:border-0 print:bg-white print:p-0"
             >
               {/* Compact Zoom & Page Bar (Phones & Tablets < 1024px) */}
               <div className="lg:hidden">{renderCompactZoomBar(currentPage)}</div>
@@ -2078,7 +2078,7 @@ export function ResumeEditorPage({
                   )}
                 </span>
 
-                <div className="inline-flex items-center gap-1 bg-white/90 border border-[#D3E4F6] rounded-xl p-1">
+                <div className="inline-flex items-center gap-1 bg-white/90 border border-primary-line rounded-xl p-1">
                   <button
                     type="button"
                     onClick={() => {
@@ -2172,11 +2172,11 @@ export function ResumeEditorPage({
           className="fixed inset-0 z-[60] flex flex-col bg-[#EAF3FC] cv-sheet-slide-up print:hidden"
         >
           {/* Sheet Header */}
-          <div className="shrink-0 bg-white border-b border-[#DCE8F6] px-3 py-2 flex items-center justify-between gap-2">
+          <div className="shrink-0 bg-white border-b border-primary-line px-3 py-2 flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={closePreviewSheet}
-              className="inline-flex items-center justify-center min-h-[44px] px-3 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-xs font-semibold cursor-pointer shrink-0 transition-colors"
+              className="inline-flex items-center justify-center min-h-[44px] px-3 rounded-xl bg-[#EAF3FC] hover:bg-primary-tint text-[#1E4E8C] text-xs font-semibold cursor-pointer shrink-0 transition-colors"
             >
               {ed.doneBtn}
             </button>
@@ -2210,7 +2210,7 @@ export function ResumeEditorPage({
               </button>
 
               {sheetDownloadMenuOpen && (
-                <div className="absolute right-0 top-full mt-2 w-64 rounded-2xl bg-white border border-[#DCE8F6] shadow-[0_12px_32px_rgba(30,78,140,0.18)] p-2 z-50 space-y-1">
+                <div className="absolute right-0 top-full mt-2 w-64 rounded-2xl bg-white border border-primary-line shadow-[0_12px_32px_rgba(30,78,140,0.18)] p-2 z-50 space-y-1">
                   {renderDownloadMenuItems(() => setSheetDownloadMenuOpen(false))}
                 </div>
               )}
@@ -2240,7 +2240,7 @@ export function ResumeEditorPage({
               <button
                 type="button"
                 onClick={() => setAllMatchesModalOpen(true)}
-                className="w-full min-h-[48px] px-4 py-2.5 rounded-2xl bg-white border border-[#DCE8F6] hover:border-[#2F73BF] flex items-center justify-between gap-2 text-left shadow-xs cursor-pointer"
+                className="w-full min-h-[48px] px-4 py-2.5 rounded-2xl bg-white border border-primary-line hover:border-[#2F73BF] flex items-center justify-between gap-2 text-left shadow-xs cursor-pointer"
               >
                 <span className="inline-flex items-center gap-2 text-xs font-bold text-[#1E4E8C]">
                   <Briefcase className="w-4 h-4 text-[#2F73BF] shrink-0" aria-hidden="true" />
@@ -2320,7 +2320,7 @@ export function ResumeEditorPage({
                         className={`p-2 rounded-xl border text-left cursor-pointer transition-all min-h-[44px] ${
                           active
                             ? 'border-[#2F73BF] bg-[#EAF3FC] ring-2 ring-[#2F73BF]/50'
-                            : 'border-[#E2ECF7] hover:border-[#4A90D9] bg-white'
+                            : 'border-primary-line hover:border-[#4A90D9] bg-white'
                         }`}
                       >
                         <TemplateMiniThumb template={tpl.id} />
@@ -2394,7 +2394,7 @@ export function ResumeEditorPage({
                               setCv((prev) => ({ ...prev, accentHex: next }));
                             }
                           }}
-                          className="w-12 h-12 p-1 rounded-xl border border-[#DCE8F6] bg-white cursor-pointer shrink-0"
+                          className="w-12 h-12 p-1 rounded-xl border border-primary-line bg-white cursor-pointer shrink-0"
                         />
                         <input
                           type="text"
@@ -2416,7 +2416,7 @@ export function ResumeEditorPage({
                           className={`flex-1 min-w-0 min-h-[44px] px-3 py-2 rounded-xl border text-sm font-mono uppercase focus:outline-none ${
                             hexInvalid
                               ? 'border-rose-400 bg-rose-50 text-rose-900'
-                              : 'border-[#DCE8F6] bg-[#F8FBFF] text-[#1F2A37] focus:border-[#2F73BF] focus:bg-white'
+                              : 'border-primary-line bg-primary-soft text-[#1F2A37] focus:border-[#2F73BF] focus:bg-white'
                           }`}
                         />
                       </div>
@@ -2436,7 +2436,7 @@ export function ResumeEditorPage({
                           }));
                           setActiveBottomSheet(null);
                         }}
-                        className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-[#1E4E8C] cursor-pointer transition-colors"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-primary-soft hover:bg-[#EAF3FC] border border-primary-line text-xs font-semibold text-[#1E4E8C] cursor-pointer transition-colors"
                       >
                         {ed.resetColorBtn}
                       </button>
@@ -2469,7 +2469,7 @@ export function ResumeEditorPage({
                           className={`min-h-[44px] px-3 py-2 rounded-xl border text-sm font-semibold cursor-pointer transition-colors ${
                             lineSpacing === sp
                               ? 'bg-[#EAF3FC] border-[#2F73BF] text-[#1E4E8C]'
-                              : 'bg-white border-[#DCE8F6] text-[#5B6B7E]'
+                              : 'bg-white border-primary-line text-[#5B6B7E]'
                           }`}
                         >
                           {sp === 'compact'
@@ -2505,7 +2505,7 @@ export function ResumeEditorPage({
                     className={`w-full flex items-center justify-between min-h-[48px] px-4 py-2.5 rounded-xl border text-sm font-semibold cursor-pointer transition-colors ${
                       cv.personal.showPhoto
                         ? 'bg-[#EAF3FC] border-[#2F73BF] text-[#1E4E8C]'
-                        : 'bg-white border-[#DCE8F6] text-[#1F2A37]'
+                        : 'bg-white border-primary-line text-[#1F2A37]'
                     }`}
                   >
                     <span className="inline-flex items-center gap-2">

@@ -133,14 +133,14 @@ export function ResumeSamplesSubTab({
   return (
     <div className="space-y-4">
       {/* Selector & Save Bar */}
-      <div className="bg-white rounded-2xl border border-[#E2ECF7] p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white rounded-2xl border border-primary-line p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <div>
             <label className="block text-[11px] font-semibold text-[#5B6B7E] mb-1">Sector</label>
             <select
               value={sectorId}
               onChange={(e) => setSectorId(e.target.value as CvSectorId)}
-              className="min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm bg-white"
+              className="min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-sm bg-white"
             >
               {CV_SECTORS.map((sec) => (
                 <option key={sec.id} value={sec.id}>
@@ -153,7 +153,7 @@ export function ResumeSamplesSubTab({
 
           <div>
             <span className="block text-[11px] font-semibold text-[#5B6B7E] mb-1">Language</span>
-            <div className="inline-flex items-center p-1 rounded-xl bg-[#F2F7FD] border border-[#E2ECF7]">
+            <div className="inline-flex items-center p-1 rounded-xl bg-[#F2F7FD] border border-primary-line">
               {(['en', 'ne'] as const).map((l) => (
                 <button
                   key={l}
@@ -209,7 +209,7 @@ export function ResumeSamplesSubTab({
         <div className="xl:col-span-6">
           <CvFormEditor cv={cv} onChange={handleCvChange} hydrated disablePhotoUpload />
         </div>
-        <div className="xl:col-span-6 bg-[#EAF3FC] rounded-2xl border border-[#DCEBFA] p-4 space-y-2.5 xl:sticky xl:top-4">
+        <div className="xl:col-span-6 bg-[#EAF3FC] rounded-2xl border border-primary-line p-4 space-y-2.5 xl:sticky xl:top-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wide text-[#1E4E8C]">
               Live Sample Preview ({sectorId} · {sampleLang.toUpperCase()})

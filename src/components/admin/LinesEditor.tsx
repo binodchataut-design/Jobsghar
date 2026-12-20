@@ -54,14 +54,14 @@ export function LinesEditor({
               onChange={(e) => handleLineChange(idx, e.target.value)}
               placeholder={`${placeholder} #${idx + 1}`}
               aria-label={`${label} line ${idx + 1}`}
-              className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm text-[#1F2A37] placeholder:text-muted focus:outline-none focus:border-primary-hover focus:bg-white"
+              className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm text-[#1F2A37] placeholder:text-muted focus:outline-none focus:border-primary-hover focus:bg-white"
             />
             <button
               type="button"
               onClick={() => handleRemove(idx)}
               title="Remove line"
               aria-label={`Remove line ${idx + 1}`}
-              className="w-10 h-10 shrink-0 inline-flex items-center justify-center rounded-xl border border-[#DCE8F6] text-muted hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition-colors cursor-pointer"
+              className="w-10 h-10 shrink-0 inline-flex items-center justify-center rounded-xl border border-primary-line text-muted hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition-colors cursor-pointer"
             >
               <Trash2 className="w-4 h-4" />
             </button>

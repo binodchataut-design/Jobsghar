@@ -69,10 +69,13 @@ export function SectionHeading({
         <h2 className={`section-title ${titleColorClass} ${langClass}`}>{title}</h2>
         <span
           aria-hidden="true"
-          className={`section-underline block mt-2 h-[3px] w-12 rounded-full bg-[#F5A623] origin-left transition-transform duration-500 ease-out ${
+          className={`section-underline flex items-center gap-1.5 mt-2 origin-left transition-transform duration-500 ease-out ${
             drawn ? 'scale-x-100' : 'scale-x-0'
           }`}
-        />
+        >
+          <span className="h-[3px] w-10 rounded-full bg-primary" />
+          <span className="h-[3px] w-2.5 rounded-full bg-accent" />
+        </span>
         {subtitle && <p className={`${SECTION_SUBTITLE_CLASS} mt-2 ${langClass}`}>{subtitle}</p>}
       </div>
 

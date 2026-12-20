@@ -134,7 +134,7 @@ export function BlogListPage({
             className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold active:scale-[0.98] transition-all ${
               !activeCategory
                 ? 'bg-primary-dark text-white'
-                : 'bg-white border border-[#E2ECF7] text-primary-dark hover:bg-primary-soft'
+                : 'bg-white border border-primary-line text-primary-dark hover:bg-primary-soft'
             }`}
           >
             {copy.allArticles}
@@ -149,7 +149,7 @@ export function BlogListPage({
                 className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold active:scale-[0.98] transition-all ${
                   selected
                     ? 'bg-primary-dark text-white'
-                    : 'bg-white border border-[#E2ECF7] text-primary-dark hover:bg-primary-soft'
+                    : 'bg-white border border-primary-line text-primary-dark hover:bg-primary-soft'
                 }`}
               >
                 {translateBlogCategory(cat, lang)}
@@ -263,7 +263,7 @@ export function BlogListPage({
                           </p>
                         </div>
 
-                        <div className="pt-3 border-t border-[#E2ECF7] flex items-center justify-between text-[13px] text-muted">
+                        <div className="pt-3 border-t border-primary-line flex items-center justify-between text-[13px] text-muted">
                           <span className="inline-flex items-center gap-1.5 tabular-nums">
                             <Calendar
                               className="w-4 h-4 text-primary"

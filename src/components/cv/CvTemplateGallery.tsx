@@ -164,7 +164,7 @@ const CvMiniA4Preview = React.memo(function CvMiniA4Preview({
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="relative w-full aspect-[1/1.414] rounded-xl bg-white border border-[#DCE8F6] overflow-hidden pointer-events-none select-none shadow-[0_2px_10px_rgba(30,78,140,0.06)] [content-visibility:auto]"
+      className="relative w-full aspect-[1/1.414] rounded-xl bg-white border border-primary-line overflow-hidden pointer-events-none select-none shadow-[0_2px_10px_rgba(30,78,140,0.06)] [content-visibility:auto]"
     >
       {previewCv ? (
         <div
@@ -220,7 +220,7 @@ const CvMiniA4Preview = React.memo(function CvMiniA4Preview({
           )}
           <div className="flex-1 space-y-2.5 pt-1">
             <div className="h-2.5 w-2/3 rounded bg-[#1E4E8C]/25" />
-            <div className="h-1.5 w-1/2 rounded bg-[#DCEBFA]" />
+            <div className="h-1.5 w-1/2 rounded bg-primary-tint" />
             <div className="h-px w-full bg-[#E2ECF7]" />
             <div className="space-y-1.5 pt-1">
               <div className="h-1.5 w-full rounded bg-[#EAF3FC]" />
@@ -430,7 +430,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
           className={`h-full flex flex-col bg-white rounded-2xl border p-4 shadow-[0_4px_18px_rgba(30,78,140,0.06)] transition-all duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 ${
             isSelected
               ? 'border-[#2F73BF] ring-2 ring-[#2F73BF]/85 shadow-[0_8px_24px_rgba(47,115,191,0.14)]'
-              : 'border-[#E2ECF7] hover:border-[#B8D4F2] hover:shadow-[0_8px_24px_rgba(30,78,140,0.1)]'
+              : 'border-primary-line hover:border-[#B8D4F2] hover:shadow-[0_8px_24px_rgba(30,78,140,0.1)]'
           }`}
         >
           {/* Top status badge strip (Selected / Loksewa or custom badge) */}
@@ -547,7 +547,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
               <div className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5 text-xs text-[#5B6B7E]">
                 <span className={`truncate max-w-[60%] ${nepaliClass}`}>{jobTitle}</span>
                 <span
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-[#E2ECF7] bg-[#F8FBFF] text-[#5B6B7E] font-medium ${nepaliClass}`}
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-primary-line bg-primary-soft text-[#5B6B7E] font-medium ${nepaliClass}`}
                 >
                   {effectiveWithPhoto ? (
                     <Image className="w-3 h-3 text-[#2F73BF]" aria-hidden="true" />
@@ -620,7 +620,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={`tpl-skeleton-${idx}`}
-          className="h-full flex flex-col bg-white rounded-2xl border border-[#E2ECF7] p-4 shadow-[0_4px_18px_rgba(30,78,140,0.04)] animate-pulse motion-reduce:animate-none"
+          className="h-full flex flex-col bg-white rounded-2xl border border-primary-line p-4 shadow-[0_4px_18px_rgba(30,78,140,0.04)] animate-pulse motion-reduce:animate-none"
         >
           <div className="bg-[#F6FAFE] rounded-xl p-2.5 border border-[#EAF3FC]">
             <div className="w-full aspect-[794/1123] rounded-md bg-[#EBF3FC]" />
@@ -634,7 +634,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
             </div>
           </div>
           <div className="mt-4 pt-3 border-t border-[#EEF4FB] flex items-center gap-2">
-            <div className="h-11 flex-1 rounded-xl bg-[#DCEBFA]" />
+            <div className="h-11 flex-1 rounded-xl bg-primary-tint" />
             <div className="h-11 w-20 rounded-xl bg-[#EEF4FB]" />
           </div>
         </div>
@@ -683,7 +683,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
             className={`group relative overflow-hidden text-left rounded-xl px-4 py-3 border transition-all duration-200 motion-reduce:transition-none cursor-pointer min-h-[58px] shadow-[0_2px_8px_rgba(30,78,140,0.04)] hover:shadow-[0_10px_24px_rgba(30,78,140,0.09)] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${
               groupFilter === 'government'
                 ? 'bg-[#FFFDF8] border-[#2F73BF] ring-1 ring-[#2F73BF]/35'
-                : 'bg-white border-[#DCE8F6] hover:border-[#F5A623]/65'
+                : 'bg-white border-primary-line hover:border-[#F5A623]/65'
             }`}
           >
             <span
@@ -756,12 +756,12 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
             className={`group relative overflow-hidden text-left rounded-xl px-4 py-3 border transition-all duration-200 motion-reduce:transition-none cursor-pointer min-h-[58px] shadow-[0_2px_8px_rgba(30,78,140,0.04)] hover:shadow-[0_10px_24px_rgba(30,78,140,0.09)] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${
               groupFilter === 'modern'
                 ? 'bg-[#F4F9FF] border-[#2F73BF] ring-1 ring-[#2F73BF]/35'
-                : 'bg-white border-[#DCE8F6] hover:border-[#2F73BF]/60'
+                : 'bg-white border-primary-line hover:border-[#2F73BF]/60'
             }`}
           >
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute -right-5 -top-5 w-24 h-24 rounded-full bg-[#DCEBFA]/85 transition-all duration-300 motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${
+              className={`pointer-events-none absolute -right-5 -top-5 w-24 h-24 rounded-full bg-primary-tint/85 transition-all duration-300 motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${
                 groupFilter === 'modern'
                   ? 'opacity-90 scale-110'
                   : 'opacity-50 group-hover:opacity-95 group-hover:scale-125'
@@ -805,7 +805,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
                 ) : (
                   <span
                     aria-hidden="true"
-                    className="hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#F4F8FD] text-[#5B6B7E] group-hover:bg-[#EAF3FC] group-hover:text-[#1E4E8C] group-hover:translate-x-0.5 transition-all duration-200 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 shrink-0"
+                    className="hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-soft text-[#5B6B7E] group-hover:bg-[#EAF3FC] group-hover:text-[#1E4E8C] group-hover:translate-x-0.5 transition-all duration-200 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 shrink-0"
                   >
                     <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
                   </span>
@@ -823,7 +823,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
       {/* GROUP 1 (FIRST): Lok Sewa & Government */}
       {(groupFilter === 'all' || groupFilter === 'government') && (
         <div id="cv-gov-group-section" className="space-y-4 scroll-mt-24">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#E2ECF7] pb-3">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-primary-line pb-3">
             <div className="space-y-1">
               <h3 className={`font-heading text-lg sm:text-xl font-bold text-[#1E4E8C] ${nepaliClass}`}>
                 {resolvedGovTitle}
@@ -853,7 +853,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
       {/* GROUP 2 (SECOND): Modern & Professional */}
       {(groupFilter === 'all' || groupFilter === 'modern') && (
         <div id="cv-modern-group-section" className="space-y-5 scroll-mt-24">
-          <div className="border-b border-[#E2ECF7] pb-3 space-y-1">
+          <div className="border-b border-primary-line pb-3 space-y-1">
             <h3 className={`font-heading text-lg sm:text-xl font-bold text-[#1E4E8C] ${nepaliClass}`}>
               {resolvedModernTitle}
             </h3>
@@ -876,7 +876,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
                 className={`min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${nepaliClass} ${
                   selectedSector === 'all'
                     ? 'bg-[#1E4E8C] text-white shadow-xs'
-                    : 'bg-white border border-[#E2ECF7] text-[#1F2A37] hover:border-[#2F73BF] hover:bg-[#EAF3FC]/50'
+                    : 'bg-white border border-primary-line text-[#1F2A37] hover:border-[#2F73BF] hover:bg-[#EAF3FC]/50'
                 }`}
               >
                 {g.allSectors}
@@ -894,7 +894,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
                     className={`min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${nepaliClass} ${
                       active
                         ? 'bg-[#1E4E8C] text-white shadow-xs'
-                        : 'bg-white border border-[#E2ECF7] text-[#1F2A37] hover:border-[#2F73BF] hover:bg-[#EAF3FC]/50'
+                        : 'bg-white border border-primary-line text-[#1F2A37] hover:border-[#2F73BF] hover:bg-[#EAF3FC]/50'
                     }`}
                   >
                     {label}
@@ -906,7 +906,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
             <div
               role="group"
               aria-label={g.photoFilterAria}
-              className="inline-flex items-center p-1 rounded-xl bg-[#EAF3FC] border border-[#DCEBFA] shrink-0 self-start lg:self-auto"
+              className="inline-flex items-center p-1 rounded-xl bg-[#EAF3FC] border border-primary-line shrink-0 self-start lg:self-auto"
             >
               <button
                 type="button"

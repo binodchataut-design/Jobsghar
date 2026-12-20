@@ -8,7 +8,7 @@ export function JobCardSkeletonGrid({ count = 6 }: { count?: number }) {
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className="bg-white rounded-2xl p-5 sm:p-6 border border-[#E2ECF7] space-y-4"
+          className="glass-card rounded-2xl p-5 sm:p-6 space-y-4"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3.5 flex-1">
@@ -40,7 +40,7 @@ export function TenderRowSkeletonList({ count = 5 }: { count?: number }) {
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className="bg-white rounded-2xl p-5 sm:p-6 border border-[#E2ECF7] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
+          className="glass-card rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
         >
           <div className="flex-1 space-y-2.5">
             <div className="flex items-center gap-2">
@@ -51,7 +51,7 @@ export function TenderRowSkeletonList({ count = 5 }: { count?: number }) {
             <div className="h-4 w-2/5 rounded-lg skeleton-shimmer" />
           </div>
 
-          <div className="flex flex-col lg:items-end gap-2 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-[#E2ECF7]">
+          <div className="flex flex-col lg:items-end gap-2 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-primary-line">
             <div className="h-4 w-44 rounded-lg skeleton-shimmer" />
             <div className="h-4 w-48 rounded-lg skeleton-shimmer" />
           </div>

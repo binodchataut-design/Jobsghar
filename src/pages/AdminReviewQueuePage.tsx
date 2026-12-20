@@ -565,7 +565,7 @@ export function AdminReviewQueuePage({
   if (!user) {
     return (
       <div className="max-w-lg mx-auto px-4 py-16">
-        <div className="bg-white rounded-2xl border border-[#DCE8F6] p-8 text-center space-y-4 shadow-sm">
+        <div className="bg-white rounded-2xl border border-primary-line p-8 text-center space-y-4 shadow-sm">
           <ShieldCheck className="w-10 h-10 text-primary-dark mx-auto" />
           <h1 className="font-heading text-xl font-bold text-primary-dark">
             Newsroom Review Queue (Admin Only)
@@ -594,12 +594,12 @@ export function AdminReviewQueuePage({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
       {/* Header Bar */}
-      <div className="bg-white rounded-2xl border border-[#DCE8F6] p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-2xs">
+      <div className="bg-white rounded-2xl border border-primary-line p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-2xs">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <Link
               to="/admin"
-              className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1 rounded-lg bg-primary-soft text-primary-dark text-xs font-semibold hover:bg-[#DCEBFA]"
+              className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1 rounded-lg bg-primary-soft text-primary-dark text-xs font-semibold hover:bg-primary-tint"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Admin</span>
@@ -643,7 +643,7 @@ export function AdminReviewQueuePage({
               setImportError('');
               setImportModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-[#DCEBFA] border border-[#D4E6FA] text-primary-dark text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint border border-[#D4E6FA] text-primary-dark text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
           >
             <Upload className="w-4 h-4" />
             <span>Import Draft JSON</span>
@@ -653,7 +653,7 @@ export function AdminReviewQueuePage({
             type="button"
             disabled={loading}
             onClick={() => void loadDrafts()}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#F8FBFF] border border-[#DCE8F6] text-primary-dark text-xs sm:text-sm font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-primary-soft border border-primary-line text-primary-dark text-xs sm:text-sm font-semibold cursor-pointer"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -699,12 +699,12 @@ export function AdminReviewQueuePage({
       )}
 
       {/* Collapsible Configured Agent Sources Panel */}
-      <div className="bg-white rounded-2xl border border-[#DCE8F6] overflow-hidden shadow-2xs">
+      <div className="bg-white rounded-2xl border border-primary-line overflow-hidden shadow-2xs">
         <button
           type="button"
           aria-expanded={sourcesPanelOpen}
           onClick={() => setSourcesPanelOpen((prev) => !prev)}
-          className="w-full px-4 sm:px-5 py-3 flex items-center justify-between gap-3 text-left hover:bg-[#F8FBFF] cursor-pointer transition-colors"
+          className="w-full px-4 sm:px-5 py-3 flex items-center justify-between gap-3 text-left hover:bg-primary-soft cursor-pointer transition-colors"
         >
           <div className="flex flex-wrap items-center gap-2">
             <Globe className="w-4 h-4 text-primary shrink-0" />
@@ -734,7 +734,7 @@ export function AdminReviewQueuePage({
                 {
                   tier: 2 as const,
                   heading: 'Tier 2: Top 10 Nepali Job Portals',
-                  badgeClass: 'bg-primary-soft text-primary-dark border-[#DCEBFA]',
+                  badgeClass: 'bg-primary-soft text-primary-dark border-primary-line',
                 },
                 {
                   tier: 3 as const,
@@ -827,7 +827,7 @@ export function AdminReviewQueuePage({
       {/* Filter Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         {/* Content Type Tabs */}
-        <div className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-[#F2F7FD] border border-[#E2ECF7] overflow-x-auto">
+        <div className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-[#F2F7FD] border border-primary-line overflow-x-auto">
           {(
             [
               { id: 'all', label: `All (${counts.all})`, icon: Inbox },
@@ -854,7 +854,7 @@ export function AdminReviewQueuePage({
 
         {/* Confidence & Status Filters */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center p-1 rounded-xl bg-white border border-[#DCE8F6]">
+          <div className="inline-flex items-center p-1 rounded-xl bg-white border border-primary-line">
             {(['all', 'green', 'yellow', 'red'] as const).map((c) => (
               <button
                 key={c}
@@ -875,7 +875,7 @@ export function AdminReviewQueuePage({
             aria-label="Filter by review status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'all' | DraftStatus)}
-            className="min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] bg-white text-xs font-semibold text-[#1F2A37]"
+            className="min-h-[44px] px-3 py-2 rounded-xl border border-primary-line bg-white text-xs font-semibold text-[#1F2A37]"
           >
             <option value="pending">Pending Review</option>
             <option value="approved">Approved</option>
@@ -887,7 +887,7 @@ export function AdminReviewQueuePage({
 
       {/* Main Split Workspace */}
       {filteredDrafts.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#E2ECF7] p-10 text-center space-y-3">
+        <div className="bg-white rounded-2xl border border-primary-line p-10 text-center space-y-3">
           <Sparkles className="w-8 h-8 text-primary mx-auto" />
           <h2 className="font-heading text-lg font-bold text-primary-dark">
             No drafts match these filters
@@ -900,7 +900,7 @@ export function AdminReviewQueuePage({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Left Queue List with Bulk Select */}
           <div className="lg:col-span-4 space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] px-3 py-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary-line bg-primary-soft px-3 py-2">
               <label className="inline-flex items-center gap-2 min-h-[36px] text-xs font-semibold text-primary-dark cursor-pointer select-none">
                 <input
                   type="checkbox"
@@ -936,7 +936,7 @@ export function AdminReviewQueuePage({
                     className={`rounded-2xl border p-3.5 transition-all flex items-start gap-2.5 ${
                       active
                         ? 'bg-primary-soft border-primary ring-2 ring-primary/30'
-                        : 'bg-white border-[#E2ECF7] hover:border-primary-line'
+                        : 'bg-white border-primary-line hover:border-primary-line'
                     }`}
                   >
                     <label
@@ -956,7 +956,7 @@ export function AdminReviewQueuePage({
                       className="min-w-0 flex-1 text-left space-y-2 cursor-pointer"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="px-2 py-0.5 rounded-md bg-white border border-[#DCE8F6] text-[11px] font-bold uppercase text-primary-dark">
+                        <span className="px-2 py-0.5 rounded-md bg-white border border-primary-line text-[11px] font-bold uppercase text-primary-dark">
                           {item.type}
                         </span>
                         <div className="flex flex-wrap items-center justify-end gap-1.5">
@@ -1005,11 +1005,11 @@ export function AdminReviewQueuePage({
 
           {/* Right Preview & Inline Editor */}
           {editDraft && (
-            <div className="lg:col-span-8 bg-white rounded-2xl border border-[#DCE8F6] p-4 sm:p-6 space-y-5 shadow-2xs">
+            <div className="lg:col-span-8 bg-white rounded-2xl border border-primary-line p-4 sm:p-6 space-y-5 shadow-2xs">
               {/* Action Bar */}
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#EEF4FB]">
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="inline-flex items-center p-1 rounded-xl bg-primary-soft border border-[#DCEBFA]">
+                  <div className="inline-flex items-center p-1 rounded-xl bg-primary-soft border border-primary-line">
                     <button
                       type="button"
                       onClick={() => setViewMode('edit')}
@@ -1073,7 +1073,7 @@ export function AdminReviewQueuePage({
                     type="button"
                     disabled={busyAction !== null}
                     onClick={() => void handleSaveEdits()}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] hover:bg-primary-soft text-primary-dark text-xs font-semibold cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-primary-line bg-primary-soft hover:bg-primary-soft text-primary-dark text-xs font-semibold cursor-pointer disabled:opacity-50"
                   >
                     <Save className="w-4 h-4" />
                     <span>Save edits</span>
@@ -1112,7 +1112,7 @@ export function AdminReviewQueuePage({
                     disabled={busyAction !== null}
                     onClick={() => setDeleteConfirmId(editDraft.id)}
                     aria-label="Delete draft"
-                    className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl border border-[#E2ECF7] text-muted hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
+                    className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl border border-primary-line text-muted hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -1169,7 +1169,7 @@ export function AdminReviewQueuePage({
 
               {/* Confidence Notes */}
               {editDraft.confidence_notes.length > 0 && (
-                <div className="rounded-xl border border-[#DCEBFA] bg-[#F8FBFF] p-3.5 space-y-1">
+                <div className="rounded-xl border border-primary-line bg-primary-soft p-3.5 space-y-1">
                   <p className="text-[11px] font-bold uppercase tracking-wide text-primary-dark">
                     Agent Verification Notes
                   </p>
@@ -1188,13 +1188,13 @@ export function AdminReviewQueuePage({
               <div
                 className={`grid grid-cols-1 ${
                   import.meta.env.VITE_ENABLE_SOCIAL_CARDS === 'true' ? 'md:grid-cols-2' : ''
-                } gap-4 rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4`}
+                } gap-4 rounded-2xl border border-primary-line bg-primary-soft p-4`}
               >
                 <div className="space-y-2.5">
                   <p className="text-xs font-bold uppercase tracking-wide text-primary-dark">
                     {editDraft.type === 'blog' ? 'Blog Cover Image' : 'Extracted Organization Logo'}
                   </p>
-                  <div className="rounded-xl bg-white border border-[#DCE8F6] p-3 flex items-center justify-center min-h-[160px]">
+                  <div className="rounded-xl bg-white border border-primary-line p-3 flex items-center justify-center min-h-[160px]">
                     {(editDraft.type === 'blog' ? editDraft.cover_image_url : editDraft.logo_url) ? (
                       <img
                         src={
@@ -1228,7 +1228,7 @@ export function AdminReviewQueuePage({
                       )
                     }
                     placeholder="Image URL (https://... or data:image/...)"
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-[#DCE8F6] bg-white text-xs font-mono"
+                    className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-primary-line bg-white text-xs font-mono"
                   />
                 </div>
 
@@ -1237,7 +1237,7 @@ export function AdminReviewQueuePage({
                     <p className="text-xs font-bold uppercase tracking-wide text-primary-dark">
                       Branded Social Media Post (4:5)
                     </p>
-                    <div className="rounded-xl bg-white border border-[#DCE8F6] p-2 flex items-center justify-center min-h-[160px]">
+                    <div className="rounded-xl bg-white border border-primary-line p-2 flex items-center justify-center min-h-[160px]">
                       {editDraft.social_card_url ? (
                         <img
                           src={editDraft.social_card_url}
@@ -1280,7 +1280,7 @@ export function AdminReviewQueuePage({
                     type="text"
                     value={editDraft.title}
                     onChange={(e) => setEditDraft({ ...editDraft, title: e.target.value })}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm font-semibold"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-sm font-semibold"
                   />
                 </div>
                 <div>
@@ -1291,7 +1291,7 @@ export function AdminReviewQueuePage({
                     type="text"
                     value={editDraft.organization}
                     onChange={(e) => setEditDraft({ ...editDraft, organization: e.target.value })}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-sm"
                   />
                 </div>
                 <div>
@@ -1302,7 +1302,7 @@ export function AdminReviewQueuePage({
                     type="text"
                     value={editDraft.location}
                     onChange={(e) => setEditDraft({ ...editDraft, location: e.target.value })}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-sm"
                   />
                 </div>
                 <div>
@@ -1310,7 +1310,7 @@ export function AdminReviewQueuePage({
                   <select
                     value={normalizeCategoryForType(editDraft.type, editDraft.category)}
                     onChange={(e) => setEditDraft({ ...editDraft, category: e.target.value })}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] bg-white text-sm"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line bg-white text-sm"
                   >
                     {(editDraft.type === 'tender'
                       ? TENDER_SECTORS
@@ -1333,7 +1333,7 @@ export function AdminReviewQueuePage({
                       type="date"
                       value={editDraft.deadline_ad}
                       onChange={(e) => setEditDraft({ ...editDraft, deadline_ad: e.target.value })}
-                      className="w-full min-h-[44px] px-2.5 py-2 rounded-xl border border-[#DCE8F6] text-xs"
+                      className="w-full min-h-[44px] px-2.5 py-2 rounded-xl border border-primary-line text-xs"
                     />
                   </div>
                   <div>
@@ -1345,7 +1345,7 @@ export function AdminReviewQueuePage({
                       value={editDraft.deadline_bs || ''}
                       onChange={(e) => setEditDraft({ ...editDraft, deadline_bs: e.target.value })}
                       placeholder="2083-01-15"
-                      className="w-full min-h-[44px] px-2.5 py-2 rounded-xl border border-[#DCE8F6] text-xs"
+                      className="w-full min-h-[44px] px-2.5 py-2 rounded-xl border border-primary-line text-xs"
                     />
                   </div>
                 </div>
@@ -1359,7 +1359,7 @@ export function AdminReviewQueuePage({
                       <select
                         value={editDraft.job_type || 'Full-time'}
                         onChange={(e) => setEditDraft({ ...editDraft, job_type: e.target.value })}
-                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] bg-white text-sm"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line bg-white text-sm"
                       >
                         <option value="Full-time">Full-time</option>
                         <option value="Part-time">Part-time</option>
@@ -1377,7 +1377,7 @@ export function AdminReviewQueuePage({
                         onChange={(e) =>
                           setEditDraft({ ...editDraft, experience_level: e.target.value })
                         }
-                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] bg-white text-sm"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line bg-white text-sm"
                       >
                         <option value="Entry Level">Entry Level</option>
                         <option value="Mid Level">Mid Level</option>
@@ -1405,7 +1405,7 @@ export function AdminReviewQueuePage({
                                   vacancy_count: v === '__more__' ? '11' : v,
                                 });
                               }}
-                              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] bg-white text-sm"
+                              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line bg-white text-sm"
                             >
                               <option value="">Not specified</option>
                               {VACANCY_COUNT_OPTIONS.map((n) => (
@@ -1426,7 +1426,7 @@ export function AdminReviewQueuePage({
                                 }
                                 placeholder="Enter number (e.g. 15)"
                                 aria-label="Number of positions (more than 10)"
-                                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
+                                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-sm"
                               />
                             )}
                           </div>
@@ -1440,7 +1440,7 @@ export function AdminReviewQueuePage({
                       <select
                         value={editDraft.gender || ''}
                         onChange={(e) => setEditDraft({ ...editDraft, gender: e.target.value })}
-                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] bg-white text-sm"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line bg-white text-sm"
                       >
                         <option value="">Not specified</option>
                         {GENDER_PREFERENCE_OPTIONS.map((g) => (
@@ -1463,7 +1463,7 @@ export function AdminReviewQueuePage({
                         onChange={(e) =>
                           setEditDraft({ ...editDraft, experience_years: e.target.value })
                         }
-                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] bg-white text-sm"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line bg-white text-sm"
                       >
                         <option value="">Not specified</option>
                         {EXPERIENCE_YEARS_OPTIONS.map((opt) => (
@@ -1490,7 +1490,7 @@ export function AdminReviewQueuePage({
                         value={editDraft.salary || ''}
                         onChange={(e) => setEditDraft({ ...editDraft, salary: e.target.value })}
                         placeholder="e.g. NPR 60,000 - 80,000 / month"
-                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-sm"
                       />
                     </div>
                     <div>
@@ -1505,7 +1505,7 @@ export function AdminReviewQueuePage({
                           setEditDraft({ ...editDraft, contact_phone: e.target.value })
                         }
                         placeholder="e.g. 9801234567"
-                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-sm"
                       />
                     </div>
                   </>
@@ -1519,7 +1519,7 @@ export function AdminReviewQueuePage({
                     type="url"
                     value={editDraft.source_url}
                     onChange={(e) => setEditDraft({ ...editDraft, source_url: e.target.value })}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs font-mono"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-xs font-mono"
                   />
                 </div>
 
@@ -1534,7 +1534,7 @@ export function AdminReviewQueuePage({
                         value={editDraft.apply_url || ''}
                         onChange={(e) => setEditDraft({ ...editDraft, apply_url: e.target.value })}
                         placeholder="https://... or mailto:..."
-                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs font-mono"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-xs font-mono"
                       />
                     </div>
 
@@ -1553,7 +1553,7 @@ export function AdminReviewQueuePage({
                           })
                         }
                         placeholder="e.g. IFB-NCB-2082/83-01 or Vacancy Code"
-                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-sm"
                       />
                     </div>
                   </>
@@ -1570,7 +1570,7 @@ export function AdminReviewQueuePage({
                         onChange={(e) =>
                           setEditDraft({ ...editDraft, notice_subtype: e.target.value })
                         }
-                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm bg-white"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-sm bg-white"
                       >
                         <option value="">Unspecified</option>
                         <option value="eoi">EOI</option>
@@ -1593,7 +1593,7 @@ export function AdminReviewQueuePage({
                           setEditDraft({ ...editDraft, estimated_budget: e.target.value })
                         }
                         placeholder="e.g. NPR 15,000,000"
-                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-sm"
                       />
                     </div>
                   </>
@@ -1602,7 +1602,7 @@ export function AdminReviewQueuePage({
 
               {/* Document Links Editor (for Jobs & Tenders) */}
               {editDraft.type !== 'blog' && (
-                <div className="rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] p-3.5 space-y-2.5">
+                <div className="rounded-xl border border-primary-line bg-primary-soft p-3.5 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-[#1F2A37]">
                       Document Links (ToR / Bid Doc / Syllabus / Corrigendum)
@@ -1618,7 +1618,7 @@ export function AdminReviewQueuePage({
                           ],
                         })
                       }
-                      className="min-h-[36px] px-3 py-1 rounded-lg bg-primary-soft hover:bg-[#DCEBFA] text-primary-dark text-xs font-semibold cursor-pointer"
+                      className="min-h-[36px] px-3 py-1 rounded-lg bg-primary-soft hover:bg-primary-tint text-primary-dark text-xs font-semibold cursor-pointer"
                     >
                       + Add Document
                     </button>
@@ -1637,7 +1637,7 @@ export function AdminReviewQueuePage({
                           setEditDraft({ ...editDraft, document_links: next });
                         }}
                         placeholder="Label (e.g. Download ToR PDF)"
-                        className="sm:col-span-4 min-h-[40px] px-2.5 py-1.5 rounded-lg border border-[#DCE8F6] bg-white text-xs"
+                        className="sm:col-span-4 min-h-[40px] px-2.5 py-1.5 rounded-lg border border-primary-line bg-white text-xs"
                       />
                       <input
                         type="url"
@@ -1648,7 +1648,7 @@ export function AdminReviewQueuePage({
                           setEditDraft({ ...editDraft, document_links: next });
                         }}
                         placeholder="https://..."
-                        className="sm:col-span-5 min-h-[40px] px-2.5 py-1.5 rounded-lg border border-[#DCE8F6] bg-white text-xs font-mono"
+                        className="sm:col-span-5 min-h-[40px] px-2.5 py-1.5 rounded-lg border border-primary-line bg-white text-xs font-mono"
                       />
                       <select
                         value={docLink.doc_type || 'other'}
@@ -1657,7 +1657,7 @@ export function AdminReviewQueuePage({
                           next[dIdx] = { ...next[dIdx], doc_type: e.target.value };
                           setEditDraft({ ...editDraft, document_links: next });
                         }}
-                        className="sm:col-span-2 min-h-[40px] px-2 py-1.5 rounded-lg border border-[#DCE8F6] bg-white text-xs"
+                        className="sm:col-span-2 min-h-[40px] px-2 py-1.5 rounded-lg border border-primary-line bg-white text-xs"
                       >
                         <option value="tor">ToR</option>
                         <option value="rfp">RFP</option>
@@ -1700,7 +1700,7 @@ export function AdminReviewQueuePage({
                   maxLength={15000}
                   value={editDraft.summary_en}
                   onChange={(e) => setEditDraft({ ...editDraft, summary_en: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE8F6] text-sm leading-relaxed"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-primary-line text-sm leading-relaxed"
                 />
               </div>
 
@@ -1730,7 +1730,7 @@ export function AdminReviewQueuePage({
                           rows={5}
                           value={editDraft.summary_np}
                           onChange={(e) => setEditDraft({ ...editDraft, summary_np: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm font-nepali leading-[1.45]"
+                          className="w-full px-3 py-2 rounded-xl border border-primary-line text-sm font-nepali leading-[1.45]"
                         />
                       </div>
                     )}
@@ -1756,7 +1756,7 @@ export function AdminReviewQueuePage({
                                   requirements_text: lines.map((r) => `- ${r}`).join('\n'),
                                 });
                               }}
-                              className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs"
+                              className="w-full px-3 py-2 rounded-xl border border-primary-line text-xs"
                             />
                           </div>
                         )}
@@ -1771,7 +1771,7 @@ export function AdminReviewQueuePage({
                               onChange={(e) =>
                                 setEditDraft({ ...editDraft, how_to_apply: e.target.value })
                               }
-                              className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs"
+                              className="w-full px-3 py-2 rounded-xl border border-primary-line text-xs"
                             />
                           </div>
                         )}
@@ -1790,7 +1790,7 @@ export function AdminReviewQueuePage({
                             setEditDraft({ ...editDraft, about_company: e.target.value })
                           }
                           placeholder="Short factual organization profile (leave blank if not stated on source page)"
-                          className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs"
+                          className="w-full px-3 py-2 rounded-xl border border-primary-line text-xs"
                         />
                       </div>
                     )}
@@ -1817,7 +1817,7 @@ export function AdminReviewQueuePage({
                       type="text"
                       value={editDraft.seo_title}
                       onChange={(e) => setEditDraft({ ...editDraft, seo_title: e.target.value })}
-                      className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs"
+                      className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-xs"
                     />
                   </div>
                   <div>
@@ -1831,7 +1831,7 @@ export function AdminReviewQueuePage({
                           slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''),
                         })
                       }
-                      className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs font-mono"
+                      className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-xs font-mono"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -1853,7 +1853,7 @@ export function AdminReviewQueuePage({
                       onChange={(e) =>
                         setEditDraft({ ...editDraft, meta_description: e.target.value })
                       }
-                      className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs"
+                      className="w-full px-3 py-2 rounded-xl border border-primary-line text-xs"
                     />
                   </div>
                 </div>
@@ -1876,7 +1876,7 @@ export function AdminReviewQueuePage({
             aria-modal="true"
             aria-label="Import Draft JSON"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl bg-white rounded-2xl border border-[#DCE8F6] p-5 space-y-4 shadow-xl"
+            className="w-full max-w-xl bg-white rounded-2xl border border-primary-line p-5 space-y-4 shadow-xl"
           >
             <div className="flex items-center justify-between">
               <h2 className="font-heading text-base font-bold text-primary-dark">
@@ -1899,14 +1899,14 @@ export function AdminReviewQueuePage({
               value={importJsonText}
               onChange={(e) => setImportJsonText(e.target.value)}
               placeholder='[{"type": "job", "title": "...", "organization": "...", ...}]'
-              className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs font-mono"
+              className="w-full px-3 py-2 rounded-xl border border-primary-line text-xs font-mono"
             />
             {importError && <p className="text-xs text-rose-600">{importError}</p>}
             <div className="flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setImportModalOpen(false)}
-                className="min-h-[40px] px-4 py-2 rounded-xl border border-[#DCE8F6] text-xs font-semibold text-muted cursor-pointer"
+                className="min-h-[40px] px-4 py-2 rounded-xl border border-primary-line text-xs font-semibold text-muted cursor-pointer"
               >
                 Cancel
               </button>

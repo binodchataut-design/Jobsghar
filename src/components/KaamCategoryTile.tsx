@@ -51,26 +51,26 @@ export function KaamCategoryTile({
   return (
     <Link
       to={`/kaam/${stat.key}`}
-      className={`group relative flex flex-col items-center justify-center text-center rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] hover:bg-primary-soft hover:border-primary/40 transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary min-h-[48px] ${
+      className={`group relative flex flex-col items-center justify-center text-center rounded-2xl glass-card glass-card-interactive focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary min-h-[48px] ${
         compact ? 'p-3 gap-2' : 'p-3.5 sm:p-4 gap-2.5'
       }`}
     >
       {hasUrgent && (
         <span
-          className="absolute top-2.5 right-2.5 inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-[#F5A623]"
+          className="absolute top-2.5 right-2.5 inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-accent"
           title={copy.tileUrgentAria}
         >
           <span className="sr-only">{copy.tileUrgentAria}</span>
         </span>
       )}
 
-      <span className="w-10 h-10 rounded-xl bg-primary-soft border border-[#DCEBFA] text-primary flex items-center justify-center shrink-0">
+      <span className="w-10 h-10 rounded-xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center shrink-0">
         <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
       </span>
 
       <div className="min-w-0 w-full space-y-0.5">
         <p
-          className={`font-heading font-bold text-[#1F2A37] leading-[1.4] tracking-normal truncate ${
+          className={`font-heading font-bold text-ink leading-[1.4] tracking-normal truncate ${
             compact ? 'text-xs sm:text-sm' : 'text-sm'
           }`}
         >

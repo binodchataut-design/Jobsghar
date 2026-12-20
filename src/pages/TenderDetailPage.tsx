@@ -99,7 +99,7 @@ export function TenderDetailPage({
         </div>
 
         <article className="ui-card shadow-[0_4px_20px_rgba(0,1,94,0.06)] p-6 sm:p-10 space-y-8">
-          <header className="space-y-4 pb-6 border-b border-[#E2ECF7]">
+          <header className="space-y-4 pb-6 border-b border-primary-line">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
                 <span className="inline-flex items-center gap-1.5 font-semibold text-primary">
@@ -150,7 +150,7 @@ export function TenderDetailPage({
 
             {/* AD & BS Dates Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <div className="rounded-2xl bg-[#F8FBFF] border border-[#E2ECF7] p-4 space-y-1 tabular-nums">
+              <div className="rounded-2xl bg-primary-soft border border-primary-line p-4 space-y-1 tabular-nums">
                 <p className="text-xs font-medium text-muted flex items-center gap-1.5">
                   <Calendar className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
                   {copy.publishedDate}
@@ -159,7 +159,7 @@ export function TenderDetailPage({
                 {pub.secondary && <p className="text-xs text-primary">({pub.secondary})</p>}
               </div>
 
-              <div className="rounded-2xl bg-primary-soft border border-[#D3E4F6] p-4 space-y-1 tabular-nums">
+              <div className="rounded-2xl bg-primary-soft border border-primary-line p-4 space-y-1 tabular-nums">
                 <p className="text-xs font-medium text-primary-dark flex items-center gap-1.5">
                   <Calendar className="w-4 h-4 text-primary-dark" strokeWidth={1.75} aria-hidden="true" />
                   {copy.closingDate}
@@ -204,7 +204,7 @@ export function TenderDetailPage({
           </section>
 
           {tender.documentLinks && tender.documentLinks.length > 0 && (
-            <section className="rounded-2xl border border-[#DCE8F6] bg-[#F8FBFF] p-5 space-y-2.5">
+            <section className="rounded-2xl border border-primary-line bg-primary-soft p-5 space-y-2.5">
               <h2 className="card-title text-primary-dark">{common.documentsHeading}</h2>
               <ul className="space-y-2">
                 {tender.documentLinks
@@ -269,7 +269,7 @@ export function TenderDetailPage({
             </div>
           </section>
 
-          <footer className="pt-4 border-t border-[#E2ECF7] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <footer className="pt-4 border-t border-primary-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-center gap-2 text-sm font-medium text-muted">
               <Share2 className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
               <span>{copy.shareThisNotice}</span>
@@ -288,14 +288,14 @@ export function TenderDetailPage({
                 href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-soft hover:bg-[#DCEBFA] active:scale-[0.98] text-primary-dark text-xs font-semibold transition-all"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint active:scale-[0.98] text-primary-dark text-xs font-semibold transition-all"
               >
                 {common.facebook}
               </a>
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-soft hover:bg-[#DCEBFA] active:scale-[0.98] text-primary-dark text-xs font-semibold transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint active:scale-[0.98] text-primary-dark text-xs font-semibold transition-all cursor-pointer"
               >
                 {copied ? (
                   <Check className="w-4 h-4 text-emerald-700" strokeWidth={1.75} aria-hidden="true" />

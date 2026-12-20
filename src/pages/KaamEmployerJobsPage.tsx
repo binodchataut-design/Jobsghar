@@ -91,7 +91,7 @@ function BigSwitchRow({
   onToggle: () => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] px-3.5 py-2.5 min-h-[54px]">
+    <div className="flex items-center justify-between gap-3 rounded-xl border border-primary-line bg-primary-soft px-3.5 py-2.5 min-h-[54px]">
       <label
         htmlFor={id}
         className="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer select-none"
@@ -602,13 +602,13 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
         )}
 
         {!authReady || (user && profileLoading) ? (
-          <div className="rounded-2xl border border-[#E2ECF7] bg-white p-8 flex items-center justify-center gap-3 text-sm text-muted">
+          <div className="rounded-2xl border border-primary-line bg-white p-8 flex items-center justify-center gap-3 text-sm text-muted">
             <Loader2 size={20} strokeWidth={1.75} className="animate-spin text-primary shrink-0" aria-hidden="true" />
             <span>{copy.checkingAuth}</span>
           </div>
         ) : !user ? (
-          <div className="rounded-2xl border border-[#E2ECF7] bg-white p-6 sm:p-8 text-center space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-primary-soft border border-[#DCEBFA] text-primary flex items-center justify-center mx-auto">
+          <div className="rounded-2xl border border-primary-line bg-white p-6 sm:p-8 text-center space-y-4">
+            <div className="w-12 h-12 rounded-2xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center mx-auto">
               <Building2 size={20} strokeWidth={1.75} aria-hidden="true" />
             </div>
             <div className="space-y-1.5 max-w-md mx-auto">
@@ -626,14 +626,14 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
               </Link>
               <Link
                 to="/kaam/post"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-primary-soft hover:bg-[#DCEBFA] text-primary-dark text-sm font-semibold transition-colors"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-primary-soft hover:bg-primary-tint text-primary-dark text-sm font-semibold transition-colors"
               >
                 <span>जागिर पोस्ट गर्नुहोस्</span>
               </Link>
             </div>
           </div>
         ) : !profile ? (
-          <div className="rounded-2xl border border-[#E2ECF7] bg-white p-6 sm:p-8 text-center space-y-4">
+          <div className="rounded-2xl border border-primary-line bg-white p-6 sm:p-8 text-center space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-[#FEF7E8] border border-[#F5A623]/40 text-[#9A5B00] flex items-center justify-center mx-auto">
               <ShieldCheck size={20} strokeWidth={1.75} aria-hidden="true" />
             </div>
@@ -664,7 +664,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
         ) : (
           <div className="space-y-5">
             {/* 1. ONE Compact Summary Row */}
-            <section className="rounded-2xl border border-[#E2ECF7] bg-white p-4 sm:p-5 space-y-3">
+            <section className="rounded-2xl border border-primary-line bg-white p-4 sm:p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2.5 min-w-0">
                   <span className="font-heading text-base sm:text-lg font-bold text-[#1F2A37] truncate">
@@ -682,7 +682,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <Link
                     to="/kaam/employer"
-                    className="inline-flex items-center justify-center min-h-[48px] px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-primary-soft border border-[#E2ECF7] text-xs sm:text-sm font-semibold text-primary-dark transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center min-h-[48px] px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-soft border border-primary-line text-xs sm:text-sm font-semibold text-primary-dark transition-colors whitespace-nowrap"
                   >
                     {copy.businessProfileBtn}
                   </Link>
@@ -715,13 +715,13 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
             )}
 
             {jobsLoading ? (
-              <div className="rounded-2xl border border-[#E2ECF7] bg-white p-8 flex items-center justify-center gap-3 text-sm text-muted">
+              <div className="rounded-2xl border border-primary-line bg-white p-8 flex items-center justify-center gap-3 text-sm text-muted">
                 <Loader2 size={20} strokeWidth={1.75} className="animate-spin text-primary shrink-0" aria-hidden="true" />
                 <span>{copy.loadingJobs}</span>
               </div>
             ) : jobs.length === 0 ? (
-              <div className="rounded-2xl border border-[#E2ECF7] bg-white p-7 sm:p-10 text-center space-y-4">
-                <div className="w-12 h-12 rounded-2xl bg-primary-soft border border-[#DCEBFA] text-primary flex items-center justify-center mx-auto">
+              <div className="rounded-2xl border border-primary-line bg-white p-7 sm:p-10 text-center space-y-4">
+                <div className="w-12 h-12 rounded-2xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center mx-auto">
                   <Briefcase size={20} strokeWidth={1.75} aria-hidden="true" />
                 </div>
                 <div className="space-y-1.5 max-w-md mx-auto">
@@ -787,7 +787,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                   return (
                     <article
                       key={job.id}
-                      className="rounded-2xl border border-[#E2ECF7] bg-white p-4 sm:p-5 space-y-4"
+                      className="rounded-2xl border border-primary-line bg-white p-4 sm:p-5 space-y-4"
                     >
                       {/* (a) Title + Status Badge + Meta Line */}
                       <div className="space-y-1.5">
@@ -816,7 +816,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                       </div>
 
                       {/* (b) Stat Row: Interested Count + Days Left */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E2ECF7] text-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-primary-line text-sm">
                         <div className="flex items-center gap-2 font-semibold text-primary-dark tabular-nums">
                           {newJobInterestsCount > 0 && (
                             <span
@@ -875,7 +875,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                       )}
 
                       {/* (d) Actions Row */}
-                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E2ECF7]">
+                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-primary-line">
                         {profile.verified && jobInterests.length > 0 ? (
                           <Button
                             variant="default"
@@ -928,7 +928,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
 
                       {/* Overflow Actions Strip ("थप") */}
                       {moreOpen && (
-                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E2ECF7]">
+                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-primary-line">
                           {!isClosed && (
                             <Button
                               variant="secondary"
@@ -961,7 +961,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
 
                           <Link
                             to={`/jobs/${job.slug}`}
-                            className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2 rounded-xl border border-[#E2ECF7] bg-white hover:bg-primary-soft text-primary-dark text-sm font-semibold transition-colors"
+                            className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2 rounded-xl border border-primary-line bg-white hover:bg-primary-soft text-primary-dark text-sm font-semibold transition-colors"
                           >
                             <ExternalLink size={18} strokeWidth={1.75} aria-hidden="true" />
                             <span>{copy.viewLiveJob}</span>
@@ -1005,7 +1005,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                       )}
 
                       {/* 3. ONE Collapsed "सेटिङ" Section (closed by default) */}
-                      <div className="pt-2 border-t border-[#E2ECF7]">
+                      <div className="pt-2 border-t border-primary-line">
                         <button
                           type="button"
                           aria-expanded={settingsOpen}
@@ -1039,7 +1039,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                             )}
 
                             {(showChannelSwitches || isClosed) && (
-                              <div className="pt-3 border-t border-[#E2ECF7] divide-y divide-[#E2ECF7]">
+                              <div className="pt-3 border-t border-primary-line divide-y divide-primary-line">
                                 <BigSwitchRow
                                   id={`switch-call-${job.id}`}
                                   label={copy.acceptCallLabel}
@@ -1062,7 +1062,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                             )}
 
                             {!isClosed && callEnabled && (
-                              <div className="pt-3 border-t border-[#E2ECF7]">
+                              <div className="pt-3 border-t border-primary-line">
                                 <CallHoursPicker
                                   idPrefix={`mgr-call-hours-${job.id}`}
                                   fromMin={job.callFromMin ?? 480}
@@ -1077,7 +1077,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                             )}
 
                             {/* Phone Change */}
-                            <div className="pt-3 border-t border-[#E2ECF7] space-y-3">
+                            <div className="pt-3 border-t border-primary-line space-y-3">
                               {!isPhoneEditing ? (
                                 <Button
                                   variant="outline"
@@ -1157,7 +1157,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
 
                             {/* Text Edit */}
                             {!isClosed && (
-                              <div className="pt-3 border-t border-[#E2ECF7] space-y-3">
+                              <div className="pt-3 border-t border-primary-line space-y-3">
                                 {editingTextId !== job.id ? (
                                   <Button
                                     variant="outline"
@@ -1212,7 +1212,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                                           setEditDescription(e.target.value);
                                           setEditTextError('');
                                         }}
-                                        className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#E2ECF7] focus:border-primary focus:outline-none text-sm text-[#1F2A37]"
+                                        className="w-full px-3.5 py-2 rounded-xl bg-white border border-primary-line focus:border-primary focus:outline-none text-sm text-[#1F2A37]"
                                       />
                                     </div>
 

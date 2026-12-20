@@ -224,7 +224,7 @@ export function AdSlot({
       <aside
         aria-label={commonCopy.advertisement}
         data-ad-placement={placement}
-        className={`print:hidden rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] px-3 py-3 text-center ${meta.minHeightClass} ${className}`}
+        className={`print:hidden rounded-2xl border border-primary-line bg-primary-soft px-3 py-3 text-center ${meta.minHeightClass} ${className}`}
       >
         <p className="text-[13px] font-medium uppercase tracking-wider text-muted mb-2">
           {commonCopy.advertisement}
@@ -249,7 +249,7 @@ export function AdSlot({
     return (
       <div
         data-ad-preview={placement}
-        className={`print:hidden rounded-2xl border-2 border-dashed border-[#D3E4F6] bg-[#F8FBFF] px-4 py-5 flex flex-col items-center justify-center text-center gap-1 ${meta.minHeightClass} ${className}`}
+        className={`print:hidden rounded-2xl border-2 border-dashed border-primary-line bg-primary-soft px-4 py-5 flex flex-col items-center justify-center text-center gap-1 ${meta.minHeightClass} ${className}`}
       >
         <span className="text-xs font-semibold text-[#1F2A37]">{commonCopy.adPreviewTitle}</span>
         <span className="text-[13px] text-muted">

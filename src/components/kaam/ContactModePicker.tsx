@@ -69,7 +69,7 @@ export function ContactModePicker({
   };
 
   return (
-    <div className="rounded-xl border border-[#E2ECF7] bg-[#F8FBFF] p-3.5 sm:p-4">
+    <div className="rounded-xl border border-primary-line bg-primary-soft p-3.5 sm:p-4">
       <div className="mb-2.5">
         <p className="text-sm font-bold text-[#1F2A37]">
           {lang === 'en' ? 'How workers can contact you' : 'कामदारले कसरी सम्पर्क गर्ने?'}
@@ -95,7 +95,7 @@ export function ContactModePicker({
               className={`min-h-[44px] w-full text-left rounded-xl border px-3.5 py-2.5 transition-colors flex items-start gap-3 ${
                 selected
                   ? 'border-primary bg-primary-soft text-[#1F2A37]'
-                  : 'border-[#DCEBFA] bg-white text-[#1F2A37] hover:bg-[#F5F9FE]'
+                  : 'border-primary-line bg-white text-[#1F2A37] hover:bg-[#F5F9FE]'
               } disabled:opacity-60`}
             >
               <span

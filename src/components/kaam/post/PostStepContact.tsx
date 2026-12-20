@@ -119,7 +119,7 @@ export function PostStepContact({
             className={`min-h-[48px] px-3.5 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
               phoneMode === 'business'
                 ? 'bg-primary-dark border-primary-dark text-white'
-                : 'bg-white border-[#E2ECF7] text-[#1F2A37] hover:border-primary'
+                : 'bg-white border-primary-line text-[#1F2A37] hover:border-primary'
             }`}
           >
             <span className="block text-sm font-semibold leading-[1.4]">
@@ -144,7 +144,7 @@ export function PostStepContact({
             className={`min-h-[48px] px-3.5 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
               phoneMode === 'other'
                 ? 'bg-primary-dark border-primary-dark text-white'
-                : 'bg-white border-[#E2ECF7] text-[#1F2A37] hover:border-primary'
+                : 'bg-white border-primary-line text-[#1F2A37] hover:border-primary'
             }`}
           >
             <span className="block text-sm font-semibold leading-[1.4]">
@@ -166,10 +166,10 @@ export function PostStepContact({
                 clearFieldError('otherPhone');
               }}
               placeholder={copy.otherPhonePlaceholder}
-              className={`w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] focus:bg-white border text-sm font-medium tabular-nums focus:outline-none ${
+              className={`w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-primary-soft focus:bg-white border text-sm font-medium tabular-nums focus:outline-none ${
                 fieldErrors.otherPhone
                   ? 'border-rose-400 focus:border-rose-500'
-                  : 'border-[#E2ECF7] focus:border-primary'
+                  : 'border-primary-line focus:border-primary'
               }`}
             />
             {!fieldErrors.otherPhone &&
@@ -196,7 +196,7 @@ export function PostStepContact({
 
       {/* Password block ONLY for signed-out new employers */}
       {!isSignedIn && (
-        <div className="pt-3 border-t border-[#E2ECF7] space-y-3">
+        <div className="pt-3 border-t border-primary-line space-y-3">
           <div className="space-y-0.5">
             <h3 className="font-heading text-base font-bold text-primary-dark leading-[1.4]">
               {alreadyRegisteredMode
@@ -226,7 +226,7 @@ export function PostStepContact({
                     setPassword(e.target.value);
                     clearPasswordError();
                   }}
-                  className="w-full min-h-[48px] pl-4 pr-12 py-2.5 rounded-xl bg-[#F8FBFF] focus:bg-white border border-[#E2ECF7] focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
+                  className="w-full min-h-[48px] pl-4 pr-12 py-2.5 rounded-xl bg-primary-soft focus:bg-white border border-primary-line focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
                 />
                 <button
                   type="button"
@@ -269,7 +269,7 @@ export function PostStepContact({
                     setConfirmPassword(e.target.value);
                     clearConfirmPasswordError();
                   }}
-                  className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#F8FBFF] focus:bg-white border border-[#E2ECF7] focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
+                  className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft focus:bg-white border border-primary-line focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
                 />
                 {confirmPasswordError && (
                   <p role="alert" className="text-xs font-semibold text-rose-700 leading-[1.45]">

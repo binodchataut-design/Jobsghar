@@ -206,7 +206,7 @@ export function BlogDetailPage({
 
                 {((post.referenceLinks && post.referenceLinks.length > 0) ||
                   (post.sourceUrl && /^https?:\/\//i.test(post.sourceUrl))) && (
-                  <section className="rounded-2xl border border-[#DCE8F6] bg-[#F8FBFF] p-4 sm:p-5 space-y-2">
+                  <section className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-5 space-y-2">
                     <h2 className="text-sm font-semibold text-primary-dark">
                       {common.officialReferencesHeading}
                     </h2>
@@ -245,7 +245,7 @@ export function BlogDetailPage({
                 )}
 
                 {/* Existing End CTAs (CV and jobs) */}
-                <section className="rounded-2xl bg-primary-soft border border-[#D3E4F6] p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <section className="rounded-2xl bg-primary-soft border border-primary-line p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <h2 className="card-title text-primary-dark">{copy.endCtaHeading}</h2>
                     <p className="text-sm text-[#1F2A37] leading-relaxed">{copy.endCtaBody}</p>

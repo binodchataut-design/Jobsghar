@@ -892,7 +892,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
 
     return (
       <div className="page-container py-10 sm:py-14">
-        <div className="max-w-2xl mx-auto rounded-2xl border border-[#E2ECF7] bg-white p-6 sm:p-10 text-center space-y-6">
+        <div className="max-w-2xl mx-auto rounded-2xl border border-primary-line bg-white p-6 sm:p-10 text-center space-y-6">
           <div className="flex justify-center">
             <AnimatedCheckBadge />
           </div>
@@ -909,7 +909,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 नम्बर र पासवर्डले जानुहोस्।
               </p>
             )}
-            <div className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary-soft border border-[#DCEBFA] text-sm font-semibold text-primary-dark">
+            <div className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm font-semibold text-primary-dark">
               <span>{copy.referenceLabel}</span>
               <span className="font-mono font-bold text-[#1F2A37]">
                 {submittedJob.referenceNumber}
@@ -923,7 +923,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
           {submittedJob.status === 'published' && (
             <SlideInBlock
               delay={0.08}
-              className="rounded-2xl border border-[#DCEBFA] bg-[#F8FBFF] p-4 sm:p-5 text-left space-y-3"
+              className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-5 text-left space-y-3"
             >
               <div className="space-y-0.5 text-center">
                 <p className="font-heading text-sm sm:text-base font-bold text-primary-dark leading-[1.45] tracking-normal">
@@ -971,7 +971,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 <button
                   type="button"
                   onClick={() => void handleCopyShareLink()}
-                  className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 py-2 rounded-xl bg-white border border-[#DCEBFA] hover:border-primary text-primary-dark text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                  className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 py-2 rounded-xl bg-white border border-primary-line hover:border-primary text-primary-dark text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
                 >
                   {linkCopied ? (
                     <Check size={20} strokeWidth={1.75} className="text-emerald-700 shrink-0" aria-hidden="true" />
@@ -1051,7 +1051,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
               </span>
               <Link
                 to="/post-job"
-                className="inline-flex items-center gap-1.5 min-h-[48px] -my-2 px-3 py-1.5 rounded-xl bg-white border border-[#E2ECF7] text-xs font-semibold text-primary-dark hover:border-primary transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-[48px] -my-2 px-3 py-1.5 rounded-xl bg-white border border-primary-line text-xs font-semibold text-primary-dark hover:border-primary transition-colors"
               >
                 <ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" />
                 <span>{copy.backToChooser}</span>
@@ -1070,7 +1070,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
         )}
 
         {!authReady || (user && profileLoading) ? (
-          <div className="rounded-2xl border border-[#E2ECF7] bg-white p-8 flex items-center justify-center gap-3 text-sm text-muted">
+          <div className="rounded-2xl border border-primary-line bg-white p-8 flex items-center justify-center gap-3 text-sm text-muted">
             <Loader2 size={20} strokeWidth={1.75} className="animate-spin text-primary shrink-0" aria-hidden="true" />
             <span>{copy.checkingAccount}</span>
           </div>
@@ -1078,7 +1078,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="rounded-2xl border border-[#E2ECF7] bg-white p-4 sm:p-7 space-y-5"
+            className="rounded-2xl border border-primary-line bg-white p-4 sm:p-7 space-y-5"
           >
             {/* Progress Header */}
             <div className="space-y-2">
@@ -1109,7 +1109,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
 
             {/* Signed-in Business Strip */}
             {user && profile && (
-              <div className="rounded-2xl border border-[#DCEBFA] bg-primary-soft p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="rounded-2xl border border-primary-line bg-primary-soft p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0 space-y-0.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="font-heading text-sm sm:text-base font-bold text-[#1F2A37] break-words">
@@ -1137,7 +1137,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <Link
                     to="/kaam/employer/jobs"
-                    className="inline-flex items-center justify-center min-h-[48px] px-3.5 py-2 rounded-xl bg-white border border-[#DCEBFA] hover:border-primary text-primary-dark text-xs font-semibold transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center min-h-[48px] px-3.5 py-2 rounded-xl bg-white border border-primary-line hover:border-primary text-primary-dark text-xs font-semibold transition-colors whitespace-nowrap"
                   >
                     मेरो जागिर व्यवस्थापन
                   </Link>
@@ -1145,7 +1145,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                     type="button"
                     disabled={authBusy}
                     onClick={() => void handleSignOut()}
-                    className="inline-flex items-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl bg-white hover:bg-primary-soft border border-[#DCEBFA] text-xs font-semibold text-primary-dark cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl bg-white hover:bg-primary-soft border border-primary-line text-xs font-semibold text-primary-dark cursor-pointer shrink-0"
                   >
                     <LogOut size={16} strokeWidth={1.75} aria-hidden="true" />
                     <span>{SITE_COPY[lang].kaam.employer.signOutBtn}</span>
@@ -1323,13 +1323,13 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             </Suspense>
 
             {/* Sticky Bottom Bar */}
-            <div className="sticky bottom-0 z-20 -mx-4 sm:-mx-7 px-4 sm:px-7 py-3 bg-white/95 backdrop-blur border-t border-[#E2ECF7] rounded-b-2xl flex items-center justify-between gap-3">
+            <div className="sticky bottom-0 z-20 -mx-4 sm:-mx-7 px-4 sm:px-7 py-3 bg-white/95 backdrop-blur border-t border-primary-line rounded-b-2xl flex items-center justify-between gap-3">
               {(step === 3 || (step === 2 && !hasSignedInProfile)) ? (
                 <button
                   type="button"
                   disabled={submitting}
                   onClick={handlePrevStep}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2.5 rounded-xl border border-[#E2ECF7] bg-white hover:bg-primary-soft text-primary-dark text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2.5 rounded-xl border border-primary-line bg-white hover:bg-primary-soft text-primary-dark text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" />
                   <span>पछाडि</span>

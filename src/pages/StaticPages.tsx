@@ -54,7 +54,7 @@ function resolveLocalizedHeader(
 function UpdatedDateBadge({ label, prefix }: { label: string; prefix: string }) {
   if (!label) return null;
   return (
-    <p className="inline-flex items-center gap-1.5 text-xs text-muted bg-white/90 border border-[#D3E4F6] rounded-xl px-3 py-1.5">
+    <p className="inline-flex items-center gap-1.5 text-xs text-muted bg-white/90 border border-primary-line rounded-xl px-3 py-1.5">
       <Calendar className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
       <span>
         {prefix}: {label}
@@ -152,7 +152,7 @@ export function ContactPage({
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
         <div className="md:col-span-5 space-y-5">
-          <div className="space-y-3 text-sm text-[#1F2A37] bg-[#F8FBFF] border border-[#E2ECF7] rounded-2xl p-5">
+          <div className="space-y-3 text-sm text-[#1F2A37] bg-primary-soft border border-primary-line rounded-2xl p-5">
             <div className="flex items-center gap-2.5">
               <Mail className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <a
@@ -227,7 +227,7 @@ export function ContactPage({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={copy.fullNamePlaceholder}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
                 />
               </div>
               <div>
@@ -243,7 +243,7 @@ export function ContactPage({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={copy.emailPlaceholder}
-                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
                 />
               </div>
               <div>
@@ -259,7 +259,7 @@ export function ContactPage({
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder={copy.subjectPlaceholder}
-                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
                 />
               </div>
               <div>
@@ -275,7 +275,7 @@ export function ContactPage({
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder={copy.messagePlaceholder}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
                 />
               </div>
               <button type="submit" className="btn-primary w-full">

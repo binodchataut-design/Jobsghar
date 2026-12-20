@@ -22,7 +22,7 @@ const REASON_LABELS: Record<ScamReportReason, string> = {
 
 const STATUS_BADGE_STYLES: Record<ScamReportStatus, string> = {
   new: 'bg-rose-50 text-rose-800 border-rose-200',
-  checked: 'bg-primary-soft text-primary-dark border-[#CFE2F7]',
+  checked: 'bg-primary-soft text-primary-dark border-primary-line',
   action_taken: 'bg-emerald-50 text-emerald-800 border-emerald-200',
 };
 
@@ -115,7 +115,7 @@ export function AdminReportsTab({ jobs }: { jobs: Job[] }) {
           type="button"
           onClick={() => void loadReports()}
           disabled={loading}
-          className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-[#D4E6FA] bg-primary-soft hover:bg-[#DCEBFA] text-sm font-semibold text-primary-dark disabled:opacity-60 cursor-pointer"
+          className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-[#D4E6FA] bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-primary-dark disabled:opacity-60 cursor-pointer"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
           <span>Refresh Reports</span>
@@ -129,12 +129,12 @@ export function AdminReportsTab({ jobs }: { jobs: Job[] }) {
       )}
 
       {loading ? (
-        <div className="rounded-2xl border border-[#E2ECF7] bg-white p-8 flex items-center justify-center gap-2 text-sm text-muted">
+        <div className="rounded-2xl border border-primary-line bg-white p-8 flex items-center justify-center gap-2 text-sm text-muted">
           <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
           <span>Loading reports...</span>
         </div>
       ) : reports.length === 0 ? (
-        <div className="rounded-2xl border border-[#E2ECF7] bg-white p-8 text-center text-sm text-muted">
+        <div className="rounded-2xl border border-primary-line bg-white p-8 text-center text-sm text-muted">
           No scam reports found.
         </div>
       ) : (
@@ -153,7 +153,7 @@ export function AdminReportsTab({ jobs }: { jobs: Job[] }) {
             return (
               <div
                 key={r.id}
-                className="rounded-2xl border border-[#E2ECF7] bg-white p-4 sm:p-5 space-y-3"
+                className="rounded-2xl border border-primary-line bg-white p-4 sm:p-5 space-y-3"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="space-y-1 min-w-0">
@@ -193,7 +193,7 @@ export function AdminReportsTab({ jobs }: { jobs: Job[] }) {
                       onChange={(e) =>
                         void handleStatusChange(r.id, e.target.value as ScamReportStatus)
                       }
-                      className="min-h-[40px] rounded-xl border border-[#DCE8F6] bg-white px-3 py-1.5 text-xs font-semibold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="min-h-[40px] rounded-xl border border-primary-line bg-white px-3 py-1.5 text-xs font-semibold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       <option value="new">new</option>
                       <option value="checked">checked</option>
@@ -201,7 +201,7 @@ export function AdminReportsTab({ jobs }: { jobs: Job[] }) {
                     </select>
                     <Link
                       to={jobLink}
-                      className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl border border-[#DCE8F6] bg-primary-soft hover:bg-[#DCEBFA] text-xs font-semibold text-primary-dark"
+                      className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl border border-primary-line bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-primary-dark"
                     >
                       <span>View job</span>
                       <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -219,7 +219,7 @@ export function AdminReportsTab({ jobs }: { jobs: Job[] }) {
                 </div>
 
                 {(r.details || r.reporterPhone) && (
-                  <div className="rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] px-3.5 py-2.5 text-xs sm:text-sm space-y-1">
+                  <div className="rounded-xl bg-primary-soft border border-primary-line px-3.5 py-2.5 text-xs sm:text-sm space-y-1">
                     {r.details && <p className="text-[#1F2A37] whitespace-pre-wrap break-words">{r.details}</p>}
                     {r.reporterPhone && (
                       <p className="text-muted">

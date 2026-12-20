@@ -92,8 +92,13 @@ export function Footer({
   return (
     <div className="mt-20 print:hidden">
       <DhakaZigzagBorder />
-      <footer id="site-footer" className="bg-midnight text-white">
-      <div className="page-container py-12">
+      <footer id="site-footer" className="relative overflow-hidden bg-midnight text-white">
+        <div className="energy-hairline" aria-hidden="true" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_45%_at_15%_15%,rgba(0,198,255,0.08)_0%,transparent_70%),radial-gradient(ellipse_45%_40%_at_88%_85%,rgba(254,143,23,0.06)_0%,transparent_70%)]"
+        />
+      <div className="page-container relative z-10 py-12">
         {/* Main Minimal Row: Brand Left + 3 Short Link Columns Right */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/15">
           <div className="md:col-span-5 space-y-3.5 max-w-sm">
@@ -119,7 +124,7 @@ export function Footer({
                     rel="noopener noreferrer"
                     aria-label={social.label}
                     title={social.label}
-                    className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-primary-soft hover:text-white transition-colors"
+                    className="glass-dark inline-flex items-center justify-center w-10 h-10 rounded-xl text-primary-soft hover:text-white hover:border-white/25 transition-colors"
                   >
                     <SocialIcon id={social.id} />
                   </a>

@@ -118,7 +118,7 @@ export function TendersSectorPage({
         icon={<TenderSectorIcon sector={sector} size={24} />}
         topBar={
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-dark bg-white px-3 py-1 rounded-lg border border-[#E2ECF7] tabular-nums">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-dark bg-white px-3 py-1 rounded-lg border border-primary-line tabular-nums">
               <FileSpreadsheet className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
               <span>
                 {formatStatNumber(totalOpenCount, lang)}{' '}
@@ -216,7 +216,7 @@ export function TendersSectorPage({
                   <Link
                     key={sec}
                     to={`/tenders/sector/${tenderSectorToSlug(sec)}`}
-                    className="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-primary-soft border border-[#E2ECF7] hover:border-primary/60 text-xs sm:text-sm font-medium text-primary-dark transition-all"
+                    className="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-soft border border-primary-line hover:border-primary/60 text-xs sm:text-sm font-medium text-primary-dark transition-all"
                   >
                     <TenderSectorIcon
                       sector={sec}
@@ -242,7 +242,7 @@ export function TendersSectorPage({
                 <Link
                   key={d.district}
                   to={`/jobs/location/${districtToSlug(d.district)}`}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-primary-soft border border-[#E2ECF7] hover:border-primary/60 text-xs sm:text-sm font-medium text-primary-dark transition-all"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-soft border border-primary-line hover:border-primary/60 text-xs sm:text-sm font-medium text-primary-dark transition-all"
                 >
                   <MapPin className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
                   <span>{translateLocation(d.district, lang)}</span>

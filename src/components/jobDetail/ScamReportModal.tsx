@@ -106,7 +106,7 @@ export default function ScamReportModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F2A37]/55 p-3 sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0F1A]/55 backdrop-blur-[2px] p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="scam-report-modal-title"
@@ -114,10 +114,10 @@ export default function ScamReportModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-[#E2ECF7] shadow-xl p-5 sm:p-6 space-y-4">
+      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl glass-modal p-5 sm:p-6 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-9 h-9 rounded-xl bg-primary-soft text-primary-dark flex items-center justify-center shrink-0">
+            <span className="w-9 h-9 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
               <Flag className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
             </span>
             <div className="min-w-0">
@@ -140,7 +140,7 @@ export default function ScamReportModal({
           </button>
         </div>
 
-        <div className="rounded-xl bg-primary-soft/70 border border-[#DCEBFA] px-3.5 py-2.5 text-xs sm:text-sm text-primary-dark leading-[1.5]">
+        <div className="rounded-xl bg-primary-soft/70 border border-primary-line px-3.5 py-2.5 text-xs sm:text-sm text-primary-dark leading-[1.5]">
           कामदारले कहिल्यै पैसा तिर्नु पर्दैन।
         </div>
 
@@ -188,7 +188,7 @@ export default function ScamReportModal({
                       className={`flex items-start gap-3 min-h-[44px] px-3 py-2.5 rounded-xl border cursor-pointer transition-colors ${
                         selected
                           ? 'bg-primary-soft border-primary text-primary-dark'
-                          : 'bg-white border-[#E2ECF7] hover:bg-[#F8FBFF] text-[#1F2A37]'
+                          : 'bg-white border-primary-line hover:bg-primary-soft text-[#1F2A37]'
                       }`}
                     >
                       <input
@@ -226,7 +226,7 @@ export default function ScamReportModal({
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}
                 placeholder="के भयो लेख्नुहोस्... / What happened?"
-                className="w-full rounded-xl border border-[#E2ECF7] bg-white px-3.5 py-2.5 text-sm text-[#1F2A37] placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="w-full rounded-xl border border-primary-line bg-white px-3.5 py-2.5 text-sm text-[#1F2A37] placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               />
             </div>
 

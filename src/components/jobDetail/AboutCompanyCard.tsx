@@ -77,7 +77,7 @@ export function AboutCompanyCard({
               href={safeCompanyWebsite}
               target="_blank"
               rel="nofollow noopener"
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-white border border-[#E2ECF7] hover:border-primary active:scale-[0.98] text-xs sm:text-sm font-semibold text-primary-dark transition-all shrink-0 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-white border border-primary-line hover:border-primary active:scale-[0.98] text-xs sm:text-sm font-semibold text-primary-dark transition-all shrink-0 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               <Globe className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
               <span>{copy.visitWebsite}</span>
@@ -111,7 +111,7 @@ export function AboutCompanyCard({
         )}
 
         {companyOpenJobsCount > 0 && (
-          <div className="pt-2 border-t border-[#E2ECF7]">
+          <div className="pt-2 border-t border-primary-line">
             <Link
               to={`/jobs?q=${encodeURIComponent(job.company)}`}
               className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-primary hover:text-primary-dark transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 rounded-md"

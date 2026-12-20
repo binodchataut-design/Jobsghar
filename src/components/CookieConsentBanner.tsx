@@ -28,14 +28,15 @@ export function CookieConsentBanner({
     <div
       role="region"
       aria-label={copy.ariaLabel}
-      className="fixed bottom-0 inset-x-0 z-50 border-t border-[#D3E4F6] bg-white/95 backdrop-blur-sm shadow-[0_-4px_20px_rgba(0,1,94,0.08)] print:hidden"
+      className="fixed bottom-0 inset-x-0 z-50 border-t glass-chrome print:hidden"
     >
+      <div className="energy-hairline" aria-hidden="true" />
       <div className="page-container py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <p className="text-xs sm:text-sm text-[#1F2A37]">
+        <p className="text-xs sm:text-sm text-ink">
           {copy.message}{' '}
           <Link
             to="/privacy"
-            className="font-semibold text-primary-dark underline underline-offset-2 hover:text-primary"
+            className="font-semibold text-primary underline underline-offset-2 hover:text-primary-hover"
           >
             {copy.learnMore}
           </Link>
@@ -45,14 +46,14 @@ export function CookieConsentBanner({
           <button
             type="button"
             onClick={onDecline}
-            className="px-4 py-2 rounded-xl bg-primary-soft hover:bg-[#DCEBFA] text-primary-dark text-xs font-semibold cursor-pointer transition-colors"
+            className="px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-line text-primary text-xs font-semibold cursor-pointer transition-colors"
           >
             {copy.decline}
           </button>
           <button
             type="button"
             onClick={onAccept}
-            className="px-4 py-2 rounded-xl bg-primary-dark hover:bg-primary text-white text-xs font-semibold cursor-pointer transition-colors"
+            className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold cursor-pointer transition-colors"
           >
             {copy.accept}
           </button>

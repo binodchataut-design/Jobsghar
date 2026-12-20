@@ -220,7 +220,7 @@ export function JobsLandingPage({
         }
         topBar={
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-dark bg-white px-3 py-1 rounded-lg border border-[#E2ECF7] tabular-nums">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-dark bg-white px-3 py-1 rounded-lg border border-primary-line tabular-nums">
               {mode === 'location' ? (
                 <MapPin className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
               ) : (
@@ -264,7 +264,7 @@ export function JobsLandingPage({
                 className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold border transition-colors cursor-pointer ${
                   roleFilter === ''
                     ? 'bg-primary-dark text-white border-primary-dark'
-                    : 'bg-white text-[#1F2A37] border-[#DCE8F6] hover:bg-primary-soft'
+                    : 'bg-white text-[#1F2A37] border-primary-line hover:bg-primary-soft'
                 }`}
               >
                 {copy.skilledFieldAllChip}
@@ -279,7 +279,7 @@ export function JobsLandingPage({
                     className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold border transition-colors cursor-pointer ${
                       active
                         ? 'bg-primary-dark text-white border-primary-dark'
-                        : 'bg-white text-[#1F2A37] border-[#DCE8F6] hover:bg-primary-soft'
+                        : 'bg-white text-[#1F2A37] border-primary-line hover:bg-primary-soft'
                     }`}
                   >
                     {chip.label}
@@ -299,7 +299,7 @@ export function JobsLandingPage({
         <div className="lg:col-span-8 space-y-5">
           {totalOpenCount === 0 || visibleJobs.length === 0 ? (
             isSkilledField ? (
-              <section className="rounded-2xl bg-primary-soft/75 border border-[#CFE2F7] p-6 sm:p-8 space-y-5">
+              <section className="rounded-2xl bg-primary-soft/75 border border-primary-line p-6 sm:p-8 space-y-5">
                 <div className="flex items-start gap-3.5">
                   <span className="w-11 h-11 rounded-xl bg-primary-dark text-white flex items-center justify-center shrink-0">
                     <Phone className="w-5 h-5" aria-hidden="true" />
@@ -510,7 +510,7 @@ export function JobsLandingPage({
                   <Link
                     key={cat}
                     to={`/jobs/category/${jobCategoryToSlug(cat)}`}
-                    className="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-primary-soft border border-[#E2ECF7] hover:border-primary/60 text-xs sm:text-sm font-medium text-primary-dark transition-all"
+                    className="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-soft border border-primary-line hover:border-primary/60 text-xs sm:text-sm font-medium text-primary-dark transition-all"
                   >
                     <JobCategoryIcon
                       category={cat}
@@ -542,7 +542,7 @@ export function JobsLandingPage({
                   <Link
                     key={dist}
                     to={`/jobs/location/${districtToSlug(dist)}`}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-primary-soft border border-[#E2ECF7] hover:border-primary/60 text-xs sm:text-sm font-medium text-primary-dark transition-all"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-soft border border-primary-line hover:border-primary/60 text-xs sm:text-sm font-medium text-primary-dark transition-all"
                   >
                     <MapPin className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
                     <span>{translateLocation(dist, lang)}</span>

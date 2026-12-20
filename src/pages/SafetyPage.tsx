@@ -72,7 +72,7 @@ export function SafetyPage() {
       />
 
       {/* Core brand trust line */}
-      <div className="rounded-2xl border border-[#DCEBFA] bg-primary-soft p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-0.5">
           <p className="font-heading text-base font-bold text-primary-dark leading-[1.45]">
             कामदारले कहिल्यै पैसा तिर्नु पर्दैन।
@@ -111,7 +111,7 @@ export function SafetyPage() {
                 className={`flex items-start gap-3 min-h-[44px] px-3.5 py-3 rounded-xl border cursor-pointer transition-colors ${
                   checked
                     ? 'bg-primary-soft border-primary text-primary-dark'
-                    : 'bg-white border-[#E2ECF7] hover:bg-[#F8FBFF] text-[#1F2A37]'
+                    : 'bg-white border-primary-line hover:bg-primary-soft text-[#1F2A37]'
                 }`}
               >
                 <input
@@ -138,7 +138,7 @@ export function SafetyPage() {
             ? 'bg-rose-50 border-rose-200 text-rose-900'
             : risk === 'medium'
               ? 'bg-amber-50 border-amber-200 text-amber-900'
-              : 'bg-primary-soft/80 border-[#DCEBFA] text-primary-dark'
+              : 'bg-primary-soft/80 border-primary-line text-primary-dark'
         }`}
       >
         <div className="flex items-center gap-2.5">
@@ -174,7 +174,7 @@ export function SafetyPage() {
       </section>
 
       {/* Foreign employment guidance (no invented legal claims or URLs) */}
-      <section className="rounded-2xl border border-[#E2ECF7] bg-white p-5 space-y-2">
+      <section className="rounded-2xl border border-primary-line bg-white p-5 space-y-2">
         <p className="text-sm font-semibold text-primary-dark leading-[1.5]">
           विदेश रोजगारीको लागि सरकारी विभागमा एजेन्सीको इजाजतपत्र जाँच गर्नुहोस्।
         </p>
@@ -185,7 +185,7 @@ export function SafetyPage() {
         <div className="pt-2 flex flex-wrap gap-3">
           <Link
             to="/contact?subject=Report%20scam%20job"
-            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-[#CFE2F7] bg-primary-soft hover:bg-[#DCEBFA] text-sm font-semibold text-primary-dark transition-colors"
+            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-primary-line bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-primary-dark transition-colors"
           >
             <Flag className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             <span>शंकास्पद जागिर रिपोर्ट गर्नुहोस् / Report a suspicious job</span>

@@ -187,7 +187,7 @@ export function ResumeSettingsSubTab({
   return (
     <div className="space-y-6">
       {/* 1. Fonts Enable / Disable */}
-      <section className="bg-white rounded-2xl border border-[#E2ECF7] p-4 sm:p-5 space-y-3">
+      <section className="bg-white rounded-2xl border border-primary-line p-4 sm:p-5 space-y-3">
         <div>
           <h3 className="font-heading text-base font-bold text-[#1E4E8C]">Available Fonts</h3>
           <p className="text-xs text-[#5B6B7E]">
@@ -204,7 +204,7 @@ export function ResumeSettingsSubTab({
                 key={font.id}
                 className={`flex items-center justify-between gap-3 min-h-[44px] px-3.5 py-2.5 rounded-xl border ${
                   enabled
-                    ? 'border-[#DCE8F6] bg-[#F8FBFF]'
+                    ? 'border-primary-line bg-primary-soft'
                     : 'border-slate-200 bg-slate-50 opacity-70'
                 } ${isDefault ? 'cursor-not-allowed' : 'cursor-pointer'}`}
               >
@@ -217,7 +217,7 @@ export function ResumeSettingsSubTab({
                   checked={enabled}
                   disabled={isDefault}
                   onChange={() => toggleFont(font.id)}
-                  className="w-4 h-4 rounded border-[#DCE8F6] text-[#1E4E8C] shrink-0"
+                  className="w-4 h-4 rounded border-primary-line text-[#1E4E8C] shrink-0"
                 />
               </label>
             );
@@ -226,7 +226,7 @@ export function ResumeSettingsSubTab({
       </section>
 
       {/* 2. Extra Palette Colours */}
-      <section className="bg-white rounded-2xl border border-[#E2ECF7] p-4 sm:p-5 space-y-3">
+      <section className="bg-white rounded-2xl border border-primary-line p-4 sm:p-5 space-y-3">
         <div>
           <h3 className="font-heading text-base font-bold text-[#1E4E8C]">
             Extra Palette Colours (up to 8)
@@ -241,7 +241,7 @@ export function ResumeSettingsSubTab({
             type="color"
             value={normalizeHex(newColorHex) || '#0E7490'}
             onChange={(e) => setNewColorHex(e.target.value.toUpperCase())}
-            className="w-11 h-11 rounded-lg border border-[#DCE8F6] p-0.5 bg-white cursor-pointer"
+            className="w-11 h-11 rounded-lg border border-primary-line p-0.5 bg-white cursor-pointer"
             aria-label="Pick extra palette colour"
           />
           <input
@@ -249,13 +249,13 @@ export function ResumeSettingsSubTab({
             value={newColorHex}
             onChange={(e) => setNewColorHex(e.target.value)}
             placeholder="#0E7490"
-            className="min-h-[44px] w-32 px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs font-mono"
+            className="min-h-[44px] w-32 px-3 py-2 rounded-xl border border-primary-line text-xs font-mono"
           />
           <button
             type="button"
             disabled={extraPaletteColors.length >= 8}
             onClick={handleAddColor}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-xs font-semibold cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-primary-tint text-[#1E4E8C] text-xs font-semibold cursor-pointer disabled:opacity-50"
           >
             <Plus className="w-4 h-4" />
             <span>Add colour</span>
@@ -268,7 +268,7 @@ export function ResumeSettingsSubTab({
             {extraPaletteColors.map((hex) => (
               <span
                 key={hex}
-                className="inline-flex items-center gap-2 pl-2 pr-1 py-1 rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] text-xs font-mono text-[#1F2A37]"
+                className="inline-flex items-center gap-2 pl-2 pr-1 py-1 rounded-xl border border-primary-line bg-primary-soft text-xs font-mono text-[#1F2A37]"
               >
                 <span
                   className="w-5 h-5 rounded-full border border-black/15"
@@ -293,7 +293,7 @@ export function ResumeSettingsSubTab({
       </section>
 
       {/* 3. Matching & Job-Page CV Checker Settings */}
-      <section className="bg-white rounded-2xl border border-[#E2ECF7] p-4 sm:p-5 space-y-4">
+      <section className="bg-white rounded-2xl border border-primary-line p-4 sm:p-5 space-y-4">
         <div>
           <h3 className="font-heading text-base font-bold text-[#1E4E8C]">
             Keyword Matching &amp; Job-Page CV Checker
@@ -305,7 +305,7 @@ export function ResumeSettingsSubTab({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] p-3.5 space-y-3">
+          <div className="rounded-xl border border-primary-line bg-primary-soft p-3.5 space-y-3">
             <label className="flex items-center justify-between gap-3 min-h-[44px] cursor-pointer">
               <div>
                 <p className="text-xs font-bold text-[#1F2A37]">
@@ -338,12 +338,12 @@ export function ResumeSettingsSubTab({
                   setMatchingTopN(Number(e.target.value) || 5);
                   setDirty(true);
                 }}
-                className="w-20 min-h-[44px] px-3 py-1.5 rounded-xl border border-[#DCE8F6] bg-white text-sm text-center"
+                className="w-20 min-h-[44px] px-3 py-1.5 rounded-xl border border-primary-line bg-white text-sm text-center"
               />
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] p-3.5 space-y-3">
+          <div className="rounded-xl border border-primary-line bg-primary-soft p-3.5 space-y-3">
             <label className="flex items-center justify-between gap-3 min-h-[44px] cursor-pointer">
               <div>
                 <p className="text-xs font-bold text-[#1F2A37]">
@@ -376,7 +376,7 @@ export function ResumeSettingsSubTab({
                   setCvCheckerMaxMb(Number(e.target.value) || 5);
                   setDirty(true);
                 }}
-                className="w-20 min-h-[44px] px-3 py-1.5 rounded-xl border border-[#DCE8F6] bg-white text-sm text-center"
+                className="w-20 min-h-[44px] px-3 py-1.5 rounded-xl border border-primary-line bg-white text-sm text-center"
               />
             </div>
           </div>
@@ -384,7 +384,7 @@ export function ResumeSettingsSubTab({
       </section>
 
       {/* 4. Extra Skill Dictionary Terms */}
-      <section className="bg-white rounded-2xl border border-[#E2ECF7] p-4 sm:p-5 space-y-4">
+      <section className="bg-white rounded-2xl border border-primary-line p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="font-heading text-base font-bold text-[#1E4E8C]">
@@ -398,7 +398,7 @@ export function ResumeSettingsSubTab({
           <button
             type="button"
             onClick={() => setShowBulkImport((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] hover:bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-primary-line bg-primary-soft hover:bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold cursor-pointer"
           >
             <Upload className="w-3.5 h-3.5" />
             <span>{showBulkImport ? 'Close bulk import' : 'Bulk import list'}</span>
@@ -406,7 +406,7 @@ export function ResumeSettingsSubTab({
         </div>
 
         {showBulkImport && (
-          <div className="rounded-xl border border-[#DCEBFA] bg-[#F8FBFF] p-3.5 space-y-2.5">
+          <div className="rounded-xl border border-primary-line bg-primary-soft p-3.5 space-y-2.5">
             <label className="block text-xs font-semibold text-[#1F2A37]">
               Paste one entry per line in format: <code>term: alias1, alias2</code>
             </label>
@@ -415,7 +415,7 @@ export function ResumeSettingsSubTab({
               value={bulkInput}
               onChange={(e) => setBulkInput(e.target.value)}
               placeholder={'KoboToolbox: kobo, kobo collect\nMeroShare: meroshare, cdsc'}
-              className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] bg-white text-xs font-mono"
+              className="w-full px-3 py-2 rounded-xl border border-primary-line bg-white text-xs font-mono"
             />
             <button
               type="button"
@@ -434,19 +434,19 @@ export function ResumeSettingsSubTab({
             value={newTerm}
             onChange={(e) => setNewTerm(e.target.value)}
             placeholder="Skill term (e.g. KoboToolbox)"
-            className="sm:col-span-4 min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs"
+            className="sm:col-span-4 min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-xs"
           />
           <input
             type="text"
             value={newAliases}
             onChange={(e) => setNewAliases(e.target.value)}
             placeholder="Aliases, comma separated (e.g. kobo, kobo collect)"
-            className="sm:col-span-6 min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-xs"
+            className="sm:col-span-6 min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-xs"
           />
           <button
             type="button"
             onClick={handleAddSkillTerm}
-            className="sm:col-span-2 inline-flex items-center justify-center gap-1 min-h-[44px] px-3 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-[#1E4E8C] text-xs font-semibold cursor-pointer"
+            className="sm:col-span-2 inline-flex items-center justify-center gap-1 min-h-[44px] px-3 py-2 rounded-xl bg-[#EAF3FC] hover:bg-primary-tint text-[#1E4E8C] text-xs font-semibold cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Add</span>
@@ -458,7 +458,7 @@ export function ResumeSettingsSubTab({
             {extraSkillTerms.map((entry, idx) => (
               <div
                 key={`${entry.term}-${idx}`}
-                className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border border-[#EEF4FB] bg-[#F8FBFF]"
+                className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border border-[#EEF4FB] bg-primary-soft"
               >
                 <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
                   <input
@@ -470,7 +470,7 @@ export function ResumeSettingsSubTab({
                       setExtraSkillTerms(next);
                       setDirty(true);
                     }}
-                    className="min-h-[36px] w-40 px-2.5 py-1 rounded-lg border border-[#DCE8F6] bg-white text-xs font-semibold"
+                    className="min-h-[36px] w-40 px-2.5 py-1 rounded-lg border border-primary-line bg-white text-xs font-semibold"
                   />
                   <input
                     type="text"
@@ -488,7 +488,7 @@ export function ResumeSettingsSubTab({
                       setDirty(true);
                     }}
                     placeholder="Aliases..."
-                    className="min-h-[36px] flex-1 min-w-[160px] px-2.5 py-1 rounded-lg border border-[#DCE8F6] bg-white text-xs"
+                    className="min-h-[36px] flex-1 min-w-[160px] px-2.5 py-1 rounded-lg border border-primary-line bg-white text-xs"
                   />
                 </div>
                 <button

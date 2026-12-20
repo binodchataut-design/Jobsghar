@@ -46,7 +46,7 @@ export function ConfirmDialog({
       aria-labelledby="confirm-dialog-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs"
     >
-      <div className="w-full max-w-md bg-white rounded-2xl border border-[#E2ECF7] shadow-xl p-6 space-y-5">
+      <div className="w-full max-w-md bg-white rounded-2xl border border-primary-line shadow-xl p-6 space-y-5">
         <div className="flex items-start gap-3.5">
           <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconBg}`}>
             <AlertTriangle className="w-5 h-5" />

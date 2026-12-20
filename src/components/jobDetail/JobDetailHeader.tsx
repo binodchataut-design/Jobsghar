@@ -212,7 +212,7 @@ export function JobDetailHeader({
       : 'text-muted';
 
   return (
-    <header className="relative rounded-2xl border border-[#E2ECF7] bg-[linear-gradient(180deg,#F5F9FF_0%,#FFFFFF_55%,#FFFFFF_100%)] shadow-[0_4px_20px_rgba(0,1,94,0.06)] p-6 sm:p-8">
+    <header className="relative rounded-2xl border border-primary-line bg-[linear-gradient(180deg,#F5F9FF_0%,#FFFFFF_55%,#FFFFFF_100%)] shadow-[0_4px_20px_rgba(0,1,94,0.06)] p-6 sm:p-8">
       {/* Subtle PageHeader-style Dhaka + Himalayan ridge backdrop */}
       <div
         aria-hidden="true"
@@ -346,7 +346,7 @@ export function JobDetailHeader({
                   {copy.expiredBadge}
                 </span>
               ) : showOpenUntilFilled ? (
-                <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-[#F4F8FD] border border-[#E2ECF7] text-muted whitespace-nowrap">
+                <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-primary-soft border border-primary-line text-muted whitespace-nowrap">
                   {copy.openUntilFilled}
                 </span>
               ) : (
@@ -354,7 +354,7 @@ export function JobDetailHeader({
                   className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums whitespace-nowrap ${
                     daysLeft <= 7
                       ? 'bg-[#FEF3DC] text-[#9A5B00]'
-                      : 'bg-[#F4F8FD] border border-[#E2ECF7] text-muted'
+                      : 'bg-primary-soft border border-primary-line text-muted'
                   }`}
                 >
                   {daysLeft <= 7 && (
@@ -429,7 +429,7 @@ export function JobDetailHeader({
                 {facts.map((fact) => (
                   <div
                     key={fact.label}
-                    className="rounded-xl border border-[#E2ECF7] bg-[#F8FBFF]/85 px-3 py-2 min-w-0"
+                    className="rounded-xl border border-primary-line bg-primary-soft/85 px-3 py-2 min-w-0"
                   >
                     <dt
                       className={`text-[11px] font-medium text-muted truncate ${
@@ -480,7 +480,7 @@ export function JobDetailHeader({
         {/* Right Column: Apply Panel (280-320px on desktop, separated by thin vertical divider) */}
         <div
           ref={applyPanelRef}
-          className="md:w-[300px] lg:w-[320px] shrink-0 border-t border-[#E2ECF7] pt-5 md:border-t-0 md:pt-0 md:border-l md:pl-7 flex flex-col justify-between space-y-4"
+          className="md:w-[300px] lg:w-[320px] shrink-0 border-t border-primary-line pt-5 md:border-t-0 md:pt-0 md:border-l md:pl-7 flex flex-col justify-between space-y-4"
         >
           <div className="space-y-3">
             <div className="space-y-1">
@@ -554,7 +554,7 @@ export function JobDetailHeader({
                 </button>
               )
             ) : (
-              <p className="text-sm text-muted rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] px-3.5 py-2.5">
+              <p className="text-sm text-muted rounded-xl bg-primary-soft border border-primary-line px-3.5 py-2.5">
                 {expired ? copy.expiredApplyNote : copy.howToApplyNotProvidedPanel}
               </p>
             )}
@@ -567,7 +567,7 @@ export function JobDetailHeader({
                 className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl border text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
                   saved
                     ? 'bg-primary-soft border-primary text-primary-dark'
-                    : 'bg-white border-[#E2ECF7] hover:border-primary hover:bg-[#F8FBFF] text-[#1F2A37]'
+                    : 'bg-white border-primary-line hover:border-primary hover:bg-primary-soft text-[#1F2A37]'
                 }`}
               >
                 <Heart
@@ -587,7 +587,7 @@ export function JobDetailHeader({
                   aria-haspopup="menu"
                   aria-controls={shareMenuId}
                   onClick={handleShareButtonClick}
-                  className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#E2ECF7] hover:border-primary hover:bg-[#F8FBFF] text-[#1F2A37] text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                  className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-primary-line hover:border-primary hover:bg-primary-soft text-[#1F2A37] text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                 >
                   <Share2 className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>{copy.shareBtn}</span>
@@ -598,7 +598,7 @@ export function JobDetailHeader({
                     id={shareMenuId}
                     role="menu"
                     aria-label={copy.shareMenuAria}
-                    className="absolute right-0 top-full mt-2 z-30 w-52 max-w-[calc(100vw-3rem)] rounded-xl border border-[#E2ECF7] bg-white p-1.5 shadow-lg space-y-0.5"
+                    className="absolute right-0 top-full mt-2 z-30 w-52 max-w-[calc(100vw-3rem)] rounded-xl border border-primary-line bg-white p-1.5 shadow-lg space-y-0.5"
                   >
                     <a
                       role="menuitem"

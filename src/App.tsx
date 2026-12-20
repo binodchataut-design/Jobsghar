@@ -122,7 +122,7 @@ function RouteChunkFallback() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 text-center space-y-4">
       <div className="max-w-md mx-auto h-3 rounded-full skeleton-shimmer" aria-hidden="true" />
-      <div className="inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm font-medium text-primary-dark">
+      <div className="inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-primary-soft border border-primary-line text-sm font-medium text-primary-dark">
         {SITE_COPY[lang].common.loadingPage}
       </div>
     </div>

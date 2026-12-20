@@ -5,7 +5,7 @@ export function MiniCvMockup() {
         viewBox="0 0 264 372"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="w-full h-auto rounded-2xl border border-[#D3E4F6] bg-white shadow-[0_12px_32px_rgba(0,1,94,0.12)]"
+        className="w-full h-auto rounded-2xl border border-primary-line bg-white shadow-[0_12px_32px_rgba(0,1,94,0.12)]"
       >
         <rect width="264" height="372" rx="14" fill="#FFFFFF" />
         <rect x="0" y="0" width="264" height="74" fill="#00015E" />

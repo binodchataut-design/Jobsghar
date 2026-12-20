@@ -59,10 +59,10 @@ export function HomeJobCard({
   return (
     <Link
       to={`/jobs/${job.slug}`}
-      className={`group flex h-full flex-col justify-between gap-3 rounded-2xl p-4 sm:p-5 border transition-all duration-200 motion-reduce:transition-none hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+      className={`group flex h-full flex-col justify-between gap-3 rounded-2xl p-4 sm:p-5 glass-card glass-card-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
         featured
-          ? 'bg-[#FFFDF7] border-[#F5A623]/55 hover:border-[#D97706] shadow-[0_2px_10px_rgba(245,166,35,0.09)] hover:shadow-[0_10px_24px_rgba(245,166,35,0.16)]'
-          : 'bg-white border-[#E2ECF7] hover:border-primary shadow-[0_1px_4px_rgba(0,1,94,0.04)] hover:shadow-[0_10px_24px_rgba(0,1,94,0.1)]'
+          ? 'border-[#F5A623]/55 hover:border-[#D97706]'
+          : ''
       }`}
     >
       <div className="space-y-2.5">
@@ -76,7 +76,7 @@ export function HomeJobCard({
           )}
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-2">
-              <h3 className="font-heading text-[15px] font-bold text-[#1F2A37] group-hover:text-primary-dark line-clamp-2 leading-snug transition-colors">
+              <h3 className="font-heading text-[15px] font-bold text-ink group-hover:text-primary line-clamp-2 leading-snug transition-colors">
                 {job.title}
               </h3>
               {featured && (
@@ -100,19 +100,19 @@ export function HomeJobCard({
 
         <div className="flex flex-wrap items-center gap-1.5">
           {displayLocation && (
-            <span className="inline-flex items-center gap-1 bg-[#F4F8FD] border border-[#E2ECF7] text-[#1F2A37] rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
+            <span className="inline-flex items-center gap-1 bg-primary-soft border border-primary-line text-ink rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
               <MapPin className="w-3 h-3 text-primary shrink-0" aria-hidden="true" />
               <span>{displayLocation}</span>
             </span>
           )}
           {jobTypeTag && (
-            <span className="inline-flex items-center gap-1 bg-[#F4F8FD] border border-[#E2ECF7] text-muted rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
+            <span className="inline-flex items-center gap-1 bg-primary-soft border border-primary-line text-muted rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
               <Clock className="w-3 h-3 text-primary shrink-0" aria-hidden="true" />
               <span>{jobTypeTag}</span>
             </span>
           )}
           {isSkilledField && !expired && isSkilledFieldUrgent(job) && (
-            <span className="inline-flex items-center gap-1 bg-[#FEF3DC] border border-[#F5A623]/50 text-[#9A5B00] rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap">
+            <span className="inline-flex items-center gap-1 bg-accent text-on-accent rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap">
               {copy.urgentBadge}
             </span>
           )}

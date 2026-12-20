@@ -126,7 +126,7 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
           if ((e.target as HTMLElement).closest('a, button')) return;
           navigate(`/jobs/${job.slug}`);
         }}
-        className="group flex h-full flex-col justify-between gap-4 bg-white rounded-2xl p-5 sm:p-6 border border-[#E2ECF7] shadow-[0_1px_4px_rgba(0,1,94,0.04)] hover:shadow-[0_10px_28px_rgba(0,1,94,0.11)] hover:border-primary hover:-translate-y-[3px] transition-all duration-200 cursor-pointer"
+        className="group flex h-full flex-col justify-between gap-4 glass-card glass-card-interactive rounded-2xl p-5 sm:p-6 cursor-pointer"
       >
         <div className="space-y-2 min-w-0">
           {/* 1. Pay first and big + tags */}
@@ -192,13 +192,13 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
           {expired ? (
             <Link
               to={`/jobs/${job.slug}`}
-              className="inline-flex items-center justify-center w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft hover:bg-[#DCEBFA] text-primary-dark text-sm font-semibold transition-colors"
+              className="inline-flex items-center justify-center w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-primary-dark text-sm font-semibold transition-colors"
             >
               {copy.viewBtn}
             </Link>
           ) : isKaamContactUnavailable(job) ? (
             <p
-              className={`rounded-xl bg-[#F8FAFC] border border-[#E2ECF7] px-3.5 py-2.5 text-xs sm:text-sm font-medium text-muted ${
+              className={`rounded-xl bg-[#F8FAFC] border border-primary-line px-3.5 py-2.5 text-xs sm:text-sm font-medium text-muted ${
                 lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
               }`}
             >
@@ -344,14 +344,14 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
   return (
     <Link
       to={`/jobs/${job.slug}`}
-      className="group flex h-full flex-col justify-between gap-4 bg-white rounded-2xl p-5 sm:p-6 border border-[#E2ECF7] shadow-[0_1px_4px_rgba(0,1,94,0.04)] hover:shadow-[0_10px_28px_rgba(0,1,94,0.11)] hover:border-primary hover:-translate-y-[3px] active:scale-[0.99] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      className="group flex h-full flex-col justify-between gap-4 glass-card glass-card-interactive rounded-2xl p-5 sm:p-6 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
     >
       {/* Top Row: Logo, Title + Subtitle, Single Status Badge */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3.5 min-w-0 flex-1">
           <CompanyLogo company={job.company} logoUrl={job.logoUrl} className="rounded-xl!" />
           <div className="min-w-0 flex-1">
-            <h3 className="card-title group-hover:text-primary-dark transition-colors">
+            <h3 className="card-title group-hover:text-primary transition-colors">
               {job.title}
             </h3>
             <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted min-w-0">
@@ -377,12 +377,12 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex flex-wrap items-center gap-1.5 min-w-0">
           {categoryTag && (
-            <span className="bg-[#F4F8FD] border border-[#E2ECF7] text-muted rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
+            <span className="bg-primary-soft border border-primary-line text-muted rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
               {categoryTag}
             </span>
           )}
           {jobTypeTag && (
-            <span className="inline-flex items-center gap-1 bg-[#F4F8FD] border border-[#E2ECF7] text-muted rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
+            <span className="inline-flex items-center gap-1 bg-primary-soft border border-primary-line text-muted rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
               <Clock
                 className="w-4 h-4 text-primary shrink-0"
                 strokeWidth={1.75}
@@ -392,7 +392,7 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
             </span>
           )}
           {experienceTag && (
-            <span className="bg-[#F4F8FD] border border-[#E2ECF7] text-muted rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
+            <span className="bg-primary-soft border border-primary-line text-muted rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
               {experienceTag}
             </span>
           )}

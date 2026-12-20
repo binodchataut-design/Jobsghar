@@ -135,7 +135,7 @@ export function SmartCvTextarea({
         onPaste={handlePaste}
         onBlur={handleBlur}
         placeholder={placeholder}
-        className={`w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm leading-relaxed focus:outline-none focus:border-[#4A90D9] focus:bg-white ${className}`}
+        className={`w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm leading-relaxed focus:outline-none focus:border-[#4A90D9] focus:bg-white ${className}`}
       />
 
       {footerHint}

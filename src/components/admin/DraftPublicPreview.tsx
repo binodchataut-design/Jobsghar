@@ -24,7 +24,7 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
     const words = countWords(draft.summary_en || '');
     const readMin = calculateReadingTimeMinutes(draft.summary_en || '');
     return (
-      <article className="rounded-2xl border border-[#DCE8F6] bg-white p-5 sm:p-8 space-y-6">
+      <article className="rounded-2xl border border-primary-line bg-white p-5 sm:p-8 space-y-6">
         <div className="space-y-3 border-b border-[#EEF4FB] pb-5">
           <div className="flex flex-wrap items-center gap-2">
             <span
@@ -48,7 +48,7 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
           <img
             src={draft.cover_image_url}
             alt={draft.title}
-            className="w-full max-h-72 object-cover rounded-xl border border-[#E2ECF7]"
+            className="w-full max-h-72 object-cover rounded-xl border border-primary-line"
           />
         )}
 
@@ -68,7 +68,7 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
       draft.requirements_text?.trim() || eligLines.map((r) => `- ${r}`).join('\n');
 
     return (
-      <article className="rounded-2xl border border-[#DCE8F6] bg-white p-5 sm:p-8 space-y-6">
+      <article className="rounded-2xl border border-primary-line bg-white p-5 sm:p-8 space-y-6">
         <div className="space-y-3 border-b border-[#EEF4FB] pb-5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#FFF7E6] text-[#8A5200] border border-[#F5A623]/40">
@@ -179,7 +179,7 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
   }
 
   return (
-    <article className="rounded-2xl border border-[#DCE8F6] bg-white p-5 sm:p-8 space-y-6">
+    <article className="rounded-2xl border border-primary-line bg-white p-5 sm:p-8 space-y-6">
       <div className="space-y-4 border-b border-[#EEF4FB] pb-5">
         <div className="flex items-start gap-4">
           <CompanyLogo
@@ -189,7 +189,7 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
           />
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-soft text-primary-dark border border-[#DCEBFA]">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-soft text-primary-dark border border-primary-line">
                 {draft.category || 'Other'}
               </span>
               {draft.deadline_ad && (
@@ -217,7 +217,7 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
             {keyFacts.map((fact) => (
               <div
                 key={fact.label}
-                className="rounded-xl border border-[#E2ECF7] bg-[#F8FBFF]/85 px-3 py-2 min-w-0"
+                className="rounded-xl border border-primary-line bg-primary-soft/85 px-3 py-2 min-w-0"
               >
                 <dt className="text-[11px] font-medium text-muted leading-tight truncate">
                   {fact.label}

@@ -111,10 +111,10 @@ export function JobRow({
       : '';
 
   const containerTone = expired
-    ? 'bg-[#F8FAFC] border-[#E2ECF7] opacity-70'
+    ? 'bg-primary-soft/60 border-primary-line opacity-70'
     : featured
-      ? 'bg-[#FFFDF5] border-[#F5A623]/55 hover:border-[#D97706] shadow-[0_2px_10px_rgba(245,166,35,0.09)]'
-      : 'bg-white border-[#E2ECF7] hover:border-primary shadow-[0_1px_3px_rgba(0,1,94,0.04)]';
+      ? 'glass-card glass-card-interactive border-[#F5A623]/55 hover:border-[#D97706]'
+      : 'glass-card glass-card-interactive';
 
   // Fast-contact layout for Skilled & Field jobs:
   // Pay first & big -> Work type -> Place -> Urgent / Posted today tags -> large Call & WhatsApp buttons
@@ -211,13 +211,13 @@ export function JobRow({
             {expired ? (
               <Link
                 to={`/jobs/${job.slug}`}
-                className="inline-flex items-center justify-center w-full sm:w-auto min-h-[48px] px-5 py-2.5 rounded-xl bg-primary-soft hover:bg-[#DCEBFA] text-primary-dark text-sm font-semibold whitespace-nowrap transition-colors"
+                className="inline-flex items-center justify-center w-full sm:w-auto min-h-[48px] px-5 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-primary-dark text-sm font-semibold whitespace-nowrap transition-colors"
               >
                 {copy.viewBtn}
               </Link>
             ) : isKaamContactUnavailable(job) ? (
               <p
-                className={`rounded-xl bg-[#F8FAFC] border border-[#E2ECF7] px-3.5 py-2.5 text-xs sm:text-sm font-medium text-muted ${
+                className={`rounded-xl bg-[#F8FAFC] border border-primary-line px-3.5 py-2.5 text-xs sm:text-sm font-medium text-muted ${
                   lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
                 }`}
               >
@@ -411,19 +411,19 @@ export function JobRow({
 
             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
               {displayLocation && (
-                <span className="inline-flex items-center gap-1 bg-[#F4F8FD] border border-[#E2ECF7] text-[#1F2A37] rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
+                <span className="inline-flex items-center gap-1 bg-primary-soft border border-primary-line text-[#1F2A37] rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
                   <MapPin className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
                   <span>{displayLocation}</span>
                 </span>
               )}
               {jobTypeTag && (
-                <span className="inline-flex items-center gap-1 bg-[#F4F8FD] border border-[#E2ECF7] text-muted rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
+                <span className="inline-flex items-center gap-1 bg-primary-soft border border-primary-line text-muted rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
                   <Clock className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
                   <span>{jobTypeTag}</span>
                 </span>
               )}
               {categoryTag && (
-                <span className="bg-[#F4F8FD] border border-[#E2ECF7] text-muted rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
+                <span className="bg-primary-soft border border-primary-line text-muted rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
                   {categoryTag}
                 </span>
               )}
@@ -471,7 +471,7 @@ export function JobRow({
           ) : (
             <Link
               to={`/jobs/${job.slug}`}
-              className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-xl bg-primary-soft hover:bg-[#DCEBFA] text-primary-dark text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
+              className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-primary-dark text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
             >
               {copy.viewBtn}
             </Link>

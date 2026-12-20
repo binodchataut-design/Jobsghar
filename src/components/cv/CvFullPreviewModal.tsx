@@ -217,7 +217,7 @@ export function CvFullPreviewModal({
 
           {!readOnlySample && onChangeTemplate && (
             <div
-              className="hidden md:inline-flex items-center gap-1 p-1 rounded-xl bg-[#F2F7FD] border border-[#DCE8F6]"
+              className="hidden md:inline-flex items-center gap-1 p-1 rounded-xl bg-[#F2F7FD] border border-primary-line"
               role="group"
               aria-label={modal.switchTemplateAria}
             >
@@ -241,7 +241,7 @@ export function CvFullPreviewModal({
 
         {/* Center: Zoom + Check my CV (Check my CV hidden in read-only sample mode) */}
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <div className="inline-flex items-center rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] p-0.5">
+          <div className="inline-flex items-center rounded-xl bg-primary-soft border border-primary-line p-0.5">
             <button
               type="button"
               onClick={handleZoomOut}
@@ -354,7 +354,7 @@ export function CvFullPreviewModal({
                 <button
                   type="button"
                   onClick={onPrintDirect}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-[#1E4E8C] text-xs font-semibold whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-primary-line hover:border-[#4A90D9] text-[#1E4E8C] text-xs font-semibold whitespace-nowrap cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   <span>{rb.printCv}</span>
@@ -377,7 +377,7 @@ export function CvFullPreviewModal({
 
       {/* Mobile Template Switcher Row (hidden in read-only sample mode) */}
       {!readOnlySample && onChangeTemplate && (
-        <div className="md:hidden bg-white border-b border-[#DCE8F6] px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+        <div className="md:hidden bg-white border-b border-primary-line px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
           {modalTemplates.map((t) => (
             <button
               key={t.id}
@@ -397,14 +397,14 @@ export function CvFullPreviewModal({
 
       {/* Subtle DOCX simplified layout note for modern-photo in export preview */}
       {!readOnlySample && cv.template === 'modern-photo' && (
-        <div className="bg-[#F8FBFF] border-b border-[#DCE8F6] px-4 py-1.5 text-center text-xs text-[#5B6B7E] shrink-0">
+        <div className="bg-primary-soft border-b border-primary-line px-4 py-1.5 text-center text-xs text-[#5B6B7E] shrink-0">
           {rb.docxSimplifiedNote}
         </div>
       )}
 
       {/* Notifications inside Modal (popup blocked / export error) */}
       {!readOnlySample && (popupBlocked || exportError) && (
-        <div className="bg-white border-b border-[#DCE8F6] px-4 py-2.5 space-y-2 shrink-0">
+        <div className="bg-white border-b border-primary-line px-4 py-2.5 space-y-2 shrink-0">
           {popupBlocked && (
             <div className="max-w-5xl mx-auto rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
               <span>
@@ -486,7 +486,7 @@ export function CvFullPreviewModal({
                       ? 'bg-rose-50 border-rose-200 text-rose-950'
                       : item.severity === 'warning'
                         ? 'bg-amber-50 border-amber-200 text-amber-950'
-                        : 'bg-[#F4F9FE] border-[#DCE8F6] text-[#1F2A37]';
+                        : 'bg-[#F4F9FE] border-primary-line text-[#1F2A37]';
                   const Icon =
                     item.severity === 'error'
                       ? AlertCircle
@@ -624,7 +624,7 @@ export function CvFullPreviewModal({
             <button
               type="button"
               onClick={onPrintDirect}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#DCE8F6] text-[#1E4E8C] text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-primary-line text-[#1E4E8C] text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>{rb.printShort}</span>

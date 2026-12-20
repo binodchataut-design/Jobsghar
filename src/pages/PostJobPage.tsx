@@ -126,11 +126,11 @@ function recordSubmissionTimestamp(): number[] {
   return next;
 }
 
-function inputBorderClass(hasError: boolean, bgClass = 'bg-[#F8FBFF] focus:bg-white'): string {
+function inputBorderClass(hasError: boolean, bgClass = 'bg-primary-soft focus:bg-white'): string {
   return `w-full px-3.5 py-2.5 rounded-xl ${bgClass} border text-sm focus:outline-none ${
     hasError
       ? 'border-rose-400 focus:border-rose-500'
-      : 'border-[#E2ECF7] focus:border-primary-hover'
+      : 'border-primary-line focus:border-primary-hover'
   }`;
 }
 
@@ -557,7 +557,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
           <SlideInBlock className="space-y-3">
             <h1 className="page-title text-2xl sm:text-3xl">{copy.successTitle}</h1>
             <p className="text-sm sm:text-base text-primary">{copy.successSubtitle}</p>
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-soft border border-[#D3E4F6] text-sm font-semibold text-primary-dark">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm font-semibold text-primary-dark">
               <span>{copy.referenceNumberLabel}</span>
               <span className="font-mono tracking-wider font-bold text-[#1F2A37]">
                 {submittedJob.referenceNumber}
@@ -587,7 +587,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
   if (isSkilledRedirect) {
     return (
       <div className="page-container py-16 text-center">
-        <div className="inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-[#F8FBFF] border border-[#E2ECF7] text-sm font-medium text-primary-dark">
+        <div className="inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-primary-soft border border-primary-line text-sm font-medium text-primary-dark">
           {common.loadingPage}
         </div>
       </div>
@@ -615,11 +615,11 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
             <button
               type="button"
               onClick={() => navigate('/post-job?type=office')}
-              className="group text-left ui-card p-6 sm:p-8 border-2 border-[#D3E4F6] hover:border-primary hover:shadow-[0_10px_30px_rgba(0,1,94,0.1)] transition-all flex flex-col justify-between gap-6 cursor-pointer active:scale-[0.99] min-h-[240px]"
+              className="group text-left ui-card p-6 sm:p-8 border-2 border-primary-line hover:border-primary hover:shadow-[0_10px_30px_rgba(0,1,94,0.1)] transition-all flex flex-col justify-between gap-6 cursor-pointer active:scale-[0.99] min-h-[240px]"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-primary-soft border border-[#D3E4F6] flex items-center justify-center text-primary-dark group-hover:bg-primary-dark group-hover:text-white transition-colors">
+                  <div className="w-12 h-12 rounded-2xl bg-primary-soft border border-primary-line flex items-center justify-center text-primary-dark group-hover:bg-primary-dark group-hover:text-white transition-colors">
                     <Building2 className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
                   </div>
                   <span className="px-3 py-1 rounded-full bg-primary-soft text-primary-dark text-xs font-semibold">
@@ -651,7 +651,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                   <div className="w-12 h-12 rounded-2xl bg-primary text-white flex items-center justify-center shadow-sm group-hover:bg-primary-dark transition-colors">
                     <Wrench className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-white border border-[#D3E4F6] text-primary-dark text-xs font-semibold">
+                  <span className="px-3 py-1 rounded-full bg-white border border-primary-line text-primary-dark text-xs font-semibold">
                     {copy.fieldCardBadge}
                   </span>
                 </div>
@@ -691,7 +691,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
               </div>
               <Link
                 to="/post-job"
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl bg-white border border-[#D3E4F6] text-xs font-semibold text-primary-dark hover:border-primary transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl bg-white border border-primary-line text-xs font-semibold text-primary-dark hover:border-primary transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
                 <span>{copy.backToJobType}</span>
@@ -699,7 +699,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
             </div>
           }
         >
-          <p className="text-sm sm:text-base font-medium text-[#1F2A37] bg-white/95 border border-[#D3E4F6] rounded-xl px-4 py-3">
+          <p className="text-sm sm:text-base font-medium text-[#1F2A37] bg-white/95 border border-primary-line rounded-xl px-4 py-3">
             {copy.freeNote}
           </p>
         </PageHeader>
@@ -748,7 +748,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
 
           {/* Section 1: Basic Job Details */}
           <div className="space-y-4">
-            <h2 className="card-title text-primary-dark border-b border-[#E2ECF7] pb-2">
+            <h2 className="card-title text-primary-dark border-b border-primary-line pb-2">
               {copy.sec1Heading}
             </h2>
 
@@ -811,7 +811,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
             {/* Optional Company Logo Upload */}
             <div
               id="post-job-logo"
-              className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 sm:p-5 space-y-3"
+              className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-5 space-y-3"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3.5">
@@ -838,7 +838,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                       setLogoSizeKb(null);
                       clearFieldError('logo');
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E2ECF7] text-xs font-medium text-rose-600 hover:bg-rose-50 cursor-pointer self-start sm:self-center shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-primary-line text-xs font-medium text-rose-600 hover:bg-rose-50 cursor-pointer self-start sm:self-center shrink-0"
                   >
                     <Trash2 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                     {copy.removeLogo}
@@ -847,7 +847,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E2ECF7] hover:border-primary-hover text-sm font-medium text-primary-dark cursor-pointer active:scale-[0.98] transition-all">
+                <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-primary-line hover:border-primary-hover text-sm font-medium text-primary-dark cursor-pointer active:scale-[0.98] transition-all">
                   <Upload className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>{processingLogo ? copy.resizingLogo : copy.chooseLogo}</span>
                   <input
@@ -889,7 +889,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                     setCategory(e.target.value as JobCategory | '');
                     clearFieldError('category');
                   }}
-                  className={inputBorderClass(Boolean(fieldErrors.category), 'bg-[#F8FBFF]')}
+                  className={inputBorderClass(Boolean(fieldErrors.category), 'bg-primary-soft')}
                 >
                   <option value="">{copy.categoryDefault}</option>
                   {JOB_CATEGORIES.filter((c) => c !== 'Other').map((c) => (
@@ -921,7 +921,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                     setLocation(e.target.value);
                     clearFieldError('location');
                   }}
-                  className={inputBorderClass(Boolean(fieldErrors.location), 'bg-[#F8FBFF]')}
+                  className={inputBorderClass(Boolean(fieldErrors.location), 'bg-primary-soft')}
                 >
                   <option value="">{copy.districtDefault}</option>
                   {NEPAL_DISTRICTS.map((d) => (
@@ -953,7 +953,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                     setJobType(e.target.value as JobType | '');
                     clearFieldError('jobType');
                   }}
-                  className={inputBorderClass(Boolean(fieldErrors.jobType), 'bg-[#F8FBFF]')}
+                  className={inputBorderClass(Boolean(fieldErrors.jobType), 'bg-primary-soft')}
                 >
                   <option value="">{copy.jobTypeDefault}</option>
                   {JOB_TYPES.map((t) => (
@@ -985,7 +985,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                     setExperienceLevel(e.target.value as ExperienceLevel | '');
                     clearFieldError('experienceLevel');
                   }}
-                  className={inputBorderClass(Boolean(fieldErrors.experienceLevel), 'bg-[#F8FBFF]')}
+                  className={inputBorderClass(Boolean(fieldErrors.experienceLevel), 'bg-primary-soft')}
                 >
                   <option value="">{copy.experienceDefault}</option>
                   {EXPERIENCE_LEVELS.map((lvl) => (
@@ -1052,10 +1052,10 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                       setDeadline(e.target.value);
                       clearFieldError('deadline');
                     }}
-                    className={`px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border text-sm focus:outline-none focus:bg-white ${
+                    className={`px-3.5 py-2.5 rounded-xl bg-primary-soft border text-sm focus:outline-none focus:bg-white ${
                       fieldErrors.deadline
                         ? 'border-rose-400 focus:border-rose-500'
-                        : 'border-[#E2ECF7] focus:border-primary-hover'
+                        : 'border-primary-line focus:border-primary-hover'
                     }`}
                   />
                   {deadlineBs ? (
@@ -1078,7 +1078,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
 
           {/* Section 2: Role Description & Requirements */}
           <div className="space-y-5 pt-2">
-            <h2 className="card-title text-primary-dark border-b border-[#E2ECF7] pb-2">
+            <h2 className="card-title text-primary-dark border-b border-primary-line pb-2">
               {copy.sec2Heading}{' '}
               <span className="text-xs font-normal text-muted">{common.optionalTag}</span>
             </h2>
@@ -1117,7 +1117,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
 
           {/* Section 3: How Candidates Apply */}
           <div className="space-y-4 pt-2">
-            <h2 className="card-title text-primary-dark border-b border-[#E2ECF7] pb-2">
+            <h2 className="card-title text-primary-dark border-b border-primary-line pb-2">
               {copy.sec3Heading}{' '}
               <span className="text-xs font-normal text-muted">{common.optionalTag}</span>
             </h2>
@@ -1177,7 +1177,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
 
           {/* Section 4: About the Company */}
           <div className="space-y-4 pt-2">
-            <h2 className="card-title text-primary-dark border-b border-[#E2ECF7] pb-2">
+            <h2 className="card-title text-primary-dark border-b border-primary-line pb-2">
               {copy.sec4Heading}{' '}
               <span className="text-xs font-normal text-muted">{common.optionalTag}</span>
             </h2>
@@ -1228,7 +1228,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
           </div>
 
           {/* Section 5: Private Verification Contact */}
-          <div className="rounded-2xl border border-[#D3E4F6] bg-primary-soft/55 p-4 sm:p-5 space-y-4">
+          <div className="rounded-2xl border border-primary-line bg-primary-soft/55 p-4 sm:p-5 space-y-4">
             <div className="flex items-start gap-2.5">
               <Lock className="w-4 h-4 text-primary-dark shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
               <div>
@@ -1303,8 +1303,8 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
 
           {/* Section 6: Simple Robot Verification */}
           <div
-            className={`rounded-2xl border bg-[#F8FBFF] p-4 sm:p-5 space-y-2 ${
-              fieldErrors.mathAnswer ? 'border-rose-400' : 'border-[#E2ECF7]'
+            className={`rounded-2xl border bg-primary-soft p-4 sm:p-5 space-y-2 ${
+              fieldErrors.mathAnswer ? 'border-rose-400' : 'border-primary-line'
             }`}
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -1344,7 +1344,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                   className={`w-24 px-3.5 py-2.5 rounded-xl bg-white border text-sm font-semibold text-center tabular-nums focus:outline-none ${
                     fieldErrors.mathAnswer
                       ? 'border-rose-400 focus:border-rose-500'
-                      : 'border-[#E2ECF7] focus:border-primary-hover'
+                      : 'border-primary-line focus:border-primary-hover'
                   }`}
                 />
                 <button
@@ -1356,7 +1356,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                   }}
                   aria-label={copy.newMathQuestionAria}
                   title={copy.newMathQuestionTitle}
-                  className="p-2.5 rounded-xl bg-white border border-[#E2ECF7] hover:border-primary-hover text-muted hover:text-primary-dark active:scale-[0.98] transition-all cursor-pointer"
+                  className="p-2.5 rounded-xl bg-white border border-primary-line hover:border-primary-hover text-muted hover:text-primary-dark active:scale-[0.98] transition-all cursor-pointer"
                 >
                   <RefreshCw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                 </button>
@@ -1370,7 +1370,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
           </div>
 
           {/* Submit */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-[#E2ECF7]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-primary-line">
             <p className="text-xs text-muted">
               {copy.termsPrefix}{' '}
               <Link to="/terms" className="text-primary hover:underline font-medium">

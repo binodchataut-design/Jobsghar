@@ -26,7 +26,7 @@ export function BlogCoverImage({
   const catLabel = translateBlogCategory(category, lang);
 
   return (
-    <div className="relative w-full aspect-[16/9] max-h-[220px] sm:max-h-[380px] rounded-2xl border border-[#E2ECF7] overflow-hidden bg-primary-soft">
+    <div className="relative w-full aspect-[16/9] max-h-[220px] sm:max-h-[380px] rounded-2xl border border-primary-line overflow-hidden bg-primary-soft">
       {showImage ? (
         <img
           src={trimmedUrl}

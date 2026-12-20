@@ -92,13 +92,13 @@ export function FormattingTextarea({
       </div>
 
       <div
-        className={`rounded-xl border bg-[#F8FBFF] overflow-hidden focus-within:bg-white transition-colors ${
+        className={`rounded-xl border bg-primary-soft overflow-hidden focus-within:bg-white transition-colors ${
           error
             ? 'border-rose-400 focus-within:border-rose-500'
-            : 'border-[#DCE8F6] focus-within:border-primary-hover'
+            : 'border-primary-line focus-within:border-primary-hover'
         }`}
       >
-        <div className="flex items-center gap-1 px-2.5 py-1.5 border-b border-[#E2ECF7] bg-[#F2F7FD]">
+        <div className="flex items-center gap-1 px-2.5 py-1.5 border-b border-primary-line bg-[#F2F7FD]">
           <button
             type="button"
             onClick={() => applySnippet('bold')}

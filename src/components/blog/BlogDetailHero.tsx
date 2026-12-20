@@ -26,7 +26,7 @@ export function BlogDetailHero({
   const catLabel = translateBlogCategory(post.category, lang);
 
   return (
-    <header className="relative overflow-hidden rounded-2xl border border-[#E2ECF7] bg-[linear-gradient(180deg,var(--color-primary-soft)_0%,#F6FAFF_68%,#FFFFFF_100%)] shadow-[0_4px_20px_rgba(0,1,94,0.06)] p-5 sm:p-8 lg:p-10">
+    <header className="relative overflow-hidden rounded-2xl border border-primary-line bg-[linear-gradient(180deg,var(--color-primary-soft)_0%,#F6FAFF_68%,#FFFFFF_100%)] shadow-[0_4px_20px_rgba(0,1,94,0.06)] p-5 sm:p-8 lg:p-10">
       <DhakaPatternOverlay stroke="#00015E" className="opacity-[0.05]" />
 
       {/* Decorative Himalayan ridge silhouette along bottom edge */}
@@ -78,7 +78,7 @@ export function BlogDetailHero({
         )}
 
         {/* 5. Meta row: author, published date, reading time */}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 pt-2 text-xs sm:text-sm text-muted border-t border-[#DCEBFA]/90">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 pt-2 text-xs sm:text-sm text-muted border-t border-primary-line/90">
           <span className="inline-flex items-center gap-1.5 font-medium text-[#1F2A37]">
             <UserIcon className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{post.authorName || copy.authorFallback}</span>

@@ -1,11 +1,12 @@
 import { hydrateRoot, createRoot } from 'react-dom/client';
 import App from './App.tsx';
-// Self-hosted fonts: Mukta (latin + devanagari) with Noto Sans Devanagari as fallback
-import '@fontsource/mukta/latin-400.css';
-import '@fontsource/mukta/latin-500.css';
-import '@fontsource/mukta/latin-600.css';
-import '@fontsource/mukta/latin-700.css';
-import '@fontsource/mukta/latin-800.css';
+// Self-hosted fonts: Quicksand + Inter (latin) with Mukta + Noto Sans Devanagari (devanagari)
+import '@fontsource/quicksand/latin-600.css';
+import '@fontsource/quicksand/latin-700.css';
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/inter/latin-700.css';
 import '@fontsource/mukta/devanagari-400.css';
 import '@fontsource/mukta/devanagari-500.css';
 import '@fontsource/mukta/devanagari-600.css';

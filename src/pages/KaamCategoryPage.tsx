@@ -232,7 +232,7 @@ export function KaamCategoryPage({
                 <Link
                   key={dist.districtSlug}
                   to={`/kaam/${typeKey}/${dist.districtSlug}`}
-                  className="group relative rounded-2xl border border-[#DCEBFA] bg-white hover:border-primary hover:bg-[#F8FBFF] p-4 sm:p-5 min-h-[88px] flex flex-col justify-between gap-2 shadow-[0_2px_10px_rgba(0,1,94,0.06)] hover:shadow-[0_8px_20px_rgba(0,1,94,0.12)] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  className="group relative rounded-2xl border border-primary-line bg-white hover:border-primary hover:bg-primary-soft p-4 sm:p-5 min-h-[88px] flex flex-col justify-between gap-2 shadow-[0_2px_10px_rgba(0,1,94,0.06)] hover:shadow-[0_8px_20px_rgba(0,1,94,0.12)] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   {hasUrgent && (
                     <span
@@ -266,7 +266,7 @@ export function KaamCategoryPage({
             })}
           </div>
         ) : (
-          <div className="rounded-2xl border border-[#DCEBFA] bg-primary-soft/60 p-5 sm:p-6 space-y-3">
+          <div className="rounded-2xl border border-primary-line bg-primary-soft/60 p-5 sm:p-6 space-y-3">
             <p className={`font-heading text-base sm:text-lg font-bold text-primary-dark ${neTextClass}`}>
               {browse.noDistrictsOpenTitle(workLabel)}
             </p>
@@ -283,7 +283,7 @@ export function KaamCategoryPage({
               </Link>
               <Link
                 to="/kaam/post"
-                className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-white border border-[#DCEBFA] hover:border-primary text-primary-dark text-sm font-semibold transition-colors ${neTextClass}`}
+                className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-white border border-primary-line hover:border-primary text-primary-dark text-sm font-semibold transition-colors ${neTextClass}`}
               >
                 <span>{browse.postForEmployerLink}</span>
               </Link>
@@ -293,7 +293,7 @@ export function KaamCategoryPage({
       </section>
 
       {/* "अन्य जिल्ला" — Compact Searchable List */}
-      <section className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 sm:p-6 space-y-4">
+      <section className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h2 className={`font-heading text-base sm:text-lg font-bold text-primary-dark ${neTextClass}`}>
             {browse.otherDistrictsHeading}
@@ -310,7 +310,7 @@ export function KaamCategoryPage({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={browse.districtSearchPlaceholder}
               aria-label={browse.districtSearchAria}
-              className={`w-full min-h-[44px] pl-10 pr-12 py-2 rounded-xl bg-white border border-[#DCEBFA] text-sm text-[#1F2A37] placeholder:text-muted/80 focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 ${neTextClass}`}
+              className={`w-full min-h-[44px] pl-10 pr-12 py-2 rounded-xl bg-white border border-primary-line text-sm text-[#1F2A37] placeholder:text-muted/80 focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 ${neTextClass}`}
             />
             {searchQuery && (
               <button
@@ -338,7 +338,7 @@ export function KaamCategoryPage({
                 <Link
                   key={item.districtSlug}
                   to={`/kaam/${typeKey}/${item.districtSlug}`}
-                  className="flex items-center justify-between gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#E2ECF7] hover:border-primary hover:bg-primary-soft/40 transition-colors min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  className="flex items-center justify-between gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-primary-line hover:border-primary hover:bg-primary-soft/40 transition-colors min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <p className={`text-sm font-semibold text-[#1F2A37] truncate min-w-0 ${neTextClass}`}>
                     {item.neLabel}

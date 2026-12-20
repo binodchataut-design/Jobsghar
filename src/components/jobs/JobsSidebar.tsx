@@ -28,7 +28,7 @@ export function JobsSidebar({
         {/* 1. Build your free CV */}
         <Link
           to="/resume-builder"
-          className="group block rounded-2xl bg-white border border-[#E2ECF7] hover:border-primary p-4 shadow-[0_2px_10px_rgba(0,1,94,0.05)] hover:shadow-[0_6px_18px_rgba(0,1,94,0.1)] transition-all"
+          className="group block rounded-2xl bg-white border border-primary-line hover:border-primary p-4 shadow-[0_2px_10px_rgba(0,1,94,0.05)] hover:shadow-[0_6px_18px_rgba(0,1,94,0.1)] transition-all"
         >
           <div className="flex items-start gap-3">
             <span className="w-10 h-10 rounded-xl bg-primary-soft text-primary-dark flex items-center justify-center shrink-0">
@@ -49,7 +49,7 @@ export function JobsSidebar({
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="w-full text-left group block rounded-2xl bg-white border border-[#E2ECF7] hover:border-primary p-4 shadow-[0_2px_10px_rgba(0,1,94,0.05)] hover:shadow-[0_6px_18px_rgba(0,1,94,0.1)] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="w-full text-left group block rounded-2xl bg-white border border-primary-line hover:border-primary p-4 shadow-[0_2px_10px_rgba(0,1,94,0.05)] hover:shadow-[0_6px_18px_rgba(0,1,94,0.1)] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <div className="flex items-start gap-3">
               <span className="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
@@ -67,7 +67,7 @@ export function JobsSidebar({
         ) : (
           <Link
             to={checkCvTo}
-            className="group block rounded-2xl bg-white border border-[#E2ECF7] hover:border-primary p-4 shadow-[0_2px_10px_rgba(0,1,94,0.05)] hover:shadow-[0_6px_18px_rgba(0,1,94,0.1)] transition-all"
+            className="group block rounded-2xl bg-white border border-primary-line hover:border-primary p-4 shadow-[0_2px_10px_rgba(0,1,94,0.05)] hover:shadow-[0_6px_18px_rgba(0,1,94,0.1)] transition-all"
           >
             <div className="flex items-start gap-3">
               <span className="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
@@ -159,7 +159,7 @@ export function JobsMobileActionStrip({
         <div className="flex items-stretch gap-2.5 min-w-max">
           <Link
             to="/resume-builder"
-            className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] text-primary-dark text-xs font-semibold shadow-2xs whitespace-nowrap"
+            className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-primary-line text-primary-dark text-xs font-semibold shadow-2xs whitespace-nowrap"
           >
             <FileText className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
             <span>{copy.sidebarCvTitle}</span>
@@ -169,7 +169,7 @@ export function JobsMobileActionStrip({
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] hover:border-primary text-primary-dark text-xs font-semibold shadow-2xs whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-primary-line hover:border-primary text-primary-dark text-xs font-semibold shadow-2xs whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <FileSearch className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
               <span>{copy.sidebarCheckCvTitle}</span>
@@ -177,7 +177,7 @@ export function JobsMobileActionStrip({
           ) : (
             <Link
               to={checkCvTo}
-              className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] text-primary-dark text-xs font-semibold shadow-2xs whitespace-nowrap"
+              className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-primary-line text-primary-dark text-xs font-semibold shadow-2xs whitespace-nowrap"
             >
               <FileSearch className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
               <span>{copy.sidebarCheckCvTitle}</span>

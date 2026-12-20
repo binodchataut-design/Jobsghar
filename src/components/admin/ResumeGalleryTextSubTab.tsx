@@ -139,7 +139,7 @@ export function ResumeGalleryTextSubTab({
     onChange: (next: LocalizedCvText) => void;
     onReset: () => void;
   }) => (
-    <div className="bg-white rounded-2xl border border-[#E2ECF7] p-4 space-y-2.5">
+    <div className="bg-white rounded-2xl border border-primary-line p-4 space-y-2.5">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-bold uppercase tracking-wide text-[#1E4E8C]">{label}</span>
         <button
@@ -160,7 +160,7 @@ export function ResumeGalleryTextSubTab({
               maxLength={maxLength}
               value={value.en}
               onChange={(e) => onChange({ ...value, en: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-primary-line text-sm"
             />
           ) : (
             <input
@@ -168,7 +168,7 @@ export function ResumeGalleryTextSubTab({
               maxLength={maxLength}
               value={value.en}
               onChange={(e) => onChange({ ...value, en: e.target.value })}
-              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm"
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-sm"
             />
           )}
         </div>
@@ -182,7 +182,7 @@ export function ResumeGalleryTextSubTab({
               maxLength={maxLength}
               value={value.ne}
               onChange={(e) => onChange({ ...value, ne: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm font-nepali leading-[1.45]"
+              className="w-full px-3 py-2 rounded-xl border border-primary-line text-sm font-nepali leading-[1.45]"
             />
           ) : (
             <input
@@ -190,7 +190,7 @@ export function ResumeGalleryTextSubTab({
               maxLength={maxLength}
               value={value.ne}
               onChange={(e) => onChange({ ...value, ne: e.target.value })}
-              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE8F6] text-sm font-nepali leading-[1.45]"
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-sm font-nepali leading-[1.45]"
             />
           )}
         </div>
@@ -203,12 +203,12 @@ export function ResumeGalleryTextSubTab({
   return (
     <div className="space-y-6">
       {/* Live Preview of Gallery Top Section */}
-      <div className="rounded-2xl border border-[#DCEBFA] bg-[#F8FBFF] p-4 sm:p-5 space-y-4">
+      <div className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-bold uppercase tracking-wide text-[#1E4E8C]">
             Live Preview — Gallery Top Section
           </span>
-          <div className="inline-flex items-center p-1 rounded-xl bg-white border border-[#DCE8F6]">
+          <div className="inline-flex items-center p-1 rounded-xl bg-white border border-primary-line">
             {(['en', 'ne'] as const).map((l) => (
               <button
                 key={l}
@@ -233,7 +233,7 @@ export function ResumeGalleryTextSubTab({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-2xl bg-white p-4 border border-[#E2ECF7] border-l-4 border-l-[#F5A623] shadow-xs">
+          <div className="rounded-2xl bg-white p-4 border border-primary-line border-l-4 border-l-[#F5A623] shadow-xs">
             <div className="flex items-start gap-3">
               <IconBadge size="md" tone="amber">
                 <Landmark className="w-5 h-5" />
@@ -252,7 +252,7 @@ export function ResumeGalleryTextSubTab({
             </div>
           </div>
 
-          <div className="rounded-2xl bg-white p-4 border border-[#E2ECF7] shadow-xs">
+          <div className="rounded-2xl bg-white p-4 border border-primary-line shadow-xs">
             <div className="flex items-start gap-3">
               <IconBadge size="md" tone="blue">
                 <Sparkles className="w-5 h-5" />

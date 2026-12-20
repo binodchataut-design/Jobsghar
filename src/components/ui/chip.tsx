@@ -8,8 +8,8 @@ const chipVariants = cva(
   {
     variants: {
       selected: {
-        true: 'bg-primary-soft border-primary text-primary-dark hover:bg-[#DCEBFA]',
-        false: 'bg-white border-[#E2ECF7] text-[#1F2A37] hover:bg-primary-soft hover:border-primary hover:text-primary-dark',
+        true: 'bg-primary border-primary text-on-primary shadow-sm',
+        false: 'bg-white/80 border-primary-line text-ink hover:bg-primary-soft hover:border-primary hover:text-primary',
       },
     },
     defaultVariants: {
