@@ -27,6 +27,7 @@ import {
 } from '../lib/phone';
 import {
   compareSkilledFieldJobs,
+  doesJobAcceptInterest,
   extractSkilledFieldPlace,
   extractSkilledFieldWorkType,
   hasSkilledFieldWhatsApp,
@@ -39,6 +40,8 @@ import { resolveKaamDistrict, resolveKaamJobWorkTypeKey } from '../lib/kaamBrows
 import { getKaamWorkTypeLabel } from '../lib/kaamWorkTypes';
 import { recordContactTap } from '../lib/contactTaps';
 import { useKaamReveal } from '../hooks/useKaamReveal';
+import { useKaamInterest } from '../hooks/useKaamInterest';
+import { KaamInterestButton } from '../components/kaam/KaamInterestButton';
 import {
   SITE_COPY,
   formatLocalizedDualDate,
@@ -307,6 +310,21 @@ export function JobDetailPage({
     copy.revealContactError,
     lang === 'ne' ? 'ne' : 'en'
   );
+
+  const kaamAcceptInterest = Boolean(
+    job &&
+      !expired &&
+      isSkilledField &&
+      job.status === 'published' &&
+      doesJobAcceptInterest(job) &&
+      job.employerUid
+  );
+  const kaamInterest = useKaamInterest({
+    jobId: job?.id,
+    employerUid: job?.employerUid,
+    enabled: kaamAcceptInterest,
+    lang: lang === 'en' ? 'en' : 'np',
+  });
 
   const showSectionTabs = sectionTabs.length >= 3;
   const hasKaamContactAction = Boolean(isSkilledField && !expired);
@@ -816,7 +834,17 @@ export function JobDetailPage({
                       </p>
                     ) : (
                       <>
-                        {!kaamRevealed && (
+                        {kaamAcceptInterest && (
+                          <div className="pb-1">
+                            <KaamInterestButton
+                              jobTitle={job.title}
+                              interest={kaamInterest}
+                              lang={lang === 'en' ? 'en' : 'np'}
+                            />
+                          </div>
+                        )}
+
+                        {!kaamRevealed && (kaamCallEnabled || kaamWaEnabled) && (
                           <p
                             className={`text-xs sm:text-sm text-muted ${
                               lang === 'ne' ? 'leading-[1.5] tracking-normal' : ''
@@ -826,97 +854,100 @@ export function JobDetailPage({
                           </p>
                         )}
 
-                        <div
-                          className={`grid grid-cols-1 gap-3 ${
-                            kaamWaEnabled ? 'sm:grid-cols-2' : 'sm:grid-cols-1'
-                          }`}
-                        >
-                          {!kaamCallEnabled || !kaamCallWindowOpen ? (
-                            <button
-                              type="button"
-                              disabled
-                              className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 text-sm sm:text-base font-semibold cursor-not-allowed ${
-                                lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
-                              }`}
-                            >
-                              <Phone className="w-5 h-5 shrink-0" strokeWidth={2} aria-hidden="true" />
-                              <span>{copy.notTakingCallsNow}</span>
-                            </button>
-                          ) : kaamRevealed?.telHref ? (
-                            <a
-                              href={kaamRevealed.telHref}
-                              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-primary-dark hover:bg-primary active:scale-[0.98] text-white text-base font-semibold tabular-nums transition-all focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
-                            >
-                              <Phone className="w-5 h-5 shrink-0" strokeWidth={2} aria-hidden="true" />
-                              <span>{kaamRevealed.phone}</span>
-                            </a>
-                          ) : (
-                            <button
-                              type="button"
-                              disabled={kaamLoadingChannel !== null}
-                              onClick={() => {
-                                trackJobApplyClick({
-                                  jobSlug: job.slug,
-                                  category: job.category,
-                                  location: job.location,
-                                  placement: 'main',
-                                });
-                                void triggerKaamReveal('call', true);
-                              }}
-                              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-primary-dark hover:bg-primary active:scale-[0.98] disabled:opacity-70 text-white text-base font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
-                            >
-                              {kaamLoadingChannel === 'call' ? (
-                                <Loader2 className="w-5 h-5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                        {(kaamCallEnabled || kaamWaEnabled) && (
+                          <div
+                            className={`grid grid-cols-1 gap-3 ${
+                              kaamCallEnabled && kaamWaEnabled ? 'sm:grid-cols-2' : 'sm:grid-cols-1'
+                            }`}
+                          >
+                            {kaamCallEnabled &&
+                              (!kaamCallWindowOpen ? (
+                                <button
+                                  type="button"
+                                  disabled
+                                  className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 text-sm sm:text-base font-semibold cursor-not-allowed ${
+                                    lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
+                                  }`}
+                                >
+                                  <Phone className="w-5 h-5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                                  <span>{copy.notTakingCallsNow}</span>
+                                </button>
+                              ) : kaamRevealed?.telHref ? (
+                                <a
+                                  href={kaamRevealed.telHref}
+                                  className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-primary-dark hover:bg-primary active:scale-[0.98] text-white text-base font-semibold tabular-nums transition-all focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
+                                >
+                                  <Phone className="w-5 h-5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                                  <span>{kaamRevealed.phone}</span>
+                                </a>
                               ) : (
-                                <Phone className="w-5 h-5 shrink-0" strokeWidth={2} aria-hidden="true" />
-                              )}
-                              <span>
-                                {kaamLoadingChannel === 'call'
-                                  ? copy.revealingNumber
-                                  : copy.callEmployer}
-                              </span>
-                            </button>
-                          )}
+                                <button
+                                  type="button"
+                                  disabled={kaamLoadingChannel !== null}
+                                  onClick={() => {
+                                    trackJobApplyClick({
+                                      jobSlug: job.slug,
+                                      category: job.category,
+                                      location: job.location,
+                                      placement: 'main',
+                                    });
+                                    void triggerKaamReveal('call', true);
+                                  }}
+                                  className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-primary-dark hover:bg-primary active:scale-[0.98] disabled:opacity-70 text-white text-base font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
+                                >
+                                  {kaamLoadingChannel === 'call' ? (
+                                    <Loader2 className="w-5 h-5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                                  ) : (
+                                    <Phone className="w-5 h-5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                                  )}
+                                  <span>
+                                    {kaamLoadingChannel === 'call'
+                                      ? copy.revealingNumber
+                                      : copy.callEmployer}
+                                  </span>
+                                </button>
+                              ))}
 
-                          {kaamWaEnabled &&
-                            (kaamRevealed?.waHref ? (
-                              <a
-                                href={kaamRevealed.waHref}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
-                              >
-                                <WhatsAppIcon />
-                                <span>{copy.openWhatsappBtn}</span>
-                              </a>
-                            ) : (
-                              <button
-                                type="button"
-                                disabled={kaamLoadingChannel !== null}
-                                onClick={() => {
-                                  trackJobApplyClick({
-                                    jobSlug: job.slug,
-                                    category: job.category,
-                                    location: job.location,
-                                    placement: 'main',
-                                  });
-                                  void triggerKaamReveal('whatsapp', true);
-                                }}
-                                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-70 text-white text-base font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
-                              >
-                                {kaamLoadingChannel === 'whatsapp' ? (
-                                  <Loader2 className="w-5 h-5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                                ) : (
+                            {kaamWaEnabled &&
+                              (kaamRevealed?.waHref ? (
+                                <a
+                                  href={kaamRevealed.waHref}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
+                                >
                                   <WhatsAppIcon />
-                                )}
-                                <span>
-                                  {kaamLoadingChannel === 'whatsapp'
-                                    ? copy.revealingNumber
-                                    : copy.whatsappEmployer}
-                                </span>
-                              </button>
-                            ))}
-                        </div>
+                                  <span>{copy.openWhatsappBtn}</span>
+                                </a>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled={kaamLoadingChannel !== null}
+                                  onClick={() => {
+                                    trackJobApplyClick({
+                                      jobSlug: job.slug,
+                                      category: job.category,
+                                      location: job.location,
+                                      placement: 'main',
+                                    });
+                                    void triggerKaamReveal('whatsapp', true);
+                                  }}
+                                  className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-70 text-white text-base font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
+                                >
+                                  {kaamLoadingChannel === 'whatsapp' ? (
+                                    <Loader2 className="w-5 h-5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                                  ) : (
+                                    <WhatsAppIcon />
+                                  )}
+                                  <span>
+                                    {kaamLoadingChannel === 'whatsapp'
+                                      ? copy.revealingNumber
+                                      : copy.whatsappEmployer}
+                                  </span>
+                                </button>
+                              ))}
+                          </div>
+                        )}
 
                         {kaamCallEnabled && kaamCallHoursSummary && (
                           <p className={`text-xs text-muted ${lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''}`}>
@@ -1472,6 +1503,7 @@ export function JobDetailPage({
               }
             : undefined
         }
+        kaamInterest={kaamAcceptInterest ? kaamInterest : undefined}
         footerVisible={footerVisible}
         isCookieBannerVisible={isCookieBannerVisible}
         copied={copied}

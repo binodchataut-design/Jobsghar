@@ -391,6 +391,7 @@ export async function getPublishedPortalDataSSR(): Promise<{
           employerUid: getOptStr(f, 'employerUid'),
           contactCall: getOptBool(f, 'contactCall'),
           contactWhatsapp: getOptBool(f, 'contactWhatsapp'),
+          acceptInterest: getOptBool(f, 'acceptInterest'),
           callFromMin:
             f?.callFromMin && 'integerValue' in f.callFromMin ? Number(f.callFromMin.integerValue) : undefined,
           callToMin:

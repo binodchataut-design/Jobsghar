@@ -221,6 +221,7 @@ service cloud.firestore {
         && (!('employerUid' in data) || isValidId(data.employerUid))
         && (!('contactCall' in data) || data.contactCall is bool)
         && (!('contactWhatsapp' in data) || data.contactWhatsapp is bool)
+        && (!('acceptInterest' in data) || data.acceptInterest is bool)
         && (!('callFromMin' in data) || isValidCallMinute(data.callFromMin))
         && (!('callToMin' in data) || isValidCallMinute(data.callToMin))
         && (!('callFromMin' in data) || ('callToMin' in data && data.callFromMin < data.callToMin))
@@ -579,7 +580,7 @@ service cloud.firestore {
           && (
             (
               incoming().diff(existing()).affectedKeys().hasOnly([
-                'contactCall', 'contactWhatsapp', 'callFromMin', 'callToMin', 'status', 'deadline', 'updatedAt'
+                'contactCall', 'contactWhatsapp', 'acceptInterest', 'callFromMin', 'callToMin', 'status', 'deadline', 'updatedAt'
               ])
               && (
                 incoming().status == existing().status
@@ -1462,6 +1463,123 @@ service cloud.firestore {
       allow update: if isAdmin()
         && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
         && incoming().status in ['new', 'checked', 'action_taken'];
+      allow delete: if isAdmin();
+    }
+
+    function nepalDateKey() {
+      let npt = timestamp.value(request.time.toMillis() + 20700000);
+      let m = npt.month();
+      let d = npt.day();
+      return string(npt.year())
+        + (m < 10 ? '0' + string(m) : string(m))
+        + (d < 10 ? '0' + string(d) : string(d));
+    }
+
+    function isValidJobInterest(data) {
+      return data.keys().hasAll([
+          'jobId', 'employerUid', 'workerUid', 'name', 'phone',
+          'district', 'bestTime', 'consent', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'jobId', 'employerUid', 'workerUid', 'name', 'phone',
+          'district', 'bestTime', 'consent', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.jobId)
+        && isValidId(data.employerUid)
+        && isValidId(data.workerUid)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 40
+        && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 20
+        && data.phone.matches('^[0-9+\\-\\s]{7,20}$')
+        && isAllowedDistrict(data.district)
+        && data.bestTime in ['any', 'morning', 'day', 'evening']
+        && data.consent is bool
+        && data.status in ['new', 'called', 'not_suitable']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDailyInterestCounterIncrement() {
+      let counterPath = /databases/$(database)/documents/interestCounters/$(request.auth.uid + '_' + nepalDateKey());
+      let afterCounter = getAfter(counterPath);
+      return afterCounter.data.workerUid == request.auth.uid
+        && afterCounter.data.dateKey == nepalDateKey()
+        && afterCounter.data.count is int
+        && afterCounter.data.count >= 1
+        && afterCounter.data.count <= 10
+        && (
+          (!exists(counterPath) && afterCounter.data.count == 1)
+          || (exists(counterPath) && afterCounter.data.count == get(counterPath).data.count + 1)
+        );
+    }
+
+    match /jobInterests/{interestId} {
+      allow get: if isAdmin()
+        || (
+          isSignedIn()
+          && (
+            interestId.matches('^' + request.auth.uid + '_.+$')
+            || (resource != null && resource.data.workerUid == request.auth.uid)
+          )
+        )
+        || (isVerifiedEmployer() && resource != null && resource.data.employerUid == request.auth.uid);
+
+      allow list: if isAdmin()
+        || (isVerifiedEmployer() && resource.data.employerUid == request.auth.uid);
+
+      allow create: if isSignedIn()
+        && isValidJobInterest(incoming())
+        && interestId == request.auth.uid + '_' + incoming().jobId
+        && incoming().workerUid == request.auth.uid
+        && incoming().consent == true
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/jobs/$(incoming().jobId))
+        && get(/databases/$(database)/documents/jobs/$(incoming().jobId)).data.status == 'published'
+        && get(/databases/$(database)/documents/jobs/$(incoming().jobId)).data.category == 'Skilled & Field'
+        && (
+          !('acceptInterest' in get(/databases/$(database)/documents/jobs/$(incoming().jobId)).data)
+          || get(/databases/$(database)/documents/jobs/$(incoming().jobId)).data.acceptInterest == true
+        )
+        && incoming().employerUid == get(/databases/$(database)/documents/jobs/$(incoming().jobId)).data.employerUid
+        && isValidDailyInterestCounterIncrement();
+
+      allow update: if isVerifiedEmployer()
+        && existing().employerUid == request.auth.uid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && incoming().status in ['new', 'called', 'not_suitable']
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin()
+        || (isSignedIn() && existing().workerUid == request.auth.uid);
+    }
+
+    match /interestCounters/{counterId} {
+      allow get: if isSignedIn()
+        && (
+          counterId == request.auth.uid + '_' + nepalDateKey()
+          || (resource != null && resource.data.workerUid == request.auth.uid)
+        );
+      allow list: if false;
+      allow create: if isSignedIn()
+        && counterId == request.auth.uid + '_' + nepalDateKey()
+        && incoming().keys().hasAll(['workerUid', 'dateKey', 'count', 'updatedAt'])
+        && incoming().keys().hasOnly(['workerUid', 'dateKey', 'count', 'updatedAt'])
+        && incoming().workerUid == request.auth.uid
+        && incoming().dateKey == nepalDateKey()
+        && incoming().count == 1
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && counterId == request.auth.uid + '_' + nepalDateKey()
+        && incoming().keys().hasAll(['workerUid', 'dateKey', 'count', 'updatedAt'])
+        && incoming().keys().hasOnly(['workerUid', 'dateKey', 'count', 'updatedAt'])
+        && incoming().workerUid == request.auth.uid
+        && incoming().dateKey == nepalDateKey()
+        && incoming().count is int
+        && incoming().count >= 2
+        && incoming().count <= 10
+        && incoming().count == existing().count + 1
+        && incoming().updatedAt == request.time;
       allow delete: if isAdmin();
     }
   }

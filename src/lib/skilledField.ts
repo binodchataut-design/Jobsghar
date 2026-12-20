@@ -75,10 +75,20 @@ export function hasSkilledFieldWhatsApp(
   return true;
 }
 
-export function isKaamContactUnavailable(
-  job: Pick<Job, 'contactCall' | 'contactWhatsapp'>
+export function doesJobAcceptInterest(
+  job: Pick<Job, 'acceptInterest'>
 ): boolean {
-  return job.contactCall === false && job.contactWhatsapp === false;
+  return job.acceptInterest !== false;
+}
+
+export function isKaamContactUnavailable(
+  job: Pick<Job, 'contactCall' | 'contactWhatsapp' | 'acceptInterest'>
+): boolean {
+  return (
+    job.contactCall === false &&
+    job.contactWhatsapp === false &&
+    job.acceptInterest === false
+  );
 }
 
 export function extractSkilledFieldBenefits(

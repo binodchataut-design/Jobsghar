@@ -64,6 +64,7 @@ function mapEmployerJobDoc(id: string, d: Record<string, unknown>, todayAd: stri
     employerUid: typeof d.employerUid === 'string' && d.employerUid.trim() ? d.employerUid.trim() : undefined,
     contactCall: typeof d.contactCall === 'boolean' ? d.contactCall : true,
     contactWhatsapp: typeof d.contactWhatsapp === 'boolean' ? d.contactWhatsapp : true,
+    acceptInterest: typeof d.acceptInterest === 'boolean' ? d.acceptInterest : true,
     callFromMin:
       typeof d.callFromMin === 'number' && Number.isInteger(d.callFromMin) ? d.callFromMin : undefined,
     callToMin:
@@ -194,6 +195,34 @@ export async function toggleEmployerJobChannel(
   }
 }
 
+export async function updateEmployerJobContactMode(
+  jobId: string,
+  flags: {
+    contactCall: boolean;
+    contactWhatsapp: boolean;
+    acceptInterest: boolean;
+  }
+): Promise<void> {
+  if (!flags.contactCall && !flags.contactWhatsapp && !flags.acceptInterest) {
+    throw new Error('At least one contact method must be enabled.');
+  }
+  const [{ db }, { doc, serverTimestamp, updateDoc }] = await Promise.all([
+    import('./firebase'),
+    import('firebase/firestore'),
+  ]);
+  const path = `jobs/${jobId}`;
+  try {
+    await updateDoc(doc(db, 'jobs', jobId), {
+      contactCall: flags.contactCall,
+      contactWhatsapp: flags.contactWhatsapp,
+      acceptInterest: flags.acceptInterest,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.UPDATE, path);
+  }
+}
+
 export async function closeEmployerJob(jobId: string): Promise<void> {
   const [{ db }, { doc, serverTimestamp, updateDoc }] = await Promise.all([
     import('./firebase'),
@@ -296,6 +325,7 @@ export function doesEmployerJobEditRequireReview(changes: {
   description?: boolean;
   contactCall?: boolean;
   contactWhatsapp?: boolean;
+  acceptInterest?: boolean;
   callHours?: boolean;
   status?: 'closed' | 'pending' | 'published';
   deadline?: boolean;

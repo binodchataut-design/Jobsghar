@@ -1,14 +1,16 @@
-import { Check, Loader2, Phone, Send, Share2 } from 'lucide-react';
+import { Check, HandHeart, Loader2, Phone, Send, Share2 } from 'lucide-react';
 import type { Job, JobRevealChannel } from '../../types/portal';
 import { SITE_COPY, type SiteLanguage } from '../../lib/i18n';
 import { trackJobApplyClick } from '../../lib/analytics';
 import {
+  doesJobAcceptInterest,
   hasSkilledFieldWhatsApp,
   isKaamCallEnabled,
   isKaamContactUnavailable,
   isSkilledFieldJob,
 } from '../../lib/skilledField';
 import type { RevealedJobContact } from '../../lib/jobReveal';
+import type { UseKaamInterestResult } from '../../hooks/useKaamInterest';
 import { CompanyLogo } from '../CompanyLogo';
 import { WhatsAppIcon } from './JobDetailHeader';
 
@@ -29,6 +31,7 @@ export function JobStickyBars({
   daysLeftChipLabel,
   safeApplyUrl,
   kaamReveal,
+  kaamInterest,
   footerVisible,
   isCookieBannerVisible,
   copied,
@@ -45,6 +48,7 @@ export function JobStickyBars({
   daysLeftChipLabel: string;
   safeApplyUrl?: string;
   kaamReveal?: KaamStickyRevealState;
+  kaamInterest?: UseKaamInterestResult;
   footerVisible: boolean;
   isCookieBannerVisible: boolean;
   copied: boolean;
@@ -58,6 +62,12 @@ export function JobStickyBars({
   const isSkilledField = isSkilledFieldJob(job);
   const callEnabled = isSkilledField && isKaamCallEnabled(job);
   const waEnabled = isSkilledField && hasSkilledFieldWhatsApp(job);
+  const acceptInterest =
+    isSkilledField &&
+    doesJobAcceptInterest(job) &&
+    Boolean(job.employerUid) &&
+    job.status === 'published' &&
+    Boolean(kaamInterest);
   const contactUnavailable = isSkilledField && isKaamContactUnavailable(job);
   const revealed = kaamReveal?.revealed ?? null;
   const loadingChannel = kaamReveal?.loadingChannel ?? null;
@@ -122,45 +132,78 @@ export function JobStickyBars({
                   <span className="text-xs font-medium text-muted px-2">
                     {copy.employerNotTakingCalls}
                   </span>
-                ) : !callEnabled ? (
-                  <button
-                    type="button"
-                    onClick={onScrollToApply}
-                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer"
-                  >
-                    <WhatsAppIcon />
-                    <span>{copy.whatsappEmployer}</span>
-                  </button>
-                ) : revealed?.telHref ? (
-                  <a
-                    href={revealed.telHref}
-                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-primary-dark hover:bg-primary text-white text-sm font-semibold whitespace-nowrap tabular-nums transition-all duration-150 active:scale-[0.98]"
-                  >
-                    <Phone className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                    <span>{revealed.phone}</span>
-                  </a>
                 ) : (
-                  <button
-                    type="button"
-                    disabled={loadingChannel !== null}
-                    onClick={() => {
-                      trackJobApplyClick({
-                        jobSlug: job.slug,
-                        category: job.category,
-                        location: job.location,
-                        placement: 'main',
-                      });
-                      kaamReveal?.onReveal('call');
-                    }}
-                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-primary-dark hover:bg-primary disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer"
-                  >
-                    {loadingChannel === 'call' ? (
-                      <Loader2 className="w-4 h-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                    ) : (
-                      <Phone className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <div className="flex items-center gap-2">
+                    {acceptInterest && kaamInterest && (
+                      <button
+                        type="button"
+                        disabled={kaamInterest.busy || kaamInterest.interested}
+                        onClick={() => void kaamInterest.handleTapInterested()}
+                        className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-150 ${
+                          kaamInterest.interested
+                            ? 'bg-[#EAF3FC] border border-[#BFD9F5] text-primary-dark'
+                            : 'bg-primary hover:bg-primary-dark text-white cursor-pointer active:scale-[0.98]'
+                        } disabled:opacity-75`}
+                      >
+                        {kaamInterest.interested ? (
+                          <Check className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                        ) : (
+                          <HandHeart className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                        )}
+                        <span>
+                          {kaamInterest.interested
+                            ? lang === 'en'
+                              ? 'Interest sent ✓'
+                              : 'रुचि पठाइयो ✓'
+                            : lang === 'en'
+                              ? "I'm interested"
+                              : 'म इच्छुक छु'}
+                        </span>
+                      </button>
                     )}
-                    <span>{loadingChannel === 'call' ? copy.revealingNumber : copy.callEmployer}</span>
-                  </button>
+                    {callEnabled &&
+                      (revealed?.telHref ? (
+                        <a
+                          href={revealed.telHref}
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-primary-dark hover:bg-primary text-white text-sm font-semibold whitespace-nowrap tabular-nums transition-all duration-150 active:scale-[0.98]"
+                        >
+                          <Phone className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                          <span>{revealed.phone}</span>
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={loadingChannel !== null}
+                          onClick={() => {
+                            trackJobApplyClick({
+                              jobSlug: job.slug,
+                              category: job.category,
+                              location: job.location,
+                              placement: 'main',
+                            });
+                            kaamReveal?.onReveal('call');
+                          }}
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-primary-dark hover:bg-primary disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer"
+                        >
+                          {loadingChannel === 'call' ? (
+                            <Loader2 className="w-4 h-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                          ) : (
+                            <Phone className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                          )}
+                          <span>{loadingChannel === 'call' ? copy.revealingNumber : copy.callEmployer}</span>
+                        </button>
+                      ))}
+                    {!callEnabled && waEnabled && (
+                      <button
+                        type="button"
+                        onClick={onScrollToApply}
+                        className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer"
+                      >
+                        <WhatsAppIcon />
+                        <span>{copy.whatsappEmployer}</span>
+                      </button>
+                    )}
+                  </div>
                 )
               ) : (
                 <button
@@ -205,48 +248,68 @@ export function JobStickyBars({
               </>
             ) : (
               <>
-                {!callEnabled ? (
+                {acceptInterest && kaamInterest && (
                   <button
                     type="button"
-                    disabled
-                    className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 text-xs font-semibold whitespace-nowrap cursor-not-allowed"
+                    disabled={kaamInterest.busy || kaamInterest.interested}
+                    onClick={() => void kaamInterest.handleTapInterested()}
+                    className={`flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${
+                      kaamInterest.interested
+                        ? 'bg-[#EAF3FC] border border-[#BFD9F5] text-primary-dark'
+                        : 'bg-primary hover:bg-primary-dark active:scale-[0.98] text-white cursor-pointer'
+                    } disabled:opacity-75`}
                   >
-                    <Phone className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-                    <span className="truncate">{copy.notTakingCallsNow}</span>
-                  </button>
-                ) : revealed?.telHref ? (
-                  <a
-                    href={revealed.telHref}
-                    className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-xl bg-primary-dark hover:bg-primary active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap tabular-nums transition-all"
-                  >
-                    <Phone className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-                    <span className="truncate">{revealed.phone}</span>
-                  </a>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={loadingChannel !== null}
-                    onClick={() => {
-                      trackJobApplyClick({
-                        jobSlug: job.slug,
-                        category: job.category,
-                        location: job.location,
-                        placement: 'main',
-                      });
-                      kaamReveal?.onReveal('call');
-                    }}
-                    className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-xl bg-primary-dark hover:bg-primary active:scale-[0.98] disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all cursor-pointer"
-                  >
-                    {loadingChannel === 'call' ? (
-                      <Loader2 className="w-4 h-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                    {kaamInterest.interested ? (
+                      <Check className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
                     ) : (
-                      <Phone className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                      <HandHeart className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     )}
                     <span className="truncate">
-                      {loadingChannel === 'call' ? copy.revealingNumber : copy.callEmployer}
+                      {kaamInterest.interested
+                        ? lang === 'en'
+                          ? 'Sent ✓'
+                          : 'पठाइयो ✓'
+                        : lang === 'en'
+                          ? "I'm interested"
+                          : 'म इच्छुक छु'}
                     </span>
                   </button>
                 )}
+
+                {callEnabled &&
+                  (revealed?.telHref ? (
+                    <a
+                      href={revealed.telHref}
+                      className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-xl bg-primary-dark hover:bg-primary active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap tabular-nums transition-all"
+                    >
+                      <Phone className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                      <span className="truncate">{revealed.phone}</span>
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={loadingChannel !== null}
+                      onClick={() => {
+                        trackJobApplyClick({
+                          jobSlug: job.slug,
+                          category: job.category,
+                          location: job.location,
+                          placement: 'main',
+                        });
+                        kaamReveal?.onReveal('call');
+                      }}
+                      className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-xl bg-primary-dark hover:bg-primary active:scale-[0.98] disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all cursor-pointer"
+                    >
+                      {loadingChannel === 'call' ? (
+                        <Loader2 className="w-4 h-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                      ) : (
+                        <Phone className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                      )}
+                      <span className="truncate">
+                        {loadingChannel === 'call' ? copy.revealingNumber : copy.callEmployer}
+                      </span>
+                    </button>
+                  ))}
 
                 {waEnabled &&
                   (revealed?.waHref ? (

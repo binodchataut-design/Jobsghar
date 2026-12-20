@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
   Briefcase,
@@ -20,7 +20,7 @@ import {
 import { Link } from '../lib/router';
 import { useSiteLanguage, SITE_COPY, translateLocation } from '../lib/i18n';
 import { daysBetweenAd, isJobExpired } from '../lib/bsDate';
-import type { EmployerProfile, Job } from '../types/portal';
+import type { EmployerProfile, Job, JobInterest, JobInterestStatus } from '../types/portal';
 import {
   fetchOwnEmployerProfile,
   normalizeEmployerPhone,
@@ -35,13 +35,22 @@ import {
   fetchEmployerKaamJobs,
   toggleEmployerJobChannel,
   updateEmployerJobCallHours,
+  updateEmployerJobContactMode,
   updateEmployerJobPhone,
   updateEmployerJobText,
   type EmployerJobMetrics,
 } from '../lib/employerJobs';
 import { isValidCallWindow } from '../lib/callHours';
+import { canSaveContactFlags, toNepaliDigits, type ContactChannelFlags } from '../lib/interestHelpers';
 import { CallHoursPicker } from '../components/kaam/CallHoursPicker';
+import { ContactModePicker } from '../components/kaam/ContactModePicker';
 import { PageHeader } from '../components/PageHeader';
+
+const LazyEmployerInterestsSection = lazy(() =>
+  import('../components/kaam/EmployerInterestsSection').then((m) => ({
+    default: m.EmployerInterestsSection,
+  }))
+);
 
 const MAX_OPEN_KAAM_JOBS = 10;
 
@@ -126,6 +135,8 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
   const [jobsError, setJobsError] = useState('');
   const [jobs, setJobs] = useState<Job[]>([]);
   const [metrics, setMetrics] = useState<Record<string, EmployerJobMetrics>>({});
+  const [interests, setInterests] = useState<JobInterest[]>([]);
+  const [interestBusyId, setInterestBusyId] = useState<string | null>(null);
 
   // Per-job interaction state
   const [busyMap, setBusyMap] = useState<Record<string, string>>({});
@@ -150,6 +161,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
         setProfile(null);
         setJobs([]);
         setMetrics({});
+        setInterests([]);
       }
       setAuthReady(true);
     });
@@ -169,6 +181,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
         if (!existing) {
           setJobs([]);
           setMetrics({});
+          setInterests([]);
           return;
         }
 
@@ -180,6 +193,17 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
         if (list.length > 0) {
           const counts = await fetchEmployerJobMetrics(list.map((j) => j.id));
           setMetrics(counts);
+        }
+
+        if (existing.verified && list.length > 0) {
+          void import('../lib/jobInterests')
+            .then((mod) => mod.fetchEmployerJobInterests(uid))
+            .then((items) => setInterests(items))
+            .catch((err) => {
+              console.error('[JobsGhar] Failed to load job interests:', err);
+            });
+        } else {
+          setInterests([]);
         }
       } catch (err) {
         console.error('[JobsGhar] Failed to load employer jobs dashboard:', err);
@@ -204,6 +228,37 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
     [jobs, todayAd]
   );
 
+  const newInterestsCount = useMemo(
+    () => interests.filter((i) => i.status === 'new').length,
+    [interests]
+  );
+
+  const handleUpdateInterestStatus = async (
+    interestId: string,
+    status: JobInterestStatus
+  ) => {
+    const prev = interests.find((i) => i.id === interestId)?.status;
+    setInterestBusyId(interestId);
+    setInterests((list) =>
+      list.map((item) => (item.id === interestId ? { ...item, status } : item))
+    );
+    try {
+      const mod = await import('../lib/jobInterests');
+      await mod.updateJobInterestStatus(interestId, status);
+    } catch (err) {
+      console.error('[JobsGhar] Failed to update interest status:', err);
+      if (prev) {
+        setInterests((list) =>
+          list.map((item) =>
+            item.id === interestId ? { ...item, status: prev } : item
+          )
+        );
+      }
+    } finally {
+      setInterestBusyId(null);
+    }
+  };
+
   const setJobFeedback = (jobId: string, tone: 'ok' | 'err', text: string) => {
     setFeedbackMap((prev) => ({ ...prev, [jobId]: { tone, text } }));
   };
@@ -223,6 +278,15 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
   ) => {
     const current = field === 'contactCall' ? job.contactCall !== false : job.contactWhatsapp !== false;
     const next = !current;
+    const nextFlags = {
+      contactCall: field === 'contactCall' ? next : job.contactCall !== false,
+      contactWhatsapp: field === 'contactWhatsapp' ? next : job.contactWhatsapp !== false,
+      acceptInterest: job.acceptInterest !== false,
+    };
+    if (!canSaveContactFlags(nextFlags)) {
+      setJobFeedback(job.id, 'err', 'कम्तीमा एउटा सम्पर्क माध्यम खुला राख्नुहोस्।');
+      return;
+    }
     const busyKey = `${job.id}:${field}`;
     setBusyMap((prev) => ({ ...prev, [busyKey]: '1' }));
 
@@ -240,6 +304,56 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
       console.error('[JobsGhar] Toggle contact switch failed:', err);
       // Revert optimistic update
       setJobs((prev) => prev.map((j) => (j.id === job.id ? { ...j, [field]: current } : j)));
+      setJobFeedback(job.id, 'err', copy.actionError);
+    } finally {
+      setBusyMap((prev) => {
+        const nextMap = { ...prev };
+        delete nextMap[busyKey];
+        return nextMap;
+      });
+    }
+  };
+
+  const handleContactModeChange = async (job: Job, nextFlags: ContactChannelFlags) => {
+    if (!canSaveContactFlags(nextFlags)) {
+      setJobFeedback(job.id, 'err', 'कम्तीमा एउटा सम्पर्क माध्यम खुला राख्नुहोस्।');
+      return;
+    }
+    const prevFlags = {
+      contactCall: job.contactCall,
+      contactWhatsapp: job.contactWhatsapp,
+      acceptInterest: job.acceptInterest,
+    };
+    const busyKey = `${job.id}:contactMode`;
+    setBusyMap((prev) => ({ ...prev, [busyKey]: '1' }));
+    setJobs((prev) =>
+      prev.map((j) =>
+        j.id === job.id
+          ? {
+              ...j,
+              contactCall: nextFlags.contactCall,
+              contactWhatsapp: nextFlags.contactWhatsapp,
+              acceptInterest: nextFlags.acceptInterest,
+            }
+          : j
+      )
+    );
+    try {
+      await updateEmployerJobContactMode(job.id, nextFlags);
+    } catch (err) {
+      console.error('[JobsGhar] Update contact mode failed:', err);
+      setJobs((prev) =>
+        prev.map((j) =>
+          j.id === job.id
+            ? {
+                ...j,
+                contactCall: prevFlags.contactCall,
+                contactWhatsapp: prevFlags.contactWhatsapp,
+                acceptInterest: prevFlags.acceptInterest,
+              }
+            : j
+        )
+      );
       setJobFeedback(job.id, 'err', copy.actionError);
     } finally {
       setBusyMap((prev) => {
@@ -552,6 +666,13 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                       <span>PAN जाँचमा · Pending verification</span>
                     </span>
                   )}
+                  {profile.verified && newInterestsCount > 0 && (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary text-white text-xs font-bold">
+                      {lang === 'en'
+                        ? `${newInterestsCount} new interested`
+                        : `${toNepaliDigits(newInterestsCount)} नयाँ इच्छुक`}
+                    </span>
+                  )}
                 </div>
                 <p
                   className={`text-xs sm:text-sm tabular-nums ${
@@ -731,32 +852,44 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                         </div>
                       )}
 
-                      {/* Instant On / Off Switches */}
-                      <div className="space-y-2">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                          <BigSwitchRow
-                            id={`switch-call-${job.id}`}
-                            label={copy.acceptCallLabel}
-                            checked={callEnabled}
-                            disabled={isClosed}
-                            busy={Boolean(busyMap[`${job.id}:contactCall`])}
-                            icon={<Phone className="w-4 h-4" aria-hidden="true" />}
-                            onToggle={() => void handleToggleChannel(job, 'contactCall')}
+                      {/* Contact Mode & Instant On / Off Switches */}
+                      <div className="space-y-2.5">
+                        {!isClosed && (
+                          <ContactModePicker
+                            contactCall={callEnabled}
+                            contactWhatsapp={whatsappEnabled}
+                            acceptInterest={job.acceptInterest !== false}
+                            lang={lang === 'en' ? 'en' : 'np'}
+                            disabled={Boolean(busyMap[`${job.id}:contactMode`])}
+                            onChange={(nextFlags) => void handleContactModeChange(job, nextFlags)}
                           />
-                          <BigSwitchRow
-                            id={`switch-whatsapp-${job.id}`}
-                            label={copy.acceptWhatsappLabel}
-                            checked={whatsappEnabled}
-                            disabled={isClosed}
-                            busy={Boolean(busyMap[`${job.id}:contactWhatsapp`])}
-                            icon={<MessageCircle className="w-4 h-4" aria-hidden="true" />}
-                            onToggle={() => void handleToggleChannel(job, 'contactWhatsapp')}
-                          />
-                        </div>
+                        )}
+                        {(callEnabled || whatsappEnabled || isClosed) && (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <BigSwitchRow
+                              id={`switch-call-${job.id}`}
+                              label={copy.acceptCallLabel}
+                              checked={callEnabled}
+                              disabled={isClosed}
+                              busy={Boolean(busyMap[`${job.id}:contactCall`])}
+                              icon={<Phone className="w-4 h-4" aria-hidden="true" />}
+                              onToggle={() => void handleToggleChannel(job, 'contactCall')}
+                            />
+                            <BigSwitchRow
+                              id={`switch-whatsapp-${job.id}`}
+                              label={copy.acceptWhatsappLabel}
+                              checked={whatsappEnabled}
+                              disabled={isClosed}
+                              busy={Boolean(busyMap[`${job.id}:contactWhatsapp`])}
+                              icon={<MessageCircle className="w-4 h-4" aria-hidden="true" />}
+                              onToggle={() => void handleToggleChannel(job, 'contactWhatsapp')}
+                            />
+                          </div>
+                        )}
                         <p className="text-xs text-muted leading-[1.45]">
                           {isClosed ? copy.closedSwitchesNote : copy.switchesHelper}
                         </p>
-                        {!isClosed && (
+                        {!isClosed && callEnabled && (
                           <CallHoursPicker
                             idPrefix={`mgr-call-hours-${job.id}`}
                             fromMin={job.callFromMin ?? 480}
@@ -769,6 +902,17 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                           />
                         )}
                       </div>
+
+                      {profile.verified && (
+                        <Suspense fallback={null}>
+                          <LazyEmployerInterestsSection
+                            interests={interests.filter((item) => item.jobId === job.id)}
+                            busyId={interestBusyId}
+                            lang={lang === 'en' ? 'en' : 'np'}
+                            onUpdateStatus={(id, st) => void handleUpdateInterestStatus(id, st)}
+                          />
+                        </Suspense>
+                      )}
 
                       {/* Job Management Actions */}
                       <div className="flex flex-wrap items-center gap-2.5 pt-1 border-t border-[#E2ECF7]">

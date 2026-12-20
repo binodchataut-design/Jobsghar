@@ -249,6 +249,8 @@ function mapJobDoc(id: string, d: Record<string, unknown>): Job {
         : category === 'Skilled & Field' && !(typeof d.employerUid === 'string' && d.employerUid.trim())
           ? true
           : undefined,
+    acceptInterest:
+      typeof d.acceptInterest === 'boolean' ? d.acceptInterest : undefined,
     callFromMin:
       typeof d.callFromMin === 'number' && Number.isInteger(d.callFromMin) ? d.callFromMin : undefined,
     callToMin:
@@ -999,9 +1001,18 @@ export async function submitVerifiedEmployerKaamJobToFirestore(params: {
   deadline: string;
   todayAd: string;
   panVerified?: boolean;
+  contactCall?: boolean;
+  contactWhatsapp?: boolean;
+  acceptInterest?: boolean;
   callFromMin?: number;
   callToMin?: number;
 }): Promise<{ jobId: string; slug: string; status: 'published' | 'pending' }> {
+  const contactCall = params.contactCall !== false;
+  const contactWhatsapp = params.contactWhatsapp !== false;
+  const acceptInterest = params.acceptInterest !== false;
+  if (!contactCall && !contactWhatsapp && !acceptInterest) {
+    throw new Error('At least one contact method must be enabled.');
+  }
   const jobId = generatePublicRandomId('kaamjob');
   const titleBase =
     params.title
@@ -1037,8 +1048,9 @@ export async function submitVerifiedEmployerKaamJobToFirestore(params: {
     submittedVia: 'kaam-employer',
     panVerified: isVerified,
     employerUid: params.employerUid,
-    contactCall: true,
-    contactWhatsapp: true,
+    contactCall,
+    contactWhatsapp,
+    acceptInterest,
     callFromMin:
       typeof params.callFromMin === 'number' && Number.isInteger(params.callFromMin)
         ? params.callFromMin

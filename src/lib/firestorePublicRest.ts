@@ -209,6 +209,7 @@ export async function fetchPublishedJobsPublicRest(): Promise<Job[]> {
           : category === 'Skilled & Field' && !employerUid
             ? true
             : undefined,
+      acceptInterest: getOptBool(f, 'acceptInterest'),
       callFromMin:
         f?.callFromMin && 'integerValue' in f.callFromMin ? Number(f.callFromMin.integerValue) : undefined,
       callToMin:

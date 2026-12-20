@@ -170,6 +170,7 @@ export interface Job {
   employerUid?: string;
   contactCall?: boolean;
   contactWhatsapp?: boolean;
+  acceptInterest?: boolean;
   callFromMin?: number;
   callToMin?: number;
   authorId?: string;
@@ -560,3 +561,23 @@ export const NEPAL_DISTRICTS: string[] = [
   'Udayapur',
   'Western Rukum',
 ];
+
+export type JobInterestBestTime = 'any' | 'morning' | 'day' | 'evening';
+export type JobInterestStatus = 'new' | 'called' | 'not_suitable';
+export type ContactModePreset = 'all' | 'interest_only' | 'direct_only';
+
+export interface JobInterest {
+  id: string;
+  jobId: string;
+  employerUid: string;
+  workerUid: string;
+  name: string;
+  phone: string;
+  district: string;
+  bestTime: JobInterestBestTime;
+  consent: boolean;
+  status: JobInterestStatus;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
