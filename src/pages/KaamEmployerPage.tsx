@@ -292,26 +292,30 @@ export function KaamEmployerPage() {
         aria-label={common.breadcrumbAria}
         className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted"
       >
-        <Link to="/" className="hover:text-[#0F766E] transition-colors">
+        <Link to="/" className="inline-flex items-center min-h-[48px] -my-2 py-2 hover:text-primary-dark transition-colors">
           {common.home}
         </Link>
-        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-        <Link to="/kaam" className="hover:text-[#0F766E] transition-colors">
+        <ChevronRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+        <Link to="/kaam" className="inline-flex items-center min-h-[48px] -my-2 py-2 hover:text-primary-dark transition-colors">
           {navCopy.kaam}
         </Link>
-        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-        <span className="font-semibold text-[#0F766E]">{copy.breadcrumb}</span>
+        <ChevronRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+        <span className="font-semibold text-primary-dark">मेरो जागिर व्यवस्थापन</span>
       </nav>
 
-      <div className="max-w-2xl mx-auto space-y-6">
+      <div className="max-w-2xl mx-auto space-y-5">
         <PageHeader
-          icon={<Building2 className="w-6 h-6 text-[#0F766E]" strokeWidth={1.85} aria-hidden="true" />}
-          tagline={copy.eyebrow}
-          title={copy.titleNe}
-          subtitle={copy.subtitle}
+          compact
+          icon={<Building2 size={20} strokeWidth={1.75} className="text-primary" aria-hidden="true" />}
+          title="मेरो जागिर व्यवस्थापन"
+          subtitle={
+            lang === 'en'
+              ? 'Post a new job or sign in with your mobile number to manage existing jobs.'
+              : 'नयाँ जागिर पोस्ट गर्न वा पहिले राखेको जागिर व्यवस्थापन गर्न तलको विकल्प छान्नुहोस्।'
+          }
           topBar={
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E] bg-[#F0FDF9] border border-[#0F766E]/25 px-3 py-1 rounded-full">
-              <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-dark bg-[#EAF3FC] border border-[#DCEBFA] px-3 py-1 rounded-full">
+              <Lock size={14} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
               <span>{copy.privacyBadge}</span>
             </span>
           }
@@ -322,7 +326,7 @@ export function KaamEmployerPage() {
             role="status"
             className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 flex items-center gap-2.5 text-sm font-semibold text-emerald-900"
           >
-            <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0" aria-hidden="true" />
+            <CheckCircle2 size={20} strokeWidth={1.75} className="text-emerald-700 shrink-0" aria-hidden="true" />
             <span>{statusMessage}</span>
           </div>
         )}
@@ -337,43 +341,45 @@ export function KaamEmployerPage() {
         )}
 
         {!authReady ? (
-          <div className="ui-card p-8 flex items-center justify-center gap-3 text-sm text-muted">
-            <Loader2 className="w-5 h-5 animate-spin text-[#0F766E]" aria-hidden="true" />
+          <div className="rounded-2xl border border-[#E2ECF7] bg-white p-8 flex items-center justify-center gap-3 text-sm text-muted">
+            <Loader2 size={20} strokeWidth={1.75} className="animate-spin text-primary" aria-hidden="true" />
             <span>{copy.loadingText}</span>
           </div>
         ) : !user ? (
-          <div className="space-y-5">
-            {/* Primary Post First CTA */}
+          <div className="space-y-4">
+            {/* Choice 1: Primary Post First CTA */}
             <Link
               to="/kaam/post"
-              className="group block rounded-2xl border border-primary/40 bg-[#EAF3FC] hover:bg-[#DCEBFA] p-5 sm:p-6 transition-colors shadow-[0_4px_16px_rgba(30,78,140,0.08)]"
+              className="group block rounded-2xl border border-primary/40 bg-[#EAF3FC] hover:bg-[#DCEBFA] p-5 transition-colors min-h-[48px]"
             >
               <div className="flex items-center justify-between gap-4">
-                <div className="flex items-start gap-3.5 min-w-0">
+                <div className="flex items-center gap-3.5 min-w-0">
                   <span className="w-11 h-11 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0">
-                    <Building2 className="w-5 h-5" aria-hidden="true" />
+                    <Building2 size={20} strokeWidth={1.75} aria-hidden="true" />
                   </span>
                   <div className="min-w-0 space-y-0.5">
-                    <p className="font-heading text-lg font-bold text-primary-dark leading-[1.4]">
+                    <p className="font-heading text-base sm:text-lg font-bold text-primary-dark leading-[1.4]">
                       जागिर पोस्ट गर्नुहोस्
                     </p>
                     <p className="text-xs sm:text-sm text-muted leading-[1.45]">
-                      Post a job — व्यवसाय र कामको विवरण एकै फारममा पठाउनुहोस्।
+                      व्यवसाय र कामको विवरण एकै फारममा पठाउनुहोस्।
                     </p>
                   </div>
                 </div>
                 <ArrowRight
-                  className="w-5 h-5 text-primary shrink-0 transition-transform group-hover:translate-x-0.5"
+                  size={20}
+                  strokeWidth={1.75}
+                  className="text-primary shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none"
                   aria-hidden="true"
                 />
               </div>
             </Link>
 
-            {/* Smaller Manage my job card with mobile + password form */}
-            <div className="ui-card p-5 sm:p-6 space-y-4">
+            {/* Choice 2: Manage my job sign-in card */}
+            <div className="rounded-2xl border border-[#E2ECF7] bg-white p-5 sm:p-6 space-y-4">
               <div className="space-y-0.5">
                 <h2 className="font-heading text-base font-bold text-primary-dark leading-[1.4]">
-                  {copy.loginCardTitle}
+                  मेरो जागिर व्यवस्थापन
                 </h2>
                 <p className="text-xs sm:text-sm text-muted leading-[1.5]">
                   {copy.signInBody}
@@ -394,7 +400,7 @@ export function KaamEmployerPage() {
                       setLoginPhone(digits);
                     }}
                     placeholder={copy.phonePlaceholder}
-                    className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37] tabular-nums"
+                    className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37] tabular-nums"
                   />
                   {loginPhone.trim().length > 0 && !isLikelyNepalMobile(loginPhone) && (
                     <p className="text-xs text-[#9A5B00] leading-[1.45]">{common.nepalMobileSoftHint}</p>
@@ -409,18 +415,18 @@ export function KaamEmployerPage() {
                       type={showLoginPassword ? 'text' : 'password'}
                       value={loginPassword}
                       onChange={(e) => setLoginPassword(e.target.value)}
-                      className="w-full min-h-[48px] pl-4 pr-12 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
+                      className="w-full min-h-[48px] pl-4 pr-12 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] focus:bg-white focus:border-primary focus:outline-none text-sm sm:text-base text-[#1F2A37]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowLoginPassword((v) => !v)}
                       aria-label={showLoginPassword ? copy.hidePasswordAria : copy.showPasswordAria}
-                      className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center rounded-lg text-muted hover:text-primary-dark cursor-pointer"
+                      className="absolute right-1 top-1/2 -translate-y-1/2 w-12 h-12 inline-flex items-center justify-center rounded-lg text-muted hover:text-primary-dark cursor-pointer"
                     >
                       {showLoginPassword ? (
-                        <EyeOff className="w-5 h-5" aria-hidden="true" />
+                        <EyeOff size={20} strokeWidth={1.75} aria-hidden="true" />
                       ) : (
-                        <Eye className="w-5 h-5" aria-hidden="true" />
+                        <Eye size={20} strokeWidth={1.75} aria-hidden="true" />
                       )}
                     </button>
                   </div>
@@ -430,19 +436,19 @@ export function KaamEmployerPage() {
                   <button
                     type="button"
                     onClick={() => setShowForgotHelp((v) => !v)}
-                    className="text-xs sm:text-sm font-semibold text-primary-dark hover:underline cursor-pointer min-h-[44px] inline-flex items-center"
+                    className="text-xs sm:text-sm font-semibold text-primary-dark hover:underline cursor-pointer min-h-[48px] inline-flex items-center"
                   >
                     {copy.forgotPasswordLabel}
                   </button>
                   {showForgotHelp && (
-                    <div className="rounded-xl border border-[#DCEBFA] bg-[#EAF3FC]/70 p-3.5 text-xs sm:text-sm text-[#1F2A37] space-y-1.5 leading-[1.5]">
+                    <div className="rounded-xl border border-[#DCEBFA] bg-[#EAF3FC] p-3.5 text-xs sm:text-sm text-[#1F2A37] space-y-1.5 leading-[1.5]">
                       <p>{copy.forgotPasswordHelp}</p>
                       <Link
                         to="/contact"
-                        className="inline-flex items-center gap-1 font-semibold text-primary-dark hover:underline"
+                        className="inline-flex items-center gap-1 font-semibold text-primary-dark hover:underline min-h-[48px]"
                       >
                         <span>{lang === 'ne' ? 'JobsGhar सम्पर्क पृष्ठ' : 'Contact JobsGhar'}</span>
-                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />
                       </Link>
                     </div>
                   )}
@@ -453,7 +459,7 @@ export function KaamEmployerPage() {
                   disabled={authBusy}
                   className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm sm:text-base font-bold cursor-pointer disabled:opacity-60 transition-colors"
                 >
-                  {authBusy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+                  {authBusy && <Loader2 size={20} strokeWidth={1.75} className="animate-spin" aria-hidden="true" />}
                   <span>{authBusy ? copy.loggingInBtn : copy.loginBtn}</span>
                 </button>
               </form>

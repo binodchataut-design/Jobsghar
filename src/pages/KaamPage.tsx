@@ -6,11 +6,10 @@ import {
   Briefcase,
   CheckCircle2,
   ChevronRight,
-  Flag,
+  HandHeart,
   LayoutGrid,
   MapPin,
   PhoneCall,
-  ShieldAlert,
   ShieldCheck,
   UserPlus,
   Users,
@@ -22,20 +21,23 @@ import {
   resolveKaamJobWorkTypeKey,
 } from '../lib/kaamBrowse';
 import { isSkilledFieldUrgent } from '../lib/skilledField';
-import { DEFAULT_SITE_SETTINGS } from '../lib/siteDefaults';
-import { Link, useRouter } from '../lib/router';
+import { Link } from '../lib/router';
 import { SITE_COPY, formatStatNumber, useSiteLanguage } from '../lib/i18n';
 import { KaamCategoryTile } from '../components/KaamCategoryTile';
 import { AdSlot } from '../components/AdSlot';
-import type { KaamWorkTypeKey, StandardKaamWorkTypeKey } from '../lib/kaamWorkTypes';
+import type { KaamWorkTypeKey } from '../lib/kaamWorkTypes';
 
 const HOW_STEP_ICONS: readonly LucideIcon[] = [LayoutGrid, MapPin, PhoneCall];
+
+const TRUST_CHIPS: ReadonlyArray<{ label: string; Icon: LucideIcon }> = [
+  { label: 'PAN प्रमाणित व्यवसाय', Icon: ShieldCheck },
+  { label: 'कामदारलाई निःशुल्क', Icon: CheckCircle2 },
+  { label: 'सिधै फोन / इच्छुक', Icon: HandHeart },
+];
 
 export function KaamPage({
   jobs,
   todayAd,
-  contactEmail,
-  origin,
 }: {
   jobs: Job[];
   todayAd: string;
@@ -45,7 +47,6 @@ export function KaamPage({
   origin?: string;
 }) {
   const { lang } = useSiteLanguage();
-  const { pathname } = useRouter();
   const copy = SITE_COPY[lang].kaam;
   const common = SITE_COPY[lang].common;
   const neTextClass = lang === 'ne' ? 'leading-[1.45] tracking-normal' : '';
@@ -115,7 +116,7 @@ export function KaamPage({
     };
   }, [todayAd]);
 
-  const { standardTiles, otherStat, urgentWorkTypes } = useMemo(() => {
+  const { allTiles, totalOpenPositions, urgentWorkTypes } = useMemo(() => {
     const allStats = getCategoryStats(jobs, todayAd);
     const other = allStats.find((s) => s.key === 'other') ?? {
       key: 'other' as const,
@@ -126,7 +127,7 @@ export function KaamPage({
     };
 
     const indexedStandard = allStats
-      .filter((s): s is typeof s & { key: StandardKaamWorkTypeKey } => s.key !== 'other')
+      .filter((s) => s.key !== 'other')
       .map((stat, idx) => ({ stat, idx }));
 
     // Tiles with open jobs sort first (highest openPositions then jobCount); 0-job tiles stay visible after.
@@ -143,6 +144,9 @@ export function KaamPage({
       return a.idx - b.idx;
     });
 
+    const tiles = [...indexedStandard.map((item) => item.stat), other];
+    const totalOpen = tiles.reduce((sum, t) => sum + t.openPositions, 0);
+
     const urgentSet = new Set<KaamWorkTypeKey>();
     for (const job of getOpenKaamJobs(jobs, todayAd)) {
       if (isSkilledFieldUrgent(job)) {
@@ -151,11 +155,14 @@ export function KaamPage({
     }
 
     return {
-      standardTiles: indexedStandard.map((item) => item.stat),
-      otherStat: other,
+      allTiles: tiles,
+      totalOpenPositions: totalOpen,
       urgentWorkTypes: urgentSet,
     };
   }, [jobs, todayAd]);
+
+  const availableWorkersCount = liveWorkerStats?.availableToday ?? 0;
+  const showLiveStrip = totalOpenPositions > 0 || availableWorkersCount > 0;
 
   const scrollToCategories = () => {
     if (typeof document === 'undefined' || typeof window === 'undefined') return;
@@ -167,15 +174,8 @@ export function KaamPage({
     target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   };
 
-  const reportEmail = (contactEmail || DEFAULT_SITE_SETTINGS.contactEmail).trim();
-  const baseOrigin = (origin || 'https://jobsghar.com').replace(/\/+$/, '');
-  const currentPageUrl = `${baseOrigin}${pathname || '/kaam'}`;
-  const reportMailto = `mailto:${reportEmail}?subject=${encodeURIComponent(
-    copy.safetyReportSubject
-  )}&body=${encodeURIComponent(copy.safetyReportBody(currentPageUrl))}`;
-
   return (
-    <div className="page-container py-5 sm:py-8 space-y-8 sm:space-y-10 overflow-x-clip">
+    <div className="page-container py-5 sm:py-8 space-y-7 sm:space-y-9 overflow-x-clip">
       {/* Compact Breadcrumb */}
       <nav
         aria-label={common.breadcrumbAria}
@@ -183,72 +183,77 @@ export function KaamPage({
       >
         <Link
           to="/"
-          className="inline-flex items-center min-h-[44px] -my-2 py-2 hover:text-primary-dark transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="inline-flex items-center min-h-[48px] -my-2 py-2 hover:text-primary-dark transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           {common.home}
         </Link>
-        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <ChevronRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
         <span className={`font-semibold text-primary-dark ${neTextClass}`}>
           {SITE_COPY[lang].nav.kaam}
         </span>
       </nav>
 
-      {/* 1. Hero — Warm, Friendly Brand Blue with Soft Amber Accent */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary-dark via-[#265FA4] to-primary text-white px-5 py-7 sm:px-9 sm:py-10 shadow-[0_14px_36px_rgba(30,78,140,0.18)]">
-        <div
-          className="pointer-events-none absolute -top-20 -right-16 w-64 h-64 rounded-full bg-[#F5A623]/25 blur-3xl"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute -bottom-24 -left-16 w-56 h-56 rounded-full bg-[#DCEBFA]/15 blur-3xl"
-          aria-hidden="true"
-        />
+      {/* 1. Hero + Optional Live Strip */}
+      <div className="space-y-3">
+        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary-dark via-[#265FA4] to-primary text-white px-5 py-7 sm:px-8 sm:py-9 border border-[#1E4E8C]/20">
+          <div className="relative space-y-4 max-w-2xl">
+            <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#FDE6B8]">
+              <span className="w-2 h-2 rounded-full bg-[#F5A623] shrink-0" aria-hidden="true" />
+              <span className={neTextClass}>{copy.eyebrow}</span>
+            </div>
 
-        <div className="relative space-y-5 max-w-2xl">
-          <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#FDE6B8]">
-            <span className="w-2 h-2 rounded-full bg-[#F5A623] shrink-0" aria-hidden="true" />
-            <span className={neTextClass}>{copy.eyebrow}</span>
+            <h1
+              className={`font-heading text-2xl sm:text-3xl lg:text-[2.25rem] font-extrabold text-white ${
+                lang === 'ne' ? 'leading-[1.4] tracking-normal' : 'leading-[1.2] tracking-tight'
+              }`}
+            >
+              {copy.heroTitle}
+            </h1>
+
+            <p
+              className={`text-sm sm:text-base text-white/95 max-w-xl ${
+                lang === 'ne' ? 'leading-[1.6] tracking-normal' : 'leading-relaxed'
+              }`}
+            >
+              {copy.heroSubtitle}
+            </p>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={scrollToCategories}
+                className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-[#F5A623] hover:bg-[#E59616] text-[#1F2A37] text-base font-bold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${neTextClass}`}
+              >
+                <span>{copy.needWorkBtn}</span>
+                <ArrowDown size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+              </button>
+
+              <Link
+                to="/kaam/post"
+                className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-white hover:bg-[#EAF3FC] text-primary-dark text-base font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${neTextClass}`}
+              >
+                <span>{copy.needWorkersBtn}</span>
+                <ArrowRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
+        </section>
 
-          <h1
-            className={`font-heading text-2xl sm:text-3xl lg:text-[2.35rem] font-extrabold text-white ${
-              lang === 'ne' ? 'leading-[1.4] tracking-normal' : 'leading-[1.2] tracking-tight'
-            }`}
-          >
-            {copy.heroTitle}
-          </h1>
-
+        {showLiveStrip && (
           <p
-            className={`text-sm sm:text-base text-white/95 max-w-xl ${
-              lang === 'ne' ? 'leading-[1.6] tracking-normal' : 'leading-relaxed'
-            }`}
+            className={`text-xs sm:text-sm font-semibold text-primary-dark bg-[#EAF3FC] border border-[#DCEBFA] rounded-2xl px-4 py-2.5 tabular-nums ${neTextClass}`}
           >
-            {copy.heroSubtitle}
+            {totalOpenPositions > 0 && availableWorkersCount > 0
+              ? `आज ${formatStatNumber(totalOpenPositions, lang)} नयाँ काम · ${formatStatNumber(availableWorkersCount, lang)} कामदार उपलब्ध`
+              : totalOpenPositions > 0
+                ? `आज ${formatStatNumber(totalOpenPositions, lang)} नयाँ काम`
+                : `${formatStatNumber(availableWorkersCount, lang)} कामदार उपलब्ध`}
           </p>
+        )}
+      </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
-            <button
-              type="button"
-              onClick={scrollToCategories}
-              className={`inline-flex items-center justify-center gap-2 min-h-[52px] px-6 py-3 rounded-xl bg-[#F5A623] hover:bg-[#E59616] active:scale-[0.98] motion-reduce:active:scale-100 text-[#1F2A37] text-base font-bold transition-all cursor-pointer shadow-[0_6px_18px_rgba(245,166,35,0.3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${neTextClass}`}
-            >
-              <span>{copy.needWorkBtn}</span>
-              <ArrowDown className="w-4 h-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
-            </button>
-
-            <Link
-              to="/kaam/post"
-              className={`inline-flex items-center justify-center gap-2 min-h-[52px] px-6 py-3 rounded-xl bg-white hover:bg-[#EAF3FC] active:scale-[0.98] motion-reduce:active:scale-100 text-primary-dark text-base font-bold transition-all shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${neTextClass}`}
-            >
-              <span>{copy.needWorkersBtn}</span>
-              <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Category Tiles */}
-      <section id="kaam-categories" className="scroll-mt-24 space-y-4 sm:space-y-5">
+      {/* 2. Category Grid — 3 cols on phone, 4 to 6 on desktop */}
+      <section id="kaam-categories" className="scroll-mt-24 space-y-4">
         <div className="space-y-1">
           <h2
             className={`font-heading text-xl sm:text-2xl font-bold text-primary-dark ${neTextClass}`}
@@ -260,8 +265,23 @@ export function KaamPage({
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-          {standardTiles.map((stat) => (
+        {totalOpenPositions === 0 && (
+          <div className="rounded-2xl border border-[#DCEBFA] bg-[#EAF3FC] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <p className={`text-sm font-semibold text-primary-dark ${neTextClass}`}>
+              कामहरू छिट्टै थपिँदैछन् — रोजगारदाता भए पहिलो जागिर पोस्ट गर्नुहोस्
+            </p>
+            <Link
+              to="/kaam/post"
+              className={`inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm font-bold whitespace-nowrap transition-colors ${neTextClass}`}
+            >
+              <span>जागिर पोस्ट गर्नुहोस्</span>
+              <ArrowRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+            </Link>
+          </div>
+        )}
+
+        <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-3">
+          {allTiles.map((stat) => (
             <KaamCategoryTile
               key={stat.key}
               stat={stat}
@@ -270,227 +290,138 @@ export function KaamPage({
             />
           ))}
         </div>
-
-        {/* Small "अन्य काम" link under the grid */}
-        <div className="flex justify-center pt-1">
-          <Link
-            to="/kaam/other"
-            className={`inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-[#E2ECF7] bg-[#F8FBFF] hover:bg-[#EAF3FC] hover:border-primary/40 text-sm font-semibold text-primary-dark transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${neTextClass}`}
-          >
-            {urgentWorkTypes.has('other') && (
-              <span
-                className="w-2 h-2 rounded-full bg-[#F5A623] shrink-0"
-                aria-hidden="true"
-              />
-            )}
-            <span>{copy.otherWorkLink}</span>
-            {otherStat.openPositions > 0 && (
-              <span className="text-xs font-semibold text-muted tabular-nums">
-                ({formatStatNumber(otherStat.openPositions, lang)})
-              </span>
-            )}
-            <ChevronRight className="w-4 h-4 shrink-0 text-primary" aria-hidden="true" />
-          </Link>
-        </div>
       </section>
 
-      {/* 3. Trust Strip + Safety Line + Non-blocking Report Mailto Link */}
-      <section className="rounded-2xl border border-[#DCEBFA] bg-[#EAF3FC]/75 p-4 sm:p-6 space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {copy.trustTicks.map((tick) => (
-            <div
-              key={tick}
-              className="flex items-center gap-2.5 text-sm sm:text-base font-semibold text-primary-dark"
+      {/* 3. Trust Strip + Single Safety Line */}
+      <section className="rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          {TRUST_CHIPS.map(({ label, Icon }) => (
+            <span
+              key={label}
+              className={`inline-flex items-center gap-2 rounded-xl border border-[#DCEBFA] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-primary-dark ${neTextClass}`}
             >
-              <CheckCircle2
-                className="w-5 h-5 text-primary shrink-0"
-                strokeWidth={2.2}
-                aria-hidden="true"
-              />
-              <span className={neTextClass}>{tick}</span>
-            </div>
+              <Icon size={20} strokeWidth={1.75} className="text-primary shrink-0" aria-hidden="true" />
+              <span>{label}</span>
+            </span>
           ))}
         </div>
 
-        <div className="pt-3 border-t border-[#DCEBFA] space-y-1.5">
-          <div className="flex items-start gap-2.5 text-xs sm:text-sm text-[#1F2A37]">
-            <ShieldAlert
-              className="w-4 h-4 sm:w-5 sm:h-5 text-[#9A5B00] shrink-0 mt-0.5"
-              strokeWidth={2}
-              aria-hidden="true"
-            />
-            <div className="space-y-0.5">
-              <p className="text-primary-dark font-medium leading-[1.55] tracking-normal">
-                {SITE_COPY.ne.kaam.safetyLine}
-              </p>
-              {lang === 'en' && (
-                <p className="text-muted leading-relaxed">
-                  {SITE_COPY.en.kaam.safetyLine}
-                </p>
-              )}
-            </div>
-          </div>
-          <div className="pl-6.5 sm:pl-7.5 flex flex-wrap items-center gap-x-4 gap-y-1">
-            <a
-              href={reportMailto}
-              className={`inline-flex items-center gap-1.5 min-h-[44px] -my-2 py-2 text-xs sm:text-sm font-semibold text-primary-dark hover:text-primary underline underline-offset-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${neTextClass}`}
-            >
-              <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-              <span>{copy.safetyReportLink}</span>
-            </a>
-            <Link
-              to="/safety"
-              className={`inline-flex items-center gap-1.5 min-h-[44px] -my-2 py-2 text-xs sm:text-sm font-semibold text-primary-dark hover:text-primary underline underline-offset-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${neTextClass}`}
-            >
-              <span>ठगीबाट बच्नुहोस् / Avoid job scams</span>
-            </Link>
-          </div>
-        </div>
+        <Link
+          to="/safety"
+          className={`inline-flex items-center gap-1.5 min-h-[48px] -my-1.5 py-1.5 text-sm font-semibold text-primary-dark hover:text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${neTextClass}`}
+        >
+          <span>जागिरको नाममा पैसा माग्यो? रिपोर्ट गर्नुहोस् →</span>
+        </Link>
       </section>
 
-      {/* 4. How It Works — 3 Short Steps */}
-      <section className="space-y-4">
+      {/* 4. How It Works — Compact Horizontal 3-Step Row (No Boxes) */}
+      <section className="space-y-3">
         <h2
           className={`font-heading text-lg sm:text-xl font-bold text-primary-dark ${neTextClass}`}
         >
           {copy.howHeading}
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <ol className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6 py-2">
           {copy.howSteps.map((step, index) => {
             const StepIcon = HOW_STEP_ICONS[index] ?? LayoutGrid;
             return (
-              <div
+              <li
                 key={step.title}
-                className="rounded-2xl border border-[#E2ECF7] bg-white px-4 py-4 flex items-center gap-3.5 shadow-[0_2px_8px_rgba(30,78,140,0.04)]"
+                className="flex items-center gap-3 min-w-0 flex-1"
               >
-                <span className="w-10 h-10 rounded-xl bg-[#EAF3FC] text-primary flex items-center justify-center shrink-0">
-                  <StepIcon className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
+                <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#EAF3FC] text-primary shrink-0">
+                  <StepIcon size={20} strokeWidth={1.75} aria-hidden="true" />
                 </span>
-                <p
-                  className={`font-heading text-sm sm:text-base font-bold text-[#1F2A37] ${neTextClass}`}
-                >
-                  {step.title}
-                </p>
-              </div>
+                <div className="min-w-0">
+                  <span className="text-xs font-bold text-primary tabular-nums block">
+                    {formatStatNumber(index + 1, lang)}
+                  </span>
+                  <p className={`text-sm font-bold text-[#1F2A37] ${neTextClass}`}>
+                    {step.title}
+                  </p>
+                </div>
+              </li>
             );
           })}
-        </div>
+        </ol>
       </section>
 
-      {/* 5. Employer Band */}
-      <section className="rounded-2xl border border-[#DCEBFA] bg-gradient-to-r from-[#EAF3FC] via-[#F4F9FF] to-[#FFF8EB] p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-start gap-3.5 min-w-0">
-          <span className="w-11 h-11 rounded-xl bg-primary-dark text-white flex items-center justify-center shrink-0">
-            <Briefcase className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
-          </span>
-          <p
-            className={`text-sm sm:text-base font-medium text-[#1F2A37] max-w-xl ${
-              lang === 'ne' ? 'leading-[1.55] tracking-normal' : 'leading-relaxed'
-            }`}
-          >
-            {copy.employerBandCopy}
-          </p>
-        </div>
-
-        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 shrink-0">
-          {isVerifiedEmployer ? (
-            <>
-              <Link
-                to="/kaam/post"
-                className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm sm:text-base font-semibold text-center sm:whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-dark ${neTextClass}`}
-              >
-                <span>{copy.employerBandPostBtn}</span>
-                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-              </Link>
-              <Link
-                to="/kaam/employer/jobs"
-                className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-white border border-primary/40 hover:border-primary-dark hover:bg-[#EAF3FC] text-primary-dark text-sm sm:text-base font-semibold text-center sm:whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${neTextClass}`}
-              >
-                <span>{copy.employerBandMyJobsBtn}</span>
-              </Link>
-            </>
-          ) : (
-            <Link
-              to="/kaam/employer"
-              className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary-dark hover:bg-primary text-white text-sm sm:text-base font-semibold text-center sm:whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-dark ${neTextClass}`}
-            >
-              <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{copy.employerBandRegisterBtn}</span>
-              <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-            </Link>
-          )}
-        </div>
-      </section>
-
-      {/* Workers Board Teaser for Employers + Worker Profile Link */}
-      <section className="rounded-2xl border border-[#E2ECF7] bg-white p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex items-start gap-3.5 min-w-0">
-          <span className="w-11 h-11 rounded-xl bg-[#EAF3FC] text-primary-dark flex items-center justify-center shrink-0">
-            <Users className="w-5 h-5" strokeWidth={1.85} aria-hidden="true" />
-          </span>
-          <div className="space-y-1.5 min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2
-                className={`font-heading text-base sm:text-lg font-bold text-primary-dark ${neTextClass}`}
-              >
-                {copy.workersTeaserTitle}
+      {/* 5. Two Compact Cards: Employer CTA + Available Workers / Profile */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="rounded-2xl border border-[#E2ECF7] bg-white p-5 flex flex-col justify-between gap-4">
+          <div className="flex items-start gap-3 min-w-0">
+            <span className="w-10 h-10 rounded-xl bg-[#EAF3FC] text-primary flex items-center justify-center shrink-0">
+              <Briefcase size={20} strokeWidth={1.75} aria-hidden="true" />
+            </span>
+            <div className="space-y-1 min-w-0">
+              <h2 className={`font-heading text-base sm:text-lg font-bold text-primary-dark ${neTextClass}`}>
+                रोजगारदाताका लागि
               </h2>
-              {liveWorkerStats !== null && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#EAF3FC] border border-[#DCEBFA] text-primary-dark text-xs font-bold tabular-nums">
-                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-primary" aria-hidden="true" />
-                  <span>
+              <p className={`text-sm text-muted ${neTextClass}`}>
+                {copy.employerBandCopy}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              to="/kaam/post"
+              className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm font-bold transition-colors ${neTextClass}`}
+            >
+              <span>जागिर पोस्ट गर्नुहोस्</span>
+              <ArrowRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+            </Link>
+            <Link
+              to={isVerifiedEmployer ? '/kaam/employer/jobs' : '/kaam/employer'}
+              className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-white border border-[#E2ECF7] hover:bg-[#EAF3FC] text-primary-dark text-sm font-semibold transition-colors ${neTextClass}`}
+            >
+              <span>{isVerifiedEmployer ? copy.employerBandMyJobsBtn : 'मेरो जागिर व्यवस्थापन'}</span>
+            </Link>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-[#E2ECF7] bg-white p-5 flex flex-col justify-between gap-4">
+          <div className="flex items-start gap-3 min-w-0">
+            <span className="w-10 h-10 rounded-xl bg-[#EAF3FC] text-primary flex items-center justify-center shrink-0">
+              <Users size={20} strokeWidth={1.75} aria-hidden="true" />
+            </span>
+            <div className="space-y-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className={`font-heading text-base sm:text-lg font-bold text-primary-dark ${neTextClass}`}>
+                  {copy.workersTeaserTitle}
+                </h2>
+                {liveWorkerStats !== null && (
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#EAF3FC] text-primary-dark text-xs font-bold tabular-nums">
                     {copy.workersStripLiveCount(
                       liveWorkerStats.availableToday,
                       liveWorkerStats.totalActive
                     )}
                   </span>
-                </span>
-              )}
+                )}
+              </div>
+              <p className={`text-sm text-muted ${neTextClass}`}>
+                {liveWorkerStats !== null ? copy.workersStripLiveBody : copy.workersTeaserBody}
+              </p>
             </div>
-            <p
-              className={`text-sm text-muted ${
-                lang === 'ne' ? 'leading-[1.55] tracking-normal' : 'leading-relaxed'
-              }`}
-            >
-              {liveWorkerStats !== null ? copy.workersStripLiveBody : copy.workersTeaserBody}
-            </p>
           </div>
-        </div>
 
-        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 shrink-0">
-          {liveWorkerStats !== null ? (
-            <>
-              <Link
-                to="/kaam/workers"
-                className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold text-center sm:whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-dark ${neTextClass}`}
-              >
-                <span>{copy.workersStripOpenBoardBtn}</span>
-                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-              </Link>
-              <Link
-                to="/kaam/employer"
-                className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-xl bg-white border border-[#DCEBFA] hover:border-primary text-primary-dark text-sm font-semibold text-center sm:whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${neTextClass}`}
-              >
-                <span>{copy.workersStripManageEmployerBtn}</span>
-              </Link>
-            </>
-          ) : (
+          <div className="flex flex-wrap items-center gap-2.5">
             <Link
               to="/kaam/workers"
-              className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-primary-dark text-sm font-semibold text-center sm:whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${neTextClass}`}
+              className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-primary-dark text-sm font-semibold transition-colors ${neTextClass}`}
             >
-              <span>{copy.workersStripBoardBtn}</span>
-              <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{liveWorkerStats !== null ? copy.workersStripOpenBoardBtn : copy.workersStripBoardBtn}</span>
+              <ArrowRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
             </Link>
-          )}
-          <Link
-            to="/kaam/profile"
-            className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-xl bg-white border border-[#E2ECF7] hover:border-primary text-[#1F2A37] hover:text-primary-dark text-sm font-semibold text-center sm:whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${neTextClass}`}
-          >
-            <UserPlus className="w-4 h-4 shrink-0 text-primary" aria-hidden="true" />
-            <span>{copy.workerProfileHeroBtn}</span>
-          </Link>
+            <Link
+              to="/kaam/profile"
+              className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-white border border-[#E2ECF7] hover:bg-[#EAF3FC] text-[#1F2A37] text-sm font-semibold transition-colors ${neTextClass}`}
+            >
+              <UserPlus size={20} strokeWidth={1.75} className="text-primary shrink-0" aria-hidden="true" />
+              <span>{copy.workerProfileHeroBtn}</span>
+            </Link>
+          </div>
         </div>
       </section>
 
