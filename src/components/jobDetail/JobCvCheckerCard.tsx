@@ -56,14 +56,14 @@ export function JobCvCheckerCard({
       <section
         id="cv-checker"
         aria-label={copy.checkerTitle}
-        className={`bg-white rounded-2xl border border-primary-line p-5 sm:p-6 space-y-3.5 shadow-[0_2px_12px_rgba(0,1,94,0.05)] ${className}`}
+        className={`glass-card rounded-2xl p-5 sm:p-6 space-y-3.5 ${className}`}
       >
         <div className="flex items-start gap-3">
-          <span className="w-10 h-10 rounded-xl bg-primary-soft text-primary-dark inline-flex items-center justify-center shrink-0">
+          <span className="w-10 h-10 rounded-xl bg-primary-soft text-primary inline-flex items-center justify-center shrink-0">
             <FileSearch className="w-5 h-5" strokeWidth={1.85} aria-hidden="true" />
           </span>
           <div className="min-w-0 space-y-1">
-            <h2 className="font-heading text-base font-bold text-[#1F2A37] leading-[1.4]">
+            <h2 className="font-heading text-base font-bold text-ink leading-[1.4]">
               {copy.checkerTitle}
             </h2>
             <p className="text-xs sm:text-sm text-muted leading-[1.5]">
@@ -75,7 +75,7 @@ export function JobCvCheckerCard({
         <button
           type="button"
           onClick={() => setIsModalOpen(true)}
-          className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-dark active:scale-[0.99] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="btn-energy w-full text-xs sm:text-sm"
         >
           <span>{copy.popupTriggerBtn}</span>
           <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />

@@ -17,8 +17,8 @@ export function LanguageSwitch({
   if (compact) {
     const isDark = variant === 'dark';
     const compactContainer = isDark
-      ? 'glass-dark'
-      : 'border-primary-line bg-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]';
+      ? 'glass-dark h-7'
+      : 'h-7 border border-primary/20 bg-white/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]';
     const globeClass = isDark ? 'text-primary-soft' : 'text-primary';
     const getCompactBtnClass = (active: boolean) => {
       if (isDark) {
@@ -27,8 +27,8 @@ export function LanguageSwitch({
           : 'text-white/80 hover:text-white hover:bg-white/10';
       }
       return active
-        ? 'bg-primary text-on-primary shadow-sm'
-        : 'text-muted hover:text-primary hover:bg-primary-soft';
+        ? 'bg-[linear-gradient(135deg,#0B4AC9_0%,#0038A8_100%)] text-white shadow-sm'
+        : 'text-muted hover:text-primary hover:bg-primary-soft/80';
     };
     const focusOutlineClass = isDark
       ? 'focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-1'
@@ -38,10 +38,10 @@ export function LanguageSwitch({
       <div
         role="group"
         aria-label={ariaLabel}
-        className={`inline-flex items-center gap-0.5 rounded-full border p-0.5 shrink-0 ${compactContainer} ${className}`}
+        className={`inline-flex items-center gap-0.5 rounded-full p-0.5 shrink-0 ${compactContainer} ${className}`}
       >
         <Globe
-          className={`w-3 h-3 ${globeClass} ml-1.5 mr-0.5 shrink-0`}
+          className={`hidden xl:inline-block w-3 h-3 ${globeClass} ml-1.5 mr-0.5 shrink-0`}
           strokeWidth={2}
           aria-hidden="true"
         />
@@ -49,10 +49,10 @@ export function LanguageSwitch({
           type="button"
           onClick={() => setLang('en')}
           aria-pressed={lang === 'en'}
-          aria-label="English"
+          aria-label="Switch to English"
           title="English"
           lang="en"
-          className={`relative px-2 py-1 rounded-full text-[11px] font-bold tracking-wide leading-none whitespace-nowrap transition-all duration-150 motion-reduce:transition-none cursor-pointer ${focusOutlineClass} before:content-[''] before:absolute before:-inset-y-2 before:inset-x-0 ${getCompactBtnClass(
+          className={`relative h-6 px-2 rounded-full text-[11px] font-bold tracking-wide leading-none whitespace-nowrap transition-all duration-150 motion-reduce:transition-none cursor-pointer ${focusOutlineClass} before:content-[''] before:absolute before:-inset-y-2 before:inset-x-0 ${getCompactBtnClass(
             lang === 'en'
           )}`}
         >
@@ -62,14 +62,14 @@ export function LanguageSwitch({
           type="button"
           onClick={() => setLang('ne')}
           aria-pressed={lang === 'ne'}
-          aria-label="नेपाली"
+          aria-label="नेपालीमा हेर्नुहोस्"
           title="नेपाली"
-          lang="en"
-          className={`relative px-2 py-1 rounded-full text-[11px] font-bold tracking-wide leading-none whitespace-nowrap transition-all duration-150 motion-reduce:transition-none cursor-pointer ${focusOutlineClass} before:content-[''] before:absolute before:-inset-y-2 before:inset-x-0 ${getCompactBtnClass(
+          lang="ne"
+          className={`font-nepali relative h-6 px-2 rounded-full text-[11px] font-bold leading-none whitespace-nowrap transition-all duration-150 motion-reduce:transition-none cursor-pointer ${focusOutlineClass} before:content-[''] before:absolute before:-inset-y-2 before:inset-x-0 ${getCompactBtnClass(
             lang === 'ne'
           )}`}
         >
-          NP
+          ने
         </button>
       </div>
     );

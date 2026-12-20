@@ -1352,7 +1352,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 <button
                   type="submit"
                   disabled={submitting || isLimitReached}
-                  className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm sm:text-base font-bold transition-colors cursor-pointer disabled:opacity-50"
+                  className="btn-accent min-h-[48px] px-6 text-sm sm:text-base"
                 >
                   {submitting && (
                     <Loader2 size={20} strokeWidth={1.75} className="animate-spin" aria-hidden="true" />

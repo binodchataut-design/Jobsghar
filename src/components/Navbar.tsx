@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Briefcase, FileText, Megaphone, Menu, X } from 'lucide-react';
+import { ArrowRight, FileText, Megaphone, Menu, PlusCircle, X } from 'lucide-react';
 import type { JobCategory, SiteSettings } from '../types/portal';
 import { ANNOUNCEMENT_COLOR_STYLES, mergeSiteSettings } from '../lib/siteDefaults';
 import { Link, useRouter } from '../lib/router';
@@ -190,27 +190,17 @@ export function Navbar({
                     key={item.to}
                     to={item.to}
                     ariaCurrent={active ? 'page' : undefined}
-                    className={`group relative overflow-hidden glass-pill inline-flex items-center gap-1.5 min-h-[38px] pl-2 pr-3 lg:pl-2.5 lg:pr-3.5 py-1.5 rounded-xl text-[14px] lg:text-[15px] font-semibold whitespace-nowrap shrink-0 transition-all duration-200 motion-reduce:transition-none hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
-                      active
-                        ? 'border-primary text-primary ring-2 ring-primary/20'
-                        : 'text-primary hover:border-primary/60'
+                    className={`btn-energy !min-h-[36px] h-9 !rounded-full !pl-1.5 !pr-3 lg:!pr-3.5 !py-0 text-[13.5px] lg:text-[14px] font-semibold focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
+                      active ? 'ring-2 ring-primary/25' : ''
                     }`}
                   >
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 top-0 h-[52%] bg-[linear-gradient(180deg,rgba(255,255,255,0.68)_0%,rgba(255,255,255,0.14)_78%,transparent_100%)]"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 skew-x-[-22deg] bg-[linear-gradient(90deg,transparent_0%,rgba(255,255,255,0.75)_50%,transparent_100%)] opacity-0 group-hover:opacity-100 group-hover:translate-x-[340%] transition-all duration-700 ease-out motion-reduce:hidden"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="relative z-10 w-5 h-5 lg:w-6 lg:h-6 rounded-lg bg-primary text-white flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_2px_6px_rgba(0,1,94,0.24)] transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                      className="w-5 h-5 rounded-full bg-[linear-gradient(135deg,#00C6FF_0%,#0038A8_100%)] text-white flex items-center justify-center shrink-0 shadow-xs"
                     >
-                      <FileText className="w-3 h-3 lg:w-3.5 lg:h-3.5" strokeWidth={2.1} />
+                      <FileText className="w-[11px] h-[11px]" strokeWidth={2.2} />
                     </span>
-                    <span className="relative z-10">{label}</span>
+                    <span>{label}</span>
                   </Link>
                 );
               }
@@ -300,27 +290,12 @@ export function Navbar({
             <Link
               to="/post-job"
               ariaCurrent={isActive('/post-job') ? 'page' : undefined}
-              className={`group relative overflow-hidden hidden sm:inline-flex items-center justify-center gap-1.5 min-h-[40px] pl-2 pr-3.5 lg:pl-2.5 lg:pr-4 py-1.5 rounded-xl border border-accent bg-accent text-on-accent text-[13.5px] lg:text-sm font-bold whitespace-nowrap shrink-0 transition-all duration-200 motion-reduce:transition-none hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
-                isActive('/post-job')
-                  ? 'ring-2 ring-primary/30 shadow-sm'
-                  : 'shadow-sm'
+              className={`hidden sm:inline-flex btn-accent !min-h-[36px] h-9 !rounded-full !px-3.5 lg:!px-4 !py-0 text-[13.5px] font-bold focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
+                isActive('/post-job') ? 'ring-2 ring-primary/30' : ''
               }`}
             >
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-[50%] bg-[linear-gradient(180deg,rgba(255,255,255,0.54)_0%,rgba(255,255,255,0.1)_80%,transparent_100%)]"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 skew-x-[-22deg] bg-[linear-gradient(90deg,transparent_0%,rgba(255,255,255,0.65)_50%,transparent_100%)] opacity-0 group-hover:opacity-100 group-hover:translate-x-[340%] transition-all duration-700 ease-out motion-reduce:hidden"
-              />
-              <span
-                aria-hidden="true"
-                className="relative z-10 w-6 h-6 rounded-lg bg-white/45 border border-white/60 text-[#1F2A37] flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-              >
-                <Briefcase className="w-3.5 h-3.5" strokeWidth={2.1} />
-              </span>
-              <span className="relative z-10">{copy.postJob}</span>
+              <PlusCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+              <span>{copy.postJob}</span>
             </Link>
 
             <button
@@ -329,7 +304,7 @@ export function Navbar({
               aria-label={mobileOpen ? common.closeMenuAria : common.openMenuAria}
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-panel"
-              className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl text-primary-dark hover:bg-primary-soft transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl text-primary hover:bg-primary-soft transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               {mobileOpen ? (
                 <X className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
@@ -347,7 +322,7 @@ export function Navbar({
         {mobileOpen && (
           <div
             id="mobile-nav-panel"
-            className="lg:hidden border-t border-primary-line bg-white px-4 pt-3 pb-5 space-y-3 max-h-[calc(100dvh-56px)] overflow-y-auto shadow-[0_12px_32px_rgba(0,1,94,0.14)]"
+            className="lg:hidden border-t border-primary-line bg-white/95 backdrop-blur-md px-4 pt-3 pb-5 space-y-3 max-h-[calc(100dvh-56px)] overflow-y-auto shadow-[0_12px_32px_rgba(0,56,168,0.14)]"
           >
             <nav className="flex flex-col space-y-1" aria-label={common.mobileNavAria}>
               {regularMobileItems.map((item) => {
@@ -362,22 +337,22 @@ export function Navbar({
                     className={`flex flex-col justify-center min-h-[48px] px-3.5 py-2.5 rounded-xl text-[15px] leading-[1.45] transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
                       active
                         ? item.key === 'kaam'
-                          ? 'bg-[#F0FDF9] text-[#0F766E] font-semibold border-l-[3px] border-[#0F766E]'
-                          : 'bg-primary-soft text-primary-dark font-semibold border-l-[3px] border-primary'
-                        : 'text-[#1F2A37] font-medium hover:bg-primary-soft/60'
+                          ? 'bg-primary-soft text-primary font-semibold border-l-[3px] border-accent'
+                          : 'bg-primary-soft text-primary font-semibold border-l-[3px] border-primary'
+                        : 'text-ink font-medium hover:bg-primary-soft/60'
                     }`}
                   >
                     <span className="inline-flex items-center gap-2">
                       {item.key === 'kaam' && (
                         <span
                           aria-hidden="true"
-                          className="w-2 h-2 rounded-full bg-[#0F766E] shrink-0"
+                          className="w-2 h-2 rounded-full bg-accent shrink-0"
                         />
                       )}
                       <span>{label}</span>
                     </span>
                     {item.key === 'kaam' && (
-                      <span className="text-xs font-normal text-[#0F766E] leading-[1.45] mt-0.5">
+                      <span className="text-xs font-normal text-primary leading-[1.45] mt-0.5">
                         {copy.kaamHelper}
                       </span>
                     )}
@@ -391,57 +366,40 @@ export function Navbar({
               })}
             </nav>
 
-            {/* Full-width Free CV glass button */}
+            {/* Full-width Free CV iridescent glass button */}
             {freeCvItem && (
               <Link
                 to={freeCvItem.to}
                 ariaCurrent={isActive(freeCvItem.to) ? 'page' : undefined}
                 onClick={() => setMobileOpen(false)}
-                className={`group relative overflow-hidden flex items-center justify-between w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border backdrop-blur-md text-[15px] font-semibold transition-all motion-reduce:transition-none active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
-                  isActive(freeCvItem.to)
-                    ? 'bg-[linear-gradient(135deg,rgba(234,243,252,0.98)_0%,rgba(212,232,252,0.94)_100%)] border-primary text-primary-dark shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_4px_14px_rgba(0,1,94,0.16)]'
-                    : 'bg-[linear-gradient(135deg,rgba(255,255,255,0.94)_0%,rgba(234,243,252,0.88)_60%,rgba(220,235,250,0.86)_100%)] border-primary-line text-primary-dark shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_3px_10px_rgba(0,1,94,0.08)]'
-                }`}
+                className="btn-energy w-full min-h-[48px] !justify-between px-3.5 text-[15px]"
               >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 h-[50%] bg-[linear-gradient(180deg,rgba(255,255,255,0.65)_0%,rgba(255,255,255,0.12)_80%,transparent_100%)]"
-                />
-                <span className="relative z-10 inline-flex items-center gap-2.5">
+                <span className="inline-flex items-center gap-2.5">
                   <span
                     aria-hidden="true"
-                    className="w-7 h-7 rounded-lg bg-[linear-gradient(135deg,#0038A8_0%,#0038A8_100%)] text-white flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_2px_6px_rgba(0,1,94,0.22)]"
+                    className="w-7 h-7 rounded-full bg-[linear-gradient(135deg,#00C6FF_0%,#0038A8_100%)] text-white flex items-center justify-center shrink-0"
                   >
                     <FileText className="w-4 h-4" strokeWidth={2} />
                   </span>
                   <span>{getLabel(freeCvItem.key)}</span>
                 </span>
                 <ArrowRight
-                  className="relative z-10 w-4 h-4 text-primary shrink-0"
+                  className="w-4 h-4 text-primary shrink-0"
                   strokeWidth={2}
                   aria-hidden="true"
                 />
               </Link>
             )}
 
-            {/* Full-width Post a Job glass button */}
+            {/* Full-width Post a Job warm orange button */}
             <Link
               to="/post-job"
               ariaCurrent={isActive('/post-job') ? 'page' : undefined}
               onClick={() => setMobileOpen(false)}
-              className="group relative overflow-hidden flex items-center justify-center gap-2.5 w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[linear-gradient(135deg,#FCD34D_0%,#F5A623_52%,#EA930D_100%)] border border-[#E5940F]/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.75),inset_0_-1px_0_rgba(146,64,14,0.18),0_4px_14px_rgba(245,166,35,0.28)] active:scale-[0.98] text-[#1F2A37] text-[15px] font-bold transition-all motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
+              className="btn-accent w-full min-h-[48px] px-4 text-[15px]"
             >
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-[50%] bg-[linear-gradient(180deg,rgba(255,255,255,0.52)_0%,rgba(255,255,255,0.1)_80%,transparent_100%)]"
-              />
-              <span
-                aria-hidden="true"
-                className="relative z-10 w-7 h-7 rounded-lg bg-white/45 border border-white/60 text-[#1F2A37] flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]"
-              >
-                <Briefcase className="w-4 h-4" strokeWidth={2.1} />
-              </span>
-              <span className="relative z-10">{copy.postJob}</span>
+              <PlusCircle className="w-4 h-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+              <span>{copy.postJob}</span>
             </Link>
 
             {/* Language Switch row */}

@@ -943,11 +943,11 @@ export function HomePage({
                       ))}
                     </ul>
                     <div className="pt-2">
-                      <Link to="/resume-builder" className="btn-primary group">
-                        <FileText className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                      <Link to="/resume-builder" className="btn-energy group">
+                        <FileText className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
                         <span>{resumeCtaText}</span>
                         <ArrowRight
-                          className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                          className="w-4 h-4 text-primary transition-transform duration-200 group-hover:translate-x-1"
                           strokeWidth={1.75}
                           aria-hidden="true"
                         />
@@ -997,7 +997,7 @@ export function HomePage({
                       ))}
                     </ul>
                     <div className="pt-2">
-                      <Link to="/post-job" className="btn-primary group">
+                      <Link to="/post-job" className="btn-accent group">
                         <Briefcase className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                         <span>{postJobCtaText}</span>
                         <ArrowRight

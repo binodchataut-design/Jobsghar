@@ -521,7 +521,7 @@ export function KaamEmployerPage() {
                 <div className="flex flex-wrap items-center gap-3">
                   <Link
                     to="/kaam/post"
-                    className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm font-bold transition-colors"
+                    className="btn-accent min-h-[48px]"
                   >
                     <span>जागिर पोस्ट गर्नुहोस्</span>
                     <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />

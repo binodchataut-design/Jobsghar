@@ -1378,7 +1378,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
               </Link>
               {copy.termsSuffix}
             </p>
-            <button type="submit" disabled={submitting} className="btn-primary shrink-0">
+            <button type="submit" disabled={submitting} className="btn-accent shrink-0">
               {submitting ? copy.submittingBtn : copy.submitBtn}
             </button>
           </div>
