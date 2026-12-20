@@ -94,7 +94,7 @@ export function ContactModePicker({
               onClick={() => handleSelect(opt.id)}
               className={`min-h-[44px] w-full text-left rounded-xl border px-3.5 py-2.5 transition-colors flex items-start gap-3 ${
                 selected
-                  ? 'border-primary bg-[#EAF3FC] text-[#1F2A37]'
+                  ? 'border-primary bg-primary-soft text-[#1F2A37]'
                   : 'border-[#DCEBFA] bg-white text-[#1F2A37] hover:bg-[#F5F9FE]'
               } disabled:opacity-60`}
             >

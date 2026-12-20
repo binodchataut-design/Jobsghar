@@ -4,9 +4,9 @@ import { IconBadge } from './IconBadge';
 
 /**
  * Shared public-page header band:
- * - Soft #EAF3FC to white vertical gradient
+ * - Soft var(--color-primary-soft) to white vertical gradient
  * - Subtle inline Himalayan ridge motif (decorative, aria-hidden)
- * - Rounded IconBadge with #2F73BF Lucide icon
+ * - Rounded IconBadge with #00015E Lucide icon
  * - Consistent .page-title + one-line subtitle
  * - Optional right-side illustration (hidden on phones) & footer/controls children
  */
@@ -35,11 +35,11 @@ export function PageHeader({
 }) {
   return (
     <header
-      className={`relative overflow-hidden rounded-2xl border border-[#E2ECF7] bg-[linear-gradient(180deg,#EAF3FC_0%,#F6FAFF_68%,#FFFFFF_100%)] ${
+      className={`relative overflow-hidden rounded-2xl border border-[#E2ECF7] bg-[linear-gradient(180deg,var(--color-primary-soft)_0%,#F6FAFF_68%,#FFFFFF_100%)] ${
         compact ? 'p-4 sm:px-7 sm:py-5' : 'p-5 sm:p-8'
       } ${className}`}
     >
-      <DhakaPatternOverlay stroke="#2F73BF" className="opacity-[0.05]" />
+      <DhakaPatternOverlay stroke="#00015E" className="opacity-[0.05]" />
       {/* Subtle decorative Himalayan ridge motif */}
       <svg
         aria-hidden="true"
@@ -55,7 +55,7 @@ export function PageHeader({
         />
         <path
           d="M0 72V62L165 46L330 58L505 36L680 54L860 34L1040 54L1200 42V72H0Z"
-          fill="#EAF3FC"
+          fill="var(--color-primary-soft)"
         />
       </svg>
 

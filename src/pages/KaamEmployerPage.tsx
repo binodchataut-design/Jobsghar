@@ -315,7 +315,7 @@ export function KaamEmployerPage() {
               : 'नयाँ जागिर पोस्ट गर्न वा पहिले राखेको जागिर व्यवस्थापन गर्न तलको विकल्प छान्नुहोस्।'
           }
           topBar={
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-dark bg-[#EAF3FC] border border-[#DCEBFA] px-3 py-1 rounded-full">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-dark bg-primary-soft border border-[#DCEBFA] px-3 py-1 rounded-full">
               <Lock size={14} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
               <span>{copy.privacyBadge}</span>
             </span>
@@ -351,7 +351,7 @@ export function KaamEmployerPage() {
             {/* Choice 1: Primary Post First CTA */}
             <Link
               to="/kaam/post"
-              className="group block rounded-2xl border border-primary/40 bg-[#EAF3FC] hover:bg-[#DCEBFA] p-5 transition-colors min-h-[48px]"
+              className="group block rounded-2xl border border-primary/40 bg-primary-soft hover:bg-[#DCEBFA] p-5 transition-colors min-h-[48px]"
             >
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3.5 min-w-0">
@@ -442,7 +442,7 @@ export function KaamEmployerPage() {
                     {copy.forgotPasswordLabel}
                   </button>
                   {showForgotHelp && (
-                    <div className="rounded-xl border border-[#DCEBFA] bg-[#EAF3FC] p-3.5 text-xs sm:text-sm text-[#1F2A37] space-y-1.5 leading-[1.5]">
+                    <div className="rounded-xl border border-[#DCEBFA] bg-primary-soft p-3.5 text-xs sm:text-sm text-[#1F2A37] space-y-1.5 leading-[1.5]">
                       <p>{copy.forgotPasswordHelp}</p>
                       <Link
                         to="/contact"
@@ -503,7 +503,7 @@ export function KaamEmployerPage() {
                     type="button"
                     disabled={authBusy}
                     onClick={() => void handleSignOut()}
-                    className="inline-flex items-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#E2ECF7] text-xs sm:text-sm font-semibold text-primary-dark cursor-pointer"
+                    className="inline-flex items-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl bg-white hover:bg-primary-soft border border-[#E2ECF7] text-xs sm:text-sm font-semibold text-primary-dark cursor-pointer"
                   >
                     <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
                     <span>{copy.signOutBtn}</span>
@@ -528,7 +528,7 @@ export function KaamEmployerPage() {
                   </Link>
                   <Link
                     to="/kaam/employer/jobs"
-                    className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-primary-dark text-sm font-bold transition-colors"
+                    className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary-soft hover:bg-[#DCEBFA] text-primary-dark text-sm font-bold transition-colors"
                   >
                     <span>मेरा जागिर</span>
                   </Link>
@@ -556,7 +556,7 @@ export function KaamEmployerPage() {
                             startEdit();
                           }
                         }}
-                        className="inline-flex items-center gap-1.5 min-h-[48px] px-4 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#E2ECF7] text-xs sm:text-sm font-semibold text-primary-dark cursor-pointer"
+                        className="inline-flex items-center gap-1.5 min-h-[48px] px-4 py-2 rounded-xl bg-white hover:bg-primary-soft border border-[#E2ECF7] text-xs sm:text-sm font-semibold text-primary-dark cursor-pointer"
                       >
                         <Edit3 size={18} strokeWidth={1.75} aria-hidden="true" />
                         <span>{editing ? copy.cancelEditBtn : 'विवरण बदल्नुहोस्'}</span>
@@ -766,7 +766,7 @@ export function KaamEmployerPage() {
                               setEditing(false);
                               setFieldErrors({});
                             }}
-                            className="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 rounded-xl bg-white border border-[#E2ECF7] hover:bg-[#EAF3FC] text-primary-dark text-sm font-semibold cursor-pointer"
+                            className="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 rounded-xl bg-white border border-[#E2ECF7] hover:bg-primary-soft text-primary-dark text-sm font-semibold cursor-pointer"
                           >
                             {copy.cancelEditBtn}
                           </button>

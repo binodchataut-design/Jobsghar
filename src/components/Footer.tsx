@@ -16,7 +16,6 @@ import {
   useSiteLanguage,
 } from '../lib/i18n';
 import { Building2, Compass, Info } from 'lucide-react';
-import { JobsGharLogoIcon } from './Icons';
 import { LanguageSwitch } from './LanguageSwitch';
 import { DhakaZigzagBorder } from './DhakaPattern';
 import { IconBadge } from './IconBadge';
@@ -93,20 +92,22 @@ export function Footer({
   return (
     <div className="mt-20 print:hidden">
       <DhakaZigzagBorder />
-      <footer id="site-footer" className="bg-primary-dark text-white">
+      <footer id="site-footer" className="bg-midnight text-white">
       <div className="page-container py-12">
         {/* Main Minimal Row: Brand Left + 3 Short Link Columns Right */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/15">
           <div className="md:col-span-5 space-y-3.5 max-w-sm">
-            <Link to="/" className="inline-flex items-center gap-2.5">
-              <div className="bg-white rounded-xl p-1">
-                <JobsGharLogoIcon className="w-7 h-7" />
-              </div>
-              <span lang="en" className="font-heading text-xl font-bold tracking-tight text-white">
-                {settings.siteName}
-              </span>
+            <Link to="/" aria-label={settings.siteName || 'JobsGhar'} className="inline-flex items-center rounded-lg focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2">
+              <img
+                src="/brand/logo-dark-1x.webp"
+                srcSet="/brand/logo-dark-1x.webp 1x, /brand/logo-dark-2x.webp 2x"
+                width={114}
+                height={40}
+                alt="JobsGhar"
+                className="h-10 w-auto shrink-0"
+              />
             </Link>
-            <p className="text-sm text-[#EAF3FC]/90 leading-relaxed">{copy.tagline}</p>
+            <p className="text-sm text-white/80 leading-relaxed">{copy.tagline}</p>
 
             {socialLinks.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -118,7 +119,7 @@ export function Footer({
                     rel="noopener noreferrer"
                     aria-label={social.label}
                     title={social.label}
-                    className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-[#EAF3FC] hover:text-white transition-colors"
+                    className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-primary-soft hover:text-white transition-colors"
                   >
                     <SocialIcon id={social.id} />
                   </a>
@@ -135,7 +136,7 @@ export function Footer({
                 </IconBadge>
                 <p className="font-heading text-sm font-semibold text-white">{copy.exploreHeading}</p>
               </div>
-              <ul className="space-y-2.5 text-sm text-[#EAF3FC]/90">
+              <ul className="space-y-2.5 text-sm text-primary-soft/90">
                 <li>
                   <Link to="/jobs" className="hover:text-white transition-colors">
                     {copy.jobs}
@@ -173,7 +174,7 @@ export function Footer({
                   {copy.employersHeading}
                 </p>
               </div>
-              <ul className="space-y-2.5 text-sm text-[#EAF3FC]/90">
+              <ul className="space-y-2.5 text-sm text-primary-soft/90">
                 <li>
                   <Link to="/post-job" className="hover:text-white transition-colors">
                     {copy.postJob}
@@ -194,7 +195,7 @@ export function Footer({
                 </IconBadge>
                 <p className="font-heading text-sm font-semibold text-white">{copy.companyHeading}</p>
               </div>
-              <ul className="space-y-2.5 text-sm text-[#EAF3FC]/90">
+              <ul className="space-y-2.5 text-sm text-primary-soft/90">
                 <li>
                   <Link to="/about" className="hover:text-white transition-colors">
                     {copy.about}
@@ -223,7 +224,7 @@ export function Footer({
         {/* Compact SEO Directory Links */}
         <div
           aria-label={copy.directoryAria}
-          className="py-6 border-b border-white/15 space-y-2.5 text-[13px] leading-relaxed text-[#EAF3FC]/80"
+          className="py-6 border-b border-white/15 space-y-2.5 text-[13px] leading-relaxed text-primary-soft/80"
         >
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <span className="text-white/80 font-medium">{copy.jobsByCategory}</span>
@@ -266,10 +267,10 @@ export function Footer({
         </div>
 
         {/* Bottom Copyright Bar + Language Switch */}
-        <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[13px] text-[#EAF3FC]/80">
+        <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[13px] text-primary-soft/80">
           <p>{copyrightDisplay}</p>
           <div className="flex items-center gap-2.5">
-            <span className="text-[#EAF3FC]/80">{copy.languageLabel}:</span>
+            <span className="text-primary-soft/80">{copy.languageLabel}:</span>
             <LanguageSwitch variant="dark" compact />
           </div>
         </div>

@@ -5,7 +5,7 @@ export type IconBadgeTone = 'blue' | 'amber' | 'teal' | 'rose' | 'indigo';
 export type IconBadgeSize = 'sm' | 'md';
 
 const TONE_CLASSES: Record<IconBadgeTone, string> = {
-  blue: 'bg-[linear-gradient(135deg,#F5FAFF_0%,#EAF3FC_100%)] text-primary border-primary/15',
+  blue: 'bg-[linear-gradient(135deg,#F5FAFF_0%,var(--color-primary-soft)_100%)] text-primary border-primary/15',
   amber: 'bg-[linear-gradient(135deg,#FFF9EB_0%,#FEF3DC_100%)] text-[#9A5B00] border-[#9A5B00]/15',
   teal: 'bg-[linear-gradient(135deg,#F2FCFA_0%,#E6F6F3_100%)] text-[#0F766E] border-[#0F766E]/15',
   rose: 'bg-[linear-gradient(135deg,#FFF5F7_0%,#FDECEF_100%)] text-[#BE123C] border-[#BE123C]/15',
@@ -69,7 +69,7 @@ export function IconBadge({
 }) {
   return (
     <span
-      className={`icon-badge inline-flex items-center justify-center rounded-xl border shrink-0 shadow-[0_1px_2px_rgba(30,78,140,0.05)] ${SIZE_CLASSES[size]} ${TONE_CLASSES[tone]} ${className}`}
+      className={`icon-badge inline-flex items-center justify-center rounded-xl border shrink-0 shadow-[0_1px_2px_rgba(0,1,94,0.05)] ${SIZE_CLASSES[size]} ${TONE_CLASSES[tone]} ${className}`}
     >
       <span className="icon-badge-inner inline-flex items-center justify-center transition-transform duration-200 group-hover:rotate-6 group-hover:scale-[1.08]">
         {children}

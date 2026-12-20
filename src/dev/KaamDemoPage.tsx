@@ -88,7 +88,7 @@ export function KaamDemoPage() {
 
   return (
     <div className="page-container py-7 sm:py-10 space-y-10 max-w-3xl mx-auto">
-      <div className="rounded-xl border border-[#DCEBFA] bg-[#EAF3FC] px-4 py-3 text-sm text-primary-dark font-semibold">
+      <div className="rounded-xl border border-[#DCEBFA] bg-primary-soft px-4 py-3 text-sm text-primary-dark font-semibold">
         DEV PREVIEW: Kaam UI Presentation Demo (Mock Data)
       </div>
 
@@ -203,7 +203,7 @@ export function KaamDemoPage() {
               <Users size={18} strokeWidth={1.75} className="text-primary" aria-hidden="true" />
               <span>इच्छुक {interests.length}</span>
               {newCount > 0 && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EAF3FC] text-primary-dark text-xs font-bold">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-soft text-primary-dark text-xs font-bold">
                   <span className="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true" />
                   {newCount} नयाँ
                 </span>

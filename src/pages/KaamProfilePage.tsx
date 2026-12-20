@@ -679,7 +679,7 @@ export function KaamProfilePage() {
                       {wp.pausedNote}
                     </div>
                   ) : (
-                    <div className="rounded-xl border border-[#DCEBFA] bg-[#EAF3FC]/70 p-4 space-y-2.5">
+                    <div className="rounded-xl border border-[#DCEBFA] bg-primary-soft/70 p-4 space-y-2.5">
                       <button
                         type="button"
                         disabled={togglingState}
@@ -688,7 +688,7 @@ export function KaamProfilePage() {
                         className={`w-full min-h-[56px] px-5 py-3.5 rounded-xl flex items-center justify-between gap-3 text-left transition-all cursor-pointer disabled:opacity-60 ${
                           isAvailableTodayEffective
                             ? 'bg-primary text-white shadow-sm hover:bg-primary-dark'
-                            : 'bg-white border border-primary text-primary-dark hover:bg-[#EAF3FC]'
+                            : 'bg-white border border-primary text-primary-dark hover:bg-primary-soft'
                         }`}
                       >
                         <span className="flex items-center gap-3 min-w-0">
@@ -712,7 +712,7 @@ export function KaamProfilePage() {
                           className={`shrink-0 px-3 py-1 rounded-full text-xs font-bold ${
                             isAvailableTodayEffective
                               ? 'bg-white text-primary-dark'
-                              : 'bg-[#EAF3FC] text-primary-dark border border-[#DCEBFA]'
+                              : 'bg-primary-soft text-primary-dark border border-[#DCEBFA]'
                           }`}
                         >
                           {isAvailableTodayEffective ? 'सक्रिय' : 'बन्द'}
@@ -738,7 +738,7 @@ export function KaamProfilePage() {
                       return (
                         <span
                           key={wtKey}
-                          className="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#EAF3FC] text-primary-dark text-xs font-semibold leading-[1.4] tracking-normal"
+                          className="inline-flex items-center px-2.5 py-1 rounded-lg bg-primary-soft text-primary-dark text-xs font-semibold leading-[1.4] tracking-normal"
                         >
                           {wt.ne}
                         </span>
@@ -770,7 +770,7 @@ export function KaamProfilePage() {
                     </dd>
                   </div>
 
-                  <div className="rounded-xl bg-[#EAF3FC]/70 border border-[#DCEBFA] p-3">
+                  <div className="rounded-xl bg-primary-soft/70 border border-[#DCEBFA] p-3">
                     <dt className="text-xs text-primary-dark font-medium flex items-center gap-1">
                       <Lock className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                       <span>{wp.summaryPhonePrivate}</span>

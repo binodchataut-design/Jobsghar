@@ -134,7 +134,7 @@ export function BlogListPage({
             className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold active:scale-[0.98] transition-all ${
               !activeCategory
                 ? 'bg-primary-dark text-white'
-                : 'bg-white border border-[#E2ECF7] text-primary-dark hover:bg-[#EAF3FC]'
+                : 'bg-white border border-[#E2ECF7] text-primary-dark hover:bg-primary-soft'
             }`}
           >
             {copy.allArticles}
@@ -149,7 +149,7 @@ export function BlogListPage({
                 className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold active:scale-[0.98] transition-all ${
                   selected
                     ? 'bg-primary-dark text-white'
-                    : 'bg-white border border-[#E2ECF7] text-primary-dark hover:bg-[#EAF3FC]'
+                    : 'bg-white border border-[#E2ECF7] text-primary-dark hover:bg-primary-soft'
                 }`}
               >
                 {translateBlogCategory(cat, lang)}
@@ -161,7 +161,7 @@ export function BlogListPage({
 
       {visiblePosts.length === 0 ? (
         <section className="ui-card p-8 sm:p-12 text-center space-y-4">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#EAF3FC] text-primary">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-primary-soft text-primary">
             <BookOpen className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
           </div>
           <h2 className="section-title text-xl sm:text-2xl">
@@ -199,7 +199,7 @@ export function BlogListPage({
                     <article className="group ui-card-interactive overflow-hidden flex flex-col h-full">
                       <Link
                         to={`/blog/${post.slug}`}
-                        className="block aspect-[16/9] bg-[#EAF3FC] overflow-hidden"
+                        className="block aspect-[16/9] bg-primary-soft overflow-hidden"
                       >
                         {post.coverImageUrl ? (
                           <img
@@ -213,7 +213,7 @@ export function BlogListPage({
                             className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
                           />
                         ) : (
-                          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#EAF3FC] to-[#D3E4F6] p-6 text-center">
+                          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-primary-soft to-[#D3E4F6] p-6 text-center">
                             <span className="w-12 h-12 rounded-xl bg-white/80 flex items-center justify-center mb-2">
                               <BookOpen
                                 className="w-6 h-6 text-primary"

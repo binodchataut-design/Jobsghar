@@ -191,7 +191,7 @@ export function BlogDetailPage({
 
               <article
                 ref={articleRef}
-                className="ui-card shadow-[0_4px_20px_rgba(30,78,140,0.06)] overflow-hidden p-5 sm:p-8 lg:p-10 space-y-7"
+                className="ui-card shadow-[0_4px_20px_rgba(0,1,94,0.06)] overflow-hidden p-5 sm:p-8 lg:p-10 space-y-7"
               >
                 <div className="max-w-[70ch]">
                   <BlogArticleBody
@@ -245,7 +245,7 @@ export function BlogDetailPage({
                 )}
 
                 {/* Existing End CTAs (CV and jobs) */}
-                <section className="rounded-2xl bg-[#EAF3FC] border border-[#D3E4F6] p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <section className="rounded-2xl bg-primary-soft border border-[#D3E4F6] p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <h2 className="card-title text-primary-dark">{copy.endCtaHeading}</h2>
                     <p className="text-sm text-[#1F2A37] leading-relaxed">{copy.endCtaBody}</p>

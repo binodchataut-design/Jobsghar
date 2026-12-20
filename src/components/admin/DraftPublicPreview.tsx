@@ -76,7 +76,7 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
               <span>{draft.category || 'Supply & Procurement'}</span>
             </span>
             {draft.notice_number && (
-              <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#EAF3FC] text-primary-dark">
+              <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-primary-soft text-primary-dark">
                 IFB / Notice: {draft.notice_number}
               </span>
             )}
@@ -189,7 +189,7 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
           />
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EAF3FC] text-primary-dark border border-[#DCEBFA]">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-soft text-primary-dark border border-[#DCEBFA]">
                 {draft.category || 'Other'}
               </span>
               {draft.deadline_ad && (

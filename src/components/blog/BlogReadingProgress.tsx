@@ -57,7 +57,7 @@ export function BlogReadingProgress({
       aria-valuemax={100}
       aria-valuenow={Math.round(progress)}
       style={{ top: `${topOffset}px` }}
-      className="fixed left-0 right-0 z-30 h-1 bg-[#EAF3FC]/90 pointer-events-none print:hidden"
+      className="fixed left-0 right-0 z-30 h-1 bg-primary-soft/90 pointer-events-none print:hidden"
     >
       <div
         className="h-full bg-primary transition-[width] duration-150 ease-out motion-reduce:transition-none"

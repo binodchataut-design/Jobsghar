@@ -117,7 +117,7 @@ export default function ScamReportModal({
       <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-[#E2ECF7] shadow-xl p-5 sm:p-6 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-9 h-9 rounded-xl bg-[#EAF3FC] text-primary-dark flex items-center justify-center shrink-0">
+            <span className="w-9 h-9 rounded-xl bg-primary-soft text-primary-dark flex items-center justify-center shrink-0">
               <Flag className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
             </span>
             <div className="min-w-0">
@@ -134,19 +134,19 @@ export default function ScamReportModal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="min-h-[44px] min-w-[44px] rounded-xl inline-flex items-center justify-center text-muted hover:text-primary-dark hover:bg-[#EAF3FC] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="min-h-[44px] min-w-[44px] rounded-xl inline-flex items-center justify-center text-muted hover:text-primary-dark hover:bg-primary-soft transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="rounded-xl bg-[#EAF3FC]/70 border border-[#DCEBFA] px-3.5 py-2.5 text-xs sm:text-sm text-primary-dark leading-[1.5]">
+        <div className="rounded-xl bg-primary-soft/70 border border-[#DCEBFA] px-3.5 py-2.5 text-xs sm:text-sm text-primary-dark leading-[1.5]">
           कामदारले कहिल्यै पैसा तिर्नु पर्दैन।
         </div>
 
         {submitted ? (
           <div className="py-6 text-center space-y-3">
-            <div className="w-12 h-12 rounded-full bg-[#EAF3FC] text-primary mx-auto flex items-center justify-center">
+            <div className="w-12 h-12 rounded-full bg-primary-soft text-primary mx-auto flex items-center justify-center">
               <CheckCircle2 className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
             </div>
             <p className="font-heading text-lg font-bold text-primary-dark leading-[1.45]">
@@ -187,7 +187,7 @@ export default function ScamReportModal({
                       key={key}
                       className={`flex items-start gap-3 min-h-[44px] px-3 py-2.5 rounded-xl border cursor-pointer transition-colors ${
                         selected
-                          ? 'bg-[#EAF3FC] border-primary text-primary-dark'
+                          ? 'bg-primary-soft border-primary text-primary-dark'
                           : 'bg-white border-[#E2ECF7] hover:bg-[#F8FBFF] text-[#1F2A37]'
                       }`}
                     >
@@ -197,7 +197,7 @@ export default function ScamReportModal({
                         value={key}
                         checked={selected}
                         onChange={() => setReason(key)}
-                        className="mt-1 h-4 w-4 accent-[#2F73BF] shrink-0"
+                        className="mt-1 h-4 w-4 accent-primary shrink-0"
                       />
                       <span className="min-w-0">
                         <span className="block text-sm font-semibold leading-[1.45]">

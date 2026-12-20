@@ -15,7 +15,7 @@ export function EmployerPreviewCard() {
       {/* Soft angled backdrop layer */}
       <div className="absolute -inset-1.5 rounded-2xl bg-[#DCEBFA]/70 -rotate-1 pointer-events-none" />
 
-      <div className="relative rounded-2xl border border-[#D3E4F6] bg-white shadow-[0_14px_36px_rgba(30,78,140,0.12)] overflow-hidden text-left transition-transform duration-200 hover:-translate-y-[3px]">
+      <div className="relative rounded-2xl border border-[#D3E4F6] bg-white shadow-[0_14px_36px_rgba(0,1,94,0.12)] overflow-hidden text-left transition-transform duration-200 hover:-translate-y-[3px]">
         {/* Top status bar */}
         <div className="flex items-center justify-between gap-2 px-4 py-2.5 bg-[#F8FBFF] border-b border-[#E2ECF7]">
           <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-primary-dark">
@@ -42,7 +42,7 @@ export function EmployerPreviewCard() {
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF3FC] border border-[#D3E4F6] px-2.5 py-0.5 font-medium text-primary-dark">
+            <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft border border-[#D3E4F6] px-2.5 py-0.5 font-medium text-primary-dark">
               <MapPin className="w-3 h-3 text-primary" strokeWidth={2} />
               <span>{preview.location}</span>
             </span>
@@ -63,7 +63,7 @@ export function EmployerPreviewCard() {
                 key={step}
                 className="rounded-xl bg-[#F8FBFF] border border-[#E2ECF7] px-2 py-2 space-y-1"
               >
-                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#EAF3FC] text-[10px] font-bold text-primary-dark tabular-nums">
+                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-primary-soft text-[10px] font-bold text-primary-dark tabular-nums">
                   {idx + 1}
                 </span>
                 <p className="text-[10.5px] font-medium text-[#1F2A37] leading-tight">{step}</p>

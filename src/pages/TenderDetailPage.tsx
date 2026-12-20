@@ -98,7 +98,7 @@ export function TenderDetailPage({
           </Link>
         </div>
 
-        <article className="ui-card shadow-[0_4px_20px_rgba(30,78,140,0.06)] p-6 sm:p-10 space-y-8">
+        <article className="ui-card shadow-[0_4px_20px_rgba(0,1,94,0.06)] p-6 sm:p-10 space-y-8">
           <header className="space-y-4 pb-6 border-b border-[#E2ECF7]">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
@@ -109,7 +109,7 @@ export function TenderDetailPage({
                 {tender.noticeSubtype && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className="px-2 py-0.5 rounded bg-[#EAF3FC] text-primary-dark text-xs font-bold uppercase">
+                    <span className="px-2 py-0.5 rounded bg-primary-soft text-primary-dark text-xs font-bold uppercase">
                       {tender.noticeSubtype}
                     </span>
                   </>
@@ -159,7 +159,7 @@ export function TenderDetailPage({
                 {pub.secondary && <p className="text-xs text-primary">({pub.secondary})</p>}
               </div>
 
-              <div className="rounded-2xl bg-[#EAF3FC] border border-[#D3E4F6] p-4 space-y-1 tabular-nums">
+              <div className="rounded-2xl bg-primary-soft border border-[#D3E4F6] p-4 space-y-1 tabular-nums">
                 <p className="text-xs font-medium text-primary-dark flex items-center gap-1.5">
                   <Calendar className="w-4 h-4 text-primary-dark" strokeWidth={1.75} aria-hidden="true" />
                   {copy.closingDate}
@@ -235,7 +235,7 @@ export function TenderDetailPage({
             </section>
           )}
 
-          <section className="bg-[#EAF3FC] rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <section className="bg-primary-soft rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="space-y-1">
               <h2 className="card-title text-primary-dark">{copy.officialNoticeHeading}</h2>
               <p className="text-sm text-[#1F2A37]/80">{copy.officialNoticeBody}</p>
@@ -288,14 +288,14 @@ export function TenderDetailPage({
                 href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] active:scale-[0.98] text-primary-dark text-xs font-semibold transition-all"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-soft hover:bg-[#DCEBFA] active:scale-[0.98] text-primary-dark text-xs font-semibold transition-all"
               >
                 {common.facebook}
               </a>
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] active:scale-[0.98] text-primary-dark text-xs font-semibold transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-soft hover:bg-[#DCEBFA] active:scale-[0.98] text-primary-dark text-xs font-semibold transition-all cursor-pointer"
               >
                 {copied ? (
                   <Check className="w-4 h-4 text-emerald-700" strokeWidth={1.75} aria-hidden="true" />

@@ -62,7 +62,7 @@ export function HomeJobCard({
       className={`group flex h-full flex-col justify-between gap-3 rounded-2xl p-4 sm:p-5 border transition-all duration-200 motion-reduce:transition-none hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
         featured
           ? 'bg-[#FFFDF7] border-[#F5A623]/55 hover:border-[#D97706] shadow-[0_2px_10px_rgba(245,166,35,0.09)] hover:shadow-[0_10px_24px_rgba(245,166,35,0.16)]'
-          : 'bg-white border-[#E2ECF7] hover:border-primary shadow-[0_1px_4px_rgba(30,78,140,0.04)] hover:shadow-[0_10px_24px_rgba(30,78,140,0.1)]'
+          : 'bg-white border-[#E2ECF7] hover:border-primary shadow-[0_1px_4px_rgba(0,1,94,0.04)] hover:shadow-[0_10px_24px_rgba(0,1,94,0.1)]'
       }`}
     >
       <div className="space-y-2.5">

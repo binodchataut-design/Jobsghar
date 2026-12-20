@@ -79,9 +79,9 @@ export function BlogSidebar({
   return (
     <aside className="space-y-5 min-w-0">
       {/* 1. "Make your CV free" card */}
-      <section className="rounded-2xl bg-white border border-[#E2ECF7] shadow-[0_2px_12px_rgba(30,78,140,0.04)] p-5 space-y-3.5">
+      <section className="rounded-2xl bg-white border border-[#E2ECF7] shadow-[0_2px_12px_rgba(0,1,94,0.04)] p-5 space-y-3.5">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#EAF3FC] text-primary flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
             <FileText className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
           </div>
           <div className="min-w-0 space-y-1">
@@ -101,9 +101,9 @@ export function BlogSidebar({
       </section>
 
       {/* 2. "Looking for a job?" card + 3 newest open jobs */}
-      <section className="rounded-2xl bg-white border border-[#E2ECF7] shadow-[0_2px_12px_rgba(30,78,140,0.04)] p-5 space-y-4">
+      <section className="rounded-2xl bg-white border border-[#E2ECF7] shadow-[0_2px_12px_rgba(0,1,94,0.04)] p-5 space-y-4">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#EAF3FC] text-primary flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
             <Briefcase className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
           </div>
           <div className="min-w-0 space-y-1">
@@ -132,7 +132,7 @@ export function BlogSidebar({
                 <li key={job.id}>
                   <Link
                     to={`/jobs/${job.slug}`}
-                    className="group block min-h-[44px] rounded-xl border border-[#E2ECF7] hover:border-primary/50 hover:bg-[#EAF3FC]/50 px-3 py-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                    className="group block min-h-[44px] rounded-xl border border-[#E2ECF7] hover:border-primary/50 hover:bg-primary-soft/50 px-3 py-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                   >
                     <p className="text-[13.5px] font-semibold text-[#1F2A37] group-hover:text-primary-dark leading-[1.4] line-clamp-2">
                       {job.title}
@@ -160,9 +160,9 @@ export function BlogSidebar({
       </section>
 
       {/* 3. "Open tenders" mini card */}
-      <section className="rounded-2xl bg-white border border-[#E2ECF7] shadow-[0_2px_12px_rgba(30,78,140,0.04)] p-5 space-y-3">
+      <section className="rounded-2xl bg-white border border-[#E2ECF7] shadow-[0_2px_12px_rgba(0,1,94,0.04)] p-5 space-y-3">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#EAF3FC] text-primary flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
             <Landmark className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
           </div>
           <div className="min-w-0 space-y-1">
@@ -176,7 +176,7 @@ export function BlogSidebar({
         </div>
         <Link
           to="/tenders"
-          className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-primary-dark text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+          className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-primary-soft hover:bg-[#DCEBFA] text-primary-dark text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
         >
           <span>{copy.sidebarTendersCta}</span>
           <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.9} aria-hidden="true" />
@@ -187,7 +187,7 @@ export function BlogSidebar({
       {headings.length > 0 && (
         <nav
           aria-label={copy.tocAria}
-          className="rounded-2xl bg-white border border-[#E2ECF7] shadow-[0_2px_12px_rgba(30,78,140,0.04)] p-5 space-y-3"
+          className="rounded-2xl bg-white border border-[#E2ECF7] shadow-[0_2px_12px_rgba(0,1,94,0.04)] p-5 space-y-3"
         >
           <div className="flex items-center gap-2">
             <List className="w-4 h-4 text-primary shrink-0" strokeWidth={1.9} aria-hidden="true" />
@@ -206,8 +206,8 @@ export function BlogSidebar({
                     aria-current={isActive ? 'location' : undefined}
                     className={`flex items-center min-h-[44px] -ml-[14px] pl-3.5 pr-2 py-1.5 text-[13.5px] leading-[1.45] border-l-2 rounded-r-lg transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
                       isActive
-                        ? 'border-primary bg-[#EAF3FC]/70 text-primary-dark font-semibold'
-                        : 'border-transparent text-muted hover:text-primary-dark hover:bg-[#EAF3FC]/40'
+                        ? 'border-primary bg-primary-soft/70 text-primary-dark font-semibold'
+                        : 'border-transparent text-muted hover:text-primary-dark hover:bg-primary-soft/40'
                     }`}
                   >
                     <span className="line-clamp-2">{heading.text}</span>

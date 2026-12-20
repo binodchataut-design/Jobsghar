@@ -100,9 +100,9 @@ const CATEGORY_STYLE_MAP: Record<
   },
   'NGO/INGO': {
     iconBg:
-      'bg-[linear-gradient(135deg,#0EA5E9_0%,#0284C7_100%)] text-white shadow-[0_4px_12px_rgba(2,132,199,0.25)]',
+      'bg-[linear-gradient(135deg,var(--color-primary-hover)_0%,#0284C7_100%)] text-white shadow-[0_4px_12px_rgba(2,132,199,0.25)]',
     tintBg: 'bg-[#E0F2FE]/80',
-    hoverBorder: 'hover:border-[#0EA5E9]/50',
+    hoverBorder: 'hover:border-[var(--color-primary-hover)]/50',
   },
   Education: {
     iconBg:
@@ -124,7 +124,7 @@ const CATEGORY_STYLE_MAP: Record<
   },
   Government: {
     iconBg:
-      'bg-[linear-gradient(135deg,#2F73BF_0%,#1E4E8C_100%)] text-white shadow-[0_4px_12px_rgba(30,78,140,0.26)]',
+      'bg-[linear-gradient(135deg,#00015E_0%,#00015E_100%)] text-white shadow-[0_4px_12px_rgba(0,1,94,0.26)]',
     tintBg: 'bg-[#DCEBFA]/80',
     hoverBorder: 'hover:border-primary/50',
   },
@@ -166,7 +166,7 @@ const TENDER_SECTOR_STYLE_MAP: Record<
   },
   'Consulting & Services': {
     iconBg:
-      'bg-[linear-gradient(135deg,#2F73BF_0%,#1E4E8C_100%)] text-white shadow-[0_4px_12px_rgba(30,78,140,0.26)]',
+      'bg-[linear-gradient(135deg,#00015E_0%,#00015E_100%)] text-white shadow-[0_4px_12px_rgba(0,1,94,0.26)]',
     tintBg: 'bg-[#DCEBFA]/80',
     hoverBorder: 'hover:border-primary/50',
   },
@@ -178,9 +178,9 @@ const TENDER_SECTOR_STYLE_MAP: Record<
   },
   'Energy & Hydropower': {
     iconBg:
-      'bg-[linear-gradient(135deg,#0EA5E9_0%,#0284C7_100%)] text-white shadow-[0_4px_12px_rgba(2,132,199,0.25)]',
+      'bg-[linear-gradient(135deg,var(--color-primary-hover)_0%,#0284C7_100%)] text-white shadow-[0_4px_12px_rgba(2,132,199,0.25)]',
     tintBg: 'bg-[#E0F2FE]/80',
-    hoverBorder: 'hover:border-[#0EA5E9]/50',
+    hoverBorder: 'hover:border-[var(--color-primary-hover)]/50',
   },
   Education: {
     iconBg:
@@ -196,7 +196,7 @@ const WHY_CARD_STYLES: Record<
 > = {
   'free-everyone': {
     iconBg:
-      'bg-[linear-gradient(135deg,#2F73BF_0%,#1E4E8C_100%)] text-white shadow-[0_4px_12px_rgba(30,78,140,0.26)]',
+      'bg-[linear-gradient(135deg,#00015E_0%,#00015E_100%)] text-white shadow-[0_4px_12px_rgba(0,1,94,0.26)]',
     tintBg: 'bg-[#DCEBFA]/75',
     hoverBorder: 'hover:border-primary/50',
     tagColor: 'text-primary-dark',
@@ -547,7 +547,7 @@ export function HomePage({
                       <RevealGridItem key={cat} index={idx}>
                         <Link
                           to={cardHref}
-                          className={`group relative overflow-hidden rounded-xl bg-white border border-[#E2ECF7] ${catStyle.hoverBorder} px-2.5 py-2.5 sm:px-3.5 sm:py-3 min-h-[56px] flex items-center gap-2.5 sm:gap-3 min-w-0 shadow-[0_2px_8px_rgba(30,78,140,0.04)] hover:shadow-[0_8px_22px_rgba(30,78,140,0.1)] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}
+                          className={`group relative overflow-hidden rounded-xl bg-white border border-[#E2ECF7] ${catStyle.hoverBorder} px-2.5 py-2.5 sm:px-3.5 sm:py-3 min-h-[56px] flex items-center gap-2.5 sm:gap-3 min-w-0 shadow-[0_2px_8px_rgba(0,1,94,0.04)] hover:shadow-[0_8px_22px_rgba(0,1,94,0.1)] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}
                         >
                           <span
                             aria-hidden="true"
@@ -574,7 +574,7 @@ export function HomePage({
                           </div>
                           <span
                             aria-hidden="true"
-                            className="relative z-10 hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#F4F8FD] text-muted group-hover:bg-[#EAF3FC] group-hover:text-primary-dark group-hover:translate-x-0.5 transition-all duration-200 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 shrink-0"
+                            className="relative z-10 hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#F4F8FD] text-muted group-hover:bg-primary-soft group-hover:text-primary-dark group-hover:translate-x-0.5 transition-all duration-200 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 shrink-0"
                           >
                             <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
                           </span>
@@ -658,7 +658,7 @@ export function HomePage({
             </div>
 
             {/* Kaam Strip: 6 most open categories as compact tiles + "सबै काम" link */}
-            <div className="rounded-2xl bg-[#EAF3FC]/75 border border-[#DCEBFA] px-4 py-4 sm:px-5 sm:py-5 space-y-4">
+            <div className="rounded-2xl bg-primary-soft/75 border border-[#DCEBFA] px-4 py-4 sm:px-5 sm:py-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span className="w-9 h-9 rounded-xl bg-primary-dark text-white flex items-center justify-center shrink-0">
@@ -768,7 +768,7 @@ export function HomePage({
                       <Link
                         key={sector}
                         to={`/tenders/sector/${tenderSectorToSlug(sector)}`}
-                        className={`group relative overflow-hidden rounded-xl bg-white border border-[#E2ECF7] ${sectorStyle.hoverBorder} px-2.5 py-2.5 sm:px-3.5 sm:py-3 min-h-[56px] flex items-center gap-2.5 sm:gap-3 min-w-0 shadow-[0_2px_8px_rgba(30,78,140,0.04)] hover:shadow-[0_8px_22px_rgba(30,78,140,0.1)] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}
+                        className={`group relative overflow-hidden rounded-xl bg-white border border-[#E2ECF7] ${sectorStyle.hoverBorder} px-2.5 py-2.5 sm:px-3.5 sm:py-3 min-h-[56px] flex items-center gap-2.5 sm:gap-3 min-w-0 shadow-[0_2px_8px_rgba(0,1,94,0.04)] hover:shadow-[0_8px_22px_rgba(0,1,94,0.1)] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}
                       >
                         <span
                           aria-hidden="true"
@@ -799,7 +799,7 @@ export function HomePage({
                         </div>
                         <span
                           aria-hidden="true"
-                          className="relative z-10 hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#F4F8FD] text-muted group-hover:bg-[#EAF3FC] group-hover:text-primary-dark group-hover:translate-x-0.5 transition-all duration-200 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 shrink-0"
+                          className="relative z-10 hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#F4F8FD] text-muted group-hover:bg-primary-soft group-hover:text-primary-dark group-hover:translate-x-0.5 transition-all duration-200 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 shrink-0"
                         >
                           <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
                         </span>
@@ -819,7 +819,7 @@ export function HomePage({
             key="why"
             className="relative overflow-hidden bg-[linear-gradient(180deg,#F8FBFF_0%,#FFFFFF_100%)] border-t border-[#E2ECF7]"
           >
-            <DhakaPatternOverlay stroke="#2F73BF" className="opacity-[0.03]" />
+            <DhakaPatternOverlay stroke="#00015E" className="opacity-[0.03]" />
             <div className="relative z-10 page-container py-10 sm:py-12">
               <RevealSection className="text-center max-w-[680px] mx-auto">
                 <p className="text-xs font-semibold text-primary tracking-wide">
@@ -842,7 +842,7 @@ export function HomePage({
                   return (
                     <RevealGridItem key={card.id} index={idx} className="h-full">
                       <div
-                        className={`group relative overflow-hidden rounded-xl bg-white border border-[#E2ECF7] ${style.hoverBorder} p-4 sm:p-5 flex flex-col items-start h-full shadow-[0_2px_8px_rgba(30,78,140,0.04)] hover:shadow-[0_10px_24px_rgba(30,78,140,0.09)] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-200 motion-reduce:transition-none`}
+                        className={`group relative overflow-hidden rounded-xl bg-white border border-[#E2ECF7] ${style.hoverBorder} p-4 sm:p-5 flex flex-col items-start h-full shadow-[0_2px_8px_rgba(0,1,94,0.04)] hover:shadow-[0_10px_24px_rgba(0,1,94,0.09)] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-200 motion-reduce:transition-none`}
                       >
                         <span
                           aria-hidden="true"
@@ -911,7 +911,7 @@ export function HomePage({
         return (
           <section key="resumeBanner" className="page-container py-9 sm:py-14">
             <RevealSection>
-              <div className="bg-[#EAF3FC] rounded-2xl border border-[#D3E4F6] p-6 sm:p-10 lg:p-12">
+              <div className="bg-primary-soft rounded-2xl border border-[#D3E4F6] p-6 sm:p-10 lg:p-12">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                   <div className="lg:col-span-7 space-y-4">
                     {resumeEyebrowText && (
@@ -969,8 +969,8 @@ export function HomePage({
         return (
           <section key="postJobBanner" className="page-container py-9 sm:py-12">
             <RevealSection>
-              <div className="relative overflow-hidden rounded-2xl border border-[#D3E4F6] border-t-4 border-t-[#F5A623] bg-[linear-gradient(135deg,#FFFFFF_0%,#F8FBFF_65%,#EAF3FC_100%)] p-6 sm:p-10 lg:p-12 shadow-[0_8px_28px_rgba(30,78,140,0.06)]">
-                <DhakaPatternOverlay stroke="#2F73BF" className="opacity-[0.03]" />
+              <div className="relative overflow-hidden rounded-2xl border border-[#D3E4F6] border-t-4 border-t-[#F5A623] bg-[linear-gradient(135deg,#FFFFFF_0%,#F8FBFF_65%,var(--color-primary-soft)_100%)] p-6 sm:p-10 lg:p-12 shadow-[0_8px_28px_rgba(0,1,94,0.06)]">
+                <DhakaPatternOverlay stroke="#00015E" className="opacity-[0.03]" />
                 <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                   <div className="lg:col-span-6 space-y-4">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF3DC] border border-[#F5A623]/30 px-3 py-1 text-xs font-semibold text-[#9A5B00]">
@@ -1081,7 +1081,7 @@ export function HomePage({
         return (
           <section
             key="closingCta"
-            className="relative overflow-hidden bg-[linear-gradient(135deg,#1E4E8C_0%,#2F73BF_100%)] text-white"
+            className="relative overflow-hidden bg-[linear-gradient(135deg,#00015E_0%,#00015E_100%)] text-white"
           >
             <DhakaPatternOverlay stroke="#FFFFFF" className="opacity-[0.06]" />
             <svg
@@ -1115,7 +1115,7 @@ export function HomePage({
               <div className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
                 <Link
                   to="/jobs"
-                  className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-xl bg-white text-primary-dark hover:bg-[#EAF3FC] active:scale-[0.98] font-semibold text-[15px] transition-all"
+                  className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-xl bg-white text-primary-dark hover:bg-primary-soft active:scale-[0.98] font-semibold text-[15px] transition-all"
                 >
                   {copy.closingCtaBrowseJobs}
                 </Link>
@@ -1171,7 +1171,7 @@ export function HomePage({
   return (
     <div>
       {/* Hero Section — Himalaya Sunrise & Nepal identity */}
-      <section className="relative overflow-hidden bg-[linear-gradient(180deg,#EAF3FC_0%,#F7FBFF_70%,#FFFFFF_100%)]">
+      <section className="relative overflow-hidden bg-[linear-gradient(180deg,var(--color-primary-soft)_0%,#F7FBFF_70%,#FFFFFF_100%)]">
         <HeroScene />
 
         <div className="relative z-10 max-w-[980px] mx-auto px-4 sm:px-6 pt-[28px] sm:pt-[40px] pb-[56px] sm:pb-[72px] text-center">
@@ -1181,10 +1181,10 @@ export function HomePage({
               shouldAnimateHero && !reducedMotion ? 'hero-stagger-item hero-delay-0' : ''
             }`}
           >
-            <p className="inline-flex items-center justify-center gap-1.5 h-[26px] sm:h-[28px] pl-1 pr-2.5 sm:pr-3 rounded-full bg-white/90 backdrop-blur-sm border border-[#CFE2F7] shadow-[0_2px_10px_rgba(30,78,140,0.07)] text-[12px] sm:text-[12.5px] font-medium text-primary-dark leading-[1.4] tracking-normal whitespace-nowrap max-w-full">
+            <p className="inline-flex items-center justify-center gap-1.5 h-[26px] sm:h-[28px] pl-1 pr-2.5 sm:pr-3 rounded-full bg-white/90 backdrop-blur-sm border border-[#CFE2F7] shadow-[0_2px_10px_rgba(0,1,94,0.07)] text-[12px] sm:text-[12.5px] font-medium text-primary-dark leading-[1.4] tracking-normal whitespace-nowrap max-w-full">
               <span
                 aria-hidden="true"
-                className="inline-flex items-center justify-center w-[18px] h-[18px] sm:w-5 sm:h-5 rounded-full bg-[linear-gradient(135deg,#EAF3FC_0%,#DCEBFA_100%)] shrink-0"
+                className="inline-flex items-center justify-center w-[18px] h-[18px] sm:w-5 sm:h-5 rounded-full bg-[linear-gradient(135deg,var(--color-primary-soft)_0%,#DCEBFA_100%)] shrink-0"
               >
                 <Calendar
                   className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-primary"
@@ -1234,7 +1234,7 @@ export function HomePage({
           {/* 4) Search bar */}
           <form
             onSubmit={handleSearch}
-            className={`mx-auto mb-6 sm:mb-[28px] w-full max-w-[760px] sm:h-16 bg-white/95 backdrop-blur-sm border border-[#D3E4F6] ring-4 ring-primary/[0.06] focus-within:ring-primary/15 focus-within:border-primary shadow-[0_10px_28px_rgba(30,78,140,0.09)] rounded-2xl sm:rounded-full p-2 sm:px-2 sm:py-1.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-1.5 text-left transition-all ${
+            className={`mx-auto mb-6 sm:mb-[28px] w-full max-w-[760px] sm:h-16 bg-white/95 backdrop-blur-sm border border-[#D3E4F6] ring-4 ring-primary/[0.06] focus-within:ring-primary/15 focus-within:border-primary shadow-[0_10px_28px_rgba(0,1,94,0.09)] rounded-2xl sm:rounded-full p-2 sm:px-2 sm:py-1.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-1.5 text-left transition-all ${
               shouldAnimateHero && !reducedMotion ? 'hero-stagger-item hero-delay-2' : ''
             }`}
           >
@@ -1259,7 +1259,7 @@ export function HomePage({
               />
             </div>
 
-            <div className="sm:w-44 min-w-0 flex items-center gap-1.5 px-3 min-h-[44px] sm:h-[50px] rounded-xl sm:rounded-full bg-[#F4F8FD] hover:bg-[#EAF3FC] transition-colors">
+            <div className="sm:w-44 min-w-0 flex items-center gap-1.5 px-3 min-h-[44px] sm:h-[50px] rounded-xl sm:rounded-full bg-[#F4F8FD] hover:bg-primary-soft transition-colors">
               <label htmlFor="hero-job-district" className="sr-only">
                 {copy.allNepal}
               </label>
@@ -1285,7 +1285,7 @@ export function HomePage({
 
             <button
               type="submit"
-              className="group w-full sm:w-auto min-h-[44px] sm:h-[50px] px-6 rounded-xl sm:rounded-full bg-[linear-gradient(135deg,#2F73BF_0%,#1E4E8C_100%)] hover:opacity-95 hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(30,78,140,0.28)] active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 text-white text-[16px] font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer"
+              className="group w-full sm:w-auto min-h-[44px] sm:h-[50px] px-6 rounded-xl sm:rounded-full bg-[linear-gradient(135deg,#00015E_0%,#00015E_100%)] hover:opacity-95 hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(0,1,94,0.28)] active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 text-white text-[16px] font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer"
             >
               <span>{copy.searchButton}</span>
               <ArrowRight

@@ -9,7 +9,7 @@ import { DhakaPatternOverlay } from './DhakaPattern';
 export function HeroScene() {
   return (
     <>
-      <DhakaPatternOverlay stroke="#2F73BF" className="opacity-[0.03]" />
+      <DhakaPatternOverlay stroke="#00015E" className="opacity-[0.03]" />
 
       <div
         aria-hidden="true"
@@ -29,7 +29,7 @@ export function HeroScene() {
         />
         <path
           d="M0 72V62L165 46L330 58L505 36L680 54L860 34L1040 54L1200 42V72H0Z"
-          fill="#EAF3FC"
+          fill="var(--color-primary-soft)"
         />
       </svg>
     </>

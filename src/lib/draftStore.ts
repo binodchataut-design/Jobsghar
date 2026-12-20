@@ -582,7 +582,7 @@ async function persistBlogCoverToImagesCollection(
           canvas.height = 540;
           const ctx = canvas.getContext('2d');
           if (!ctx) return reject(new Error('No canvas context'));
-          ctx.fillStyle = '#EAF3FC';
+          ctx.fillStyle = 'var(--color-primary-soft)';
           ctx.fillRect(0, 0, 960, 540);
           ctx.drawImage(img, 0, 0, 960, 540);
           const out = canvas.toDataURL('image/jpeg', 0.82);

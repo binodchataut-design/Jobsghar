@@ -909,7 +909,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 नम्बर र पासवर्डले जानुहोस्।
               </p>
             )}
-            <div className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#EAF3FC] border border-[#DCEBFA] text-sm font-semibold text-primary-dark">
+            <div className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary-soft border border-[#DCEBFA] text-sm font-semibold text-primary-dark">
               <span>{copy.referenceLabel}</span>
               <span className="font-mono font-bold text-[#1F2A37]">
                 {submittedJob.referenceNumber}
@@ -1099,7 +1099,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   ३ सम्पर्क
                 </span>
               </div>
-              <div className="h-1.5 w-full rounded-full bg-[#EAF3FC] overflow-hidden">
+              <div className="h-1.5 w-full rounded-full bg-primary-soft overflow-hidden">
                 <div
                   className="h-full rounded-full bg-primary transition-[width] duration-200 motion-reduce:transition-none"
                   style={{ width: progressPct }}
@@ -1109,7 +1109,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
 
             {/* Signed-in Business Strip */}
             {user && profile && (
-              <div className="rounded-2xl border border-[#DCEBFA] bg-[#EAF3FC] p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="rounded-2xl border border-[#DCEBFA] bg-primary-soft p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0 space-y-0.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="font-heading text-sm sm:text-base font-bold text-[#1F2A37] break-words">
@@ -1145,7 +1145,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                     type="button"
                     disabled={authBusy}
                     onClick={() => void handleSignOut()}
-                    className="inline-flex items-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#EAF3FC] border border-[#DCEBFA] text-xs font-semibold text-primary-dark cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl bg-white hover:bg-primary-soft border border-[#DCEBFA] text-xs font-semibold text-primary-dark cursor-pointer shrink-0"
                   >
                     <LogOut size={16} strokeWidth={1.75} aria-hidden="true" />
                     <span>{SITE_COPY[lang].kaam.employer.signOutBtn}</span>
@@ -1329,7 +1329,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   type="button"
                   disabled={submitting}
                   onClick={handlePrevStep}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2.5 rounded-xl border border-[#E2ECF7] bg-white hover:bg-[#EAF3FC] text-primary-dark text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2.5 rounded-xl border border-[#E2ECF7] bg-white hover:bg-primary-soft text-primary-dark text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" />
                   <span>पछाडि</span>

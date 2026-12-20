@@ -88,7 +88,7 @@ function fieldInputClass(hasError: boolean, bgClass = 'bg-[#F8FBFF] focus:bg-whi
   return `w-full px-3.5 py-2.5 rounded-xl ${bgClass} border text-sm focus:outline-none ${
     hasError
       ? 'border-rose-400 focus:border-rose-500'
-      : 'border-[#DCE8F6] focus:border-[#4A90D9]'
+      : 'border-[#DCE8F6] focus:border-primary-hover'
   }`;
 }
 
@@ -565,7 +565,7 @@ export function JobFormPanel({
           className={`flex items-center rounded-xl bg-[#F8FBFF] border overflow-hidden focus-within:bg-white ${
             fieldErrors.slug
               ? 'border-rose-400 focus-within:border-rose-500'
-              : 'border-[#DCE8F6] focus-within:border-[#4A90D9]'
+              : 'border-[#DCE8F6] focus-within:border-primary-hover'
           }`}
         >
           <span className="px-3 py-2.5 text-xs text-muted bg-[#F2F7FD] border-r border-[#E2ECF7] shrink-0">
@@ -655,7 +655,7 @@ export function JobFormPanel({
 
         {logoMode === 'upload' ? (
           <div className="space-y-2">
-            <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-sm font-medium text-primary-dark cursor-pointer">
+            <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-primary-hover text-sm font-medium text-primary-dark cursor-pointer">
               <Upload className="w-4 h-4" />
               <span>{uploadingLogo ? 'Optimizing & uploading...' : 'Choose PNG, JPG, or WebP'}</span>
               <input
@@ -724,8 +724,8 @@ export function JobFormPanel({
                     }}
                     className={`inline-flex items-center gap-2 p-1.5 pr-3 rounded-xl border text-xs cursor-pointer transition-colors ${
                       selected
-                        ? 'border-primary-dark bg-[#EAF3FC] text-primary-dark font-semibold'
-                        : 'border-[#DCE8F6] bg-white text-[#1F2A37] hover:border-[#4A90D9]'
+                        ? 'border-primary-dark bg-primary-soft text-primary-dark font-semibold'
+                        : 'border-[#DCE8F6] bg-white text-[#1F2A37] hover:border-primary-hover'
                     }`}
                   >
                     <img
@@ -999,7 +999,7 @@ export function JobFormPanel({
               className={`px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border text-sm focus:outline-none focus:bg-white ${
                 fieldErrors.deadline
                   ? 'border-rose-400 focus:border-rose-500'
-                  : 'border-[#DCE8F6] focus:border-[#4A90D9]'
+                  : 'border-[#DCE8F6] focus:border-primary-hover'
               }`}
             />
             {deadlineBs ? (
@@ -1219,7 +1219,7 @@ export function JobFormPanel({
                 if (formError.includes('PAN verified')) setFormError('');
               }
             }}
-            className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+            className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover"
           >
             <option value="published">published (visible to everyone)</option>
             <option value="pending">pending (draft, hidden from visitors)</option>
@@ -1232,7 +1232,7 @@ export function JobFormPanel({
             type="checkbox"
             checked={featured}
             onChange={(e) => setFeatured(e.target.checked)}
-            className="w-5 h-5 rounded border-[#DCE8F6] text-primary-dark focus:ring-[#4A90D9]"
+            className="w-5 h-5 rounded border-[#DCE8F6] text-primary-dark focus:ring-[var(--color-primary-hover)]"
           />
           <span className="text-sm font-medium text-[#1F2A37]">
             Feature this job on the Home page

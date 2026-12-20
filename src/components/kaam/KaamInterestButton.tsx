@@ -45,7 +45,7 @@ export function KaamInterestButton({
       {interested ? (
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#EAF3FC] border border-[#BFD9F5] text-primary-dark font-semibold ${
+            className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-primary-soft border border-[#BFD9F5] text-primary-dark font-semibold ${
               compact ? 'text-xs sm:text-sm w-full sm:w-auto' : 'text-sm'
             }`}
           >

@@ -51,7 +51,7 @@ export function KaamCategoryTile({
   return (
     <Link
       to={`/kaam/${stat.key}`}
-      className={`group relative flex flex-col items-center justify-center text-center rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] hover:bg-[#EAF3FC] hover:border-primary/40 transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary min-h-[48px] ${
+      className={`group relative flex flex-col items-center justify-center text-center rounded-2xl border border-[#E2ECF7] bg-[#F8FBFF] hover:bg-primary-soft hover:border-primary/40 transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary min-h-[48px] ${
         compact ? 'p-3 gap-2' : 'p-3.5 sm:p-4 gap-2.5'
       }`}
     >
@@ -64,7 +64,7 @@ export function KaamCategoryTile({
         </span>
       )}
 
-      <span className="w-10 h-10 rounded-xl bg-[#EAF3FC] border border-[#DCEBFA] text-primary flex items-center justify-center shrink-0">
+      <span className="w-10 h-10 rounded-xl bg-primary-soft border border-[#DCEBFA] text-primary flex items-center justify-center shrink-0">
         <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
       </span>
 

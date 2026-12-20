@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 
 const LETTER_PALETTE = [
-  '#1E4E8C', // Deep Blue
+  '#00015E', // Deep Blue
   '#2E6DB4', // Royal Blue
   '#0F766E', // Himalayan Teal
   '#3B5998', // Indigo Slate
@@ -47,7 +47,7 @@ export function CompanyLogo({
     return (
       <div
         className={`${boxSizeClass} ${
-          isLarge ? 'rounded-2xl p-1.5 shadow-[0_2px_10px_rgba(30,78,140,0.06)]' : 'rounded-xl'
+          isLarge ? 'rounded-2xl p-1.5 shadow-[0_2px_10px_rgba(0,1,94,0.06)]' : 'rounded-xl'
         } border border-[#E2ECF7] bg-white overflow-hidden flex items-center justify-center shrink-0 ${className}`}
       >
         <img

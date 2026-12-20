@@ -193,7 +193,7 @@ export function TenderFormPanel({
             value={title}
             onChange={(e) => handleTitleChange(e.target.value)}
             placeholder="e.g., Upgrading of Rural Feeder Road"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
           />
         </div>
 
@@ -207,7 +207,7 @@ export function TenderFormPanel({
             value={organization}
             onChange={(e) => setOrganization(e.target.value)}
             placeholder="e.g., Bagmati Provincial Health Supply Center"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
           />
         </div>
       </div>
@@ -217,7 +217,7 @@ export function TenderFormPanel({
         <label htmlFor="tender-slug" className="block text-sm font-medium text-[#1F2A37]">
           Web Link Slug {isEditing ? '(locked for existing URLs)' : '(auto-generated)'}
         </label>
-        <div className="flex items-center rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] overflow-hidden focus-within:border-[#4A90D9] focus-within:bg-white">
+        <div className="flex items-center rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] overflow-hidden focus-within:border-primary-hover focus-within:bg-white">
           <span className="px-3 py-2.5 text-xs text-muted bg-[#F2F7FD] border-r border-[#E2ECF7] shrink-0">
             /tenders/
           </span>
@@ -246,7 +246,7 @@ export function TenderFormPanel({
             id="tender-sector"
             value={sector}
             onChange={(e) => setSector(e.target.value as TenderSector)}
-            className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+            className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover"
           >
             {TENDER_SECTORS.map((s) => (
               <option key={s} value={s}>
@@ -264,7 +264,7 @@ export function TenderFormPanel({
             id="tender-location"
             value={location}
             onChange={(e) => setLocation(e.target.value)}
-            className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+            className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover"
           >
             {NEPAL_DISTRICTS.map((d) => (
               <option key={d} value={d}>
@@ -287,7 +287,7 @@ export function TenderFormPanel({
               type="date"
               value={publishedDate}
               onChange={(e) => setPublishedDate(e.target.value)}
-              className="px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
             />
             {publishedBs && (
               <span className="text-xs font-medium text-primary tabular-nums">
@@ -307,7 +307,7 @@ export function TenderFormPanel({
               type="date"
               value={closingDate}
               onChange={(e) => setClosingDate(e.target.value)}
-              className="px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
             />
             {closingBs && (
               <span className="text-xs font-semibold text-primary-dark tabular-nums">
@@ -330,7 +330,7 @@ export function TenderFormPanel({
             value={noticeNumber}
             onChange={(e) => setNoticeNumber(e.target.value)}
             placeholder="e.g., BPRIP/NCB/083-84/12"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
           />
         </div>
 
@@ -344,7 +344,7 @@ export function TenderFormPanel({
             value={estimatedBudget}
             onChange={(e) => setEstimatedBudget(e.target.value)}
             placeholder="e.g., NPR 4,85,00,000"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
           />
         </div>
       </div>
@@ -359,7 +359,7 @@ export function TenderFormPanel({
           value={noticeUrl}
           onChange={(e) => setNoticeUrl(e.target.value)}
           placeholder="https://bolpatra.gov.np/egp"
-          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover focus:bg-white"
         />
       </div>
 
@@ -391,7 +391,7 @@ export function TenderFormPanel({
             id="tender-status"
             value={status}
             onChange={(e) => setStatus(e.target.value as RecordStatus)}
-            className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+            className="w-full px-3 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover"
           >
             <option value="published">published (visible to everyone)</option>
             <option value="pending">pending (draft, hidden from visitors)</option>
@@ -404,7 +404,7 @@ export function TenderFormPanel({
             type="checkbox"
             checked={featured}
             onChange={(e) => setFeatured(e.target.checked)}
-            className="w-5 h-5 rounded border-[#DCE8F6] text-primary-dark focus:ring-[#4A90D9]"
+            className="w-5 h-5 rounded border-[#DCE8F6] text-primary-dark focus:ring-[var(--color-primary-hover)]"
           />
           <span className="text-sm font-medium text-[#1F2A37]">
             Feature this tender notice

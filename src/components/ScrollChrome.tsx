@@ -63,7 +63,7 @@ export function ScrollChrome({
           className="fixed top-0 left-0 right-0 h-[3px] z-50 pointer-events-none print:hidden"
         >
           <div
-            className="h-full bg-[linear-gradient(90deg,#2F73BF_0%,#F5A623_100%)] origin-left transition-[width] duration-75"
+            className="h-full bg-[linear-gradient(90deg,#00015E_0%,#F5A623_100%)] origin-left transition-[width] duration-75"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -74,7 +74,7 @@ export function ScrollChrome({
         onClick={scrollToTop}
         aria-label={backToTopLabel}
         title={backToTopLabel}
-        className={`fixed ${bottomPositionClass} right-4 sm:right-6 z-40 w-11 h-11 rounded-full bg-white/95 border border-[#D3E4F6] text-primary-dark shadow-[0_6px_20px_rgba(30,78,140,0.16)] hover:bg-[#EAF3FC] hover:border-primary active:scale-[0.98] inline-flex items-center justify-center transition-all duration-200 print:hidden cursor-pointer ${
+        className={`fixed ${bottomPositionClass} right-4 sm:right-6 z-40 w-11 h-11 rounded-full bg-white/95 border border-[#D3E4F6] text-primary-dark shadow-[0_6px_20px_rgba(0,1,94,0.16)] hover:bg-primary-soft hover:border-primary active:scale-[0.98] inline-flex items-center justify-center transition-all duration-200 print:hidden cursor-pointer ${
           showTop
             ? 'opacity-100 translate-y-0 pointer-events-auto'
             : 'opacity-0 translate-y-2 pointer-events-none'

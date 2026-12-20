@@ -54,7 +54,7 @@ export function LinesEditor({
               onChange={(e) => handleLineChange(idx, e.target.value)}
               placeholder={`${placeholder} #${idx + 1}`}
               aria-label={`${label} line ${idx + 1}`}
-              className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm text-[#1F2A37] placeholder:text-muted focus:outline-none focus:border-[#4A90D9] focus:bg-white"
+              className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm text-[#1F2A37] placeholder:text-muted focus:outline-none focus:border-primary-hover focus:bg-white"
             />
             <button
               type="button"
@@ -73,7 +73,7 @@ export function LinesEditor({
         <button
           type="button"
           onClick={handleAdd}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-primary-dark text-xs font-semibold transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-[#D7E9FA] text-primary-dark text-xs font-semibold transition-colors cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>{addLabel}</span>

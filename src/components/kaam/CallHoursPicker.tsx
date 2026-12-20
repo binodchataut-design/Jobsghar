@@ -46,7 +46,7 @@ export function CallHoursPicker({
           className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer disabled:opacity-55 ${
             isRecommended
               ? 'bg-primary text-on-primary border-primary'
-              : 'bg-white text-primary-dark border-[#DCE8F6] hover:bg-[#EAF3FC]'
+              : 'bg-white text-primary-dark border-[#DCE8F6] hover:bg-primary-soft'
           }`}
         >
           बिहान ८ देखि बेलुका ८ (सिफारिस)
@@ -59,7 +59,7 @@ export function CallHoursPicker({
           className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer disabled:opacity-55 ${
             isOffice
               ? 'bg-primary text-on-primary border-primary'
-              : 'bg-white text-primary-dark border-[#DCE8F6] hover:bg-[#EAF3FC]'
+              : 'bg-white text-primary-dark border-[#DCE8F6] hover:bg-primary-soft'
           }`}
         >
           बिहान ९ देखि साँझ ६
@@ -76,7 +76,7 @@ export function CallHoursPicker({
           className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer disabled:opacity-55 ${
             isCustom
               ? 'bg-primary text-on-primary border-primary'
-              : 'bg-white text-primary-dark border-[#DCE8F6] hover:bg-[#EAF3FC]'
+              : 'bg-white text-primary-dark border-[#DCE8F6] hover:bg-primary-soft'
           }`}
         >
           आफैँ छान्नुहोस्

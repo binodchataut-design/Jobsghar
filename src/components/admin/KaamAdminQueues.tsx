@@ -183,7 +183,7 @@ export function EmployersQueuePanel({
                       <button
                         type="button"
                         onClick={() => void handleCopyPan(emp.id, emp.panNumber)}
-                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1 rounded-lg bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-primary-dark cursor-pointer"
+                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1 rounded-lg bg-white hover:bg-primary-soft border border-[#DCE8F6] text-xs font-semibold text-primary-dark cursor-pointer"
                       >
                         {copiedId === emp.id ? (
                           <>
@@ -202,7 +202,7 @@ export function EmployersQueuePanel({
                         href={IRD_PAN_SEARCH_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1 rounded-lg bg-[#EAF3FC] hover:bg-[#DCEBFA] border border-[#D4E6FA] text-xs font-semibold text-primary-dark"
+                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1 rounded-lg bg-primary-soft hover:bg-[#DCEBFA] border border-[#D4E6FA] text-xs font-semibold text-primary-dark"
                       >
                         <span>Check PAN on IRD</span>
                         <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -266,7 +266,7 @@ export function EmployersQueuePanel({
                       type="button"
                       disabled={rowDisabled}
                       onClick={() => void onApplyBusinessNameToJobs(emp)}
-                      className="inline-flex items-center justify-center min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] border border-[#D4E6FA] text-xs font-semibold text-primary-dark cursor-pointer disabled:opacity-60"
+                      className="inline-flex items-center justify-center min-h-[38px] px-3.5 py-1.5 rounded-xl bg-primary-soft hover:bg-[#DCEBFA] border border-[#D4E6FA] text-xs font-semibold text-primary-dark cursor-pointer disabled:opacity-60"
                     >
                       {isApplyingName
                         ? 'Applying to open jobs...'
@@ -391,7 +391,7 @@ export function WorkersQueuePanel({
                           <span>{w.phone || 'No phone in workerContacts'}</span>
                           {w.whatsappViber ? ' (WhatsApp/Viber)' : ''}
                         </span>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-[#EAF3FC] text-primary-dark tabular-nums">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary-soft text-primary-dark tabular-nums">
                           <Eye className="w-3 h-3" aria-hidden="true" />
                           <span>Reveals: {revealCountByWorker.get(w.id) || 0}</span>
                         </span>
@@ -491,7 +491,7 @@ export function WorkersQueuePanel({
                           Paused by worker
                         </span>
                       )}
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-[#EAF3FC] text-primary-dark tabular-nums">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary-soft text-primary-dark tabular-nums">
                         <Eye className="w-3 h-3" aria-hidden="true" />
                         <span>Reveals: {revealCountByWorker.get(w.id) || 0}</span>
                       </span>
@@ -548,7 +548,7 @@ export function WorkersQueuePanel({
                         <span className="inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">
                           Hidden
                         </span>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-[#EAF3FC] text-primary-dark tabular-nums">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary-soft text-primary-dark tabular-nums">
                           <Eye className="w-3 h-3" aria-hidden="true" />
                           <span>Reveals: {revealCountByWorker.get(w.id) || 0}</span>
                         </span>

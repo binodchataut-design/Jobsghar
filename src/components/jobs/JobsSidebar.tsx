@@ -28,10 +28,10 @@ export function JobsSidebar({
         {/* 1. Build your free CV */}
         <Link
           to="/resume-builder"
-          className="group block rounded-2xl bg-white border border-[#E2ECF7] hover:border-primary p-4 shadow-[0_2px_10px_rgba(30,78,140,0.05)] hover:shadow-[0_6px_18px_rgba(30,78,140,0.1)] transition-all"
+          className="group block rounded-2xl bg-white border border-[#E2ECF7] hover:border-primary p-4 shadow-[0_2px_10px_rgba(0,1,94,0.05)] hover:shadow-[0_6px_18px_rgba(0,1,94,0.1)] transition-all"
         >
           <div className="flex items-start gap-3">
-            <span className="w-10 h-10 rounded-xl bg-[#EAF3FC] text-primary-dark flex items-center justify-center shrink-0">
+            <span className="w-10 h-10 rounded-xl bg-primary-soft text-primary-dark flex items-center justify-center shrink-0">
               <FileText className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
@@ -49,10 +49,10 @@ export function JobsSidebar({
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="w-full text-left group block rounded-2xl bg-white border border-[#E2ECF7] hover:border-primary p-4 shadow-[0_2px_10px_rgba(30,78,140,0.05)] hover:shadow-[0_6px_18px_rgba(30,78,140,0.1)] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="w-full text-left group block rounded-2xl bg-white border border-[#E2ECF7] hover:border-primary p-4 shadow-[0_2px_10px_rgba(0,1,94,0.05)] hover:shadow-[0_6px_18px_rgba(0,1,94,0.1)] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <div className="flex items-start gap-3">
-              <span className="w-10 h-10 rounded-xl bg-[#EAF3FC] text-primary flex items-center justify-center shrink-0">
+              <span className="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
                 <FileSearch className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
@@ -67,10 +67,10 @@ export function JobsSidebar({
         ) : (
           <Link
             to={checkCvTo}
-            className="group block rounded-2xl bg-white border border-[#E2ECF7] hover:border-primary p-4 shadow-[0_2px_10px_rgba(30,78,140,0.05)] hover:shadow-[0_6px_18px_rgba(30,78,140,0.1)] transition-all"
+            className="group block rounded-2xl bg-white border border-[#E2ECF7] hover:border-primary p-4 shadow-[0_2px_10px_rgba(0,1,94,0.05)] hover:shadow-[0_6px_18px_rgba(0,1,94,0.1)] transition-all"
           >
             <div className="flex items-start gap-3">
-              <span className="w-10 h-10 rounded-xl bg-[#EAF3FC] text-primary flex items-center justify-center shrink-0">
+              <span className="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
                 <FileSearch className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">

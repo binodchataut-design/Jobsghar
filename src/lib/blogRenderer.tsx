@@ -20,7 +20,7 @@ export function getGuideCategoryPillClass(category: string): string {
   if (category === 'CV & Cover Letter') {
     return 'bg-[#FEF3DC] text-[#9A5B00]';
   }
-  return 'bg-[#EAF3FC] text-primary-dark';
+  return 'bg-primary-soft text-primary-dark';
 }
 
 function isSafeExternalHref(url: string): boolean {
@@ -46,7 +46,7 @@ function renderInlineBoldAndLinks(text: string): React.ReactNode[] {
           <Link
             key={idx}
             to={href}
-            className="text-primary-dark font-medium underline decoration-[#4A90D9]/60 hover:text-primary"
+            className="text-primary-dark font-medium underline decoration-[var(--color-primary-hover)]/60 hover:text-primary"
           >
             {label}
           </Link>
@@ -59,7 +59,7 @@ function renderInlineBoldAndLinks(text: string): React.ReactNode[] {
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary-dark font-medium underline decoration-[#4A90D9]/60 hover:text-primary"
+            className="text-primary-dark font-medium underline decoration-[var(--color-primary-hover)]/60 hover:text-primary"
           >
             {label}
           </a>

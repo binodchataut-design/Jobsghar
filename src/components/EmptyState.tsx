@@ -24,14 +24,14 @@ function EmptyStateIllustration({ variant }: { variant: EmptyStateVariant }) {
           height="70"
           rx="8"
           fill="#FFFFFF"
-          stroke="#1E4E8C"
+          stroke="#00015E"
           strokeWidth="2.5"
         />
-        <rect x="44" y="36" width="26" height="6" rx="3" fill="#4A90D9" />
+        <rect x="44" y="36" width="26" height="6" rx="3" fill="var(--color-primary-hover)" />
         <rect x="44" y="49" width="34" height="4" rx="2" fill="#DCEBFA" />
         <rect x="44" y="59" width="34" height="4" rx="2" fill="#DCEBFA" />
         <rect x="44" y="69" width="24" height="4" rx="2" fill="#DCEBFA" />
-        <circle cx="84" cy="78" r="16" fill="#1E4E8C" />
+        <circle cx="84" cy="78" r="16" fill="#00015E" />
         <circle cx="84" cy="78" r="7" fill="#F5A623" />
         <path
           d="M84 65V69M84 87V91M71 78H75M93 78H97"
@@ -62,10 +62,10 @@ function EmptyStateIllustration({ variant }: { variant: EmptyStateVariant }) {
           height="48"
           rx="8"
           fill="#FFFFFF"
-          stroke="#1E4E8C"
+          stroke="#00015E"
           strokeWidth="2.5"
         />
-        <rect x="38" y="42" width="32" height="5" rx="2.5" fill="#4A90D9" />
+        <rect x="38" y="42" width="32" height="5" rx="2.5" fill="var(--color-primary-hover)" />
         <rect x="38" y="53" width="38" height="4" rx="2" fill="#DCEBFA" />
         <rect x="38" y="63" width="26" height="4" rx="2" fill="#DCEBFA" />
         <circle
@@ -73,14 +73,14 @@ function EmptyStateIllustration({ variant }: { variant: EmptyStateVariant }) {
           cy="70"
           r="17"
           fill="#FFFFFF"
-          stroke="#1E4E8C"
+          stroke="#00015E"
           strokeWidth="3"
         />
         <circle cx="80" cy="70" r="9" fill="#DCEBFA" />
         <circle cx="94" cy="56" r="4" fill="#F5A623" />
         <path
           d="M92 82L104 94"
-          stroke="#1E4E8C"
+          stroke="#00015E"
           strokeWidth="4"
           strokeLinecap="round"
         />
@@ -101,7 +101,7 @@ function EmptyStateIllustration({ variant }: { variant: EmptyStateVariant }) {
       <circle cx="64" cy="60" r="46" fill="#DCEBFA" />
       <path
         d="M50 38V33C50 30.2386 52.2386 28 55 28H73C75.7614 28 78 30.2386 78 33V38"
-        stroke="#1E4E8C"
+        stroke="#00015E"
         strokeWidth="2.8"
         strokeLinecap="round"
       />
@@ -112,10 +112,10 @@ function EmptyStateIllustration({ variant }: { variant: EmptyStateVariant }) {
         height="52"
         rx="10"
         fill="#FFFFFF"
-        stroke="#1E4E8C"
+        stroke="#00015E"
         strokeWidth="2.8"
       />
-      <path d="M28 58H100" stroke="#4A90D9" strokeWidth="2.5" />
+      <path d="M28 58H100" stroke="var(--color-primary-hover)" strokeWidth="2.5" />
       <rect x="57" y="52" width="14" height="12" rx="3" fill="#F5A623" />
       <rect x="40" y="70" width="48" height="4" rx="2" fill="#DCEBFA" />
     </svg>

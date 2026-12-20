@@ -98,7 +98,7 @@ export function PanVerificationPanel({
                 <button
                   type="button"
                   onClick={handleCopyPan}
-                  className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-primary-dark cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg bg-white hover:bg-primary-soft border border-[#DCE8F6] text-xs font-semibold text-primary-dark cursor-pointer transition-colors"
                 >
                   {copied ? (
                     <>
@@ -123,7 +123,7 @@ export function PanVerificationPanel({
               href={IRD_PAN_SEARCH_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg bg-[#EAF3FC] hover:bg-[#DCEBFA] border border-[#D4E6FA] text-xs font-semibold text-primary-dark transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg bg-primary-soft hover:bg-[#DCEBFA] border border-[#D4E6FA] text-xs font-semibold text-primary-dark transition-colors"
             >
               <span>Check PAN on IRD</span>
               <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

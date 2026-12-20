@@ -145,7 +145,7 @@ export function InterestBottomSheet({
             type="button"
             onClick={onClose}
             aria-label={lang === 'en' ? 'Close' : 'बन्द गर्नुहोस्'}
-            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-muted hover:bg-[#EAF3FC] hover:text-primary-dark"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-muted hover:bg-primary-soft hover:text-primary-dark"
           >
             <X size={20} strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -245,7 +245,7 @@ export function InterestBottomSheet({
                     onClick={() => setBestTime(opt.value)}
                     className={`min-h-[44px] rounded-xl border px-3 py-2 text-xs sm:text-sm font-medium transition-colors ${
                       active
-                        ? 'border-primary bg-[#EAF3FC] text-primary-dark font-semibold'
+                        ? 'border-primary bg-primary-soft text-primary-dark font-semibold'
                         : 'border-[#DCEBFA] bg-white text-[#1F2A37] hover:bg-[#F8FBFF]'
                     }`}
                   >

@@ -56,10 +56,10 @@ export function JobCvCheckerCard({
       <section
         id="cv-checker"
         aria-label={copy.checkerTitle}
-        className={`bg-white rounded-2xl border border-[#DCE8F6] p-5 sm:p-6 space-y-3.5 shadow-[0_2px_12px_rgba(30,78,140,0.05)] ${className}`}
+        className={`bg-white rounded-2xl border border-[#DCE8F6] p-5 sm:p-6 space-y-3.5 shadow-[0_2px_12px_rgba(0,1,94,0.05)] ${className}`}
       >
         <div className="flex items-start gap-3">
-          <span className="w-10 h-10 rounded-xl bg-[#EAF3FC] text-primary-dark inline-flex items-center justify-center shrink-0">
+          <span className="w-10 h-10 rounded-xl bg-primary-soft text-primary-dark inline-flex items-center justify-center shrink-0">
             <FileSearch className="w-5 h-5" strokeWidth={1.85} aria-hidden="true" />
           </span>
           <div className="min-w-0 space-y-1">

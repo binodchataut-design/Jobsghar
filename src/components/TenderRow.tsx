@@ -24,7 +24,7 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
   return (
     <Link
       to={`/tenders/${tender.slug}`}
-      className="group block bg-white rounded-2xl p-5 sm:p-6 border border-[#E2ECF7] shadow-[0_1px_4px_rgba(30,78,140,0.04)] hover:shadow-[0_10px_28px_rgba(30,78,140,0.11)] hover:border-primary hover:-translate-y-[3px] active:scale-[0.995] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      className="group block bg-white rounded-2xl p-5 sm:p-6 border border-[#E2ECF7] shadow-[0_1px_4px_rgba(0,1,94,0.04)] hover:shadow-[0_10px_28px_rgba(0,1,94,0.11)] hover:border-primary hover:-translate-y-[3px] active:scale-[0.995] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
     >
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex items-start gap-3.5 min-w-0 flex-1">

@@ -5,7 +5,7 @@ import { useId } from 'react';
  * Used as a subtle background texture on PageHeader and the Home closing CTA band.
  */
 export function DhakaPatternOverlay({
-  stroke = '#2F73BF',
+  stroke = '#00015E',
   className = '',
 }: {
   stroke?: string;

@@ -99,7 +99,7 @@ function BigSwitchRow({
         <span
           className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
             checked && !disabled
-              ? 'bg-[#EAF3FC] text-primary-dark'
+              ? 'bg-primary-soft text-primary-dark'
               : 'bg-slate-200/70 text-muted'
           }`}
         >
@@ -608,7 +608,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
           </div>
         ) : !user ? (
           <div className="rounded-2xl border border-[#E2ECF7] bg-white p-6 sm:p-8 text-center space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-[#EAF3FC] border border-[#DCEBFA] text-primary flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-2xl bg-primary-soft border border-[#DCEBFA] text-primary flex items-center justify-center mx-auto">
               <Building2 size={20} strokeWidth={1.75} aria-hidden="true" />
             </div>
             <div className="space-y-1.5 max-w-md mx-auto">
@@ -626,7 +626,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
               </Link>
               <Link
                 to="/kaam/post"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-primary-dark text-sm font-semibold transition-colors"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-primary-soft hover:bg-[#DCEBFA] text-primary-dark text-sm font-semibold transition-colors"
               >
                 <span>जागिर पोस्ट गर्नुहोस्</span>
               </Link>
@@ -682,7 +682,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <Link
                     to="/kaam/employer"
-                    className="inline-flex items-center justify-center min-h-[48px] px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-[#EAF3FC] border border-[#E2ECF7] text-xs sm:text-sm font-semibold text-primary-dark transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center min-h-[48px] px-3.5 py-2 rounded-xl bg-[#F8FBFF] hover:bg-primary-soft border border-[#E2ECF7] text-xs sm:text-sm font-semibold text-primary-dark transition-colors whitespace-nowrap"
                   >
                     {copy.businessProfileBtn}
                   </Link>
@@ -721,7 +721,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
               </div>
             ) : jobs.length === 0 ? (
               <div className="rounded-2xl border border-[#E2ECF7] bg-white p-7 sm:p-10 text-center space-y-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#EAF3FC] border border-[#DCEBFA] text-primary flex items-center justify-center mx-auto">
+                <div className="w-12 h-12 rounded-2xl bg-primary-soft border border-[#DCEBFA] text-primary flex items-center justify-center mx-auto">
                   <Briefcase size={20} strokeWidth={1.75} aria-hidden="true" />
                 </div>
                 <div className="space-y-1.5 max-w-md mx-auto">
@@ -961,7 +961,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
 
                           <Link
                             to={`/jobs/${job.slug}`}
-                            className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2 rounded-xl border border-[#E2ECF7] bg-white hover:bg-[#EAF3FC] text-primary-dark text-sm font-semibold transition-colors"
+                            className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2 rounded-xl border border-[#E2ECF7] bg-white hover:bg-primary-soft text-primary-dark text-sm font-semibold transition-colors"
                           >
                             <ExternalLink size={18} strokeWidth={1.75} aria-hidden="true" />
                             <span>{copy.viewLiveJob}</span>

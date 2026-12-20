@@ -26,7 +26,7 @@ export function BlogCoverImage({
   const catLabel = translateBlogCategory(category, lang);
 
   return (
-    <div className="relative w-full aspect-[16/9] max-h-[220px] sm:max-h-[380px] rounded-2xl border border-[#E2ECF7] overflow-hidden bg-[#EAF3FC]">
+    <div className="relative w-full aspect-[16/9] max-h-[220px] sm:max-h-[380px] rounded-2xl border border-[#E2ECF7] overflow-hidden bg-primary-soft">
       {showImage ? (
         <img
           src={trimmedUrl}
@@ -43,7 +43,7 @@ export function BlogCoverImage({
         <div
           role="img"
           aria-label={title}
-          className="relative w-full h-full flex flex-col items-center justify-center px-6 text-center bg-[linear-gradient(135deg,#1E4E8C_0%,#2F73BF_60%,#3F84CF_100%)] text-white"
+          className="relative w-full h-full flex flex-col items-center justify-center px-6 text-center bg-[linear-gradient(135deg,#00015E_0%,#00015E_60%,var(--color-primary-hover)_100%)] text-white"
         >
           <DhakaPatternOverlay stroke="#FFFFFF" className="opacity-[0.14]" />
           <svg

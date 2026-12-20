@@ -80,7 +80,7 @@ export function JobStickyBars({
       {showDesktop && (
         <div
           style={{ top: `${navHeight}px` }}
-          className="hidden md:block fixed inset-x-0 z-30 h-14 bg-white/95 backdrop-blur border-b border-[#E2ECF7] shadow-[0_4px_16px_rgba(30,78,140,0.06)] print:hidden"
+          className="hidden md:block fixed inset-x-0 z-30 h-14 bg-white/95 backdrop-blur border-b border-[#E2ECF7] shadow-[0_4px_16px_rgba(0,1,94,0.06)] print:hidden"
         >
           <div className="page-container h-full flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -141,7 +141,7 @@ export function JobStickyBars({
                         onClick={() => void kaamInterest.handleTapInterested()}
                         className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-150 ${
                           kaamInterest.interested
-                            ? 'bg-[#EAF3FC] border border-[#BFD9F5] text-primary-dark'
+                            ? 'bg-primary-soft border border-[#BFD9F5] text-primary-dark'
                             : 'bg-primary hover:bg-primary-dark text-white cursor-pointer active:scale-[0.98]'
                         } disabled:opacity-75`}
                       >
@@ -222,7 +222,7 @@ export function JobStickyBars({
 
       {/* Mobile bottom bar: Call + WhatsApp reveal buttons for Kaam, Apply + Share otherwise */}
       {showMobile && !footerVisible && !isCookieBannerVisible && (
-        <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[#E2ECF7] px-3 py-1.5 min-h-[56px] pb-[max(0.375rem,env(safe-area-inset-bottom))] flex items-center gap-2 shadow-[0_-4px_16px_rgba(30,78,140,0.08)] print:hidden">
+        <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[#E2ECF7] px-3 py-1.5 min-h-[56px] pb-[max(0.375rem,env(safe-area-inset-bottom))] flex items-center gap-2 shadow-[0_-4px_16px_rgba(0,1,94,0.08)] print:hidden">
           {isSkilledField ? (
             contactUnavailable ? (
               <>
@@ -255,7 +255,7 @@ export function JobStickyBars({
                     onClick={() => void kaamInterest.handleTapInterested()}
                     className={`flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${
                       kaamInterest.interested
-                        ? 'bg-[#EAF3FC] border border-[#BFD9F5] text-primary-dark'
+                        ? 'bg-primary-soft border border-[#BFD9F5] text-primary-dark'
                         : 'bg-primary hover:bg-primary-dark active:scale-[0.98] text-white cursor-pointer'
                     } disabled:opacity-75`}
                   >

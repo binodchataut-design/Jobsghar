@@ -177,7 +177,7 @@ export function PostStepWork({
         className={`min-h-[48px] px-3 py-2 rounded-xl border text-left flex items-center gap-2 transition-colors cursor-pointer ${
           selected
             ? 'bg-primary border-primary text-on-primary'
-            : 'bg-[#F8FBFF] border-[#E2ECF7] text-[#1F2A37] hover:bg-[#EAF3FC] hover:border-primary/40'
+            : 'bg-[#F8FBFF] border-[#E2ECF7] text-[#1F2A37] hover:bg-primary-soft hover:border-primary/40'
         }`}
       >
         <Icon
@@ -210,7 +210,7 @@ export function PostStepWork({
         <StepFieldLabel text={copy.workTypeLabelNe} required />
 
         {!showChooserGrid && workType ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DCEBFA] bg-[#EAF3FC] px-3.5 py-2.5 min-h-[48px]">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DCEBFA] bg-primary-soft px-3.5 py-2.5 min-h-[48px]">
             <div className="flex items-center gap-2.5 min-w-0">
               {(() => {
                 const SelectedIcon = WORK_TYPE_META[workType].icon;
@@ -245,7 +245,7 @@ export function PostStepWork({
               <button
                 type="button"
                 onClick={() => setShowMoreWorkTypes(true)}
-                className="inline-flex items-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl border border-[#E2ECF7] bg-white hover:bg-[#EAF3FC] text-sm font-semibold text-primary-dark transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl border border-[#E2ECF7] bg-white hover:bg-primary-soft text-sm font-semibold text-primary-dark transition-colors cursor-pointer"
               >
                 <span>अरु काम देखाउनुहोस्</span>
                 <ChevronDown size={20} strokeWidth={1.75} aria-hidden="true" />
@@ -369,7 +369,7 @@ export function PostStepWork({
               clearFieldError('workersCount');
             }}
             disabled={workersCount >= 99}
-            className="min-w-[48px] min-h-[48px] inline-flex items-center justify-center rounded-xl bg-[#EAF3FC] border border-[#DCEBFA] text-primary-dark hover:border-primary disabled:opacity-40 cursor-pointer transition-colors"
+            className="min-w-[48px] min-h-[48px] inline-flex items-center justify-center rounded-xl bg-primary-soft border border-[#DCEBFA] text-primary-dark hover:border-primary disabled:opacity-40 cursor-pointer transition-colors"
           >
             <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -508,7 +508,7 @@ export function PostStepWork({
             />
           </div>
 
-          <label className="min-h-[48px] px-3.5 py-2 rounded-xl bg-[#EAF3FC] border border-[#DCEBFA] flex items-center gap-2.5 cursor-pointer select-none">
+          <label className="min-h-[48px] px-3.5 py-2 rounded-xl bg-primary-soft border border-[#DCEBFA] flex items-center gap-2.5 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={payNegotiable}
@@ -536,7 +536,7 @@ export function PostStepWork({
           type="button"
           aria-expanded={optionalExpanded}
           onClick={() => setOptionalExpanded((v) => !v)}
-          className="w-full min-h-[48px] flex items-center justify-between gap-2 rounded-xl border border-[#E2ECF7] bg-[#F8FBFF] hover:bg-[#EAF3FC] px-4 py-2.5 text-sm font-bold text-primary-dark transition-colors cursor-pointer"
+          className="w-full min-h-[48px] flex items-center justify-between gap-2 rounded-xl border border-[#E2ECF7] bg-[#F8FBFF] hover:bg-primary-soft px-4 py-2.5 text-sm font-bold text-primary-dark transition-colors cursor-pointer"
         >
           <span>थप विवरण (ऐच्छिक)</span>
           {optionalExpanded ? (
@@ -619,7 +619,7 @@ export function PostStepWork({
                       onClick={() => onToggleBenefit(key)}
                       className={`min-h-[48px] px-3.5 py-2 rounded-xl border inline-flex items-center gap-2 transition-colors cursor-pointer ${
                         selected
-                          ? 'bg-[#EAF3FC] border-primary text-primary-dark font-semibold'
+                          ? 'bg-primary-soft border-primary text-primary-dark font-semibold'
                           : 'bg-white border-[#E2ECF7] text-[#1F2A37] hover:border-primary'
                       }`}
                     >
@@ -650,7 +650,7 @@ export function PostStepWork({
                   }}
                   className={`min-h-[48px] px-4 py-2.5 rounded-xl border text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${
                     startUrgent
-                      ? 'bg-[#EAF3FC] border-primary text-primary-dark'
+                      ? 'bg-primary-soft border-primary text-primary-dark'
                       : 'bg-[#F8FBFF] border-[#E2ECF7] text-[#1F2A37]'
                   }`}
                 >

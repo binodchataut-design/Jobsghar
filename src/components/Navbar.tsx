@@ -5,7 +5,6 @@ import { ANNOUNCEMENT_COLOR_STYLES, mergeSiteSettings } from '../lib/siteDefault
 import { Link, useRouter } from '../lib/router';
 import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
 import { getPrimaryNavItems, type PrimaryNavKey } from '../lib/navConfig';
-import { JobsGharLogoIcon } from './Icons';
 import { LanguageSwitch } from './LanguageSwitch';
 import { DhakaZigzagBorder } from './DhakaPattern';
 
@@ -122,7 +121,7 @@ export function Navbar({
       <header
         ref={headerRef}
         className={`sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#E2ECF7] transition-shadow duration-150 motion-reduce:transition-none print:hidden ${
-          scrolled ? 'shadow-[0_4px_18px_rgba(30,78,140,0.08)]' : ''
+          scrolled ? 'shadow-[0_4px_18px_rgba(0,1,94,0.08)]' : ''
         }`}
       >
         {showBanner && (
@@ -157,26 +156,23 @@ export function Navbar({
         )}
 
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-3 lg:gap-6">
-          {/* Zone 1: Brand wordmark + house-briefcase icon (links to /) */}
+          {/* Zone 1: Brand logo (links to /) */}
           <Link
             to="/"
             onClick={() => setMobileOpen(false)}
+            aria-label={settings.siteName || 'JobsGhar'}
             ariaCurrent={pathname === '/' ? 'page' : undefined}
-            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+            className="flex items-center whitespace-nowrap shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
           >
-            <JobsGharLogoIcon className="w-7 h-7 md:w-8 md:h-8 shrink-0" />
-            <span
-              lang="en"
-              className="font-heading text-lg md:text-xl font-bold tracking-tight text-primary-dark"
-            >
-              {settings.logoText === 'JobsGhar' ? (
-                <>
-                  Jobs<span className="text-primary">Ghar</span>
-                </>
-              ) : (
-                settings.logoText
-              )}
-            </span>
+            <img
+              src="/brand/logo-light-1x.webp"
+              srcSet="/brand/logo-light-1x.webp 1x, /brand/logo-light-2x.webp 2x"
+              width={116}
+              height={40}
+              alt="JobsGhar"
+              fetchPriority="high"
+              className="h-9 md:h-10 w-auto shrink-0"
+            />
           </Link>
 
           {/* Zone 2: Centered desktop navigation */}
@@ -196,8 +192,8 @@ export function Navbar({
                     ariaCurrent={active ? 'page' : undefined}
                     className={`group relative overflow-hidden inline-flex items-center gap-1.5 min-h-[38px] pl-2 pr-3 lg:pl-2.5 lg:pr-3.5 py-1.5 rounded-xl text-[14px] lg:text-[15px] font-semibold whitespace-nowrap shrink-0 border backdrop-blur-md transition-all duration-200 motion-reduce:transition-none hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
                       active
-                        ? 'bg-[linear-gradient(135deg,rgba(234,243,252,0.98)_0%,rgba(212,232,252,0.94)_100%)] border-primary text-primary-dark ring-2 ring-primary/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_4px_14px_rgba(47,115,191,0.18)]'
-                        : 'bg-[linear-gradient(135deg,rgba(255,255,255,0.92)_0%,rgba(234,243,252,0.88)_58%,rgba(220,235,250,0.85)_100%)] border-[#B8D4F2] text-primary-dark hover:border-primary/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(30,78,140,0.08),0_3px_10px_rgba(30,78,140,0.08)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,1),inset_0_-1px_0_rgba(30,78,140,0.12),0_6px_18px_rgba(47,115,191,0.18)]'
+                        ? 'bg-[linear-gradient(135deg,color-mix(in_srgb,#00015E_8%,#FFFFFF)_0%,color-mix(in_srgb,#00015E_14%,#FFFFFF)_100%)] border-primary text-primary ring-2 ring-primary/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_4px_14px_rgba(0,1,94,0.18)]'
+                        : 'bg-[linear-gradient(135deg,rgba(255,255,255,0.92)_0%,color-mix(in_srgb,#00015E_6%,#FFFFFF)_58%,color-mix(in_srgb,#00015E_10%,#FFFFFF)_100%)] border-primary-line text-primary hover:border-primary/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(0,1,94,0.08),0_3px_10px_rgba(0,1,94,0.08)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,1),inset_0_-1px_0_rgba(0,1,94,0.12),0_6px_18px_rgba(0,1,94,0.18)]'
                     }`}
                   >
                     <span
@@ -210,7 +206,7 @@ export function Navbar({
                     />
                     <span
                       aria-hidden="true"
-                      className="relative z-10 w-5 h-5 lg:w-6 lg:h-6 rounded-lg bg-[linear-gradient(135deg,#2F73BF_0%,#1E4E8C_100%)] text-white flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_2px_6px_rgba(30,78,140,0.24)] transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                      className="relative z-10 w-5 h-5 lg:w-6 lg:h-6 rounded-lg bg-primary text-white flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_2px_6px_rgba(0,1,94,0.24)] transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                     >
                       <FileText className="w-3 h-3 lg:w-3.5 lg:h-3.5" strokeWidth={2.1} />
                     </span>
@@ -225,15 +221,15 @@ export function Navbar({
                     <Link
                       to={item.to}
                       ariaCurrent={active ? 'page' : undefined}
-                      className={`inline-flex items-center gap-1.5 text-[15px] font-medium whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors focus-visible:outline-2 focus-visible:outline-[#0F766E] focus-visible:outline-offset-4 rounded-sm ${
+                      className={`inline-flex items-center gap-1.5 text-[15px] font-medium whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-4 rounded-sm ${
                         active
-                          ? 'text-[#0F766E] border-[#0F766E] font-semibold'
-                          : 'text-[#1F2A37] border-transparent hover:text-[#0F766E] hover:border-[#0F766E]/45'
+                          ? 'text-primary border-accent font-semibold'
+                          : 'text-[#1F2A37] border-transparent hover:text-primary hover:border-primary/45'
                       }`}
                     >
                       <span
                         aria-hidden="true"
-                        className="w-2 h-2 rounded-full bg-[#0F766E] shrink-0"
+                        className="w-2 h-2 rounded-full bg-accent shrink-0"
                       />
                       <span>{label}</span>
                     </Link>
@@ -241,8 +237,8 @@ export function Navbar({
                       role="note"
                       className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 motion-reduce:transition-none absolute left-1/2 -translate-x-1/2 top-full pt-2.5 z-50 w-52"
                     >
-                      <div className="rounded-xl bg-white border border-[#0F766E]/25 shadow-[0_8px_24px_rgba(15,118,110,0.12)] px-3.5 py-2 text-xs text-muted leading-[1.45] text-center">
-                        <p className="font-semibold text-[#0F766E]">{label}</p>
+                      <div className="rounded-xl bg-white border border-primary-line shadow-[0_8px_24px_rgba(0,1,94,0.12)] px-3.5 py-2 text-xs text-muted leading-[1.45] text-center">
+                        <p className="font-semibold text-primary">{label}</p>
                         <p>{copy.kaamHelper}</p>
                       </div>
                     </div>
@@ -269,7 +265,7 @@ export function Navbar({
                       role="note"
                       className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 motion-reduce:transition-none absolute left-1/2 -translate-x-1/2 top-full pt-2.5 z-50 w-64"
                     >
-                      <div className="rounded-xl bg-white border border-[#E2ECF7] shadow-[0_8px_24px_rgba(30,78,140,0.12)] px-3.5 py-2.5 text-xs text-muted leading-[1.5]">
+                      <div className="rounded-xl bg-white border border-[#E2ECF7] shadow-[0_8px_24px_rgba(0,1,94,0.12)] px-3.5 py-2.5 text-xs text-muted leading-[1.5]">
                         <p className="font-semibold text-primary-dark mb-0.5">{label}</p>
                         <p>{copy.businessHelper}</p>
                       </div>
@@ -304,10 +300,10 @@ export function Navbar({
             <Link
               to="/post-job"
               ariaCurrent={isActive('/post-job') ? 'page' : undefined}
-              className={`group relative overflow-hidden hidden sm:inline-flex items-center justify-center gap-1.5 min-h-[40px] pl-2 pr-3.5 lg:pl-2.5 lg:pr-4 py-1.5 rounded-xl border backdrop-blur-md text-[13.5px] lg:text-sm font-bold whitespace-nowrap shrink-0 transition-all duration-200 motion-reduce:transition-none hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2 ${
+              className={`group relative overflow-hidden hidden sm:inline-flex items-center justify-center gap-1.5 min-h-[40px] pl-2 pr-3.5 lg:pl-2.5 lg:pr-4 py-1.5 rounded-xl border border-accent bg-accent text-on-accent text-[13.5px] lg:text-sm font-bold whitespace-nowrap shrink-0 transition-all duration-200 motion-reduce:transition-none hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
                 isActive('/post-job')
-                  ? 'bg-[linear-gradient(135deg,#FDE68A_0%,#F5A623_55%,#E58E09_100%)] border-[#B45309]/70 text-[#1F2A37] ring-2 ring-[#F5A623]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),inset_0_-1px_0_rgba(146,64,14,0.22),0_6px_18px_rgba(245,166,35,0.38)]'
-                  : 'bg-[linear-gradient(135deg,#FCD34D_0%,#F5A623_52%,#EA930D_100%)] border-[#E5940F]/85 text-[#1F2A37] shadow-[inset_0_1px_0_rgba(255,255,255,0.75),inset_0_-1px_0_rgba(146,64,14,0.18),0_4px_14px_rgba(245,166,35,0.3)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-1px_0_rgba(146,64,14,0.22),0_7px_20px_rgba(245,166,35,0.42)]'
+                  ? 'ring-2 ring-primary/30 shadow-sm'
+                  : 'shadow-sm'
               }`}
             >
               <span
@@ -333,7 +329,7 @@ export function Navbar({
               aria-label={mobileOpen ? common.closeMenuAria : common.openMenuAria}
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-panel"
-              className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl text-primary-dark hover:bg-[#EAF3FC] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl text-primary-dark hover:bg-primary-soft transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               {mobileOpen ? (
                 <X className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
@@ -351,7 +347,7 @@ export function Navbar({
         {mobileOpen && (
           <div
             id="mobile-nav-panel"
-            className="lg:hidden border-t border-[#E2ECF7] bg-white px-4 pt-3 pb-5 space-y-3 max-h-[calc(100dvh-56px)] overflow-y-auto shadow-[0_12px_32px_rgba(30,78,140,0.14)]"
+            className="lg:hidden border-t border-[#E2ECF7] bg-white px-4 pt-3 pb-5 space-y-3 max-h-[calc(100dvh-56px)] overflow-y-auto shadow-[0_12px_32px_rgba(0,1,94,0.14)]"
           >
             <nav className="flex flex-col space-y-1" aria-label={common.mobileNavAria}>
               {regularMobileItems.map((item) => {
@@ -367,8 +363,8 @@ export function Navbar({
                       active
                         ? item.key === 'kaam'
                           ? 'bg-[#F0FDF9] text-[#0F766E] font-semibold border-l-[3px] border-[#0F766E]'
-                          : 'bg-[#EAF3FC] text-primary-dark font-semibold border-l-[3px] border-primary'
-                        : 'text-[#1F2A37] font-medium hover:bg-[#EAF3FC]/60'
+                          : 'bg-primary-soft text-primary-dark font-semibold border-l-[3px] border-primary'
+                        : 'text-[#1F2A37] font-medium hover:bg-primary-soft/60'
                     }`}
                   >
                     <span className="inline-flex items-center gap-2">
@@ -403,8 +399,8 @@ export function Navbar({
                 onClick={() => setMobileOpen(false)}
                 className={`group relative overflow-hidden flex items-center justify-between w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border backdrop-blur-md text-[15px] font-semibold transition-all motion-reduce:transition-none active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
                   isActive(freeCvItem.to)
-                    ? 'bg-[linear-gradient(135deg,rgba(234,243,252,0.98)_0%,rgba(212,232,252,0.94)_100%)] border-primary text-primary-dark shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_4px_14px_rgba(47,115,191,0.16)]'
-                    : 'bg-[linear-gradient(135deg,rgba(255,255,255,0.94)_0%,rgba(234,243,252,0.88)_60%,rgba(220,235,250,0.86)_100%)] border-[#B8D4F2] text-primary-dark shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_3px_10px_rgba(30,78,140,0.08)]'
+                    ? 'bg-[linear-gradient(135deg,rgba(234,243,252,0.98)_0%,rgba(212,232,252,0.94)_100%)] border-primary text-primary-dark shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_4px_14px_rgba(0,1,94,0.16)]'
+                    : 'bg-[linear-gradient(135deg,rgba(255,255,255,0.94)_0%,rgba(234,243,252,0.88)_60%,rgba(220,235,250,0.86)_100%)] border-primary-line text-primary-dark shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_3px_10px_rgba(0,1,94,0.08)]'
                 }`}
               >
                 <span
@@ -414,7 +410,7 @@ export function Navbar({
                 <span className="relative z-10 inline-flex items-center gap-2.5">
                   <span
                     aria-hidden="true"
-                    className="w-7 h-7 rounded-lg bg-[linear-gradient(135deg,#2F73BF_0%,#1E4E8C_100%)] text-white flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_2px_6px_rgba(30,78,140,0.22)]"
+                    className="w-7 h-7 rounded-lg bg-[linear-gradient(135deg,#00015E_0%,#00015E_100%)] text-white flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_2px_6px_rgba(0,1,94,0.22)]"
                   >
                     <FileText className="w-4 h-4" strokeWidth={2} />
                   </span>

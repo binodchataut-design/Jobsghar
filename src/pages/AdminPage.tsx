@@ -1327,7 +1327,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
-      <div className="bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_4px_20px_rgba(30,78,140,0.05)] p-5 sm:p-8 space-y-6">
+      <div className="bg-white rounded-3xl border border-[#E2ECF7] shadow-[0_4px_20px_rgba(0,1,94,0.05)] p-5 sm:p-8 space-y-6">
         {/* Top Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#E2ECF7] pb-5">
           <div>
@@ -1343,7 +1343,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
               href="/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] border border-[#D4E6FA] text-xs font-semibold text-primary-dark transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-[#D7E9FA] border border-[#D4E6FA] text-xs font-semibold text-primary-dark transition-colors"
             >
               <span>View site</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -1585,7 +1585,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   type="button"
                   disabled={refreshing || busy}
                   onClick={() => void loadAdminRecords()}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] border border-[#D4E6FA] text-sm font-semibold text-primary-dark whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary-soft hover:bg-[#D7E9FA] border border-[#D4E6FA] text-sm font-semibold text-primary-dark whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 transition-colors"
                 >
                   <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
                   <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
@@ -1678,7 +1678,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
             {activeTab === 'dashboard' && (
               <div className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="rounded-2xl bg-[#EAF3FC] border border-[#D4E6FA] p-5 space-y-1">
+                  <div className="rounded-2xl bg-primary-soft border border-[#D4E6FA] p-5 space-y-1">
                     <p className="text-xs font-semibold text-primary">Published Jobs</p>
                     <p className="font-heading text-3xl font-bold text-primary-dark tabular-nums">
                       {metrics.publishedJobs}
@@ -1688,7 +1688,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   <button
                     type="button"
                     onClick={() => switchTab('pending')}
-                    className="text-left rounded-2xl bg-[#F8FBFF] hover:bg-[#EAF3FC]/70 border border-[#E2ECF7] p-5 space-y-1 transition-colors cursor-pointer"
+                    className="text-left rounded-2xl bg-[#F8FBFF] hover:bg-primary-soft/70 border border-[#E2ECF7] p-5 space-y-1 transition-colors cursor-pointer"
                   >
                     <p className="text-xs font-semibold text-muted">Pending Jobs</p>
                     <p className="font-heading text-3xl font-bold text-[#1F2A37] tabular-nums">
@@ -1696,7 +1696,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                     </p>
                   </button>
 
-                  <div className="rounded-2xl bg-[#EAF3FC] border border-[#D4E6FA] p-5 space-y-1">
+                  <div className="rounded-2xl bg-primary-soft border border-[#D4E6FA] p-5 space-y-1">
                     <p className="text-xs font-semibold text-primary">Published Tenders</p>
                     <p className="font-heading text-3xl font-bold text-primary-dark tabular-nums">
                       {metrics.publishedTenders}
@@ -1770,7 +1770,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         setPagesSubTab('about');
                         switchTab('pages');
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-primary-dark text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-primary-hover text-primary-dark text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                     >
                       <FileText className="w-4 h-4" />
                       Edit About page
@@ -1781,7 +1781,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         setPagesSubTab('contact');
                         switchTab('pages');
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-primary-dark text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-primary-hover text-primary-dark text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                     >
                       <Mail className="w-4 h-4" />
                       Edit Contact page
@@ -1792,7 +1792,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         setPagesSubTab('home');
                         switchTab('pages');
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-primary-dark text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-primary-hover text-primary-dark text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                     >
                       <Home className="w-4 h-4" />
                       Edit home page
@@ -1803,7 +1803,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         setPagesSubTab('settings');
                         switchTab('pages');
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-primary-dark text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-[#DCE8F6] hover:border-primary-hover text-primary-dark text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                     >
                       <Settings className="w-4 h-4" />
                       Site settings
@@ -1833,7 +1833,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                           className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm"
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="inline-block px-2 py-0.5 rounded-md bg-[#EAF3FC] text-primary-dark text-xs font-semibold shrink-0">
+                            <span className="inline-block px-2 py-0.5 rounded-md bg-primary-soft text-primary-dark text-xs font-semibold shrink-0">
                               {entry.kind}
                             </span>
                             <div className="min-w-0">
@@ -1850,7 +1850,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                             <button
                               type="button"
                               onClick={entry.open}
-                              className="px-2.5 py-1 rounded-lg bg-[#EAF3FC] hover:bg-[#D7E9FA] text-primary-dark text-xs font-semibold cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg bg-primary-soft hover:bg-[#D7E9FA] text-primary-dark text-xs font-semibold cursor-pointer"
                             >
                               Edit
                             </button>
@@ -1969,7 +1969,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                         {job.title}
                                       </h3>
                                       {isPublicSubmission && (
-                                        <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#EAF3FC] border border-[#D4E6FA] text-primary-dark text-xs font-semibold">
+                                        <span className="inline-block px-2.5 py-0.5 rounded-md bg-primary-soft border border-[#D4E6FA] text-primary-dark text-xs font-semibold">
                                           {isKaamEmployer
                                             ? 'Kaam employer'
                                             : isFieldForm
@@ -2050,7 +2050,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                     setPreviewPanError('');
                                     setPreviewJob(job);
                                   }}
-                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-xs font-semibold text-primary-dark cursor-pointer"
+                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#DCE8F6] hover:border-primary-hover text-xs font-semibold text-primary-dark cursor-pointer"
                                 >
                                   <Eye className="w-3.5 h-3.5" />
                                   <span>Preview</span>
@@ -2094,7 +2094,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                   type="button"
                                   disabled={busy}
                                   onClick={() => setPendingEditingJob(job)}
-                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-xs font-semibold text-primary-dark cursor-pointer"
+                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-[#D7E9FA] text-xs font-semibold text-primary-dark cursor-pointer"
                                 >
                                   <Edit3 className="w-3.5 h-3.5" />
                                   <span>Edit</span>
@@ -2163,7 +2163,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   <div className="space-y-4">
                     {/* Search + Filter + Add button */}
                     <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                      <div className="flex-1 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus-within:border-[#4A90D9] focus-within:bg-white">
+                      <div className="flex-1 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus-within:border-primary-hover focus-within:bg-white">
                         <Search className="w-4 h-4 text-muted shrink-0" />
                         <input
                           type="text"
@@ -2181,7 +2181,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                           setJobStatusFilter(e.target.value as 'all' | RecordStatus)
                         }
                         aria-label="Filter jobs by status"
-                        className="px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+                        className="px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover"
                       >
                         <option value="all">All statuses</option>
                         <option value="published">Published</option>
@@ -2295,7 +2295,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                       setEditingJob(job);
                                       setJobFormMode('edit');
                                     }}
-                                    className="px-2.5 py-1.5 rounded-lg bg-[#EAF3FC] hover:bg-[#D7E9FA] text-primary-dark text-xs font-semibold cursor-pointer"
+                                    className="px-2.5 py-1.5 rounded-lg bg-primary-soft hover:bg-[#D7E9FA] text-primary-dark text-xs font-semibold cursor-pointer"
                                   >
                                     Edit
                                   </button>
@@ -2512,7 +2512,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 ) : (
                   <div className="space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                      <div className="flex-1 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus-within:border-[#4A90D9] focus-within:bg-white">
+                      <div className="flex-1 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus-within:border-primary-hover focus-within:bg-white">
                         <Search className="w-4 h-4 text-muted shrink-0" />
                         <input
                           type="text"
@@ -2530,7 +2530,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                           setTenderStatusFilter(e.target.value as 'all' | RecordStatus)
                         }
                         aria-label="Filter tenders by status"
-                        className="px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+                        className="px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover"
                       >
                         <option value="all">All statuses</option>
                         <option value="published">Published</option>
@@ -2607,7 +2607,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                         setEditingTender(t);
                                         setTenderFormMode('edit');
                                       }}
-                                      className="px-2.5 py-1.5 rounded-lg bg-[#EAF3FC] hover:bg-[#D7E9FA] text-primary-dark text-xs font-semibold cursor-pointer"
+                                      className="px-2.5 py-1.5 rounded-lg bg-primary-soft hover:bg-[#D7E9FA] text-primary-dark text-xs font-semibold cursor-pointer"
                                     >
                                       Edit
                                     </button>
@@ -2791,7 +2791,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 ) : (
                   <div className="space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                      <div className="flex-1 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus-within:border-[#4A90D9] focus-within:bg-white">
+                      <div className="flex-1 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] focus-within:border-primary-hover focus-within:bg-white">
                         <Search className="w-4 h-4 text-muted shrink-0" />
                         <input
                           type="text"
@@ -2809,7 +2809,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                           setBlogStatusFilter(e.target.value as 'all' | BlogStatus)
                         }
                         aria-label="Filter articles by status"
-                        className="px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-[#4A90D9]"
+                        className="px-3.5 py-2.5 rounded-xl bg-[#F8FBFF] border border-[#DCE8F6] text-sm focus:outline-none focus:border-primary-hover"
                       >
                         <option value="all">All statuses</option>
                         <option value="published">Published</option>
@@ -2821,7 +2821,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                           type="button"
                           disabled={busy}
                           onClick={handleLoadStarterDrafts}
-                          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] border border-[#DCE8F6] text-primary-dark text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 transition-colors"
+                          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary-soft hover:bg-[#D7E9FA] border border-[#DCE8F6] text-primary-dark text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 transition-colors"
                         >
                           <BookOpen className="w-4 h-4" />
                           <span>Load Starter Drafts ({missingStarterCount})</span>
@@ -2890,7 +2890,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                       setEditingPost(post);
                                       setBlogFormMode('edit');
                                     }}
-                                    className="px-2.5 py-1.5 rounded-lg bg-[#EAF3FC] hover:bg-[#D7E9FA] text-primary-dark text-xs font-semibold cursor-pointer"
+                                    className="px-2.5 py-1.5 rounded-lg bg-primary-soft hover:bg-[#D7E9FA] text-primary-dark text-xs font-semibold cursor-pointer"
                                   >
                                     Edit
                                   </button>
@@ -3101,7 +3101,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 type="button"
                 disabled={busy}
                 onClick={loadAdminRecords}
-                className="px-4 py-2 rounded-xl bg-white border border-[#DCE8F6] hover:border-[#4A90D9] text-primary-dark text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-white border border-[#DCE8F6] hover:border-primary-hover text-primary-dark text-xs font-semibold disabled:opacity-50 cursor-pointer"
               >
                 Refresh Firestore Records
               </button>
@@ -3265,7 +3265,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
 
             {previewJob.howToApply?.trim() ||
             (previewJob.applyUrl && /^https?:\/\//i.test(previewJob.applyUrl)) ? (
-              <div className="rounded-2xl bg-[#EAF3FC] p-4 space-y-2">
+              <div className="rounded-2xl bg-primary-soft p-4 space-y-2">
                 <h4 className="font-heading text-sm font-bold text-primary-dark">How to Apply</h4>
                 {previewJob.howToApply?.trim() ? (
                   <FormattedText text={previewJob.howToApply} variant="article" />
@@ -3444,7 +3444,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                             // Ignore clipboard error
                           }
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-[#EAF3FC] border border-[#DCE8F6] text-xs font-semibold text-primary-dark cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-primary-soft border border-[#DCE8F6] text-xs font-semibold text-primary-dark cursor-pointer"
                       >
                         {contactPanCopied ? (
                           <>

@@ -813,7 +813,7 @@ export function JobDetailPage({
                     id="direct-contact"
                     style={{ scrollMarginTop: `${sectionScrollMarginTopPx}px` }}
                     aria-label={copy.directContactHeading}
-                    className="bg-white rounded-2xl border border-[#D3E4F6] shadow-[0_4px_16px_rgba(30,78,140,0.06)] p-6 sm:p-8 space-y-4"
+                    className="bg-white rounded-2xl border border-[#D3E4F6] shadow-[0_4px_16px_rgba(0,1,94,0.06)] p-6 sm:p-8 space-y-4"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-primary-dark">
@@ -1006,7 +1006,7 @@ export function JobDetailPage({
                         id="direct-contact"
                         style={{ scrollMarginTop: `${sectionScrollMarginTopPx}px` }}
                         aria-label={copy.directContactHeading}
-                        className="bg-white rounded-2xl border border-[#D3E4F6] shadow-[0_4px_16px_rgba(30,78,140,0.06)] p-6 sm:p-8 space-y-4"
+                        className="bg-white rounded-2xl border border-[#D3E4F6] shadow-[0_4px_16px_rgba(0,1,94,0.06)] p-6 sm:p-8 space-y-4"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-primary-dark">
@@ -1110,7 +1110,7 @@ export function JobDetailPage({
                             <button
                               type="button"
                               onClick={() => setScamModalOpen(true)}
-                              className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 py-1.5 rounded-lg text-xs font-semibold text-primary-dark hover:bg-[#EAF3FC] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                              className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 py-1.5 rounded-lg text-xs font-semibold text-primary-dark hover:bg-primary-soft underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
                             >
                               <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                               <span>यो जागिर रिपोर्ट गर्नुहोस् / Report this job</span>
@@ -1129,7 +1129,7 @@ export function JobDetailPage({
                   <section
                     id="how-to-apply"
                     style={{ scrollMarginTop: `${sectionScrollMarginTopPx}px` }}
-                    className="bg-[#EAF3FC] rounded-2xl border border-[#D3E4F6] p-6 sm:p-8 space-y-5"
+                    className="bg-primary-soft rounded-2xl border border-[#D3E4F6] p-6 sm:p-8 space-y-5"
                   >
                     <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-primary-dark">
                       <IconBadge size="sm" tone="blue">
@@ -1335,7 +1335,7 @@ export function JobDetailPage({
                           key={choice.en}
                           to={`/contact?subject=${encodeURIComponent(subjectVal)}`}
                           onClick={() => setReportMenuOpen(false)}
-                          className="flex items-center min-h-[44px] px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-primary-dark transition-colors"
+                          className="flex items-center min-h-[44px] px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-[#1F2A37] hover:bg-primary-soft hover:text-primary-dark transition-colors"
                         >
                           {choice.label}
                         </Link>
@@ -1347,7 +1347,7 @@ export function JobDetailPage({
             </div>
 
             {/* Card 2: Need a CV for this job? (unchanged copy) */}
-            <div className="bg-[#EAF3FC] rounded-2xl border border-[#D3E4F6] p-6 space-y-3.5">
+            <div className="bg-primary-soft rounded-2xl border border-[#D3E4F6] p-6 space-y-3.5">
               <IconBadge size="sm" tone="amber">
                 <FileText className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
               </IconBadge>

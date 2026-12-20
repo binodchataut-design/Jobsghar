@@ -14,13 +14,18 @@
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.45;
 
-  /* Primary buttons & links (white text on primary passes WCAG AA) */
-  --color-primary: #2F73BF;
-  /* Primary hover / dark brand blue */
-  --color-primary-dark: #1E4E8C;
+  /* Brand tokens: Navy, Orange accent, Canvas, Midnight, and navy/white color-mix tints */
+  --color-primary: #00015E;
+  --color-primary-dark: #00015E;
   --color-on-primary: #FFFFFF;
-  /* Muted body text (5.3:1 on white) */
+  --color-accent: #FE8F17;
+  --color-on-accent: #00015E;
+  --color-canvas: #F6F8FC;
+  --color-midnight: #0B0F1A;
   --color-muted: #5B6B7E;
+  --color-primary-soft: color-mix(in srgb, #00015E 6%, #FFFFFF);
+  --color-primary-line: color-mix(in srgb, #00015E 16%, #FFFFFF);
+  --color-primary-hover: color-mix(in srgb, #00015E 88%, #FFFFFF);
 }
 
 :root {
@@ -33,13 +38,14 @@
   html {
     font-family: var(--font-sans);
     color: #1F2A37;
-    background-color: #FFFFFF;
+    background-color: var(--color-canvas);
     scroll-behavior: smooth;
     overflow-x: clip;
   }
 
   body {
     overflow-x: clip;
+    background-color: var(--color-canvas);
   }
 
   h1, h2, h3, h4, .font-heading {
@@ -64,7 +70,7 @@
   }
 
   .page-title {
-    @apply font-heading text-3xl sm:text-4xl font-bold text-primary-dark leading-tight;
+    @apply font-heading text-3xl sm:text-4xl font-bold text-primary leading-tight;
   }
 
   .section-title {
@@ -84,19 +90,19 @@
   }
 
   .ui-card {
-    @apply bg-white rounded-2xl border border-[#E2ECF7];
+    @apply bg-white rounded-2xl border border-primary-line;
   }
 
   .ui-card-interactive {
-    @apply bg-white rounded-2xl border border-[#E2ECF7] shadow-[0_1px_4px_rgba(30,78,140,0.04)] hover:shadow-[0_10px_28px_rgba(30,78,140,0.11)] hover:border-primary;
+    @apply bg-white rounded-2xl border border-primary-line shadow-[0_1px_4px_color-mix(in_srgb,var(--color-primary)_6%,transparent)] hover:shadow-[0_10px_28px_color-mix(in_srgb,var(--color-primary)_14%,transparent)] hover:border-primary;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm font-semibold whitespace-nowrap cursor-pointer disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-sm font-semibold whitespace-nowrap cursor-pointer disabled:opacity-50;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-white border border-primary hover:bg-[#EAF3FC] text-primary-dark text-sm font-semibold whitespace-nowrap cursor-pointer disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-white border border-primary hover:bg-primary-soft text-primary text-sm font-semibold whitespace-nowrap cursor-pointer disabled:opacity-50;
   }
 
   .link-underline {
@@ -159,6 +165,12 @@
 :where(a, button, [role="button"], summary):focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+/* Text links underline on hover since primary and primary-dark share navy #00015E */
+:where(main a:not([class*="btn-"]):not([class*="rounded-xl"]):not([class*="rounded-full"])):hover {
+  text-decoration-line: underline;
+  text-underline-offset: 3px;
 }
 
 /* Subtle decorative hero ridge float & skeleton shimmer */
@@ -263,7 +275,7 @@
 }
 
 .skeleton-shimmer {
-  background: linear-gradient(90deg, #EAF3FC 25%, #F6FAFF 50%, #EAF3FC 75%);
+  background: linear-gradient(90deg, var(--color-primary-soft) 25%, #FFFFFF 50%, var(--color-primary-soft) 75%);
   background-size: 200% 100%;
   animation: jgSkeletonShimmer 1.6s ease-in-out infinite;
 }

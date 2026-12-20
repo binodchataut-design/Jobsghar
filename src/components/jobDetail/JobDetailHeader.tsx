@@ -212,13 +212,13 @@ export function JobDetailHeader({
       : 'text-muted';
 
   return (
-    <header className="relative rounded-2xl border border-[#E2ECF7] bg-[linear-gradient(180deg,#F5F9FF_0%,#FFFFFF_55%,#FFFFFF_100%)] shadow-[0_4px_20px_rgba(30,78,140,0.06)] p-6 sm:p-8">
+    <header className="relative rounded-2xl border border-[#E2ECF7] bg-[linear-gradient(180deg,#F5F9FF_0%,#FFFFFF_55%,#FFFFFF_100%)] shadow-[0_4px_20px_rgba(0,1,94,0.06)] p-6 sm:p-8">
       {/* Subtle PageHeader-style Dhaka + Himalayan ridge backdrop */}
       <div
         aria-hidden="true"
         className="pointer-events-none select-none absolute inset-0 overflow-hidden rounded-2xl"
       >
-        <DhakaPatternOverlay stroke="#2F73BF" className="opacity-[0.05]" />
+        <DhakaPatternOverlay stroke="#00015E" className="opacity-[0.05]" />
         <svg
           viewBox="0 0 1200 72"
           preserveAspectRatio="none"
@@ -230,7 +230,7 @@ export function JobDetailHeader({
           />
           <path
             d="M0 72V62L165 46L330 58L505 36L680 54L860 34L1040 54L1200 42V72H0Z"
-            fill="#EAF3FC"
+            fill="var(--color-primary-soft)"
           />
         </svg>
       </div>
@@ -336,7 +336,7 @@ export function JobDetailHeader({
               )}
 
               {fresh && (
-                <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold bg-[#EAF3FC] text-primary-dark whitespace-nowrap">
+                <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold bg-primary-soft text-primary-dark whitespace-nowrap">
                   {copy.newBadge}
                 </span>
               )}
@@ -463,7 +463,7 @@ export function JobDetailHeader({
                     {benefits.map((key) => (
                       <span
                         key={key}
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 bg-[#EAF3FC] border border-[#C5DDF7] text-xs font-semibold text-primary-dark ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 bg-primary-soft border border-[#C5DDF7] text-xs font-semibold text-primary-dark ${
                           lang === 'ne' ? 'leading-[1.4]' : ''
                         }`}
                       >
@@ -566,7 +566,7 @@ export function JobDetailHeader({
                 onClick={onToggleSave}
                 className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl border text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
                   saved
-                    ? 'bg-[#EAF3FC] border-primary text-primary-dark'
+                    ? 'bg-primary-soft border-primary text-primary-dark'
                     : 'bg-white border-[#E2ECF7] hover:border-primary hover:bg-[#F8FBFF] text-[#1F2A37]'
                 }`}
               >
@@ -614,7 +614,7 @@ export function JobDetailHeader({
                         });
                         setShareMenuOpen(false);
                       }}
-                      className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-primary-dark transition-colors"
+                      className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-primary-soft hover:text-primary-dark transition-colors"
                     >
                       <span className="text-emerald-700 shrink-0">
                         <WhatsAppIcon />
@@ -634,7 +634,7 @@ export function JobDetailHeader({
                         });
                         setShareMenuOpen(false);
                       }}
-                      className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-primary-dark transition-colors"
+                      className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-primary-soft hover:text-primary-dark transition-colors"
                     >
                       <span className="text-violet-800 shrink-0">
                         <ViberIcon />
@@ -656,7 +656,7 @@ export function JobDetailHeader({
                         });
                         setShareMenuOpen(false);
                       }}
-                      className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-primary-dark transition-colors"
+                      className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-primary-soft hover:text-primary-dark transition-colors"
                     >
                       <span className="text-primary-dark shrink-0">
                         <FacebookIcon />
@@ -670,7 +670,7 @@ export function JobDetailHeader({
                       onClick={() => {
                         onCopyLink();
                       }}
-                      className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-primary-dark transition-colors cursor-pointer text-left"
+                      className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-primary-soft hover:text-primary-dark transition-colors cursor-pointer text-left"
                     >
                       {copied ? (
                         <Check
@@ -697,7 +697,7 @@ export function JobDetailHeader({
                           window.print();
                         }
                       }}
-                      className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-[#EAF3FC] hover:text-primary-dark transition-colors cursor-pointer text-left"
+                      className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[#1F2A37] hover:bg-primary-soft hover:text-primary-dark transition-colors cursor-pointer text-left"
                     >
                       <Printer
                         className="w-4 h-4 text-muted shrink-0"

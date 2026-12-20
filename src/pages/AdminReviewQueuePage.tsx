@@ -599,7 +599,7 @@ export function AdminReviewQueuePage({
           <div className="flex flex-wrap items-center gap-2">
             <Link
               to="/admin"
-              className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1 rounded-lg bg-[#EAF3FC] text-primary-dark text-xs font-semibold hover:bg-[#DCEBFA]"
+              className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1 rounded-lg bg-primary-soft text-primary-dark text-xs font-semibold hover:bg-[#DCEBFA]"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Admin</span>
@@ -643,7 +643,7 @@ export function AdminReviewQueuePage({
               setImportError('');
               setImportModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] border border-[#D4E6FA] text-primary-dark text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-[#DCEBFA] border border-[#D4E6FA] text-primary-dark text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
           >
             <Upload className="w-4 h-4" />
             <span>Import Draft JSON</span>
@@ -734,7 +734,7 @@ export function AdminReviewQueuePage({
                 {
                   tier: 2 as const,
                   heading: 'Tier 2: Top 10 Nepali Job Portals',
-                  badgeClass: 'bg-[#EAF3FC] text-primary-dark border-[#DCEBFA]',
+                  badgeClass: 'bg-primary-soft text-primary-dark border-[#DCEBFA]',
                 },
                 {
                   tier: 3 as const,
@@ -863,7 +863,7 @@ export function AdminReviewQueuePage({
                 className={`min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-semibold capitalize cursor-pointer ${
                   confidenceFilter === c
                     ? 'bg-primary-dark text-white'
-                    : 'text-muted hover:bg-[#EAF3FC]'
+                    : 'text-muted hover:bg-primary-soft'
                 }`}
               >
                 {c}
@@ -906,7 +906,7 @@ export function AdminReviewQueuePage({
                   type="checkbox"
                   checked={allVisibleChecked}
                   onChange={toggleSelectAll}
-                  className="w-4 h-4 rounded border-[#B8D4F2] text-primary focus:ring-primary cursor-pointer"
+                  className="w-4 h-4 rounded border-primary-line text-primary focus:ring-primary cursor-pointer"
                 />
                 <span>
                   Select all ({visibleCheckedCount}/{filteredDrafts.length})
@@ -935,8 +935,8 @@ export function AdminReviewQueuePage({
                     key={item.id}
                     className={`rounded-2xl border p-3.5 transition-all flex items-start gap-2.5 ${
                       active
-                        ? 'bg-[#EAF3FC] border-primary ring-2 ring-primary/30'
-                        : 'bg-white border-[#E2ECF7] hover:border-[#B8D4F2]'
+                        ? 'bg-primary-soft border-primary ring-2 ring-primary/30'
+                        : 'bg-white border-[#E2ECF7] hover:border-primary-line'
                     }`}
                   >
                     <label
@@ -947,7 +947,7 @@ export function AdminReviewQueuePage({
                         type="checkbox"
                         checked={isChecked}
                         onChange={() => toggleChecked(item.id)}
-                        className="w-4 h-4 rounded border-[#B8D4F2] text-primary focus:ring-primary cursor-pointer"
+                        className="w-4 h-4 rounded border-primary-line text-primary focus:ring-primary cursor-pointer"
                       />
                     </label>
                     <button
@@ -963,7 +963,7 @@ export function AdminReviewQueuePage({
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
                               (item.priority_rank ?? (item.apply_route === 'direct' ? 1 : item.apply_route === 'portal' ? 2 : 3)) === 1
-                                ? 'bg-[#EAF3FC] border-[#B8D4F2] text-primary-dark'
+                                ? 'bg-primary-soft border-primary-line text-primary-dark'
                                 : (item.priority_rank ?? (item.apply_route === 'portal' ? 2 : 3)) === 2
                                 ? 'bg-slate-50 border-slate-200 text-slate-700'
                                 : 'bg-amber-50 border-amber-200 text-amber-800'
@@ -1009,7 +1009,7 @@ export function AdminReviewQueuePage({
               {/* Action Bar */}
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#EEF4FB]">
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="inline-flex items-center p-1 rounded-xl bg-[#EAF3FC] border border-[#DCEBFA]">
+                  <div className="inline-flex items-center p-1 rounded-xl bg-primary-soft border border-[#DCEBFA]">
                     <button
                       type="button"
                       onClick={() => setViewMode('edit')}
@@ -1073,7 +1073,7 @@ export function AdminReviewQueuePage({
                     type="button"
                     disabled={busyAction !== null}
                     onClick={() => void handleSaveEdits()}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] hover:bg-[#EAF3FC] text-primary-dark text-xs font-semibold cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-[#DCE8F6] bg-[#F8FBFF] hover:bg-primary-soft text-primary-dark text-xs font-semibold cursor-pointer disabled:opacity-50"
                   >
                     <Save className="w-4 h-4" />
                     <span>Save edits</span>
@@ -1618,7 +1618,7 @@ export function AdminReviewQueuePage({
                           ],
                         })
                       }
-                      className="min-h-[36px] px-3 py-1 rounded-lg bg-[#EAF3FC] hover:bg-[#DCEBFA] text-primary-dark text-xs font-semibold cursor-pointer"
+                      className="min-h-[36px] px-3 py-1 rounded-lg bg-primary-soft hover:bg-[#DCEBFA] text-primary-dark text-xs font-semibold cursor-pointer"
                     >
                       + Add Document
                     </button>
@@ -1885,7 +1885,7 @@ export function AdminReviewQueuePage({
               <button
                 type="button"
                 onClick={() => setImportModalOpen(false)}
-                className="p-2 rounded-lg text-muted hover:bg-[#EAF3FC] cursor-pointer"
+                className="p-2 rounded-lg text-muted hover:bg-primary-soft cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>

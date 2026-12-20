@@ -27,7 +27,7 @@ export function ConfirmDialog({
 
   const iconBg =
     variant === 'primary'
-      ? 'bg-[#EAF3FC] text-primary-dark'
+      ? 'bg-primary-soft text-primary-dark'
       : variant === 'warning'
         ? 'bg-[#FEF3DC] text-[#9A5B00]'
         : 'bg-rose-50 text-rose-600';

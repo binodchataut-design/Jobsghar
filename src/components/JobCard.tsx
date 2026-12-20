@@ -108,7 +108,7 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
       <span>{urgentLabel}</span>
     </span>
   ) : fresh ? (
-    <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[#EAF3FC] text-primary-dark">
+    <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold bg-primary-soft text-primary-dark">
       {copy.newBadge}
     </span>
   ) : null;
@@ -126,7 +126,7 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
           if ((e.target as HTMLElement).closest('a, button')) return;
           navigate(`/jobs/${job.slug}`);
         }}
-        className="group flex h-full flex-col justify-between gap-4 bg-white rounded-2xl p-5 sm:p-6 border border-[#E2ECF7] shadow-[0_1px_4px_rgba(30,78,140,0.04)] hover:shadow-[0_10px_28px_rgba(30,78,140,0.11)] hover:border-primary hover:-translate-y-[3px] transition-all duration-200 cursor-pointer"
+        className="group flex h-full flex-col justify-between gap-4 bg-white rounded-2xl p-5 sm:p-6 border border-[#E2ECF7] shadow-[0_1px_4px_rgba(0,1,94,0.04)] hover:shadow-[0_10px_28px_rgba(0,1,94,0.11)] hover:border-primary hover:-translate-y-[3px] transition-all duration-200 cursor-pointer"
       >
         <div className="space-y-2 min-w-0">
           {/* 1. Pay first and big + tags */}
@@ -145,7 +145,7 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
               </span>
             )}
             {!expired && postedToday && (
-              <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[#EAF3FC] text-primary-dark border border-primary/25 whitespace-nowrap shrink-0">
+              <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-primary-soft text-primary-dark border border-primary/25 whitespace-nowrap shrink-0">
                 {copy.postedToday}
               </span>
             )}
@@ -192,7 +192,7 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
           {expired ? (
             <Link
               to={`/jobs/${job.slug}`}
-              className="inline-flex items-center justify-center w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-[#DCEBFA] text-primary-dark text-sm font-semibold transition-colors"
+              className="inline-flex items-center justify-center w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft hover:bg-[#DCEBFA] text-primary-dark text-sm font-semibold transition-colors"
             >
               {copy.viewBtn}
             </Link>
@@ -344,7 +344,7 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
   return (
     <Link
       to={`/jobs/${job.slug}`}
-      className="group flex h-full flex-col justify-between gap-4 bg-white rounded-2xl p-5 sm:p-6 border border-[#E2ECF7] shadow-[0_1px_4px_rgba(30,78,140,0.04)] hover:shadow-[0_10px_28px_rgba(30,78,140,0.11)] hover:border-primary hover:-translate-y-[3px] active:scale-[0.99] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      className="group flex h-full flex-col justify-between gap-4 bg-white rounded-2xl p-5 sm:p-6 border border-[#E2ECF7] shadow-[0_1px_4px_rgba(0,1,94,0.04)] hover:shadow-[0_10px_28px_rgba(0,1,94,0.11)] hover:border-primary hover:-translate-y-[3px] active:scale-[0.99] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
     >
       {/* Top Row: Logo, Title + Subtitle, Single Status Badge */}
       <div className="flex items-start justify-between gap-3">

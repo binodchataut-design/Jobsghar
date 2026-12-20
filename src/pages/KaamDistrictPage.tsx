@@ -134,7 +134,7 @@ export function KaamDistrictPage({
       </nav>
 
       {/* District Page Title */}
-      <header className="rounded-2xl border border-[#DCEBFA] bg-gradient-to-r from-[#EAF3FC] via-[#F5FAFF] to-white px-5 py-5 sm:px-7 sm:py-6 space-y-1.5">
+      <header className="rounded-2xl border border-[#DCEBFA] bg-gradient-to-r from-primary-soft via-[#F5FAFF] to-white px-5 py-5 sm:px-7 sm:py-6 space-y-1.5">
         <h1
           className={`font-heading text-xl sm:text-2xl lg:text-3xl font-extrabold text-primary-dark ${
             lang === 'ne' ? 'leading-[1.4] tracking-normal' : 'leading-tight'
@@ -227,7 +227,7 @@ export function KaamDistrictPage({
                 <Link
                   key={dist.districtSlug}
                   to={`/kaam/${typeKey}/${dist.districtSlug}`}
-                  className="flex flex-col justify-between gap-1 min-h-[64px] px-3.5 py-2.5 rounded-xl bg-white border border-[#DCEBFA] hover:border-primary hover:bg-[#EAF3FC]/40 transition-colors min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  className="flex flex-col justify-between gap-1 min-h-[64px] px-3.5 py-2.5 rounded-xl bg-white border border-[#DCEBFA] hover:border-primary hover:bg-primary-soft/40 transition-colors min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <span className="flex items-center gap-1.5 text-sm font-bold text-primary-dark truncate">
                     <MapPin className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
@@ -261,7 +261,7 @@ export function KaamDistrictPage({
       </section>
 
       {/* Subtle Safety Line + Non-blocking Report Link */}
-      <div className="rounded-2xl border border-[#DCEBFA] bg-[#EAF3FC]/65 px-4 py-3.5 space-y-1">
+      <div className="rounded-2xl border border-[#DCEBFA] bg-primary-soft/65 px-4 py-3.5 space-y-1">
         <div className="flex items-start gap-2 text-xs sm:text-sm text-[#1F2A37]">
           <ShieldAlert
             className="w-4 h-4 text-[#9A5B00] shrink-0 mt-0.5"
