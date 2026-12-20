@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import os
+import random
 import re
 import time
 from typing import Any, Callable, Optional, TypeVar
 from pydantic import BaseModel, Field
 
+import config as _cfg
 from config import (
     JOB_CATEGORIES,
     ScoutItem,
@@ -23,6 +25,14 @@ _T = TypeVar("_T")
 _LAST_GEMINI_CALL_AT: float = 0.0
 
 
+def get_configured_fallback_model() -> str:
+    """Return fallback Gemini model if configured in config.py or env, else ''."""
+    return (
+        str(getattr(_cfg, "GEMINI_FALLBACK_MODEL", "") or "").strip()
+        or os.getenv("GEMINI_FALLBACK_MODEL", "").strip()
+    )
+
+
 def _is_retryable_gemini_error(exc: Exception) -> bool:
     msg = f"{type(exc).__name__}: {exc}".upper()
     return (
@@ -30,6 +40,7 @@ def _is_retryable_gemini_error(exc: Exception) -> bool:
         or "503" in msg
         or "RESOURCE_EXHAUSTED" in msg
         or "UNAVAILABLE" in msg
+        or "HIGH DEMAND" in msg
         or "RATE LIMIT" in msg
     )
 
@@ -44,10 +55,13 @@ def _parse_retry_delay_seconds(exc: Exception, attempt: int) -> float:
     )
     if m:
         try:
-            return min(65.0, max(5.0, float(m.group(1)) + 1.0))
+            jitter = random.uniform(0.0, 2.0)
+            return max(5.0, float(m.group(1)) + 1.0 + jitter)
         except ValueError:
             pass
-    return min(60.0, base * (2 ** attempt))
+    exp_delay = base * (2 ** attempt)
+    jitter = random.uniform(0.0, exp_delay * 0.2)
+    return exp_delay + jitter
 
 
 def call_gemini_with_rate_limit(
@@ -55,11 +69,13 @@ def call_gemini_with_rate_limit(
     *,
     label: str = "gemini",
     api_key: str = "",
-    max_retries: int = 3,
+    max_retries: int = 5,
+    fallback_fn: Optional[Callable[[], _T]] = None,
 ) -> _T:
     """
-    Enforce at least GEMINI_MIN_INTERVAL_SEC (default 5.0s) between Gemini calls to stay within
-    the 15 RPM free-tier limit, and retry up to 3 times on HTTP 429 / 503 errors.
+    Enforce at least GEMINI_MIN_INTERVAL_SEC (default 5.0s) between Gemini calls,
+    retry up to 5 times on HTTP 429 / 503 with exponential backoff + jitter (10s, 20s, 40s...),
+    and use `fallback_fn` on the final attempt if provided.
     """
     global _LAST_GEMINI_CALL_AT
     min_interval = float(os.getenv("GEMINI_MIN_INTERVAL_SEC", "5.0"))
@@ -72,15 +88,18 @@ def call_gemini_with_rate_limit(
                 time.sleep(wait)
 
         _LAST_GEMINI_CALL_AT = time.monotonic()
+        use_fallback = attempt == max_retries and fallback_fn is not None
+        call_target = fallback_fn if use_fallback else fn
         try:
-            return fn()
+            return call_target()  # type: ignore[misc]
         except Exception as exc:
             if attempt < max_retries and _is_retryable_gemini_error(exc):
                 delay = _parse_retry_delay_seconds(exc, attempt)
-                err_short = _sanitize_error(exc, api_key)[:140]
+                err_short = _sanitize_error(exc, api_key)[:100]
+                fb_note = " (next: fallback model)" if (attempt + 1 == max_retries and fallback_fn is not None) else ""
                 print(
                     f"[GEMINI RETRY {attempt + 1}/{max_retries}] {label} -> "
-                    f"waiting {delay:.1f}s after {err_short}"
+                    f"waiting {delay:.1f}s ({err_short}){fb_note}"
                 )
                 if delay > 0:
                     time.sleep(delay)
@@ -963,6 +982,204 @@ def expand_blog_draft(
         return None, f"Gemini error: {err_detail}"
 
 
+MIN_BLOG_WORDS = 1200
+
+_LEGAL_SAFETY_RE = re.compile(
+    r"\b(?:foreign\s+employment|dofe|manpower|recruiting\s+agenc|visa|scam|fraud|safety|"
+    r"law|legal|labor\s+act|labour\s+act|tax|ssf|social\s+security|contract|dispute|complaint)\b",
+    re.I,
+)
+
+LEGAL_SAFETY_PROMPT_RULE = (
+    "- LEGAL / SAFETY / FOREIGN-EMPLOYMENT RULE: Do NOT invent any URLs, phone numbers, "
+    "law/section numbers, fees, or office names. Say 'verify with the relevant government department' "
+    "instead. Keep claims general unless explicitly stated in the provided source text.\n"
+)
+
+
+def is_legal_or_safety_topic(item: ScoutItem) -> bool:
+    probe = f"{item.title} {item.category} {' '.join(item.keywords_hint or [])}"
+    return bool(_LEGAL_SAFETY_RE.search(probe))
+
+
+def _count_words(text: str) -> int:
+    return len(re.findall(r"\S+", (text or "").strip()))
+
+
+class BlogOutlineAi(BaseModel):
+    intro_focus: str = ""
+    section_headings: list[str] = Field(default_factory=list)
+    faq_questions: list[str] = Field(default_factory=list)
+    conclusion_focus: str = ""
+    seo_title: str = ""
+    meta_description: str = ""
+    slug: str = ""
+    keywords: list[str] = Field(default_factory=list)
+    summary_np: str = ""
+
+
+class BlogSectionAi(BaseModel):
+    content_markdown: str = ""
+
+
+def generate_blog_section_by_section(
+    item: ScoutItem,
+    *,
+    outline_fn: Callable[[str], BlogOutlineAi],
+    section_fn: Callable[[str, str], str],
+    expand_section_fn: Callable[[str, str, int], str],
+    today_str: str = "",
+) -> WriterSeoOutput:
+    """
+    Generate a blog post section by section:
+      1. Outline (intro, 6-8 H2 sections, FAQ with 4-5 questions, conclusion)
+      2. Write each section at 150-250 words
+      3. Join and verify >= 1200 words; if short, expand ONLY the shortest sections.
+    """
+    from config import today_nepal_ad
+
+    date_str = today_str or today_nepal_ad().isoformat()
+    reader = item.blog_reader or "Nepal job seekers and professionals"
+    cta_label, cta_path = _jobsghar_next_step_link(item.category)
+    fetched_sources = item.fetched_sources or []
+    sources_context = _build_blog_sources_context(fetched_sources, date_str)
+    legal_rule = LEGAL_SAFETY_PROMPT_RULE if is_legal_or_safety_topic(item) else ""
+
+    outline_prompt = (
+        "Create a clear, practical outline for a Nepal career/tender guide.\n"
+        "Return:\n"
+        "- `intro_focus`: 1 sentence describing the intro.\n"
+        "- `section_headings`: 6 to 8 concise H2 headings (start with 'Key Points' and include 'Common Mistakes and How to Avoid Them' and 'Checklist').\n"
+        "- `faq_questions`: 4 to 5 real reader questions.\n"
+        "- `conclusion_focus`: 1 sentence describing the conclusion.\n"
+        f"{legal_rule}"
+        f"Topic: {item.title}\nTarget reader: {reader}\nCategory: {item.category}\n"
+        f"Sources:\n{sources_context[:6000]}\n"
+    )
+    outline = outline_fn(outline_prompt)
+
+    headings = [h.strip().lstrip("#").strip() for h in (outline.section_headings or []) if str(h).strip()]
+    if len(headings) < 6:
+        defaults = [
+            "Key Points",
+            "Step-by-Step Verification Process",
+            "Documents and Records to Check",
+            "Red Flags and Warning Signs",
+            "Example Scenario in Nepal",
+            "Common Mistakes and How to Avoid Them",
+            "Actionable Checklist",
+        ]
+        for d in defaults:
+            if d not in headings and len(headings) < 6:
+                headings.append(d)
+    headings = headings[:8]
+
+    faqs = [q.strip() for q in (outline.faq_questions or []) if str(q).strip()]
+    while len(faqs) < 4:
+        faqs.append(f"What should {reader} check before taking the next step on {item.title[:60]}?")
+    faqs = faqs[:5]
+
+    base_rules = (
+        "Write 150 to 250 words in plain, clear English ONLY (no Nepali mixed in). "
+        "Use ONLY facts from the provided sources; never invent statistics, salaries, fees, URLs, phone numbers, "
+        "law numbers, or office names. Never use markdown tables (`| col |`).\n"
+        f"{legal_rule}"
+    )
+
+    intro_text = section_fn(
+        "Introduction",
+        f"{base_rules}Write the introduction (150-250 words) for {reader} about: {item.title}. "
+        f"Focus: {outline.intro_focus or 'Explain what this guide covers and why it matters.'}\n"
+        f"Sources:\n{sources_context[:5000]}",
+    ).strip()
+
+    # Keep body H2 sections mutable so we can expand only the shortest ones if total < 1200
+    body_sections: list[tuple[str, str]] = []
+    for h in headings:
+        sec_body = section_fn(
+            h,
+            f"{base_rules}Write ONLY the body content under heading `## {h}` (150-250 words; do NOT repeat the `## {h}` heading itself).\n"
+            f"Topic: {item.title}\nSources:\n{sources_context[:5000]}",
+        ).strip()
+        sec_body = re.sub(rf"^\s*##\s+{re.escape(h)}\s*\n*", "", sec_body, flags=re.I).strip()
+        body_sections.append((h, sec_body))
+
+    faq_prompt = (
+        f"{base_rules}Write ONLY the Q&A content for `## Frequently Asked Questions` (150-250 words; do NOT include the `## Frequently Asked Questions` heading) "
+        f"answering these questions:\n" + "\n".join(f"- {q}" for q in faqs) + f"\nSources:\n{sources_context[:5000]}"
+    )
+    faq_body = section_fn("Frequently Asked Questions", faq_prompt).strip()
+    faq_body = re.sub(r"^\s*##\s+Frequently Asked Questions\s*\n*", "", faq_body, flags=re.I).strip()
+
+    conclusion_body = section_fn(
+        "Conclusion",
+        f"{base_rules}Write ONLY the body for `## Conclusion` (150-250 words; do NOT include the `## Conclusion` heading). "
+        f"Focus: {outline.conclusion_focus or 'Summarize key takeaways and safe next steps.'}\n"
+        f"Sources:\n{sources_context[:5000]}",
+    ).strip()
+    conclusion_body = re.sub(r"^\s*##\s+Conclusion\s*\n*", "", conclusion_body, flags=re.I).strip()
+
+    next_step_block = f"## Next Step\n\nTake your next step on JobsGhar: [{cta_label}]({cta_path})."
+    src_lines: list[str] = []
+    for s in fetched_sources[:6]:
+        s_title = str(s.get("title") or s.get("url") or "Official Reference").strip()
+        s_url = str(s.get("url") or "").strip()
+        unoff = " (unofficial source)" if s.get("unofficial") else ""
+        if s_url.startswith(("http://", "https://")):
+            src_lines.append(f"- [{s_title}]({s_url}){unoff}")
+        else:
+            src_lines.append(f"- {s_title}{unoff}")
+    sources_block = (
+        "## Sources\n\n"
+        + ("\n".join(src_lines) if src_lines else "- Verified public guidance")
+        + f"\n\nInformation checked on {date_str}"
+    )
+
+    def _assemble() -> str:
+        parts = [intro_text]
+        for heading, sec_text in body_sections:
+            parts.append(f"## {heading}\n\n{sec_text}")
+        parts.append(f"## Frequently Asked Questions\n\n{faq_body}")
+        parts.append(f"## Conclusion\n\n{conclusion_body}")
+        parts.append(next_step_block)
+        parts.append(sources_block)
+        return "\n\n".join(p for p in parts if p.strip()).strip()
+
+    joined = _assemble()
+    # If short (< 1200 words), expand ONLY the shortest sections (never rewrite the whole article)
+    expanded_indices: set[int] = set()
+    for _ in range(min(4, len(body_sections))):
+        total_w = _count_words(joined)
+        if total_w >= MIN_BLOG_WORDS:
+            break
+        candidates = [
+            ( _count_words(body_sections[i][1]), i )
+            for i in range(len(body_sections))
+            if i not in expanded_indices
+        ]
+        if not candidates:
+            break
+        candidates.sort(key=lambda x: x[0])
+        _, idx = candidates[0]
+        expanded_indices.add(idx)
+        h, cur_body = body_sections[idx]
+        needed = max(150, MIN_BLOG_WORDS - total_w + 60)
+        expanded_text = expand_section_fn(h, cur_body, needed).strip()
+        if _count_words(expanded_text) > _count_words(cur_body):
+            body_sections[idx] = (h, expanded_text)
+            joined = _assemble()
+
+    parsed = BlogAiExtraction(
+        body_markdown=joined,
+        summary_np=outline.summary_np,
+        seo_title=outline.seo_title,
+        meta_description=outline.meta_description,
+        slug=outline.slug,
+        keywords=outline.keywords,
+    )
+    return format_blog_output(parsed, item)
+
+
 def generate_writer_seo(
     item: ScoutItem,
     deadline_ad: str,
@@ -970,13 +1187,14 @@ def generate_writer_seo(
 ) -> tuple[Optional[WriterSeoOutput], Optional[str]]:
     """
     Extract structured fields with Gemini (default: gemini-3.5-flash-lite) and format for JobsGhar.
-    - Enforces >= 5s spacing between Gemini calls and retries up to 3x on HTTP 429 / 503.
+    - Enforces >= 5s spacing between Gemini calls and retries up to 5x on HTTP 429 / 503.
     - NEVER falls back to raw portal text or short stub blogs. If GEMINI_API_KEY is missing
       or Gemini fails after retries, prints the full error (never the key) and returns
       (None, reason) so the pipeline skips the item cleanly.
     """
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     model_name = os.getenv("GEMINI_TEXT_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
+    fallback_model = get_configured_fallback_model()
 
     if not api_key:
         reason = "Skipped: GEMINI_API_KEY is not set"
@@ -989,12 +1207,40 @@ def generate_writer_seo(
 
         client = genai.Client(api_key=api_key)
 
+        def _make_call(contents: str, schema: Any, temp: float, lbl: str) -> Any:
+            primary_fn = lambda: client.models.generate_content(
+                model=model_name,
+                contents=contents,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    response_schema=schema,
+                    temperature=temp,
+                ),
+            )
+            fb_fn = (
+                (lambda: client.models.generate_content(
+                    model=fallback_model,
+                    contents=contents,
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json",
+                        response_schema=schema,
+                        temperature=temp,
+                    ),
+                ))
+                if (fallback_model and fallback_model != model_name)
+                else None
+            )
+            return call_gemini_with_rate_limit(
+                primary_fn,
+                label=lbl,
+                api_key=api_key,
+                fallback_fn=fb_fn,
+            )
+
         if item.type == "blog":
             from config import today_nepal_ad
 
             today_str = today_nepal_ad().isoformat()
-            reader = item.blog_reader or "Nepal job seekers and professionals"
-            cta_label, cta_path = _jobsghar_next_step_link(item.category)
             fetched_sources = item.fetched_sources or []
 
             if not fetched_sources:
@@ -1002,74 +1248,32 @@ def generate_writer_seo(
                 print(f"[BLOG SKIP] '{item.title[:60]}' -> {reason}")
                 return None, reason
 
-            sources_context = _build_blog_sources_context(fetched_sources, today_str)
+            def _outline_call(prompt_txt: str) -> BlogOutlineAi:
+                resp = _make_call(prompt_txt, BlogOutlineAi, 0.3, f"BLOG OUTLINE '{item.title[:36]}'")
+                return BlogOutlineAi.model_validate_json(resp.text)
 
-            study_plan_rule = (
-                "- STUDY PLAN REQUIREMENT: Include a concrete **week-by-week study plan** (Week 1, Week 2, ...) "
-                "broken down by **paper and subject** using the syllabus details in the provided source text.\n"
-                if "study plan" in item.title.lower()
-                else ""
-            )
+            def _section_call(sec_name: str, prompt_txt: str) -> str:
+                resp = _make_call(prompt_txt, BlogSectionAi, 0.3, f"BLOG SEC '{sec_name[:28]}'")
+                return BlogSectionAi.model_validate_json(resp.text).content_markdown
 
-            retry_block = (
-                f"\nIMPORTANT — PREVIOUS DRAFT FAILED QUALITY CHECK: {retry_feedback}\n"
-                "Fix every issue listed above in this rewritten draft (ensure 1,400 to 1,700 words, strictly >= 1,200 words, and all required sections).\n"
-                if retry_feedback
-                else ""
-            )
+            def _expand_section_call(sec_name: str, cur_body: str, needed_words: int) -> str:
+                legal_rule = LEGAL_SAFETY_PROMPT_RULE if is_legal_or_safety_topic(item) else ""
+                exp_prompt = (
+                    f"Expand ONLY the section `## {sec_name}` by adding concrete Nepal detail, practical examples, "
+                    f"and clear explanation so this section adds about {needed_words} words.\n"
+                    "Do NOT rewrite other sections. Keep facts grounded in the sources.\n"
+                    f"{legal_rule}\nCURRENT SECTION:\n{cur_body}\n"
+                )
+                resp = _make_call(exp_prompt, BlogSectionAi, 0.3, f"BLOG EXPAND SEC '{sec_name[:24]}'")
+                return BlogSectionAi.model_validate_json(resp.text).content_markdown
 
-            prompt = (
-                "You are JobsGhar's senior editorial writer creating a thorough, accurate, practical Nepal career/tender guide.\n"
-                "Write in plain, clear English ONLY (no Nepali mixed into body_markdown). "
-                "Target length: 1,400 to 1,700 words (strictly >= 1,200 words). No filler, no fluff, no repetition.\n"
-                "Include concrete, topic-specific detail drawn directly from the provided sources (exact rules, steps, "
-                "documents, scheme limits, legal provisions, or syllabus subjects — never vague generalities).\n\n"
-                "REQUIRED STRUCTURE (include EVERY section in this exact order):\n"
-                f"1. Short introduction (2-3 crisp sentences): clearly state this guide is for {reader} and what they will be able to do after reading.\n"
-                "2. `## Key Points` — 4 to 6 concise, concrete bullet points.\n"
-                "3. Step-by-step explanation under clear `##` and `###` headings grounded in the provided source material.\n"
-                "4. `## Example: ...` — one realistic Nepal example, clearly marked as an example (fictional name/scenario).\n"
-                "5. `## Common Mistakes and How to Avoid Them` — concrete mistakes and practical fixes.\n"
-                "6. `## Checklist` — actionable bullet or numbered checklist the reader can follow.\n"
-                "7. `## Frequently Asked Questions` — 4 to 6 real reader questions with clear answers.\n"
-                f"8. `## Next Step` — short practical next step with the markdown link `[{cta_label}]({cta_path})`.\n"
-                f"9. `## Sources` — list ONLY the specific source(s) from below that you actually used to write this article "
-                f"(as `- [Title](URL)` when a URL is provided, or `- Title` for local notes; append `(unofficial source)` if marked unofficial), "
-                f"followed by the exact line `Information checked on {today_str}`.\n\n"
-                "ACCURACY & FORMATTING RULES:\n"
-                "- Fees, salaries, tax rates, dates, age limits, marks, percentages, and legal rules/section numbers "
-                "may appear ONLY if they are explicitly present in the provided source text below. "
-                "Otherwise write 'check the official notice' instead of stating a number.\n"
-                "- NEVER make unsupported claims such as 'most successful candidates', 'majority of applicants', "
-                "'almost all employers', 'thousands of candidates', or any numbers written as words "
-                "(e.g. 'eighty percent', 'thirty days', 'five thousand') unless that exact claim or number is in the source text.\n"
-                "- Never mention any report, study, survey, or statistic not present in the provided source text.\n"
-                "- Never copy or closely reword a source or another website. Explain everything in your own plain words.\n"
-                f"{study_plan_rule}"
-                "- Use ONLY: `##`, `###`, `- ` bullets, `1. ` numbered lists, `**bold**`, and `[label](url)` links.\n"
-                "- NEVER use markdown tables (`| col | col |`).\n\n"
-                f"{retry_block}\n"
-                f"Topic: {item.title}\n"
-                f"Target reader: {reader}\n"
-                f"Category: {item.category}\n"
-                f"Keywords to cover naturally: {', '.join(item.keywords_hint or [])}\n\n"
-                f"Provided reference sources:\n{sources_context}\n"
-            )
-            resp = call_gemini_with_rate_limit(
-                lambda: client.models.generate_content(
-                    model=model_name,
-                    contents=prompt,
-                    config=types.GenerateContentConfig(
-                        response_mime_type="application/json",
-                        response_schema=BlogAiExtraction,
-                        temperature=0.3,
-                    ),
-                ),
-                label=f"BLOG '{item.title[:48]}'",
-                api_key=api_key,
-            )
-            parsed = BlogAiExtraction.model_validate_json(resp.text)
-            return format_blog_output(parsed, item), None
+            return generate_blog_section_by_section(
+                item,
+                outline_fn=_outline_call,
+                section_fn=_section_call,
+                expand_section_fn=_expand_section_call,
+                today_str=today_str,
+            ), None
 
         no_deadline_rule = (
             "7. No deadline is stated on the page: do NOT invent or mention any deadline or closing date.\n"
@@ -1107,19 +1311,7 @@ def generate_writer_seo(
                 f"Harvested Links (do NOT invent URLs): {', '.join(str(c.get('url', '')) for c in (item.harvested_links or [])[:10]) or 'None'}\n\n"
                 f"Extracted source page text:\n{item.raw_text[:20000]}\n"
             )
-            resp = call_gemini_with_rate_limit(
-                lambda: client.models.generate_content(
-                    model=model_name,
-                    contents=prompt,
-                    config=types.GenerateContentConfig(
-                        response_mime_type="application/json",
-                        response_schema=TenderAiExtraction,
-                        temperature=0.2,
-                    ),
-                ),
-                label=f"TENDER '{item.title[:48]}'",
-                api_key=api_key,
-            )
+            resp = _make_call(prompt, TenderAiExtraction, 0.2, f"TENDER '{item.title[:48]}'")
             parsed = TenderAiExtraction.model_validate_json(resp.text)
             return format_tender_output(parsed, item, deadline_ad=deadline_ad), None
 
@@ -1164,19 +1356,7 @@ def generate_writer_seo(
             f"Harvested Links (do NOT invent URLs): {', '.join(str(c.get('url', '')) for c in (item.harvested_links or [])[:10]) or 'None'}\n\n"
             f"Extracted source page text:\n{item.raw_text[:20000]}\n"
         )
-        resp = call_gemini_with_rate_limit(
-            lambda: client.models.generate_content(
-                model=model_name,
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    response_mime_type="application/json",
-                    response_schema=JobAiExtraction,
-                    temperature=0.2,
-                ),
-            ),
-            label=f"JOB '{item.title[:48]}'",
-            api_key=api_key,
-        )
+        resp = _make_call(prompt, JobAiExtraction, 0.2, f"JOB '{item.title[:48]}'")
         parsed = JobAiExtraction.model_validate_json(resp.text)
         return format_job_output(parsed, item, deadline_ad=deadline_ad), None
     except Exception as exc:

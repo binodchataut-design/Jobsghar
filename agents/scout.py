@@ -22,11 +22,13 @@ from config import (
     ScoutItem,
     SourceRunStat,
     ad_to_bs_iso,
+    extract_tender_location,
     normalize_blog_category,
     normalize_experience_level,
     normalize_job_category,
     normalize_job_type,
     normalize_nepal_location,
+    normalize_tender_category,
     normalize_url,
     slugify,
     today_nepal_ad,
@@ -981,6 +983,32 @@ def _extract_detail_page(
     )
     if yr_m:
         extracted["years_hint"] = (yr_m.group(1) or yr_m.group(2) or "").strip()
+
+    # Extract structured e-GP / tender table & Dates fields (District, Procurement Category, Closing Date)
+    scope_for_tables = main_node if main_node is not None else soup
+    for tr in scope_for_tables.find_all("tr"):
+        cells = [
+            " ".join(c.get_text(" ", strip=True).split())
+            for c in tr.find_all(["th", "td"])
+        ]
+        if len(cells) >= 2:
+            k_low = cells[0].lower().rstrip(": ")
+            val = cells[1].strip()
+            if not val:
+                continue
+            if not extracted.get("location") and any(w in k_low for w in ("district", "project location", "location", "place of", "address")):
+                extracted["location"] = val[:120]
+            if not extracted.get("procurement_category") and any(w in k_low for w in ("procurement category", "procurement type", "category of procurement", "nature of work")):
+                extracted["procurement_category"] = val[:80]
+            if not extracted.get("organization") and any(w in k_low for w in ("public entity", "procuring entity", "name of office", "organization")):
+                if _usable_org(val, page_url=url):
+                    extracted["organization"] = val[:140]
+            if not extracted.get("deadline_ad") and any(w in k_low for w in ("bid submission", "closing date", "last date", "submission deadline", "dates")):
+                t_ad, t_bs = normalize_ad_or_bs_date(val)
+                if t_ad:
+                    extracted["deadline_ad"] = t_ad
+                if t_bs:
+                    extracted["deadline_bs"] = t_bs
 
     # Extract notice/IFB number, salary, vacancy count, education hints
     ifb_m = IFB_RE.search(combined)
@@ -1950,22 +1978,33 @@ def run_scout(
                             exclude_org=org,
                         )
                         final_type = classify_type(final_title, item_type)
-                        raw_loc = detail.get("location") or src.get("default_location", "Kathmandu")
-                        norm_loc = normalize_nepal_location(raw_loc)
-                        norm_cat = (
-                            normalize_job_category(
+                        if final_type == "tender":
+                            norm_loc, _ = extract_tender_location(
+                                str(detail.get("location") or ""),
+                                final_title,
+                                org,
+                            )
+                            norm_cat = normalize_tender_category(
+                                final_title,
+                                str(detail.get("procurement_category") or ""),
+                                org,
+                                page_text,
+                            )
+                            norm_job_type = ""
+                            norm_exp = ""
+                        else:
+                            raw_loc = detail.get("location") or src.get("default_location", "Kathmandu")
+                            norm_loc = normalize_nepal_location(raw_loc)
+                            norm_cat = normalize_job_category(
                                 src.get("default_category", "Other"),
                                 f"{final_title} {page_text[:600]}",
                             )
-                            if final_type == "job"
-                            else src.get("default_category", "Supply & Procurement")
-                        )
-                        norm_job_type = normalize_job_type(detail.get("job_type", "Full-time"))
-                        norm_exp = normalize_experience_level(
-                            detail.get("experience_level", ""),
-                            final_title,
-                            detail.get("years_hint", ""),
-                        )
+                            norm_job_type = normalize_job_type(detail.get("job_type", "Full-time"))
+                            norm_exp = normalize_experience_level(
+                                detail.get("experience_level", ""),
+                                final_title,
+                                detail.get("years_hint", ""),
+                            )
 
                         discovered.append(
                             ScoutItem(

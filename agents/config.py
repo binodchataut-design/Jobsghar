@@ -226,22 +226,145 @@ _CITY_TO_DISTRICT: dict[str, str] = {
     "sindhupalchok": "Sindhupalchok", "dolakha": "Dolakha", "sindhuli": "Sindhuli",
     "jumla": "Jumla", "dailekh": "Dailekh", "pyuthan": "Pyuthan", "gulmi": "Gulmi",
     "arghakhanchi": "Arghakhanchi", "myagdi": "Myagdi", "parbat": "Parbat", "mustang": "Mustang",
+    "rukum east": "Rukum East", "eastern rukum": "Rukum East", "rukum purba": "Rukum East",
+    "rukum west": "Rukum West", "western rukum": "Rukum West", "rukum": "Rukum East",
+    "nawalparasi east": "Nawalparasi East", "nawalparasi west": "Nawalparasi West",
+    "achham": "Achham", "baitadi": "Baitadi", "bajhang": "Bajhang", "bajura": "Bajura",
+    "bardiya": "Bardiya", "gulariya": "Bardiya", "bhojpur": "Bhojpur",
+    "dadeldhura": "Dadeldhura", "darchula": "Darchula", "dhading": "Dhading",
+    "dolpa": "Dolpa", "doti": "Doti", "dipayal": "Doti", "gularia": "Bardiya",
+    "humla": "Humla", "simikot": "Humla", "jajarkot": "Jajarkot", "kalikot": "Kalikot",
+    "khotang": "Khotang", "diktel": "Khotang", "manang": "Manang", "mugu": "Mugu",
+    "okhaldhunga": "Okhaldhunga", "panchthar": "Panchthar", "phidim": "Panchthar",
+    "rasuwa": "Rasuwa", "dhunche": "Rasuwa", "rolpa": "Rolpa", "liwang": "Rolpa",
+    "salyan": "Salyan", "sankhuwasabha": "Sankhuwasabha", "khandbari": "Sankhuwasabha",
+    "solukhumbu": "Solukhumbu", "salleri": "Solukhumbu", "taplejung": "Taplejung",
+    "terhathum": "Terhathum", "myanglung": "Terhathum", "ramechhap": "Ramechhap",
+    "manthali": "Ramechhap", "saptari": "Saptari", "siraha": "Siraha", "udayapur": "Udayapur",
     "nationwide": "Nepal", "all nepal": "Nepal", "remote": "Nepal", "nepal": "Nepal",
 }
 
+_SORTED_LOCATION_KEYS: tuple[str, ...] = tuple(
+    sorted(_CITY_TO_DISTRICT.keys(), key=len, reverse=True)
+)
 
-def normalize_nepal_location(loc: str) -> str:
-    """Normalize a Nepal city/address string to its official district name (or 'Kathmandu')."""
+
+def normalize_nepal_location(loc: str, default: str = "Kathmandu") -> str:
+    """Normalize a Nepal city/address string to its official district name (or `default`)."""
     cleaned = (loc or "").strip()
     if not cleaned:
-        return "Kathmandu"
+        return default
     lower = cleaned.lower()
     if lower in _CITY_TO_DISTRICT:
         return _CITY_TO_DISTRICT[lower]
-    for city, dist in _CITY_TO_DISTRICT.items():
+    for city in _SORTED_LOCATION_KEYS:
         if re.search(rf"\b{re.escape(city)}\b", lower):
-            return dist
-    return "Kathmandu"
+            return _CITY_TO_DISTRICT[city]
+    return default
+
+
+def extract_tender_location(
+    explicit_loc: str = "",
+    title: str = "",
+    entity: str = "",
+) -> tuple[str, bool]:
+    """
+    Resolve tender location without ever defaulting to Kathmandu.
+    Order:
+      1. Explicit location/district field from the e-GP project page.
+      2. District/municipality named in the title or public entity name.
+      3. 'Nepal' (with is_explicit=False so caller can add 'location not stated').
+    """
+    exp = (explicit_loc or "").strip()
+    if exp:
+        norm = normalize_nepal_location(exp, default="")
+        if norm and norm != "Nepal":
+            return norm, True
+        if norm == "Nepal" and exp.lower() in ("nepal", "nationwide", "all nepal"):
+            return "Nepal", True
+
+    for probe in (title or "", entity or ""):
+        low = probe.lower()
+        if not low:
+            continue
+        for city in _SORTED_LOCATION_KEYS:
+            dist = _CITY_TO_DISTRICT[city]
+            if dist == "Nepal":
+                continue
+            if re.search(rf"\b{re.escape(city)}\b", low):
+                return dist, True
+
+    return "Nepal", False
+
+
+# Synced with TenderSector in src/types/portal.ts
+TENDER_SECTORS = (
+    "Construction & Infrastructure",
+    "IT & Telecom",
+    "Health & Medical",
+    "Consulting & Services",
+    "Supply & Procurement",
+    "Energy & Hydropower",
+    "Education",
+)
+
+
+def normalize_tender_category(
+    title: str,
+    procurement_type: str = "",
+    entity: str = "",
+    body: str = "",
+) -> str:
+    """
+    Map a tender to one of the 7 official TenderSector values in src/types/portal.ts.
+    Uses e-GP procurement category (Goods/Works/Consultancy/Non-consultancy) + title/entity keywords.
+    Never defaults to Construction & Infrastructure.
+    """
+    primary_probe = f"{title} {entity}".lower()
+    proc_low = (procurement_type or "").strip().lower()
+    full_probe = f"{primary_probe} {proc_low} {(body or '')[:600].lower()}"
+
+    if re.search(
+        r"\b(medicine|medicines|pharmacy|pharmaceutical|hospital|surgical|medical|health|clinic|diagnostic|vaccine|reagent|x-ray|dental)\b",
+        primary_probe,
+    ):
+        return "Health & Medical"
+    if re.search(
+        r"\b(software|computer|laptop|server|network|telecom|ict|cctv|website|erp|hardware|printer|scanner|data\s*center|it\s+(?:equipment|system|services?))\b",
+        primary_probe,
+    ):
+        return "IT & Telecom"
+    if re.search(
+        r"\b(hydropower|solar|transmission\s+line|substation|transformer|electricity|energy|micro-?hydro|grid)\b",
+        primary_probe,
+    ):
+        return "Energy & Hydropower"
+    if re.search(
+        r"\b(school|college|university|campus|education|textbook|scholarship|academic)\b",
+        primary_probe,
+    ):
+        return "Education"
+    if re.search(
+        r"\b(construction|road|bridge|building|ground|football|stadium|culvert|drainage|irrigation|water\s+supply|canal|retaining\s+wall|asphalt|blacktop|renovation|civil\s+works)\b",
+        primary_probe,
+    ):
+        return "Construction & Infrastructure"
+    if re.search(
+        r"\b(consultancy|consulting|advisory|feasibility|audit|survey|dpr|eoi|security\s+service|cleaning\s+service|catering)\b",
+        primary_probe,
+    ):
+        return "Consulting & Services"
+
+    # Fall back to e-GP procurement category when title keywords are generic
+    if "work" in proc_low:
+        return "Construction & Infrastructure"
+    if "consult" in proc_low or "service" in proc_low:
+        return "Consulting & Services"
+    if "good" in proc_low or "suppl" in proc_low:
+        return "Supply & Procurement"
+    if re.search(r"\b(medicine|pharmacy|hospital|surgical|medical)\b", full_probe):
+        return "Health & Medical"
+    return "Supply & Procurement"
 
 
 JOB_CATEGORIES = (
@@ -535,7 +658,7 @@ class DraftDocument(BaseModel):
     vacancy_count: Optional[str] = None
     gender: Optional[str] = None
     experience_years: Optional[str] = None
-    skills: list[str] = Field(default_factory=list)
+    skills: Optional[list[str]] = Field(default_factory=list)
     salary: Optional[str] = None
     notice_number: Optional[str] = None
     estimated_budget: Optional[str] = None

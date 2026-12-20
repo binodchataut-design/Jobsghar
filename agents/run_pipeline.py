@@ -390,8 +390,16 @@ def run_pipeline(
             if written.extracted_contact_phone:
                 item.contact_phone = written.extracted_contact_phone
         if item.type == "tender":
-            if written.extracted_location:
-                item.location = written.extracted_location
+            from config import extract_tender_location
+
+            resolved_tender_loc, loc_explicit = extract_tender_location(
+                written.extracted_location or ("" if item.location == "Nepal" else item.location),
+                item.title,
+                item.organization,
+            )
+            item.location = resolved_tender_loc
+            if not loc_explicit and "location not stated" not in notes:
+                notes.append("location not stated")
             if written.extracted_notice_number and not item.notice_number:
                 item.notice_number = written.extracted_notice_number
             if written.extracted_deadline_bs and not item.deadline_bs:
@@ -514,8 +522,9 @@ def run_pipeline(
             requirements=written.requirements,
             requirements_text=written.requirements_text,
             about_company=written.about_company or None,
-            job_type=item.job_type or None,
-            experience_level=item.experience_level or None,
+            job_type=None if item.type == "tender" else (item.job_type or None),
+            experience_level=None if item.type == "tender" else (item.experience_level or None),
+            skills=None if item.type == "tender" else written.skills,
             vacancy_count=item.vacancy_count or None,
             gender=item.gender or None,
             experience_years=item.experience_years or None,

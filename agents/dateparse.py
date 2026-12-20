@@ -41,8 +41,10 @@ DMY_NAME_RE = re.compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?{_MON}\.?,
 
 DEADLINE_KEYWORDS = re.compile(
     r"(apply\s+before|apply\s+by|application\s+deadline|deadline|closing\s+date|closes?\s+on|"
-    r"close\s+date|last\s+date|last\s+day|valid\s+(?:through|until|till)|expires?\s+on|expiry\s+date|"
-    r"end\s+date|submission\s+(?:deadline|date)|bid\s+(?:closing|submission)\s+date|due\s+date|"
+    r"close\s+date|last\s+date(?:\s+(?:of|for)\s+(?:bid\s+)?submission)?|last\s+day|valid\s+(?:through|until|till)|"
+    r"expires?\s+on|expiry\s+date|end\s+date|submission\s+(?:deadline|date)|"
+    r"bid\s+(?:closing|submission)\s*(?:date|deadline)?|deadline\s+for\s+(?:bid\s+)?submission|"
+    r"dates?\s*[:\-]\s*(?:closing|submission)|due\s+date|"
     r"अन्तिम\s*मिति|म्याद|दरखास्त\s*दिने\s*अन्तिम|बोलपत्र\s*पेस\s*गर्ने\s*अन्तिम)",
     re.I,
 )
