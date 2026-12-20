@@ -21,6 +21,7 @@ import os
 import re
 import sys
 import tempfile
+import time
 from dataclasses import asdict, dataclass, field
 from datetime import timedelta
 from pathlib import Path
@@ -244,25 +245,37 @@ def stage_items_to_firestore(items: list[IngestItem], sa_json: str) -> int:
     return staged
 
 
-async def fetch_with_playwright_fallback(url: str, timeout_ms: int = 20000) -> str:
-    """Playwright fallback used only for SPA / bot-blocked portals."""
+async def fetch_with_playwright_details(
+    url: str, timeout_ms: int = 20000
+) -> tuple[str, Optional[int], str, int]:
+    """Playwright fallback used only for SPA / bot-blocked portals, returning (html, status, final_url, ms)."""
+    t0 = time.monotonic()
     try:
         from playwright.async_api import async_playwright
     except Exception:
-        return ""
+        return "", None, url, int((time.monotonic() - t0) * 1000)
     try:
         async with async_playwright() as p:
             browser = await p.chromium.launch(headless=True)
             try:
                 page = await browser.new_page()
-                await page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
+                resp = await page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
                 await page.wait_for_timeout(1200)
-                return await page.content()
+                status = resp.status if resp is not None else None
+                final_url = page.url or url
+                content = await page.content()
+                return content, status, final_url, int((time.monotonic() - t0) * 1000)
             finally:
                 await browser.close()
     except Exception as exc:
         logger.warning("Playwright fallback failed for %s: %s", url, type(exc).__name__)
-        return ""
+        return "", None, url, int((time.monotonic() - t0) * 1000)
+
+
+async def fetch_with_playwright_fallback(url: str, timeout_ms: int = 20000) -> str:
+    """Playwright fallback used only for SPA / bot-blocked portals."""
+    content, _, _, _ = await fetch_with_playwright_details(url, timeout_ms=timeout_ms)
+    return content
 
 
 def _extract_detail_body(html: str, url: str, source: dict[str, Any]) -> str:
@@ -552,13 +565,14 @@ def is_valid_detail_url(
     return True
 
 
-def extract_detail_urls_from_soup(
+def extract_detail_urls_with_stats(
     soup: BeautifulSoup,
     base_url: str,
     source: dict[str, Any],
     limit: int,
-) -> list[str]:
-    """Discover detail/notice URLs inside listing containers, filtering out noise/navigation/trackers."""
+) -> tuple[list[str], dict[str, int]]:
+    """Discover detail/notice URLs and return (urls, link_filter_stats)."""
+    anchor_links_found = len(soup.select("a[href]"))
     containers: list[Any] = []
     list_sel = source.get("list_container_selector")
     if list_sel:
@@ -567,25 +581,118 @@ def extract_detail_urls_from_soup(
         containers = [soup]
 
     link_sel = source.get("link_selector") or "a[href]"
+    kept_after_link_selector = 0
+    dropped_allowlist = 0
+    dropped_duplicate = 0
+    pdfs_found = 0
     links: list[str] = []
     seen: set[str] = set()
+
     for container in containers:
-        anchors = container.select(link_sel) or container.select("a[href]")
+        matched = container.select(link_sel)
+        kept_after_link_selector += len(matched)
+        anchors = matched or container.select("a[href]")
         for a in anchors:
             href = (a.get("href") or "").strip()
             if not href or href.startswith(("#", "javascript:", "mailto:", "tel:")):
                 continue
             full = urljoin(base_url, href)
             if not is_valid_detail_url(full, source, base_url):
+                dropped_allowlist += 1
                 continue
             norm = config.normalize_url(full)
             if norm in seen:
+                dropped_duplicate += 1
                 continue
             seen.add(norm)
+            if full.lower().split("?", 1)[0].endswith(".pdf"):
+                pdfs_found += 1
             links.append(full)
             if len(links) >= limit:
-                return links
+                return links, {
+                    "anchor_links_found": anchor_links_found,
+                    "kept_after_link_selector": kept_after_link_selector,
+                    "dropped_allowlist": dropped_allowlist,
+                    "dropped_duplicate": dropped_duplicate,
+                    "pdfs_found": pdfs_found,
+                }
+    return links, {
+        "anchor_links_found": anchor_links_found,
+        "kept_after_link_selector": kept_after_link_selector,
+        "dropped_allowlist": dropped_allowlist,
+        "dropped_duplicate": dropped_duplicate,
+        "pdfs_found": pdfs_found,
+    }
+
+
+def extract_detail_urls_from_soup(
+    soup: BeautifulSoup,
+    base_url: str,
+    source: dict[str, Any],
+    limit: int,
+) -> list[str]:
+    """Discover detail/notice URLs inside listing containers, filtering out noise/navigation/trackers."""
+    links, _ = extract_detail_urls_with_stats(soup, base_url, source, limit)
     return links
+
+
+def _extract_page_preview(html: str) -> tuple[str, str]:
+    """Return (page_title, first_300_chars_of_visible_text) for zero-item diagnostics."""
+    if not html:
+        return "", ""
+    soup = BeautifulSoup(html, "lxml")
+    title_el = soup.find(["title", "h1"])
+    page_title = " ".join(title_el.get_text(" ", strip=True).split())[:200] if title_el else ""
+    for tag in soup.select("script, style, noscript"):
+        tag.decompose()
+    text = " ".join(soup.get_text(" ", strip=True).split())
+    return page_title, text[:300]
+
+
+def classify_zero_reason(stats: dict[str, Any]) -> Optional[str]:
+    """Classify why a source ended with 0 staged items."""
+    if int(stats.get("items_staged") or 0) > 0:
+        return None
+
+    http_status = stats.get("http_status")
+    error = stats.get("error")
+    response_bytes = int(stats.get("response_bytes") or 0)
+    anchor_links_found = int(stats.get("anchor_links_found") or 0)
+    kept_after_link_selector = int(stats.get("kept_after_link_selector") or 0)
+    detail_urls_selected = int(stats.get("detail_urls_selected") or 0)
+    detail_pages_fetched = int(stats.get("detail_pages_fetched") or 0)
+    detail_fetch_errors = int(stats.get("detail_fetch_errors") or 0)
+    dropped = stats.get("dropped_by_filter") or {}
+    dropped_age = int(dropped.get("age") or 0)
+    dropped_dup = int(dropped.get("duplicate") or 0)
+    dropped_empty = int(dropped.get("empty_body") or 0)
+
+    if (isinstance(http_status, int) and http_status >= 400) or (
+        error and detail_pages_fetched == 0
+    ):
+        return "blocked_or_http_error"
+
+    if response_bytes == 0 or (
+        anchor_links_found == 0
+        and not (stats.get("page_text_preview") or "").strip()
+    ):
+        return "empty_page"
+
+    if anchor_links_found == 0 or kept_after_link_selector == 0 or detail_urls_selected == 0:
+        if dropped_dup > 0 and detail_urls_selected == 0 and dropped_age == 0:
+            return "all_duplicates"
+        return "no_matching_links"
+
+    if dropped_age > 0 and dropped_age >= detail_pages_fetched:
+        return "all_filtered_by_age"
+
+    if dropped_dup > 0 and (dropped_dup >= detail_pages_fetched or detail_pages_fetched > 0):
+        return "all_duplicates"
+
+    if detail_fetch_errors > 0 or detail_pages_fetched == 0 or dropped_empty > 0:
+        return "detail_fetch_failed"
+
+    return "unknown"
 
 
 async def crawl_sources(
@@ -607,6 +714,22 @@ async def crawl_sources(
         mode = "playwright" if src.get("render") == "js" else "http"
         error_msg: Optional[str] = None
 
+        main_http_status: Optional[int] = None
+        main_final_url: str = src_url
+        main_fetch_time_ms: int = 0
+        main_response_bytes: int = 0
+        main_html: str = ""
+        anchor_links_found = 0
+        kept_after_link_selector = 0
+        detail_urls_selected = 0
+        detail_pages_fetched = 0
+        detail_fetch_errors = 0
+        pdfs_found = 0
+        dropped_age = 0
+        dropped_duplicate = 0
+        dropped_allowlist = 0
+        dropped_empty_body = 0
+
         if mode == "http":
             crawler = BeautifulSoupCrawler(
                 max_requests_per_crawl=max(2, per_source_limit + 2),
@@ -616,18 +739,38 @@ async def crawl_sources(
 
             @crawler.router.default_handler
             async def handle_page(context: BeautifulSoupCrawlingContext) -> None:
-                nonlocal mode
+                nonlocal mode, main_http_status, main_final_url, main_fetch_time_ms
+                nonlocal main_response_bytes, main_html, anchor_links_found
+                nonlocal kept_after_link_selector, detail_urls_selected, detail_pages_fetched
+                nonlocal detail_fetch_errors, pdfs_found, dropped_duplicate
+                nonlocal dropped_allowlist, dropped_empty_body
+
                 html = str(context.soup)
-                if looks_like_js_shell(html):
-                    mode = "playwright-fallback"
-                    return
                 is_listing = bool(context.request.user_data.get("is_listing")) or not is_valid_detail_url(
                     context.request.url, source_ref, src_url
                 )
                 if is_listing:
-                    detail_urls = extract_detail_urls_from_soup(
+                    http_resp = getattr(context, "http_response", None)
+                    if http_resp is not None and getattr(http_resp, "status_code", None) is not None:
+                        main_http_status = int(http_resp.status_code)
+                    main_final_url = str(
+                        getattr(context.request, "loaded_url", None) or context.request.url or src_url
+                    )
+                    main_html = html
+                    main_response_bytes = len(html.encode("utf-8", errors="replace"))
+
+                    if looks_like_js_shell(html):
+                        mode = "playwright-fallback"
+                        return
+                    detail_urls, link_stats = extract_detail_urls_with_stats(
                         context.soup, context.request.url, source_ref, per_source_limit
                     )
+                    anchor_links_found = link_stats["anchor_links_found"]
+                    kept_after_link_selector = link_stats["kept_after_link_selector"]
+                    dropped_allowlist += link_stats["dropped_allowlist"]
+                    dropped_duplicate += link_stats["dropped_duplicate"]
+                    pdfs_found += link_stats["pdfs_found"]
+                    detail_urls_selected = len(detail_urls)
                     if detail_urls:
                         await context.add_requests(
                             [Request.from_url(u, user_data={"is_listing": False}) for u in detail_urls]
@@ -636,6 +779,7 @@ async def crawl_sources(
 
                 if len(src_items) >= per_source_limit:
                     return
+                detail_pages_fetched += 1
                 if context.request.url.lower().split("?", 1)[0].endswith(".pdf"):
                     import httpx
 
@@ -646,6 +790,9 @@ async def crawl_sources(
                         resp.raise_for_status()
                         pdf_file.write_bytes(resp.content)
                         pdf_res = extract_pdf_hybrid(pdf_file, page_url=context.request.url)
+                        if not (pdf_res.text or "").strip():
+                            dropped_empty_body += 1
+                            return
                         item = process_notice_content(
                             source=source_ref,
                             url=context.request.url,
@@ -656,6 +803,9 @@ async def crawl_sources(
                             ocr_low_confidence=pdf_res.low_confidence,
                             pdf_result=pdf_res,
                         )
+                    except Exception:
+                        detail_fetch_errors += 1
+                        return
                     finally:
                         import shutil
 
@@ -664,6 +814,9 @@ async def crawl_sources(
                     title_el = context.soup.find(["h1", "h2", "title"])
                     title = title_el.get_text(" ", strip=True) if title_el else "Untitled Notice"
                     body_text = context.soup.get_text("\n", strip=True)
+                    if not body_text.strip():
+                        dropped_empty_body += 1
+                        return
                     item = process_notice_content(
                         source=source_ref,
                         url=context.request.url,
@@ -672,57 +825,138 @@ async def crawl_sources(
                         extraction_mode="http",
                         html=html,
                     )
+                pdfs_found += sum(
+                    1
+                    for d in item.document_links
+                    if str(d.get("url", "")).lower().split("?", 1)[0].endswith(".pdf")
+                )
                 if item.canonical_url in seen_urls or item.content_hash in seen_hashes:
+                    dropped_duplicate += 1
                     return
                 seen_urls.add(item.canonical_url)
                 seen_hashes.add(item.content_hash)
                 src_items.append(item)
 
+            t_crawl = time.monotonic()
             try:
                 await crawler.run([Request.from_url(src_url, user_data={"is_listing": True})])
             except Exception as exc:
                 error_msg = f"{type(exc).__name__}: {exc}"
+            main_fetch_time_ms = int((time.monotonic() - t_crawl) * 1000)
 
         if mode.startswith("playwright") and not src_items:
-            listing_html = await fetch_with_playwright_fallback(src_url)
+            listing_html, pw_status, pw_final_url, pw_ms = await fetch_with_playwright_details(src_url)
+            if pw_status is not None or main_http_status is None:
+                main_http_status = pw_status
+            if pw_final_url:
+                main_final_url = pw_final_url
+            if pw_ms:
+                main_fetch_time_ms = pw_ms
             if listing_html:
+                main_html = listing_html
+                main_response_bytes = len(listing_html.encode("utf-8", errors="replace"))
                 listing_soup = BeautifulSoup(listing_html, "lxml")
-                detail_urls = extract_detail_urls_from_soup(
+                detail_urls, link_stats = extract_detail_urls_with_stats(
                     listing_soup, src_url, src, per_source_limit
                 )
+                anchor_links_found = link_stats["anchor_links_found"]
+                kept_after_link_selector = link_stats["kept_after_link_selector"]
+                dropped_allowlist += link_stats["dropped_allowlist"]
+                dropped_duplicate += link_stats["dropped_duplicate"]
+                pdfs_found += link_stats["pdfs_found"]
+                detail_urls_selected = len(detail_urls)
                 for detail_url in detail_urls:
                     if len(src_items) >= per_source_limit:
                         break
-                    detail_html = await fetch_with_playwright_fallback(detail_url)
-                    if not detail_html:
+                    detail_pages_fetched += 1
+                    detail_html, detail_status, _, _ = await fetch_with_playwright_details(detail_url)
+                    if not detail_html or (detail_status is not None and detail_status >= 400):
+                        detail_fetch_errors += 1
                         continue
                     soup = BeautifulSoup(detail_html, "lxml")
                     title_el = soup.find(["h1", "h2", "title"])
                     title = title_el.get_text(" ", strip=True) if title_el else src.get("name", "Notice")
                     body_text = soup.get_text("\n", strip=True)
-                    if len(body_text) > 100:
-                        item = process_notice_content(
-                            source=src,
-                            url=detail_url,
-                            title=title,
-                            raw_text=body_text,
-                            extraction_mode=mode,
-                            html=detail_html,
-                        )
-                        if item.canonical_url not in seen_urls and item.content_hash not in seen_hashes:
-                            seen_urls.add(item.canonical_url)
-                            seen_hashes.add(item.content_hash)
-                            src_items.append(item)
+                    if len(body_text) <= 100:
+                        dropped_empty_body += 1
+                        continue
+                    item = process_notice_content(
+                        source=src,
+                        url=detail_url,
+                        title=title,
+                        raw_text=body_text,
+                        extraction_mode=mode,
+                        html=detail_html,
+                    )
+                    pdfs_found += sum(
+                        1
+                        for d in item.document_links
+                        if str(d.get("url", "")).lower().split("?", 1)[0].endswith(".pdf")
+                    )
+                    if item.canonical_url not in seen_urls and item.content_hash not in seen_hashes:
+                        seen_urls.add(item.canonical_url)
+                        seen_hashes.add(item.content_hash)
+                        src_items.append(item)
+                    else:
+                        dropped_duplicate += 1
 
+        staged_count = len(src_items[:per_source_limit])
         collected.extend(src_items[:per_source_limit])
-        source_stats.append(
-            {
-                "source_id": src.get("id"),
-                "mode": mode,
-                "items_staged": len(src_items[:per_source_limit]),
-                "error": error_msg,
-            }
-        )
+
+        stat_entry: dict[str, Any] = {
+            "source_id": src.get("id"),
+            "mode": mode,
+            "items_staged": staged_count,
+            "error": error_msg,
+            "http_status": main_http_status,
+            "final_url": main_final_url,
+            "fetch_time_ms": main_fetch_time_ms,
+            "response_bytes": main_response_bytes,
+            "anchor_links_found": anchor_links_found,
+            "kept_after_link_selector": kept_after_link_selector,
+            "detail_urls_selected": detail_urls_selected,
+            "dropped_by_filter": {
+                "age": dropped_age,
+                "duplicate": dropped_duplicate,
+                "allowlist": dropped_allowlist,
+                "empty_body": dropped_empty_body,
+            },
+            "detail_pages_fetched": detail_pages_fetched,
+            "detail_fetch_errors": detail_fetch_errors,
+            "pdfs_found": pdfs_found,
+        }
+
+        if staged_count == 0:
+            page_title, page_text_preview = _extract_page_preview(main_html)
+            stat_entry["page_title"] = page_title
+            stat_entry["page_text_preview"] = page_text_preview
+            zero_reason = classify_zero_reason(stat_entry)
+            stat_entry["zero_reason"] = zero_reason
+        else:
+            stat_entry["zero_reason"] = None
+
+        host_label = urlparse(src_url).hostname or str(src.get("id") or "unknown")
+        status_label = str(main_http_status) if main_http_status is not None else "ERR"
+        if stat_entry["zero_reason"]:
+            logger.warning(
+                "WARNING: %s (%s): HTTP %s, %d links, zero_reason=%s",
+                host_label,
+                src.get("id"),
+                status_label,
+                anchor_links_found,
+                stat_entry["zero_reason"],
+            )
+        else:
+            logger.info(
+                "%s (%s): HTTP %s, %d links, staged=%d",
+                host_label,
+                src.get("id"),
+                status_label,
+                anchor_links_found,
+                staged_count,
+            )
+
+        source_stats.append(stat_entry)
 
     return collected, source_stats
 
@@ -739,6 +973,33 @@ def deduplicate_items(items: list[IngestItem]) -> list[IngestItem]:
         seen_hashes.add(item.content_hash)
         unique.append(item)
     return unique
+
+
+def build_ingest_summary(
+    *,
+    dry_run: bool,
+    limit: int,
+    sources_checked: int,
+    items: list[IngestItem],
+    stats: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Build summary JSON dict including warnings for any enabled source with 0 staged items."""
+    warnings: list[str] = []
+    for s in stats:
+        if int(s.get("items_staged") or 0) == 0:
+            warnings.append(
+                f"{s.get('source_id')}: staged 0 items "
+                f"(HTTP {s.get('http_status')}, zero_reason={s.get('zero_reason')})"
+            )
+    return {
+        "dry_run": dry_run,
+        "limit": limit,
+        "sources_checked": sources_checked,
+        "items_count": len(items),
+        "warnings": warnings,
+        "source_stats": stats,
+        "items": [asdict(i) for i in items],
+    }
 
 
 def main(argv: Optional[list[str]] = None) -> int:
@@ -770,14 +1031,16 @@ def main(argv: Optional[list[str]] = None) -> int:
     items, stats = asyncio.run(crawl_sources(sources, per_source_limit=max(1, args.limit)))
     items = deduplicate_items(items)
 
-    summary = {
-        "dry_run": args.dry_run,
-        "limit": args.limit,
-        "sources_checked": len(sources),
-        "items_count": len(items),
-        "source_stats": stats,
-        "items": [asdict(i) for i in items],
-    }
+    summary = build_ingest_summary(
+        dry_run=args.dry_run,
+        limit=args.limit,
+        sources_checked=len(sources),
+        items=items,
+        stats=stats,
+    )
+    if summary["warnings"]:
+        for w in summary["warnings"]:
+            logger.warning("WARNING: %s", w)
 
     if args.dry_run:
         DRY_RUN_SUMMARY_PATH.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
