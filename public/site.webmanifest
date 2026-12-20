@@ -1,0 +1,31 @@
+{
+  "name": "JobsGhar",
+  "short_name": "JobsGhar",
+  "description": "Your Career's New Home in Nepal — Jobs, Lok Sewa, Tenders, Kaam, Scholarships & Free CV Builder",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#0038A8",
+  "background_color": "#F6F8FC",
+  "icons": [
+    {
+      "src": "/android-chrome-192x192_light.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/android-chrome-512x512_light.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
