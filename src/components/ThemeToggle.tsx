@@ -35,12 +35,12 @@ export function ThemeToggle({
         aria-label={ariaLabel}
         aria-pressed={isDark}
         title={ariaLabel}
-        className={`relative inline-flex items-center justify-center h-7 w-7 rounded-full shrink-0 transition-colors duration-150 motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 before:content-[''] before:absolute before:-inset-2 ${surfaceClass} ${className}`}
+        className={`relative inline-flex items-center justify-center h-6 w-6 rounded-full shrink-0 transition-colors duration-150 motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 before:content-[''] before:absolute before:-inset-2.5 ${surfaceClass} ${className}`}
       >
         {isDark ? (
-          <Sun className="w-3.5 h-3.5 text-[#FFD000]" strokeWidth={1.75} aria-hidden="true" />
+          <Sun className="w-[13px] h-[13px] text-[#FFD000]" strokeWidth={1.75} aria-hidden="true" />
         ) : (
-          <Moon className="w-3.5 h-3.5 text-primary" strokeWidth={1.75} aria-hidden="true" />
+          <Moon className="w-[13px] h-[13px] text-primary" strokeWidth={1.75} aria-hidden="true" />
         )}
       </button>
     );

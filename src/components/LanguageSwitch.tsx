@@ -1,4 +1,3 @@
-import { Globe } from 'lucide-react';
 import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
 
 export function LanguageSwitch({
@@ -17,9 +16,8 @@ export function LanguageSwitch({
   if (compact) {
     const isDark = variant === 'dark';
     const compactContainer = isDark
-      ? 'glass-dark h-7'
-      : 'h-7 border border-primary/20 bg-white/65 dark:border-white/15 dark:bg-[#121A2E]/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-none';
-    const globeClass = isDark ? 'text-primary-soft' : 'text-primary-text';
+      ? 'glass-dark h-6'
+      : 'h-6 border border-primary-line bg-white/72 dark:bg-[#121A2E]/76 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-none';
     const getCompactBtnClass = (active: boolean) => {
       if (isDark) {
         return active
@@ -38,13 +36,8 @@ export function LanguageSwitch({
       <div
         role="group"
         aria-label={ariaLabel}
-        className={`inline-flex items-center gap-0.5 rounded-full p-0.5 shrink-0 ${compactContainer} ${className}`}
+        className={`inline-flex items-center gap-0.5 rounded-full p-[2px] shrink-0 ${compactContainer} ${className}`}
       >
-        <Globe
-          className={`hidden xl:inline-block w-3 h-3 ${globeClass} ml-1.5 mr-0.5 shrink-0`}
-          strokeWidth={2}
-          aria-hidden="true"
-        />
         <button
           type="button"
           onClick={() => setLang('en')}
@@ -52,7 +45,7 @@ export function LanguageSwitch({
           aria-label="Switch to English"
           title="English"
           lang="en"
-          className={`relative h-6 px-2 rounded-full text-[11px] font-bold tracking-wide leading-none whitespace-nowrap transition-all duration-150 motion-reduce:transition-none cursor-pointer ${focusOutlineClass} before:content-[''] before:absolute before:-inset-y-2 before:inset-x-0 ${getCompactBtnClass(
+          className={`relative h-full px-1.5 rounded-full text-[10px] font-bold tracking-wide leading-none whitespace-nowrap transition-all duration-150 motion-reduce:transition-none cursor-pointer ${focusOutlineClass} before:content-[''] before:absolute before:-inset-y-2.5 before:inset-x-0 ${getCompactBtnClass(
             lang === 'en'
           )}`}
         >
@@ -65,7 +58,7 @@ export function LanguageSwitch({
           aria-label="नेपालीमा हेर्नुहोस्"
           title="नेपाली"
           lang="ne"
-          className={`font-nepali relative h-6 px-2 rounded-full text-[11px] font-bold leading-none whitespace-nowrap transition-all duration-150 motion-reduce:transition-none cursor-pointer ${focusOutlineClass} before:content-[''] before:absolute before:-inset-y-2 before:inset-x-0 ${getCompactBtnClass(
+          className={`font-nepali relative h-full px-1.5 rounded-full text-[10px] font-bold leading-none whitespace-nowrap transition-all duration-150 motion-reduce:transition-none cursor-pointer ${focusOutlineClass} before:content-[''] before:absolute before:-inset-y-2.5 before:inset-x-0 ${getCompactBtnClass(
             lang === 'ne'
           )}`}
         >

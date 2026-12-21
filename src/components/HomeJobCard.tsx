@@ -14,16 +14,17 @@ import {
   useSiteLanguage,
 } from '../lib/i18n';
 import { CompanyLogo } from './CompanyLogo';
-import { IconPod } from './ui/icon-pod';
 
 export function HomeJobCard({
   job,
   todayAd,
   featured = false,
+  spotlight = false,
 }: {
   job: Job;
   todayAd: string;
   featured?: boolean;
+  spotlight?: boolean;
 }) {
   const { lang } = useSiteLanguage();
   const copy = SITE_COPY[lang].jobCard;
@@ -62,11 +63,11 @@ export function HomeJobCard({
       to={`/jobs/${job.slug}`}
       className={`group flex h-full flex-col justify-between gap-3 rounded-2xl p-4 sm:p-5 glass-card glass-card-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
         featured
-          ? 'border-[#F5A623]/55 hover:border-[#D97706]'
+          ? 'border-[rgba(254,143,23,0.42)] hover:border-[rgba(254,143,23,0.68)] shadow-[0_10px_28px_-14px_rgba(254,143,23,0.22)]'
           : ''
-      }`}
+      } ${spotlight ? 'sm:flex-row sm:items-center sm:gap-6' : ''}`}
     >
-      <div className="space-y-2.5">
+      <div className={spotlight ? 'space-y-2.5 flex-1 min-w-0' : 'space-y-2.5'}>
         <div className="flex items-start gap-3 min-w-0">
           {!isSkilledField && (
             <CompanyLogo
@@ -81,8 +82,8 @@ export function HomeJobCard({
                 {job.title}
               </h3>
               {featured && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF3C7] dark:bg-amber-500/20 text-[#9A5B00] dark:text-[#FCD34D] border border-[#F5A623]/40 shrink-0">
-                  <Star className="w-3 h-3 fill-[#F5A623] text-[#D97706] dark:text-[#FCD34D]" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[rgba(254,143,23,0.16)] text-[#8A3B00] dark:text-[#FFB830] border border-[rgba(254,143,23,0.3)] shrink-0">
+                  <Star className="w-3 h-3 text-[#B84A00] dark:text-[#FFB830]" strokeWidth={1.75} aria-hidden="true" />
                   <span>{copy.featuredBadge}</span>
                 </span>
               )}
@@ -101,14 +102,14 @@ export function HomeJobCard({
 
         <div className="flex flex-wrap items-center gap-1.5">
           {displayLocation && (
-            <span className="inline-flex items-center gap-1.5 bg-primary-soft border border-primary-line text-ink rounded-full pl-1 pr-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
-              <IconPod size="xs" tone="cool" className="rounded-full" icon={MapPin} />
+            <span className="inline-flex items-center gap-1.5 bg-primary-soft border border-primary-line text-ink rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
+              <MapPin className="w-3.5 h-3.5 text-primary/75 dark:text-[#7EB6FF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>{displayLocation}</span>
             </span>
           )}
           {jobTypeTag && (
-            <span className="inline-flex items-center gap-1.5 bg-primary-soft border border-primary-line text-muted rounded-full pl-1 pr-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
-              <IconPod size="xs" tone="cool" className="rounded-full" icon={Clock} />
+            <span className="inline-flex items-center gap-1.5 bg-primary-soft border border-primary-line text-muted rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
+              <Clock className="w-3.5 h-3.5 text-primary/75 dark:text-[#7EB6FF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>{jobTypeTag}</span>
             </span>
           )}
@@ -124,9 +125,19 @@ export function HomeJobCard({
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-2 pt-2 border-t border-primary-line text-xs text-muted tabular-nums">
+      <div
+        className={`flex items-center justify-between gap-2 pt-2 border-t border-primary-line text-xs text-muted tabular-nums ${
+          spotlight ? 'sm:flex-col sm:items-end sm:justify-center sm:pt-0 sm:border-t-0 sm:border-l sm:pl-6 shrink-0' : ''
+        }`}
+      >
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <IconPod size="xs" tone={closingSoon ? 'warm' : 'cool'} icon={Calendar} />
+          <Calendar
+            className={`w-3.5 h-3.5 shrink-0 ${
+              closingSoon ? 'text-[#B84A00] dark:text-[#FFB830]' : 'text-primary/75 dark:text-[#7EB6FF]'
+            }`}
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
           <span>{deadlineText}</span>
         </span>
         <span className="whitespace-nowrap">{postedAgo}</span>

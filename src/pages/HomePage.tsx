@@ -460,19 +460,27 @@ export function HomePage({
           >
             {featuredHomeJobs.length > 0 && (
               <div className="space-y-4">
-                <div className="flex items-center justify-between gap-3">
-                  <h2 className="font-heading text-lg sm:text-xl font-bold text-primary-text flex items-center gap-2.5">
-                    <IconPod size="sm" tone="warm" icon={Star} />
-                    <span>{copy.featuredJobsHeading}</span>
-                  </h2>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 items-stretch">
-                  {featuredHomeJobs.map((job, idx) => (
-                    <RevealGridItem key={job.id} index={idx} className="h-full">
-                      <HomeJobCard job={job} todayAd={todayAd} featured />
+                <SectionHeading
+                  title={copy.featuredJobsHeading}
+                  icon={Star}
+                  iconTone="warm"
+                  className="mb-4"
+                />
+                {featuredHomeJobs.length === 1 ? (
+                  <div className="max-w-2xl">
+                    <RevealGridItem index={0}>
+                      <HomeJobCard job={featuredHomeJobs[0]} todayAd={todayAd} featured spotlight />
                     </RevealGridItem>
-                  ))}
-                </div>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 items-stretch">
+                    {featuredHomeJobs.map((job, idx) => (
+                      <RevealGridItem key={job.id} index={idx} className="h-full">
+                        <HomeJobCard job={job} todayAd={todayAd} featured />
+                      </RevealGridItem>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
@@ -481,8 +489,11 @@ export function HomePage({
                 <SectionHeading
                   title={copy.latestJobsTitle}
                   subtitle={copy.latestJobsSubtitle}
+                  icon={Briefcase}
+                  iconTone="cool"
                   viewAllTo="/jobs"
                   viewAllLabel={copy.viewAllJobs}
+                  className="mb-4"
                 />
               </RevealSection>
 
@@ -995,13 +1006,21 @@ export function HomePage({
   };
 
   const districtsCoveredCount = activeDistrictCount > 0 ? activeDistrictCount : 77;
-  const heroStats: Array<{ key: string; numericValue: number; label: string }> = [
+  const heroStats: Array<{
+    key: string;
+    numericValue: number;
+    label: string;
+    dotClass: string;
+    to?: string;
+  }> = [
     ...(totalOpenJobs > 0
       ? [
           {
             key: 'jobs',
             numericValue: totalOpenJobs,
             label: copy.statJobsLabel,
+            dotClass: 'bg-primary dark:bg-[#7EB6FF]',
+            to: '/jobs',
           },
         ]
       : []),
@@ -1011,6 +1030,8 @@ export function HomePage({
             key: 'tenders',
             numericValue: totalOpenTenders,
             label: copy.statTendersLabel,
+            dotClass: 'bg-cyan',
+            to: '/tenders',
           },
         ]
       : []),
@@ -1018,6 +1039,7 @@ export function HomePage({
       key: 'districts',
       numericValue: districtsCoveredCount,
       label: copy.statDistrictsLabel,
+      dotClass: 'bg-accent',
     },
   ];
 
@@ -1027,7 +1049,7 @@ export function HomePage({
       <section className="relative overflow-hidden">
         <HeroScene />
 
-        <div className="relative z-10 max-w-[980px] mx-auto px-4 sm:px-6 pt-[28px] sm:pt-[40px] pb-[56px] sm:pb-[72px] text-center">
+        <div className="relative z-10 max-w-[980px] mx-auto px-4 sm:px-6 pt-6 sm:pt-9 pb-8 sm:pb-10 text-center">
           {/* 1) Date greeting pill */}
           <div
             className={`mb-2.5 sm:mb-3 flex justify-center ${
@@ -1076,18 +1098,22 @@ export function HomePage({
             {heroHeadlineText}
           </h1>
 
-          {/* 4) Search bar */}
+          {/* 4) Compact Search Capsule */}
           <form
             onSubmit={handleSearch}
-            className={`glass-pill glass-card-featured mx-auto mb-6 sm:mb-[28px] w-full max-w-[760px] sm:h-16 rounded-2xl sm:rounded-full p-2 sm:px-2 sm:py-1.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-1.5 text-left transition-all ${
+            className={`mx-auto mb-3.5 w-full max-w-[660px] rounded-2xl sm:rounded-full p-1.5 flex flex-col sm:flex-row sm:items-center gap-1.5 text-left transition-all border border-white/90 dark:border-white/15 bg-white/82 dark:bg-[#121A2E]/82 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_10px_28px_-14px_rgba(0,56,168,0.24)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_12px_28px_-14px_rgba(0,0,0,0.7)] sm:h-[52px] ${
               shouldAnimateHero && !reducedMotion ? 'hero-stagger-item hero-delay-2' : ''
             }`}
           >
-            <div className="flex-1 min-w-0 flex items-center gap-2 px-2 min-h-[44px] sm:h-[50px]">
+            <div className="flex-1 min-w-0 flex items-center gap-2 px-3 min-h-[44px] sm:h-[40px]">
               <label htmlFor="hero-job-keyword" className="sr-only">
                 {copy.searchSrLabel}
               </label>
-              <IconPod size="sm" tone="cool" className="rounded-full" icon={Search} />
+              <Search
+                className="w-4 h-4 text-primary dark:text-[#7EB6FF] shrink-0"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
               <input
                 id="hero-job-keyword"
                 type="text"
@@ -1096,20 +1122,20 @@ export function HomePage({
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => setSearchFocused(false)}
                 placeholder={typedPlaceholder}
-                className="w-full min-w-0 min-h-[44px] sm:h-[50px] bg-transparent text-[16px] text-ink placeholder:text-muted focus:outline-none"
+                className="w-full min-w-0 min-h-[44px] sm:h-[40px] bg-transparent text-[15px] text-ink placeholder:text-muted focus:outline-none"
               />
             </div>
 
-            <div className="sm:w-44 min-w-0 flex items-center gap-1.5 px-2 min-h-[44px] sm:h-[50px] rounded-xl sm:rounded-full bg-primary-soft hover:bg-primary-tint transition-colors">
+            <div className="sm:w-40 min-w-0 flex items-center gap-1.5 px-2.5 min-h-[44px] sm:h-[40px] rounded-xl sm:rounded-full bg-primary-soft/80 hover:bg-primary-tint transition-colors">
               <label htmlFor="hero-job-district" className="sr-only">
                 {copy.allNepal}
               </label>
-              <IconPod size="sm" tone="cool" className="rounded-full" icon={MapPin} />
+              <MapPin className="w-4 h-4 text-muted shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <select
                 id="hero-job-district"
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
-                className="w-full min-w-0 min-h-[44px] sm:h-[50px] bg-transparent text-[16px] sm:text-[14px] font-medium text-navy focus:outline-none cursor-pointer"
+                className="w-full min-w-0 min-h-[44px] sm:h-[40px] bg-transparent text-[15px] sm:text-[13.5px] font-medium text-navy focus:outline-none cursor-pointer"
               >
                 <option value="" className="bg-surface text-ink">
                   {copy.allNepal}
@@ -1124,41 +1150,61 @@ export function HomePage({
 
             <button
               type="submit"
-              className="group w-full sm:w-auto min-h-[44px] sm:h-[50px] px-6 rounded-xl sm:rounded-full bg-[linear-gradient(135deg,#0B4AC9_0%,#0038A8_58%,#051367_100%)] hover:brightness-105 hover:-translate-y-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_6px_18px_rgba(0,56,168,0.32)] active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 text-on-primary text-[16px] font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer"
+              className="group w-full sm:w-auto min-h-[44px] sm:min-h-0 sm:h-[40px] px-5 rounded-xl sm:rounded-full bg-[linear-gradient(135deg,#0B4AC9_0%,#0038A8_58%,#051367_100%)] hover:brightness-105 hover:-translate-y-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_6px_18px_rgba(0,56,168,0.32)] active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 text-on-primary text-[13.5px] font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer"
             >
               <span>{copy.searchButton}</span>
               <ArrowRight
-                className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+                className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
                 strokeWidth={2}
                 aria-hidden="true"
               />
             </button>
           </form>
 
-          {/* 5) Live Stats Row */}
+          {/* 5) Compact Floating Micro-Stats Capsule */}
           <div
-            className={`glass-card-featured rounded-2xl px-4 py-3.5 sm:px-6 sm:py-4 mx-auto max-w-2xl grid grid-cols-3 divide-x divide-primary-line sm:divide-x-0 sm:flex sm:flex-nowrap sm:items-center sm:justify-center sm:gap-x-[24px] ${
+            className={`glass-card-featured w-full sm:w-fit max-w-full mx-auto rounded-2xl sm:rounded-full px-2 sm:px-5 py-2 grid grid-cols-3 divide-x divide-primary-line sm:divide-x-0 sm:inline-flex sm:flex-nowrap sm:items-center sm:justify-center sm:gap-4 md:gap-5 ${
               shouldAnimateHero && !reducedMotion ? 'hero-stagger-item hero-delay-3' : ''
             }`}
           >
-            {heroStats.map((stat, idx) => (
-              <React.Fragment key={stat.key}>
-                {idx > 0 && (
-                  <span
-                    aria-hidden="true"
-                    className="hidden sm:block h-8 w-px bg-primary-line shrink-0"
-                  />
-                )}
-                <div className="px-1.5 sm:px-0 text-center">
-                  <div className="font-heading font-semibold text-[24px] sm:text-[28px] leading-tight text-navy tabular-nums">
-                    <CountUpNumber target={stat.numericValue} lang={lang} />
-                  </div>
-                  <div className="text-[13px] sm:text-[14px] text-muted mt-1 leading-[1.35] sm:whitespace-nowrap">
+            {heroStats.map((stat, idx) => {
+              const inner = (
+                <>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${stat.dotClass}`} aria-hidden="true" />
+                    <span className="font-heading font-bold text-sm sm:text-[14.5px] leading-none text-navy dark:text-[#F1F5FF] tabular-nums">
+                      <CountUpNumber target={stat.numericValue} lang={lang} />
+                    </span>
+                  </span>
+                  <span className="text-[10.5px] sm:text-xs text-muted leading-tight sm:whitespace-nowrap">
                     {stat.label}
-                  </div>
-                </div>
-              </React.Fragment>
-            ))}
+                  </span>
+                </>
+              );
+
+              return (
+                <React.Fragment key={stat.key}>
+                  {idx > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="hidden sm:block h-3.5 w-px bg-primary-line shrink-0"
+                    />
+                  )}
+                  {stat.to ? (
+                    <Link
+                      to={stat.to}
+                      className="px-1 sm:px-0 flex flex-col sm:inline-flex sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-center hover:underline underline-offset-2"
+                    >
+                      {inner}
+                    </Link>
+                  ) : (
+                    <div className="px-1 sm:px-0 flex flex-col sm:inline-flex sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-center">
+                      {inner}
+                    </div>
+                  )}
+                </React.Fragment>
+              );
+            })}
           </div>
         </div>
       </section>
