@@ -122,9 +122,9 @@ export function JobStickyBars({
                       placement: 'main',
                     })
                   }
-                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98]"
+                  className="btn-apply !min-h-[40px] !py-1.5 !px-4 group"
                 >
-                  <Send className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <Send className="w-[15px] h-[15px] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" strokeWidth={2} aria-hidden="true" />
                   <span>{copy.applyNow}</span>
                 </a>
               ) : isSkilledField ? (
@@ -209,9 +209,9 @@ export function JobStickyBars({
                 <button
                   type="button"
                   onClick={onScrollToApply}
-                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer"
+                  className="btn-apply !min-h-[40px] !py-1.5 !px-4 group"
                 >
-                  <Send className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <Send className="w-[15px] h-[15px] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" strokeWidth={2} aria-hidden="true" />
                   <span>{copy.applyNow}</span>
                 </button>
               )}

@@ -1,18 +1,34 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import {
+  Award,
+  Banknote,
+  Bookmark,
+  Briefcase,
+  Building2,
   Check,
+  Clock,
+  Code2,
   Copy,
-  Heart,
+  Globe,
+  GraduationCap,
+  HardHat,
+  Landmark,
+  MapPin,
   Printer,
   Send,
   Share2,
   ShieldCheck,
+  Stethoscope,
+  TrendingUp,
+  UserCheck,
+  Users,
+  Utensils,
   Zap,
+  type LucideIcon,
 } from 'lucide-react';
-import type { Job } from '../../types/portal';
+import type { Job, JobCategory } from '../../types/portal';
 import { Link } from '../../lib/router';
 import { SITE_COPY, type SiteLanguage } from '../../lib/i18n';
-import { JobCategoryIcon } from '../../lib/domainIcons';
 import {
   extractSkilledFieldBenefits,
   formatSkilledFieldPay,
@@ -22,6 +38,7 @@ import {
 } from '../../lib/skilledField';
 import { CompanyLogo } from '../CompanyLogo';
 import { DhakaPatternOverlay } from '../DhakaPattern';
+import { IconPod } from '../ui/icon-pod';
 import { trackJobApplyClick, trackJobShareClick } from '../../lib/analytics';
 
 export function WhatsAppIcon() {
@@ -68,6 +85,34 @@ export function FacebookIcon() {
       <path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.6c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.4H7.5v3.2h2.7V21h3.3Z" />
     </svg>
   );
+}
+
+function getCategoryPillSpec(category: JobCategory): {
+  Icon: LucideIcon;
+  tone: 'cool' | 'energy' | 'warm';
+} {
+  switch (category) {
+    case 'IT':
+      return { Icon: Code2, tone: 'energy' };
+    case 'Banking & Finance':
+      return { Icon: Landmark, tone: 'cool' };
+    case 'NGO/INGO':
+      return { Icon: Globe, tone: 'cool' };
+    case 'Government':
+      return { Icon: Building2, tone: 'cool' };
+    case 'Health':
+      return { Icon: Stethoscope, tone: 'energy' };
+    case 'Education':
+      return { Icon: GraduationCap, tone: 'warm' };
+    case 'Engineering':
+      return { Icon: HardHat, tone: 'warm' };
+    case 'Hospitality':
+      return { Icon: Utensils, tone: 'warm' };
+    case 'Sales & Marketing':
+      return { Icon: TrendingUp, tone: 'cool' };
+    default:
+      return { Icon: Briefcase, tone: 'cool' };
+  }
 }
 
 interface DualDateValue {
@@ -144,26 +189,14 @@ export function JobDetailHeader({
   const copy = SITE_COPY[lang].jobDetail;
   const common = SITE_COPY[lang].common;
 
-  const [trustOpen, setTrustOpen] = useState(false);
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
-  const trustWrapperRef = useRef<HTMLDivElement | null>(null);
   const shareWrapperRef = useRef<HTMLDivElement | null>(null);
-  const pointerDownRef = useRef(false);
-  const trustPopoverId = useId();
   const shareMenuId = useId();
 
   useEffect(() => {
-    if (!trustOpen && !shareMenuOpen) return;
+    if (!shareMenuOpen) return;
     const onDocPointerDown = (e: MouseEvent) => {
       if (
-        trustOpen &&
-        trustWrapperRef.current &&
-        !trustWrapperRef.current.contains(e.target as Node)
-      ) {
-        setTrustOpen(false);
-      }
-      if (
-        shareMenuOpen &&
         shareWrapperRef.current &&
         !shareWrapperRef.current.contains(e.target as Node)
       ) {
@@ -172,7 +205,6 @@ export function JobDetailHeader({
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setTrustOpen(false);
         setShareMenuOpen(false);
       }
     };
@@ -182,7 +214,7 @@ export function JobDetailHeader({
       document.removeEventListener('mousedown', onDocPointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [trustOpen, shareMenuOpen]);
+  }, [shareMenuOpen]);
 
   const handleShareButtonClick = () => {
     if (
@@ -202,69 +234,71 @@ export function JobDetailHeader({
       : Boolean(safeApplyUrl || job.howToApply?.trim()));
   const barFillClass = expired
     ? 'bg-rose-500'
-    : daysLeft <= 7
-      ? 'bg-[#F5A623]'
-      : 'bg-primary';
+    : daysLeft <= 3
+      ? 'bg-[linear-gradient(90deg,#FE8F17_0%,#FF6B00_100%)]'
+      : 'bg-[linear-gradient(90deg,#0038A8_0%,#00C6FF_100%)]';
   const countdownTextClass = expired
-    ? 'text-rose-700'
+    ? 'text-rose-700 dark:text-rose-300'
     : daysLeft <= 7
-      ? 'text-[#9A5B00]'
+      ? 'text-[#B84A00] dark:text-[#FFB830]'
       : 'text-muted';
 
+  const { Icon: CatIcon, tone: catTone } = getCategoryPillSpec(job.category);
+
   return (
-    <header className="relative rounded-2xl border border-primary-line bg-[linear-gradient(180deg,#F5F9FF_0%,#FFFFFF_55%,#FFFFFF_100%)] shadow-[0_4px_20px_rgba(0,1,94,0.06)] p-6 sm:p-8">
-      {/* Subtle PageHeader-style Dhaka + Himalayan ridge backdrop */}
+    <header className="relative overflow-hidden rounded-2xl glass-card-featured p-6 sm:p-8">
+      {/* Tapered top edge hairline sheen */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px w-3/4 mx-auto bg-[linear-gradient(90deg,transparent_0%,#00C6FF_30%,#0038A8_55%,#FE8F17_80%,transparent_100%)] opacity-80"
+      />
+
+      {/* Ambient radial color pools + masked delicate Dhaka motif */}
       <div
         aria-hidden="true"
         className="pointer-events-none select-none absolute inset-0 overflow-hidden rounded-2xl"
       >
-        <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.05]" />
-        <svg
-          viewBox="0 0 1200 72"
-          preserveAspectRatio="none"
-          className="absolute inset-x-0 bottom-0 w-full h-11 sm:h-14 opacity-45"
-        >
-          <path
-            d="M0 72V54L120 34L245 48L395 20L540 44L690 16L845 42L995 24L1115 44L1200 30V72H0Z"
-            fill="#DCEBFA"
-          />
-          <path
-            d="M0 72V62L165 46L330 58L505 36L680 54L860 34L1040 54L1200 42V72H0Z"
-            fill="var(--color-primary-soft)"
-          />
-        </svg>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_52%_48%_at_8%_10%,rgba(0,56,168,0.09)_0%,transparent_68%),radial-gradient(ellipse_48%_44%_at_92%_12%,rgba(0,198,255,0.12)_0%,transparent_68%),radial-gradient(ellipse_46%_42%_at_90%_90%,rgba(254,143,23,0.09)_0%,transparent_70%)] dark:bg-[radial-gradient(ellipse_52%_48%_at_8%_10%,rgba(0,56,168,0.24)_0%,transparent_68%),radial-gradient(ellipse_48%_44%_at_92%_12%,rgba(0,198,255,0.16)_0%,transparent_68%),radial-gradient(ellipse_46%_42%_at_90%_90%,rgba(254,143,23,0.12)_0%,transparent_70%)]" />
+        <DhakaPatternOverlay
+          stroke="#0038A8"
+          className="opacity-[0.035] dark:opacity-[0.04] [mask-image:linear-gradient(to_bottom,black_35%,transparent_100%)]"
+        />
       </div>
 
       <div className="relative z-10 flex flex-col md:flex-row md:items-stretch gap-6 md:gap-7">
-        {/* Left Column: Category tag, Logo + Title + Company, Trust/Status row, Info chips */}
+        {/* Left Column: Creative Category pill, Logo + Title + Company, Status row, Frosted Info Tiles */}
         <div className="flex-1 min-w-0 flex flex-col justify-between space-y-4">
           <div className="space-y-4">
-            {/* Single Category link tag above the title */}
+            {/* Creative frosted glass category pill */}
             <div>
               <Link
                 to={categoryPath}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-text transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                className="inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-white/75 dark:bg-[#16213A]/75 border border-primary-line shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-none hover:border-primary/40 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
               >
-                <JobCategoryIcon category={job.category} size={16} />
-                <span>{translatedCategory}</span>
+                <IconPod size="xs" tone={catTone} icon={CatIcon} />
+                <span className="font-heading font-bold text-[11.5px] tracking-wide text-primary dark:text-[#7EB6FF]">
+                  {translatedCategory}
+                </span>
               </Link>
             </div>
 
-            {/* Logo (72px on sm+, hidden for Kaam jobs), H1, Company name */}
+            {/* Logo (white frosted frame), H1, Company name */}
             {(() => {
               const isKaam = isSkilledFieldJob(job);
               return (
                 <div className="flex items-start gap-4 sm:gap-5">
                   {!isKaam && (
-                    <CompanyLogo
-                      company={job.company}
-                      logoUrl={job.logoUrl}
-                      size="lg"
-                      className="!w-16 !h-16 sm:!w-[72px] sm:!h-[72px]"
-                    />
+                    <div className="rounded-2xl p-1.5 bg-white border border-white/90 shadow-sm shrink-0">
+                      <CompanyLogo
+                        company={job.company}
+                        logoUrl={job.logoUrl}
+                        size="lg"
+                        className="!w-14 !h-14 sm:!w-16 sm:!h-16 !border-0"
+                      />
+                    </div>
                   )}
                   <div className="min-w-0 flex-1 space-y-1.5 pt-0.5">
-                    <h1 className="font-heading text-2xl sm:text-3xl font-bold text-primary-text leading-snug text-balance break-words">
+                    <h1 className="font-heading text-2xl sm:text-3xl font-bold text-navy dark:text-[#F1F5FF] leading-snug text-balance break-words">
                       {job.title}
                     </h1>
                     <div className="flex flex-wrap items-center gap-2 min-w-0">
@@ -272,7 +306,7 @@ export function JobDetailHeader({
                         {job.company}
                       </p>
                       {isKaam && job.panVerified === true && (
-                        <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[#E8F8EE] text-[#146C3B] border border-[#CBEAD7] whitespace-nowrap shrink-0">
+                        <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[#E8F8EE] dark:bg-emerald-500/15 text-[#146C3B] dark:text-emerald-300 border border-[#CBEAD7] dark:border-emerald-500/35 whitespace-nowrap shrink-0">
                           <ShieldCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
                           <span>{copy.panVerifiedBadge}</span>
                         </span>
@@ -283,89 +317,38 @@ export function JobDetailHeader({
               );
             })()}
 
-            {/* Trust chip + Status chips + Posted / Updated timestamps */}
+            {/* Status chips + Posted / Updated timestamps */}
             <div className="flex flex-wrap items-center gap-2 pt-0.5">
-              <div
-                ref={trustWrapperRef}
-                className="relative"
-                onBlur={(e) => {
-                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-                    setTrustOpen(false);
-                  }
-                }}
-              >
-                <button
-                  type="button"
-                  aria-expanded={trustOpen}
-                  aria-controls={trustPopoverId}
-                  onMouseDown={() => {
-                    pointerDownRef.current = true;
-                  }}
-                  onFocus={() => {
-                    if (!pointerDownRef.current) {
-                      setTrustOpen(true);
-                    }
-                  }}
-                  onClick={() => {
-                    pointerDownRef.current = false;
-                    setTrustOpen((prev) => !prev);
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold bg-[#E8F8EE] text-[#146C3B] border border-[#CBEAD7] hover:bg-[#DCF3E5] transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#146C3B] focus-visible:outline-offset-2"
-                >
-                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-                  <span>{copy.reviewedByBadge}</span>
-                </button>
-
-                {trustOpen && (
-                  <div
-                    id={trustPopoverId}
-                    role="dialog"
-                    aria-label={copy.reviewedByBadge}
-                    className="absolute left-0 top-full mt-2 z-30 w-72 max-w-[calc(100vw-3rem)] rounded-xl border border-[#CBEAD7] bg-surface p-3.5 text-xs leading-relaxed text-ink shadow-lg"
-                  >
-                    {copy.reviewedByPopover}
-                  </div>
-                )}
-              </div>
-
               {isSkilledFieldJob(job) && !expired && isSkilledFieldUrgent(job) && (
-                <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold bg-[#FEF3DC] text-[#9A5B00] border border-[#F5A623]/50 whitespace-nowrap">
+                <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold bg-[#FEF3DC] dark:bg-amber-500/20 text-[#9A5B00] dark:text-[#FFB830] border border-[#F5A623]/50 whitespace-nowrap">
                   <Zap className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
                   <span>{copy.startNowBadge}</span>
                 </span>
               )}
 
               {fresh && (
-                <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold bg-primary-soft text-primary-text whitespace-nowrap">
+                <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold bg-primary-soft text-primary dark:text-[#7EB6FF] border border-primary-line whitespace-nowrap">
                   {copy.newBadge}
                 </span>
               )}
 
               {expired ? (
-                <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold bg-rose-50 text-rose-700 whitespace-nowrap">
+                <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 whitespace-nowrap">
                   {copy.expiredBadge}
                 </span>
               ) : showOpenUntilFilled ? (
                 <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-primary-soft border border-primary-line text-muted whitespace-nowrap">
                   {copy.openUntilFilled}
                 </span>
-              ) : (
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums whitespace-nowrap ${
-                    daysLeft <= 7
-                      ? 'bg-[#FEF3DC] text-[#9A5B00]'
-                      : 'bg-primary-soft border border-primary-line text-muted'
-                  }`}
-                >
-                  {daysLeft <= 7 && (
-                    <span
-                      aria-hidden="true"
-                      className="closing-soon-dot w-1.5 h-1.5 rounded-full bg-[#9A5B00] shrink-0"
-                    />
-                  )}
+              ) : daysLeft <= 7 ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums whitespace-nowrap bg-[rgba(254,143,23,0.16)] text-[#8A3B00] dark:text-[#FFB830] border border-[rgba(254,143,23,0.3)]">
+                  <span
+                    aria-hidden="true"
+                    className="closing-soon-dot w-1.5 h-1.5 rounded-full bg-[#B84A00] dark:bg-[#FFB830] shrink-0"
+                  />
                   <span>{daysLeftChipLabel}</span>
                 </span>
-              )}
+              ) : null}
 
               <time
                 dateTime={job.publishedAt}
@@ -387,7 +370,7 @@ export function JobDetailHeader({
             </div>
           </div>
 
-          {/* Key Facts Grid: Location, Salary, Job type, Experience (years · level), Openings, Gender */}
+          {/* Key Facts Frosted Micro-Tiles */}
           {(() => {
             const expYears = job.experienceYears?.trim() || '';
             const expLevel = hasExperience ? translatedExperience : '';
@@ -403,24 +386,30 @@ export function JobDetailHeader({
                 ? formatSkilledFieldPay(job, lang)
                 : rawSalary;
 
-            const facts: Array<{ label: string; value: string; tabular?: boolean }> = [];
+            const facts: Array<{
+              label: string;
+              value: string;
+              Icon: LucideIcon;
+              tone: 'cool' | 'warm';
+              tabular?: boolean;
+            }> = [];
             if (fullLocationLabel && fullLocationLabel !== 'Not specified') {
-              facts.push({ label: copy.factLocation, value: fullLocationLabel });
+              facts.push({ label: copy.factLocation, value: fullLocationLabel, Icon: MapPin, tone: 'cool' });
             }
             if (salary && salary !== 'Not specified') {
-              facts.push({ label: copy.factSalary, value: salary, tabular: true });
+              facts.push({ label: copy.factSalary, value: salary, Icon: Banknote, tone: 'warm', tabular: true });
             }
             if (translatedJobType && translatedJobType !== 'Not specified') {
-              facts.push({ label: copy.factJobType, value: translatedJobType });
+              facts.push({ label: copy.factJobType, value: translatedJobType, Icon: Clock, tone: 'cool' });
             }
             if (expValue && expValue !== 'Not specified') {
-              facts.push({ label: copy.factExperience, value: expValue });
+              facts.push({ label: copy.factExperience, value: expValue, Icon: Award, tone: 'warm' });
             }
             if (openings && openings !== 'Not specified') {
-              facts.push({ label: copy.factOpenings, value: openings, tabular: true });
+              facts.push({ label: copy.factOpenings, value: openings, Icon: Users, tone: 'cool', tabular: true });
             }
             if (gender && gender !== 'Not specified') {
-              facts.push({ label: copy.factGender, value: gender });
+              facts.push({ label: copy.factGender, value: gender, Icon: UserCheck, tone: 'cool' });
             }
 
             if (facts.length === 0) return null;
@@ -429,22 +418,25 @@ export function JobDetailHeader({
                 {facts.map((fact) => (
                   <div
                     key={fact.label}
-                    className="rounded-xl border border-primary-line bg-primary-soft/85 px-3 py-2 min-w-0"
+                    className="rounded-xl px-3 py-2.5 border border-primary-line/80 bg-white/55 dark:bg-white/[0.04] flex items-center gap-2.5 min-w-0"
                   >
-                    <dt
-                      className={`text-[11px] font-medium text-muted truncate ${
-                        lang === 'ne' ? 'leading-[1.45]' : 'leading-tight'
-                      }`}
-                    >
-                      {fact.label}
-                    </dt>
-                    <dd
-                      className={`mt-0.5 text-xs sm:text-sm font-semibold text-ink break-words ${
-                        fact.tabular ? 'tabular-nums' : ''
-                      } ${lang === 'ne' ? 'leading-[1.45]' : 'leading-snug'}`}
-                    >
-                      {fact.value}
-                    </dd>
+                    <IconPod size="sm" tone={fact.tone} icon={fact.Icon} />
+                    <div className="min-w-0 flex-1">
+                      <dt
+                        className={`text-[10.5px] uppercase tracking-wider text-muted font-medium truncate ${
+                          lang === 'ne' ? 'normal-case tracking-normal leading-[1.45]' : 'leading-tight'
+                        }`}
+                      >
+                        {fact.label}
+                      </dt>
+                      <dd
+                        className={`mt-0.5 text-[13px] font-semibold text-navy dark:text-[#F1F5FF] break-words ${
+                          fact.tabular ? 'tabular-nums' : ''
+                        } ${lang === 'ne' ? 'leading-[1.45]' : 'leading-snug'}`}
+                      >
+                        {fact.value}
+                      </dd>
+                    </div>
                   </div>
                 ))}
               </dl>
@@ -463,11 +455,11 @@ export function JobDetailHeader({
                     {benefits.map((key) => (
                       <span
                         key={key}
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 bg-primary-soft border border-[#C5DDF7] text-xs font-semibold text-primary-text ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 bg-primary-soft border border-primary-line text-xs font-semibold text-primary-text ${
                           lang === 'ne' ? 'leading-[1.4]' : ''
                         }`}
                       >
-                        <Check className="w-3.5 h-3.5 text-primary shrink-0" strokeWidth={2.25} aria-hidden="true" />
+                        <Check className="w-3.5 h-3.5 text-primary dark:text-[#7EB6FF] shrink-0" strokeWidth={2.25} aria-hidden="true" />
                         <span>{benefitLabels[key][lang]}</span>
                       </span>
                     ))}
@@ -488,12 +480,12 @@ export function JobDetailHeader({
                 {copy.applicationDeadlineLabel}
               </p>
               {showOpenUntilFilled ? (
-                <p className="font-heading text-lg font-bold text-primary-text">
+                <p className="font-heading text-lg font-bold text-navy dark:text-[#F1F5FF]">
                   {copy.openUntilFilled}
                 </p>
               ) : (
                 <div className="space-y-0.5">
-                  <p className="font-heading text-lg font-bold text-primary-text tabular-nums">
+                  <p className="font-heading text-lg font-bold text-navy dark:text-[#F1F5FF] tabular-nums">
                     {deadlineDual.primary}
                   </p>
                   {deadlineDual.secondary && (
@@ -509,7 +501,7 @@ export function JobDetailHeader({
               <div className="space-y-1.5">
                 <div
                   aria-hidden="true"
-                  className="h-1.5 w-full rounded-full bg-[#E2ECF7] overflow-hidden"
+                  className="h-1.5 w-full rounded-full bg-primary-line/80 overflow-hidden"
                 >
                   <div
                     className={`h-full rounded-full countdown-bar-fill ${barFillClass}`}
@@ -538,18 +530,26 @@ export function JobDetailHeader({
                       placement: 'main',
                     })
                   }
-                  className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
+                  className="btn-apply w-full group focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                 >
-                  <Send className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <Send
+                    className="w-[15px] h-[15px] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
                   <span>{copy.applyNow}</span>
                 </a>
               ) : (
                 <button
                   type="button"
                   onClick={onScrollToApply}
-                  className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
+                  className="btn-apply w-full group focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                 >
-                  <Send className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <Send
+                    className="w-[15px] h-[15px] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
                   <span>{copy.applyNow}</span>
                 </button>
               )
@@ -564,17 +564,17 @@ export function JobDetailHeader({
                 type="button"
                 aria-pressed={saved}
                 onClick={onToggleSave}
-                className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl border text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
+                className={`inline-flex items-center justify-center gap-2 min-h-[44px] h-10 px-3.5 rounded-xl border text-sm whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
                   saved
-                    ? 'bg-primary-soft border-primary text-primary-text'
-                    : 'bg-surface border-primary-line hover:border-primary hover:bg-primary-soft text-ink'
+                    ? 'bg-[linear-gradient(135deg,#FFB830_0%,#FE8F17_100%)] border-[#FE8F17] text-[#00015E] font-bold shadow-sm'
+                    : 'bg-[rgba(254,143,23,0.08)] dark:bg-[rgba(254,143,23,0.10)] border-[rgba(254,143,23,0.36)] text-[#8A3B00] dark:text-[#FFB830] hover:bg-[rgba(254,143,23,0.16)] hover:border-[rgba(254,143,23,0.60)] font-semibold'
                 }`}
               >
-                <Heart
-                  className={`w-4 h-4 shrink-0 ${
-                    saved ? 'fill-primary text-primary' : 'text-muted'
+                <Bookmark
+                  className={`w-[15px] h-[15px] shrink-0 ${
+                    saved ? 'fill-current text-[#00015E]' : 'text-[#D96800] dark:text-[#FFB830]'
                   }`}
-                  strokeWidth={1.75}
+                  strokeWidth={1.85}
                   aria-hidden="true"
                 />
                 <span>{saved ? copy.savedJob : copy.saveJob}</span>
@@ -587,10 +587,22 @@ export function JobDetailHeader({
                   aria-haspopup="menu"
                   aria-controls={shareMenuId}
                   onClick={handleShareButtonClick}
-                  className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-surface border border-primary-line hover:border-primary hover:bg-primary-soft text-ink text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                  className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] h-10 px-3.5 rounded-xl border bg-[rgba(0,198,255,0.08)] dark:bg-[rgba(0,198,255,0.12)] border-[rgba(0,112,243,0.28)] dark:border-[rgba(0,198,255,0.32)] text-[#0038A8] dark:text-[#7CC8FF] hover:bg-[rgba(0,198,255,0.16)] hover:border-[rgba(0,56,168,0.48)] text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                 >
-                  <Share2 className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                  <span>{copy.shareBtn}</span>
+                  {copied ? (
+                    <Check
+                      className="w-[15px] h-[15px] text-emerald-700 dark:text-emerald-400 shrink-0"
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Share2
+                      className="w-[15px] h-[15px] shrink-0"
+                      strokeWidth={1.85}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{copied ? common.linkCopied : copy.shareBtn}</span>
                 </button>
 
                 {shareMenuOpen && (
@@ -598,7 +610,7 @@ export function JobDetailHeader({
                     id={shareMenuId}
                     role="menu"
                     aria-label={copy.shareMenuAria}
-                    className="absolute right-0 top-full mt-2 z-30 w-52 max-w-[calc(100vw-3rem)] rounded-xl border border-primary-line bg-surface p-1.5 shadow-lg space-y-0.5"
+                    className="absolute right-0 top-full mt-2 z-30 w-52 max-w-[calc(100vw-3rem)] rounded-xl glass-modal p-1.5 space-y-0.5"
                   >
                     <a
                       role="menuitem"
@@ -616,7 +628,7 @@ export function JobDetailHeader({
                       }}
                       className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-ink hover:bg-primary-soft hover:text-primary-text transition-colors"
                     >
-                      <span className="text-emerald-700 shrink-0">
+                      <span className="text-emerald-700 dark:text-emerald-400 shrink-0">
                         <WhatsAppIcon />
                       </span>
                       <span>{common.whatsapp}</span>
@@ -636,7 +648,7 @@ export function JobDetailHeader({
                       }}
                       className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-ink hover:bg-primary-soft hover:text-primary-text transition-colors"
                     >
-                      <span className="text-violet-800 shrink-0">
+                      <span className="text-violet-800 dark:text-violet-300 shrink-0">
                         <ViberIcon />
                       </span>
                       <span>{common.viber}</span>
@@ -658,7 +670,7 @@ export function JobDetailHeader({
                       }}
                       className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-ink hover:bg-primary-soft hover:text-primary-text transition-colors"
                     >
-                      <span className="text-primary-text shrink-0">
+                      <span className="text-primary dark:text-[#7EB6FF] shrink-0">
                         <FacebookIcon />
                       </span>
                       <span>{common.facebook}</span>
@@ -674,13 +686,13 @@ export function JobDetailHeader({
                     >
                       {copied ? (
                         <Check
-                          className="w-4 h-4 text-emerald-700 shrink-0"
+                          className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0"
                           strokeWidth={1.75}
                           aria-hidden="true"
                         />
                       ) : (
                         <Copy
-                          className="w-4 h-4 text-primary shrink-0"
+                          className="w-4 h-4 text-primary dark:text-[#7EB6FF] shrink-0"
                           strokeWidth={1.75}
                           aria-hidden="true"
                         />

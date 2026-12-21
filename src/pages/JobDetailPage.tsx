@@ -53,7 +53,6 @@ import {
   useSiteLanguage,
 } from '../lib/i18n';
 import { districtToSlug, jobCategoryToSlug, slugToDistrict } from '../lib/landingData';
-import { JobCategoryIcon } from '../lib/domainIcons';
 import { JobCard } from '../components/JobCard';
 import { FormattedText } from '../lib/richText';
 import { AdSlot, useAdConfig } from '../components/AdSlot';
@@ -754,8 +753,8 @@ export function JobDetailPage({
                       style={{ scrollMarginTop: `${sectionScrollMarginTopPx}px` }}
                       className="space-y-4"
                     >
-                      <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-ink">
-                        <IconPod size="md" tone="cool" icon={FileText} />
+                      <h2 className="group flex items-center gap-2.5 font-heading text-xl font-bold text-navy dark:text-[#F1F5FF]">
+                        <IconPod size="sm" tone="cool" icon={FileText} />
                         <span>{copy.jobDescriptionHeading}</span>
                       </h2>
                       <FormattedText text={publicDescription} variant="article" />
@@ -770,8 +769,8 @@ export function JobDetailPage({
                         hasDescription ? 'pt-6 border-t border-primary-line' : ''
                       }`}
                     >
-                      <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-ink">
-                        <IconPod size="md" tone="cool" icon={ListChecks} />
+                      <h2 className="group flex items-center gap-2.5 font-heading text-xl font-bold text-navy dark:text-[#F1F5FF]">
+                        <IconPod size="sm" tone="cool" icon={ListChecks} />
                         <span>{copy.requirementsHeading}</span>
                       </h2>
                       <JobRequirementsBlock
@@ -1115,151 +1114,175 @@ export function JobDetailPage({
                 })()
               )}
 
-              {/* How to Apply Card */}
+              {/* Card 1: How to Apply (Application Steps ONLY) */}
               {hasApplyInfo && (
                 <RevealSection>
-                  <section
-                    id="how-to-apply"
-                    style={{ scrollMarginTop: `${sectionScrollMarginTopPx}px` }}
-                    className="bg-primary-soft rounded-2xl border border-primary-line p-6 sm:p-8 space-y-5"
-                  >
-                    <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-primary-text">
-                      <IconPod size="md" tone="cool" icon={Send} />
-                      <span>{copy.howToApplyHeading}</span>
-                    </h2>
+                  <div className="space-y-5">
+                    <section
+                      id="how-to-apply"
+                      style={{ scrollMarginTop: `${sectionScrollMarginTopPx}px` }}
+                      className="glass-card rounded-2xl p-6 sm:p-8 space-y-5"
+                    >
+                      <h2 className="group flex items-center gap-2.5 font-heading text-[18px] font-bold text-navy dark:text-[#F1F5FF]">
+                        <IconPod size="sm" tone="cool" icon={Send} />
+                        <span>{copy.howToApplyHeading}</span>
+                      </h2>
 
-                    {publicHowToApply ? (
-                      <FormattedText text={publicHowToApply} variant="article" />
-                    ) : safeApplyUrl ? (
-                      <p className="max-w-[72ch] text-[16px] sm:text-[17px] leading-[1.75] [html[lang='ne']_&]:leading-[1.9] text-ink">
-                        {copy.applyDirectHint}
-                      </p>
-                    ) : null}
+                      {publicHowToApply ? (
+                        <FormattedText text={publicHowToApply} variant="article" />
+                      ) : safeApplyUrl ? (
+                        <p className="max-w-[72ch] text-[16px] sm:text-[17px] leading-[1.75] [html[lang='ne']_&]:leading-[1.9] text-ink">
+                          {copy.applyDirectHint}
+                        </p>
+                      ) : null}
 
-                    {!expired && safeApplyUrl && (
-                      <div className="flex flex-wrap gap-3">
-                        <a
-                          href={safeApplyUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() =>
-                            trackJobApplyClick({
-                              jobSlug: job.slug,
-                              category: job.category,
-                              location: job.location,
-                              placement: 'main',
-                            })
-                          }
-                          className="btn-primary bg-primary-dark hover:bg-primary"
-                        >
-                          <ExternalLink className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                          <span>{copy.applyOnline}</span>
-                        </a>
-                      </div>
-                    )}
-
-                    {(job.referenceNumber ||
-                      (job.documentLinks && job.documentLinks.length > 0) ||
-                      (job.sourceUrl &&
-                        /^https?:\/\//i.test(job.sourceUrl) &&
-                        job.sourceUrl !== safeApplyUrl)) && (
-                      <div className="rounded-xl border border-primary-line bg-surface p-4 space-y-3">
-                        {job.referenceNumber && (
-                          <p className="text-xs sm:text-sm font-semibold text-primary-text break-words">
-                            {common.referenceNumberPrefix}{' '}
-                            <span className="font-mono text-ink">{job.referenceNumber}</span>
-                          </p>
-                        )}
-                        {job.documentLinks && job.documentLinks.length > 0 && (
-                          <div className="space-y-1.5">
-                            <p className="text-xs font-semibold text-ink">
-                              {common.documentsHeading}
-                            </p>
-                            <ul className="space-y-1.5">
-                              {job.documentLinks
-                                .filter((d) => /^(https?:\/\/|mailto:)/i.test(d.url))
-                                .map((docItem, idx) => (
-                                  <li key={idx} className="min-w-0">
-                                    <a
-                                      href={docItem.url}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="inline-flex items-start gap-1.5 text-xs sm:text-sm font-medium text-primary hover:text-primary-text underline underline-offset-2 break-all"
-                                    >
-                                      <ExternalLink
-                                        className="w-3.5 h-3.5 shrink-0 mt-1"
-                                        strokeWidth={1.75}
-                                        aria-hidden="true"
-                                      />
-                                      <span>
-                                        {docItem.label || docItem.url}
-                                        {docItem.doc_type && docItem.doc_type !== 'other'
-                                          ? ` (${docItem.doc_type.toUpperCase()})`
-                                          : ''}
-                                      </span>
-                                    </a>
-                                  </li>
-                                ))}
-                            </ul>
-                          </div>
-                        )}
-                        {job.sourceUrl &&
-                          /^https?:\/\//i.test(job.sourceUrl) &&
-                          job.sourceUrl !== safeApplyUrl && (
-                            <p className="text-xs text-muted break-all">
-                              {common.officialSourceLabel}:{' '}
-                              <a
-                                href={job.sourceUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="font-medium text-primary hover:underline"
-                              >
-                                {job.sourceUrl}
-                              </a>
-                            </p>
-                          )}
-                      </div>
-                    )}
-
-                    <div className="border-t border-primary-line pt-4 space-y-3 max-w-[72ch]">
-                      {!isSkilledField && (
-                        <ol className="list-decimal pl-5 space-y-1.5 text-sm sm:text-base text-ink leading-relaxed">
-                          <li>
-                            {copy.applyHelperPrepPrefix}
-                            <Link
-                              to="/resume-builder"
-                              className="font-semibold text-primary-text underline underline-offset-2 hover:text-primary"
-                            >
-                              {copy.applyHelperPrepLink}
-                            </Link>
-                            {copy.applyHelperPrepSuffix}
-                          </li>
-                          <li>{copy.applyHelperStep2}</li>
-                          <li>{copy.applyHelperStep3}</li>
-                        </ol>
+                      {!expired && safeApplyUrl && (
+                        <div className="flex flex-wrap gap-3">
+                          <a
+                            href={safeApplyUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() =>
+                              trackJobApplyClick({
+                                jobSlug: job.slug,
+                                category: job.category,
+                                location: job.location,
+                                placement: 'main',
+                              })
+                            }
+                            className="btn-apply group"
+                          >
+                            <ExternalLink className="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" strokeWidth={2} aria-hidden="true" />
+                            <span>{copy.applyOnline}</span>
+                          </a>
+                        </div>
                       )}
 
-                      <div className="flex flex-wrap items-center justify-between gap-3">
-                        <p className="flex items-start gap-2.5 text-xs sm:text-sm text-muted leading-relaxed">
-                          <ShieldCheck
-                            className="w-4 h-4 text-primary shrink-0 mt-0.5"
+                      {(job.referenceNumber ||
+                        (job.documentLinks && job.documentLinks.length > 0) ||
+                        (job.sourceUrl &&
+                          /^https?:\/\//i.test(job.sourceUrl) &&
+                          job.sourceUrl !== safeApplyUrl)) && (
+                        <div className="rounded-xl border border-primary-line bg-surface p-4 space-y-3">
+                          {job.referenceNumber && (
+                            <p className="text-xs sm:text-sm font-semibold text-primary-text break-words">
+                              {common.referenceNumberPrefix}{' '}
+                              <span className="font-mono text-ink">{job.referenceNumber}</span>
+                            </p>
+                          )}
+                          {job.documentLinks && job.documentLinks.length > 0 && (
+                            <div className="space-y-1.5">
+                              <p className="text-xs font-semibold text-ink">
+                                {common.documentsHeading}
+                              </p>
+                              <ul className="space-y-1.5">
+                                {job.documentLinks
+                                  .filter((d) => /^(https?:\/\/|mailto:)/i.test(d.url))
+                                  .map((docItem, idx) => (
+                                    <li key={idx} className="min-w-0">
+                                      <a
+                                        href={docItem.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-start gap-1.5 text-xs sm:text-sm font-medium text-primary dark:text-[#7EB6FF] hover:underline underline-offset-2 break-all"
+                                      >
+                                        <ExternalLink
+                                          className="w-3.5 h-3.5 shrink-0 mt-1"
+                                          strokeWidth={1.75}
+                                          aria-hidden="true"
+                                        />
+                                        <span>
+                                          {docItem.label || docItem.url}
+                                          {docItem.doc_type && docItem.doc_type !== 'other'
+                                            ? ` (${docItem.doc_type.toUpperCase()})`
+                                            : ''}
+                                        </span>
+                                      </a>
+                                    </li>
+                                  ))}
+                              </ul>
+                            </div>
+                          )}
+                          {job.sourceUrl &&
+                            /^https?:\/\//i.test(job.sourceUrl) &&
+                            job.sourceUrl !== safeApplyUrl && (
+                              <p className="text-xs text-muted break-all">
+                                {common.officialSourceLabel}:{' '}
+                                <a
+                                  href={job.sourceUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="font-medium text-primary dark:text-[#7EB6FF] hover:underline"
+                                >
+                                  {job.sourceUrl}
+                                </a>
+                              </p>
+                            )}
+                        </div>
+                      )}
+
+                      <div className="border-t border-primary-line pt-4 space-y-3 max-w-[72ch]">
+                        {!isSkilledField && (
+                          <ol className="list-decimal pl-5 space-y-1.5 text-sm text-ink leading-relaxed">
+                            <li>
+                              {copy.applyHelperStep2}
+                              {!showOpenUntilFilled && deadlineDual.combined ? ` (${deadlineDual.combined})` : ''}
+                            </li>
+                            <li>{copy.applyHelperStep3}</li>
+                            <li>{copy.applyHelperStep3Official}</li>
+                          </ol>
+                        )}
+
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <p className="flex items-start gap-2 text-xs text-muted leading-relaxed">
+                            <ShieldCheck
+                              className="w-3.5 h-3.5 text-primary dark:text-[#7EB6FF] shrink-0 mt-0.5"
+                              strokeWidth={1.75}
+                              aria-hidden="true"
+                            />
+                            <span>{copy.applyCalmSafetyNote}</span>
+                          </p>
+
+                          <button
+                            type="button"
+                            onClick={() => setScamModalOpen(true)}
+                            className="lg:hidden inline-flex items-center gap-1.5 min-h-[44px] px-2.5 py-1.5 rounded-lg text-xs font-semibold text-primary-text hover:bg-primary-soft underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                          >
+                            <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                            <span>{copy.reportThisJob}</span>
+                          </button>
+                        </div>
+                      </div>
+                    </section>
+
+                    {/* Card 2: Separate Prepare your CV card */}
+                    {!isSkilledField && (
+                      <section className="rounded-2xl p-5 sm:p-6 glass-card-featured flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex items-start gap-3.5 min-w-0">
+                          <IconPod size="md" tone="energy" icon={FileText} />
+                          <div className="min-w-0 space-y-0.5">
+                            <h3 className="font-heading font-bold text-[16px] text-navy dark:text-[#F1F5FF] leading-snug">
+                              {copy.prepareCvHeading}
+                            </h3>
+                            <p className="text-[13px] text-muted leading-relaxed">
+                              {copy.prepareCvDesc}
+                            </p>
+                          </div>
+                        </div>
+                        <Link
+                          to="/resume-builder"
+                          className="btn-energy shrink-0 group"
+                        >
+                          <span>{copy.prepareCvBtn}</span>
+                          <ArrowRight
+                            className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
                             strokeWidth={1.75}
                             aria-hidden="true"
                           />
-                          <span>{copy.applyCalmSafetyNote}</span>
-                        </p>
-
-                        <button
-                          type="button"
-                          onClick={() => setScamModalOpen(true)}
-                          className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 py-1.5 rounded-lg text-xs font-semibold text-primary-text hover:bg-white/80 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
-                        >
-                          <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                          <span>यो जागिर रिपोर्ट गर्नुहोस् / Report this job</span>
-                        </button>
-                      </div>
-                    </div>
-                  </section>
+                        </Link>
+                      </section>
+                    )}
+                  </div>
                 </RevealSection>
               )}
           </div>
@@ -1274,20 +1297,24 @@ export function JobDetailPage({
               <JobCvCheckerCard job={job} className="hidden lg:block" />
             )}
 
-            {/* Card 1: Stay safe + Report menu */}
-            <div className="rounded-2xl border border-[#F5A623]/35 bg-[#FFFDF7] p-6 space-y-3.5">
-              <div className="flex items-center gap-2 font-heading text-base font-bold text-ink">
-                <ShieldAlert
-                  className="w-4 h-4 text-[#F5A623] shrink-0"
-                  strokeWidth={2}
-                  aria-hidden="true"
-                />
-                <h2>{copy.safetyTitle}</h2>
+            {/* Card 1: Stay safe + Report menu (glass-card matching Check your CV) */}
+            <div className="glass-card rounded-2xl p-5 sm:p-6 space-y-3.5 border-[rgba(254,143,23,0.28)]">
+              <div className="flex items-center gap-2.5">
+                <IconPod size="sm" tone="warm" icon={ShieldAlert} />
+                <h2 className="font-heading text-[15px] font-bold text-navy dark:text-[#F1F5FF]">
+                  {copy.safetyTitle}
+                </h2>
               </div>
 
-              <ul className="space-y-2 list-disc pl-4 text-xs sm:text-sm text-muted leading-relaxed">
+              <ul className="space-y-2 text-[13px] text-muted leading-relaxed">
                 {copy.safetyBullets.map((bullet, idx) => (
-                  <li key={idx}>{bullet}</li>
+                  <li key={idx} className="flex items-start gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="w-1.5 h-1.5 rounded-full bg-[#FE8F17] mt-2 shrink-0"
+                    />
+                    <span>{bullet}</span>
+                  </li>
                 ))}
               </ul>
 
@@ -1298,7 +1325,7 @@ export function JobDetailPage({
                   aria-haspopup="menu"
                   aria-controls={reportMenuId}
                   onClick={() => setReportMenuOpen((prev) => !prev)}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-surface border border-primary-line hover:border-primary text-xs sm:text-sm font-semibold text-primary hover:text-primary-text transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-[rgba(254,143,23,0.35)] bg-white/65 dark:bg-white/[0.05] hover:bg-[rgba(254,143,23,0.12)] text-xs sm:text-sm font-semibold text-[#8A3B00] dark:text-[#FFB830] transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                 >
                   <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>{copy.reportThisJob}</span>
@@ -1316,7 +1343,7 @@ export function JobDetailPage({
                     id={reportMenuId}
                     role="menu"
                     aria-label={copy.reportMenuAria}
-                    className="mt-2 rounded-xl border border-primary-line bg-surface p-1.5 shadow-lg space-y-0.5"
+                    className="mt-2 rounded-xl glass-modal p-1.5 space-y-0.5"
                   >
                     {copy.reportChoices.map((choice) => {
                       const subjectVal = `Report job: ${job.slug} - ${choice.en}`;
@@ -1336,11 +1363,19 @@ export function JobDetailPage({
               </div>
             </div>
 
-            {/* Card 2: Need a CV for this job? (unchanged copy) */}
-            <div className="bg-primary-soft rounded-2xl border border-primary-line p-6 space-y-3.5">
-              <IconPod size="md" tone="energy" icon={FileText} />
-              <h2 className="card-title text-primary-text">{copy.cvCtaHeading}</h2>
-              <p className="text-sm text-ink leading-relaxed">{copy.cvCtaBody}</p>
+            {/* Card 2: Need a CV for this job? (glass-card matching Check your CV) */}
+            <div className="glass-card rounded-2xl p-5 sm:p-6 space-y-3.5">
+              <div className="flex items-start gap-3">
+                <IconPod size="md" tone="energy" icon={FileText} />
+                <div className="min-w-0 space-y-1">
+                  <h2 className="font-heading text-[15.5px] font-bold text-navy dark:text-[#F1F5FF] leading-[1.4]">
+                    {copy.cvCtaHeading}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-muted leading-[1.5]">
+                    {copy.cvCtaBody}
+                  </p>
+                </div>
+              </div>
               <Link
                 to="/resume-builder"
                 className="btn-accent w-full group"
@@ -1368,16 +1403,14 @@ export function JobDetailPage({
               {moreCategoryJobs.length > 0 && (
                 <section className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="section-title text-xl sm:text-2xl text-primary-text">
+                    <h2 className="font-heading text-xl sm:text-2xl font-bold text-navy dark:text-[#F1F5FF]">
                       {copy.moreCategoryJobs(translatedCategory)}
                     </h2>
                     <Link
                       to={categoryPath}
-                      className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-primary hover:text-primary-text"
+                      className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-primary dark:text-[#7EB6FF] hover:underline"
                     >
-                      <span className="link-underline">
-                        {copy.seeAllCategoryJobs(translatedCategory)}
-                      </span>
+                      <span>{copy.seeAllCategoryJobs(translatedCategory)}</span>
                       <ArrowRight
                         className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
                         strokeWidth={1.75}
@@ -1396,16 +1429,14 @@ export function JobDetailPage({
               {moreDistrictJobs.length > 0 && (
                 <section className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="section-title text-xl sm:text-2xl text-primary-text">
+                    <h2 className="font-heading text-xl sm:text-2xl font-bold text-navy dark:text-[#F1F5FF]">
                       {copy.moreDistrictJobs(translatedDistrict)}
                     </h2>
                     <Link
                       to={districtPath}
-                      className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-primary hover:text-primary-text"
+                      className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-primary dark:text-[#7EB6FF] hover:underline"
                     >
-                      <span className="link-underline">
-                        {copy.seeAllDistrictJobs(translatedDistrict)}
-                      </span>
+                      <span>{copy.seeAllDistrictJobs(translatedDistrict)}</span>
                       <ArrowRight
                         className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
                         strokeWidth={1.75}
@@ -1426,14 +1457,14 @@ export function JobDetailPage({
                 latestOpenJobs.length > 0 && (
                   <section className="space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <h2 className="section-title text-xl sm:text-2xl text-primary-text">
+                      <h2 className="font-heading text-xl sm:text-2xl font-bold text-navy dark:text-[#F1F5FF]">
                         {copy.latestOpenJobs}
                       </h2>
                       <Link
                         to={isSkilledField ? '/kaam' : '/jobs'}
-                        className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-primary hover:text-primary-text"
+                        className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-primary dark:text-[#7EB6FF] hover:underline"
                       >
-                        <span className="link-underline">
+                        <span>
                           {isSkilledField ? copy.backToKaam : copy.seeAllJobs}
                         </span>
                         <ArrowRight

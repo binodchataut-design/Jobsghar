@@ -789,12 +789,9 @@ export const SITE_COPY = {
       updatedToday: 'Updated today',
       updatedOneDayAgo: 'Updated 1 day ago',
       updatedDaysAgo: (n: string) => `Updated ${n} days ago`,
-      reviewedByBadge: 'Reviewed by JobsGhar',
       panVerifiedBadge: 'PAN verified',
       startNowBadge: 'Start now',
       benefitsHeading: 'Benefits',
-      reviewedByPopover:
-        'Every job is checked by our team before it is published. We never ask job seekers for money.',
       applicationDeadlineLabel: 'Application deadline',
       factLocation: 'Location',
       factSalary: 'Salary',
@@ -860,9 +857,14 @@ export const SITE_COPY = {
       applyHelperPrepLink: 'build one free in the Nepal format',
       applyHelperPrepSuffix: ')',
       applyHelperStep2: 'Apply before the deadline',
-      applyHelperStep3: 'Mention the job title in your message',
+      applyHelperStep3: 'Mention the job title clearly in your subject line or message',
+      applyHelperStep3Official: 'Submit only through the official channel listed above',
       applyCalmSafetyNote:
         'Never pay money to apply. Genuine employers do not ask for fees, OTP codes or bank details.',
+      prepareCvHeading: 'Prepare your CV',
+      prepareCvDesc:
+        'Build a clean, ATS-ready CV in the Nepal format — free and saved in your browser.',
+      prepareCvBtn: 'Build one free',
       cvCtaHeading: 'Need a CV for this job?',
       cvCtaBody:
         'Create a clean, ATS-friendly CV in English or Nepali and download it as PDF in minutes—100% free and saved only in your browser.',
@@ -2700,12 +2702,9 @@ export const SITE_COPY = {
       updatedToday: 'आज अद्यावधिक',
       updatedOneDayAgo: '१ दिनअघि अद्यावधिक',
       updatedDaysAgo: (n: string) => `${n} दिनअघि अद्यावधिक`,
-      reviewedByBadge: 'जबसघरद्वारा समीक्षित',
       panVerifiedBadge: 'PAN प्रमाणित',
       startNowBadge: 'तुरुन्तै सुरु',
       benefitsHeading: 'सुविधाहरू',
-      reviewedByPopover:
-        'प्रकाशन गर्नुअघि हाम्रो टोलीले हरेक रोजगारी जाँच गर्छ। हामी रोजगारी खोज्नेहरूसँग कहिल्यै पैसा माग्दैनौं।',
       applicationDeadlineLabel: 'आवेदन दिने अन्तिम मिति',
       factLocation: 'स्थान',
       factSalary: 'तलब',
@@ -2769,9 +2768,14 @@ export const SITE_COPY = {
       applyHelperPrepLink: 'नेपाली ढाँचामा निःशुल्क बनाउनुहोस्',
       applyHelperPrepSuffix: ')',
       applyHelperStep2: 'अन्तिम मितिअघि नै आवेदन दिनुहोस्',
-      applyHelperStep3: 'आवेदन सन्देशमा पदको नाम उल्लेख गर्नुहोस्',
+      applyHelperStep3: 'आवेदन सन्देश वा विषयमा पदको नाम स्पष्ट उल्लेख गर्नुहोस्',
+      applyHelperStep3Official: 'माथि दिइएको आधिकारिक माध्यमबाट मात्र आवेदन पठाउनुहोस्',
       applyCalmSafetyNote:
         'आवेदन दिन कहिल्यै पैसा नतिर्नुहोस्। वास्तविक रोजगारदाताले शुल्क, OTP कोड वा बैंक विवरण माग्दैनन्।',
+      prepareCvHeading: 'आफ्नो बायोडाटा तयार पार्नुहोस्',
+      prepareCvDesc:
+        'नेपाली ढाँचामा सफा र ATS-अनुकूल बायोडाटा निःशुल्क बनाउनुहोस् — ब्राउजरमै सुरक्षित।',
+      prepareCvBtn: 'निःशुल्क बनाउनुहोस्',
       cvCtaHeading: 'यो पदका लागि बायोडाटा चाहिन्छ?',
       cvCtaBody:
         'अंग्रेजी वा नेपालीमा सफा र ATS-अनुकूल बायोडाटा केही मिनेटमै बनाएर PDF डाउनलोड गर्नुहोस्—१००% निःशुल्क र ब्राउजरमै सुरक्षित।',

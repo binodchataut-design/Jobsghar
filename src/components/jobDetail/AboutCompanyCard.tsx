@@ -53,8 +53,8 @@ export function AboutCompanyCard({
         style={{ scrollMarginTop: `${scrollMarginTopPx}px` }}
         className="ui-card p-6 sm:p-8 space-y-5"
       >
-        <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-ink">
-          <IconPod size="md" tone="cool" icon={Building2} />
+        <h2 className="group flex items-center gap-2.5 font-heading text-xl font-bold text-navy dark:text-[#F1F5FF]">
+          <IconPod size="sm" tone="cool" icon={Building2} />
           <span>{copy.aboutCompanyHeading}</span>
         </h2>
 
