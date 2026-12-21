@@ -11,6 +11,7 @@ import { IconPod } from './ui/icon-pod';
  */
 export function PageHeader({
   icon,
+  iconTone = 'energy',
   tagline,
   title,
   subtitle,
@@ -22,6 +23,7 @@ export function PageHeader({
   className = '',
 }: {
   icon: React.ReactNode;
+  iconTone?: 'cool' | 'energy' | 'warm';
   tagline?: string;
   title: string;
   subtitle?: string;
@@ -65,7 +67,7 @@ export function PageHeader({
 
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div className="flex items-start gap-3.5 sm:gap-4 min-w-0 flex-1">
-            <IconPod size="lg" tone="energy" className="mt-0.5">
+            <IconPod size="lg" tone={iconTone} className="mt-0.5">
               {icon}
             </IconPod>
 
@@ -77,7 +79,13 @@ export function PageHeader({
               )}
               <h1 className="page-title text-balance">{title}</h1>
               {subtitle && (
-                <p className="muted-text max-w-3xl leading-relaxed">{subtitle}</p>
+                <p
+                  className={`muted-text max-w-3xl leading-relaxed ${
+                    compact ? 'sm:line-clamp-2' : ''
+                  }`}
+                >
+                  {subtitle}
+                </p>
               )}
             </div>
           </div>

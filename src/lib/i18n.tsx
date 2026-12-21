@@ -727,6 +727,13 @@ export const SITE_COPY = {
       sidebarSkilledTitle: `${KAAM_SECTION_NAME.en} — Hospitality & shop jobs`,
       sidebarSkilledDesc:
         'Hospitality & shop jobs across Nepal — cook, waiter, housekeeping, shop & mart staff.',
+      seeMoreJobs: 'See more jobs',
+      moreRemaining: 'more',
+      moreToolsHeading: 'More tools & opportunities',
+      toolCreateCvCta: 'Create CV',
+      toolCheckMatchCta: 'Check match',
+      toolBrowseKaamCta: 'Browse Kaam',
+      toolPostNowCta: 'Post now',
     },
     jobsLanding: {
       notFoundTitle: 'Page Not Found',
@@ -2631,6 +2638,13 @@ export const SITE_COPY = {
       sidebarSkilledTitle: `${KAAM_SECTION_NAME.ne} (${KAAM_SECTION_NAME.en}) — होटल, रेस्टुरेन्ट र पसल कामदार`,
       sidebarSkilledDesc:
         'नेपालभरका होटल, रेस्टुरेन्ट र पसल कामदार — कुक, वेटर, हाउसकिपिङ, पसल र मार्ट स्टाफ।',
+      seeMoreJobs: 'थप रोजगारी हेर्नुहोस्',
+      moreRemaining: 'बाँकी',
+      moreToolsHeading: 'थप उपकरण र अवसरहरू',
+      toolCreateCvCta: 'CV बनाउनुहोस्',
+      toolCheckMatchCta: 'मिलान जाँच्नुहोस्',
+      toolBrowseKaamCta: 'काम हेर्नुहोस्',
+      toolPostNowCta: 'तुरुन्त पोस्ट गर्नुहोस्',
     },
     jobsLanding: {
       notFoundTitle: 'पृष्ठ भेटिएन',

@@ -29,7 +29,6 @@ import { WhatsAppIcon } from './jobDetail/JobDetailHeader';
 import { useKaamReveal } from '../hooks/useKaamReveal';
 import { useKaamInterest } from '../hooks/useKaamInterest';
 import { KaamInterestButton } from './kaam/KaamInterestButton';
-import { IconPod } from './ui/icon-pod';
 
 export function JobRow({
   job,
@@ -159,8 +158,8 @@ export function JobRow({
               )}
 
               {featured && !expired && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF3C7] dark:bg-amber-500/20 text-[#9A5B00] dark:text-[#FCD34D] border border-[#F5A623]/40 shrink-0">
-                  <Star className="w-3 h-3 fill-[#F5A623] text-[#D97706] dark:text-[#FCD34D]" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[rgba(254,143,23,0.16)] text-[#8A3B00] dark:text-[#FFB830] border border-[rgba(254,143,23,0.3)] shrink-0">
+                  <Star className="w-[11px] h-[11px] text-[#B84A00] dark:text-[#FFB830]" strokeWidth={1.75} aria-hidden="true" />
                   <span>{copy.featuredBadge}</span>
                 </span>
               )}
@@ -168,7 +167,7 @@ export function JobRow({
 
             {/* 2. Work type */}
             <h3
-              className={`font-heading text-base sm:text-[17px] font-bold text-ink group-hover:text-primary-text transition-colors break-words ${
+              className={`font-heading text-base sm:text-[17px] font-bold text-navy dark:text-[#F1F5FF] group-hover:text-primary dark:group-hover:text-[#7EB6FF] transition-colors break-words ${
                 lang === 'ne' ? 'leading-[1.45] tracking-normal' : 'leading-snug'
               }`}
             >
@@ -188,7 +187,7 @@ export function JobRow({
             >
               {placeLabel && (
                 <span className="inline-flex items-center gap-1.5 font-medium text-ink">
-                  <IconPod size="xs" tone="cool" className="rounded-full" icon={MapPin} />
+                  <MapPin className="w-[13px] h-[13px] text-primary/75 dark:text-[#7EB6FF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>{placeLabel}</span>
                 </span>
               )}
@@ -384,8 +383,8 @@ export function JobRow({
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex items-center gap-2 min-w-0">
               {featured && !expired && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF3C7] dark:bg-amber-500/20 text-[#9A5B00] dark:text-[#FCD34D] border border-[#F5A623]/40 shrink-0">
-                  <Star className="w-3 h-3 fill-[#F5A623] text-[#D97706] dark:text-[#FCD34D]" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[rgba(254,143,23,0.16)] text-[#8A3B00] dark:text-[#FFB830] border border-[rgba(254,143,23,0.3)] shrink-0">
+                  <Star className="w-[11px] h-[11px] text-[#B84A00] dark:text-[#FFB830]" strokeWidth={1.75} aria-hidden="true" />
                   <span>{copy.featuredBadge}</span>
                 </span>
               )}
@@ -394,11 +393,11 @@ export function JobRow({
                   {copy.expiredBadge}
                 </span>
               ) : fresh ? (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary-soft text-primary-text shrink-0">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary-soft text-primary dark:text-[#7EB6FF] border border-primary-line shrink-0">
                   {copy.newBadge}
                 </span>
               ) : null}
-              <h3 className="font-heading text-[15px] sm:text-base font-bold text-ink group-hover:text-primary-text truncate min-w-0 flex-1 transition-colors">
+              <h3 className="font-heading text-[15.5px] sm:text-[16.5px] font-bold text-navy dark:text-[#F1F5FF] group-hover:text-primary dark:group-hover:text-[#7EB6FF] leading-snug truncate min-w-0 flex-1 transition-colors">
                 <Link
                   to={`/jobs/${job.slug}`}
                   className="focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 rounded"
@@ -408,23 +407,23 @@ export function JobRow({
               </h3>
             </div>
 
-            <p className="text-sm text-muted truncate">{job.company}</p>
+            <p className="font-sans text-[13px] text-muted truncate">{job.company}</p>
 
             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
               {displayLocation && (
-                <span className="inline-flex items-center gap-1.5 bg-primary-soft border border-primary-line text-ink rounded-full pl-1 pr-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
-                  <IconPod size="xs" tone="cool" className="rounded-full" icon={MapPin} />
+                <span className="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full bg-primary-soft border border-primary-line text-ink text-[11.5px] font-medium whitespace-nowrap">
+                  <MapPin className="w-3 h-3 text-primary/75 dark:text-[#7EB6FF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>{displayLocation}</span>
                 </span>
               )}
               {jobTypeTag && (
-                <span className="inline-flex items-center gap-1.5 bg-primary-soft border border-primary-line text-muted rounded-full pl-1 pr-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
-                  <IconPod size="xs" tone="cool" className="rounded-full" icon={Clock} />
+                <span className="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full bg-primary-soft border border-primary-line text-muted text-[11.5px] font-medium whitespace-nowrap">
+                  <Clock className="w-3 h-3 text-primary/75 dark:text-[#7EB6FF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>{jobTypeTag}</span>
                 </span>
               )}
               {categoryTag && (
-                <span className="bg-primary-soft border border-primary-line text-muted rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
+                <span className="inline-flex items-center h-6 px-2.5 rounded-full bg-primary-soft border border-primary-line text-muted text-[11.5px] font-medium whitespace-nowrap">
                   {categoryTag}
                 </span>
               )}
@@ -444,16 +443,22 @@ export function JobRow({
                     : 'text-ink'
               }`}
             >
-              <IconPod
-                size="xs"
-                tone={closingUrgent ? 'danger' : closingSoon ? 'warm' : 'cool'}
-                icon={Calendar}
+              <Calendar
+                className={`w-[13px] h-[13px] shrink-0 ${
+                  closingUrgent
+                    ? 'text-rose-600 dark:text-rose-300'
+                    : closingSoon
+                      ? 'text-[#B84A00] dark:text-[#FFB830]'
+                      : 'text-primary/75 dark:text-[#7EB6FF]'
+                }`}
+                strokeWidth={1.75}
+                aria-hidden="true"
               />
               <span>{deadlineText}</span>
             </span>
             <span className="text-muted whitespace-nowrap">{postedAgo}</span>
             {job.salary?.trim() && (
-              <span className="font-semibold text-primary-text truncate max-w-full sm:max-w-[160px]">
+              <span className="font-semibold text-primary dark:text-[#7EB6FF] tabular-nums truncate max-w-full sm:max-w-[160px]">
                 {job.salary.trim()}
               </span>
             )}
@@ -465,10 +470,10 @@ export function JobRow({
               target="_blank"
               rel="noopener noreferrer nofollow"
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex items-center justify-center gap-1 min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
             >
               <span>{copy.applyBtn}</span>
-              <ExternalLink className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <ExternalLink className="w-[13px] h-[13px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
             </a>
           ) : (
             <Link

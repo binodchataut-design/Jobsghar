@@ -122,6 +122,23 @@ function loadAdSenseOnceAndFlush(publisherId: string, consent: CookieConsentStat
   flush();
 }
 
+export function hasActiveAdPlacement(
+  config: AdConfigContextValue,
+  placement: AdPlacementKey,
+  disabled = false
+): boolean {
+  if (disabled || config.isNoindexPage) return false;
+  const publisherId = (config.siteSettings.adsensePublisherId || '').trim();
+  const slotId = getSlotIdForPlacement(config.siteSettings, placement);
+  const realAd =
+    Boolean(config.siteSettings.adsEnabled) &&
+    isValidAdsensePublisherId(publisherId) &&
+    isValidAdsenseSlotId(slotId);
+  const adminPreview =
+    !realAd && config.isVerifiedAdmin && Boolean(config.siteSettings.adPreviewMode);
+  return realAd || adminPreview;
+}
+
 export function AdSlot({
   placement,
   disabled = false,
