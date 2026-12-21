@@ -35,8 +35,6 @@ import {
   useSiteLanguage,
 } from '../lib/i18n';
 import { JobRow } from '../components/JobRow';
-import { JobsQuickTabs } from '../components/jobs/JobsQuickTabs';
-import { BrowseBySectorLinks } from '../components/jobs/BrowseBySectorLinks';
 import { JobsMobileActionStrip, JobsSidebar } from '../components/jobs/JobsSidebar';
 import { PaginationNav } from '../components/PaginationNav';
 import { AdSlot } from '../components/AdSlot';
@@ -47,6 +45,15 @@ import { RevealGridItem } from '../components/MotionPrimitives';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Chip } from '../components/ui/chip';
+
+function resolveCategoryParam(p: URLSearchParams): string {
+  const cat = p.get('category');
+  if (cat) return cat;
+  const track = (p.get('track') || '').toLowerCase();
+  if (track === 'government') return 'Government';
+  if (track === 'ngo' || track === 'ngo-ingo') return 'NGO/INGO';
+  return '';
+}
 
 export function JobsPage({
   jobs,
@@ -67,20 +74,22 @@ export function JobsPage({
   const params = useMemo(() => new URLSearchParams(search), [search]);
 
   const [q, setQ] = useState(params.get('q') || '');
-  const [category, setCategory] = useState(params.get('category') || '');
-  const [location, setLocation] = useState(params.get('location') || '');
+  const [category, setCategory] = useState(resolveCategoryParam(params));
+  const [location, setLocation] = useState(params.get('location') || params.get('district') || '');
   const [jobType, setJobType] = useState(params.get('type') || '');
-  const [experienceLevel, setExperienceLevel] = useState(params.get('level') || '');
+  const [experienceLevel, setExperienceLevel] = useState(
+    params.get('level') || params.get('experience') || ''
+  );
 
   const rawPage = Number(params.get('page') || '1');
   const currentPage = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
 
   useEffect(() => {
     setQ(params.get('q') || '');
-    setCategory(params.get('category') || '');
-    setLocation(params.get('location') || '');
+    setCategory(resolveCategoryParam(params));
+    setLocation(params.get('location') || params.get('district') || '');
     setJobType(params.get('type') || '');
-    setExperienceLevel(params.get('level') || '');
+    setExperienceLevel(params.get('level') || params.get('experience') || '');
   }, [params]);
 
   const syncUrl = (next: {
@@ -251,26 +260,33 @@ export function JobsPage({
   }, [q, category, location, jobType, experienceLevel, lang, common.remove, common.nationwide]);
 
   return (
-    <div className="page-container py-8 sm:py-10">
+    <div className="page-container py-5 sm:py-7">
       <PageHeader
+        compact
         icon={<Briefcase className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
         title={copy.title}
         subtitle={JOBS_PAGE_INTRO[lang]}
-        className="mb-7"
+        className="mb-4"
       />
 
-      {/* Sticky Search Bar */}
-      <div className="sticky top-14 md:top-16 z-20 -mx-4 px-4 sm:mx-0 sm:px-0 py-2 mb-3 glass-chrome rounded-2xl">
+      {/* Unified Search + Filter Panel */}
+      <div className="relative overflow-hidden rounded-2xl glass-card p-2.5 sm:p-3 mb-4">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-[linear-gradient(90deg,#0038A8_0%,var(--color-primary-hover)_52%,#F5A623_100%)]"
+        />
+
+        {/* Row 1: Keyword search + CTA */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
             syncUrl({ q, category, location, type: jobType, level: experienceLevel });
           }}
-          className="flex items-center gap-2 rounded-2xl glass-card p-2"
+          className="relative z-10 flex items-center gap-2"
         >
           <div className="relative flex-1 min-w-0">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted"
               strokeWidth={1.75}
               aria-hidden="true"
             />
@@ -288,29 +304,13 @@ export function JobsPage({
             />
           </div>
           <Button type="submit" size="compact" className="shrink-0">
-            <Search className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Search className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span className="hidden sm:inline">{SITE_COPY[lang].home.searchSrLabel}</span>
           </Button>
         </form>
-      </div>
 
-      {/* Filters Card */}
-      <div className="relative overflow-hidden rounded-2xl glass-card p-2.5 sm:p-3 mb-5">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-[linear-gradient(90deg,#0038A8_0%,var(--color-primary-hover)_52%,#F5A623_100%)]"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full bg-[#FEF3C7]/60 dark:opacity-15"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-8 -bottom-8 w-28 h-28 rounded-full bg-primary-tint/50 dark:opacity-15"
-        />
-
-        <div className="relative z-10 grid grid-cols-2 lg:grid-cols-8 gap-2">
-
+        {/* Row 2: 4 Dropdown filters */}
+        <div className="relative z-10 grid grid-cols-2 lg:grid-cols-8 gap-2 border-t border-primary-line pt-2.5 mt-2.5">
           {/* Category Select */}
           <div
             className={`col-span-1 lg:col-span-2 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${
@@ -321,9 +321,9 @@ export function JobsPage({
           >
             <span
               aria-hidden="true"
-              className="w-6 h-6 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0"
+              className="w-6 h-6 rounded-md bg-primary-soft text-primary-text flex items-center justify-center shrink-0"
             >
-              <Layers className="w-3.5 h-3.5" strokeWidth={2} />
+              <Layers className="w-3.5 h-3.5" strokeWidth={1.75} />
             </span>
             <select
               value={category}
@@ -335,16 +335,18 @@ export function JobsPage({
               aria-label={copy.categoryAria}
               className="w-full min-w-0 min-h-[44px] appearance-none bg-transparent text-[13px] sm:text-sm font-medium text-ink focus:outline-none cursor-pointer truncate"
             >
-              <option value="">{copy.allCategories}</option>
+              <option value="" className="bg-surface text-ink">
+                {copy.allCategories}
+              </option>
               {JOB_CATEGORIES.filter((c) => c !== 'Skilled & Field').map((c) => (
-                <option key={c} value={c}>
+                <option key={c} value={c} className="bg-surface text-ink">
                   {translateJobCategory(c, lang)}
                 </option>
               ))}
             </select>
             <ChevronDown
               className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-muted"
-              strokeWidth={2}
+              strokeWidth={1.75}
               aria-hidden="true"
             />
           </div>
@@ -353,15 +355,15 @@ export function JobsPage({
           <div
             className={`col-span-1 lg:col-span-2 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${
               location
-                ? 'bg-emerald-50/70 border-emerald-500/60 shadow-[0_2px_8px_rgba(16,185,129,0.1)]'
+                ? 'bg-emerald-50/70 dark:bg-emerald-500/15 border-emerald-500/60 shadow-[0_2px_8px_rgba(16,185,129,0.1)]'
                 : 'bg-surface/90 border-primary-line hover:border-primary/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
             }`}
           >
             <span
               aria-hidden="true"
-              className="w-6 h-6 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"
+              className="w-6 h-6 rounded-md bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0"
             >
-              <MapPin className="w-3.5 h-3.5" strokeWidth={2} />
+              <MapPin className="w-3.5 h-3.5" strokeWidth={1.75} />
             </span>
             <select
               value={location}
@@ -373,17 +375,21 @@ export function JobsPage({
               aria-label={copy.districtAria}
               className="w-full min-w-0 min-h-[44px] appearance-none bg-transparent text-[13px] sm:text-sm font-medium text-ink focus:outline-none cursor-pointer truncate"
             >
-              <option value="">{copy.allDistricts}</option>
-              <option value="Nepal">{common.nationwide}</option>
+              <option value="" className="bg-surface text-ink">
+                {copy.allDistricts}
+              </option>
+              <option value="Nepal" className="bg-surface text-ink">
+                {common.nationwide}
+              </option>
               {NEPAL_DISTRICTS.map((d) => (
-                <option key={d} value={d}>
+                <option key={d} value={d} className="bg-surface text-ink">
                   {translateLocation(d, lang)}
                 </option>
               ))}
             </select>
             <ChevronDown
               className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-muted"
-              strokeWidth={2}
+              strokeWidth={1.75}
               aria-hidden="true"
             />
           </div>
@@ -392,15 +398,15 @@ export function JobsPage({
           <div
             className={`col-span-1 lg:col-span-2 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${
               jobType
-                ? 'bg-[#FFF9ED] border-[#F5A623]/75 shadow-[0_2px_8px_rgba(245,166,35,0.12)]'
+                ? 'bg-[#FFF9ED] dark:bg-amber-500/15 border-[#F5A623]/75 shadow-[0_2px_8px_rgba(245,166,35,0.12)]'
                 : 'bg-surface/90 border-primary-line hover:border-primary/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
             }`}
           >
             <span
               aria-hidden="true"
-              className="w-6 h-6 rounded-md bg-[#FFF4DF] text-[#D97706] flex items-center justify-center shrink-0"
+              className="w-6 h-6 rounded-md bg-[#FFF4DF] dark:bg-amber-500/20 text-[#9A5B00] dark:text-[#FCD34D] flex items-center justify-center shrink-0"
             >
-              <Clock className="w-3.5 h-3.5" strokeWidth={2} />
+              <Clock className="w-3.5 h-3.5" strokeWidth={1.75} />
             </span>
             <select
               value={jobType}
@@ -412,16 +418,18 @@ export function JobsPage({
               aria-label={copy.jobTypeAria}
               className="w-full min-w-0 min-h-[44px] appearance-none bg-transparent text-[13px] sm:text-sm font-medium text-ink focus:outline-none cursor-pointer truncate"
             >
-              <option value="">{copy.allJobTypes}</option>
+              <option value="" className="bg-surface text-ink">
+                {copy.allJobTypes}
+              </option>
               {JOB_TYPES.map((t) => (
-                <option key={t} value={t}>
+                <option key={t} value={t} className="bg-surface text-ink">
                   {translateJobType(t, lang)}
                 </option>
               ))}
             </select>
             <ChevronDown
               className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-muted"
-              strokeWidth={2}
+              strokeWidth={1.75}
               aria-hidden="true"
             />
           </div>
@@ -430,15 +438,15 @@ export function JobsPage({
           <div
             className={`col-span-1 lg:col-span-2 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${
               experienceLevel
-                ? 'bg-indigo-50/70 border-indigo-400/70 shadow-[0_2px_8px_rgba(99,102,241,0.1)]'
+                ? 'bg-primary-soft border-primary/60 shadow-[0_2px_8px_rgba(0,56,168,0.1)]'
                 : 'bg-surface/90 border-primary-line hover:border-primary/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
             }`}
           >
             <span
               aria-hidden="true"
-              className="w-6 h-6 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0"
+              className="w-6 h-6 rounded-md bg-primary-soft text-primary-text flex items-center justify-center shrink-0"
             >
-              <Award className="w-3.5 h-3.5" strokeWidth={2} />
+              <Award className="w-3.5 h-3.5" strokeWidth={1.75} />
             </span>
             <select
               value={experienceLevel}
@@ -450,50 +458,27 @@ export function JobsPage({
               aria-label={copy.experienceAria}
               className="w-full min-w-0 min-h-[44px] appearance-none bg-transparent text-[13px] sm:text-sm font-medium text-ink focus:outline-none cursor-pointer truncate"
             >
-              <option value="">{copy.allExperience}</option>
+              <option value="" className="bg-surface text-ink">
+                {copy.allExperience}
+              </option>
               {EXPERIENCE_LEVELS.map((lvl) => (
-                <option key={lvl} value={lvl}>
+                <option key={lvl} value={lvl} className="bg-surface text-ink">
                   {translateExperienceLevel(lvl, lang)}
                 </option>
               ))}
             </select>
             <ChevronDown
               className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-muted"
-              strokeWidth={2}
+              strokeWidth={1.75}
               aria-hidden="true"
             />
           </div>
         </div>
       </div>
 
-      {/* Browse by sector */}
-      <BrowseBySectorLinks className="mb-4" />
-
-      {/* Quick Category Tabs */}
-      <JobsQuickTabs activeCategory={category as JobCategory | ''} />
-
-      {/* Slim Kaam Redirect Callout */}
-      <div className="mb-5 rounded-2xl glass-card-featured px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="icon-pod icon-pod-warm h-8 w-8 rounded-lg shrink-0" aria-hidden="true">
-            <Phone className="w-4 h-4" strokeWidth={1.75} />
-          </span>
-          <p className="text-xs sm:text-sm font-medium text-ink leading-[1.45]">
-            {copy.kaamNoticePrompt}
-          </p>
-        </div>
-        <Link
-          to="/kaam"
-          className="btn-accent !min-h-[38px] !px-4 !py-1.5 text-xs sm:text-sm shrink-0"
-        >
-          <span>{copy.kaamNoticeCta}</span>
-          <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-        </Link>
-      </div>
-
-      {/* Active Filter Chips */}
+      {/* Active Filter Chips (only when at least one filter/query is active) */}
       {activeFilterChips.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 mb-4">
+        <div className="flex flex-wrap items-center gap-2 mb-3">
           {activeFilterChips.map((chip) => (
             <Chip
               key={chip.key}
@@ -505,28 +490,16 @@ export function JobsPage({
               {chip.label}
             </Chip>
           ))}
-          {activeFilterChips.length >= 2 && (
-            <Button variant="ghost" size="sm" onClick={handleClear}>
-              <RotateCcw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-              <span>{copy.clearFilters}</span>
-            </Button>
-          )}
+          <Button variant="ghost" size="sm" onClick={handleClear}>
+            <RotateCcw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+            <span>{copy.clearFilters}</span>
+          </Button>
         </div>
       )}
 
       {/* Result Count Above List */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3 text-sm">
         <p className="text-muted tabular-nums">{resultCountLabel}</p>
-        {hasFilters && (
-          <button
-            type="button"
-            onClick={handleClear}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-text active:scale-[0.98] transition-all cursor-pointer"
-          >
-            <RotateCcw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-            <span className="link-underline">{copy.resetFilters}</span>
-          </button>
-        )}
       </div>
 
       {/* Results List + Sticky Sidebar */}
@@ -566,9 +539,9 @@ export function JobsPage({
               return (
                 <>
                   {featured.length > 0 && (
-                    <div className="rounded-2xl bg-[#FFFDF4] border border-[#F5A623]/35 p-3 sm:p-4 space-y-2.5">
-                      <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#9A5B00]">
-                        <Star className="w-3.5 h-3.5 fill-[#F5A623] text-[#D97706]" aria-hidden="true" />
+                    <div className="rounded-2xl glass-card-featured p-3 sm:p-4 space-y-2.5">
+                      <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#9A5B00] dark:text-[#FCD34D]">
+                        <Star className="w-3.5 h-3.5 fill-[#F5A623] text-[#D97706] dark:text-[#FCD34D]" aria-hidden="true" />
                         <span>{copy.featuredHeading}</span>
                       </div>
                       <div className="space-y-2.5">
@@ -620,6 +593,25 @@ export function JobsPage({
                     totalPages={totalPages}
                     extraQuery={extraQuery}
                   />
+
+                  {/* Mobile Kaam Callout cleanly below job list / pagination */}
+                  <div className="lg:hidden mt-4 rounded-2xl glass-card-featured px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="icon-pod icon-pod-warm h-8 w-8 rounded-lg shrink-0" aria-hidden="true">
+                        <Phone className="w-4 h-4" strokeWidth={1.75} />
+                      </span>
+                      <p className="text-xs sm:text-sm font-medium text-ink leading-[1.45]">
+                        {copy.kaamNoticePrompt}
+                      </p>
+                    </div>
+                    <Link
+                      to="/kaam"
+                      className="btn-accent !min-h-[38px] !px-4 !py-1.5 text-xs sm:text-sm shrink-0"
+                    >
+                      <span>{copy.kaamNoticeCta}</span>
+                      <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                    </Link>
+                  </div>
                 </>
               );
             })()
@@ -631,6 +623,7 @@ export function JobsPage({
             sampleJobSlug={visibleJobs[0]?.slug}
             jobs={jobs}
             todayAd={todayAd}
+            showKaamCallout
           />
         </div>
       </div>

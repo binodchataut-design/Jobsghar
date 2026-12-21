@@ -3,6 +3,7 @@ import { ArrowRight, Briefcase, FileSearch, FileText, Phone } from 'lucide-react
 import type { Job } from '../../types/portal';
 import { Link } from '../../lib/router';
 import { SITE_COPY, useSiteLanguage } from '../../lib/i18n';
+import { IconPod } from '../ui/icon-pod';
 
 const LazyCvMatchModal = lazy(() => import('../jobDetail/CvMatchModal'));
 
@@ -10,10 +11,12 @@ export function JobsSidebar({
   sampleJobSlug,
   jobs,
   todayAd,
+  showKaamCallout = false,
 }: {
   sampleJobSlug?: string;
   jobs?: Job[];
   todayAd?: string;
+  showKaamCallout?: boolean;
 }) {
   const { lang } = useSiteLanguage();
   const copy = SITE_COPY[lang].jobs;
@@ -28,37 +31,52 @@ export function JobsSidebar({
         {/* 1. Build your free CV */}
         <Link
           to="/resume-builder"
-          className="group block rounded-2xl bg-surface border border-primary-line hover:border-primary p-4 shadow-[0_2px_10px_rgba(0,1,94,0.05)] hover:shadow-[0_6px_18px_rgba(0,1,94,0.1)] transition-all"
+          className="group block rounded-2xl glass-card glass-card-interactive p-4"
         >
           <div className="flex items-start gap-3">
-            <span className="w-10 h-10 rounded-xl bg-primary-soft text-primary-text flex items-center justify-center shrink-0">
-              <FileText className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
-            </span>
+            <IconPod size="md" tone="energy" interactive icon={FileText} />
             <div className="min-w-0 flex-1">
               <p className="font-heading text-sm font-bold text-primary-text group-hover:text-primary flex items-center justify-between gap-2 leading-[1.4]">
                 <span>{copy.sidebarCvTitle}</span>
-                <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} aria-hidden="true" />
               </p>
               <p className="text-xs text-muted leading-[1.5] mt-1">{copy.sidebarCvDesc}</p>
             </div>
           </div>
         </Link>
 
-        {/* 2. Check your CV against jobs (opens popup on same page) */}
+        {/* 2. Relocated Kaam Callout (compact warm card directly below Build your free CV) */}
+        {showKaamCallout && (
+          <Link
+            to="/kaam"
+            className="group block rounded-2xl glass-card-featured glass-card-interactive p-4"
+          >
+            <div className="flex items-start gap-3">
+              <IconPod size="md" tone="warm" interactive icon={Phone} />
+              <div className="min-w-0 flex-1">
+                <p className="font-heading text-sm font-bold text-ink group-hover:text-primary-text flex items-center justify-between gap-2 leading-[1.4]">
+                  <span>{copy.kaamNoticeCta}</span>
+                  <ArrowRight className="w-4 h-4 text-primary-text shrink-0 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} aria-hidden="true" />
+                </p>
+                <p className="text-xs text-muted leading-[1.5] mt-1">{copy.kaamNoticePrompt}</p>
+              </div>
+            </div>
+          </Link>
+        )}
+
+        {/* 3. Check your CV against jobs (opens popup on same page) */}
         {hasListContext ? (
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="w-full text-left group block rounded-2xl bg-surface border border-primary-line hover:border-primary p-4 shadow-[0_2px_10px_rgba(0,1,94,0.05)] hover:shadow-[0_6px_18px_rgba(0,1,94,0.1)] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="w-full text-left group block rounded-2xl glass-card glass-card-interactive p-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <div className="flex items-start gap-3">
-              <span className="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
-                <FileSearch className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
-              </span>
+              <IconPod size="md" tone="cool" interactive icon={FileSearch} />
               <div className="min-w-0 flex-1">
                 <p className="font-heading text-sm font-bold text-primary-text group-hover:text-primary flex items-center justify-between gap-2 leading-[1.4]">
                   <span>{copy.sidebarCheckCvTitle}</span>
-                  <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} aria-hidden="true" />
                 </p>
                 <p className="text-xs text-muted leading-[1.5] mt-1">{copy.sidebarCheckCvDesc}</p>
               </div>
@@ -67,16 +85,14 @@ export function JobsSidebar({
         ) : (
           <Link
             to={checkCvTo}
-            className="group block rounded-2xl bg-surface border border-primary-line hover:border-primary p-4 shadow-[0_2px_10px_rgba(0,1,94,0.05)] hover:shadow-[0_6px_18px_rgba(0,1,94,0.1)] transition-all"
+            className="group block rounded-2xl glass-card glass-card-interactive p-4"
           >
             <div className="flex items-start gap-3">
-              <span className="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
-                <FileSearch className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
-              </span>
+              <IconPod size="md" tone="cool" interactive icon={FileSearch} />
               <div className="min-w-0 flex-1">
                 <p className="font-heading text-sm font-bold text-primary-text group-hover:text-primary flex items-center justify-between gap-2 leading-[1.4]">
                   <span>{copy.sidebarCheckCvTitle}</span>
-                  <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} aria-hidden="true" />
                 </p>
                 <p className="text-xs text-muted leading-[1.5] mt-1">{copy.sidebarCheckCvDesc}</p>
               </div>
@@ -84,43 +100,41 @@ export function JobsSidebar({
           </Link>
         )}
 
-        {/* 3. Post a free job */}
+        {/* 4. Post a free job */}
         <Link
           to="/post-job"
-          className="group block rounded-2xl bg-[#FFFDF7] border border-[#F5A623]/45 hover:border-[#D97706] p-4 shadow-[0_2px_10px_rgba(245,166,35,0.08)] hover:shadow-[0_6px_18px_rgba(245,166,35,0.16)] transition-all"
+          className="group block rounded-2xl glass-card glass-card-interactive p-4"
         >
           <div className="flex items-start gap-3">
-            <span className="w-10 h-10 rounded-xl bg-[#FEF3C7] text-[#9A5B00] flex items-center justify-center shrink-0">
-              <Briefcase className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
-            </span>
+            <IconPod size="md" tone="warm" interactive icon={Briefcase} />
             <div className="min-w-0 flex-1">
               <p className="font-heading text-sm font-bold text-ink group-hover:text-primary-text flex items-center justify-between gap-2 leading-[1.4]">
                 <span>{copy.sidebarPostJobTitle}</span>
-                <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} aria-hidden="true" />
               </p>
               <p className="text-xs text-muted leading-[1.5] mt-1">{copy.sidebarPostJobDesc}</p>
             </div>
           </div>
         </Link>
 
-        {/* 4. Kaam (Skilled & Field) - call employers directly */}
-        <Link
-          to="/kaam"
-          className="group block rounded-2xl bg-[#F0FDF9] border border-[#0F766E]/25 hover:border-[#0F766E] p-4 shadow-[0_2px_10px_rgba(15,118,110,0.06)] hover:shadow-[0_6px_18px_rgba(15,118,110,0.12)] transition-all"
-        >
-          <div className="flex items-start gap-3">
-            <span className="w-10 h-10 rounded-xl bg-[#0F766E] text-white flex items-center justify-center shrink-0">
-              <Phone className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="font-heading text-sm font-bold text-[#0F766E] flex items-center justify-between gap-2 leading-[1.4]">
-                <span>{copy.sidebarSkilledTitle}</span>
-                <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-              </p>
-              <p className="text-xs text-ink/80 leading-[1.5] mt-1">{copy.sidebarSkilledDesc}</p>
+        {/* 5. Kaam (Skilled & Field) - when not shown above as compact callout */}
+        {!showKaamCallout && (
+          <Link
+            to="/kaam"
+            className="group block rounded-2xl glass-card-featured glass-card-interactive p-4"
+          >
+            <div className="flex items-start gap-3">
+              <IconPod size="md" tone="warm" interactive icon={Phone} />
+              <div className="min-w-0 flex-1">
+                <p className="font-heading text-sm font-bold text-ink group-hover:text-primary-text flex items-center justify-between gap-2 leading-[1.4]">
+                  <span>{copy.sidebarSkilledTitle}</span>
+                  <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} aria-hidden="true" />
+                </p>
+                <p className="text-xs text-muted leading-[1.5] mt-1">{copy.sidebarSkilledDesc}</p>
+              </div>
             </div>
-          </div>
-        </Link>
+          </Link>
+        )}
       </aside>
 
       {hasListContext && modalOpen && (
@@ -159,9 +173,9 @@ export function JobsMobileActionStrip({
         <div className="flex items-stretch gap-2.5 min-w-max">
           <Link
             to="/resume-builder"
-            className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-surface border border-primary-line text-primary-text text-xs font-semibold shadow-2xs whitespace-nowrap"
+            className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl glass-card text-primary-text text-xs font-semibold whitespace-nowrap"
           >
-            <FileText className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+            <FileText className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{copy.sidebarCvTitle}</span>
           </Link>
 
@@ -169,26 +183,26 @@ export function JobsMobileActionStrip({
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-surface border border-primary-line hover:border-primary text-primary-text text-xs font-semibold shadow-2xs whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl glass-card text-primary-text text-xs font-semibold whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <FileSearch className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+              <FileSearch className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>{copy.sidebarCheckCvTitle}</span>
             </button>
           ) : (
             <Link
               to={checkCvTo}
-              className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-surface border border-primary-line text-primary-text text-xs font-semibold shadow-2xs whitespace-nowrap"
+              className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl glass-card text-primary-text text-xs font-semibold whitespace-nowrap"
             >
-              <FileSearch className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+              <FileSearch className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>{copy.sidebarCheckCvTitle}</span>
             </Link>
           )}
 
           <Link
             to="/post-job"
-            className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#FEF3C7] border border-[#F5A623]/45 text-ink text-xs font-semibold shadow-2xs whitespace-nowrap"
+            className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl glass-card-featured text-ink text-xs font-semibold whitespace-nowrap"
           >
-            <Briefcase className="w-4 h-4 text-[#9A5B00] shrink-0" aria-hidden="true" />
+            <Briefcase className="w-4 h-4 text-[#9A5B00] dark:text-[#FCD34D] shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{copy.sidebarPostJobTitle}</span>
           </Link>
         </div>

@@ -16,12 +16,11 @@ import type {
   FacetCounts,
   HomeSectionKey,
   Job,
-  JobCategory,
   SiteSettings,
   Tender,
   TenderSector,
 } from '../types/portal';
-import { JOB_CATEGORIES, NEPAL_DISTRICTS, TENDER_SECTORS } from '../types/portal';
+import { NEPAL_DISTRICTS, TENDER_SECTORS } from '../types/portal';
 import { DEFAULT_SITE_SETTINGS, mergeSiteSettings } from '../lib/siteDefaults';
 import { Link, useRouter } from '../lib/router';
 import { IconPod } from '../components/ui/icon-pod';
@@ -33,8 +32,8 @@ import {
   isTenderClosed,
   toNepaliDigits,
 } from '../lib/bsDate';
-import { jobCategoryToSlug, tenderSectorToSlug } from '../lib/landingData';
-import { getHomeVisibleCategories, groupHomeJobs } from '../lib/jobsView';
+import { tenderSectorToSlug } from '../lib/landingData';
+import { groupHomeJobs } from '../lib/jobsView';
 import { BrowseBySectorLinks } from '../components/jobs/BrowseBySectorLinks';
 import { isSkilledFieldJob, isSkilledFieldUrgent } from '../lib/skilledField';
 import {
@@ -49,12 +48,11 @@ import {
   formatLocalizedDate,
   formatStatNumber,
   translateBlogCategory,
-  translateJobCategory,
   translateLocation,
   translateTenderSector,
   useSiteLanguage,
 } from '../lib/i18n';
-import { JobCategoryIcon, TenderSectorIcon } from '../lib/domainIcons';
+import { TenderSectorIcon } from '../lib/domainIcons';
 import { HomeJobCard } from '../components/HomeJobCard';
 import { KaamCategoryTile } from '../components/KaamCategoryTile';
 import { TenderRow } from '../components/TenderRow';
@@ -70,78 +68,6 @@ import { HeroScene } from '../components/HeroScene';
 import { DhakaPatternOverlay } from '../components/DhakaPattern';
 import { ModernResumePreviewCard } from '../components/ModernResumePreviewCard';
 import { EmployerPreviewCard } from '../components/EmployerPreviewCard';
-
-const CATEGORY_STYLE_MAP: Record<
-  JobCategory,
-  { iconBg: string; tintBg: string; hoverBorder: string }
-> = {
-  IT: {
-    iconBg:
-      'bg-[linear-gradient(135deg,#6366F1_0%,#2563EB_100%)] text-white shadow-[0_4px_12px_rgba(37,99,235,0.26)]',
-    tintBg: 'bg-[#EEF2FF]/80',
-    hoverBorder: 'hover:border-[#6366F1]/45',
-  },
-  Engineering: {
-    iconBg:
-      'bg-[linear-gradient(135deg,#F59E0B_0%,#D97706_100%)] text-white shadow-[0_4px_12px_rgba(217,119,6,0.26)]',
-    tintBg: 'bg-[#FEF3C7]/70',
-    hoverBorder: 'hover:border-[#F59E0B]/50',
-  },
-  'Banking & Finance': {
-    iconBg:
-      'bg-[linear-gradient(135deg,#10B981_0%,#059669_100%)] text-white shadow-[0_4px_12px_rgba(5,150,105,0.25)]',
-    tintBg: 'bg-[#D1FAE5]/70',
-    hoverBorder: 'hover:border-[#10B981]/50',
-  },
-  Health: {
-    iconBg:
-      'bg-[linear-gradient(135deg,#F43F5E_0%,#E11D48_100%)] text-white shadow-[0_4px_12px_rgba(225,29,72,0.25)]',
-    tintBg: 'bg-[#FFE4E6]/75',
-    hoverBorder: 'hover:border-[#F43F5E]/45',
-  },
-  'NGO/INGO': {
-    iconBg:
-      'bg-[linear-gradient(135deg,var(--color-primary-hover)_0%,#0284C7_100%)] text-white shadow-[0_4px_12px_rgba(2,132,199,0.25)]',
-    tintBg: 'bg-[#E0F2FE]/80',
-    hoverBorder: 'hover:border-[var(--color-primary-hover)]/50',
-  },
-  Education: {
-    iconBg:
-      'bg-[linear-gradient(135deg,#8B5CF6_0%,#6D28D9_100%)] text-white shadow-[0_4px_12px_rgba(109,40,217,0.25)]',
-    tintBg: 'bg-[#EDE9FE]/80',
-    hoverBorder: 'hover:border-[#8B5CF6]/45',
-  },
-  'Sales & Marketing': {
-    iconBg:
-      'bg-[linear-gradient(135deg,#FB7185_0%,#EC4899_100%)] text-white shadow-[0_4px_12px_rgba(236,72,153,0.24)]',
-    tintBg: 'bg-[#FCE7F3]/75',
-    hoverBorder: 'hover:border-[#EC4899]/45',
-  },
-  Hospitality: {
-    iconBg:
-      'bg-[linear-gradient(135deg,#F5A623_0%,#EA580C_100%)] text-white shadow-[0_4px_12px_rgba(234,88,12,0.24)]',
-    tintBg: 'bg-[#FFEDD5]/75',
-    hoverBorder: 'hover:border-[#F5A623]/55',
-  },
-  Government: {
-    iconBg:
-      'bg-[linear-gradient(135deg,#0038A8_0%,#0038A8_100%)] text-white shadow-[0_4px_12px_rgba(0,1,94,0.26)]',
-    tintBg: 'bg-primary-tint/80',
-    hoverBorder: 'hover:border-primary/50',
-  },
-  'Skilled & Field': {
-    iconBg:
-      'bg-[linear-gradient(135deg,#14B8A6_0%,#0F766E_100%)] text-white shadow-[0_4px_12px_rgba(15,118,110,0.25)]',
-    tintBg: 'bg-[#CCFBF1]/75',
-    hoverBorder: 'hover:border-[#14B8A6]/50',
-  },
-  Other: {
-    iconBg:
-      'bg-[linear-gradient(135deg,#64748B_0%,#475569_100%)] text-white shadow-[0_4px_12px_rgba(71,85,105,0.22)]',
-    tintBg: 'bg-primary-soft/80',
-    hoverBorder: 'hover:border-[#64748B]/45',
-  },
-};
 
 const TENDER_SECTOR_STYLE_MAP: Record<
   TenderSector,
@@ -370,12 +296,10 @@ export function HomePage({
   );
 
   const fallbackDistrictCounts: Record<string, number> = {};
-  const fallbackCategoryCounts: Record<string, number> = {};
   for (const job of openOfficeJobsList) {
     if (job.location && job.location !== 'Nepal') {
       fallbackDistrictCounts[job.location] = (fallbackDistrictCounts[job.location] || 0) + 1;
     }
-    fallbackCategoryCounts[job.category] = (fallbackCategoryCounts[job.category] || 0) + 1;
   }
 
   const fallbackTenderSectorCounts: Record<string, number> = {};
@@ -385,7 +309,6 @@ export function HomePage({
   }
 
   const districtCountsMap = facetCounts?.jobDistricts || fallbackDistrictCounts;
-  const categoryCountsMap = facetCounts?.jobCategories || fallbackCategoryCounts;
   const tenderSectorCountsMap = facetCounts?.tenderSectors || fallbackTenderSectorCounts;
 
   const totalOpenJobs = facetCounts?.totalOpenJobs ?? openOfficeJobsList.length;
@@ -440,8 +363,6 @@ export function HomePage({
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
   const totalPublishedPostsCount = facetCounts?.totalPublishedPosts ?? publishedPosts.length;
   const latestPosts = publishedPosts.slice(0, 3);
-
-  const visibleCategories = getHomeVisibleCategories(categoryCountsMap, 6);
 
   const sortedTenderSectors = TENDER_SECTORS.map((sector, idx) => ({
     sector,
@@ -525,68 +446,7 @@ export function HomePage({
         if (!settings.homeShowCategories) return null;
         return (
           <section key="categories" className="page-container py-7 sm:py-9">
-            <BrowseBySectorLinks className="mb-6" />
-            {visibleCategories.length > 0 && (
-              <>
-                <RevealSection>
-                  <SectionHeading
-                    title={copy.categoriesTitle}
-                    viewAllTo="/jobs"
-                    viewAllLabel={copy.allJobsLink}
-                    className="mb-4"
-                  />
-                </RevealSection>
-
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3">
-                  {visibleCategories.map(({ cat, count }, idx) => {
-                    const catStyle = CATEGORY_STYLE_MAP[cat] || CATEGORY_STYLE_MAP.Other;
-                    const cardHref =
-                      cat === 'Skilled & Field'
-                        ? '/kaam'
-                        : `/jobs/category/${jobCategoryToSlug(cat)}`;
-                    return (
-                      <RevealGridItem key={cat} index={idx}>
-                        <Link
-                          to={cardHref}
-                          className={`group relative overflow-hidden rounded-xl glass-card glass-card-interactive ${catStyle.hoverBorder} px-2.5 py-2.5 sm:px-3.5 sm:py-3 min-h-[56px] flex items-center gap-2.5 sm:gap-3 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className={`pointer-events-none absolute -right-4 -top-4 w-16 h-16 rounded-full opacity-55 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300 motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${catStyle.tintBg}`}
-                          />
-                          <span
-                            className={`relative z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-hover:rotate-0 ${catStyle.iconBg}`}
-                          >
-                            <JobCategoryIcon category={cat} size={20} className="!text-white" />
-                          </span>
-                          <div className="relative z-10 min-w-0 flex-1">
-                            <p
-                              className={`font-heading font-semibold text-[13px] sm:text-[14px] text-ink group-hover:text-primary-text break-words transition-colors ${
-                                lang === 'ne' ? 'font-nepali leading-[1.45] tracking-normal' : 'leading-snug'
-                              }`}
-                            >
-                              {translateJobCategory(cat, lang)}
-                            </p>
-                            <p className="text-[12px] text-muted mt-0.5 tabular-nums truncate">
-                              {`${formatStatNumber(count, lang)} ${
-                                count === 1 ? copy.openJobSingular : copy.openJobsPlural
-                              }`}
-                            </p>
-                          </div>
-                          <span
-                            aria-hidden="true"
-                            className="relative z-10 hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-soft text-muted group-hover:bg-primary-soft group-hover:text-primary-text group-hover:translate-x-0.5 transition-all duration-200 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 shrink-0"
-                          >
-                            <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
-                          </span>
-                        </Link>
-                      </RevealGridItem>
-                    );
-                  })}
-                </div>
-              </>
-            )}
-
+            <BrowseBySectorLinks viewAllTo="/jobs" viewAllLabel={copy.allJobsLink} />
             <AdSlot placement="home_banner" className="mt-5" />
           </section>
         );
