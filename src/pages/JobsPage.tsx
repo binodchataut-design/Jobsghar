@@ -20,7 +20,7 @@ import {
 } from '../types/portal';
 import { useRouter } from '../lib/router';
 import { isJobExpired } from '../lib/bsDate';
-import { JOBS_PAGE_INTRO } from '../lib/landingData';
+import { JOBS_PAGE_INTRO } from '../lib/jobsLandingContent';
 import { splitFeaturedForPageOne } from '../lib/jobsView';
 import { isSkilledFieldJob } from '../lib/skilledField';
 import {

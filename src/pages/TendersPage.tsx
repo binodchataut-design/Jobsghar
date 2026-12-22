@@ -12,7 +12,7 @@ import type { PaginationMeta, Tender } from '../types/portal';
 import { TENDER_SECTORS, NEPAL_DISTRICTS } from '../types/portal';
 import { useRouter } from '../lib/router';
 import { isTenderClosingSoon, isTenderClosed } from '../lib/bsDate';
-import { TENDERS_PAGE_INTRO } from '../lib/landingData';
+import { TENDERS_PAGE_INTRO } from '../lib/tendersLandingContent';
 import {
   SITE_COPY,
   formatStatNumber,

@@ -8,7 +8,13 @@ import {
   slugToJobCategory,
   slugToTenderSector,
 } from './lib/landingData';
-import { registerSsrRoutes } from './lib/routeRegistry';
+import { registerSsrRoutes, registerSsrSeoResolver } from './lib/routeRegistry';
+import { JobsPage } from './pages/JobsPage';
+import { JobsLandingPage } from './pages/JobsLandingPage';
+import { JobDetailPage } from './pages/JobDetailPage';
+import { TendersPage } from './pages/TendersPage';
+import { TendersSectorPage } from './pages/TendersSectorPage';
+import { TenderDetailPage } from './pages/TenderDetailPage';
 import { AdminQuickEdit } from './components/AdminQuickEdit';
 import { BlogListPage } from './pages/BlogListPage';
 import { BlogDetailPage } from './pages/BlogDetailPage';
@@ -30,7 +36,14 @@ import { AdminReviewQueuePage } from './pages/AdminReviewQueuePage';
 import { AboutPage, ContactPage, PrivacyPage, TermsPage } from './pages/StaticPages';
 import { SafetyPage } from './pages/SafetyPage';
 
+registerSsrSeoResolver(resolvePageMeta);
 registerSsrRoutes({
+  JobsPage,
+  JobsLandingPage,
+  JobDetailPage,
+  TendersPage,
+  TendersSectorPage,
+  TenderDetailPage,
   AdminPage,
   AdminReviewQueuePage,
   ResumeBuilderPage,

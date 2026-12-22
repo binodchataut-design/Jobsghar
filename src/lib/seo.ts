@@ -11,7 +11,8 @@ import type {
 import { formatJobLocation, getJobRequirementsText } from '../types/portal.ts';
 import { isJobExpired, isTenderClosed, formatAdDate, adToBs, toNepaliDigits } from './bsDate.ts';
 import { buildJobPostingJsonLd } from './jobPostingSchema.ts';
-import { CV_FAQS } from './cvGuide.ts';
+import { CV_FAQS } from './cvFaqsData.ts';
+import { resolveHomeMeta, type JsonLdPayload, type PageMeta } from './seoCore.ts';
 import {
   jobCategoryToSlug,
   slugToBlogCategory,
@@ -35,21 +36,7 @@ import {
 } from './kaamBrowse.ts';
 import { DISTRICT_NE } from './i18n.tsx';
 
-export type JsonLdPayload = Record<string, unknown> | Array<Record<string, unknown>> | null;
-
-export interface PageMeta {
-  title: string;
-  description: string;
-  canonicalUrl: string;
-  prevUrl?: string;
-  nextUrl?: string;
-  ogImage?: string;
-  robots: string;
-  ogType: 'website' | 'article';
-  jsonLd?: JsonLdPayload;
-  googleSiteVerification?: string;
-  bingSiteVerification?: string;
-}
+export type { JsonLdPayload, PageMeta };
 
 function truncateAtWordBoundary(text: string, maxLen: number): string {
   const clean = text.replace(/\s+/g, ' ').trim();
@@ -432,41 +419,7 @@ function resolvePageMetaInner(
   const page = parsePageNumber(search);
 
   if (cleanPath === '/') {
-    const isDefaultBranding =
-      brand === DEFAULT_SITE_SETTINGS.siteName &&
-      settings.tagline === DEFAULT_SITE_SETTINGS.tagline;
-    const homeTitle = isDefaultBranding
-      ? 'Jobs in Nepal – Latest Vacancies, Tenders & Free CV Builder | JobsGhar'
-      : settings.tagline
-        ? `${brand} – ${settings.tagline}`
-        : brand;
-    const isDefaultHeroDesc =
-      settings.homeHeroDescription === DEFAULT_SITE_SETTINGS.homeHeroDescription;
-    const homeDescription = isDefaultHeroDesc
-      ? 'Find reviewed jobs in Nepal, government & private tenders with BS and AD dates, and build your CV with our free resume builder on JobsGhar across all 77 districts.'
-      : settings.homeHeroDescription ||
-        settings.tagline ||
-        'Browse reviewed jobs, tenders, and resume tools in Nepal.';
-
-    return {
-      title: homeTitle,
-      description: homeDescription,
-      canonicalUrl: `${base}/`,
-      robots: 'index, follow',
-      ogType: 'website',
-      jsonLd: {
-        '@context': 'https://schema.org',
-        '@type': 'WebSite',
-        name: brand,
-        url: `${base}/`,
-        description: settings.tagline || "Nepal's simple job portal for jobs and tenders across all 77 districts.",
-        potentialAction: {
-          '@type': 'SearchAction',
-          target: `${base}/jobs?q={search_term_string}`,
-          'query-input': 'required name=search_term_string',
-        },
-      },
-    };
+    return resolveHomeMeta(origin, settings);
   }
 
   if (cleanPath === '/jobs') {

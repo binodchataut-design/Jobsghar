@@ -11,7 +11,56 @@ import type {
 import type { KaamWorkTypeKey } from './kaamWorkTypes';
 import { parseKaamBrowsePath } from './kaamBrowse';
 
+import type { resolvePageMeta } from './seo';
+
 export interface SplitRouteComponents {
+  JobsPage?: ComponentType<{
+    jobs: Job[];
+    todayAd: string;
+    ssrPagination?: PaginationMeta;
+    hydratedFullData?: boolean;
+    loadError?: boolean;
+    onRetryLoad?: () => void;
+  }>;
+  JobsLandingPage?: ComponentType<{
+    mode: 'category' | 'location';
+    slug: string;
+    jobs: Job[];
+    todayAd: string;
+    facetCounts?: FacetCounts;
+    currentPage: number;
+    ssrPagination?: PaginationMeta;
+    hydratedFullData: boolean;
+  }>;
+  JobDetailPage?: ComponentType<{
+    slug: string;
+    jobs: Job[];
+    todayAd: string;
+    origin: string;
+  }>;
+  TendersPage?: ComponentType<{
+    tenders: Tender[];
+    todayAd: string;
+    ssrPagination?: PaginationMeta;
+    hydratedFullData?: boolean;
+    loadError?: boolean;
+    onRetryLoad?: () => void;
+  }>;
+  TendersSectorPage?: ComponentType<{
+    slug: string;
+    tenders: Tender[];
+    todayAd: string;
+    facetCounts?: FacetCounts;
+    currentPage: number;
+    ssrPagination?: PaginationMeta;
+    hydratedFullData: boolean;
+  }>;
+  TenderDetailPage?: ComponentType<{
+    slug: string;
+    tenders: Tender[];
+    todayAd: string;
+    origin: string;
+  }>;
   AdminPage?: ComponentType<{ onDataChanged: () => void }>;
   AdminReviewQueuePage?: ComponentType<{ onDataChanged?: () => void }>;
   ResumeBuilderPage?: ComponentType;
@@ -79,14 +128,22 @@ export interface SplitRouteComponents {
 }
 
 export type SplitRouteKey = keyof SplitRouteComponents;
+export type ResolvePageMetaFn = typeof resolvePageMeta;
 type RouteLoader<K extends SplitRouteKey> = () => Promise<SplitRouteComponents[K]>;
 
 const registry: SplitRouteComponents = {};
 const loaders: Partial<Record<SplitRouteKey, RouteLoader<SplitRouteKey>>> = {};
 const inflight: Partial<Record<SplitRouteKey, Promise<void>>> = {};
+let seoResolver: ResolvePageMetaFn | undefined;
+let seoLoader: (() => Promise<ResolvePageMetaFn>) | undefined;
+let seoInflight: Promise<void> | undefined;
 
 export function registerSsrRoutes(components: SplitRouteComponents): void {
   Object.assign(registry, components);
+}
+
+export function registerSsrSeoResolver(fn: ResolvePageMetaFn): void {
+  seoResolver = fn;
 }
 
 export function registerRouteLoader<K extends SplitRouteKey>(
@@ -96,13 +153,29 @@ export function registerRouteLoader<K extends SplitRouteKey>(
   loaders[key] = loader as RouteLoader<SplitRouteKey>;
 }
 
+export function registerSeoLoader(loader: () => Promise<ResolvePageMetaFn>): void {
+  seoLoader = loader;
+}
+
 export function getRegisteredComponent<K extends SplitRouteKey>(
   key: K
 ): SplitRouteComponents[K] {
   return registry[key];
 }
 
+export function getRegisteredSeoResolver(): ResolvePageMetaFn | undefined {
+  return seoResolver;
+}
+
 export function resolveSplitKeyForPath(cleanPath: string): SplitRouteKey | null {
+  if (cleanPath === '/jobs') return 'JobsPage';
+  if (cleanPath.startsWith('/jobs/category/') || cleanPath.startsWith('/jobs/location/')) {
+    return 'JobsLandingPage';
+  }
+  if (cleanPath.startsWith('/jobs/')) return 'JobDetailPage';
+  if (cleanPath === '/tenders') return 'TendersPage';
+  if (cleanPath.startsWith('/tenders/sector/')) return 'TendersSectorPage';
+  if (cleanPath.startsWith('/tenders/')) return 'TenderDetailPage';
   if (cleanPath === '/admin/review-queue') return 'AdminReviewQueuePage';
   if (cleanPath === '/admin') return 'AdminPage';
   if (cleanPath === '/resume-builder/print') return 'ResumePrintPage';
@@ -150,7 +223,27 @@ export function loadRouteChunk(key: SplitRouteKey): Promise<void> {
   return promise;
 }
 
+export function loadSeoResolver(): Promise<void> {
+  if (seoResolver) return Promise.resolve();
+  if (seoInflight) return seoInflight;
+  if (!seoLoader) return Promise.resolve();
+
+  const promise = seoLoader()
+    .then((fn) => {
+      if (fn) seoResolver = fn;
+    })
+    .finally(() => {
+      seoInflight = undefined;
+    });
+
+  seoInflight = promise;
+  return promise;
+}
+
 export function preloadRouteForPath(cleanPath: string): Promise<void> {
   const key = resolveSplitKeyForPath(cleanPath);
-  return key ? loadRouteChunk(key) : Promise.resolve();
+  const tasks: Array<Promise<void>> = [];
+  if (key) tasks.push(loadRouteChunk(key));
+  if (cleanPath !== '/') tasks.push(loadSeoResolver());
+  return tasks.length > 0 ? Promise.all(tasks).then(() => undefined) : Promise.resolve();
 }

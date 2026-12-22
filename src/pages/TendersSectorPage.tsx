@@ -6,6 +6,8 @@ import {
   TENDER_SECTOR_INTROS,
   TENDER_SECTOR_NEPALI_INTROS,
   getRelatedTenderSectors,
+} from '../lib/tendersLandingContent.ts';
+import {
   getTopLocationDistricts,
   districtToSlug,
   slugToTenderSector,

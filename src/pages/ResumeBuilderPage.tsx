@@ -6,7 +6,6 @@ import { loadResumeBaseFonts } from '../lib/cvFonts';
 import { isCvEditorEmpty } from '../lib/cvSamples';
 import { Link, useRouter } from '../lib/router';
 import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
-import { RESUME_BUILDER_INTRO } from '../lib/landingData';
 import { CvFullPreviewModal } from '../components/cv/CvFullPreviewModal';
 import {
   CvTemplateGallery,
@@ -17,6 +16,11 @@ import { PageHeader } from '../components/PageHeader';
 import { LazyIllustration } from '../components/LazyIllustration';
 import { RevealGridItem, RevealSection } from '../components/MotionPrimitives';
 import { CV_STORAGE_KEY, hydrateSavedCv } from './ResumePrintPage';
+
+const RESUME_BUILDER_INTRO = {
+  en: 'Create a clean, employer-ready CV for private jobs, banks, NGOs, and Nepal Loksewa applications completely free in your browser—download as PDF or Word without creating an account.',
+  ne: 'जागिर र लोकसेवा तयारीका लागि सफा र पेशेवर सिभी आफ्नै ब्राउजरमा निःशुल्क बनाउनुहोस्। खाता नखोली नै पीडीएफ वा वर्ड फाइलमा सिभी डाउनलोड गर्न सकिन्छ।',
+} as const;
 
 export function ResumeBuilderPage() {
   const { lang } = useSiteLanguage();

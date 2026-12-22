@@ -9,10 +9,12 @@ import { compareSkilledFieldJobs, isSkilledFieldJob } from '../lib/skilledField.
 import {
   JOB_CATEGORY_INTROS,
   JOB_CATEGORY_NEPALI_INTROS,
-  districtToSlug,
   getDistrictBilingualIntro,
   getNearbyDistricts,
   getRelatedJobCategories,
+} from '../lib/jobsLandingContent.ts';
+import {
+  districtToSlug,
   getTopLocationDistricts,
   jobCategoryToSlug,
   slugToDistrict,

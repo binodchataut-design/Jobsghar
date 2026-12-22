@@ -1,6 +1,25 @@
-import { registerRouteLoader } from './routeRegistry';
+import { registerRouteLoader, registerSeoLoader } from './routeRegistry';
 
 export function registerClientRouteLoaders(): void {
+  registerSeoLoader(() => import('./seo').then((m) => m.resolvePageMeta));
+  registerRouteLoader('JobsPage', () =>
+    import('../pages/JobsPage').then((m) => m.JobsPage)
+  );
+  registerRouteLoader('JobsLandingPage', () =>
+    import('../pages/JobsLandingPage').then((m) => m.JobsLandingPage)
+  );
+  registerRouteLoader('JobDetailPage', () =>
+    import('../pages/JobDetailPage').then((m) => m.JobDetailPage)
+  );
+  registerRouteLoader('TendersPage', () =>
+    import('../pages/TendersPage').then((m) => m.TendersPage)
+  );
+  registerRouteLoader('TendersSectorPage', () =>
+    import('../pages/TendersSectorPage').then((m) => m.TendersSectorPage)
+  );
+  registerRouteLoader('TenderDetailPage', () =>
+    import('../pages/TenderDetailPage').then((m) => m.TenderDetailPage)
+  );
   registerRouteLoader('AdminPage', () =>
     import('../pages/AdminPage').then((m) => m.AdminPage)
   );

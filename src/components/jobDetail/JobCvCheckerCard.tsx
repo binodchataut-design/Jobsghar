@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { ArrowRight, FileSearch, ShieldCheck } from 'lucide-react';
 import type { Job } from '../../types/portal';
-import { fetchCvSettings, type CvSettingsDoc } from '../../lib/cvTemplateStore';
+import type { CvSettingsDoc } from '../../lib/cvTemplateStore';
 import { SITE_COPY, useSiteLanguage } from '../../lib/i18n';
 
 const LazyCvMatchModal = lazy(() => import('./CvMatchModal'));
@@ -23,13 +23,16 @@ export function JobCvCheckerCard({
 
   useEffect(() => {
     setMounted(true);
-    let active = true;
-
     if (typeof window !== 'undefined' && window.location.hash === '#cv-checker') {
       setIsModalOpen(true);
     }
+  }, []);
 
-    fetchCvSettings()
+  useEffect(() => {
+    if (!isModalOpen) return;
+    let active = true;
+    void import('../../lib/cvTemplateStore')
+      .then(({ fetchCvSettings }) => fetchCvSettings())
       .then((cfg) => {
         if (!active) return;
         setCvSettings(cfg);
@@ -37,11 +40,10 @@ export function JobCvCheckerCard({
       .catch(() => {
         // Silent fallback to defaults
       });
-
     return () => {
       active = false;
     };
-  }, []);
+  }, [isModalOpen]);
 
   useEffect(() => {
     setIsModalOpen(false);

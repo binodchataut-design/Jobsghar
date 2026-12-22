@@ -11,7 +11,7 @@ import type {
 } from './types/portal';
 import { RouterProvider, useRouter, Link } from './lib/router';
 import { LanguageProvider, SITE_COPY, useSiteLanguage } from './lib/i18n';
-import { resolvePageMeta } from './lib/seo';
+import { resolveHomeMeta, type PageMeta } from './lib/seoCore';
 import { computeFacetCounts } from './lib/landingData';
 import { parseKaamBrowsePath, resolveKaamDistrict } from './lib/kaamBrowse';
 import { isKaamWorkTypeKey } from './lib/kaamWorkTypes';
@@ -31,7 +31,9 @@ import {
 } from './lib/firestorePublicRest';
 import {
   getRegisteredComponent,
+  getRegisteredSeoResolver,
   loadRouteChunk,
+  loadSeoResolver,
   resolveSplitKeyForPath,
 } from './lib/routeRegistry';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -40,12 +42,6 @@ import { Footer } from './components/Footer';
 import { AdConfigProvider, useAdConfig } from './components/AdSlot';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { HomePage } from './pages/HomePage';
-import { JobsPage } from './pages/JobsPage';
-import { JobsLandingPage } from './pages/JobsLandingPage';
-import { JobDetailPage } from './pages/JobDetailPage';
-import { TendersPage } from './pages/TendersPage';
-import { TendersSectorPage } from './pages/TendersSectorPage';
-import { TenderDetailPage } from './pages/TenderDetailPage';
 import { AppMotionProvider, RouteFade } from './components/MotionPrimitives';
 import { LazyIllustration } from './components/LazyIllustration';
 import { ScrollChrome } from './components/ScrollChrome';
@@ -430,14 +426,31 @@ function AppShell({
     };
   }, [neededSplitKey, splitLoaded]);
 
+  const seoLoaded = cleanPath === '/' || Boolean(getRegisteredSeoResolver());
+
+  useEffect(() => {
+    if (cleanPath === '/' || getRegisteredSeoResolver()) return;
+    let active = true;
+    void loadSeoResolver().then(() => {
+      if (active) setChunkTick((t) => t + 1);
+    });
+    return () => {
+      active = false;
+    };
+  }, [cleanPath, seoLoaded]);
+
   const rawPage = Number(new URLSearchParams(search).get('page') || '1');
   const currentPage = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
   const activeSsrPagination =
     !hydratedFullData && cleanPath === initialCleanPath ? initialData.pagination : undefined;
 
-  const currentMeta = useMemo(
-    () =>
-      resolvePageMeta({
+  const currentMeta: PageMeta = useMemo(() => {
+    if (cleanPath === '/') {
+      return resolveHomeMeta(origin, siteSettings);
+    }
+    const seoResolver = getRegisteredSeoResolver();
+    if (seoResolver) {
+      return seoResolver({
         pathname: cleanPath,
         search,
         origin,
@@ -449,21 +462,39 @@ function AppShell({
         pagination: activeSsrPagination,
         siteSettings,
         sitePages,
-      }),
-    [
-      cleanPath,
-      search,
-      origin,
-      jobs,
-      tenders,
-      posts,
-      todayAd,
-      facetCounts,
-      activeSsrPagination,
-      siteSettings,
-      sitePages,
-    ]
-  );
+      });
+    }
+    const base = origin.replace(/\/+$/, '');
+    const isNoindex =
+      cleanPath === '/admin' ||
+      cleanPath.startsWith('/admin/') ||
+      cleanPath === '/kaam/workers' ||
+      cleanPath === '/kaam/profile' ||
+      cleanPath === '/kaam/employer' ||
+      cleanPath === '/kaam/employer/jobs' ||
+      cleanPath === '/resume-builder/editor' ||
+      cleanPath === '/resume-builder/print';
+    return {
+      title: siteSettings.siteName || 'JobsGhar',
+      description: '',
+      canonicalUrl: `${base}${cleanPath}`,
+      robots: isNoindex ? 'noindex, nofollow' : 'index, follow',
+      ogType: 'website',
+    };
+  }, [
+    cleanPath,
+    search,
+    origin,
+    jobs,
+    tenders,
+    posts,
+    todayAd,
+    facetCounts,
+    activeSsrPagination,
+    siteSettings,
+    sitePages,
+    seoLoaded,
+  ]);
 
   const analyticsExcluded = isAnalyticsExcludedPath(cleanPath);
 
@@ -544,8 +575,9 @@ function AppShell({
       />
     );
   } else if (cleanPath === '/jobs') {
-    pageContent = (
-      <JobsPage
+    const JobsPageComp = getRegisteredComponent('JobsPage');
+    pageContent = JobsPageComp ? (
+      <JobsPageComp
         jobs={jobs}
         todayAd={todayAd}
         ssrPagination={activeSsrPagination}
@@ -553,39 +585,56 @@ function AppShell({
         loadError={jobsLoadError}
         onRetryLoad={() => void refreshFromFirestore()}
       />
+    ) : (
+      <RouteChunkFallback />
     );
   } else if (cleanPath.startsWith('/jobs/category/')) {
     const slug = decodeURIComponent(cleanPath.slice('/jobs/category/'.length));
+    const JobsLandingComp = getRegisteredComponent('JobsLandingPage');
     pageContent = !slug.includes('/') ? (
-      <JobsLandingPage
-        mode="category"
-        slug={slug}
-        jobs={jobs}
-        todayAd={todayAd}
-        facetCounts={facetCounts}
-        currentPage={currentPage}
-        ssrPagination={activeSsrPagination}
-        hydratedFullData={hydratedFullData}
-      />
+      JobsLandingComp ? (
+        <JobsLandingComp
+          mode="category"
+          slug={slug}
+          jobs={jobs}
+          todayAd={todayAd}
+          facetCounts={facetCounts}
+          currentPage={currentPage}
+          ssrPagination={activeSsrPagination}
+          hydratedFullData={hydratedFullData}
+        />
+      ) : (
+        <RouteChunkFallback />
+      )
     ) : null;
   } else if (cleanPath.startsWith('/jobs/location/')) {
     const slug = decodeURIComponent(cleanPath.slice('/jobs/location/'.length));
+    const JobsLandingComp = getRegisteredComponent('JobsLandingPage');
     pageContent = !slug.includes('/') ? (
-      <JobsLandingPage
-        mode="location"
-        slug={slug}
-        jobs={jobs}
-        todayAd={todayAd}
-        facetCounts={facetCounts}
-        currentPage={currentPage}
-        ssrPagination={activeSsrPagination}
-        hydratedFullData={hydratedFullData}
-      />
+      JobsLandingComp ? (
+        <JobsLandingComp
+          mode="location"
+          slug={slug}
+          jobs={jobs}
+          todayAd={todayAd}
+          facetCounts={facetCounts}
+          currentPage={currentPage}
+          ssrPagination={activeSsrPagination}
+          hydratedFullData={hydratedFullData}
+        />
+      ) : (
+        <RouteChunkFallback />
+      )
     ) : null;
   } else if (cleanPath.startsWith('/jobs/')) {
     const slug = decodeURIComponent(cleanPath.slice('/jobs/'.length));
+    const JobDetailComp = getRegisteredComponent('JobDetailPage');
     pageContent = !slug.includes('/') ? (
-      <JobDetailPage slug={slug} jobs={jobs} todayAd={todayAd} origin={origin} />
+      JobDetailComp ? (
+        <JobDetailComp slug={slug} jobs={jobs} todayAd={todayAd} origin={origin} />
+      ) : (
+        <RouteChunkFallback />
+      )
     ) : null;
   } else if (cleanPath === '/kaam') {
     const kaamQs = new URLSearchParams(search ? (search.startsWith('?') ? search.slice(1) : search) : '');
@@ -666,8 +715,9 @@ function AppShell({
       );
     }
   } else if (cleanPath === '/tenders') {
-    pageContent = (
-      <TendersPage
+    const TendersComp = getRegisteredComponent('TendersPage');
+    pageContent = TendersComp ? (
+      <TendersComp
         tenders={tenders}
         todayAd={todayAd}
         ssrPagination={activeSsrPagination}
@@ -675,24 +725,36 @@ function AppShell({
         loadError={tendersLoadError}
         onRetryLoad={() => void refreshFromFirestore()}
       />
+    ) : (
+      <RouteChunkFallback />
     );
   } else if (cleanPath.startsWith('/tenders/sector/')) {
     const slug = decodeURIComponent(cleanPath.slice('/tenders/sector/'.length));
+    const TendersSectorComp = getRegisteredComponent('TendersSectorPage');
     pageContent = !slug.includes('/') ? (
-      <TendersSectorPage
-        slug={slug}
-        tenders={tenders}
-        todayAd={todayAd}
-        facetCounts={facetCounts}
-        currentPage={currentPage}
-        ssrPagination={activeSsrPagination}
-        hydratedFullData={hydratedFullData}
-      />
+      TendersSectorComp ? (
+        <TendersSectorComp
+          slug={slug}
+          tenders={tenders}
+          todayAd={todayAd}
+          facetCounts={facetCounts}
+          currentPage={currentPage}
+          ssrPagination={activeSsrPagination}
+          hydratedFullData={hydratedFullData}
+        />
+      ) : (
+        <RouteChunkFallback />
+      )
     ) : null;
   } else if (cleanPath.startsWith('/tenders/')) {
     const slug = decodeURIComponent(cleanPath.slice('/tenders/'.length));
+    const TenderDetailComp = getRegisteredComponent('TenderDetailPage');
     pageContent = !slug.includes('/') ? (
-      <TenderDetailPage slug={slug} tenders={tenders} todayAd={todayAd} origin={origin} />
+      TenderDetailComp ? (
+        <TenderDetailComp slug={slug} tenders={tenders} todayAd={todayAd} origin={origin} />
+      ) : (
+        <RouteChunkFallback />
+      )
     ) : null;
   } else if (cleanPath === '/blog') {
     const BlogListComp = getRegisteredComponent('BlogListPage');
