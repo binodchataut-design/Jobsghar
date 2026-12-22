@@ -101,7 +101,7 @@ export function JobStickyBars({
                 <span
                   className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums whitespace-nowrap ${
                     daysLeft <= 7
-                      ? 'bg-[#FEF3DC] text-[#9A5B00]'
+                      ? 'bg-[#FEF3DC] dark:bg-amber-500/20 text-[#9A5B00] dark:text-[#FCD34D]'
                       : 'bg-primary-soft border border-primary-line text-muted'
                   }`}
                 >

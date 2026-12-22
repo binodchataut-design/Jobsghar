@@ -65,7 +65,7 @@ function renderBoldInline(text: string): React.ReactNode[] {
   return parts.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
-        <strong key={idx} className="font-semibold text-ink">
+        <strong key={idx} className="font-semibold text-ink dark:text-white">
           {part.slice(2, -2)}
         </strong>
       );
@@ -104,10 +104,10 @@ export function JobRequirementsBlock({
               {block.items.map((item, idx) => (
                 <li
                   key={idx}
-                  className="flex items-start gap-3 px-4 py-3 text-[16px] sm:text-[17px] leading-[1.75] [html[lang='ne']_&]:leading-[1.9] text-ink/90"
+                  className="flex items-start gap-3 px-4 py-3 text-[16px] sm:text-[17px] leading-[1.75] [html[lang='ne']_&]:leading-[1.9] text-ink/90 dark:text-white"
                 >
                   <Check
-                    className="w-4 h-4 text-primary shrink-0 mt-1.5"
+                    className="w-4 h-4 text-primary dark:text-[#7EB6FF] shrink-0 mt-1.5"
                     strokeWidth={2.2}
                     aria-hidden="true"
                   />

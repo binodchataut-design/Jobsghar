@@ -191,7 +191,7 @@ export function BlogDetailPage({
 
               <article
                 ref={articleRef}
-                className="ui-card shadow-[0_4px_20px_rgba(0,1,94,0.06)] overflow-hidden p-5 sm:p-8 lg:p-10 space-y-7"
+                className="glass-card rounded-2xl overflow-hidden p-5 sm:p-8 lg:p-10 space-y-7"
               >
                 <div className="max-w-[70ch]">
                   <BlogArticleBody
@@ -220,7 +220,7 @@ export function BlogDetailPage({
                                 href={refItem.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-xs sm:text-sm font-medium text-primary hover:underline break-all"
+                                className="text-xs sm:text-sm font-medium text-primary-text hover:underline break-all"
                               >
                                 {refItem.label || refItem.url}
                               </a>
@@ -235,7 +235,7 @@ export function BlogDetailPage({
                           href={post.sourceUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-medium text-primary hover:underline"
+                          className="font-medium text-primary-text hover:underline"
                         >
                           {post.sourceUrl}
                         </a>
@@ -245,22 +245,22 @@ export function BlogDetailPage({
                 )}
 
                 {/* Existing End CTAs (CV and jobs) */}
-                <section className="rounded-2xl bg-primary-soft border border-primary-line p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <section className="rounded-2xl glass-card-featured p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <h2 className="card-title text-primary-text">{copy.endCtaHeading}</h2>
-                    <p className="text-sm text-ink leading-relaxed">{copy.endCtaBody}</p>
+                    <h2 className="card-title text-navy dark:text-[#F1F5FF]">{copy.endCtaHeading}</h2>
+                    <p className="text-sm text-muted leading-relaxed">{copy.endCtaBody}</p>
                   </div>
                   <div className="flex flex-wrap gap-3 shrink-0">
                     <Link
                       to="/resume-builder"
-                      className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-95 active:scale-[0.98] text-ink text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
+                      className="btn-accent"
                     >
                       <FileText className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                       <span>{copy.buildYourCv}</span>
                     </Link>
                     <Link
                       to="/jobs"
-                      className="btn-primary bg-primary-dark hover:bg-primary min-h-[44px] focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                      className="btn-primary min-h-[44px] focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                     >
                       <Briefcase className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                       <span>{copy.browseJobsLower}</span>
@@ -307,7 +307,7 @@ export function BlogDetailPage({
                   <RevealGridItem key={rel.id} index={idx} className="h-full">
                     <Link
                       to={`/blog/${rel.slug}`}
-                      className="group ui-card-interactive p-5 flex flex-col justify-between space-y-3 h-full focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                      className="group glass-card glass-card-interactive rounded-2xl p-5 flex flex-col justify-between space-y-3 h-full focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                     >
                       <div className="space-y-2 flex flex-col">
                         <span
@@ -317,7 +317,7 @@ export function BlogDetailPage({
                         >
                           {translateBlogCategory(rel.category, lang)}
                         </span>
-                        <h3 className="card-title text-base group-hover:text-primary-text transition-colors">
+                        <h3 className="card-title text-base text-navy dark:text-[#F1F5FF] group-hover:text-primary-text transition-colors">
                           {rel.title}
                         </h3>
                         <p className="text-[13px] text-muted line-clamp-2 leading-relaxed">

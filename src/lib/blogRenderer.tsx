@@ -15,12 +15,12 @@ export function calculateReadingTimeMinutes(text: string): number {
 
 export function getGuideCategoryPillClass(category: string): string {
   if (category === 'Interview Tips') {
-    return 'bg-primary-tint text-primary-dark';
+    return 'bg-primary-tint text-primary-text border border-primary-line';
   }
   if (category === 'CV & Cover Letter') {
-    return 'bg-[#FEF3DC] text-[#9A5B00]';
+    return 'bg-[#FEF3DC] dark:bg-amber-500/20 text-[#9A5B00] dark:text-[#FCD34D] border border-[#F5A623]/40';
   }
-  return 'bg-primary-soft text-primary-dark';
+  return 'bg-primary-soft text-primary-text border border-primary-line';
 }
 
 function isSafeExternalHref(url: string): boolean {
@@ -46,7 +46,7 @@ function renderInlineBoldAndLinks(text: string): React.ReactNode[] {
           <Link
             key={idx}
             to={href}
-            className="text-primary-dark font-medium underline decoration-[var(--color-primary-hover)]/60 hover:text-primary"
+            className="text-primary-text font-medium underline decoration-primary/50 dark:decoration-[#7EB6FF]/50 hover:text-primary dark:hover:text-[#A5CEFF]"
           >
             {label}
           </Link>
@@ -59,7 +59,7 @@ function renderInlineBoldAndLinks(text: string): React.ReactNode[] {
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary-dark font-medium underline decoration-[var(--color-primary-hover)]/60 hover:text-primary"
+            className="text-primary-text font-medium underline decoration-primary/50 dark:decoration-[#7EB6FF]/50 hover:text-primary dark:hover:text-[#A5CEFF]"
           >
             {label}
           </a>
@@ -70,7 +70,7 @@ function renderInlineBoldAndLinks(text: string): React.ReactNode[] {
 
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
-        <strong key={idx} className="font-semibold text-[#1F2A37]">
+        <strong key={idx} className="font-semibold text-[#1F2A37] dark:text-white">
           {part.slice(2, -2)}
         </strong>
       );
@@ -150,7 +150,7 @@ export function BlogArticleBody({
       blocks.push(
         <ol
           key={`ol-${keyPrefix}`}
-          className="list-decimal pl-6 space-y-2 text-[15.5px] sm:text-base text-[#1F2A37]/90 leading-[1.75]"
+          className="list-decimal pl-6 space-y-2 text-[15.5px] sm:text-base text-[#1F2A37]/90 dark:text-white/95 leading-[1.75]"
         >
           {listItems.map((item, idx) => (
             <li key={idx}>{renderInlineBoldAndLinks(item)}</li>
@@ -161,7 +161,7 @@ export function BlogArticleBody({
       blocks.push(
         <ul
           key={`ul-${keyPrefix}`}
-          className="list-disc pl-6 space-y-2 text-[15.5px] sm:text-base text-[#1F2A37]/90 leading-[1.75]"
+          className="list-disc pl-6 space-y-2 text-[15.5px] sm:text-base text-[#1F2A37]/90 dark:text-white/95 leading-[1.75]"
         >
           {listItems.map((item, idx) => (
             <li key={idx}>{renderInlineBoldAndLinks(item)}</li>
@@ -181,7 +181,7 @@ export function BlogArticleBody({
       blocks.push(
         <h3
           key={`h3-${idx}`}
-          className="font-heading text-lg sm:text-xl font-semibold text-primary-dark pt-3"
+          className="font-heading text-lg sm:text-xl font-semibold text-navy dark:text-white pt-3"
         >
           {renderInlineBoldAndLinks(trimmed.slice(4).trim())}
         </h3>
@@ -198,7 +198,7 @@ export function BlogArticleBody({
         <h2
           id={headingId}
           key={`h2-${idx}`}
-          className="font-heading text-xl sm:text-2xl font-bold text-primary-dark pt-4 scroll-mt-24"
+          className="font-heading text-xl sm:text-2xl font-bold text-navy dark:text-white pt-4 scroll-mt-24"
         >
           {renderInlineBoldAndLinks(rawHeading)}
         </h2>
@@ -226,7 +226,7 @@ export function BlogArticleBody({
     if (!trimmed) return;
 
     blocks.push(
-      <p key={`p-${idx}`} className="text-[15.5px] sm:text-base text-[#1F2A37]/90 leading-[1.78]">
+      <p key={`p-${idx}`} className="text-[15.5px] sm:text-base text-[#1F2A37]/90 dark:text-white/95 leading-[1.78]">
         {renderInlineBoldAndLinks(trimmed)}
       </p>
     );

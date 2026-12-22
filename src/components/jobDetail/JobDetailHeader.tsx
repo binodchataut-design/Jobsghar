@@ -246,7 +246,11 @@ export function JobDetailHeader({
   const { Icon: CatIcon, tone: catTone } = getCategoryPillSpec(job.category);
 
   return (
-    <header className="relative overflow-hidden rounded-2xl glass-card-featured p-6 sm:p-8">
+    <header
+      className={`relative rounded-2xl glass-card-featured p-6 sm:p-8 ${
+        shareMenuOpen ? 'z-30' : ''
+      }`}
+    >
       {/* Tapered top edge hairline sheen */}
       <div
         aria-hidden="true"

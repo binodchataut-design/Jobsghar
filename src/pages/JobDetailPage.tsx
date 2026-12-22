@@ -642,10 +642,10 @@ export function JobDetailPage({
           role="alert"
           className={`${
             similarOpenJobs.length > 0 ? 'mb-6' : 'mb-3.5'
-          } bg-rose-50 dark:bg-rose-950/60 border border-rose-200 rounded-2xl p-5 flex items-start gap-3.5 text-rose-900`}
+          } bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/70 rounded-2xl p-5 flex items-start gap-3.5 text-rose-900 dark:text-rose-100`}
         >
           <AlertTriangle
-            className="w-5 h-5 text-rose-600 shrink-0 mt-0.5"
+            className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5"
             strokeWidth={1.75}
             aria-hidden="true"
           />
@@ -858,7 +858,7 @@ export function JobDetailPage({
                                 <button
                                   type="button"
                                   disabled
-                                  className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-primary-soft border border-primary-line text-slate-500 text-sm sm:text-base font-semibold cursor-not-allowed ${
+                                  className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-primary-soft border border-primary-line text-slate-500 dark:text-slate-300 text-sm sm:text-base font-semibold cursor-not-allowed ${
                                     lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
                                   }`}
                                 >
@@ -949,7 +949,7 @@ export function JobDetailPage({
                         )}
 
                         {kaamCallEnabled && !kaamCallWindowOpen && kaamClosedCallMessage && (
-                          <p className={`text-xs text-[#9A5B00] font-medium ${lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''}`}>
+                          <p className={`text-xs text-[#9A5B00] dark:text-[#FCD34D] font-medium ${lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''}`}>
                             {kaamClosedCallMessage}
                           </p>
                         )}
@@ -1082,10 +1082,10 @@ export function JobDetailPage({
                           )}
                         </div>
 
-                        <div className="rounded-xl bg-[#FFF9EB] border border-[#F5A623]/40 p-4 text-sm sm:text-base text-ink leading-[1.6] space-y-1.5">
+                        <div className="rounded-xl bg-[#FFF9EB] dark:bg-amber-950/40 border border-[#F5A623]/40 dark:border-amber-500/35 p-4 text-sm sm:text-base text-ink leading-[1.6] space-y-1.5">
                           <p className="flex items-start gap-2.5">
                             <ShieldAlert
-                              className="w-5 h-5 text-[#9A5B00] shrink-0 mt-0.5"
+                              className="w-5 h-5 text-[#9A5B00] dark:text-[#FFB830] shrink-0 mt-0.5"
                               strokeWidth={2}
                               aria-hidden="true"
                             />

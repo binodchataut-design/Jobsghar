@@ -26,15 +26,20 @@ export function BlogDetailHero({
   const catLabel = translateBlogCategory(post.category, lang);
 
   return (
-    <header className="relative overflow-hidden rounded-2xl border border-primary-line bg-[linear-gradient(180deg,var(--color-primary-soft)_0%,#F6FAFF_68%,#FFFFFF_100%)] shadow-[0_4px_20px_rgba(0,1,94,0.06)] p-5 sm:p-8 lg:p-10">
-      <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.05]" />
+    <header className="relative overflow-hidden rounded-2xl glass-card-featured p-5 sm:p-8 lg:p-10">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px w-3/4 mx-auto bg-[linear-gradient(90deg,transparent_0%,#00C6FF_30%,#0038A8_55%,#FE8F17_80%,transparent_100%)] opacity-80"
+      />
+      <div className="ambient-mesh absolute inset-0" aria-hidden="true" />
+      <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.04] dark:opacity-[0.08]" />
 
       {/* Decorative Himalayan ridge silhouette along bottom edge */}
       <svg
         aria-hidden="true"
         viewBox="0 0 1200 72"
         preserveAspectRatio="none"
-        className="pointer-events-none select-none absolute inset-x-0 bottom-0 w-full h-11 sm:h-14 opacity-60"
+        className="pointer-events-none select-none absolute inset-x-0 bottom-0 w-full h-11 sm:h-14 opacity-60 dark:opacity-15"
       >
         <path
           d="M0 72V54L120 34L245 48L395 20L540 44L690 16L845 42L995 24L1115 44L1200 30V72H0Z"
@@ -48,7 +53,7 @@ export function BlogDetailHero({
 
       <div className="relative z-10 max-w-4xl space-y-4">
         {/* 1. Small "JobsGhar Career Guide" label above the pill */}
-        <p className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-primary leading-[1.5] tracking-normal">
+        <p className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-primary-text leading-[1.5] tracking-normal">
           <BookOpen className="w-3.5 h-3.5 shrink-0" strokeWidth={1.9} aria-hidden="true" />
           <span>{copy.careerGuideLabel}</span>
         </p>
@@ -65,8 +70,8 @@ export function BlogDetailHero({
           </Link>
         </div>
 
-        {/* 3. Title (large, brand blue, text-balance) */}
-        <h1 className="font-heading text-2xl sm:text-3xl lg:text-[2.25rem] font-bold text-primary-text leading-[1.25] sm:leading-[1.22] text-balance tracking-normal">
+        {/* 3. Title (large, crisp display ink, text-balance) */}
+        <h1 className="font-heading text-2xl sm:text-3xl lg:text-[2.25rem] font-bold text-navy dark:text-[#F1F5FF] leading-[1.25] sm:leading-[1.22] text-balance tracking-normal">
           {post.title}
         </h1>
 
@@ -80,17 +85,17 @@ export function BlogDetailHero({
         {/* 5. Meta row: author, published date, reading time */}
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 pt-2 text-xs sm:text-sm text-muted border-t border-primary-line/90">
           <span className="inline-flex items-center gap-1.5 font-medium text-ink">
-            <UserIcon className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <UserIcon className="w-4 h-4 text-primary dark:text-[#7EB6FF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{post.authorName || copy.authorFallback}</span>
           </span>
           <span className="inline-flex items-center gap-1.5 tabular-nums">
-            <Calendar className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Calendar className="w-4 h-4 text-primary dark:text-[#7EB6FF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>
               {copy.publishedPrefix} {formatLocalizedDate(post.publishedAt, lang)}
             </span>
           </span>
           <span className="inline-flex items-center gap-1.5 tabular-nums">
-            <Clock className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Clock className="w-4 h-4 text-primary dark:text-[#7EB6FF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>
               {formatStatNumber(readingMin, lang)} {common.minRead}
             </span>

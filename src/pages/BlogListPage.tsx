@@ -133,7 +133,7 @@ export function BlogListPage({
             ariaCurrent={!activeCategory ? 'page' : undefined}
             className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold active:scale-[0.98] transition-all ${
               !activeCategory
-                ? 'bg-primary-dark text-white'
+                ? 'bg-primary dark:bg-[#0B4AC9] text-white border border-primary/40 shadow-sm'
                 : 'bg-surface border border-primary-line text-primary-text hover:bg-primary-soft'
             }`}
           >
@@ -148,7 +148,7 @@ export function BlogListPage({
                 ariaCurrent={selected ? 'page' : undefined}
                 className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold active:scale-[0.98] transition-all ${
                   selected
-                    ? 'bg-primary-dark text-white'
+                    ? 'bg-primary dark:bg-[#0B4AC9] text-white border border-primary/40 shadow-sm'
                     : 'bg-surface border border-primary-line text-primary-text hover:bg-primary-soft'
                 }`}
               >
@@ -160,8 +160,8 @@ export function BlogListPage({
       </PageHeader>
 
       {visiblePosts.length === 0 ? (
-        <section className="ui-card p-8 sm:p-12 text-center space-y-4">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-primary-soft text-primary">
+        <section className="glass-card rounded-2xl p-8 sm:p-12 text-center space-y-4">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-primary-soft border border-primary-line text-primary dark:text-[#7EB6FF]">
             <BookOpen className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
           </div>
           <h2 className="section-title text-xl sm:text-2xl">
@@ -179,7 +179,7 @@ export function BlogListPage({
             </Link>
             <Link
               to="/resume-builder"
-              className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 text-ink text-sm font-semibold transition-opacity"
+              className="btn-accent"
             >
               {copy.buildYourCv}
             </Link>
@@ -196,7 +196,7 @@ export function BlogListPage({
               return (
                 <Fragment key={post.id}>
                   <RevealGridItem index={idx} className="h-full">
-                    <article className="group ui-card-interactive overflow-hidden flex flex-col h-full">
+                    <article className="group glass-card glass-card-interactive rounded-2xl overflow-hidden flex flex-col h-full">
                       <Link
                         to={`/blog/${post.slug}`}
                         className="block aspect-[16/9] bg-primary-soft overflow-hidden"
@@ -213,10 +213,10 @@ export function BlogListPage({
                             className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
                           />
                         ) : (
-                          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-primary-soft to-primary-soft p-6 text-center">
-                            <span className="w-12 h-12 rounded-xl bg-white/80 flex items-center justify-center mb-2">
+                          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-primary-soft to-primary-tint p-6 text-center">
+                            <span className="w-12 h-12 rounded-xl bg-white/85 dark:bg-white/10 border border-primary-line flex items-center justify-center mb-2">
                               <BookOpen
-                                className="w-6 h-6 text-primary"
+                                className="w-6 h-6 text-primary dark:text-[#7EB6FF]"
                                 strokeWidth={1.75}
                                 aria-hidden="true"
                               />
@@ -241,7 +241,7 @@ export function BlogListPage({
                             </Link>
                             <span className="inline-flex items-center gap-1 tabular-nums">
                               <Clock
-                                className="w-4 h-4 text-primary"
+                                className="w-4 h-4 text-primary dark:text-[#7EB6FF]"
                                 strokeWidth={1.75}
                                 aria-hidden="true"
                               />
@@ -249,7 +249,7 @@ export function BlogListPage({
                             </span>
                           </div>
 
-                          <h2 className="card-title">
+                          <h2 className="card-title text-navy dark:text-[#F1F5FF]">
                             <Link
                               to={`/blog/${post.slug}`}
                               className="group-hover:text-primary-text transition-colors"
@@ -266,7 +266,7 @@ export function BlogListPage({
                         <div className="pt-3 border-t border-primary-line flex items-center justify-between text-[13px] text-muted">
                           <span className="inline-flex items-center gap-1.5 tabular-nums">
                             <Calendar
-                              className="w-4 h-4 text-primary"
+                              className="w-4 h-4 text-primary dark:text-[#7EB6FF]"
                               strokeWidth={1.75}
                               aria-hidden="true"
                             />
@@ -274,7 +274,7 @@ export function BlogListPage({
                           </span>
                           <Link
                             to={`/blog/${post.slug}`}
-                            className="inline-flex items-center gap-1 font-semibold text-primary-text hover:text-primary"
+                            className="inline-flex items-center gap-1 font-semibold text-primary-text hover:text-primary dark:hover:text-[#A5CEFF]"
                           >
                             <span className="link-underline">{copy.readGuide}</span>
                             <ArrowRight

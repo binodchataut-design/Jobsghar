@@ -79,13 +79,13 @@ export function BlogSidebar({
   return (
     <aside className="space-y-5 min-w-0">
       {/* 1. "Make your CV free" card */}
-      <section className="rounded-2xl bg-surface border border-primary-line shadow-[0_2px_12px_rgba(0,1,94,0.04)] p-5 space-y-3.5">
+      <section className="glass-card rounded-2xl p-5 space-y-3.5">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-primary-soft border border-primary-line text-primary dark:text-[#7EB6FF] flex items-center justify-center shrink-0">
             <FileText className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
           </div>
           <div className="min-w-0 space-y-1">
-            <h2 className="font-heading text-base font-bold text-primary-text leading-[1.4]">
+            <h2 className="font-heading text-base font-bold text-navy dark:text-[#F1F5FF] leading-[1.4]">
               {copy.sidebarCvTitle}
             </h2>
             <p className="text-[13.5px] text-muted leading-relaxed">{copy.sidebarCvBody}</p>
@@ -93,7 +93,7 @@ export function BlogSidebar({
         </div>
         <Link
           to="/resume-builder"
-          className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-95 active:scale-[0.98] text-ink text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
+          className="btn-accent w-full"
         >
           <span>{copy.sidebarCvCta}</span>
           <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.9} aria-hidden="true" />
@@ -101,13 +101,13 @@ export function BlogSidebar({
       </section>
 
       {/* 2. "Looking for a job?" card + 3 newest open jobs */}
-      <section className="rounded-2xl bg-surface border border-primary-line shadow-[0_2px_12px_rgba(0,1,94,0.04)] p-5 space-y-4">
+      <section className="glass-card rounded-2xl p-5 space-y-4">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-primary-soft border border-primary-line text-primary dark:text-[#7EB6FF] flex items-center justify-center shrink-0">
             <Briefcase className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
           </div>
           <div className="min-w-0 space-y-1">
-            <h2 className="font-heading text-base font-bold text-primary-text leading-[1.4]">
+            <h2 className="font-heading text-base font-bold text-navy dark:text-[#F1F5FF] leading-[1.4]">
               {copy.sidebarJobsTitle}
             </h2>
             <p className="text-[13.5px] text-muted leading-relaxed">{copy.sidebarJobsBody}</p>
@@ -116,7 +116,7 @@ export function BlogSidebar({
 
         <Link
           to="/jobs"
-          className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-primary-dark hover:bg-primary active:scale-[0.98] text-white text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+          className="btn-primary w-full"
         >
           <span>{copy.sidebarJobsCta}</span>
           <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.9} aria-hidden="true" />
@@ -139,12 +139,12 @@ export function BlogSidebar({
                     </p>
                     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
                       <span className="inline-flex items-center gap-1 min-w-0 truncate max-w-full">
-                        <Building2 className="w-3.5 h-3.5 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                        <Building2 className="w-3.5 h-3.5 text-primary dark:text-[#7EB6FF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                         <span className="truncate">{job.company}</span>
                       </span>
                       {job.deadline && (
                         <span className="inline-flex items-center gap-1 tabular-nums shrink-0">
-                          <Calendar className="w-3.5 h-3.5 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                          <Calendar className="w-3.5 h-3.5 text-primary dark:text-[#7EB6FF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                           <span>
                             {copy.sidebarJobDeadlinePrefix} {formatLocalizedDate(job.deadline, lang)}
                           </span>
@@ -160,13 +160,13 @@ export function BlogSidebar({
       </section>
 
       {/* 3. "Open tenders" mini card */}
-      <section className="rounded-2xl bg-surface border border-primary-line shadow-[0_2px_12px_rgba(0,1,94,0.04)] p-5 space-y-3">
+      <section className="glass-card rounded-2xl p-5 space-y-3">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-primary-soft border border-primary-line text-primary dark:text-[#7EB6FF] flex items-center justify-center shrink-0">
             <Landmark className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
           </div>
           <div className="min-w-0 space-y-1">
-            <h2 className="font-heading text-base font-bold text-primary-text leading-[1.4]">
+            <h2 className="font-heading text-base font-bold text-navy dark:text-[#F1F5FF] leading-[1.4]">
               {copy.sidebarTendersTitle}
             </h2>
             <p className="text-[13.5px] text-muted leading-relaxed">
@@ -176,7 +176,7 @@ export function BlogSidebar({
         </div>
         <Link
           to="/tenders"
-          className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-primary-text text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+          className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint border border-primary-line text-primary-text text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
         >
           <span>{copy.sidebarTendersCta}</span>
           <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.9} aria-hidden="true" />
@@ -187,11 +187,11 @@ export function BlogSidebar({
       {headings.length > 0 && (
         <nav
           aria-label={copy.tocAria}
-          className="rounded-2xl bg-surface border border-primary-line shadow-[0_2px_12px_rgba(0,1,94,0.04)] p-5 space-y-3"
+          className="glass-card rounded-2xl p-5 space-y-3"
         >
           <div className="flex items-center gap-2">
-            <List className="w-4 h-4 text-primary shrink-0" strokeWidth={1.9} aria-hidden="true" />
-            <h2 className="font-heading text-sm font-bold text-primary-text leading-[1.4]">
+            <List className="w-4 h-4 text-primary dark:text-[#7EB6FF] shrink-0" strokeWidth={1.9} aria-hidden="true" />
+            <h2 className="font-heading text-sm font-bold text-navy dark:text-[#F1F5FF] leading-[1.4]">
               {copy.tocTitle}
             </h2>
           </div>

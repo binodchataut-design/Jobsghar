@@ -1,7 +1,7 @@
 import React from 'react';
 
 const LINK_CLASS =
-  'text-primary-dark underline underline-offset-2 hover:text-primary break-words';
+  'text-primary-dark dark:text-[#7EB6FF] underline underline-offset-2 hover:text-primary dark:hover:text-[#A5CEFF] break-words';
 
 const ALLOWED_SCHEMES = /^(?:https?:|mailto:|tel:)/i;
 
@@ -55,7 +55,7 @@ export function renderInlineRich(text: string): React.ReactNode[] {
 
     if (boldText !== undefined) {
       out.push(
-        <strong key={`b-${keyIdx++}`} className="font-semibold text-[#1F2A37]">
+        <strong key={`b-${keyIdx++}`} className="font-semibold text-[#1F2A37] dark:text-white">
           {boldText}
         </strong>
       );
@@ -146,8 +146,8 @@ export function FormattedText({
 
   const isArticle = variant === 'article';
   const proseTextClass = isArticle
-    ? 'text-[16px] sm:text-[17px] leading-[1.75] [html[lang="ne"]_&]:leading-[1.9] text-[#1F2A37]/90'
-    : 'text-base leading-relaxed text-[#1F2A37]/90';
+    ? 'text-[16px] sm:text-[17px] leading-[1.75] [html[lang="ne"]_&]:leading-[1.9] text-[#1F2A37]/90 dark:text-white'
+    : 'text-base leading-relaxed text-[#1F2A37]/90 dark:text-white';
   const listSpacingClass = isArticle ? 'space-y-2' : 'space-y-1.5';
   const wrapperClass = isArticle ? 'space-y-4 max-w-[72ch]' : 'space-y-3';
 
@@ -189,7 +189,7 @@ export function FormattedText({
       blocks.push(
         <h3
           key={`h2-${idx}`}
-          className="font-heading text-lg sm:text-xl font-bold text-primary-dark pt-2"
+          className="font-heading text-lg sm:text-xl font-bold text-primary-dark dark:text-white pt-2"
         >
           {renderInlineRich(h2Match[1].trim())}
         </h3>
@@ -203,7 +203,7 @@ export function FormattedText({
       blocks.push(
         <h4
           key={`h3-${idx}`}
-          className="font-heading text-base sm:text-[17px] font-bold text-primary-dark pt-1.5"
+          className="font-heading text-base sm:text-[17px] font-bold text-primary-dark dark:text-white pt-1.5"
         >
           {renderInlineRich(h3Match[1].trim())}
         </h4>
