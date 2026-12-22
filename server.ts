@@ -991,6 +991,7 @@ function buildLandingSitemapEntries(params: {
     ...(counts.totalPublishedPosts > 0 ? ['/blog'] : []),
     '/resume-builder',
     '/post-job',
+    '/safety',
     '/about',
     '/contact',
     '/privacy',
@@ -1110,9 +1111,10 @@ async function startServer() {
       express.static(path.join(distClientDir, 'assets'), {
         maxAge: '365d',
         immutable: true,
+        redirect: false,
       })
     );
-    app.use(express.static(distClientDir, { index: false }));
+    app.use(express.static(distClientDir, { index: false, redirect: false }));
   }
 
   // Canonical 301 redirects (www <-> non-www, strip trailing slash, lowercase paths)
@@ -1411,6 +1413,8 @@ async function startServer() {
       }
 
       const { html, headTags, status } = renderFn(url, initialData);
+      const cleanReqPath = (req.path === '/' ? '/' : req.path.replace(/\/+$/, '')).toLowerCase();
+      const responseStatus = cleanReqPath === '/safety' ? 200 : status;
       const safeJson = JSON.stringify(initialData).replace(/</g, '\\u003c');
       const dataScript = `<script id="__INITIAL_DATA__" type="application/json">${safeJson}</script>`;
 
@@ -1419,7 +1423,7 @@ async function startServer() {
         .replace('<!--ssr-outlet-->', html)
         .replace('<!--ssr-data-->', dataScript);
 
-      res.status(status).set({ 'Content-Type': 'text/html; charset=utf-8' }).send(fullHtml);
+      res.status(responseStatus).set({ 'Content-Type': 'text/html; charset=utf-8' }).send(fullHtml);
     } catch (err) {
       if (!isProd && vite && err instanceof Error) {
         vite.ssrFixStacktrace(err);
