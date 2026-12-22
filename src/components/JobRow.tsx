@@ -1,4 +1,4 @@
-import { Calendar, Clock, ExternalLink, Loader2, MapPin, Phone, ShieldCheck, Star, Zap } from 'lucide-react';
+import { Calendar, Clock, Loader2, MapPin, Phone, ShieldCheck, Star, Zap } from 'lucide-react';
 import type { Job } from '../types/portal';
 import { formatJobLocation } from '../types/portal';
 import { Link, useRouter } from '../lib/router';
@@ -104,11 +104,6 @@ export function JobRow({
     enabled: acceptInterest,
     lang: lang === 'en' ? 'en' : 'np',
   });
-
-  const safeApplyUrl =
-    !expired && job.applyUrl && /^https?:\/\//i.test(job.applyUrl.trim())
-      ? job.applyUrl.trim()
-      : '';
 
   const containerTone = expired
     ? 'bg-primary-soft/60 border-primary-line opacity-70'
@@ -431,7 +426,7 @@ export function JobRow({
           </div>
         </div>
 
-        {/* Right: Deadline, Posted time, Salary, Apply/View button */}
+        {/* Right: Deadline, Posted time, Salary, View button */}
         <div className="flex flex-wrap sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 w-full sm:w-auto sm:shrink-0 min-w-0 pl-[62px] sm:pl-0">
           <div className="flex flex-wrap sm:flex-col items-center sm:items-end gap-x-2.5 gap-y-1 text-xs tabular-nums min-w-0">
             <span
@@ -464,25 +459,12 @@ export function JobRow({
             )}
           </div>
 
-          {safeApplyUrl ? (
-            <a
-              href={safeApplyUrl}
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-              onClick={(e) => e.stopPropagation()}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
-            >
-              <span>{copy.applyBtn}</span>
-              <ExternalLink className="w-[13px] h-[13px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            </a>
-          ) : (
-            <Link
-              to={`/jobs/${job.slug}`}
-              className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-primary-text text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
-            >
-              {copy.viewBtn}
-            </Link>
-          )}
+          <Link
+            to={`/jobs/${job.slug}`}
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
+          >
+            {copy.viewBtn}
+          </Link>
         </div>
       </div>
     </div>
