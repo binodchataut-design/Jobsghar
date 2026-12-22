@@ -4,6 +4,8 @@ import { SITE_COPY, type SiteLanguage } from '../../../lib/i18n';
 import { CallHoursPicker } from '../CallHoursPicker';
 import { ContactModePicker } from '../ContactModePicker';
 import type { FieldErrorKey, PhoneMode } from './postFieldTypes';
+import { IconPod } from '../../ui/icon-pod';
+import { ICON_TONE_META } from '../../../lib/iconTones';
 
 export interface PostStepContactProps {
   lang: SiteLanguage;
@@ -100,11 +102,16 @@ export function PostStepContact({
 
       {/* Phone Number for this job */}
       <div className="space-y-2.5">
-        <div className="flex items-center gap-2">
-          <Phone size={20} strokeWidth={1.75} className="text-primary shrink-0" aria-hidden="true" />
+        <div className="flex items-center gap-2.5">
+          <IconPod
+            size="sm"
+            tone={ICON_TONE_META.call.tone}
+            look={ICON_TONE_META.call.look}
+            icon={Phone}
+          />
           <span className="text-[15px] font-semibold text-ink leading-[1.45]">
             {copy.phoneForJobNe}
-            <span className="text-rose-600 ml-0.5">*</span>
+            <span className="text-[var(--tone-coral-fg)] ml-0.5">*</span>
           </span>
         </div>
 
@@ -127,7 +134,7 @@ export function PostStepContact({
             </span>
             <span
               className={`block text-xs font-medium tabular-nums ${
-                phoneMode === 'business' ? 'text-[#DCEBFA]' : 'text-muted'
+                phoneMode === 'business' ? 'text-white/85' : 'text-muted'
               }`}
             >
               {businessPhoneDisplay || '—'}
@@ -175,7 +182,7 @@ export function PostStepContact({
             {!fieldErrors.otherPhone &&
               otherPhone.trim().length > 0 &&
               !isLikelyNepalMobile(otherPhone) && (
-                <p className="text-xs text-[#9A5B00] leading-[1.45]">
+                <p className="text-xs text-[var(--tone-amber-fg)] leading-[1.45]">
                   {common.nepalMobileSoftHint}
                 </p>
               )}
@@ -183,7 +190,7 @@ export function PostStepContact({
         )}
 
         {fieldErrors.otherPhone && (
-          <p role="alert" className="text-xs text-rose-600 leading-[1.45]">
+          <p role="alert" className="text-xs text-[var(--tone-coral-fg)] leading-[1.45]">
             {fieldErrors.otherPhone}
           </p>
         )}
@@ -246,7 +253,7 @@ export function PostStepContact({
                 </button>
               </div>
               {passwordError && (
-                <p role="alert" className="text-xs font-semibold text-rose-700 leading-[1.45]">
+                <p role="alert" className="text-xs font-semibold text-[var(--tone-coral-fg)] leading-[1.45]">
                   {passwordError}
                 </p>
               )}
@@ -259,7 +266,7 @@ export function PostStepContact({
                   className="block text-[15px] font-semibold text-ink leading-[1.45]"
                 >
                   {employerCopy.confirmPasswordNe}
-                  <span className="text-rose-600 ml-0.5">*</span>
+                  <span className="text-[var(--tone-coral-fg)] ml-0.5">*</span>
                 </label>
                 <input
                   id="post-field-confirm-password"
@@ -272,7 +279,7 @@ export function PostStepContact({
                   className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft focus:bg-surface border border-primary-line focus:border-primary focus:outline-none text-sm sm:text-base text-ink"
                 />
                 {confirmPasswordError && (
-                  <p role="alert" className="text-xs font-semibold text-rose-700 leading-[1.45]">
+                  <p role="alert" className="text-xs font-semibold text-[var(--tone-coral-fg)] leading-[1.45]">
                     {confirmPasswordError}
                   </p>
                 )}

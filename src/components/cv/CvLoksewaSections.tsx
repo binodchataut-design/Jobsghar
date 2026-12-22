@@ -10,6 +10,16 @@ import {
   CopyCheck,
   AlertTriangle,
   CheckCircle2,
+  User,
+  Users,
+  MapPin,
+  GraduationCap,
+  Award,
+  Briefcase,
+  Languages,
+  FileText,
+  ShieldCheck,
+  type LucideIcon,
 } from 'lucide-react';
 import type {
   CvDocumentData,
@@ -34,6 +44,8 @@ import {
   translateProvince,
   useSiteLanguage,
 } from '../../lib/i18n';
+import { ICON_TONE_META } from '../../lib/iconTones';
+import { IconPod } from '../ui/icon-pod';
 import { SmartCvTextarea } from './SmartCvTextarea';
 
 const RATING_NE: Record<CvLanguageSkillRating, string> = {
@@ -66,12 +78,14 @@ function moveItem<T>(arr: T[], index: number, direction: -1 | 1): T[] {
 function SectionCard({
   title,
   subtitle,
+  icon,
   open,
   onToggle,
   children,
 }: {
   title: string;
   subtitle?: string;
+  icon: LucideIcon;
   open: boolean;
   onToggle: () => void;
   children: React.ReactNode;
@@ -82,16 +96,24 @@ function SectionCard({
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-primary-soft transition-colors cursor-pointer"
+        className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-primary-soft transition-colors cursor-pointer"
       >
-        <div className="min-w-0 flex items-baseline gap-2.5 flex-wrap">
-          <h2 className="font-heading text-base font-bold text-[#1E4E8C]">{title}</h2>
-          {subtitle && <span className="text-xs text-[#5B6B7E] tabular-nums">{subtitle}</span>}
+        <div className="flex items-center gap-3 min-w-0">
+          <IconPod
+            size="sm"
+            look="soft"
+            tone={ICON_TONE_META.government.tone}
+            icon={icon}
+          />
+          <div className="min-w-0 flex items-baseline gap-2.5 flex-wrap">
+            <h2 className="font-heading text-base font-bold text-[#1E4E8C]">{title}</h2>
+            {subtitle && <span className="text-xs text-[#5B6B7E] tabular-nums">{subtitle}</span>}
+          </div>
         </div>
         {open ? (
-          <ChevronUp className="w-4 h-4 text-[#2F73BF] shrink-0" />
+          <ChevronUp className="w-4 h-4 text-[#2F73BF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
         ) : (
-          <ChevronDown className="w-4 h-4 text-[#5B6B7E] shrink-0" />
+          <ChevronDown className="w-4 h-4 text-[#5B6B7E] shrink-0" strokeWidth={1.75} aria-hidden="true" />
         )}
       </button>
       {open && <div className="px-5 pb-5 pt-2 border-t border-[#F0F5FB] space-y-4">{children}</div>}
@@ -358,6 +380,7 @@ export function CvLoksewaSections({
 
       {/* A. Personal Details (Loksewa Bilingual + Citizenship) */}
       <SectionCard
+        icon={User}
         title={
           ne
             ? '१. व्यक्तिगत तथा नागरिकता विवरण'
@@ -470,7 +493,7 @@ export function CvLoksewaSections({
           </div>
 
           {dobError && (
-            <p className="sm:col-span-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5">
+            <p className="sm:col-span-2 text-xs text-[var(--tone-amber-fg)] bg-[var(--tone-amber-bg)] border border-[var(--tone-amber-fg)]/25 rounded-lg px-3 py-1.5">
               {dobError}
             </p>
           )}
@@ -543,7 +566,7 @@ export function CvLoksewaSections({
           </div>
 
           {citDateError && (
-            <p className="sm:col-span-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5">
+            <p className="sm:col-span-2 text-xs text-[var(--tone-amber-fg)] bg-[var(--tone-amber-bg)] border border-[var(--tone-amber-fg)]/25 rounded-lg px-3 py-1.5">
               {citDateError}
             </p>
           )}
@@ -640,7 +663,7 @@ export function CvLoksewaSections({
               </button>
             )}
           </div>
-          {photoError && <p className="text-xs text-rose-600">{photoError}</p>}
+          {photoError && <p className="text-xs text-[var(--tone-coral-fg)]">{photoError}</p>}
         </div>
 
         {/* Inclusion Fields (hidden behind toggle by default) */}
@@ -701,6 +724,7 @@ export function CvLoksewaSections({
 
       {/* B. Family Details */}
       <SectionCard
+        icon={Users}
         title={ne ? '२. पारिवारिक विवरण' : '2. पारिवारिक विवरण / Family Details'}
         subtitle={ne ? 'बुबा, आमा, बाजे र पति/पत्नी' : 'Father, Mother, Grandfather & Spouse'}
         open={open.family}
@@ -764,6 +788,7 @@ export function CvLoksewaSections({
 
       {/* C. Permanent & Temporary Address + Contact */}
       <SectionCard
+        icon={MapPin}
         title={
           ne
             ? '३. स्थायी, अस्थायी ठेगाना तथा सम्पर्क'
@@ -942,6 +967,7 @@ export function CvLoksewaSections({
 
       {/* D. Education Table */}
       <SectionCard
+        icon={GraduationCap}
         title={ne ? '४. शैक्षिक योग्यता तालिका' : '4. शैक्षिक योग्यता / Educational Qualifications Table'}
         subtitle={`${formatStatNumber(cv.education.length, lang)} ${
           cv.education.length === 1 ? ed.rowSingular : ed.rowsPlural
@@ -1086,6 +1112,7 @@ export function CvLoksewaSections({
 
       {/* E. Trainings Received & Training Delivered */}
       <SectionCard
+        icon={Award}
         title={
           ne
             ? '५. प्राप्त तथा प्रदान गरिएको तालिम विवरण'
@@ -1322,6 +1349,7 @@ export function CvLoksewaSections({
 
       {/* F. Work Experience Table (Most Recent First) */}
       <SectionCard
+        icon={Briefcase}
         title={
           ne
             ? '६. कार्य अनुभव तालिका (पछिल्लो पद पहिले)'
@@ -1529,6 +1557,7 @@ export function CvLoksewaSections({
 
       {/* G. Language Skills Table (Speaking / Reading / Writing: Good / Average / Poor) */}
       <SectionCard
+        icon={Languages}
         title={ne ? '७. भाषिक ज्ञान तालिका' : '7. भाषिक ज्ञान / Language Skills Table'}
         subtitle={ed.languagesCountMeta(formatStatNumber(cv.languages.length, lang))}
         open={open.languages}
@@ -1654,6 +1683,7 @@ export function CvLoksewaSections({
 
       {/* H. Key Experience and Qualifications Statement */}
       <SectionCard
+        icon={FileText}
         title={
           ne
             ? '८. मुख्य अनुभव तथा योग्यता विवरण'
@@ -1681,15 +1711,15 @@ export function CvLoksewaSections({
           footerHint={
             <div className="space-y-1 pt-0.5">
               <p className="text-xs text-[#5B6B7E] flex items-center gap-1.5 tabular-nums">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#2F73BF] shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#2F73BF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>
                   {formatStatNumber(keyStmtWords, lang)} {ed.wordsUnit} ·{' '}
                   {keyStmtWords > 320 ? ed.govKeyLongHint : ed.govKeyGoodHint}
                 </span>
               </p>
               {keyStmtAllCaps && (
-                <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5">
-                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                <p className="text-xs text-[var(--tone-amber-fg)] bg-[var(--tone-amber-bg)] border border-[var(--tone-amber-fg)]/25 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5">
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>{ed.govAllCapsHint}</span>
                 </p>
               )}
@@ -1700,6 +1730,7 @@ export function CvLoksewaSections({
 
       {/* I. Declaration Date & Attachments Checklist */}
       <SectionCard
+        icon={ShieldCheck}
         title={
           ne
             ? '९. संलग्न कागजात तथा घोषणा'

@@ -45,6 +45,8 @@ import {
 } from '../components/KaamEmployerBusinessFields';
 import { AnimatedCheckBadge, SlideInBlock } from '../components/MotionPrimitives';
 import { FacebookIcon, ViberIcon, WhatsAppIcon } from '../components/jobDetail/JobDetailHeader';
+import { IconPod } from '../components/ui/icon-pod';
+import { ICON_TONE_META } from '../lib/iconTones';
 import {
   getInitialPostStep,
   getNextPostStep,
@@ -1142,12 +1144,12 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                       {profile.businessName}
                     </p>
                     {profile.verified ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-700 text-white text-xs font-semibold shrink-0">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--tone-green-bg)] border border-[var(--tone-green-fg)]/25 text-[var(--tone-green-fg)] text-xs font-semibold shrink-0">
                         <ShieldCheck size={14} strokeWidth={1.75} aria-hidden="true" />
                         <span>{copy.panVerifiedBadge}</span>
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FEF7E8] border border-[#F5A623]/40 text-[#9A5B00] text-xs font-semibold shrink-0">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--tone-amber-bg)] border border-[var(--tone-amber-fg)]/30 text-[var(--tone-amber-fg)] text-xs font-semibold shrink-0">
                         <Clock size={14} strokeWidth={1.75} aria-hidden="true" />
                         <span>PAN जाँचमा</span>
                       </span>
@@ -1183,7 +1185,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             {openJobsError && (
               <div
                 role="alert"
-                className="rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs sm:text-sm text-amber-900"
+                className="rounded-2xl border border-[var(--tone-amber-fg)]/35 bg-[var(--tone-amber-bg)] p-3.5 text-xs sm:text-sm text-[var(--tone-amber-fg)]"
               >
                 {openJobsError}
               </div>
@@ -1192,14 +1194,20 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             {isLimitReached && (
               <div
                 role="alert"
-                className="rounded-2xl border border-amber-300 bg-[#FEF7E8] p-4 flex items-start gap-3"
+                className="rounded-2xl border border-[var(--tone-amber-fg)]/35 bg-[var(--tone-amber-bg)] p-4 flex items-start gap-3"
               >
-                <AlertTriangle size={20} strokeWidth={1.75} className="text-[#9A5B00] shrink-0 mt-0.5" aria-hidden="true" />
+                <IconPod
+                  size="sm"
+                  tone={ICON_TONE_META.deadline.tone}
+                  look={ICON_TONE_META.deadline.look}
+                  icon={AlertTriangle}
+                  className="mt-0.5"
+                />
                 <div className="space-y-1">
-                  <p className="text-sm font-bold text-[#7C4800] leading-[1.45]">
+                  <p className="text-sm font-bold text-[var(--tone-amber-fg)] leading-[1.45]">
                     {copy.limitReachedTitle}
                   </p>
-                  <p className="text-xs sm:text-sm text-[#8A5200] leading-[1.5]">
+                  <p className="text-xs sm:text-sm text-ink leading-[1.5]">
                     {copy.limitReachedBody}
                   </p>
                 </div>
@@ -1349,7 +1357,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             </Suspense>
 
             {/* Sticky Bottom Bar */}
-            <div className="sticky bottom-0 z-20 -mx-4 sm:-mx-7 px-4 sm:px-7 py-3 bg-white/95 backdrop-blur border-t border-primary-line rounded-b-2xl flex items-center justify-between gap-3">
+            <div className="sticky bottom-0 z-20 -mx-4 sm:-mx-7 px-4 sm:px-7 py-3 bg-surface/95 backdrop-blur border-t border-primary-line rounded-b-2xl flex items-center justify-between gap-3">
               {(step === 3 || (step === 2 && !hasSignedInProfile)) ? (
                 <button
                   type="button"
@@ -1378,7 +1386,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 <button
                   type="submit"
                   disabled={submitting || isLimitReached}
-                  className="btn-accent min-h-[48px] px-6 text-sm sm:text-base"
+                  className="btn-primary min-h-[48px] px-6 text-sm sm:text-base"
                 >
                   {submitting && (
                     <Loader2 size={20} strokeWidth={1.75} className="animate-spin" aria-hidden="true" />

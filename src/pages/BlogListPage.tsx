@@ -17,6 +17,8 @@ import { AdSlot } from '../components/AdSlot.tsx';
 import { PageHeader } from '../components/PageHeader.tsx';
 import { LazyIllustration } from '../components/LazyIllustration.tsx';
 import { RevealGridItem } from '../components/MotionPrimitives.tsx';
+import { IconPod } from '../components/ui/icon-pod.tsx';
+import { ICON_TONE_META } from '../lib/iconTones.ts';
 
 export function BlogListPage({
   posts,
@@ -118,6 +120,7 @@ export function BlogListPage({
 
       <PageHeader
         icon={<BookOpen className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
+        iconTone={ICON_TONE_META.guides.tone as unknown as 'cool'}
         tagline={copy.missionTaglineCareer}
         title={
           activeCategory
@@ -161,9 +164,13 @@ export function BlogListPage({
 
       {visiblePosts.length === 0 ? (
         <section className="glass-card rounded-2xl p-8 sm:p-12 text-center space-y-4">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-primary-soft border border-primary-line text-primary dark:text-[#7EB6FF]">
-            <BookOpen className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
-          </div>
+          <IconPod
+            size="lg"
+            tone={ICON_TONE_META.guides.tone}
+            look={ICON_TONE_META.guides.look}
+            icon={BookOpen}
+            className="mx-auto"
+          />
           <h2 className="section-title text-xl sm:text-2xl">
             {activeCategory ? copy.noCategoryArticles(activeCategoryLabel) : copy.comingSoonTitle}
           </h2>
@@ -179,7 +186,7 @@ export function BlogListPage({
             </Link>
             <Link
               to="/resume-builder"
-              className="btn-accent"
+              className="btn-secondary"
             >
               {copy.buildYourCv}
             </Link>
@@ -214,13 +221,13 @@ export function BlogListPage({
                           />
                         ) : (
                           <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-primary-soft to-primary-tint p-6 text-center">
-                            <span className="w-12 h-12 rounded-xl bg-white/85 dark:bg-white/10 border border-primary-line flex items-center justify-center mb-2">
-                              <BookOpen
-                                className="w-6 h-6 text-primary dark:text-[#7EB6FF]"
-                                strokeWidth={1.75}
-                                aria-hidden="true"
-                              />
-                            </span>
+                            <IconPod
+                              size="lg"
+                              tone={ICON_TONE_META.guides.tone}
+                              look="soft"
+                              icon={BookOpen}
+                              className="mb-2"
+                            />
                             <span className="text-[13px] font-semibold text-primary-text">
                               {catLabel}
                             </span>

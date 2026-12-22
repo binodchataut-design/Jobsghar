@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, FileText } from 'lucide-react';
+import { ArrowRight, FileText, Landmark } from 'lucide-react';
 import type { CvDocumentData } from '../types/cv';
 import { getCvFaqs, getCvWritingTips, getGovernmentJobTips } from '../lib/cvGuide';
 import { loadResumeBaseFonts } from '../lib/cvFonts';
 import { isCvEditorEmpty } from '../lib/cvSamples';
+import { ICON_TONE_META } from '../lib/iconTones';
 import { Link, useRouter } from '../lib/router';
 import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
 import { CvFullPreviewModal } from '../components/cv/CvFullPreviewModal';
@@ -13,6 +14,7 @@ import {
 } from '../components/cv/CvTemplateGallery';
 import { ConfirmDialog } from '../components/admin/ConfirmDialog';
 import { PageHeader } from '../components/PageHeader';
+import { IconPod } from '../components/ui/icon-pod';
 import { LazyIllustration } from '../components/LazyIllustration';
 import { RevealGridItem, RevealSection } from '../components/MotionPrimitives';
 import { CV_STORAGE_KEY, hydrateSavedCv } from './ResumePrintPage';
@@ -96,6 +98,7 @@ export function ResumeBuilderPage() {
       <PageHeader
         compact
         icon={<FileText className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
+        iconTone={ICON_TONE_META.cv.tone as unknown as 'cool'}
         title={copy.title}
         subtitle={RESUME_BUILDER_INTRO[lang]}
         illustration={
@@ -133,7 +136,7 @@ export function ResumeBuilderPage() {
             <button
               type="button"
               onClick={() => setStartOverConfirmOpen(true)}
-              className="min-h-[44px] px-3 py-2 text-xs sm:text-sm font-semibold text-[#5B6B7E] hover:text-rose-700 dark:text-rose-300 underline underline-offset-2 cursor-pointer transition-colors"
+              className="min-h-[44px] px-3 py-2 text-xs sm:text-sm font-semibold text-[#5B6B7E] hover:text-[var(--tone-coral-fg)] underline underline-offset-2 cursor-pointer transition-colors"
             >
               {g.startOverBtn}
             </button>
@@ -174,7 +177,15 @@ export function ResumeBuilderPage() {
         {/* Nepal Government Job Prep Guide */}
         <RevealSection className="space-y-4 bg-primary-soft rounded-2xl border border-primary-line p-5 sm:p-8">
           <div className="space-y-2 max-w-3xl">
-            <h2 className="section-title text-[#1E4E8C]">{copy.govPrepTitle}</h2>
+            <div className="flex items-center gap-2.5">
+              <IconPod
+                size="sm"
+                look="soft"
+                tone={ICON_TONE_META.government.tone}
+                icon={Landmark}
+              />
+              <h2 className="section-title text-[#1E4E8C]">{copy.govPrepTitle}</h2>
+            </div>
             <p className="text-sm sm:text-base text-ink leading-relaxed">{copy.govPrepIntro}</p>
           </div>
 

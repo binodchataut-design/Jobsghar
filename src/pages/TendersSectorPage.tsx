@@ -27,6 +27,8 @@ import { AdSlot } from '../components/AdSlot.tsx';
 import { PageHeader } from '../components/PageHeader';
 import { RevealGridItem, RevealSection } from '../components/MotionPrimitives';
 import { LazyIllustration } from '../components/LazyIllustration';
+import { getTenderSectorBadgeTone } from '../components/IconBadge';
+import { resolvePodTone } from '../lib/iconTones';
 
 export function TendersSectorPage({
   slug,
@@ -98,6 +100,7 @@ export function TendersSectorPage({
   const relatedSectors = getRelatedTenderSectors(sector);
   const activeDistricts = getTopLocationDistricts(facetCounts?.jobDistricts || {}, 6);
   const displaySector = translateTenderSector(sector, lang);
+  const sectorTone = resolvePodTone(getTenderSectorBadgeTone(sector)).tone;
 
   return (
     <div className="page-container py-8 sm:py-10 space-y-8">
@@ -117,7 +120,8 @@ export function TendersSectorPage({
       </nav>
 
       <PageHeader
-        icon={<TenderSectorIcon sector={sector} size={24} />}
+        iconTone={sectorTone as unknown as 'cool'}
+        icon={<TenderSectorIcon sector={sector} size={24} className="!text-current" />}
         topBar={
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-text bg-surface px-3 py-1 rounded-lg border border-primary-line tabular-nums">

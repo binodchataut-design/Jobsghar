@@ -25,6 +25,7 @@ import { TenderSectorIcon } from '../lib/domainIcons';
 import { FormattedText } from '../lib/richText';
 import { LazyIllustration } from '../components/LazyIllustration';
 import { IconPod } from '../components/ui/icon-pod';
+import { ICON_TONE_META } from '../lib/iconTones';
 
 export function TenderDetailPage({
   slug,
@@ -125,11 +126,11 @@ export function TenderDetailPage({
               </div>
 
               {closed ? (
-                <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300">
+                <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)]">
                   {copy.closed}
                 </span>
               ) : closingSoon ? (
-                <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#FEF3DC] text-[#9A5B00]">
+                <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)]">
                   {copy.closingSoon}
                 </span>
               ) : null}
@@ -181,7 +182,13 @@ export function TenderDetailPage({
 
           <section className="space-y-3.5">
             <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-ink">
-              <IconPod size="md" tone="cool" icon={FileText} />
+              <IconPod
+                size="md"
+                tone={ICON_TONE_META.description.tone}
+                look={ICON_TONE_META.description.look}
+                duotone={ICON_TONE_META.description.duotone}
+                icon={FileText}
+              />
               <span>{copy.summaryHeading}</span>
             </h2>
             <FormattedText text={tender.description} />
@@ -189,7 +196,13 @@ export function TenderDetailPage({
 
           <section className="space-y-3.5">
             <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-ink">
-              <IconPod size="md" tone="cool" icon={ListChecks} />
+              <IconPod
+                size="md"
+                tone={ICON_TONE_META.requirements.tone}
+                look={ICON_TONE_META.requirements.look}
+                duotone={ICON_TONE_META.requirements.duotone}
+                icon={ListChecks}
+              />
               <span>{copy.eligibilityHeading}</span>
             </h2>
             <ul className="space-y-2.5 list-disc pl-5 text-base text-ink/90 leading-relaxed">
@@ -236,7 +249,7 @@ export function TenderDetailPage({
               <h2 className="card-title text-primary-text">{copy.officialNoticeHeading}</h2>
               <p className="text-sm text-ink/80">{copy.officialNoticeBody}</p>
               {tender.accessNote && (
-                <p className="text-xs font-medium text-[#9A5B00]">{tender.accessNote}</p>
+                <p className="text-xs font-medium text-[var(--tone-amber-fg)]">{tender.accessNote}</p>
               )}
             </div>
             <div className="flex flex-wrap gap-2.5 shrink-0">

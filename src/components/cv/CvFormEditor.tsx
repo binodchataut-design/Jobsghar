@@ -20,6 +20,7 @@ import {
   FolderGit2,
   HeartHandshake,
   Users,
+  type LucideIcon,
 } from 'lucide-react';
 import type {
   CvDocumentData,
@@ -41,7 +42,7 @@ import {
   translateLocation,
   useSiteLanguage,
 } from '../../lib/i18n';
-import { type IconBadgeTone } from '../IconBadge';
+import { ICON_TONE_META, type IconTone } from '../../lib/iconTones';
 import { IconPod } from '../ui/icon-pod';
 import { SmartCvTextarea } from './SmartCvTextarea';
 import { CvLoksewaSections } from './CvLoksewaSections';
@@ -146,8 +147,8 @@ function SectionAccordion({
 }: {
   title: string;
   meta?: string;
-  icon: React.ReactNode;
-  tone?: IconBadgeTone;
+  icon: LucideIcon;
+  tone?: IconTone;
   open: boolean;
   onToggle: () => void;
   canReorder?: boolean;
@@ -168,9 +169,7 @@ function SectionAccordion({
           aria-expanded={open}
           className="flex-1 min-w-0 min-h-[44px] px-1.5 py-1 flex items-center gap-3 text-left rounded-xl hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] transition-colors cursor-pointer"
         >
-          <IconPod tone={tone === 'amber' ? 'warm' : 'cool'} size="sm">
-            {icon}
-          </IconPod>
+          <IconPod icon={icon} tone={tone} look="soft" size="sm" />
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline gap-2 flex-wrap">
               <h2 className="font-heading text-sm sm:text-base font-bold text-primary-text truncate">
@@ -549,8 +548,8 @@ export function CvFormEditor({
       <SectionAccordion
         title={ed.sec1Title}
         meta={cv.personal.fullName.trim() || ws.emptyHint}
-        icon={<User className="w-5 h-5" aria-hidden="true" />}
-        tone="blue"
+        icon={User}
+        tone={ICON_TONE_META.description.tone}
         open={isSectionOpen('personal')}
         onToggle={() => toggleSection('personal')}
       >
@@ -712,7 +711,7 @@ export function CvFormEditor({
               )}
             </div>
           )}
-          {photoError && <p className="text-xs text-rose-600">{photoError}</p>}
+          {photoError && <p className="text-xs text-[var(--tone-coral-fg)]">{photoError}</p>}
         </div>
 
         {/* Optional DOB & Nationality */}
@@ -785,8 +784,8 @@ export function CvFormEditor({
                     ? `${formatStatNumber(summaryQuality.chars, lang)} ${ed.charsWord}`
                     : ws.emptyHint
                 }
-                icon={<FileText className="w-5 h-5" aria-hidden="true" />}
-                tone="indigo"
+                icon={FileText}
+                tone={ICON_TONE_META.cv.tone}
                 open={isSectionOpen('summary')}
                 onToggle={() => toggleSection('summary')}
                 moveUpLabel={ws.moveSectionUp(ed.sec2Title)}
@@ -806,9 +805,9 @@ export function CvFormEditor({
                     <span
                       className={`text-xs tabular-nums ${
                         summaryQuality.status === 'ideal' || summaryQuality.status === 'acceptable'
-                          ? 'text-emerald-700 font-semibold'
+                          ? 'text-[var(--tone-green-fg)] font-semibold'
                           : summaryQuality.status === 'long'
-                            ? 'text-amber-700 font-semibold'
+                            ? 'text-[var(--tone-amber-fg)] font-semibold'
                             : 'text-[#5B6B7E]'
                       }`}
                     >
@@ -822,13 +821,13 @@ export function CvFormEditor({
                         <div className="flex flex-wrap items-center gap-1.5">
                           {summaryQuality.status === 'ideal' ||
                           summaryQuality.status === 'acceptable' ? (
-                            <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
-                              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                            <span className="inline-flex items-center gap-1 font-semibold text-[var(--tone-green-fg)]">
+                              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                               <span>{summaryQuality.label}:</span>
                             </span>
                           ) : summaryQuality.status === 'long' ? (
-                            <span className="inline-flex items-center gap-1 font-semibold text-amber-800">
-                              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                            <span className="inline-flex items-center gap-1 font-semibold text-[var(--tone-amber-fg)]">
+                              <AlertTriangle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                               <span>{summaryQuality.label}:</span>
                             </span>
                           ) : null}
@@ -840,8 +839,8 @@ export function CvFormEditor({
                       </div>
 
                       {summaryQuality.hasAllCapsWarning && (
-                        <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5">
-                          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                        <p className="text-xs text-[var(--tone-amber-fg)] bg-[var(--tone-amber-bg)] border border-[var(--tone-amber-fg)]/25 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5">
+                          <AlertTriangle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                           <span>{ed.allCapsWarning}</span>
                         </p>
                       )}
@@ -863,8 +862,8 @@ export function CvFormEditor({
                       }`
                     : ws.emptyHint
                 }
-                icon={<Briefcase className="w-5 h-5" aria-hidden="true" />}
-                tone="blue"
+                icon={Briefcase}
+                tone={ICON_TONE_META.jobs.tone}
                 open={isSectionOpen('experience')}
                 onToggle={() => toggleSection('experience')}
                 moveUpLabel={ws.moveSectionUp(ed.sec3Title)}
@@ -1057,8 +1056,8 @@ export function CvFormEditor({
                       }`
                     : ws.emptyHint
                 }
-                icon={<GraduationCap className="w-5 h-5" aria-hidden="true" />}
-                tone="teal"
+                icon={GraduationCap}
+                tone={ICON_TONE_META.location.tone}
                 open={isSectionOpen('education')}
                 onToggle={() => toggleSection('education')}
                 moveUpLabel={ws.moveSectionUp(ed.sec4Title)}
@@ -1175,8 +1174,8 @@ export function CvFormEditor({
                       }`
                     : ws.emptyHint
                 }
-                icon={<Wrench className="w-5 h-5" aria-hidden="true" />}
-                tone="amber"
+                icon={Wrench}
+                tone={ICON_TONE_META.kaam.tone}
                 open={isSectionOpen('skills')}
                 onToggle={() => toggleSection('skills')}
                 moveUpLabel={ws.moveSectionUp(ws.sectionSkillsTitle)}
@@ -1255,8 +1254,8 @@ export function CvFormEditor({
                       }`
                     : ws.emptyHint
                 }
-                icon={<Languages className="w-5 h-5" aria-hidden="true" />}
-                tone="indigo"
+                icon={Languages}
+                tone={ICON_TONE_META.cv.tone}
                 open={isSectionOpen('languages')}
                 onToggle={() => toggleSection('languages')}
                 moveUpLabel={ws.moveSectionUp(ws.sectionLanguagesTitle)}
@@ -1376,8 +1375,8 @@ export function CvFormEditor({
                       }`
                     : ws.emptyHint
                 }
-                icon={<Award className="w-5 h-5" aria-hidden="true" />}
-                tone="amber"
+                icon={Award}
+                tone={ICON_TONE_META.featured.tone}
                 open={isSectionOpen('trainings')}
                 onToggle={() => toggleSection('trainings')}
                 moveUpLabel={ws.moveSectionUp(ws.sectionTrainingsTitle)}
@@ -1503,8 +1502,8 @@ export function CvFormEditor({
                       }`
                     : ws.emptyHint
                 }
-                icon={<FolderGit2 className="w-5 h-5" aria-hidden="true" />}
-                tone="blue"
+                icon={FolderGit2}
+                tone={ICON_TONE_META.apply.tone}
                 open={isSectionOpen('projects')}
                 onToggle={() => toggleSection('projects')}
                 moveUpLabel={ws.moveSectionUp(ws.sectionProjectsTitle)}
@@ -1631,8 +1630,8 @@ export function CvFormEditor({
                       }`
                     : ws.emptyHint
                 }
-                icon={<HeartHandshake className="w-5 h-5" aria-hidden="true" />}
-                tone="rose"
+                icon={HeartHandshake}
+                tone={ICON_TONE_META.interested.tone}
                 open={isSectionOpen('volunteering')}
                 onToggle={() => toggleSection('volunteering')}
                 moveUpLabel={ws.moveSectionUp(ws.sectionVolunteeringTitle)}
@@ -1759,8 +1758,8 @@ export function CvFormEditor({
                       ? ed.listedMeta(formatStatNumber(cv.references.length, lang))
                       : ws.emptyHint
                 }
-                icon={<Users className="w-5 h-5" aria-hidden="true" />}
-                tone="teal"
+                icon={Users}
+                tone={ICON_TONE_META.verified.tone}
                 open={isSectionOpen('references')}
                 onToggle={() => toggleSection('references')}
                 moveUpLabel={ws.moveSectionUp(ed.sec7Title)}

@@ -90,6 +90,8 @@ import {
 } from '../components/cv/CvMatchingJobsPanel';
 import { ConfirmDialog } from '../components/admin/ConfirmDialog';
 import { AdSlot } from '../components/AdSlot';
+import { IconPod } from '../components/ui/icon-pod';
+import { ICON_TONE_META } from '../lib/iconTones';
 import { CV_STORAGE_KEY, hydrateSavedCv } from './ResumePrintPage';
 
 const ZOOM_SESSION_KEY = 'jobsghar_cv_zoom_v1';
@@ -1098,7 +1100,7 @@ export function ResumeEditorPage({
       </div>
 
       {fontSizePageHint && (
-        <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 leading-[1.45]">
+        <p className="text-[11px] text-[var(--tone-amber-fg)] bg-[var(--tone-amber-bg)] border border-[var(--tone-amber-fg)]/25 rounded-xl px-2.5 py-1.5 leading-[1.45]">
           {ed.largerTextPageHint}
         </p>
       )}
@@ -1587,7 +1589,7 @@ export function ResumeEditorPage({
           </div>
         )}
         {popupBlocked && (
-          <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-950 space-y-2 print:hidden">
+          <div className="rounded-xl bg-[var(--tone-amber-bg)] border border-[var(--tone-amber-fg)]/25 p-3 text-xs text-[var(--tone-amber-fg)] space-y-2 print:hidden">
             <p className="font-semibold">{copy.popupBlockedTitle}</p>
             <p>{copy.popupBlockedBody}</p>
             <div className="flex flex-wrap gap-2 pt-0.5">
@@ -1598,15 +1600,15 @@ export function ResumeEditorPage({
                 onClick={persistSnapshotNow}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1E4E8C] text-white font-semibold"
               >
-                <ExternalLink className="w-3.5 h-3.5" />
+                <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                 <span>{copy.openPrintViewNewTab}</span>
               </a>
               <button
                 type="button"
                 onClick={handlePrintDirectIframe}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface border border-amber-300 text-amber-950 font-semibold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface border border-[var(--tone-amber-fg)]/35 text-[var(--tone-amber-fg)] font-semibold cursor-pointer"
               >
-                <Printer className="w-3.5 h-3.5" />
+                <Printer className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                 <span>{copy.printInThisTab}</span>
               </button>
             </div>
@@ -1660,14 +1662,22 @@ export function ResumeEditorPage({
                   className="bg-[#EAF3FC] rounded-2xl border border-[#C5DDF7] p-4 space-y-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <h2 className="font-heading text-xs sm:text-sm font-bold text-[#1E4E8C] flex items-center gap-1.5 leading-[1.4]">
-                        <Briefcase className="w-4 h-4 shrink-0 text-[#2F73BF]" aria-hidden="true" />
-                        <span>{copy.jobMatch.targetJobTitle}</span>
-                      </h2>
-                      <p className="mt-0.5 text-[11px] text-[#5B6B7E] leading-[1.45]">
-                        {copy.jobMatch.targetJobSubtitle(targetJob.title, targetJob.company)}
-                      </p>
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <IconPod
+                        size="sm"
+                        look="soft"
+                        tone={ICON_TONE_META.jobs.tone}
+                        icon={Briefcase}
+                        className="mt-0.5 shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <h2 className="font-heading text-xs sm:text-sm font-bold text-[#1E4E8C] leading-[1.4]">
+                          {copy.jobMatch.targetJobTitle}
+                        </h2>
+                        <p className="mt-0.5 text-[11px] text-[#5B6B7E] leading-[1.45]">
+                          {copy.jobMatch.targetJobSubtitle(targetJob.title, targetJob.company)}
+                        </p>
+                      </div>
                     </div>
                     <button
                       type="button"

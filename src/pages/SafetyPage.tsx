@@ -8,6 +8,8 @@ import {
 import { useSiteLanguage } from '../lib/i18n';
 import { Link } from '../lib/router';
 import { PageHeader } from '../components/PageHeader';
+import { IconPod } from '../components/ui/icon-pod';
+import { ICON_TONE_META } from '../lib/iconTones';
 
 const CHECKER_ITEMS: Record<ScamCheckerItemId, { ne: string; en: string }> = {
   asked_pay_before_start: {
@@ -63,6 +65,7 @@ export function SafetyPage() {
     <div className="page-container py-8 sm:py-10 max-w-3xl space-y-6">
       <PageHeader
         icon={<ShieldCheck className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
+        iconTone={ICON_TONE_META.safety.tone as unknown as 'cool'}
         title="ठगीबाट बच्नुहोस् / Avoid job scams"
         subtitle={
           lang === 'ne'
@@ -93,8 +96,14 @@ export function SafetyPage() {
       {/* Interactive Checklist */}
       <section className="ui-card p-5 sm:p-6 space-y-4">
         <div className="space-y-1">
-          <h2 className="font-heading text-lg font-bold text-primary-text leading-[1.45]">
-            संकेत जाँच गर्नुहोस् · Check warning signs
+          <h2 className="flex items-center gap-2.5 font-heading text-lg font-bold text-primary-text leading-[1.45]">
+            <IconPod
+              size="sm"
+              tone={ICON_TONE_META.safety.tone}
+              look={ICON_TONE_META.safety.look}
+              icon={ShieldCheck}
+            />
+            <span>संकेत जाँच गर्नुहोस् · Check warning signs</span>
           </h2>
           <p className="text-xs sm:text-sm text-muted leading-[1.5]">
             तपाईंले देख्नुभएका बुँदाहरूमा चिन्ह लगाउनुहोस् (कुनै डेटा सेभ हुँदैन):
@@ -135,21 +144,44 @@ export function SafetyPage() {
         aria-live="polite"
         className={`rounded-2xl border p-5 space-y-2.5 ${
           risk === 'high'
-            ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-200 text-rose-900'
+            ? 'bg-[var(--tone-coral-bg)] border-[var(--tone-coral-fg)]/35 text-ink'
             : risk === 'medium'
-              ? 'bg-amber-50 border-amber-200 text-amber-900'
-              : 'bg-primary-soft/80 border-primary-line text-primary-text'
+              ? 'bg-[var(--tone-amber-bg)] border-[var(--tone-amber-fg)]/35 text-ink'
+              : 'bg-[var(--tone-green-bg)]/60 border-[var(--tone-green-fg)]/30 text-ink'
         }`}
       >
         <div className="flex items-center gap-2.5">
           {risk === 'high' ? (
-            <ShieldAlert className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <IconPod
+              size="sm"
+              tone={ICON_TONE_META.urgent.tone}
+              look={ICON_TONE_META.urgent.look}
+              icon={ShieldAlert}
+            />
           ) : risk === 'medium' ? (
-            <AlertTriangle className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <IconPod
+              size="sm"
+              tone={ICON_TONE_META.deadline.tone}
+              look={ICON_TONE_META.deadline.look}
+              icon={AlertTriangle}
+            />
           ) : (
-            <CheckCircle2 className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <IconPod
+              size="sm"
+              tone={ICON_TONE_META.verified.tone}
+              look={ICON_TONE_META.verified.look}
+              icon={CheckCircle2}
+            />
           )}
-          <h3 className="font-heading text-base sm:text-lg font-bold leading-[1.4]">
+          <h3
+            className={`font-heading text-base sm:text-lg font-bold leading-[1.4] ${
+              risk === 'high'
+                ? 'text-[var(--tone-coral-fg)]'
+                : risk === 'medium'
+                  ? 'text-[var(--tone-amber-fg)]'
+                  : 'text-[var(--tone-green-fg)]'
+            }`}
+          >
             {risk === 'high'
               ? 'उच्च जोखिम (High risk) — पैसा वा कागजात नपठाउनुहोस्'
               : risk === 'medium'

@@ -28,6 +28,7 @@ import { PageHeader } from '../components/PageHeader';
 import { TenderRowSkeletonList } from '../components/ListSkeletons';
 import { RevealGridItem } from '../components/MotionPrimitives';
 import { LazyIllustration } from '../components/LazyIllustration';
+import { ICON_TONE_META } from '../lib/iconTones';
 
 export function TendersPage({
   tenders,
@@ -136,6 +137,7 @@ export function TendersPage({
       <div className="page-container py-8 sm:py-10">
       <PageHeader
         icon={<FileSpreadsheet className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
+        iconTone={ICON_TONE_META.tenders.tone as unknown as 'cool'}
         title={copy.title}
         subtitle={TENDERS_PAGE_INTRO[lang]}
         illustration={<LazyIllustration name="tendersHeader" eager />}
@@ -143,14 +145,14 @@ export function TendersPage({
       />
 
       {/* Filters */}
-      <div className="relative overflow-hidden rounded-2xl border border-primary-line bg-[linear-gradient(135deg,#FFFFFF_0%,#F6FAFF_62%,#FFFDF7_100%)] shadow-[0_6px_22px_rgba(0,1,94,0.07)] p-2.5 sm:p-3 mb-6">
+      <div className="relative overflow-hidden rounded-2xl border border-primary-line bg-[linear-gradient(135deg,#FFFFFF_0%,#F6FAFF_62%,#FFFDF7_100%)] dark:bg-none dark:bg-surface shadow-[0_6px_22px_rgba(0,1,94,0.07)] p-2.5 sm:p-3 mb-6">
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-[linear-gradient(90deg,#0038A8_0%,var(--color-primary-hover)_52%,#F5A623_100%)]"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full bg-[#FEF3C7]/60"
+          className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full bg-[var(--tone-amber-bg)]/60"
         />
         <span
           aria-hidden="true"
@@ -160,18 +162,17 @@ export function TendersPage({
         <div className="relative z-10 grid grid-cols-2 md:grid-cols-12 gap-2">
           {/* Search Input */}
           <div
-            className={`col-span-2 md:col-span-5 flex items-center gap-2 pl-2 pr-3 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 focus-within:bg-surface ${
+            className={`col-span-2 md:col-span-5 flex items-center gap-2 pl-3 pr-3 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 focus-within:bg-surface ${
               q.trim()
-                ? 'bg-[#F4F9FF] border-primary/60 shadow-[0_2px_8px_rgba(0,1,94,0.1)]'
-                : 'bg-white/95 border-primary-line hover:border-[#9CC3EC] shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
+                ? 'bg-primary-soft border-primary/60 shadow-[0_2px_8px_rgba(0,1,94,0.1)]'
+                : 'bg-surface border-primary-line hover:border-primary/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
             }`}
           >
-            <span
+            <Search
+              className="w-4 h-4 text-[var(--tone-blue-fg)] shrink-0"
+              strokeWidth={1.75}
               aria-hidden="true"
-              className="w-7 h-7 rounded-lg bg-[linear-gradient(135deg,#0038A8_0%,#0038A8_100%)] text-white flex items-center justify-center shrink-0 shadow-[0_2px_6px_rgba(0,1,94,0.22)]"
-            >
-              <Search className="w-3.5 h-3.5" strokeWidth={2.25} />
-            </span>
+            />
             <input
               type="text"
               value={q}
@@ -188,18 +189,17 @@ export function TendersPage({
 
           {/* Sector Select */}
           <div
-            className={`col-span-1 md:col-span-3 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${
+            className={`col-span-1 md:col-span-3 relative flex items-center gap-1.5 pl-3 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${
               sector
-                ? 'bg-[#F0F7FF] border-primary/60 shadow-[0_2px_8px_rgba(0,1,94,0.1)]'
-                : 'bg-white/95 border-primary-line hover:border-[#9CC3EC] shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
+                ? 'bg-primary-soft border-primary/60 shadow-[0_2px_8px_rgba(0,1,94,0.1)]'
+                : 'bg-surface border-primary-line hover:border-primary/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
             }`}
           >
-            <span
+            <Layers
+              className="w-4 h-4 text-[var(--tone-blue-fg)] shrink-0"
+              strokeWidth={1.75}
               aria-hidden="true"
-              className="w-6 h-6 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0"
-            >
-              <Layers className="w-3.5 h-3.5" strokeWidth={2} />
-            </span>
+            />
             <select
               value={sector}
               onChange={(e) => {
@@ -226,18 +226,17 @@ export function TendersPage({
 
           {/* District Select */}
           <div
-            className={`col-span-1 md:col-span-2 relative flex items-center gap-1.5 pl-2 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${
+            className={`col-span-1 md:col-span-2 relative flex items-center gap-1.5 pl-3 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${
               location
-                ? 'bg-emerald-50/70 border-emerald-500/60 shadow-[0_2px_8px_rgba(16,185,129,0.1)]'
-                : 'bg-white/95 border-primary-line hover:border-[#9CC3EC] shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
+                ? 'bg-[var(--tone-cyan-bg)] border-[var(--tone-cyan-fg)]/45 shadow-sm'
+                : 'bg-surface border-primary-line hover:border-primary/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
             }`}
           >
-            <span
+            <MapPin
+              className="w-4 h-4 text-[var(--tone-cyan-fg)] shrink-0"
+              strokeWidth={1.75}
               aria-hidden="true"
-              className="w-6 h-6 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"
-            >
-              <MapPin className="w-3.5 h-3.5" strokeWidth={2} />
-            </span>
+            />
             <select
               value={location}
               onChange={(e) => {
@@ -274,15 +273,13 @@ export function TendersPage({
               aria-pressed={onlyClosingSoon}
               className={`w-full min-h-[44px] px-2.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all duration-150 motion-reduce:transition-none active:scale-[0.98] cursor-pointer border ${
                 onlyClosingSoon
-                  ? 'bg-[linear-gradient(135deg,#FEF3C7_0%,#FDE68A_100%)] border-[#F5A623] text-[#92400E] shadow-[0_2px_10px_rgba(245,166,35,0.22)]'
-                  : 'bg-white/95 border-primary-line text-ink hover:border-[#F5A623]/70 hover:bg-[#FFFDF7] shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
+                  ? 'bg-[var(--tone-amber-bg)] border-[var(--tone-amber-fg)]/45 text-[var(--tone-amber-fg)] shadow-sm'
+                  : 'bg-surface border-primary-line text-ink hover:border-[var(--tone-amber-fg)]/50 hover:bg-[var(--tone-amber-bg)]/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
               }`}
             >
               <Clock
-                className={`w-3.5 h-3.5 shrink-0 ${
-                  onlyClosingSoon ? 'text-[#B45309]' : 'text-[#D97706]'
-                }`}
-                strokeWidth={2}
+                className="w-3.5 h-3.5 shrink-0 text-[var(--tone-amber-fg)]"
+                strokeWidth={1.75}
                 aria-hidden="true"
               />
               <span className="truncate">{copy.closingSoonOnly}</span>
@@ -290,7 +287,7 @@ export function TendersPage({
           </div>
         </div>
 
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 mt-2 pt-2 border-t border-[#E6EFF9] px-1 text-xs">
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 mt-2 pt-2 border-t border-primary-line px-1 text-xs">
           <p className="text-muted tabular-nums">
             {lang === 'ne' ? (
               <>

@@ -4,6 +4,8 @@ import {
   formatNepalMinutesLabel,
   isValidCallWindow,
 } from '../../lib/callHours';
+import { IconPod } from '../ui/icon-pod';
+import { ICON_TONE_META } from '../../lib/iconTones';
 
 interface CallHoursPickerProps {
   fromMin: number;
@@ -31,8 +33,13 @@ export function CallHoursPicker({
 
   return (
     <div className="space-y-2.5 rounded-xl border border-primary-line bg-primary-soft p-3.5 sm:p-4">
-      <div className="flex items-center gap-2">
-        <Clock className="w-4 h-4 text-primary-text shrink-0" strokeWidth={1.75} aria-hidden="true" />
+      <div className="flex items-center gap-2.5">
+        <IconPod
+          size="sm"
+          tone={ICON_TONE_META.deadline.tone}
+          look={ICON_TONE_META.deadline.look}
+          icon={Clock}
+        />
         <span className="text-sm font-semibold text-ink leading-[1.45]">
           फोन उठाउने समय / Call hours
         </span>
@@ -131,7 +138,7 @@ export function CallHoursPicker({
       )}
 
       {!valid && (
-        <p role="alert" className="text-xs font-semibold text-rose-700 leading-[1.45]">
+        <p role="alert" className="text-xs font-semibold text-[var(--tone-coral-fg)] leading-[1.45]">
           सुरु हुने समय अन्त्य हुने समयभन्दा अगाडि हुनुपर्छ। / Start time must be before end time.
         </p>
       )}

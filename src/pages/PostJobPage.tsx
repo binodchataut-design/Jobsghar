@@ -42,6 +42,8 @@ import { trackPostJobSubmitted } from '../lib/analytics';
 import { PageHeader } from '../components/PageHeader';
 import { AnimatedCheckBadge, SlideInBlock } from '../components/MotionPrimitives';
 import { LazyIllustration } from '../components/LazyIllustration';
+import { IconPod } from '../components/ui/icon-pod';
+import { ICON_TONE_META } from '../lib/iconTones';
 
 const SUBMISSION_HISTORY_KEY = 'jobsghar_public_job_submissions_v1';
 const ONE_HOUR_MS = 60 * 60 * 1000;
@@ -600,6 +602,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
         <div className="max-w-4xl mx-auto space-y-7">
           <PageHeader
             icon={<Briefcase className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
+            iconTone={ICON_TONE_META.post.tone as unknown as 'cool'}
             tagline={copy.missionTaglineTeam}
             title={copy.chooserTitle}
             subtitle={copy.chooserSubtitle}
@@ -619,9 +622,13 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-primary-soft border border-primary-line flex items-center justify-center text-primary-text group-hover:bg-primary-dark group-hover:text-white transition-colors">
-                    <Building2 className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
-                  </div>
+                  <IconPod
+                    size="lg"
+                    tone={ICON_TONE_META.private.tone}
+                    look="soft"
+                    interactive
+                    icon={Building2}
+                  />
                   <span className="px-3 py-1 rounded-full bg-primary-soft text-primary-text text-xs font-semibold">
                     {copy.officeCardBadge}
                   </span>
@@ -644,14 +651,18 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
             {/* Card 2: Skilled & Field worker */}
             <Link
               to="/kaam/post"
-              className="group text-left ui-card p-6 sm:p-8 border-2 border-primary/40 bg-gradient-to-br from-[#F8FBFF] to-primary-soft/80 hover:border-primary-dark hover:shadow-[0_10px_30px_rgba(0,1,94,0.12)] transition-all flex flex-col justify-between gap-6 min-h-[240px]"
+              className="group text-left ui-card p-6 sm:p-8 border-2 border-primary/40 bg-gradient-to-br from-primary-soft/50 to-primary-soft hover:border-primary-dark hover:shadow-[0_10px_30px_rgba(0,1,94,0.12)] transition-all flex flex-col justify-between gap-6 min-h-[240px]"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-primary text-white flex items-center justify-center shadow-sm group-hover:bg-primary-dark transition-colors">
-                    <Wrench className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
-                  </div>
-                  <span className="px-3 py-1 rounded-full bg-white border border-primary-line text-primary-text text-xs font-semibold">
+                  <IconPod
+                    size="lg"
+                    tone={ICON_TONE_META.kaam.tone}
+                    look="soft"
+                    interactive
+                    icon={Wrench}
+                  />
+                  <span className="px-3 py-1 rounded-full bg-surface border border-primary-line text-primary-text text-xs font-semibold">
                     {copy.fieldCardBadge}
                   </span>
                 </div>
@@ -681,6 +692,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
         {/* Header & Free Note */}
         <PageHeader
           icon={<Briefcase className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
+          iconTone={ICON_TONE_META.post.tone as unknown as 'cool'}
           tagline={copy.missionTaglineTeam}
           title={copy.title}
           subtitle={copy.helperLine}
@@ -699,7 +711,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
             </div>
           }
         >
-          <p className="text-sm sm:text-base font-medium text-ink bg-white/95 border border-primary-line rounded-xl px-4 py-3">
+          <p className="text-sm sm:text-base font-medium text-ink bg-surface/95 border border-primary-line rounded-xl px-4 py-3">
             {copy.freeNote}
           </p>
         </PageHeader>
@@ -1230,7 +1242,13 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
           {/* Section 5: Private Verification Contact */}
           <div className="rounded-2xl border border-primary-line bg-primary-soft/55 p-4 sm:p-5 space-y-4">
             <div className="flex items-start gap-2.5">
-              <Lock className="w-4 h-4 text-primary-text shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
+              <IconPod
+                size="sm"
+                tone={ICON_TONE_META.post.tone}
+                look="soft"
+                icon={Lock}
+                className="mt-0.5"
+              />
               <div>
                 <h2 className="font-heading text-base font-bold text-primary-text">
                   {copy.sec5Heading}{' '}
@@ -1309,7 +1327,13 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-start gap-2.5">
-                <ShieldCheck className="w-5 h-5 text-primary shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
+                <IconPod
+                  size="sm"
+                  tone={ICON_TONE_META.verified.tone}
+                  look="soft"
+                  icon={ShieldCheck}
+                  className="mt-0.5"
+                />
                 <div className="space-y-1">
                   <label
                     htmlFor="post-math-answer"
@@ -1378,7 +1402,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
               </Link>
               {copy.termsSuffix}
             </p>
-            <button type="submit" disabled={submitting} className="btn-accent shrink-0">
+            <button type="submit" disabled={submitting} className="btn-primary shrink-0">
               {submitting ? copy.submittingBtn : copy.submitBtn}
             </button>
           </div>

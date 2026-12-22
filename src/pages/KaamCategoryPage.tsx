@@ -195,10 +195,10 @@ export function KaamCategoryPage({
         <section className="space-y-2">
           <Link
             to={`/kaam/${typeKey}/${myDistrictEntry.districtSlug}`}
-            className="inline-flex flex-wrap items-center gap-2.5 min-h-[48px] px-4 py-2.5 rounded-2xl border-2 border-[#F5A623] bg-[#FFF9ED] hover:bg-[#FEF2D6] text-ink transition-colors shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="inline-flex flex-wrap items-center gap-2.5 min-h-[48px] px-4 py-2.5 rounded-2xl border-2 border-[var(--tone-amber-fg)]/45 bg-[var(--tone-amber-bg)]/65 hover:bg-[var(--tone-amber-bg)] text-ink transition-colors shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#9A5B00] bg-[#FDE7BE] px-2.5 py-1 rounded-lg">
-              <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold tone-tile-amber px-2.5 py-1 rounded-lg">
+              <Sparkles className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span className={neTextClass}>{browse.myDistrictLabel}</span>
             </span>
             <span className={`font-heading text-base font-bold text-primary-text ${neTextClass}`}>
@@ -236,7 +236,7 @@ export function KaamCategoryPage({
                 >
                   {hasUrgent && (
                     <span
-                      className="absolute top-3 right-3 w-2.5 h-2.5 rounded-full bg-[#F5A623] ring-2 ring-[#FEF3DC]"
+                      className="absolute top-3 right-3 w-2.5 h-2.5 rounded-full bg-[var(--tone-amber-fg)] ring-2 ring-[var(--tone-amber-bg)]"
                       title={copy.tileUrgentAria}
                     >
                       <span className="sr-only">{copy.tileUrgentAria}</span>
@@ -245,7 +245,7 @@ export function KaamCategoryPage({
 
                   <div className="pr-4 min-w-0">
                     <div className="flex items-center gap-1.5 text-primary-text">
-                      <MapPin className="w-4 h-4 shrink-0 text-[var(--tone-cyan-fg)]" strokeWidth={2} aria-hidden="true" />
+                      <MapPin className="w-4 h-4 shrink-0 text-[var(--tone-cyan-fg)]" strokeWidth={1.75} aria-hidden="true" />
                       <span className={`font-heading text-base sm:text-lg font-bold truncate ${neTextClass}`}>
                         {neName}
                       </span>

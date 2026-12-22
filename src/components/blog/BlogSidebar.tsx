@@ -13,6 +13,8 @@ import type { BlogHeading } from '../../lib/blogRenderer.tsx';
 import { Link } from '../../lib/router.tsx';
 import { SITE_COPY, formatLocalizedDate, type SiteLanguage } from '../../lib/i18n';
 import { AdSlot } from '../AdSlot.tsx';
+import { IconPod } from '../ui/icon-pod.tsx';
+import { ICON_TONE_META } from '../../lib/iconTones.ts';
 
 export function BlogSidebar({
   headings,
@@ -81,9 +83,13 @@ export function BlogSidebar({
       {/* 1. "Make your CV free" card */}
       <section className="glass-card rounded-2xl p-5 space-y-3.5">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary-soft border border-primary-line text-primary dark:text-[#7EB6FF] flex items-center justify-center shrink-0">
-            <FileText className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-          </div>
+          <IconPod
+            size="md"
+            tone={ICON_TONE_META.cv.tone}
+            look="glass"
+            duotone={ICON_TONE_META.cv.duotone}
+            icon={FileText}
+          />
           <div className="min-w-0 space-y-1">
             <h2 className="font-heading text-base font-bold text-navy dark:text-[#F1F5FF] leading-[1.4]">
               {copy.sidebarCvTitle}
@@ -93,7 +99,7 @@ export function BlogSidebar({
         </div>
         <Link
           to="/resume-builder"
-          className="btn-accent w-full"
+          className="btn-primary w-full"
         >
           <span>{copy.sidebarCvCta}</span>
           <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.9} aria-hidden="true" />
@@ -103,9 +109,13 @@ export function BlogSidebar({
       {/* 2. "Looking for a job?" card + 3 newest open jobs */}
       <section className="glass-card rounded-2xl p-5 space-y-4">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary-soft border border-primary-line text-primary dark:text-[#7EB6FF] flex items-center justify-center shrink-0">
-            <Briefcase className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-          </div>
+          <IconPod
+            size="md"
+            tone={ICON_TONE_META.jobs.tone}
+            look="glass"
+            duotone={ICON_TONE_META.jobs.duotone}
+            icon={Briefcase}
+          />
           <div className="min-w-0 space-y-1">
             <h2 className="font-heading text-base font-bold text-navy dark:text-[#F1F5FF] leading-[1.4]">
               {copy.sidebarJobsTitle}
@@ -162,9 +172,13 @@ export function BlogSidebar({
       {/* 3. "Open tenders" mini card */}
       <section className="glass-card rounded-2xl p-5 space-y-3">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary-soft border border-primary-line text-primary dark:text-[#7EB6FF] flex items-center justify-center shrink-0">
-            <Landmark className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-          </div>
+          <IconPod
+            size="md"
+            tone={ICON_TONE_META.tenders.tone}
+            look="glass"
+            duotone={ICON_TONE_META.tenders.duotone}
+            icon={Landmark}
+          />
           <div className="min-w-0 space-y-1">
             <h2 className="font-heading text-base font-bold text-navy dark:text-[#F1F5FF] leading-[1.4]">
               {copy.sidebarTendersTitle}

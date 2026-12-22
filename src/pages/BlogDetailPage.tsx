@@ -253,14 +253,14 @@ export function BlogDetailPage({
                   <div className="flex flex-wrap gap-3 shrink-0">
                     <Link
                       to="/resume-builder"
-                      className="btn-accent"
+                      className="btn-primary min-h-[44px] focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                     >
                       <FileText className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                       <span>{copy.buildYourCv}</span>
                     </Link>
                     <Link
                       to="/jobs"
-                      className="btn-primary min-h-[44px] focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                      className="btn-secondary min-h-[44px] focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                     >
                       <Briefcase className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                       <span>{copy.browseJobsLower}</span>

@@ -95,13 +95,13 @@ export function ContactModePicker({
               className={`min-h-[44px] w-full text-left rounded-xl border px-3.5 py-2.5 transition-colors flex items-start gap-3 ${
                 selected
                   ? 'border-primary bg-primary-soft text-ink'
-                  : 'border-primary-line bg-surface text-ink hover:bg-[#F5F9FE]'
+                  : 'border-primary-line bg-surface text-ink hover:bg-primary-soft/60'
               } disabled:opacity-60`}
             >
               <span
                 aria-hidden="true"
                 className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                  selected ? 'border-primary bg-primary text-white' : 'border-[#9FB4CC] bg-surface'
+                  selected ? 'border-primary bg-primary text-white' : 'border-primary-line bg-surface'
                 }`}
               >
                 {selected && <span className="h-2 w-2 rounded-full bg-white" />}
@@ -109,9 +109,9 @@ export function ContactModePicker({
 
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1.5 text-sm font-semibold text-ink">
-                  {opt.icon === 'all' && <Phone size={15} strokeWidth={1.75} className="text-primary shrink-0" aria-hidden="true" />}
-                  {opt.icon === 'interest_only' && <UserCheck size={15} strokeWidth={1.75} className="text-primary shrink-0" aria-hidden="true" />}
-                  {opt.icon === 'direct_only' && <MessageSquare size={15} strokeWidth={1.75} className="text-primary shrink-0" aria-hidden="true" />}
+                  {opt.icon === 'all' && <Phone size={15} strokeWidth={1.75} className="text-[var(--tone-blue-fg)] shrink-0" aria-hidden="true" />}
+                  {opt.icon === 'interest_only' && <UserCheck size={15} strokeWidth={1.75} className="text-[var(--tone-rose-fg)] shrink-0" aria-hidden="true" />}
+                  {opt.icon === 'direct_only' && <MessageSquare size={15} strokeWidth={1.75} className="text-[var(--tone-green-fg)] shrink-0" aria-hidden="true" />}
                   <span>{lang === 'en' ? opt.titleEn : opt.titleNp}</span>
                 </span>
                 <span className="block text-xs text-muted mt-0.5 leading-relaxed">

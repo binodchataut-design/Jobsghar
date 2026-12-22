@@ -3,6 +3,7 @@ import {
   Award,
   BadgeCheck,
   Banknote,
+  BookOpen,
   Briefcase,
   Building2,
   CirclePlus,
@@ -50,6 +51,8 @@ export type IconRegistryKey =
   | 'kaam'
   | 'cv'
   | 'business'
+  | 'tenders'
+  | 'guides'
   | 'safety'
   | 'interested'
   | 'call'
@@ -95,6 +98,8 @@ export const ICON_TONE_META: Record<IconRegistryKey, IconToneMeta> = {
   kaam: { tone: 'amber', look: 'gem', duotone: true },
   cv: { tone: 'violet', look: 'soft', duotone: true },
   business: { tone: 'green', look: 'soft' },
+  tenders: { tone: 'green', look: 'soft', duotone: true },
+  guides: { tone: 'blue', look: 'soft', duotone: true },
   safety: { tone: 'rose', look: 'soft', duotone: true },
   interested: { tone: 'rose', look: 'soft', duotone: true },
   call: { tone: 'blue', look: 'soft', duotone: true },
@@ -127,6 +132,8 @@ export const ICON_REGISTRY_KEYS: readonly IconRegistryKey[] = [
   'kaam',
   'cv',
   'business',
+  'tenders',
+  'guides',
   'safety',
   'interested',
   'call',
@@ -163,6 +170,8 @@ export const ICON_REGISTRY: Record<IconRegistryKey, IconRegistryEntry> = {
   kaam: { icon: Wrench, tone: 'amber', look: 'gem', duotone: true, label: 'Kaam / Skilled' },
   cv: { icon: FileText, tone: 'violet', look: 'soft', duotone: true, label: 'Free CV' },
   business: { icon: Handshake, tone: 'green', look: 'soft', label: 'Business & Tenders' },
+  tenders: { icon: Landmark, tone: 'green', look: 'soft', duotone: true, label: 'Tenders / Bolpatra' },
+  guides: { icon: BookOpen, tone: 'blue', look: 'soft', duotone: true, label: 'Career Guides / Blog' },
   safety: { icon: ShieldCheck, tone: 'rose', look: 'soft', duotone: true, label: 'Safety & Guides' },
   interested: { icon: HandHeart, tone: 'rose', look: 'soft', duotone: true, label: 'Interested' },
   call: { icon: Phone, tone: 'blue', look: 'soft', duotone: true, label: 'Call' },

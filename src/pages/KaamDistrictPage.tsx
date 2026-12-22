@@ -22,6 +22,8 @@ import { JobRow } from '../components/JobRow';
 import { PaginationNav } from '../components/PaginationNav';
 import { TenderRowSkeletonList } from '../components/ListSkeletons';
 import { AdSlot } from '../components/AdSlot';
+import { IconPod } from '../components/ui/icon-pod';
+import { ICON_TONE_META } from '../lib/iconTones';
 
 const PAGE_SIZE = 20;
 
@@ -134,7 +136,7 @@ export function KaamDistrictPage({
       </nav>
 
       {/* District Page Title */}
-      <header className="rounded-2xl border border-primary-line bg-gradient-to-r from-primary-soft via-[#F5FAFF] to-white px-5 py-5 sm:px-7 sm:py-6 space-y-1.5">
+      <header className="rounded-2xl border border-primary-line bg-gradient-to-r from-primary-soft via-primary-soft/50 to-surface px-5 py-5 sm:px-7 sm:py-6 space-y-1.5">
         <h1
           className={`font-heading text-xl sm:text-2xl lg:text-3xl font-extrabold text-primary-text ${
             lang === 'ne' ? 'leading-[1.4] tracking-normal' : 'leading-tight'
@@ -262,22 +264,24 @@ export function KaamDistrictPage({
 
       {/* Subtle Safety Line + Non-blocking Report Link */}
       <div className="rounded-2xl border border-primary-line bg-primary-soft/65 px-4 py-3.5 space-y-1">
-        <div className="flex items-start gap-2 text-xs sm:text-sm text-ink">
-          <ShieldAlert
-            className="w-4 h-4 text-[#9A5B00] shrink-0 mt-0.5"
-            strokeWidth={2}
-            aria-hidden="true"
+        <div className="flex items-start gap-2.5 text-xs sm:text-sm text-ink">
+          <IconPod
+            size="sm"
+            tone={ICON_TONE_META.safety.tone}
+            look={ICON_TONE_META.safety.look}
+            icon={ShieldAlert}
+            className="mt-0.5"
           />
           <p className={lang === 'ne' ? 'leading-[1.55] tracking-normal' : 'leading-relaxed'}>
             {copy.safetyLine}
           </p>
         </div>
-        <div className="pl-6">
+        <div className="pl-10">
           <a
             href={reportMailto}
             className={`inline-flex items-center gap-1.5 min-h-[44px] -my-2 py-2 text-xs sm:text-sm font-semibold text-primary-text hover:text-primary underline underline-offset-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${neTextClass}`}
           >
-            <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+            <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{copy.safetyReportLink}</span>
           </a>
         </div>

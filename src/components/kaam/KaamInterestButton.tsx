@@ -45,7 +45,7 @@ export function KaamInterestButton({
       {interested ? (
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-primary-soft border border-[#BFD9F5] text-primary-text font-semibold ${
+            className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-primary-soft border border-primary-line text-primary-text font-semibold ${
               compact ? 'text-xs sm:text-sm w-full sm:w-auto' : 'text-sm'
             }`}
           >
@@ -135,7 +135,7 @@ export function KaamInterestButton({
       )}
 
       {errorMsg && !sheetOpen && (
-        <p role="status" className="text-xs text-rose-700 font-medium leading-[1.45]">
+        <p role="status" className="text-xs text-[var(--tone-coral-fg)] font-medium leading-[1.45]">
           {errorMsg}
         </p>
       )}

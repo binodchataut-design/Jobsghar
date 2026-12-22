@@ -626,7 +626,7 @@ export function PostStepWork({
                       <CheckCircle2
                         size={20}
                         strokeWidth={1.75}
-                        className={`shrink-0 ${selected ? 'text-primary' : 'text-[#9CB3CC]'}`}
+                        className={`shrink-0 ${selected ? 'text-primary' : 'text-muted/70'}`}
                         aria-hidden="true"
                       />
                       <span className="text-sm leading-[1.4] tracking-normal">{b.ne}</span>

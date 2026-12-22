@@ -30,6 +30,8 @@ import {
   useEffectiveCvTemplates,
 } from '../../lib/cvTemplateStore';
 import { SITE_COPY, formatStatNumber, useSiteLanguage } from '../../lib/i18n';
+import { ICON_TONE_META } from '../../lib/iconTones';
+import { IconPod } from '../ui/icon-pod';
 import { CvPreviewSheet } from './CvPreviewSheet';
 
 interface CvFullPreviewModalProps {
@@ -282,11 +284,11 @@ export function CvFullPreviewModal({
               onClick={() => setShowCheckPanel((prev) => !prev)}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer border transition-colors ${
                 errorOrWarnCount > 0
-                  ? 'bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100'
-                  : 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100'
+                  ? 'bg-[var(--tone-amber-bg)] border-[var(--tone-amber-fg)]/35 text-[var(--tone-amber-fg)] hover:opacity-90'
+                  : 'bg-[var(--tone-green-bg)] border-[var(--tone-green-fg)]/30 text-[var(--tone-green-fg)] hover:opacity-90'
               }`}
             >
-              <ShieldCheck className="w-4 h-4 shrink-0" />
+              <ShieldCheck className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>{modal.checkMyCv}</span>
               <span className="tabular-nums font-bold">
                 ({formatStatNumber(checks.length, lang)})
@@ -406,7 +408,7 @@ export function CvFullPreviewModal({
       {!readOnlySample && (popupBlocked || exportError) && (
         <div className="bg-white border-b border-primary-line px-4 py-2.5 space-y-2 shrink-0">
           {popupBlocked && (
-            <div className="max-w-5xl mx-auto rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
+            <div className="max-w-5xl mx-auto rounded-xl bg-[var(--tone-amber-bg)] border border-[var(--tone-amber-fg)]/30 px-3.5 py-2.5 text-xs text-[var(--tone-amber-fg)] flex flex-wrap items-center justify-between gap-2">
               <span>
                 <strong>{modal.popupBlockedShort}</strong> {modal.popupBlockedHint}
               </span>
@@ -418,16 +420,16 @@ export function CvFullPreviewModal({
                   onClick={onPersistSnapshot}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1E4E8C] text-white font-semibold"
                 >
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                   <span>{rb.openPrintView}</span>
                 </a>
                 {onPrintViaIframe && (
                   <button
                     type="button"
                     onClick={onPrintViaIframe}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-amber-300 font-semibold cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[var(--tone-amber-fg)]/35 text-[var(--tone-amber-fg)] font-semibold cursor-pointer"
                   >
-                    <Printer className="w-3.5 h-3.5" />
+                    <Printer className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                     <span>{rb.printInThisTab}</span>
                   </button>
                 )}
@@ -453,7 +455,12 @@ export function CvFullPreviewModal({
           <aside className="lg:w-80 xl:w-96 bg-white border-b lg:border-b-0 lg:border-r border-[#D5E3F4] overflow-y-auto max-h-[34vh] lg:max-h-none p-4 space-y-3 shrink-0">
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#EEF4FB]">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#1E4E8C]" />
+                <IconPod
+                  size="sm"
+                  look="soft"
+                  tone={ICON_TONE_META.cvCheck.tone}
+                  icon={ShieldCheck}
+                />
                 <h2 className="font-heading text-sm font-bold text-[#1E4E8C]">{modal.checkMyCv}</h2>
               </div>
               <button
@@ -466,11 +473,11 @@ export function CvFullPreviewModal({
             </div>
 
             {checks.length === 0 ? (
-              <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs text-emerald-900 flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+              <div className="rounded-xl bg-[var(--tone-green-bg)] border border-[var(--tone-green-fg)]/25 p-3.5 text-xs text-[var(--tone-green-fg)] flex items-start gap-2.5">
+                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
                 <div className="space-y-1">
                   <p className="font-semibold">{modal.allGoodTitle}</p>
-                  <p className="text-emerald-800 leading-relaxed">
+                  <p className="opacity-90 leading-relaxed">
                     {modal.allGoodBody(formatStatNumber(totalPages, lang), totalPages !== 1)}
                   </p>
                 </div>
@@ -483,9 +490,9 @@ export function CvFullPreviewModal({
                 {checks.map((item) => {
                   const boxClass =
                     item.severity === 'error'
-                      ? 'bg-rose-50 border-rose-200 text-rose-950'
+                      ? 'bg-[var(--tone-coral-bg)] border-[var(--tone-coral-fg)]/25 text-[var(--tone-coral-fg)]'
                       : item.severity === 'warning'
-                        ? 'bg-amber-50 border-amber-200 text-amber-950'
+                        ? 'bg-[var(--tone-amber-bg)] border-[var(--tone-amber-fg)]/25 text-[var(--tone-amber-fg)]'
                         : 'bg-[#F4F9FE] border-primary-line text-[#1F2A37]';
                   const Icon =
                     item.severity === 'error'
@@ -499,7 +506,7 @@ export function CvFullPreviewModal({
                       className={`rounded-xl border p-3 text-xs space-y-1 ${boxClass}`}
                     >
                       <div className="flex items-start gap-2 font-semibold">
-                        <Icon className="w-4 h-4 shrink-0 mt-0.5" />
+                        <Icon className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
                         <span>{item.title}</span>
                       </div>
                       <p className="pl-6 leading-relaxed opacity-90">{item.tip}</p>

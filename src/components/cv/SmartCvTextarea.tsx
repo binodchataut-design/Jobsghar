@@ -103,9 +103,9 @@ export function SmartCvTextarea({
               <button
                 type="button"
                 onClick={handleUndo}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 text-xs font-semibold text-amber-900 whitespace-nowrap cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--tone-amber-bg)] border border-[var(--tone-amber-fg)]/25 hover:opacity-90 text-xs font-semibold text-[var(--tone-amber-fg)] whitespace-nowrap cursor-pointer transition-colors"
               >
-                <Undo2 className="w-3 h-3" />
+                <Undo2 className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
                 <span>{common.undo}</span>
               </button>
             )}
@@ -117,7 +117,7 @@ export function SmartCvTextarea({
               title={rb.autoFormatTitle}
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EAF3FC] hover:bg-[#D7E9FA] disabled:opacity-40 text-xs font-semibold text-[#1E4E8C] whitespace-nowrap cursor-pointer disabled:cursor-default transition-colors"
             >
-              <Sparkles className="w-3 h-3" />
+              <Sparkles className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
               <span>{formattedNotice ? rb.formatted : rb.autoFormat}</span>
             </button>
           </div>

@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { X, CheckCircle2, Phone, MapPin, Clock, User } from 'lucide-react';
+import { X, CheckCircle2, Phone, MapPin, Clock, User, HandHeart } from 'lucide-react';
 import { NEPAL_DISTRICTS, type JobInterestBestTime } from '../../types/portal';
 import { validateInterestInput } from '../../lib/interestHelpers';
 import { NepaliTypingPreview, NepaliTypingToggle } from '../NepaliTypingToggle';
 import { useNepaliTyping } from '../../lib/nepaliTyping';
 import type { SavedWorkerInterestProfile } from '../../lib/jobInterests';
+import { IconPod } from '../ui/icon-pod';
+import { ICON_TONE_META } from '../../lib/iconTones';
 
 interface InterestBottomSheetProps {
   open: boolean;
@@ -132,14 +134,23 @@ export function InterestBottomSheet({
     >
       <div className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl glass-modal max-h-[92dvh] overflow-y-auto p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3 mb-3">
-          <div className="min-w-0">
-            <h2
-              id="interest-sheet-title"
-              className="text-base sm:text-lg font-bold text-ink leading-[1.4]"
-            >
-              {lang === 'en' ? "I'm interested" : 'म इच्छुक छु'}
-            </h2>
-            <p className="text-xs text-muted truncate mt-0.5">{jobTitle}</p>
+          <div className="flex items-start gap-2.5 min-w-0">
+            <IconPod
+              size="sm"
+              tone={ICON_TONE_META.interested.tone}
+              look={ICON_TONE_META.interested.look}
+              icon={HandHeart}
+              className="mt-0.5"
+            />
+            <div className="min-w-0">
+              <h2
+                id="interest-sheet-title"
+                className="text-base sm:text-lg font-bold text-ink leading-[1.4]"
+              >
+                {lang === 'en' ? "I'm interested" : 'म इच्छुक छु'}
+              </h2>
+              <p className="text-xs text-muted truncate mt-0.5">{jobTitle}</p>
+            </div>
           </div>
           <button
             type="button"
@@ -271,7 +282,7 @@ export function InterestBottomSheet({
           </label>
 
           {displayError && (
-            <p className="rounded-xl bg-[#FEF2F2] border border-[#FECACA] px-3 py-2 text-xs text-[#991B1B] leading-[1.45]">
+            <p className="rounded-xl bg-[var(--tone-coral-bg)] border border-[var(--tone-coral-fg)]/35 px-3 py-2 text-xs text-[var(--tone-coral-fg)] leading-[1.45]">
               {displayError}
             </p>
           )}

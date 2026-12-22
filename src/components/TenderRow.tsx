@@ -12,6 +12,7 @@ import {
 import { TenderSectorIcon } from '../lib/domainIcons';
 import { getTenderSectorBadgeTone } from './IconBadge';
 import { IconPod } from './ui/icon-pod';
+import { ICON_TONE_META, resolvePodTone } from '../lib/iconTones';
 
 export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string }) {
   const { lang } = useSiteLanguage();
@@ -21,6 +22,7 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
   const closed = isTenderClosed(tender.closingDate, todayAd);
   const pub = formatLocalizedDualDate(tender.publishedDate, lang);
   const close = formatLocalizedDualDate(tender.closingDate, lang);
+  const sectorTone = resolvePodTone(getTenderSectorBadgeTone(tender.sector)).tone;
 
   return (
     <Link
@@ -31,11 +33,12 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
         <div className="flex items-start gap-3.5 min-w-0 flex-1">
           <IconPod
             size="md"
-            tone={getTenderSectorBadgeTone(tender.sector) === 'amber' ? 'warm' : 'cool'}
+            look="soft"
+            tone={sectorTone}
             interactive
             className="hidden sm:inline-flex mt-0.5"
           >
-            <TenderSectorIcon sector={tender.sector} size={20} />
+            <TenderSectorIcon sector={tender.sector} size={20} className="!text-current" />
           </IconPod>
 
           <div className="space-y-2 min-w-0 flex-1">
@@ -73,14 +76,14 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
         <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-3 shrink-0 border-t lg:border-t-0 pt-3 lg:pt-0 border-primary-line">
           <div className="flex items-center gap-2">
             {closed ? (
-              <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300">
+              <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)]">
                 {copy.closed}
               </span>
             ) : closingSoon ? (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#FEF3DC] dark:bg-amber-500/20 text-[#9A5B00] dark:text-[#FCD34D]">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)]">
                 <span
                   aria-hidden="true"
-                  className="closing-soon-dot w-1.5 h-1.5 rounded-full bg-[#9A5B00] dark:bg-[#FCD34D] shrink-0"
+                  className="closing-soon-dot w-1.5 h-1.5 rounded-full bg-[var(--tone-amber-fg)] shrink-0"
                 />
                 <span>{copy.closingSoon}</span>
               </span>
@@ -94,7 +97,12 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
               {pub.secondary ? <span className="text-muted"> ({pub.secondary})</span> : null}
             </p>
             <p className="inline-flex items-center gap-1.5 text-muted">
-              <IconPod size="xs" tone={closingSoon ? 'warm' : 'cool'} icon={Calendar} />
+              <IconPod
+                size="xs"
+                look="soft"
+                tone={closingSoon ? ICON_TONE_META.deadline.tone : ICON_TONE_META.jobs.tone}
+                icon={Calendar}
+              />
               <span>
                 {copy.closing}{' '}
                 <span className="text-primary-text font-semibold">{close.primary}</span>

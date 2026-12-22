@@ -16,17 +16,19 @@ import { formatJobLocation } from '../../types/portal';
 import { Link } from '../../lib/router';
 import { SITE_COPY, formatStatNumber, useSiteLanguage } from '../../lib/i18n';
 import { trackResumeMatchPanelOpened } from '../../lib/analytics';
+import { ICON_TONE_META } from '../../lib/iconTones';
+import { IconPod } from '../ui/icon-pod';
 
 const MATCH_SEEN_SESSION_KEY = 'jobsghar_cv_match_seen_v1';
 
 function getBandStyle(band: MatchBand): string {
   if (band === 'strong') {
-    return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+    return 'bg-[var(--tone-green-bg)] text-[var(--tone-green-fg)] border-[var(--tone-green-fg)]/25';
   }
   if (band === 'good') {
-    return 'bg-[#EAF3FC] text-[#1E4E8C] border-[#C5DDF7]';
+    return 'bg-[var(--tone-blue-bg)] text-[var(--tone-blue-fg)] border-[var(--tone-blue-fg)]/25';
   }
-  return 'bg-amber-50 text-amber-900 border-amber-200';
+  return 'bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border-[var(--tone-amber-fg)]/25';
 }
 
 function getBandLabel(
@@ -168,9 +170,13 @@ export function CvMatchingJobsCard({
         className="w-full min-h-[52px] px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-primary-soft cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2F73BF] transition-colors"
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-8 h-8 rounded-xl bg-[#EAF3FC] text-[#1E4E8C] inline-flex items-center justify-center shrink-0">
-            <Briefcase className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-          </span>
+          <IconPod
+            size="sm"
+            look="glass"
+            tone={ICON_TONE_META.jobs.tone}
+            duotone={ICON_TONE_META.jobs.duotone}
+            icon={Briefcase}
+          />
           <div className="min-w-0">
             <h2 className="font-heading text-xs sm:text-sm font-bold text-ink leading-[1.4]">
               {copy.cardTitle}
@@ -276,8 +282,13 @@ export function CvAllMatchingJobsModal({
         className="w-full sm:max-w-2xl max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-surface shadow-[0_18px_48px_rgba(15,23,42,0.28)] cv-sheet-slide-up overflow-hidden"
       >
         <div className="px-4 py-3 border-b border-[#EEF4FB] flex items-center justify-between gap-2 shrink-0">
-          <div className="flex items-center gap-2 min-w-0">
-            <Briefcase className="w-4 h-4 text-[#2F73BF] shrink-0" aria-hidden="true" />
+          <div className="flex items-center gap-2.5 min-w-0">
+            <IconPod
+              size="sm"
+              look="soft"
+              tone={ICON_TONE_META.jobs.tone}
+              icon={Briefcase}
+            />
             <h2 className="font-heading text-sm sm:text-base font-bold text-ink truncate">
               {copy.allMatchesTitle}
             </h2>
@@ -378,9 +389,12 @@ export function CvPostDownloadMatchModal({
       >
         <div className="px-4 py-3.5 border-b border-[#EEF4FB] flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 inline-flex items-center justify-center shrink-0">
-              <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
-            </span>
+            <IconPod
+              size="sm"
+              look="soft"
+              tone={ICON_TONE_META.verified.tone}
+              icon={CheckCircle2}
+            />
             <h2 className="font-heading text-sm sm:text-base font-bold text-ink leading-[1.4]">
               {matches.length > 0
                 ? copy.postDownloadTitle(countStr)
