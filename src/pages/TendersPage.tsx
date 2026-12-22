@@ -132,7 +132,8 @@ export function TendersPage({
   };
 
   return (
-    <div className="page-container py-8 sm:py-10">
+    <div className="page-atmosphere" data-atmosphere="soft">
+      <div className="page-container py-8 sm:py-10">
       <PageHeader
         icon={<FileSpreadsheet className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
         title={copy.title}
@@ -377,6 +378,7 @@ export function TendersPage({
           )}
         </>
       )}
+      </div>
     </div>
   );
 }

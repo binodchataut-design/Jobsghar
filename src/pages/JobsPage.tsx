@@ -371,7 +371,7 @@ export function JobsPage({
   );
 
   return (
-    <div className="px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
+    <div className="page-atmosphere px-4 sm:px-6 lg:px-8 py-5 sm:py-7" data-atmosphere="soft">
       <div className={hasRightRailAd ? 'max-w-7xl mx-auto' : 'max-w-5xl mx-auto'}>
         <PageHeader
           compact
@@ -383,7 +383,7 @@ export function JobsPage({
         />
 
         {/* Unified Search + Filter Panel */}
-        <div className="relative overflow-hidden rounded-2xl glass-card p-2.5 sm:p-3 mb-4">
+        <div className="relative overflow-hidden rounded-2xl glass p-2.5 sm:p-3 mb-4">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-[linear-gradient(90deg,#0038A8_0%,var(--color-primary-hover)_52%,#F5A623_100%)]"

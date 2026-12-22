@@ -383,6 +383,7 @@ export function HomePage({
                   className="mb-4"
                 />
                 <div
+                  data-featured-jobs=""
                   className={`grid gap-4 sm:gap-5 items-stretch ${
                     featuredHomeJobs.length >= 3
                       ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
@@ -454,7 +455,7 @@ export function HomePage({
             </div>
 
             {/* Kaam Strip: 6 most open categories as compact tiles + "सबै काम" link */}
-            <div className="rounded-2xl bg-surface border border-primary-line px-4 py-4 sm:px-5 sm:py-5 space-y-4">
+            <div className="glass rounded-2xl px-4 py-4 sm:px-5 sm:py-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <IconPod size="md" tone="cool" icon={Phone} />

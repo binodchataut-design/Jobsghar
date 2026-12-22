@@ -175,7 +175,8 @@ export function KaamPage({
   };
 
   return (
-    <div className="page-container py-5 sm:py-8 space-y-7 sm:space-y-9 overflow-x-clip">
+    <div className="page-atmosphere" data-atmosphere="soft">
+      <div className="page-container py-5 sm:py-8 space-y-7 sm:space-y-9 overflow-x-clip">
       {/* Compact Breadcrumb */}
       <nav
         aria-label={common.breadcrumbAria}
@@ -426,6 +427,7 @@ export function KaamPage({
 
       {/* Ad slot placed strictly below category tiles */}
       <AdSlot placement="jobs_feed" />
+      </div>
     </div>
   );
 }

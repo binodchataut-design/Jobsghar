@@ -121,6 +121,15 @@ html.dark {
 
   .page-atmosphere:not(:empty) {
     position: relative;
+    --atmo-navy: rgba(0, 1, 94, 0.14);
+    --atmo-blue: rgba(0, 56, 168, 0.22);
+    --atmo-orange: rgba(254, 143, 23, 0.20);
+  }
+
+  .page-atmosphere[data-atmosphere="soft"] {
+    --atmo-navy: rgba(0, 1, 94, 0.07);
+    --atmo-blue: rgba(0, 56, 168, 0.11);
+    --atmo-orange: rgba(254, 143, 23, 0.10);
   }
 
   .page-atmosphere:not(:empty)::before {
@@ -134,13 +143,14 @@ html.dark {
     z-index: -1;
     background-color: var(--color-canvas);
     background-image:
-      radial-gradient(62% 52% at 14% 12%, rgba(0, 1, 94, 0.08) 0%, transparent 70%),
-      radial-gradient(60% 56% at 86% 16%, rgba(0, 56, 168, 0.12) 0%, transparent 72%),
-      radial-gradient(38% 34% at 52% 8%, rgba(254, 143, 23, 0.10) 0%, transparent 68%);
+      radial-gradient(58% 48% at 50% 14%, var(--atmo-navy) 0%, transparent 72%),
+      radial-gradient(52% 46% at 30% 34%, var(--atmo-blue) 0%, transparent 72%),
+      radial-gradient(40% 36% at 66% 42%, var(--atmo-orange) 0%, transparent 70%);
   }
 
-  /* Shared calm glass (Navbar, Hero search & stats, Cookie bar) */
-  .glass {
+  /* Shared calm glass (Navbar, Hero search & stats, Kaam strip, Home featured cards, /jobs filter, Cookie bar) */
+  .glass,
+  [data-featured-jobs] .glass-card {
     background-color: rgba(255, 255, 255, 0.6);
     -webkit-backdrop-filter: blur(16px) saturate(140%);
     backdrop-filter: blur(16px) saturate(140%);
@@ -148,37 +158,53 @@ html.dark {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 8px 24px -10px rgba(0, 1, 94, 0.12);
   }
 
-  html.dark .glass {
+  [data-featured-jobs] .glass-card,
+  [data-featured-jobs] .glass-card:hover {
+    border-left: 3px solid var(--color-accent);
+  }
+
+  html.dark .glass,
+  html.dark [data-featured-jobs] .glass-card {
     background-color: rgba(11, 15, 26, 0.6);
     border-color: rgba(255, 255, 255, 0.12);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 28px -12px rgba(0, 0, 0, 0.6);
   }
 
+  html.dark [data-featured-jobs] .glass-card,
+  html.dark [data-featured-jobs] .glass-card:hover {
+    border-left: 3px solid var(--color-accent);
+  }
+
   @media (max-width: 640px) {
-    .glass {
+    .glass,
+    [data-featured-jobs] .glass-card {
       -webkit-backdrop-filter: blur(10px) saturate(140%);
       backdrop-filter: blur(10px) saturate(140%);
     }
   }
 
   @supports not (backdrop-filter: blur(1px)) {
-    .glass {
+    .glass,
+    [data-featured-jobs] .glass-card {
       background-color: rgba(255, 255, 255, 0.94);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
-    html.dark .glass {
+    html.dark .glass,
+    html.dark [data-featured-jobs] .glass-card {
       background-color: rgba(11, 15, 26, 0.94);
     }
   }
 
   @media (prefers-reduced-transparency: reduce) {
-    .glass {
+    .glass,
+    [data-featured-jobs] .glass-card {
       background-color: rgba(255, 255, 255, 0.94);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
-    html.dark .glass {
+    html.dark .glass,
+    html.dark [data-featured-jobs] .glass-card {
       background-color: rgba(11, 15, 26, 0.94);
     }
   }
