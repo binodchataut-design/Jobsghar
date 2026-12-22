@@ -6,6 +6,7 @@ import { SITE_COPY, type SiteLanguage } from '../../lib/i18n';
 import { FormattedText } from '../../lib/richText';
 import { CompanyLogo } from '../CompanyLogo';
 import { IconPod } from '../ui/icon-pod';
+import { ICON_TONE_META } from '../../lib/iconTones';
 import { RevealSection } from '../MotionPrimitives';
 
 export function AboutCompanyCard({
@@ -54,7 +55,13 @@ export function AboutCompanyCard({
         className="ui-card p-6 sm:p-8 space-y-5"
       >
         <h2 className="group flex items-center gap-2.5 font-heading text-xl font-bold text-navy dark:text-[#F1F5FF]">
-          <IconPod size="sm" tone="cool" icon={Building2} />
+          <IconPod
+            size="sm"
+            tone={ICON_TONE_META.private.tone}
+            look="soft"
+            duotone={ICON_TONE_META.private.duotone}
+            icon={Building2}
+          />
           <span>{copy.aboutCompanyHeading}</span>
         </h2>
 

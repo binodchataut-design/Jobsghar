@@ -18,6 +18,7 @@ import type { KaamCategoryStat } from '../lib/kaamBrowse';
 import { Link } from '../lib/router';
 import { formatStatNumber, SITE_COPY, type SiteLanguage } from '../lib/i18n';
 import { IconPod } from './ui/icon-pod';
+import { ICON_TONE_META } from '../lib/iconTones';
 
 export const CATEGORY_TILE_ICONS: Record<KaamWorkTypeKey, LucideIcon> = {
   cook: ChefHat,
@@ -67,7 +68,8 @@ export function KaamCategoryTile({
 
       <IconPod
         size={compact ? 'md' : 'lg'}
-        tone={hasUrgent ? 'warm' : 'cool'}
+        tone={hasUrgent ? ICON_TONE_META.deadline.tone : ICON_TONE_META.jobs.tone}
+        look="soft"
         interactive
         icon={Icon}
       />

@@ -42,6 +42,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Chip } from '../components/ui/chip';
 import { IconPod } from '../components/ui/icon-pod';
+import { ICON_TONE_META } from '../lib/iconTones';
 
 const JOBS_BATCH_SIZE = 12; // Easily changeable to 15
 
@@ -309,7 +310,7 @@ export function JobsPage({
           {visibleFeatured.length > 0 && (
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <IconPod size="sm" tone="warm" icon={Star} />
+                <IconPod size="sm" {...ICON_TONE_META.featured} icon={Star} />
                 <h2 className="font-heading font-bold text-[15px] text-navy dark:text-[#F1F5FF]">
                   {copy.featuredHeading}
                 </h2>
@@ -375,7 +376,7 @@ export function JobsPage({
       <div className={hasRightRailAd ? 'max-w-7xl mx-auto' : 'max-w-5xl mx-auto'}>
         <PageHeader
           compact
-          iconTone="cool"
+          iconTone={ICON_TONE_META.jobs.tone as unknown as 'cool'}
           icon={<Briefcase className="w-[22px] h-[22px]" strokeWidth={1.75} aria-hidden="true" />}
           title={copy.title}
           subtitle={JOBS_PAGE_INTRO[lang]}

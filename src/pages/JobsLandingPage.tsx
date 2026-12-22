@@ -37,6 +37,8 @@ import { PageHeader } from '../components/PageHeader';
 import { LanguageSwitch } from '../components/LanguageSwitch';
 import { RevealGridItem, RevealSection } from '../components/MotionPrimitives';
 import { LazyIllustration } from '../components/LazyIllustration';
+import { IconPod } from '../components/ui/icon-pod';
+import { ICON_TONE_META } from '../lib/iconTones';
 
 const SKILLED_ROLE_KEYWORDS: Record<string, RegExp> = {
   driver: /driver|driving|chauffer|ड्राइभर|चालक/i,
@@ -213,9 +215,14 @@ export function JobsLandingPage({
 
       {/* Landing Header + Unique Intro */}
       <PageHeader
+        iconTone={
+          (mode === 'location'
+            ? ICON_TONE_META.location.tone
+            : ICON_TONE_META.jobs.tone) as unknown as 'cool'
+        }
         icon={
           mode === 'category' && category ? (
-            <JobCategoryIcon category={category} size={24} />
+            <JobCategoryIcon category={category} size={24} className="!text-current" />
           ) : (
             <MapPin className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
           )
@@ -303,9 +310,7 @@ export function JobsLandingPage({
             isSkilledField ? (
               <section className="rounded-2xl bg-primary-soft/75 border border-primary-line p-6 sm:p-8 space-y-5">
                 <div className="flex items-start gap-3.5">
-                  <span className="w-11 h-11 rounded-xl bg-primary-dark text-white flex items-center justify-center shrink-0">
-                    <Phone className="w-5 h-5" aria-hidden="true" />
-                  </span>
+                  <IconPod size="md" {...ICON_TONE_META.call} icon={Phone} />
                   <div className="space-y-2 min-w-0">
                     <h2
                       className={`font-heading text-lg sm:text-xl font-bold text-primary-text ${
@@ -381,7 +386,7 @@ export function JobsLandingPage({
                   </Link>
                   <Link
                     to="/post-job"
-                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 active:scale-[0.98] text-ink text-sm font-semibold whitespace-nowrap transition-all"
+                    className="btn-primary"
                   >
                     <span>{copy.postJobFree}</span>
                   </Link>
@@ -427,9 +432,9 @@ export function JobsLandingPage({
                   </div>
 
                   {featured.length > 0 && (
-                    <div className="rounded-2xl bg-[#FFFDF4] border border-[#F5A623]/35 p-3 sm:p-4 space-y-2.5">
-                      <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#9A5B00]">
-                        <Star className="w-3.5 h-3.5 fill-[#F5A623] text-[#D97706]" aria-hidden="true" />
+                    <div className="rounded-2xl bg-[var(--tone-amber-bg)]/50 border border-[var(--tone-amber-fg)]/25 p-3 sm:p-4 space-y-2.5">
+                      <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--tone-amber-fg)]">
+                        <Star className="w-3.5 h-3.5 fill-current shrink-0" strokeWidth={1.75} aria-hidden="true" />
                         <span>{SITE_COPY[lang].jobs.featuredHeading}</span>
                       </div>
                       <div className="space-y-2.5">

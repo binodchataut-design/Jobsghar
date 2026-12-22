@@ -3,6 +3,7 @@ import { Link } from '../../lib/router';
 import { SITE_COPY, useSiteLanguage } from '../../lib/i18n';
 import { SectionHeading } from '../SectionHeading';
 import { IconPod } from '../ui/icon-pod';
+import { ICON_TONE_META } from '../../lib/iconTones';
 
 export function BrowseBySectorLinks({
   className = '',
@@ -24,7 +25,7 @@ export function BrowseBySectorLinks({
       to: '/jobs?category=Government',
       primary: lang === 'ne' ? copy.governmentNe : copy.governmentEn,
       secondary: lang === 'ne' ? 'लोकसेवा र सार्वजनिक' : 'Public & Lok Sewa',
-      tone: 'cool' as const,
+      meta: ICON_TONE_META.government,
       Icon: Landmark,
     },
     {
@@ -32,7 +33,7 @@ export function BrowseBySectorLinks({
       to: '/jobs?category=NGO%2FINGO',
       primary: lang === 'ne' ? copy.ngoNe : copy.ngoEn,
       secondary: lang === 'ne' ? 'गैरसरकारी र विकास' : 'Development & UN',
-      tone: 'cool' as const,
+      meta: ICON_TONE_META.ngo,
       Icon: Globe,
     },
     {
@@ -40,7 +41,7 @@ export function BrowseBySectorLinks({
       to: '/jobs',
       primary: lang === 'ne' ? copy.privateNe : copy.privateEn,
       secondary: lang === 'ne' ? 'बैंक, आईटी र कर्पोरेट' : 'Banks, IT & Corporate',
-      tone: 'cool' as const,
+      meta: ICON_TONE_META.private,
       Icon: Building2,
     },
     {
@@ -48,7 +49,7 @@ export function BrowseBySectorLinks({
       to: '/kaam',
       primary: lang === 'ne' ? copy.kaamNe : 'Skilled & Field',
       secondary: lang === 'ne' ? 'सीधै फोन गर्ने काम' : 'Direct call jobs',
-      tone: 'warm' as const,
+      meta: ICON_TONE_META.kaam,
       Icon: Wrench,
     },
   ] as const;
@@ -58,20 +59,27 @@ export function BrowseBySectorLinks({
       <SectionHeading
         title={headingTitle}
         icon={LayoutGrid}
-        iconTone="cool"
+        iconTone={ICON_TONE_META.browse.tone as unknown as 'cool'}
         viewAllTo={viewAllTo}
         viewAllLabel={viewAllLabel}
         className="mb-4"
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-        {items.map(({ key, to, primary, secondary, tone, Icon }) => (
+        {items.map(({ key, to, primary, secondary, meta, Icon }) => (
           <Link
             key={key}
             to={to}
             className="group flex items-center gap-3 min-h-[56px] p-3.5 sm:p-4 rounded-2xl glass-card glass-card-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
-            <IconPod size="md" tone={tone} interactive icon={Icon} />
+            <IconPod
+              size="md"
+              tone={meta.tone}
+              look="soft"
+              duotone={meta.duotone}
+              interactive
+              icon={Icon}
+            />
             <span className="min-w-0 flex-1">
               <span
                 className={`block font-heading text-[14px] font-bold text-navy group-hover:text-primary dark:group-hover:text-[#7EB6FF] truncate transition-colors ${neTextClass}`}

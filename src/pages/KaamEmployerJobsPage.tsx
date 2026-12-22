@@ -587,7 +587,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
             profile ? (
               <Link
                 to="/kaam/post"
-                className="btn-accent min-h-[48px] px-5 whitespace-nowrap shrink-0"
+                className="btn-primary min-h-[48px] px-5 whitespace-nowrap shrink-0"
               >
                 <Plus size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
                 <span>{copy.postNewJobBtn}</span>
@@ -693,10 +693,10 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="rounded-2xl border border-primary-line bg-surface tone-card-blue p-3.5 sm:p-4 flex items-center gap-3">
+              <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                <div className="rounded-2xl border border-primary-line bg-surface tone-card-blue p-2.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 min-w-0">
                   <ToneIcon look="glass" tone="blue" icon={Briefcase} />
-                  <div className="min-w-0">
+                  <div className="min-w-0 w-full sm:w-auto">
                     <p className="text-lg sm:text-xl font-extrabold text-navy tabular-nums leading-[1.2]">
                       {toNepaliDigits(jobs.length)}
                     </p>
@@ -706,9 +706,9 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-primary-line bg-surface tone-card-amber p-3.5 sm:p-4 flex items-center gap-3">
+                <div className="rounded-2xl border border-primary-line bg-surface tone-card-amber p-2.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 min-w-0">
                   <ToneIcon look="glass" tone="amber" icon={Users} />
-                  <div className="min-w-0">
+                  <div className="min-w-0 w-full sm:w-auto">
                     <p className="text-lg sm:text-xl font-extrabold text-navy tabular-nums leading-[1.2]">
                       {toNepaliDigits(newInterestsCount)}
                     </p>
@@ -721,18 +721,18 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                 <div
                   className={`rounded-2xl border border-primary-line bg-surface ${
                     profile.verified ? 'tone-card-green' : 'tone-card-amber'
-                  } p-3.5 sm:p-4 flex items-center gap-3`}
+                  } p-2.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 min-w-0`}
                 >
                   <ToneIcon
                     look="glass"
                     tone={profile.verified ? 'green' : 'amber'}
                     icon={profile.verified ? ShieldCheck : Clock}
                   />
-                  <div className="min-w-0">
-                    <p className="font-nepali text-sm sm:text-base font-extrabold text-navy leading-[1.3]">
+                  <div className="min-w-0 w-full sm:w-auto">
+                    <p className="font-nepali text-xs sm:text-base font-extrabold text-navy leading-[1.35] break-words">
                       {profile.verified ? 'PAN प्रमाणित' : 'PAN जाँचमा'}
                     </p>
-                    <p className="font-nepali text-xs sm:text-sm font-semibold text-muted leading-[1.4]">
+                    <p className="font-nepali text-[11px] sm:text-sm font-semibold text-muted leading-[1.4]">
                       प्रमाणित स्थिति
                     </p>
                   </div>

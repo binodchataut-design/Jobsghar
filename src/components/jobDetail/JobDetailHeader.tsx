@@ -39,6 +39,7 @@ import {
 import { CompanyLogo } from '../CompanyLogo';
 import { DhakaPatternOverlay } from '../DhakaPattern';
 import { IconPod } from '../ui/icon-pod';
+import { ICON_TONE_META, type IconTone } from '../../lib/iconTones';
 import { trackJobApplyClick, trackJobShareClick } from '../../lib/analytics';
 
 export function WhatsAppIcon() {
@@ -89,29 +90,29 @@ export function FacebookIcon() {
 
 function getCategoryPillSpec(category: JobCategory): {
   Icon: LucideIcon;
-  tone: 'cool' | 'energy' | 'warm';
+  tone: IconTone;
 } {
   switch (category) {
     case 'IT':
-      return { Icon: Code2, tone: 'energy' };
+      return { Icon: Code2, tone: 'violet' };
     case 'Banking & Finance':
-      return { Icon: Landmark, tone: 'cool' };
+      return { Icon: Landmark, tone: 'blue' };
     case 'NGO/INGO':
-      return { Icon: Globe, tone: 'cool' };
+      return { Icon: Globe, tone: 'cyan' };
     case 'Government':
-      return { Icon: Building2, tone: 'cool' };
+      return { Icon: Building2, tone: 'blue' };
     case 'Health':
-      return { Icon: Stethoscope, tone: 'energy' };
+      return { Icon: Stethoscope, tone: 'cyan' };
     case 'Education':
-      return { Icon: GraduationCap, tone: 'warm' };
+      return { Icon: GraduationCap, tone: 'blue' };
     case 'Engineering':
-      return { Icon: HardHat, tone: 'warm' };
+      return { Icon: HardHat, tone: 'violet' };
     case 'Hospitality':
-      return { Icon: Utensils, tone: 'warm' };
+      return { Icon: Utensils, tone: 'amber' };
     case 'Sales & Marketing':
-      return { Icon: TrendingUp, tone: 'cool' };
+      return { Icon: TrendingUp, tone: 'rose' };
     default:
-      return { Icon: Briefcase, tone: 'cool' };
+      return { Icon: Briefcase, tone: 'blue' };
   }
 }
 
@@ -272,7 +273,7 @@ export function JobDetailHeader({
                 to={categoryPath}
                 className="inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-white/75 dark:bg-[#16213A]/75 border border-primary-line shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-none hover:border-primary/40 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
               >
-                <IconPod size="xs" tone={catTone} icon={CatIcon} />
+                <IconPod size="xs" tone={catTone} look="soft" icon={CatIcon} />
                 <span className="font-heading font-bold text-[11.5px] tracking-wide text-primary dark:text-[#7EB6FF]">
                   {translatedCategory}
                 </span>
@@ -303,7 +304,7 @@ export function JobDetailHeader({
                         {job.company}
                       </p>
                       {isKaam && job.panVerified === true && (
-                        <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[#E8F8EE] dark:bg-emerald-500/15 text-[#146C3B] dark:text-emerald-300 border border-[#CBEAD7] dark:border-emerald-500/35 whitespace-nowrap shrink-0">
+                        <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[var(--tone-green-bg)] text-[var(--tone-green-fg)] border border-[var(--tone-green-fg)]/25 whitespace-nowrap shrink-0">
                           <ShieldCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
                           <span>{copy.panVerifiedBadge}</span>
                         </span>
@@ -317,7 +318,7 @@ export function JobDetailHeader({
             {/* Status chips + Posted / Updated timestamps */}
             <div className="flex flex-wrap items-center gap-2 pt-0.5">
               {isSkilledFieldJob(job) && !expired && isSkilledFieldUrgent(job) && (
-                <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold bg-[#FEF3DC] dark:bg-amber-500/20 text-[#9A5B00] dark:text-[#FFB830] border border-[#F5A623]/50 whitespace-nowrap">
+                <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30 whitespace-nowrap">
                   <Zap className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
                   <span>{copy.startNowBadge}</span>
                 </span>
@@ -338,10 +339,10 @@ export function JobDetailHeader({
                   {copy.openUntilFilled}
                 </span>
               ) : daysLeft <= 7 ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums whitespace-nowrap bg-[rgba(254,143,23,0.16)] text-[#8A3B00] dark:text-[#FFB830] border border-[rgba(254,143,23,0.3)]">
+                <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums whitespace-nowrap bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30">
                   <span
                     aria-hidden="true"
-                    className="closing-soon-dot w-1.5 h-1.5 rounded-full bg-[#B84A00] dark:bg-[#FFB830] shrink-0"
+                    className="closing-soon-dot w-1.5 h-1.5 rounded-full bg-[var(--tone-amber-fg)] shrink-0"
                   />
                   <span>{daysLeftChipLabel}</span>
                 </span>
@@ -387,26 +388,72 @@ export function JobDetailHeader({
               label: string;
               value: string;
               Icon: LucideIcon;
-              tone: 'cool' | 'warm';
+              tone: IconTone;
+              look: 'soft';
+              duotone?: boolean;
               tabular?: boolean;
             }> = [];
             if (fullLocationLabel && fullLocationLabel !== 'Not specified') {
-              facts.push({ label: copy.factLocation, value: fullLocationLabel, Icon: MapPin, tone: 'cool' });
+              facts.push({
+                label: copy.factLocation,
+                value: fullLocationLabel,
+                Icon: MapPin,
+                tone: ICON_TONE_META.location.tone,
+                look: 'soft',
+                duotone: ICON_TONE_META.location.duotone,
+              });
             }
             if (salary && salary !== 'Not specified') {
-              facts.push({ label: copy.factSalary, value: salary, Icon: Banknote, tone: 'warm', tabular: true });
+              facts.push({
+                label: copy.factSalary,
+                value: salary,
+                Icon: Banknote,
+                tone: ICON_TONE_META.salary.tone,
+                look: 'soft',
+                duotone: ICON_TONE_META.salary.duotone,
+                tabular: true,
+              });
             }
             if (translatedJobType && translatedJobType !== 'Not specified') {
-              facts.push({ label: copy.factJobType, value: translatedJobType, Icon: Clock, tone: 'cool' });
+              facts.push({
+                label: copy.factJobType,
+                value: translatedJobType,
+                Icon: Clock,
+                tone: ICON_TONE_META.jobs.tone,
+                look: 'soft',
+                duotone: ICON_TONE_META.jobs.duotone,
+              });
             }
             if (expValue && expValue !== 'Not specified') {
-              facts.push({ label: copy.factExperience, value: expValue, Icon: Award, tone: 'warm' });
+              facts.push({
+                label: copy.factExperience,
+                value: expValue,
+                Icon: Award,
+                tone: ICON_TONE_META.experience.tone,
+                look: 'soft',
+                duotone: ICON_TONE_META.experience.duotone,
+              });
             }
             if (openings && openings !== 'Not specified') {
-              facts.push({ label: copy.factOpenings, value: openings, Icon: Users, tone: 'cool', tabular: true });
+              facts.push({
+                label: copy.factOpenings,
+                value: openings,
+                Icon: Users,
+                tone: ICON_TONE_META.users.tone,
+                look: 'soft',
+                duotone: ICON_TONE_META.users.duotone,
+                tabular: true,
+              });
             }
             if (gender && gender !== 'Not specified') {
-              facts.push({ label: copy.factGender, value: gender, Icon: UserCheck, tone: 'cool' });
+              facts.push({
+                label: copy.factGender,
+                value: gender,
+                Icon: UserCheck,
+                tone: 'rose',
+                look: 'soft',
+                duotone: true,
+              });
             }
 
             if (facts.length === 0) return null;
@@ -417,7 +464,13 @@ export function JobDetailHeader({
                     key={fact.label}
                     className="rounded-xl px-3 py-2.5 border border-primary-line/80 bg-white/55 dark:bg-white/[0.04] flex items-center gap-2.5 min-w-0"
                   >
-                    <IconPod size="sm" tone={fact.tone} icon={fact.Icon} />
+                    <IconPod
+                      size="sm"
+                      tone={fact.tone}
+                      look={fact.look}
+                      duotone={fact.duotone}
+                      icon={fact.Icon}
+                    />
                     <div className="min-w-0 flex-1">
                       <dt
                         className={`text-[10.5px] uppercase tracking-wider text-muted font-medium truncate ${
@@ -563,13 +616,13 @@ export function JobDetailHeader({
                 onClick={onToggleSave}
                 className={`inline-flex items-center justify-center gap-2 min-h-[44px] h-10 px-3.5 rounded-xl border text-sm whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
                   saved
-                    ? 'bg-[linear-gradient(135deg,#FFB830_0%,#FE8F17_100%)] border-[#FE8F17] text-[#00015E] font-bold shadow-sm'
-                    : 'bg-[rgba(254,143,23,0.08)] dark:bg-[rgba(254,143,23,0.10)] border-[rgba(254,143,23,0.36)] text-[#8A3B00] dark:text-[#FFB830] hover:bg-[rgba(254,143,23,0.16)] hover:border-[rgba(254,143,23,0.60)] font-semibold'
+                    ? 'bg-primary hover:bg-primary-hover border-primary text-on-primary font-bold shadow-sm'
+                    : 'bg-primary-soft border-primary-line text-primary-text hover:bg-primary-tint hover:border-primary/40 font-semibold'
                 }`}
               >
                 <Bookmark
                   className={`w-[15px] h-[15px] shrink-0 ${
-                    saved ? 'fill-current text-[#00015E]' : 'text-[#D96800] dark:text-[#FFB830]'
+                    saved ? 'fill-current text-on-primary' : 'text-primary dark:text-[#7EB6FF]'
                   }`}
                   strokeWidth={1.85}
                   aria-hidden="true"

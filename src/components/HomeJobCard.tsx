@@ -83,7 +83,7 @@ export function HomeJobCard({
               {(featured || fresh) && (
                 <div className="flex items-center gap-1.5 shrink-0">
                   {featured && (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF3DC] dark:bg-amber-500/20 text-[#8A3B00] dark:text-[#FFB830] border border-[#F5A623]/40">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30">
                       {copy.featuredBadge}
                     </span>
                   )}
@@ -99,7 +99,7 @@ export function HomeJobCard({
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0 text-xs sm:text-[13.5px] text-muted">
               <p className="font-medium text-ink truncate">{job.company}</p>
               {isSkilledField && job.panVerified === true && (
-                <span className="inline-flex items-center gap-1 bg-[#E8F8EE] dark:bg-emerald-500/15 border border-[#CBEAD7] dark:border-emerald-500/35 text-[#146C3B] dark:text-emerald-300 rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap shrink-0">
+                <span className="inline-flex items-center gap-1 bg-[var(--tone-green-bg)] border border-[var(--tone-green-fg)]/25 text-[var(--tone-green-fg)] rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap shrink-0">
                   <ShieldCheck className="w-3 h-3 shrink-0" strokeWidth={2} aria-hidden="true" />
                   <span>{copy.panVerifiedBadge}</span>
                 </span>
@@ -117,7 +117,7 @@ export function HomeJobCard({
                 </span>
               )}
               {isSkilledField && !expired && isSkilledFieldUrgent(job) && (
-                <span className="inline-flex items-center bg-[#FEF3DC] dark:bg-amber-500/20 text-[#9A5B00] dark:text-[#FCD34D] border border-[#F5A623]/40 rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap">
+                <span className="inline-flex items-center bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30 rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap">
                   {copy.urgentBadge}
                 </span>
               )}
@@ -136,7 +136,7 @@ export function HomeJobCard({
       {/* 4. Deadline row + muted posted X ago */}
       <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-primary-line text-xs tabular-nums">
         {closingUrgent ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold whitespace-nowrap bg-[#FEF3DC] dark:bg-amber-500/20 text-[#9A5B00] dark:text-[#FCD34D] border border-[#F5A623]/35">
+          <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold whitespace-nowrap bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30">
             <Calendar className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{deadlineText}</span>
           </span>

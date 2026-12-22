@@ -60,6 +60,7 @@ import { trackJobApplyClick, trackJobShareClick } from '../lib/analytics';
 import { RevealSection } from '../components/MotionPrimitives';
 import { LazyIllustration } from '../components/LazyIllustration';
 import { IconPod } from '../components/ui/icon-pod';
+import { ICON_TONE_META } from '../lib/iconTones';
 import {
   JobDetailHeader,
   ViberIcon,
@@ -754,7 +755,7 @@ export function JobDetailPage({
                       className="space-y-4"
                     >
                       <h2 className="group flex items-center gap-2.5 font-heading text-xl font-bold text-navy dark:text-[#F1F5FF]">
-                        <IconPod size="sm" tone="cool" icon={FileText} />
+                        <IconPod size="sm" {...ICON_TONE_META.description} icon={FileText} />
                         <span>{copy.jobDescriptionHeading}</span>
                       </h2>
                       <FormattedText text={publicDescription} variant="article" />
@@ -770,7 +771,7 @@ export function JobDetailPage({
                       }`}
                     >
                       <h2 className="group flex items-center gap-2.5 font-heading text-xl font-bold text-navy dark:text-[#F1F5FF]">
-                        <IconPod size="sm" tone="cool" icon={ListChecks} />
+                        <IconPod size="sm" {...ICON_TONE_META.requirements} icon={ListChecks} />
                         <span>{copy.requirementsHeading}</span>
                       </h2>
                       <JobRequirementsBlock
@@ -812,7 +813,7 @@ export function JobDetailPage({
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-primary-text">
-                        <IconPod size="md" tone="warm" icon={Phone} />
+                        <IconPod size="md" {...ICON_TONE_META.call} icon={Phone} />
                         <span>{copy.directContactHeading}</span>
                       </h2>
                     </div>
@@ -949,7 +950,7 @@ export function JobDetailPage({
                         )}
 
                         {kaamCallEnabled && !kaamCallWindowOpen && kaamClosedCallMessage && (
-                          <p className={`text-xs text-[#9A5B00] dark:text-[#FCD34D] font-medium ${lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''}`}>
+                          <p className={`text-xs text-[var(--tone-amber-fg)] font-medium ${lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''}`}>
                             {kaamClosedCallMessage}
                           </p>
                         )}
@@ -1003,7 +1004,7 @@ export function JobDetailPage({
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <h2 className="group flex items-center gap-3 font-heading text-xl font-semibold text-primary-text">
-                            <IconPod size="md" tone="warm" icon={Phone} />
+                            <IconPod size="md" {...ICON_TONE_META.call} icon={Phone} />
                             <span>{copy.directContactHeading}</span>
                           </h2>
                           <a
@@ -1124,7 +1125,7 @@ export function JobDetailPage({
                       className="glass-card rounded-2xl p-6 sm:p-8 space-y-5"
                     >
                       <h2 className="group flex items-center gap-2.5 font-heading text-[18px] font-bold text-navy dark:text-[#F1F5FF]">
-                        <IconPod size="sm" tone="cool" icon={Send} />
+                        <IconPod size="sm" {...ICON_TONE_META.apply} icon={Send} />
                         <span>{copy.howToApplyHeading}</span>
                       </h2>
 
@@ -1259,7 +1260,7 @@ export function JobDetailPage({
                     {!isSkilledField && (
                       <section className="rounded-2xl p-5 sm:p-6 glass-card-featured flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex items-start gap-3.5 min-w-0">
-                          <IconPod size="md" tone="energy" icon={FileText} />
+                          <IconPod size="md" {...ICON_TONE_META.cv} icon={FileText} />
                           <div className="min-w-0 space-y-0.5">
                             <h3 className="font-heading font-bold text-[16px] text-navy dark:text-[#F1F5FF] leading-snug">
                               {copy.prepareCvHeading}
@@ -1298,9 +1299,9 @@ export function JobDetailPage({
             )}
 
             {/* Card 1: Stay safe + Report menu (glass-card matching Check your CV) */}
-            <div className="glass-card rounded-2xl p-5 sm:p-6 space-y-3.5 border-[rgba(254,143,23,0.28)]">
+            <div className="glass-card rounded-2xl p-5 sm:p-6 space-y-3.5 border-[var(--tone-rose-fg)]/25">
               <div className="flex items-center gap-2.5">
-                <IconPod size="sm" tone="warm" icon={ShieldAlert} />
+                <IconPod size="sm" {...ICON_TONE_META.safety} icon={ShieldAlert} />
                 <h2 className="font-heading text-[15px] font-bold text-navy dark:text-[#F1F5FF]">
                   {copy.safetyTitle}
                 </h2>
@@ -1311,7 +1312,7 @@ export function JobDetailPage({
                   <li key={idx} className="flex items-start gap-2.5">
                     <span
                       aria-hidden="true"
-                      className="w-1.5 h-1.5 rounded-full bg-[#FE8F17] mt-2 shrink-0"
+                      className="w-1.5 h-1.5 rounded-full bg-[var(--tone-rose-fg)] mt-2 shrink-0"
                     />
                     <span>{bullet}</span>
                   </li>
@@ -1325,7 +1326,7 @@ export function JobDetailPage({
                   aria-haspopup="menu"
                   aria-controls={reportMenuId}
                   onClick={() => setReportMenuOpen((prev) => !prev)}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-[rgba(254,143,23,0.35)] bg-white/65 dark:bg-white/[0.05] hover:bg-[rgba(254,143,23,0.12)] text-xs sm:text-sm font-semibold text-[#8A3B00] dark:text-[#FFB830] transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--tone-coral-fg)]/30 bg-[var(--tone-coral-bg)]/45 hover:bg-[var(--tone-coral-bg)] text-xs sm:text-sm font-semibold text-[var(--tone-coral-fg)] transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                 >
                   <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>{copy.reportThisJob}</span>
@@ -1366,7 +1367,7 @@ export function JobDetailPage({
             {/* Card 2: Need a CV for this job? (glass-card matching Check your CV) */}
             <div className="glass-card rounded-2xl p-5 sm:p-6 space-y-3.5">
               <div className="flex items-start gap-3">
-                <IconPod size="md" tone="energy" icon={FileText} />
+                <IconPod size="md" {...ICON_TONE_META.cv} icon={FileText} />
                 <div className="min-w-0 space-y-1">
                   <h2 className="font-heading text-[15.5px] font-bold text-navy dark:text-[#F1F5FF] leading-[1.4]">
                     {copy.cvCtaHeading}
@@ -1378,7 +1379,7 @@ export function JobDetailPage({
               </div>
               <Link
                 to="/resume-builder"
-                className="btn-accent w-full group"
+                className="btn-primary w-full group"
               >
                 <span>{copy.buildYourCv}</span>
                 <ArrowRight

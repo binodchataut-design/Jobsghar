@@ -5,6 +5,7 @@ import { Link } from '../../lib/router';
 import { SITE_COPY, useSiteLanguage } from '../../lib/i18n';
 import { SectionHeading } from '../SectionHeading';
 import { IconPod } from '../ui/icon-pod';
+import { ICON_TONE_META } from '../../lib/iconTones';
 
 const LazyCvMatchModal = lazy(() => import('../jobDetail/CvMatchModal'));
 
@@ -35,7 +36,14 @@ export function JobsSidebar({
           className="group block rounded-2xl glass-card glass-card-interactive p-4"
         >
           <div className="flex items-start gap-3">
-            <IconPod size="md" tone="energy" interactive icon={FileText} />
+            <IconPod
+              size="md"
+              tone={ICON_TONE_META.cv.tone}
+              look="glass"
+              duotone={ICON_TONE_META.cv.duotone}
+              interactive
+              icon={FileText}
+            />
             <div className="min-w-0 flex-1">
               <p className="font-heading text-sm font-bold text-primary-text group-hover:text-primary flex items-center justify-between gap-2 leading-[1.4]">
                 <span>{copy.sidebarCvTitle}</span>
@@ -53,7 +61,14 @@ export function JobsSidebar({
             className="group block rounded-2xl glass-card-featured glass-card-interactive p-4"
           >
             <div className="flex items-start gap-3">
-              <IconPod size="md" tone="warm" interactive icon={Phone} />
+              <IconPod
+                size="md"
+                tone={ICON_TONE_META.call.tone}
+                look="glass"
+                duotone={ICON_TONE_META.call.duotone}
+                interactive
+                icon={Phone}
+              />
               <div className="min-w-0 flex-1">
                 <p className="font-heading text-sm font-bold text-ink group-hover:text-primary-text flex items-center justify-between gap-2 leading-[1.4]">
                   <span>{copy.kaamNoticeCta}</span>
@@ -73,7 +88,14 @@ export function JobsSidebar({
             className="w-full text-left group block rounded-2xl glass-card glass-card-interactive p-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <div className="flex items-start gap-3">
-              <IconPod size="md" tone="cool" interactive icon={FileSearch} />
+              <IconPod
+                size="md"
+                tone={ICON_TONE_META.cvCheck.tone}
+                look="glass"
+                duotone={ICON_TONE_META.cvCheck.duotone}
+                interactive
+                icon={FileSearch}
+              />
               <div className="min-w-0 flex-1">
                 <p className="font-heading text-sm font-bold text-primary-text group-hover:text-primary flex items-center justify-between gap-2 leading-[1.4]">
                   <span>{copy.sidebarCheckCvTitle}</span>
@@ -89,7 +111,14 @@ export function JobsSidebar({
             className="group block rounded-2xl glass-card glass-card-interactive p-4"
           >
             <div className="flex items-start gap-3">
-              <IconPod size="md" tone="cool" interactive icon={FileSearch} />
+              <IconPod
+                size="md"
+                tone={ICON_TONE_META.cvCheck.tone}
+                look="glass"
+                duotone={ICON_TONE_META.cvCheck.duotone}
+                interactive
+                icon={FileSearch}
+              />
               <div className="min-w-0 flex-1">
                 <p className="font-heading text-sm font-bold text-primary-text group-hover:text-primary flex items-center justify-between gap-2 leading-[1.4]">
                   <span>{copy.sidebarCheckCvTitle}</span>
@@ -107,7 +136,14 @@ export function JobsSidebar({
           className="group block rounded-2xl glass-card glass-card-interactive p-4"
         >
           <div className="flex items-start gap-3">
-            <IconPod size="md" tone="warm" interactive icon={Briefcase} />
+            <IconPod
+              size="md"
+              tone={ICON_TONE_META.jobs.tone}
+              look="glass"
+              duotone={ICON_TONE_META.jobs.duotone}
+              interactive
+              icon={Briefcase}
+            />
             <div className="min-w-0 flex-1">
               <p className="font-heading text-sm font-bold text-ink group-hover:text-primary-text flex items-center justify-between gap-2 leading-[1.4]">
                 <span>{copy.sidebarPostJobTitle}</span>
@@ -125,7 +161,14 @@ export function JobsSidebar({
             className="group block rounded-2xl glass-card-featured glass-card-interactive p-4"
           >
             <div className="flex items-start gap-3">
-              <IconPod size="md" tone="warm" interactive icon={Phone} />
+              <IconPod
+                size="md"
+                tone={ICON_TONE_META.call.tone}
+                look="glass"
+                duotone={ICON_TONE_META.call.duotone}
+                interactive
+                icon={Phone}
+              />
               <div className="min-w-0 flex-1">
                 <p className="font-heading text-sm font-bold text-ink group-hover:text-primary-text flex items-center justify-between gap-2 leading-[1.4]">
                   <span>{copy.sidebarSkilledTitle}</span>
@@ -203,7 +246,7 @@ export function JobsMobileActionStrip({
             to="/post-job"
             className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl glass-card-featured text-ink text-xs font-semibold whitespace-nowrap"
           >
-            <Briefcase className="w-4 h-4 text-[#9A5B00] dark:text-[#FCD34D] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Briefcase className="w-4 h-4 text-[var(--tone-amber-fg)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{copy.sidebarPostJobTitle}</span>
           </Link>
         </div>
@@ -245,7 +288,7 @@ export function JobsBottomTools({
         <SectionHeading
           title={copy.moreToolsHeading}
           icon={Wrench}
-          iconTone="cool"
+          iconTone={ICON_TONE_META.kaam.tone as unknown as 'cool'}
           className="mb-4"
         />
 
@@ -255,7 +298,14 @@ export function JobsBottomTools({
             to="/resume-builder"
             className="group rounded-2xl glass-card glass-card-interactive p-4 flex flex-col h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
-            <IconPod size="md" tone="energy" interactive icon={FileText} />
+            <IconPod
+              size="md"
+              tone={ICON_TONE_META.cv.tone}
+              look="glass"
+              duotone={ICON_TONE_META.cv.duotone}
+              interactive
+              icon={FileText}
+            />
             <h3 className="font-heading font-bold text-[14.5px] text-navy dark:text-[#F1F5FF] group-hover:text-primary dark:group-hover:text-[#7EB6FF] leading-snug mt-3 transition-colors">
               {copy.sidebarCvTitle}
             </h3>
@@ -279,7 +329,14 @@ export function JobsBottomTools({
               onClick={() => setModalOpen(true)}
               className="text-left group rounded-2xl glass-card glass-card-interactive p-4 flex flex-col h-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
-              <IconPod size="md" tone="cool" interactive icon={FileSearch} />
+              <IconPod
+                size="md"
+                tone={ICON_TONE_META.cvCheck.tone}
+                look="glass"
+                duotone={ICON_TONE_META.cvCheck.duotone}
+                interactive
+                icon={FileSearch}
+              />
               <h3 className="font-heading font-bold text-[14.5px] text-navy dark:text-[#F1F5FF] group-hover:text-primary dark:group-hover:text-[#7EB6FF] leading-snug mt-3 transition-colors">
                 {copy.sidebarCheckCvTitle}
               </h3>
@@ -300,7 +357,14 @@ export function JobsBottomTools({
               to={checkCvTo}
               className="group rounded-2xl glass-card glass-card-interactive p-4 flex flex-col h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
-              <IconPod size="md" tone="cool" interactive icon={FileSearch} />
+              <IconPod
+                size="md"
+                tone={ICON_TONE_META.cvCheck.tone}
+                look="glass"
+                duotone={ICON_TONE_META.cvCheck.duotone}
+                interactive
+                icon={FileSearch}
+              />
               <h3 className="font-heading font-bold text-[14.5px] text-navy dark:text-[#F1F5FF] group-hover:text-primary dark:group-hover:text-[#7EB6FF] leading-snug mt-3 transition-colors">
                 {copy.sidebarCheckCvTitle}
               </h3>
@@ -323,7 +387,14 @@ export function JobsBottomTools({
             to="/kaam"
             className="group rounded-2xl glass-card glass-card-interactive border-[rgba(254,143,23,0.32)] hover:border-[rgba(254,143,23,0.58)] p-4 flex flex-col h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
-            <IconPod size="md" tone="warm" interactive icon={PhoneCall} />
+            <IconPod
+              size="md"
+              tone={ICON_TONE_META.call.tone}
+              look="glass"
+              duotone={ICON_TONE_META.call.duotone}
+              interactive
+              icon={PhoneCall}
+            />
             <h3 className="font-heading font-bold text-[14.5px] text-navy dark:text-[#F1F5FF] group-hover:text-[#B84A00] dark:group-hover:text-[#FFB830] leading-snug mt-3 transition-colors">
               {copy.kaamNoticeCta}
             </h3>
@@ -345,7 +416,14 @@ export function JobsBottomTools({
             to="/post-job"
             className="group rounded-2xl glass-card glass-card-interactive border-[rgba(254,143,23,0.32)] hover:border-[rgba(254,143,23,0.58)] p-4 flex flex-col h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
-            <IconPod size="md" tone="energyWarm" interactive icon={Briefcase} />
+            <IconPod
+              size="md"
+              tone={ICON_TONE_META.jobs.tone}
+              look="glass"
+              duotone={ICON_TONE_META.jobs.duotone}
+              interactive
+              icon={Briefcase}
+            />
             <h3 className="font-heading font-bold text-[14.5px] text-navy dark:text-[#F1F5FF] group-hover:text-[#B84A00] dark:group-hover:text-[#FFB830] leading-snug mt-3 transition-colors">
               {copy.sidebarPostJobTitle}
             </h3>

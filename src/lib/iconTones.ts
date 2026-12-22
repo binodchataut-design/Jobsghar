@@ -1,22 +1,30 @@
 import {
   AlarmClock,
+  Award,
   BadgeCheck,
   Banknote,
   Briefcase,
   Building2,
   CirclePlus,
   Clock,
+  FileSearch,
   FileText,
+  Flag,
   Globe,
   HandHeart,
   Handshake,
   Landmark,
   LayoutDashboard,
+  LayoutGrid,
+  ListChecks,
   MapPin,
   MessageCircle,
   Phone,
   Search,
+  Send,
   ShieldCheck,
+  Star,
+  Upload,
   Users,
   Wrench,
   type LucideIcon,
@@ -54,7 +62,16 @@ export type IconRegistryKey =
   | 'post'
   | 'verified'
   | 'users'
-  | 'search';
+  | 'search'
+  | 'browse'
+  | 'description'
+  | 'requirements'
+  | 'apply'
+  | 'cvCheck'
+  | 'upload'
+  | 'featured'
+  | 'experience'
+  | 'report';
 
 export interface IconToneMeta {
   tone: IconTone;
@@ -91,6 +108,15 @@ export const ICON_TONE_META: Record<IconRegistryKey, IconToneMeta> = {
   verified: { tone: 'green', look: 'soft', duotone: true },
   users: { tone: 'amber', look: 'soft', duotone: true },
   search: { tone: 'blue', look: 'soft' },
+  browse: { tone: 'blue', look: 'glass', duotone: true },
+  description: { tone: 'blue', look: 'soft', duotone: true },
+  requirements: { tone: 'blue', look: 'soft', duotone: false },
+  apply: { tone: 'blue', look: 'soft', duotone: true },
+  cvCheck: { tone: 'violet', look: 'soft', duotone: true },
+  upload: { tone: 'violet', look: 'soft', duotone: false },
+  featured: { tone: 'amber', look: 'soft', duotone: true },
+  experience: { tone: 'blue', look: 'soft', duotone: true },
+  report: { tone: 'coral', look: 'soft', duotone: true },
 };
 
 export const ICON_REGISTRY_KEYS: readonly IconRegistryKey[] = [
@@ -114,6 +140,15 @@ export const ICON_REGISTRY_KEYS: readonly IconRegistryKey[] = [
   'verified',
   'users',
   'search',
+  'browse',
+  'description',
+  'requirements',
+  'apply',
+  'cvCheck',
+  'upload',
+  'featured',
+  'experience',
+  'report',
 ] as const;
 
 /**
@@ -141,6 +176,15 @@ export const ICON_REGISTRY: Record<IconRegistryKey, IconRegistryEntry> = {
   verified: { icon: BadgeCheck, tone: 'green', look: 'soft', duotone: true, label: 'Verified' },
   users: { icon: Users, tone: 'amber', look: 'soft', duotone: true, label: 'Applicants / Workers' },
   search: { icon: Search, tone: 'blue', look: 'soft', label: 'Search' },
+  browse: { icon: LayoutGrid, tone: 'blue', look: 'glass', duotone: true, label: 'Browse Sectors' },
+  description: { icon: FileText, tone: 'blue', look: 'soft', duotone: true, label: 'Job Description' },
+  requirements: { icon: ListChecks, tone: 'blue', look: 'soft', duotone: false, label: 'Requirements' },
+  apply: { icon: Send, tone: 'blue', look: 'soft', duotone: true, label: 'How to Apply' },
+  cvCheck: { icon: FileSearch, tone: 'violet', look: 'soft', duotone: true, label: 'CV Match Checker' },
+  upload: { icon: Upload, tone: 'violet', look: 'soft', duotone: false, label: 'Upload CV' },
+  featured: { icon: Star, tone: 'amber', look: 'soft', duotone: true, label: 'Featured' },
+  experience: { icon: Award, tone: 'blue', look: 'soft', duotone: true, label: 'Experience' },
+  report: { icon: Flag, tone: 'coral', look: 'soft', duotone: true, label: 'Report Issue' },
 };
 
 export const ALL_ICON_TONES: readonly IconTone[] = [

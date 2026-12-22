@@ -3,6 +3,8 @@ import { ArrowRight, FileSearch, ShieldCheck } from 'lucide-react';
 import type { Job } from '../../types/portal';
 import type { CvSettingsDoc } from '../../lib/cvTemplateStore';
 import { SITE_COPY, useSiteLanguage } from '../../lib/i18n';
+import { IconPod } from '../ui/icon-pod';
+import { ICON_TONE_META } from '../../lib/iconTones';
 
 const LazyCvMatchModal = lazy(() => import('./CvMatchModal'));
 
@@ -61,9 +63,7 @@ export function JobCvCheckerCard({
         className={`glass-card rounded-2xl p-5 sm:p-6 space-y-3.5 ${className}`}
       >
         <div className="flex items-start gap-3">
-          <span className="w-10 h-10 rounded-xl bg-primary-soft text-primary inline-flex items-center justify-center shrink-0">
-            <FileSearch className="w-5 h-5" strokeWidth={1.85} aria-hidden="true" />
-          </span>
+          <IconPod size="md" {...ICON_TONE_META.cvCheck} icon={FileSearch} />
           <div className="min-w-0 space-y-1">
             <h2 className="font-heading text-base font-bold text-ink leading-[1.4]">
               {copy.checkerTitle}

@@ -39,6 +39,8 @@ import { fetchCvSettings, type CvSettingsDoc } from '../../lib/cvTemplateStore';
 import type { CvFileReadErrorCode } from '../../lib/cvFileReader';
 import { Link } from '../../lib/router';
 import { SITE_COPY, formatStatNumber, translateLocation, useSiteLanguage } from '../../lib/i18n';
+import { IconPod } from '../ui/icon-pod';
+import { ICON_TONE_META } from '../../lib/iconTones';
 
 export const CV_BUILDER_STORAGE_KEY = 'jobsghar_cv_builder_v1';
 
@@ -624,9 +626,7 @@ export function CvMatchModal({
         {/* Modal Sticky Header */}
         <div className="shrink-0 flex items-start justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-primary-line bg-primary-soft/70">
           <div className="flex items-start gap-2.5 min-w-0">
-            <span className="w-9 h-9 rounded-xl bg-primary-tint text-primary inline-flex items-center justify-center shrink-0 mt-0.5">
-              <FileSearch className="w-4 h-4" strokeWidth={1.9} aria-hidden="true" />
-            </span>
+            <IconPod size="sm" {...ICON_TONE_META.cvCheck} icon={FileSearch} className="mt-0.5" />
             <div className="min-w-0">
               <h2
                 id={headingId}
@@ -710,13 +710,13 @@ export function CvMatchModal({
                     onChange={handleFileInput}
                     className="hidden"
                   />
-                  <span className="w-11 h-11 rounded-xl bg-surface border border-primary-line text-primary inline-flex items-center justify-center shadow-2xs">
+                  <IconPod size="md" tone={ICON_TONE_META.upload.tone} look={ICON_TONE_META.upload.look}>
                     {readingFile ? (
                       <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
                     ) : (
-                      <Upload className="w-5 h-5" strokeWidth={1.85} aria-hidden="true" />
+                      <Upload className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
                     )}
-                  </span>
+                  </IconPod>
                   <div className="space-y-1">
                     <p className="text-sm font-semibold text-ink leading-[1.45]">
                       {readingFile
@@ -741,9 +741,7 @@ export function CvMatchModal({
                 {/* Option 2: Use CV from Builder */}
                 <div className="rounded-2xl border border-primary-line bg-surface p-5 flex flex-col justify-between gap-4">
                   <div className="flex items-start gap-3">
-                    <span className="w-11 h-11 rounded-xl bg-[#EAF3FC] text-primary-text inline-flex items-center justify-center shrink-0">
-                      <FileText className="w-5 h-5" strokeWidth={1.85} aria-hidden="true" />
-                    </span>
+                    <IconPod size="md" {...ICON_TONE_META.cv} icon={FileText} />
                     <div className="min-w-0 space-y-1">
                       <p className="font-heading text-sm sm:text-base font-bold text-ink leading-[1.4]">
                         {copy.useBuilderDraftBtn}

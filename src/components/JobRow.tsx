@@ -137,7 +137,7 @@ export function JobRow({
               </p>
 
               {isUrgent && (
-                <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold bg-[#FEF3DC] dark:bg-amber-500/20 text-[#9A5B00] dark:text-[#FCD34D] border border-[#F5A623]/50 whitespace-nowrap shrink-0">
+                <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30 whitespace-nowrap shrink-0">
                   <Zap className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
                   <span>{copy.urgentBadge}</span>
                 </span>
@@ -150,7 +150,7 @@ export function JobRow({
               )}
 
               {featured && !expired && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF3DC] dark:bg-amber-500/20 text-[#8A3B00] dark:text-[#FFB830] border border-[#F5A623]/40 shrink-0">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30 shrink-0">
                   {copy.featuredBadge}
                 </span>
               )}
@@ -184,7 +184,7 @@ export function JobRow({
                 <span className="inline-flex items-center gap-1.5 font-medium text-ink min-w-0 max-w-full">
                   <span className="truncate max-w-[220px]">{job.company}</span>
                   {job.panVerified === true && (
-                    <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold bg-[#E8F8EE] dark:bg-emerald-500/15 text-[#146C3B] dark:text-emerald-300 border border-[#CBEAD7] dark:border-emerald-500/35 whitespace-nowrap shrink-0">
+                    <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold bg-[var(--tone-green-bg)] text-[var(--tone-green-fg)] border border-[var(--tone-green-fg)]/25 whitespace-nowrap shrink-0">
                       <ShieldCheck className="w-3 h-3 shrink-0" strokeWidth={2} aria-hidden="true" />
                       <span>{copy.panVerifiedBadge}</span>
                     </span>
@@ -322,7 +322,7 @@ export function JobRow({
             )}
 
             {!expired && isKaamCallEnabled(job) && !callWindowOpen && closedCallMessage && (
-              <p className={`text-xs text-[#9A5B00] dark:text-[#FCD34D] font-medium ${lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''}`}>
+              <p className={`text-xs text-[var(--tone-amber-fg)] font-medium ${lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''}`}>
                 {closedCallMessage}
               </p>
             )}
@@ -379,7 +379,7 @@ export function JobRow({
                 </Link>
               </h3>
               {featured && !expired && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF3DC] dark:bg-amber-500/20 text-[#8A3B00] dark:text-[#FFB830] border border-[#F5A623]/40 shrink-0">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30 shrink-0">
                   {copy.featuredBadge}
                 </span>
               )}
@@ -424,7 +424,7 @@ export function JobRow({
             {/* 4. Deadline row + muted posted X ago */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-xs tabular-nums">
               {closingUrgent ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold whitespace-nowrap bg-[#FEF3DC] dark:bg-amber-500/20 text-[#9A5B00] dark:text-[#FCD34D] border border-[#F5A623]/35">
+                <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold whitespace-nowrap bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30">
                   <Calendar className="w-[13px] h-[13px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>{deadlineText}</span>
                 </span>

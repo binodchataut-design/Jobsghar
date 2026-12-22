@@ -9,6 +9,8 @@ import {
 import { useSiteLanguage } from '../../lib/i18n';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
+import { IconPod } from '../ui/icon-pod';
+import { ICON_TONE_META } from '../../lib/iconTones';
 
 const REASON_LABELS: Record<ScamReportReason, { ne: string; en: string }> = {
   asked_money: {
@@ -117,9 +119,7 @@ export default function ScamReportModal({
       <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl glass-modal p-5 sm:p-6 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-9 h-9 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
-              <Flag className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-            </span>
+            <IconPod size="sm" {...ICON_TONE_META.report} icon={Flag} />
             <div className="min-w-0">
               <h2
                 id="scam-report-modal-title"
@@ -146,9 +146,14 @@ export default function ScamReportModal({
 
         {submitted ? (
           <div className="py-6 text-center space-y-3">
-            <div className="w-12 h-12 rounded-full bg-primary-soft text-primary mx-auto flex items-center justify-center">
-              <CheckCircle2 className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
-            </div>
+            <IconPod
+              size="lg"
+              tone={ICON_TONE_META.verified.tone}
+              look="soft"
+              duotone={ICON_TONE_META.verified.duotone}
+              className="rounded-full mx-auto"
+              icon={CheckCircle2}
+            />
             <p className="font-heading text-lg font-bold text-primary-text leading-[1.45]">
               धन्यवाद। हामी जाँच गर्छौं।
             </p>
