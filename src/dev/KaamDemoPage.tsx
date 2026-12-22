@@ -29,7 +29,12 @@ import { StatusChip } from '../components/kaam/StatusChip';
 import { EmployerInterestsSection } from '../components/kaam/EmployerInterestsSection';
 import { ContactModePicker } from '../components/kaam/ContactModePicker';
 import { CallHoursPicker } from '../components/kaam/CallHoursPicker';
-import type { JobInterest, JobInterestStatus } from '../types/portal';
+import { KaamAccountStrip } from '../components/kaam/KaamAccountStrip';
+import { KaamPhotoCategoryRow } from '../components/kaam/KaamPhotoCategoryRow';
+import { KaamJobsListSection } from '../components/kaam/KaamJobsListSection';
+import { addDaysAd, getTodayNepalAd } from '../lib/bsDate';
+import { getCategoryStats } from '../lib/kaamBrowse';
+import type { Job, JobInterest, JobInterestStatus } from '../types/portal';
 
 const MOCK_INTERESTS: JobInterest[] = [
   {
@@ -76,6 +81,105 @@ const MOCK_INTERESTS: JobInterest[] = [
   },
 ];
 
+const DEMO_TODAY_AD = getTodayNepalAd();
+
+const MOCK_KAAM_JOBS: Job[] = [
+  {
+    id: 'demo-k-1',
+    slug: 'demo-cook-kathmandu',
+    title: 'कुक चाहिएको छ — थकाली भान्सा घर',
+    company: 'हिमालयन मःम र भान्सा घर',
+    category: 'Skilled & Field',
+    location: 'Kathmandu',
+    jobType: 'Full-time',
+    experienceLevel: 'Mid Level',
+    salary: 'NPR 25,000 / Monthly',
+    description: '- Work location: Thamel, Kathmandu\n- Workers needed: 2\n- Joining: Urgent',
+    deadline: addDaysAd(DEMO_TODAY_AD, 2),
+    publishedAt: DEMO_TODAY_AD,
+    createdAt: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
+    status: 'published',
+    featured: false,
+    panVerified: true,
+    contactCall: true,
+    contactWhatsapp: true,
+    acceptInterest: true,
+  },
+  {
+    id: 'demo-k-2',
+    slug: 'demo-waiter-pokhara',
+    title: 'वेटर / वेट्रेस — लेकसाइड क्याफे',
+    company: 'फेवा भ्यू रेस्टुरेन्ट',
+    category: 'Skilled & Field',
+    location: 'Kaski',
+    jobType: 'Full-time',
+    experienceLevel: 'Not specified',
+    salary: 'NPR 18,000 / Monthly',
+    description: '- Work location: Lakeside, Kaski\n- Workers needed: 3',
+    deadline: addDaysAd(DEMO_TODAY_AD, 1),
+    publishedAt: DEMO_TODAY_AD,
+    createdAt: new Date(Date.now() - 16 * 60 * 60 * 1000).toISOString(),
+    status: 'published',
+    featured: false,
+    panVerified: true,
+    contactCall: true,
+    contactWhatsapp: false,
+    acceptInterest: true,
+  },
+  {
+    id: 'demo-k-3',
+    slug: 'demo-barista-lalitpur',
+    title: 'बरिस्ता / चिया कफी बनाउने',
+    company: 'पाटन कफी हाउस',
+    category: 'Skilled & Field',
+    location: 'Lalitpur',
+    jobType: 'Full-time',
+    experienceLevel: 'Mid Level',
+    salary: 'NPR 22,000 / Monthly',
+    description: '- Work location: Jhamsikhel, Lalitpur',
+    deadline: addDaysAd(DEMO_TODAY_AD, 10),
+    publishedAt: DEMO_TODAY_AD,
+    createdAt: new Date(Date.now() - 28 * 60 * 60 * 1000).toISOString(),
+    status: 'published',
+    featured: false,
+    panVerified: true,
+    contactCall: false,
+    contactWhatsapp: true,
+    acceptInterest: true,
+  },
+  ...Array.from({ length: 12 }, (_, idx): Job => {
+    const roles = [
+      { title: 'भान्सा सहयोगी', loc: 'Kathmandu', pay: 'NPR 16,500 / Monthly' },
+      { title: 'पसल सहयोगी', loc: 'Morang', pay: 'NPR 17,000 / Monthly' },
+      { title: 'क्यासियर (बिलिङ)', loc: 'Chitwan', pay: 'NPR 19,500 / Monthly' },
+      { title: 'हाउसकिपिङ स्टाफ', loc: 'Rupandehi', pay: 'NPR 18,000 / Monthly' },
+      { title: 'मार्ट सहयोगी', loc: 'Bhaktapur', pay: 'NPR 17,500 / Monthly' },
+      { title: 'भाँडा माझ्ने सहयोगी', loc: 'Sunsari', pay: 'NPR 15,000 / Monthly' },
+    ];
+    const r = roles[idx % roles.length];
+    return {
+      id: `demo-k-extra-${idx + 4}`,
+      slug: `demo-kaam-${idx + 4}`,
+      title: `${r.title} (#${idx + 4})`,
+      company: `नेपाल हस्पिटालिटी प्रा.लि. ${idx + 4}`,
+      category: 'Skilled & Field',
+      location: r.loc,
+      jobType: 'Full-time',
+      experienceLevel: 'Not specified',
+      salary: r.pay,
+      description: `- Work location: ${r.loc}`,
+      deadline: addDaysAd(DEMO_TODAY_AD, idx === 0 ? 3 : 12 + idx),
+      publishedAt: addDaysAd(DEMO_TODAY_AD, -(idx + 3)),
+      status: 'published',
+      featured: false,
+      panVerified: idx % 2 === 0,
+      contactCall: true,
+      contactWhatsapp: idx % 2 === 0,
+      acceptInterest: true,
+    };
+  }),
+];
+
 export function KaamDemoPage() {
   const [interests, setInterests] = useState<JobInterest[]>(MOCK_INTERESTS);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -90,6 +194,11 @@ export function KaamDemoPage() {
   const [payType, setPayType] = useState<'daily' | 'monthly'>('monthly');
 
   const [hubState, setHubState] = useState<'signedOut' | 'unverified' | 'verified'>('signedOut');
+  const [seekerAuthState, setSeekerAuthState] = useState<'signedOut' | 'withProfile'>('signedOut');
+  const [seekerJobsState, setSeekerJobsState] = useState<'twelvePlus' | 'empty'>('twelvePlus');
+
+  const demoJobs = seekerJobsState === 'twelvePlus' ? MOCK_KAAM_JOBS : [];
+  const demoCategoryStats = getCategoryStats(demoJobs, DEMO_TODAY_AD);
 
   const newCount = interests.filter((i) => i.status === 'new').length;
 
@@ -129,14 +238,14 @@ export function KaamDemoPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-primary-dark text-white px-5 py-6 sm:px-7 border border-primary/20 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div className="rounded-2xl bg-primary-dark text-white px-5 py-4 sm:px-7 sm:py-5 border border-primary/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="space-y-1">
-            <h3 className="font-nepali text-2xl font-extrabold text-white leading-[1.4]">
+            <h3 className="font-nepali text-2xl font-extrabold text-white leading-[1.35]">
               कामदार चाहिएको छ?
             </h3>
-            <p className="text-sm text-white/85">Hiring workers?</p>
+            <p className="text-sm text-white/85 leading-[1.35]">Hiring workers?</p>
           </div>
-          <span className="text-sm font-semibold text-white/95 underline underline-offset-4 font-nepali">
+          <span className="text-sm font-semibold text-white/95 underline underline-offset-4 font-nepali self-start sm:self-end">
             म काम खोज्दैछु →
           </span>
         </div>
@@ -175,72 +284,138 @@ export function KaamDemoPage() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
-          <div className="rounded-2xl border border-primary-line bg-surface p-5 flex flex-col justify-between gap-4">
-            <div className="space-y-2.5">
-              <div className="w-11 h-11 rounded-xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 items-stretch">
+          <div className="rounded-2xl border border-primary-line bg-surface px-3.5 py-3 min-h-[72px] md:p-5 flex flex-row md:flex-col items-center md:items-stretch justify-between gap-3 md:gap-4">
+            <div className="flex flex-row md:flex-col items-center md:items-start gap-3 min-w-0 flex-1">
+              <div className="w-11 h-11 rounded-xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center shrink-0">
                 <PlusCircle size={20} strokeWidth={1.75} aria-hidden="true" />
               </div>
-              <h3 className="font-nepali text-lg font-bold text-navy leading-[1.4]">
-                जागिर पोस्ट गर्नुहोस्
-              </h3>
-              <p className="font-nepali text-sm text-muted">२ मिनेटमा · निःशुल्क</p>
+              <div className="min-w-0">
+                <h3 className="font-nepali text-[15px] sm:text-base md:text-lg font-bold text-navy leading-[1.35] truncate md:whitespace-normal">
+                  जागिर पोस्ट गर्नुहोस्
+                </h3>
+                <p className="font-nepali text-xs sm:text-sm text-muted truncate md:whitespace-normal">२ मिनेटमा · निःशुल्क</p>
+              </div>
             </div>
-            <span className="btn-accent min-h-[48px] w-full">
-              <span>जागिर पोस्ट गर्नुहोस्</span>
+            <span className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3.5 md:px-5 py-2 rounded-xl bg-primary text-on-primary text-xs sm:text-sm font-bold shrink-0 md:w-full">
+              <span className="sm:hidden">पोस्ट</span>
+              <span className="hidden sm:inline">जागिर पोस्ट गर्नुहोस्</span>
               <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />
             </span>
           </div>
 
-          <div className="rounded-2xl border border-primary-line bg-surface p-5 flex flex-col justify-between gap-4">
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
+          <div className="rounded-2xl border border-primary-line bg-surface px-3.5 py-3 min-h-[72px] md:p-5 flex flex-row md:flex-col items-center md:items-stretch justify-between gap-3 md:gap-4">
+            <div className="flex flex-row md:flex-col items-center md:items-stretch gap-3 min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2 shrink-0">
                 <div className="w-11 h-11 rounded-xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center">
                   <Store size={20} strokeWidth={1.75} aria-hidden="true" />
                 </div>
                 {hubState !== 'signedOut' && (
-                  <StatusChip
-                    tone={hubState === 'verified' ? 'verified' : 'pending'}
-                    label={hubState === 'verified' ? 'प्रमाणित' : 'जाँचमा'}
-                  />
+                  <span className="hidden md:inline-flex">
+                    <StatusChip
+                      tone={hubState === 'verified' ? 'verified' : 'pending'}
+                      label={hubState === 'verified' ? 'प्रमाणित' : 'जाँचमा'}
+                    />
+                  </span>
                 )}
               </div>
-              <h3 className="font-nepali text-lg font-bold text-navy leading-[1.4]">
-                व्यवसाय दर्ता गर्नुहोस्
-              </h3>
-              <p className="font-nepali text-sm text-muted">
-                {hubState === 'signedOut'
-                  ? '९ अंकको PAN सहित एकपटक दर्ता'
-                  : hubState === 'verified'
-                    ? 'PAN: 601234567'
-                    : 'PAN: 609876543'}
-              </p>
+              <div className="min-w-0">
+                <h3 className="font-nepali text-[15px] sm:text-base md:text-lg font-bold text-navy leading-[1.35] truncate md:whitespace-normal">
+                  {hubState === 'signedOut' ? 'व्यवसाय दर्ता गर्नुहोस्' : 'विवरण बदल्नुहोस्'}
+                </h3>
+                <p className="font-nepali text-xs sm:text-sm text-muted truncate md:whitespace-normal">
+                  {hubState === 'signedOut'
+                    ? 'पहिलो काम पोस्ट गरी दर्ता गर्नुहोस्'
+                    : hubState === 'verified'
+                      ? 'PAN: 601234567'
+                      : 'PAN: 609876543'}
+                </p>
+              </div>
             </div>
-            <span className="btn-secondary !min-h-[48px] w-full">
-              {hubState === 'signedOut' ? 'व्यवसाय दर्ता गर्नुहोस्' : 'विवरण बदल्नुहोस्'}
-            </span>
+            <ArrowRight size={20} strokeWidth={1.75} className="text-primary shrink-0 md:self-end" aria-hidden="true" />
           </div>
 
-          <div className="rounded-2xl border border-primary-line bg-surface p-5 flex flex-col justify-between gap-4">
-            <div className="space-y-2.5">
-              <div className="w-11 h-11 rounded-xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center">
+          <div className="rounded-2xl border border-primary-line bg-surface px-3.5 py-3 min-h-[72px] md:p-5 flex flex-row md:flex-col items-center md:items-stretch justify-between gap-3 md:gap-4">
+            <div className="flex flex-row md:flex-col items-center md:items-start gap-3 min-w-0 flex-1">
+              <div className="w-11 h-11 rounded-xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center shrink-0">
                 <LayoutDashboard size={20} strokeWidth={1.75} aria-hidden="true" />
               </div>
-              <h3 className="font-nepali text-lg font-bold text-navy leading-[1.4]">
-                ड्यासबोर्ड
-              </h3>
-              <p className="font-nepali text-sm text-muted tabular-nums">
-                {hubState === 'signedOut'
-                  ? 'मोबाइल नम्बर र पासवर्डले खोल्नुहोस्'
-                  : `जागिर ३ · नयाँ इच्छुक ${newCount}`}
-              </p>
+              <div className="min-w-0">
+                <h3 className="font-nepali text-[15px] sm:text-base md:text-lg font-bold text-navy leading-[1.35] truncate md:whitespace-normal">
+                  ड्यासबोर्ड
+                </h3>
+                <p className="font-nepali text-xs sm:text-sm text-muted tabular-nums truncate md:whitespace-normal">
+                  {hubState === 'signedOut'
+                    ? 'मोबाइल नम्बर र पासवर्डले खोल्नुहोस्'
+                    : `जागिर ३ · नयाँ इच्छुक ${newCount}`}
+                </p>
+              </div>
             </div>
-            <span className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full px-5 py-2.5 rounded-xl bg-primary text-on-primary text-sm font-bold">
-              <span>{hubState === 'signedOut' ? 'लगइन खोल्नुहोस्' : 'ड्यासबोर्ड खोल्नुहोस्'}</span>
-              <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />
-            </span>
+            <ArrowRight size={20} strokeWidth={1.75} className="text-primary shrink-0 md:self-end" aria-hidden="true" />
           </div>
         </div>
+      </section>
+
+      {/* 0B. Job Seeker Hub (/kaam) States */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-heading text-lg font-bold text-primary-dark">
+            ०ख. Job Seeker Hub (/kaam) States
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                { key: 'signedOut', label: 'Signed out' },
+                { key: 'withProfile', label: 'With worker profile' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.key}
+                type="button"
+                onClick={() => setSeekerAuthState(opt.key)}
+                className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer ${
+                  seekerAuthState === opt.key
+                    ? 'bg-primary border-primary text-white'
+                    : 'bg-surface border-primary-line text-navy hover:bg-primary-soft'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+            {(
+              [
+                { key: 'twelvePlus', label: '12+ jobs (15)' },
+                { key: 'empty', label: 'Empty jobs' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.key}
+                type="button"
+                onClick={() => setSeekerJobsState(opt.key)}
+                className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer ${
+                  seekerJobsState === opt.key
+                    ? 'bg-primary-dark border-primary-dark text-white'
+                    : 'bg-surface border-primary-line text-navy hover:bg-primary-soft'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <KaamAccountStrip
+          hasWorkerProfile={seekerAuthState === 'withProfile'}
+          lang="ne"
+        />
+
+        <KaamPhotoCategoryRow stats={demoCategoryStats} lang="ne" />
+
+        <KaamJobsListSection
+          jobs={demoJobs}
+          todayAd={DEMO_TODAY_AD}
+          lang="ne"
+        />
       </section>
 
       {/* 1. Employer Signed-in Header (Verified + Unverified) */}

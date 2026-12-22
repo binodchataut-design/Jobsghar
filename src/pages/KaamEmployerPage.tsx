@@ -5,7 +5,6 @@ import {
   ArrowRight,
   CheckCircle2,
   ChevronRight,
-  Edit3,
   Eye,
   EyeOff,
   LayoutDashboard,
@@ -339,25 +338,25 @@ export function KaamEmployerPage() {
         </Link>
         <ChevronRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
         <span className={`font-semibold text-primary-text ${neTextClass}`}>
-          {copy.titleNe}
+          {hub.breadcrumbLabel}
         </span>
       </nav>
 
-      <div className="max-w-4xl mx-auto space-y-6">
-        {/* 1a. Navy Hero Strip (same style as /kaam hero) */}
-        <section className="relative overflow-hidden rounded-2xl bg-primary-dark text-white px-5 py-7 sm:px-8 sm:py-9 border border-primary/20">
-          <div className="relative flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-2 max-w-xl">
-              <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#FDE6B8]">
-                <span className="w-2 h-2 rounded-full bg-[#F5A623] shrink-0" aria-hidden="true" />
+      <div className="max-w-4xl mx-auto space-y-5">
+        {/* 1a. Navy Hero Strip (same style as /kaam hero, trimmed bottom spacing) */}
+        <section className="relative overflow-hidden rounded-2xl bg-primary-dark text-white px-5 py-4 sm:px-7 sm:py-5 border border-primary/20">
+          <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+            <div className="space-y-1 max-w-xl">
+              <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-white/85">
+                <span className="w-2 h-2 rounded-full bg-white/80 shrink-0" aria-hidden="true" />
                 <span className={neTextClass}>{copy.eyebrow}</span>
               </div>
 
-              <h1 className="font-nepali text-2xl sm:text-3xl lg:text-[2.15rem] font-extrabold text-white leading-[1.4] tracking-normal">
+              <h1 className="font-nepali text-2xl sm:text-3xl lg:text-[2.1rem] font-extrabold text-white leading-[1.35] tracking-normal">
                 {hub.heroTitleNe}
               </h1>
 
-              <p className="text-sm sm:text-base font-medium text-white/85">
+              <p className="text-sm sm:text-base font-medium text-white/85 leading-[1.35]">
                 {hub.heroTitleEn}
               </p>
             </div>
@@ -370,7 +369,7 @@ export function KaamEmployerPage() {
                 setRole('seeker');
                 navigate('/kaam');
               }}
-              className="inline-flex items-center self-start sm:self-end min-h-[48px] text-sm sm:text-base font-semibold text-white/95 hover:text-white underline underline-offset-4 shrink-0 rounded focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4"
+              className="inline-flex items-center self-start sm:self-end min-h-[48px] -my-2 text-sm sm:text-base font-semibold text-white/95 hover:text-white underline underline-offset-4 shrink-0 rounded focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4"
             >
               <span className={neTextClass}>{hub.switchToSeeker}</span>
             </Link>
@@ -453,69 +452,66 @@ export function KaamEmployerPage() {
           )
         )}
 
-        {/* 1b. THREE large action cards (1 col mobile, 3 on md+) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
-          {/* Card 1: Post a job (ONE orange CTA) */}
-          <div className="rounded-2xl border border-primary-line bg-surface p-5 flex flex-col justify-between gap-4">
-            <div className="space-y-3">
+        {/* 1b. THREE compact action cards (72px horizontal rows on mobile, 3-col on md+) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 items-stretch">
+          {/* Card 1: Post a job (royal blue CTA; whole card tappable; only card with visible button) */}
+          <Link
+            to="/kaam/post"
+            className="group rounded-2xl border border-primary-line bg-surface hover:border-primary/60 px-3.5 py-3 min-h-[72px] md:p-5 flex flex-row md:flex-col items-center md:items-stretch justify-between gap-3 md:gap-4 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+          >
+            <div className="flex flex-row md:flex-col items-center md:items-start gap-3 min-w-0 flex-1">
               <div className="w-11 h-11 rounded-xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center shrink-0">
                 <PlusCircle size={20} strokeWidth={1.75} aria-hidden="true" />
               </div>
-              <div className="space-y-1">
-                <h2 className={`text-lg font-bold text-navy ${neTextClass}`}>
+              <div className="min-w-0 space-y-0.5 md:space-y-1">
+                <h2 className={`text-[15px] sm:text-base md:text-lg font-bold text-navy truncate md:whitespace-normal ${neTextClass}`}>
                   {hub.cardPostTitle}
                 </h2>
-                <p className={`text-sm text-muted ${neTextClass}`}>
+                <p className={`text-xs sm:text-sm text-muted truncate md:whitespace-normal ${neTextClass}`}>
                   {hub.cardPostDesc}
                 </p>
               </div>
             </div>
 
-            <Link to="/kaam/post" className="btn-accent min-h-[48px] w-full">
-              <span className={neTextClass}>{hub.cardPostBtn}</span>
-              <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />
-            </Link>
-          </div>
+            <span className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3.5 md:px-5 py-2 rounded-xl bg-primary group-hover:bg-primary-hover text-on-primary text-xs sm:text-sm font-bold shrink-0 md:w-full whitespace-nowrap transition-colors">
+              <span className={`sm:hidden ${neTextClass}`}>{hub.cardPostBtnCompact}</span>
+              <span className={`hidden sm:inline ${neTextClass}`}>{hub.cardPostBtn}</span>
+              <ArrowRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+            </span>
+          </Link>
 
-          {/* Card 2: Register / Business details */}
-          <div className="rounded-2xl border border-primary-line bg-surface p-5 flex flex-col justify-between gap-4">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
+          {/* Card 2: Register / Business details (whole card tappable, no visible button) */}
+          {!user ? (
+            <Link
+              to="/kaam/post"
+              className="group rounded-2xl border border-primary-line bg-surface hover:border-primary/60 px-3.5 py-3 min-h-[72px] md:p-5 flex flex-row md:flex-col items-center md:items-stretch justify-between gap-3 md:gap-4 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+            >
+              <div className="flex flex-row md:flex-col items-center md:items-start gap-3 min-w-0 flex-1">
                 <div className="w-11 h-11 rounded-xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center shrink-0">
                   <Store size={20} strokeWidth={1.75} aria-hidden="true" />
                 </div>
-                {user && profile && (
-                  <StatusChip
-                    tone={profile.verified ? 'verified' : 'pending'}
-                    label={profile.verified ? hub.chipVerified : hub.chipPending}
-                  />
-                )}
+                <div className="min-w-0 space-y-0.5 md:space-y-1">
+                  <h2 className={`text-[15px] sm:text-base md:text-lg font-bold text-navy truncate md:whitespace-normal ${neTextClass}`}>
+                    {hub.cardRegisterTitle}
+                  </h2>
+                  <p className={`text-xs sm:text-sm text-muted truncate md:whitespace-normal ${neTextClass}`}>
+                    {hub.cardRegisterSignedOutDesc}
+                  </p>
+                </div>
               </div>
-              <div className="space-y-1">
-                <h2 className={`text-lg font-bold text-navy ${neTextClass}`}>
-                  {hub.cardRegisterTitle}
-                </h2>
-                <p className={`text-sm text-muted ${neTextClass}`}>
-                  {user && profile
-                    ? `PAN: ${profile.panNumber}`
-                    : hub.cardRegisterSignedOutDesc}
-                </p>
-              </div>
-            </div>
-
-            {!user ? (
-              <button
-                type="button"
-                onClick={() => scrollAndFocusElement('employer-register-panel', 'employer-register-cta')}
-                className="btn-secondary !min-h-[48px] w-full"
-              >
-                <span className={neTextClass}>{hub.cardRegisterBtn}</span>
-              </button>
-            ) : profile ? (
-              <button
-                type="button"
-                aria-expanded={editing}
-                onClick={() => {
+              <ArrowRight
+                size={20}
+                strokeWidth={1.75}
+                className="text-primary shrink-0 md:self-end transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              aria-expanded={editing}
+              onClick={() => {
+                if (profile) {
                   if (editing) {
                     setEditing(false);
                     setFieldErrors({});
@@ -523,62 +519,108 @@ export function KaamEmployerPage() {
                     startEdit();
                     scrollAndFocusElement('employer-profile-form', 'employer-business-name');
                   }
-                }}
-                className="btn-secondary !min-h-[48px] w-full"
-              >
-                <Edit3 size={20} strokeWidth={1.75} aria-hidden="true" />
-                <span className={neTextClass}>
-                  {editing ? copy.cancelEditBtn : hub.cardEditBtn}
-                </span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
+                } else {
                   setEditing(true);
                   scrollAndFocusElement('employer-profile-form', 'employer-business-name');
-                }}
-                className="btn-secondary !min-h-[48px] w-full"
-              >
-                <span className={neTextClass}>{hub.cardRegisterBtn}</span>
-              </button>
-            )}
-          </div>
-
-          {/* Card 3: Dashboard (no extra Firestore query; show without counts when not loaded) */}
-          <div className="rounded-2xl border border-primary-line bg-surface p-5 flex flex-col justify-between gap-4">
-            <div className="space-y-3">
-              <div className="w-11 h-11 rounded-xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center shrink-0">
-                <LayoutDashboard size={20} strokeWidth={1.75} aria-hidden="true" />
+                }
+              }}
+              className="group text-left w-full rounded-2xl border border-primary-line bg-surface hover:border-primary/60 px-3.5 py-3 min-h-[72px] md:p-5 flex flex-row md:flex-col items-center md:items-stretch justify-between gap-3 md:gap-4 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+            >
+              <div className="flex flex-row md:flex-col items-center md:items-stretch gap-3 min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2 shrink-0">
+                  <div className="w-11 h-11 rounded-xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center shrink-0">
+                    <Store size={20} strokeWidth={1.75} aria-hidden="true" />
+                  </div>
+                  {profile && (
+                    <span className="hidden md:inline-flex">
+                      <StatusChip
+                        tone={profile.verified ? 'verified' : 'pending'}
+                        label={profile.verified ? hub.chipVerified : hub.chipPending}
+                      />
+                    </span>
+                  )}
+                </div>
+                <div className="min-w-0 space-y-0.5 md:space-y-1">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <h2 className={`text-[15px] sm:text-base md:text-lg font-bold text-navy truncate md:whitespace-normal ${neTextClass}`}>
+                      {profile ? hub.cardEditBtn : hub.cardRegisterTitle}
+                    </h2>
+                    {profile && (
+                      <span className="md:hidden shrink-0">
+                        <StatusChip
+                          tone={profile.verified ? 'verified' : 'pending'}
+                          label={profile.verified ? hub.chipVerified : hub.chipPending}
+                        />
+                      </span>
+                    )}
+                  </div>
+                  <p className={`text-xs sm:text-sm text-muted truncate md:whitespace-normal ${neTextClass}`}>
+                    {profile ? `PAN: ${profile.panNumber}` : hub.cardRegisterSignedOutDesc}
+                  </p>
+                </div>
               </div>
-              <div className="space-y-1">
-                <h2 className={`text-lg font-bold text-navy ${neTextClass}`}>
-                  {hub.cardDashboardTitle}
-                </h2>
-                <p className={`text-sm text-muted ${neTextClass}`}>
-                  {user ? hub.cardDashboardSignedInDesc : hub.cardDashboardSignedOutDesc}
-                </p>
-              </div>
-            </div>
+              <ArrowRight
+                size={20}
+                strokeWidth={1.75}
+                className="text-primary shrink-0 md:self-end transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </button>
+          )}
 
-            {user ? (
-              <Link
-                to="/kaam/employer/jobs"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-sm font-bold transition-colors"
-              >
-                <span className={neTextClass}>{hub.cardDashboardOpenBtn}</span>
-                <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={() => scrollAndFocusElement('employer-login-panel', 'employer-manage-phone')}
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-sm font-bold transition-colors cursor-pointer"
-              >
-                <span className={neTextClass}>{hub.cardDashboardLoginBtn}</span>
-              </button>
-            )}
-          </div>
+          {/* Card 3: Dashboard (whole card tappable, no visible button, no extra Firestore query) */}
+          {user ? (
+            <Link
+              to="/kaam/employer/jobs"
+              className="group rounded-2xl border border-primary-line bg-surface hover:border-primary/60 px-3.5 py-3 min-h-[72px] md:p-5 flex flex-row md:flex-col items-center md:items-stretch justify-between gap-3 md:gap-4 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+            >
+              <div className="flex flex-row md:flex-col items-center md:items-start gap-3 min-w-0 flex-1">
+                <div className="w-11 h-11 rounded-xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center shrink-0">
+                  <LayoutDashboard size={20} strokeWidth={1.75} aria-hidden="true" />
+                </div>
+                <div className="min-w-0 space-y-0.5 md:space-y-1">
+                  <h2 className={`text-[15px] sm:text-base md:text-lg font-bold text-navy truncate md:whitespace-normal ${neTextClass}`}>
+                    {hub.cardDashboardTitle}
+                  </h2>
+                  <p className={`text-xs sm:text-sm text-muted truncate md:whitespace-normal ${neTextClass}`}>
+                    {hub.cardDashboardSignedInDesc}
+                  </p>
+                </div>
+              </div>
+              <ArrowRight
+                size={20}
+                strokeWidth={1.75}
+                className="text-primary shrink-0 md:self-end transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => scrollAndFocusElement('employer-login-panel', 'employer-manage-phone')}
+              className="group text-left w-full rounded-2xl border border-primary-line bg-surface hover:border-primary/60 px-3.5 py-3 min-h-[72px] md:p-5 flex flex-row md:flex-col items-center md:items-stretch justify-between gap-3 md:gap-4 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+            >
+              <div className="flex flex-row md:flex-col items-center md:items-start gap-3 min-w-0 flex-1">
+                <div className="w-11 h-11 rounded-xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center shrink-0">
+                  <LayoutDashboard size={20} strokeWidth={1.75} aria-hidden="true" />
+                </div>
+                <div className="min-w-0 space-y-0.5 md:space-y-1">
+                  <h2 className={`text-[15px] sm:text-base md:text-lg font-bold text-navy truncate md:whitespace-normal ${neTextClass}`}>
+                    {hub.cardDashboardTitle}
+                  </h2>
+                  <p className={`text-xs sm:text-sm text-muted truncate md:whitespace-normal ${neTextClass}`}>
+                    {hub.cardDashboardSignedOutDesc}
+                  </p>
+                </div>
+              </div>
+              <ArrowRight
+                size={20}
+                strokeWidth={1.75}
+                className="text-primary shrink-0 md:self-end transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </button>
+          )}
         </div>
 
         {!authReady ? (
@@ -909,28 +951,16 @@ export function KaamEmployerPage() {
                       </div>
                     )}
                   </form>
-                </div>
 
-                {/* Calm Register Panel (linked via Card 2 when signed out) */}
-                <div
-                  id="employer-register-panel"
-                  className="pt-5 border-t border-primary-line flex flex-col sm:flex-row sm:items-center justify-between gap-4 scroll-mt-20"
-                >
-                  <div className="space-y-1 min-w-0">
-                    <h2 className={`text-base sm:text-lg font-bold text-navy ${neTextClass}`}>
-                      {copy.registerCardTitle}
-                    </h2>
-                    <p className={`text-xs sm:text-sm text-muted ${neTextClass}`}>
-                      {hub.registerPanelDesc}
-                    </p>
+                  <div className="pt-3 border-t border-primary-line">
+                    <Link
+                      to="/kaam/post"
+                      className="inline-flex items-center gap-1.5 min-h-[48px] text-xs sm:text-sm font-semibold text-primary-text hover:underline"
+                    >
+                      <span className={neTextClass}>{hub.registerPanelCta}</span>
+                      <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />
+                    </Link>
                   </div>
-                  <Link
-                    to="/kaam/post"
-                    className="btn-secondary !min-h-[48px] shrink-0"
-                  >
-                    <span className={neTextClass}>{hub.registerPanelCta}</span>
-                    <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />
-                  </Link>
                 </div>
               </section>
             )}
