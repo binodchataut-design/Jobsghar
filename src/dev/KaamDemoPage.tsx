@@ -29,11 +29,19 @@ import { StatusChip } from '../components/kaam/StatusChip';
 import { EmployerInterestsSection } from '../components/kaam/EmployerInterestsSection';
 import { ContactModePicker } from '../components/kaam/ContactModePicker';
 import { CallHoursPicker } from '../components/kaam/CallHoursPicker';
-import { KaamAccountStrip } from '../components/kaam/KaamAccountStrip';
+import {
+  KaamAccountStrip,
+  type KaamAccountStripState,
+} from '../components/kaam/KaamAccountStrip';
+import {
+  KaamWorkerAuthSheet,
+  type WorkerAuthMode,
+} from '../components/kaam/KaamWorkerAuthSheet';
 import { KaamPhotoCategoryRow } from '../components/kaam/KaamPhotoCategoryRow';
 import { KaamJobsListSection } from '../components/kaam/KaamJobsListSection';
 import { addDaysAd, getTodayNepalAd } from '../lib/bsDate';
 import { getCategoryStats } from '../lib/kaamBrowse';
+import { maskWorkerPhone } from '../lib/workerAccount';
 import type { Job, JobInterest, JobInterestStatus } from '../types/portal';
 
 const MOCK_INTERESTS: JobInterest[] = [
@@ -194,7 +202,10 @@ export function KaamDemoPage() {
   const [payType, setPayType] = useState<'daily' | 'monthly'>('monthly');
 
   const [hubState, setHubState] = useState<'signedOut' | 'unverified' | 'verified'>('signedOut');
-  const [seekerAuthState, setSeekerAuthState] = useState<'signedOut' | 'withProfile'>('signedOut');
+  const [seekerAuthState, setSeekerAuthState] = useState<KaamAccountStripState>('anonEmpty');
+  const [demoSheetOpen, setDemoSheetOpen] = useState(false);
+  const [demoSheetMode, setDemoSheetMode] = useState<WorkerAuthMode>('register');
+  const [demoPhone, setDemoPhone] = useState('9841000023');
   const [seekerJobsState, setSeekerJobsState] = useState<'twelvePlus' | 'empty'>('twelvePlus');
 
   const demoJobs = seekerJobsState === 'twelvePlus' ? MOCK_KAAM_JOBS : [];
@@ -365,8 +376,10 @@ export function KaamDemoPage() {
           <div className="flex flex-wrap gap-2">
             {(
               [
-                { key: 'signedOut', label: 'Signed out' },
-                { key: 'withProfile', label: 'With worker profile' },
+                { key: 'anonEmpty', label: 'Anon · No profile' },
+                { key: 'anonWithProfile', label: 'Anon · With profile' },
+                { key: 'workerAccount', label: 'Worker account' },
+                { key: 'employerAccount', label: 'Employer/Admin' },
               ] as const
             ).map((opt) => (
               <button
@@ -382,6 +395,16 @@ export function KaamDemoPage() {
                 {opt.label}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => {
+                setDemoSheetMode('register');
+                setDemoSheetOpen(true);
+              }}
+              className="min-h-[44px] px-3 py-1.5 rounded-xl border border-primary text-xs font-semibold text-primary-text bg-surface hover:bg-primary-soft cursor-pointer"
+            >
+              Open Auth Sheet
+            </button>
             {(
               [
                 { key: 'twelvePlus', label: '12+ jobs (15)' },
@@ -405,8 +428,25 @@ export function KaamDemoPage() {
         </div>
 
         <KaamAccountStrip
-          hasWorkerProfile={seekerAuthState === 'withProfile'}
+          demoState={seekerAuthState}
+          demoMaskedPhone={maskWorkerPhone(demoPhone)}
+          onDemoOpenAuth={(mode) => {
+            setDemoSheetMode(mode);
+            setDemoSheetOpen(true);
+          }}
+          onDemoSignOut={() => setSeekerAuthState('anonEmpty')}
           lang="ne"
+        />
+
+        <KaamWorkerAuthSheet
+          open={demoSheetOpen}
+          initialMode={demoSheetMode}
+          onClose={() => setDemoSheetOpen(false)}
+          demoMode
+          onDemoSuccess={(_mode, phone10) => {
+            setDemoPhone(phone10);
+            setSeekerAuthState('workerAccount');
+          }}
         />
 
         <KaamPhotoCategoryRow stats={demoCategoryStats} lang="ne" />

@@ -105,6 +105,20 @@ export async function ensureWorkerAuthSession(): Promise<User> {
   return cred.user;
 }
 
+export async function hasOwnWorkerProfile(uid: string): Promise<boolean> {
+  const [{ db }, { doc, getDoc }] = await Promise.all([
+    import('./firebase'),
+    import('firebase/firestore'),
+  ]);
+
+  try {
+    const workerSnap = await getDoc(doc(db, 'workers', uid));
+    return workerSnap.exists();
+  } catch {
+    return false;
+  }
+}
+
 export async function fetchOwnWorkerProfile(uid: string): Promise<{
   profile: WorkerProfile | null;
   contact: WorkerContact | null;

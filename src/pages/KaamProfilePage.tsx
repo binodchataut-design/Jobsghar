@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import type { User } from 'firebase/auth';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -9,11 +10,14 @@ import {
   Edit3,
   EyeOff,
   Lock,
+  LogOut,
   PauseCircle,
+  Phone,
   PlayCircle,
   RefreshCw,
   ShieldCheck,
   UserCheck,
+  UserPlus,
   Zap,
 } from 'lucide-react';
 import type {
@@ -52,6 +56,13 @@ import { Button } from '../components/ui/button';
 import { Chip } from '../components/ui/chip';
 import { Input } from '../components/ui/input';
 import { StatusChip } from '../components/kaam/StatusChip';
+import type { WorkerAuthMode } from '../components/kaam/KaamWorkerAuthSheet';
+
+const LazyKaamWorkerAuthSheet = lazy(() =>
+  import('../components/kaam/KaamWorkerAuthSheet').then((m) => ({
+    default: m.KaamWorkerAuthSheet,
+  }))
+);
 
 const WORKER_DRAFT_KEY = 'jobsghar_worker_profile_draft_v1';
 
@@ -134,12 +145,18 @@ export function KaamProfilePage() {
   } = useNepaliTyping();
 
   const [authUid, setAuthUid] = useState<string | null>(null);
+  const [sessionKind, setSessionKind] = useState<'anonymous' | 'worker' | 'employer'>('anonymous');
+  const [maskedAccountPhone, setMaskedAccountPhone] = useState('');
+  const [authSheetOpen, setAuthSheetOpen] = useState(false);
+  const [authSheetMode, setAuthSheetMode] = useState<WorkerAuthMode>('register');
+  const [signingOutWorker, setSigningOutWorker] = useState(false);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState('');
   const [profile, setProfile] = useState<WorkerProfile | null>(null);
   const [savedPhone, setSavedPhone] = useState('');
   const [hasSavedContact, setHasSavedContact] = useState(false);
   const [editing, setEditing] = useState(false);
+  const authSheetTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   // Form states
   const [firstName, setFirstName] = useState('');
@@ -262,10 +279,25 @@ export function KaamProfilePage() {
       setLoading(true);
       setAuthError('');
       try {
-        const mod = await import('../lib/workerProfile');
+        const [mod, accountMod] = await Promise.all([
+          import('../lib/workerProfile'),
+          import('../lib/workerAccount'),
+        ]);
         const user = await mod.ensureWorkerAuthSession();
         if (!active) return;
         setAuthUid(user.uid);
+        if (accountMod.isWorkerAccountUser(user)) {
+          setSessionKind('worker');
+          setMaskedAccountPhone(
+            accountMod.maskWorkerPhone(accountMod.workerPhoneFromLoginEmail(user.email))
+          );
+        } else if (accountMod.isEmployerAccountUser(user)) {
+          setSessionKind('employer');
+          setMaskedAccountPhone('');
+        } else {
+          setSessionKind('anonymous');
+          setMaskedAccountPhone('');
+        }
 
         const loaded = await mod.fetchOwnWorkerProfile(user.uid);
         if (!active) return;
@@ -293,6 +325,74 @@ export function KaamProfilePage() {
       active = false;
     };
   }, []);
+
+  const handleWorkerAuthSuccess = async (nextUser: User) => {
+    const [mod, accountMod] = await Promise.all([
+      import('../lib/workerProfile'),
+      import('../lib/workerAccount'),
+    ]);
+
+    const prevUid = authUid;
+    setAuthUid(nextUser.uid);
+
+    if (accountMod.isWorkerAccountUser(nextUser)) {
+      setSessionKind('worker');
+      setMaskedAccountPhone(
+        accountMod.maskWorkerPhone(accountMod.workerPhoneFromLoginEmail(nextUser.email))
+      );
+    } else if (accountMod.isEmployerAccountUser(nextUser)) {
+      setSessionKind('employer');
+      setMaskedAccountPhone('');
+    } else {
+      setSessionKind('anonymous');
+      setMaskedAccountPhone('');
+    }
+
+    if (nextUser.uid !== prevUid) {
+      setLoading(true);
+      try {
+        const loaded = await mod.fetchOwnWorkerProfile(nextUser.uid);
+        if (loaded.profile) {
+          setProfile(loaded.profile);
+          const loadedPhone = loaded.contact?.phone || '';
+          setSavedPhone(loadedPhone);
+          setHasSavedContact(Boolean(loaded.contact));
+          populateFormFromProfile(loaded.profile, loadedPhone);
+          setEditing(false);
+        } else {
+          setProfile(null);
+          setSavedPhone('');
+          setHasSavedContact(false);
+          setEditing(false);
+        }
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
+
+  const handleWorkerSignOut = async () => {
+    if (signingOutWorker) return;
+    setSigningOutWorker(true);
+    try {
+      const [mod, accountMod] = await Promise.all([
+        import('../lib/workerProfile'),
+        import('../lib/workerAccount'),
+      ]);
+      await accountMod.signOutWorker();
+      setProfile(null);
+      setSavedPhone('');
+      setHasSavedContact(false);
+      setEditing(false);
+      setStatusMessage('');
+      const freshUser = await mod.ensureWorkerAuthSession();
+      setAuthUid(freshUser.uid);
+      setSessionKind('anonymous');
+      setMaskedAccountPhone('');
+    } finally {
+      setSigningOutWorker(false);
+    }
+  };
 
   const todayAd = getTodayNepalAd();
   const isAvailableTodayEffective = profile ? isWorkerAvailableToday(profile, todayAd) : false;
@@ -627,6 +727,63 @@ export function KaamProfilePage() {
                 <span>{wp.backToKaam}</span>
               </Link>
             </div>
+          </div>
+        )}
+
+        {!loading && !authError && sessionKind === 'anonymous' && (
+          <div className="rounded-2xl border border-primary-line bg-primary-soft/75 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p className="text-xs sm:text-sm font-medium text-navy font-nepali leading-[1.45] tracking-normal">
+              {SITE_COPY[lang].kaam.workerAuth.benefitLine}
+            </p>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={(e) => {
+                  authSheetTriggerRef.current = e.currentTarget;
+                  setAuthSheetMode('register');
+                  setAuthSheetOpen(true);
+                }}
+                data-testid="profile-create-account-nudge"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs sm:text-sm font-bold transition-colors cursor-pointer font-nepali leading-[1.45] tracking-normal"
+              >
+                <UserPlus size={20} strokeWidth={1.75} aria-hidden="true" />
+                <span>{SITE_COPY[lang].kaam.seekerHub.registerBtn}</span>
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  authSheetTriggerRef.current = e.currentTarget;
+                  setAuthSheetMode('login');
+                  setAuthSheetOpen(true);
+                }}
+                className="btn-secondary !min-h-[48px] px-4 text-xs sm:text-sm cursor-pointer font-nepali leading-[1.45] tracking-normal"
+              >
+                <span>{SITE_COPY[lang].kaam.seekerHub.loginBtn}</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {!loading && !authError && sessionKind === 'worker' && (
+          <div className="rounded-2xl border border-primary-line bg-surface px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary-soft border border-primary-line font-semibold text-primary-text tabular-nums">
+                <Phone size={16} strokeWidth={1.75} aria-hidden="true" />
+                <span>{maskedAccountPhone}</span>
+              </span>
+              <span className="font-medium text-muted font-nepali leading-[1.45] tracking-normal">
+                {SITE_COPY[lang].kaam.seekerHub.profileAccountReady}
+              </span>
+            </div>
+            <button
+              type="button"
+              disabled={signingOutWorker}
+              onClick={() => void handleWorkerSignOut()}
+              className="btn-secondary !min-h-[48px] px-4 text-xs sm:text-sm cursor-pointer disabled:opacity-60 font-nepali leading-[1.45] tracking-normal"
+            >
+              <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
+              <span>{SITE_COPY[lang].kaam.seekerHub.logoutBtn}</span>
+            </button>
           </div>
         )}
 
@@ -1275,6 +1432,18 @@ export function KaamProfilePage() {
           </form>
         )}
       </div>
+
+      {authSheetOpen && (
+        <Suspense fallback={null}>
+          <LazyKaamWorkerAuthSheet
+            open={authSheetOpen}
+            initialMode={authSheetMode}
+            onClose={() => setAuthSheetOpen(false)}
+            onSuccess={(u) => void handleWorkerAuthSuccess(u)}
+            returnFocusTo={authSheetTriggerRef.current}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

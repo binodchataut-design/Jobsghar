@@ -31,6 +31,7 @@ import {
   signOutEmployer,
   subscribeEmployerAuth,
 } from '../lib/employerProfile';
+import { isEmployerAccountUser } from '../lib/workerAccount';
 import {
   closeEmployerJob,
   extendEmployerJobDeadline,
@@ -175,7 +176,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const unsub = subscribeEmployerAuth((u) => {
-      if (u && !u.isAnonymous) {
+      if (u && isEmployerAccountUser(u)) {
         setUser(u);
       } else {
         setUser(null);

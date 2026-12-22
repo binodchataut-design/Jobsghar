@@ -34,6 +34,7 @@ import {
   signOutEmployer,
   subscribeEmployerAuth,
 } from '../lib/employerProfile';
+import { isEmployerAccountUser } from '../lib/workerAccount';
 import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
 import { Link } from '../lib/router';
 import { PageHeader } from '../components/PageHeader';
@@ -205,7 +206,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const unsub = subscribeEmployerAuth((u) => {
-      if (u && !u.isAnonymous) {
+      if (u && isEmployerAccountUser(u)) {
         setUser(u);
       } else {
         setUser(null);

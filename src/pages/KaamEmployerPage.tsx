@@ -34,6 +34,7 @@ import {
   subscribeEmployerAuth,
   updateOwnEmployerProfile,
 } from '../lib/employerProfile';
+import { isEmployerAccountUser } from '../lib/workerAccount';
 import { SITE_COPY, translateLocation, useSiteLanguage } from '../lib/i18n';
 import { Link, useRouter } from '../lib/router';
 import { StatusChip } from '../components/kaam/StatusChip';
@@ -137,7 +138,7 @@ export function KaamEmployerPage() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const unsub = subscribeEmployerAuth((u) => {
-      if (u && !u.isAnonymous) {
+      if (u && isEmployerAccountUser(u)) {
         setUser(u);
       } else {
         setUser(null);

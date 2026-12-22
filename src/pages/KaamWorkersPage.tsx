@@ -114,12 +114,15 @@ export function KaamWorkersPage({
     let unsub: (() => void) | undefined;
 
     setCheckingAuth(true);
-    import('../lib/employerProfile')
-      .then(({ subscribeEmployerAuth, fetchOwnEmployerProfile }) => {
+    Promise.all([
+      import('../lib/employerProfile'),
+      import('../lib/workerAccount'),
+    ])
+      .then(([{ subscribeEmployerAuth, fetchOwnEmployerProfile }, { isEmployerAccountUser }]) => {
         if (!active) return;
         unsub = subscribeEmployerAuth((user) => {
           if (!active) return;
-          if (!user || user.isAnonymous) {
+          if (!user || !isEmployerAccountUser(user)) {
             setEmployerUid(null);
             setEmployer(null);
             setWorkers([]);
