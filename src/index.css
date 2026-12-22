@@ -121,6 +121,7 @@ html.dark {
 
   .page-atmosphere:not(:empty) {
     position: relative;
+    isolation: isolate;
     --atmo-navy: rgba(0, 1, 94, 0.14);
     --atmo-blue: rgba(0, 56, 168, 0.22);
     --atmo-orange: rgba(254, 143, 23, 0.20);
@@ -146,6 +147,8 @@ html.dark {
       radial-gradient(58% 48% at 50% 14%, var(--atmo-navy) 0%, transparent 72%),
       radial-gradient(52% 46% at 30% 34%, var(--atmo-blue) 0%, transparent 72%),
       radial-gradient(40% 36% at 66% 42%, var(--atmo-orange) 0%, transparent 70%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+    mask-image: linear-gradient(to bottom, #000 70%, transparent);
   }
 
   /* Shared calm glass (Navbar, Hero search & stats, Kaam strip, Home featured cards, /jobs filter, Cookie bar) */
