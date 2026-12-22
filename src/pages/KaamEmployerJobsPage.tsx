@@ -695,7 +695,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="rounded-2xl border border-primary-line bg-surface tone-card-blue p-3.5 sm:p-4 flex items-center gap-3">
-                  <ToneIcon tone="blue" icon={Briefcase} />
+                  <ToneIcon look="glass" tone="blue" icon={Briefcase} />
                   <div className="min-w-0">
                     <p className="text-lg sm:text-xl font-extrabold text-navy tabular-nums leading-[1.2]">
                       {toNepaliDigits(jobs.length)}
@@ -707,7 +707,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                 </div>
 
                 <div className="rounded-2xl border border-primary-line bg-surface tone-card-amber p-3.5 sm:p-4 flex items-center gap-3">
-                  <ToneIcon tone="amber" icon={Users} />
+                  <ToneIcon look="glass" tone="amber" icon={Users} />
                   <div className="min-w-0">
                     <p className="text-lg sm:text-xl font-extrabold text-navy tabular-nums leading-[1.2]">
                       {toNepaliDigits(newInterestsCount)}
@@ -724,6 +724,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                   } p-3.5 sm:p-4 flex items-center gap-3`}
                 >
                   <ToneIcon
+                    look="glass"
                     tone={profile.verified ? 'green' : 'amber'}
                     icon={profile.verified ? ShieldCheck : Clock}
                   />
@@ -761,9 +762,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
               </div>
             ) : jobs.length === 0 ? (
               <div className="rounded-2xl border border-primary-line bg-surface p-7 sm:p-10 text-center space-y-4">
-                <div className="w-12 h-12 rounded-2xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center mx-auto">
-                  <Briefcase size={20} strokeWidth={1.75} aria-hidden="true" />
-                </div>
+                <ToneIcon tone="blue" look="glass" size="lg" icon={Briefcase} className="mx-auto" />
                 <div className="space-y-1.5 max-w-md mx-auto">
                   <h2 className="font-heading text-lg font-bold text-primary-text">{copy.emptyTitle}</h2>
                   <p className="text-sm text-muted leading-[1.6]">{copy.emptyBody}</p>

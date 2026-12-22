@@ -9,6 +9,7 @@ import { KaamAccountStrip } from '../components/kaam/KaamAccountStrip';
 import { KaamHero } from '../components/kaam/KaamHero';
 import { KaamPhotoCategoryRow } from '../components/kaam/KaamPhotoCategoryRow';
 import { KaamJobsListSection } from '../components/kaam/KaamJobsListSection';
+import { ToneIcon } from '../components/kaam/ToneIcon';
 
 export function KaamPage({
   jobs,
@@ -115,7 +116,7 @@ export function KaamPage({
         {/* 5. Trust Block */}
         <section className="rounded-2xl border border-primary-line bg-surface px-4 py-3 sm:px-5">
           <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-muted text-center">
-            <ShieldCheck size={20} strokeWidth={1.75} className="text-primary shrink-0" aria-hidden="true" />
+            <ToneIcon tone="rose" size="xs" icon={ShieldCheck} />
             <span className={`font-medium text-ink ${neTextClass}`}>{seekerHub.trustLine}</span>
             <Link
               to="/safety"

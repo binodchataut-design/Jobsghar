@@ -245,7 +245,7 @@ export function KaamWorkerAuthSheet({
         {/* Header */}
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex items-start gap-3 min-w-0">
-            <ToneIcon tone="cyan" icon={UserCheck} className="mt-0.5" />
+            <ToneIcon look="glass" tone="cyan" icon={UserCheck} className="mt-0.5" />
             <div className="min-w-0 space-y-1">
               <h2
                 id={titleId}
@@ -254,7 +254,7 @@ export function KaamWorkerAuthSheet({
                 {mode === 'register' ? copy.tabRegister : copy.tabLogin}
               </h2>
               <p className={`inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-primary-text ${neTextClass}`}>
-                <ShieldCheck size={18} strokeWidth={1.75} className="shrink-0 text-primary" aria-hidden="true" />
+                <ShieldCheck size={18} strokeWidth={1.75} className="shrink-0 text-[var(--tone-rose-fg)]" aria-hidden="true" />
                 <span>{copy.benefitLine}</span>
               </p>
             </div>

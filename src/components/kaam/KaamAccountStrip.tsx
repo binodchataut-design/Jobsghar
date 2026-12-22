@@ -158,7 +158,7 @@ export function KaamAccountStrip({
         data-testid="kaam-account-strip"
         className="rounded-2xl border border-primary-line bg-surface tone-card-cyan px-4 py-3 sm:px-5 sm:py-3.5 flex items-center gap-3"
       >
-        <ToneIcon tone="cyan" size="sm" icon={ShieldCheck} />
+        <ToneIcon look="glass" tone="cyan" size="sm" icon={ShieldCheck} />
         <p
           data-testid="kaam-employer-signed-in-note"
           className={`text-xs sm:text-sm font-medium text-navy ${neTextClass}`}
@@ -178,7 +178,7 @@ export function KaamAccountStrip({
         {effectiveState === 'workerAccount' ? (
           <>
             <div className="flex items-center gap-3 text-xs sm:text-sm text-navy font-semibold min-w-0">
-              <ToneIcon tone="cyan" size="sm" icon={UserCheck} />
+              <ToneIcon look="glass" tone="cyan" size="sm" icon={UserCheck} />
               <div className="flex flex-wrap items-center gap-2 min-w-0">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary-soft border border-primary-line text-primary-text tabular-nums">
                   <Phone size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -215,7 +215,7 @@ export function KaamAccountStrip({
         ) : effectiveState === 'anonWithProfile' ? (
           <>
             <div className="flex items-center gap-3 min-w-0">
-              <ToneIcon tone="cyan" size="sm" icon={UserCheck} />
+              <ToneIcon look="glass" tone="cyan" size="sm" icon={UserCheck} />
               <p className={`text-xs sm:text-sm font-medium text-muted ${neTextClass}`}>
                 {seekerHub.profileReadyHint}
               </p>
@@ -245,7 +245,7 @@ export function KaamAccountStrip({
         ) : (
           <>
             <div className="flex items-center gap-3 min-w-0">
-              <ToneIcon tone="cyan" size="sm" icon={UserPlus} />
+              <ToneIcon look="glass" tone="cyan" size="sm" icon={UserPlus} />
               <p className={`text-xs sm:text-sm font-medium text-muted ${neTextClass}`}>
                 {seekerHub.accountHint}
               </p>

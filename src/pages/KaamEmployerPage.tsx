@@ -5,13 +5,13 @@ import {
   ArrowRight,
   CheckCircle2,
   ChevronRight,
+  CirclePlus,
   Eye,
   EyeOff,
   LayoutDashboard,
   Loader2,
   LogOut,
   Phone,
-  PlusCircle,
   ShieldCheck,
   Store,
 } from 'lucide-react';
@@ -448,7 +448,7 @@ export function KaamEmployerPage() {
             className="md:col-span-2 group rounded-2xl border border-primary-line bg-surface tone-card-blue hover:border-primary/60 px-4 py-4 sm:px-5 sm:py-5 min-h-[82px] flex flex-row items-center justify-between gap-3 sm:gap-4 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
           >
             <div className="flex flex-row items-center gap-3.5 min-w-0 flex-1">
-              <ToneIcon tone="blue" icon={PlusCircle} />
+              <ToneIcon look="gem" tone="blue" icon={CirclePlus} />
               <div className="min-w-0 space-y-0.5">
                 <h2 className={`text-base sm:text-lg font-bold text-navy truncate sm:whitespace-normal ${neTextClass}`}>
                   {hub.cardPostTitle}
@@ -473,7 +473,7 @@ export function KaamEmployerPage() {
               className="group rounded-2xl border border-primary-line bg-surface tone-card-amber hover:border-primary/60 px-4 py-3.5 min-h-[72px] flex flex-row items-center justify-between gap-3 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               <div className="flex flex-row items-center gap-3 min-w-0 flex-1">
-                <ToneIcon tone="amber" icon={Store} />
+                <ToneIcon look="gem" tone="amber" icon={Store} />
                 <div className="min-w-0 space-y-0.5">
                   <h2 className={`text-[15px] sm:text-base font-bold text-navy truncate ${neTextClass}`}>
                     {hub.cardRegisterTitle}
@@ -511,7 +511,7 @@ export function KaamEmployerPage() {
               className="group text-left w-full rounded-2xl border border-primary-line bg-surface tone-card-amber hover:border-primary/60 px-4 py-3.5 min-h-[72px] flex flex-row items-center justify-between gap-3 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               <div className="flex flex-row items-center gap-3 min-w-0 flex-1">
-                <ToneIcon tone="amber" icon={Store} />
+                <ToneIcon look="gem" tone="amber" icon={Store} />
                 <div className="min-w-0 space-y-0.5 flex-1">
                   <div className="flex items-center gap-2 min-w-0">
                     <h2 className={`text-[15px] sm:text-base font-bold text-navy truncate ${neTextClass}`}>
@@ -545,7 +545,7 @@ export function KaamEmployerPage() {
               className="group rounded-2xl border border-primary-line bg-surface tone-card-cyan hover:border-primary/60 px-4 py-3.5 min-h-[72px] flex flex-row items-center justify-between gap-3 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               <div className="flex flex-row items-center gap-3 min-w-0 flex-1">
-                <ToneIcon tone="cyan" icon={LayoutDashboard} />
+                <ToneIcon look="gem" tone="cyan" icon={LayoutDashboard} />
                 <div className="min-w-0 space-y-0.5">
                   <h2 className={`text-[15px] sm:text-base font-bold text-navy truncate ${neTextClass}`}>
                     {hub.cardDashboardTitle}
@@ -569,7 +569,7 @@ export function KaamEmployerPage() {
               className="group text-left w-full rounded-2xl border border-primary-line bg-surface tone-card-cyan hover:border-primary/60 px-4 py-3.5 min-h-[72px] flex flex-row items-center justify-between gap-3 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               <div className="flex flex-row items-center gap-3 min-w-0 flex-1">
-                <ToneIcon tone="cyan" icon={LayoutDashboard} />
+                <ToneIcon look="gem" tone="cyan" icon={LayoutDashboard} />
                 <div className="min-w-0 space-y-0.5">
                   <h2 className={`text-[15px] sm:text-base font-bold text-navy truncate ${neTextClass}`}>
                     {hub.cardDashboardTitle}
@@ -968,7 +968,7 @@ export function KaamEmployerPage() {
           </ol>
 
           <p className={`flex items-center justify-center gap-2 text-xs sm:text-sm font-medium text-muted text-center ${neTextClass}`}>
-            <ShieldCheck size={20} strokeWidth={1.75} className="text-primary shrink-0" aria-hidden="true" />
+            <ToneIcon tone="rose" size="xs" icon={ShieldCheck} />
             <span>{hub.trustLine}</span>
           </p>
         </div>

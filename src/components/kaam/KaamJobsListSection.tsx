@@ -105,7 +105,7 @@ export function KaamCompactJobCard({
           )}
           {placeLabel && (
             <span className="inline-flex items-center gap-1 text-muted min-w-0">
-              <MapPin size={16} strokeWidth={1.75} className="text-primary shrink-0" aria-hidden="true" />
+              <MapPin size={16} strokeWidth={1.75} className="text-[var(--tone-cyan-fg)] shrink-0" aria-hidden="true" />
               <span className="truncate">{placeLabel}</span>
             </span>
           )}
@@ -125,7 +125,7 @@ export function KaamCompactJobCard({
             )}
             {interestEnabled && (
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
-                <ToneIcon tone="amber" size="xs" icon={HandHeart} />
+                <ToneIcon tone="rose" size="xs" icon={HandHeart} />
                 <span className={neTextClass}>{seekerHub.interestBadge}</span>
               </span>
             )}
@@ -195,7 +195,7 @@ export function KaamJobsListSection({
     <section id="all-kaam-jobs" className="scroll-mt-24 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <ToneIcon tone="blue" size="sm" icon={Briefcase} />
+          <ToneIcon tone="blue" look="glass" size="sm" icon={Briefcase} />
           <h2 className={`text-lg sm:text-xl font-bold text-navy ${neTextClass}`}>
             {seekerHub.jobsHeading}
             {filteredJobs.length > 0 && (

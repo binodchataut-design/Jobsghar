@@ -1024,7 +1024,7 @@ export function KaamProfilePage() {
             <section className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="inline-flex items-center gap-2.5 font-heading text-lg font-bold text-primary-text leading-[1.4] tracking-normal">
-                  <ToneIcon tone="blue" size="sm" text="१" />
+                  <ToneIcon look="glass" tone="blue" size="sm" text="१" />
                   <span>तपाईंको बारेमा</span>
                 </h2>
                 <NepaliTypingToggle
@@ -1195,7 +1195,7 @@ export function KaamProfilePage() {
             {/* Section 2: What work */}
             <section className="space-y-4 border-t border-primary-line pt-5">
               <h2 className="inline-flex items-center gap-2.5 font-heading text-lg font-bold text-primary-text leading-[1.4] tracking-normal">
-                <ToneIcon tone="amber" size="sm" text="२" />
+                <ToneIcon look="glass" tone="amber" size="sm" text="२" />
                 <span>कस्तो काम</span>
               </h2>
 
@@ -1321,7 +1321,7 @@ export function KaamProfilePage() {
             {/* Section 3: Extra */}
             <section className="space-y-4 border-t border-primary-line pt-5">
               <h2 className="inline-flex items-center gap-2.5 font-heading text-lg font-bold text-primary-text leading-[1.4] tracking-normal">
-                <ToneIcon tone="cyan" size="sm" text="३" />
+                <ToneIcon look="glass" tone="cyan" size="sm" text="३" />
                 <span>थप</span>
               </h2>
 

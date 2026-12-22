@@ -58,6 +58,12 @@
   --tone-green-bg: #E3F4E9;
   --tone-green-wash: rgba(22, 163, 74, 0.08);
   --tone-green-fg: #126E35;
+  --tone-rose-bg: #FCE9F1;
+  --tone-rose-wash: rgba(212, 59, 117, 0.08);
+  --tone-rose-fg: #A61D53;
+  --tone-violet-bg: #EEEAFC;
+  --tone-violet-wash: rgba(107, 74, 214, 0.08);
+  --tone-violet-fg: #4B32B0;
 }
 
 html.dark {
@@ -72,22 +78,28 @@ html.dark {
   --color-primary-line: rgba(255, 255, 255, 0.12);
   --color-primary-hover: #0B4AC9;
 
-  /* Dark tones (~18% hue over #0B0F1A midnight, >= 7.7:1 fg) */
-  --tone-blue-bg: #142442;
-  --tone-blue-wash: rgba(59, 130, 246, 0.14);
+  /* Dark tones (~24% hue over #0B0F1A midnight, >= 7.3:1 fg) */
+  --tone-blue-bg: #142347;
+  --tone-blue-wash: rgba(47, 99, 212, 0.16);
   --tone-blue-fg: #93C5FD;
-  --tone-cyan-bg: #132E42;
-  --tone-cyan-wash: rgba(56, 189, 248, 0.14);
+  --tone-cyan-bg: #0B2C3F;
+  --tone-cyan-wash: rgba(11, 135, 179, 0.16);
   --tone-cyan-fg: #7DD3FC;
-  --tone-amber-bg: #37261A;
-  --tone-amber-wash: rgba(254, 143, 23, 0.14);
+  --tone-amber-bg: #3C2714;
+  --tone-amber-wash: rgba(217, 114, 0, 0.16);
   --tone-amber-fg: #FDBA74;
-  --tone-coral-bg: #36202A;
-  --tone-coral-wash: rgba(248, 113, 113, 0.14);
+  --tone-coral-bg: #3D1C21;
+  --tone-coral-wash: rgba(220, 68, 55, 0.16);
   --tone-coral-fg: #FCA5A5;
-  --tone-green-bg: #0F3026;
-  --tone-green-wash: rgba(34, 197, 94, 0.14);
+  --tone-green-bg: #0F2D26;
+  --tone-green-wash: rgba(27, 138, 75, 0.16);
   --tone-green-fg: #6EE7B7;
+  --tone-rose-bg: #3B1A30;
+  --tone-rose-wash: rgba(212, 59, 117, 0.16);
+  --tone-rose-fg: #F9A8D4;
+  --tone-violet-bg: #221D47;
+  --tone-violet-wash: rgba(107, 74, 214, 0.16);
+  --tone-violet-fg: #C4B5FD;
 }
 
 @layer base {
@@ -466,85 +478,101 @@ html.dark {
     border-color: rgba(254, 143, 23, 0.6);
   }
 
-  /* Flat Icon Pod system (ZERO backdrop-filter, ZERO cyan) */
+  /* Unified Icon Pod system (soft, glass, gem looks x 7 semantic tones; ZERO backdrop-filter) */
   .icon-pod {
+    --pod-hue: #2F63D4;
+    --pod-gem: #1E4FC2;
+    --pod-fg: var(--tone-blue-fg);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    border: 1px solid var(--color-primary-line);
   }
 
-  .icon-pod-cool {
-    color: #0038A8;
-    background-color: var(--color-primary-soft);
-    border-color: var(--color-primary-line);
+  .icon-pod-tone-blue   { --pod-hue: #2F63D4; --pod-gem: #1E4FC2; --pod-fg: var(--tone-blue-fg); }
+  .icon-pod-tone-cyan   { --pod-hue: #0B87B3; --pod-gem: #08739B; --pod-fg: var(--tone-cyan-fg); }
+  .icon-pod-tone-amber  { --pod-hue: #D97200; --pod-gem: #A64B00; --pod-fg: var(--tone-amber-fg); }
+  .icon-pod-tone-rose   { --pod-hue: #D43B75; --pod-gem: #B82860; --pod-fg: var(--tone-rose-fg); }
+  .icon-pod-tone-green  { --pod-hue: #1B8A4B; --pod-gem: #14723D; --pod-fg: var(--tone-green-fg); }
+  .icon-pod-tone-violet { --pod-hue: #6B4AD6; --pod-gem: #5838C4; --pod-fg: var(--tone-violet-fg); }
+  .icon-pod-tone-coral  { --pod-hue: #DC4437; --pod-gem: #C03126; --pod-fg: var(--tone-coral-fg); }
+
+  .icon-pod-soft {
+    color: var(--pod-fg);
+    background-color: color-mix(in srgb, var(--pod-hue) 13%, #FFFFFF);
+    border: 1px solid color-mix(in srgb, var(--pod-hue) 18%, transparent);
+    box-shadow:
+      0 8px 16px -6px color-mix(in srgb, var(--pod-hue) 48%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
 
-  html.dark .icon-pod-cool {
-    color: #7EB6FF;
-    background-color: rgba(126, 182, 255, 0.12);
-    border-color: rgba(126, 182, 255, 0.24);
+  html.dark .icon-pod-soft {
+    background-color: color-mix(in srgb, var(--pod-hue) 24%, #0B0F1A);
+    border-color: color-mix(in srgb, var(--pod-hue) 34%, transparent);
+    box-shadow: 0 8px 16px -6px color-mix(in srgb, var(--pod-hue) 42%, transparent);
   }
 
-  .icon-pod-warm {
-    color: #9A5B00;
-    background-color: #FEF3DC;
-    border-color: rgba(245, 166, 35, 0.38);
+  .icon-pod-glass {
+    position: relative;
+    overflow: hidden;
+    color: var(--pod-fg);
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--pod-hue) 26%, #FFFFFF),
+      color-mix(in srgb, var(--pod-hue) 8%, #FFFFFF)
+    );
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      0 4px 12px -4px color-mix(in srgb, var(--pod-hue) 35%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.92);
   }
 
-  html.dark .icon-pod-warm {
-    color: #FFB830;
-    background-color: rgba(254, 143, 23, 0.16);
-    border-color: rgba(254, 143, 23, 0.34);
+  .icon-pod-glass::after {
+    content: "";
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    top: 1px;
+    height: 42%;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, transparent 100%);
+    pointer-events: none;
   }
 
-  .icon-pod-energy {
+  .icon-pod-glass > svg {
+    position: relative;
+    z-index: 1;
+    filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--pod-hue) 28%, transparent));
+  }
+
+  html.dark .icon-pod-glass {
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--pod-hue) 30%, #0B0F1A),
+      color-mix(in srgb, var(--pod-hue) 14%, #0B0F1A)
+    );
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow:
+      0 6px 14px -4px color-mix(in srgb, var(--pod-hue) 40%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+
+  html.dark .icon-pod-glass::after {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, transparent 100%);
+  }
+
+  .icon-pod-gem {
     color: #FFFFFF;
-    background-color: #0038A8;
-    border-color: #0038A8;
+    background: linear-gradient(150deg, color-mix(in srgb, var(--pod-gem) 72%, #FFFFFF), var(--pod-gem));
+    border: 0;
+    box-shadow:
+      0 12px 20px -8px color-mix(in srgb, var(--pod-gem) 70%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.18);
   }
 
-  .icon-pod-energy-warm {
-    color: #00015E;
-    background-color: #FE8F17;
-    border-color: #FE8F17;
-  }
-
-  .icon-pod-success {
-    color: #146C3B;
-    background-color: #E8F8EE;
-    border-color: #CBEAD7;
-  }
-
-  html.dark .icon-pod-success {
-    color: #6EE7B7;
-    background-color: rgba(16, 185, 129, 0.18);
-    border-color: rgba(16, 185, 129, 0.32);
-  }
-
-  .icon-pod-warning {
-    color: #9A5B00;
-    background-color: #FEF3DC;
-    border-color: rgba(245, 166, 35, 0.42);
-  }
-
-  html.dark .icon-pod-warning {
-    color: #FCD34D;
-    background-color: rgba(245, 158, 11, 0.18);
-    border-color: rgba(245, 158, 11, 0.34);
-  }
-
-  .icon-pod-danger {
-    color: #B91C1C;
-    background-color: #FEF2F2;
-    border-color: #FECACA;
-  }
-
-  html.dark .icon-pod-danger {
-    color: #FDA4AF;
-    background-color: rgba(244, 63, 94, 0.18);
-    border-color: rgba(244, 63, 94, 0.32);
+  .icon-pod-xs {
+    box-shadow: none;
   }
 
   .icon-pod-interactive {
@@ -553,7 +581,7 @@ html.dark {
 
   .group:hover .icon-pod-interactive,
   .icon-pod-interactive:hover {
-    transform: scale(1.04);
+    transform: translateY(-2px);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -607,14 +635,18 @@ html.dark {
   .tone-tile-blue { background-color: var(--tone-blue-bg); color: var(--tone-blue-fg); }
   .tone-tile-cyan { background-color: var(--tone-cyan-bg); color: var(--tone-cyan-fg); }
   .tone-tile-amber { background-color: var(--tone-amber-bg); color: var(--tone-amber-fg); }
-  .tone-tile-coral { background-color: var(--tone-coral-bg); color: var(--tone-coral-fg); }
+  .tone-tile-rose { background-color: var(--tone-rose-bg); color: var(--tone-rose-fg); }
   .tone-tile-green { background-color: var(--tone-green-bg); color: var(--tone-green-fg); }
+  .tone-tile-violet { background-color: var(--tone-violet-bg); color: var(--tone-violet-fg); }
+  .tone-tile-coral { background-color: var(--tone-coral-bg); color: var(--tone-coral-fg); }
 
   .tone-card-blue { background-image: radial-gradient(circle at 100% 0%, var(--tone-blue-wash) 0%, transparent 62%); }
   .tone-card-cyan { background-image: radial-gradient(circle at 100% 0%, var(--tone-cyan-wash) 0%, transparent 62%); }
   .tone-card-amber { background-image: radial-gradient(circle at 100% 0%, var(--tone-amber-wash) 0%, transparent 62%); }
-  .tone-card-coral { background-image: radial-gradient(circle at 100% 0%, var(--tone-coral-wash) 0%, transparent 62%); }
+  .tone-card-rose { background-image: radial-gradient(circle at 100% 0%, var(--tone-rose-wash) 0%, transparent 62%); }
   .tone-card-green { background-image: radial-gradient(circle at 100% 0%, var(--tone-green-wash) 0%, transparent 62%); }
+  .tone-card-violet { background-image: radial-gradient(circle at 100% 0%, var(--tone-violet-wash) 0%, transparent 62%); }
+  .tone-card-coral { background-image: radial-gradient(circle at 100% 0%, var(--tone-coral-wash) 0%, transparent 62%); }
 
   .kaam-hero-seeker {
     background-image: radial-gradient(62% 82% at 88% 18%, rgba(254, 143, 23, 0.22) 0%, transparent 68%);

@@ -4,11 +4,16 @@ import {
   MapPin,
   ArrowRight,
   Briefcase,
+  Building2,
   FileText,
+  Globe,
   CheckCircle2,
+  Landmark,
+  LayoutGrid,
   ShieldCheck,
   Calendar,
   Phone,
+  Wrench,
   type LucideIcon,
 } from 'lucide-react';
 import type {
@@ -23,6 +28,8 @@ import { NEPAL_DISTRICTS, TENDER_SECTORS } from '../types/portal';
 import { DEFAULT_SITE_SETTINGS, mergeSiteSettings } from '../lib/siteDefaults';
 import { Link, useRouter } from '../lib/router';
 import { IconPod } from '../components/ui/icon-pod';
+import { getTenderSectorBadgeTone } from '../components/IconBadge';
+import { resolvePodTone, type IconTone } from '../lib/iconTones';
 import {
   adToBs,
   getTodayNepalAd,
@@ -33,7 +40,6 @@ import {
 } from '../lib/bsDate';
 import { tenderSectorToSlug } from '../lib/landingData';
 import { groupHomeJobs } from '../lib/jobsView';
-import { BrowseBySectorLinks } from '../components/jobs/BrowseBySectorLinks';
 import { isSkilledFieldJob, isSkilledFieldUrgent } from '../lib/skilledField';
 import {
   getCategoryStats,
@@ -56,7 +62,12 @@ import { HomeJobCard } from '../components/HomeJobCard';
 import { KaamCategoryTile } from '../components/KaamCategoryTile';
 import { TenderRow } from '../components/TenderRow';
 import { AdSlot } from '../components/AdSlot';
-import { SECTION_H2_CLASS, SectionHeading } from '../components/SectionHeading';
+import {
+  SECTION_H2_CLASS,
+  SECTION_SUBTITLE_CLASS,
+  SECTION_VIEW_ALL_CLASS,
+  SectionHeading,
+} from '../components/SectionHeading';
 import { EmptyState } from '../components/EmptyState';
 import {
   CountUpNumber,
@@ -68,11 +79,61 @@ import { DhakaPatternOverlay } from '../components/DhakaPattern';
 import { ModernResumePreviewCard } from '../components/ModernResumePreviewCard';
 import { EmployerPreviewCard } from '../components/EmployerPreviewCard';
 
-function getWhyCardIcon(id: string): LucideIcon {
-  if (id === 'free-everyone') return ShieldCheck;
-  if (id === 'no-login') return Search;
-  if (id === 'free-cv') return FileText;
-  return Briefcase;
+function getWhyCardMeta(id: string): { icon: LucideIcon; tone: IconTone } {
+  if (id === 'free-everyone') return { icon: ShieldCheck, tone: 'rose' };
+  if (id === 'no-login') return { icon: Search, tone: 'blue' };
+  if (id === 'free-cv') return { icon: FileText, tone: 'violet' };
+  return { icon: Briefcase, tone: 'blue' };
+}
+
+function HomeSectionHeading({
+  title,
+  subtitle,
+  icon,
+  tone = 'blue',
+  duotone = true,
+  viewAllTo,
+  viewAllLabel,
+  className = 'mb-5',
+}: {
+  title: string;
+  subtitle?: string;
+  icon: LucideIcon;
+  tone?: IconTone;
+  duotone?: boolean;
+  viewAllTo?: string;
+  viewAllLabel?: string;
+  className?: string;
+}) {
+  return (
+    <div className={className}>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <IconPod size="sm" look="glass" tone={tone} duotone={duotone} icon={icon} />
+          <div className="min-w-0">
+            <h2 className={`${SECTION_H2_CLASS} text-navy dark:text-[#F1F5FF]`}>{title}</h2>
+            <span aria-hidden="true" className="section-underline flex items-center gap-1 mt-1">
+              <span className="h-[2.5px] w-5 rounded-full bg-primary" />
+              <span className="h-[2.5px] w-1.5 rounded-full bg-accent" />
+            </span>
+          </div>
+        </div>
+
+        {viewAllTo && viewAllLabel && (
+          <Link to={viewAllTo} className={SECTION_VIEW_ALL_CLASS}>
+            <span>{viewAllLabel}</span>
+            <ArrowRight
+              className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
+              strokeWidth={2}
+              aria-hidden="true"
+            />
+          </Link>
+        )}
+      </div>
+
+      {subtitle && <p className={`${SECTION_SUBTITLE_CLASS} pl-[42px]`}>{subtitle}</p>}
+    </div>
+  );
 }
 
 let heroEntrancePlayed = false;
@@ -360,8 +421,53 @@ export function HomePage({
 
   const renderSection = (key: HomeSectionKey): React.ReactNode => {
     switch (key) {
-      case 'categories':
+      case 'categories': {
         if (!settings.homeShowCategories) return null;
+        const browseCopy = SITE_COPY[lang].jobs.browseBy;
+        const browseTitle = lang === 'en' ? 'Browse by' : browseCopy.heading;
+        const browseNeClass = lang === 'ne' ? 'leading-[1.45] tracking-normal' : 'leading-snug';
+        const browseItems: Array<{
+          key: string;
+          tone: IconTone;
+          to: string;
+          primary: string;
+          secondary: string;
+          Icon: LucideIcon;
+        }> = [
+          {
+            key: 'government',
+            tone: 'violet',
+            to: '/jobs?category=Government',
+            primary: lang === 'ne' ? browseCopy.governmentNe : browseCopy.governmentEn,
+            secondary: lang === 'ne' ? 'लोकसेवा र सार्वजनिक' : 'Public & Lok Sewa',
+            Icon: Landmark,
+          },
+          {
+            key: 'ngo',
+            tone: 'cyan',
+            to: '/jobs?category=NGO%2FINGO',
+            primary: lang === 'ne' ? browseCopy.ngoNe : browseCopy.ngoEn,
+            secondary: lang === 'ne' ? 'गैरसरकारी र विकास' : 'Development & UN',
+            Icon: Globe,
+          },
+          {
+            key: 'private',
+            tone: 'blue',
+            to: '/jobs',
+            primary: lang === 'ne' ? browseCopy.privateNe : browseCopy.privateEn,
+            secondary: lang === 'ne' ? 'बैंक, आईटी र कर्पोरेट' : 'Banks, IT & Corporate',
+            Icon: Building2,
+          },
+          {
+            key: 'kaam',
+            tone: 'amber',
+            to: '/kaam',
+            primary: lang === 'ne' ? browseCopy.kaamNe : 'Skilled & Field',
+            secondary: lang === 'ne' ? 'सीधै फोन गर्ने काम' : 'Direct call jobs',
+            Icon: Wrench,
+          },
+        ];
+
         return (
           <section key="categories" className="page-container py-7 sm:py-9">
             <div
@@ -398,11 +504,49 @@ export function HomePage({
                 }
               }}
             >
-              <BrowseBySectorLinks viewAllTo="/jobs" viewAllLabel={copy.allJobsLink} />
+              <HomeSectionHeading
+                title={browseTitle}
+                icon={LayoutGrid}
+                tone="blue"
+                viewAllTo="/jobs"
+                viewAllLabel={copy.allJobsLink}
+                className="mb-4"
+              />
+
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+                {browseItems.map(({ key, tone, to, primary, secondary, Icon }) => (
+                  <Link
+                    key={key}
+                    to={to}
+                    className="group flex items-center gap-3 min-h-[56px] p-3.5 sm:p-4 rounded-2xl glass-card glass-card-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  >
+                    <IconPod
+                      size="md"
+                      look="gem"
+                      tone={tone}
+                      interactive
+                      icon={Icon}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span
+                        className={`block font-heading text-[14px] font-bold text-navy group-hover:text-primary dark:group-hover:text-[#7EB6FF] truncate transition-colors ${browseNeClass}`}
+                      >
+                        {primary}
+                      </span>
+                      {secondary && (
+                        <span className="block font-sans text-[11.5px] font-medium text-muted truncate">
+                          {secondary}
+                        </span>
+                      )}
+                    </span>
+                  </Link>
+                ))}
+              </div>
             </div>
             <AdSlot placement="home_banner" className="mt-5" />
           </section>
         );
+      }
 
       case 'latestJobs':
         if (!settings.homeShowLatestJobs) return null;
@@ -436,11 +580,11 @@ export function HomePage({
 
             <div className="space-y-4">
               <RevealSection>
-                <SectionHeading
+                <HomeSectionHeading
                   title={copy.latestJobsTitle}
                   subtitle={copy.latestJobsSubtitle}
                   icon={Briefcase}
-                  iconTone="cool"
+                  tone="blue"
                   viewAllTo="/jobs"
                   viewAllLabel={copy.viewAllJobs}
                   className="mb-4"
@@ -493,7 +637,7 @@ export function HomePage({
             <div className="glass rounded-2xl px-4 py-4 sm:px-5 sm:py-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <IconPod size="md" tone="cool" icon={Phone} />
+                  <IconPod size="md" look="glass" tone="blue" duotone icon={Phone} />
                   <div className="min-w-0">
                     <p
                       className={`font-heading text-sm sm:text-base font-bold text-navy ${
@@ -537,9 +681,11 @@ export function HomePage({
             className="page-container py-9 sm:py-14 border-t border-primary-line"
           >
             <RevealSection>
-              <SectionHeading
+              <HomeSectionHeading
                 title={copy.latestTendersTitle}
                 subtitle={copy.latestTendersSubtitle}
+                icon={Landmark}
+                tone="violet"
                 viewAllTo="/tenders"
                 viewAllLabel={copy.viewAllTenders}
               />
@@ -593,22 +739,27 @@ export function HomePage({
 
             <div className="mt-10 pt-8 border-t border-primary-line">
               <RevealSection>
-                <SectionHeading
+                <HomeSectionHeading
                   title={copy.tenderSectorsTitle}
+                  icon={Globe}
+                  tone="cyan"
+                  duotone={false}
                   viewAllTo="/tenders"
                   viewAllLabel={copy.allSectorsLink}
                   className="mb-4"
                 />
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3">
-                  {visibleTenderSectors.map(({ sector, count }) => (
-                    <Link
-                      key={sector}
-                      to={`/tenders/sector/${tenderSectorToSlug(sector)}`}
-                      className="group rounded-2xl glass-card glass-card-interactive px-3 py-3 sm:px-4 sm:py-3.5 min-h-[56px] flex items-center gap-3 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                    >
-                      <IconPod size="md" tone="cool" interactive>
-                        <TenderSectorIcon sector={sector} size={20} />
-                      </IconPod>
+                  {visibleTenderSectors.map(({ sector, count }) => {
+                    const sectorTone = resolvePodTone(getTenderSectorBadgeTone(sector)).tone;
+                    return (
+                      <Link
+                        key={sector}
+                        to={`/tenders/sector/${tenderSectorToSlug(sector)}`}
+                        className="group rounded-2xl glass-card glass-card-interactive px-3 py-3 sm:px-4 sm:py-3.5 min-h-[56px] flex items-center gap-3 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                      >
+                        <IconPod size="md" look="soft" tone={sectorTone} interactive>
+                          <TenderSectorIcon sector={sector} size={20} className="!text-current" />
+                        </IconPod>
                       <div className="min-w-0 flex-1">
                         <p
                           className={`font-heading font-semibold text-[13px] sm:text-[14px] text-navy group-hover:text-primary dark:group-hover:text-[#7EB6FF] truncate transition-colors ${
@@ -633,7 +784,8 @@ export function HomePage({
                         strokeWidth={1.75}
                       />
                     </Link>
-                  ))}
+                    );
+                  })}
                 </div>
               </RevealSection>
             </div>
@@ -665,12 +817,12 @@ export function HomePage({
 
               <div className="mt-7 sm:mt-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 items-stretch">
                 {copy.whyCards.map((card, idx) => {
-                  const Icon = getWhyCardIcon(card.id);
+                  const { icon: Icon, tone } = getWhyCardMeta(card.id);
                   return (
                     <RevealGridItem key={card.id} index={idx} className="h-full">
                       <div className="rounded-2xl glass-card p-4 sm:p-5 flex flex-col items-start h-full">
                         <div className="flex items-center justify-between gap-3 w-full">
-                          <IconPod size="md" tone="cool" icon={Icon} />
+                          <IconPod size="md" look="soft" tone={tone} icon={Icon} />
                           <span className="text-xs font-semibold whitespace-nowrap text-navy">
                             {card.pill}
                           </span>
@@ -748,7 +900,7 @@ export function HomePage({
                           key={benefit}
                           className="flex items-start gap-2.5 text-sm font-medium text-ink"
                         >
-                          <IconPod size="xs" tone="cool" className="rounded-full mt-0.5" icon={CheckCircle2} />
+                          <IconPod size="xs" look="soft" tone="violet" className="rounded-full mt-0.5" icon={CheckCircle2} />
                           <span>{benefit}</span>
                         </li>
                       ))}
@@ -798,7 +950,7 @@ export function HomePage({
                           key={benefit}
                           className="inline-flex items-center gap-2 text-sm font-medium text-ink"
                         >
-                          <IconPod size="xs" tone="warm" className="rounded-full" icon={CheckCircle2} />
+                          <IconPod size="xs" look="soft" tone="amber" className="rounded-full" icon={CheckCircle2} />
                           <span>{benefit}</span>
                         </li>
                       ))}
@@ -839,9 +991,11 @@ export function HomePage({
             className="page-container py-9 sm:py-14 border-t border-primary-line"
           >
             <RevealSection>
-              <SectionHeading
+              <HomeSectionHeading
                 title={copy.guidesTitle}
                 subtitle={copy.guidesSubtitle}
+                icon={FileText}
+                tone="violet"
                 viewAllTo="/blog"
                 viewAllLabel={copy.readAllGuides}
               />
@@ -953,7 +1107,8 @@ export function HomePage({
     key: string;
     numericValue: number;
     label: string;
-    dotClass: string;
+    Icon: LucideIcon;
+    iconClass: string;
     to?: string;
   }> = [
     ...(totalOpenJobs > 0
@@ -962,7 +1117,8 @@ export function HomePage({
             key: 'jobs',
             numericValue: totalOpenJobs,
             label: copy.statJobsLabel,
-            dotClass: 'bg-primary dark:bg-[#7EB6FF]',
+            Icon: Briefcase,
+            iconClass: 'text-[var(--tone-blue-fg)]',
             to: '/jobs',
           },
         ]
@@ -973,7 +1129,8 @@ export function HomePage({
             key: 'tenders',
             numericValue: totalOpenTenders,
             label: copy.statTendersLabel,
-            dotClass: 'bg-primary dark:bg-[#7EB6FF]',
+            Icon: Landmark,
+            iconClass: 'text-[var(--tone-violet-fg)]',
             to: '/tenders',
           },
         ]
@@ -982,7 +1139,8 @@ export function HomePage({
       key: 'districts',
       numericValue: districtsCoveredCount,
       label: copy.statDistrictsLabel,
-      dotClass: 'bg-accent',
+      Icon: MapPin,
+      iconClass: 'text-[var(--tone-cyan-fg)]',
     },
   ];
 
@@ -1000,7 +1158,7 @@ export function HomePage({
             }`}
           >
             <p className="bg-surface border border-primary-line shadow-2xs inline-flex items-center justify-center gap-1.5 h-[26px] sm:h-[28px] pl-1 pr-2.5 sm:pr-3 rounded-full text-[12px] sm:text-[12.5px] font-medium text-navy leading-[1.4] tracking-normal whitespace-nowrap max-w-full">
-              <IconPod size="xs" tone="cool" className="rounded-full" icon={Calendar} />
+              <IconPod size="xs" look="soft" tone="amber" className="rounded-full" icon={Calendar} />
               {heroDateParts.prefix ? (
                 <span className="truncate">
                   {heroDateParts.prefix.includes('·') ? (
@@ -1111,10 +1269,15 @@ export function HomePage({
             }`}
           >
             {heroStats.map((stat, idx) => {
+              const StatIcon = stat.Icon;
               const inner = (
                 <>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${stat.dotClass}`} aria-hidden="true" />
+                    <StatIcon
+                      className={`w-3.5 h-3.5 shrink-0 ${stat.iconClass}`}
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
                     <span className="font-heading font-bold text-sm sm:text-[14.5px] leading-none text-navy tabular-nums">
                       <CountUpNumber target={stat.numericValue} lang={lang} />
                     </span>

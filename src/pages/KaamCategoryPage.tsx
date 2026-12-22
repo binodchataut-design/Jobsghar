@@ -245,7 +245,7 @@ export function KaamCategoryPage({
 
                   <div className="pr-4 min-w-0">
                     <div className="flex items-center gap-1.5 text-primary-text">
-                      <MapPin className="w-4 h-4 shrink-0 text-primary" strokeWidth={2} aria-hidden="true" />
+                      <MapPin className="w-4 h-4 shrink-0 text-[var(--tone-cyan-fg)]" strokeWidth={2} aria-hidden="true" />
                       <span className={`font-heading text-base sm:text-lg font-bold truncate ${neTextClass}`}>
                         {neName}
                       </span>

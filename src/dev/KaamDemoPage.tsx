@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  CirclePlus,
   Clock,
   Edit3,
   ExternalLink,
@@ -19,13 +20,19 @@ import {
   MoreHorizontal,
   Phone,
   Plus,
-  PlusCircle,
   Settings,
   ShieldAlert,
   ShieldCheck,
   Store,
   Users,
 } from 'lucide-react';
+import { IconPod } from '../components/ui/icon-pod';
+import {
+  ALL_ICON_LOOKS,
+  ALL_ICON_TONES,
+  ICON_REGISTRY,
+  ICON_REGISTRY_KEYS,
+} from '../lib/iconTones';
 import { Button } from '../components/ui/button';
 import { Chip } from '../components/ui/chip';
 import { Input } from '../components/ui/input';
@@ -232,13 +239,99 @@ export function KaamDemoPage() {
   return (
     <div className="page-container py-7 sm:py-10 space-y-10 max-w-4xl mx-auto">
       <div className="rounded-xl border border-primary-line bg-primary-soft px-4 py-3 text-sm text-primary-dark font-semibold">
-        DEV PREVIEW: Kaam UI Presentation Demo (Mock Data)
+        DEV PREVIEW: Unified Icon System &amp; Kaam UI Presentation Demo (Mock Data · Tree-Shaken in Production)
       </div>
+
+      {/* 00. Unified Icon System Showcase (20 Registry Keys x 3 Looks, Light + Dark) */}
+      <section className="space-y-5">
+        <div className="space-y-1">
+          <h2 className="font-heading text-lg font-bold text-primary-dark">
+            ००. Unified Icon System (20 Registry Keys × 3 Looks · Light &amp; Dark)
+          </h2>
+          <p className="text-xs sm:text-sm text-muted">
+            Looks: <code>soft</code>, <code>glass</code> (duotone fill + SVG drop-shadow), <code>gem</code> (gradient pill, max 6/screen). Tones: 7 semantic hues.
+          </p>
+        </div>
+
+        {(['light', 'dark'] as const).map((surfaceMode) => (
+          <div
+            key={surfaceMode}
+            className={
+              surfaceMode === 'dark'
+                ? 'dark rounded-2xl border border-white/15 bg-[#0B0F1A] text-[#F1F5FF] p-4 sm:p-5 space-y-5'
+                : 'rounded-2xl border border-primary-line bg-surface text-ink p-4 sm:p-5 space-y-5'
+            }
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-heading text-sm font-bold uppercase tracking-wide">
+                {surfaceMode === 'dark' ? 'Dark Surface (#0B0F1A)' : 'Light Surface (#FFFFFF)'}
+              </span>
+              <span className="text-xs text-muted">7 Tones × 3 Looks + 20 Registry Keys</span>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2.5">
+              {ALL_ICON_TONES.map((tone) => (
+                <div
+                  key={tone}
+                  className="rounded-xl border border-primary-line/70 p-2.5 flex flex-col items-center gap-2 text-center"
+                >
+                  <div className="flex items-center gap-1.5">
+                    {ALL_ICON_LOOKS.map((look) => (
+                      <IconPod
+                        key={look}
+                        tone={tone}
+                        look={look}
+                        size="sm"
+                        icon={ICON_REGISTRY.jobs.icon}
+                        title={`${tone} · ${look}`}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-[11px] font-semibold capitalize">{tone}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {ICON_REGISTRY_KEYS.map((key) => {
+                const entry = ICON_REGISTRY[key];
+                return (
+                  <div
+                    key={key}
+                    className="rounded-xl border border-primary-line/70 px-3 py-2.5 flex items-center justify-between gap-2.5"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold truncate">
+                        <code>{key}</code> · <span className="text-muted font-medium">{entry.tone}</span>
+                      </p>
+                      <p className="text-[11px] text-muted truncate">{entry.label}</p>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {ALL_ICON_LOOKS.map((look) => (
+                        <IconPod
+                          key={look}
+                          registryKey={key}
+                          tone={entry.tone}
+                          look={look}
+                          size="sm"
+                          duotone={entry.duotone}
+                          icon={entry.icon}
+                          title={`${key} (${look})`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </section>
 
       {/* 0A. Dhaka Heroes & 5 Tone Cards */}
       <section className="space-y-4">
         <h2 className="font-heading text-lg font-bold text-primary-dark">
-          ०क. Dhaka Heroes &amp; Five Tone Cards
+          ०क. Dhaka Heroes &amp; Semantic Tone Cards
         </h2>
 
         <KaamHero
@@ -291,7 +384,7 @@ export function KaamDemoPage() {
                 tone: 'blue' as KaamTone,
                 label: 'Blue · Post / Call',
                 title: 'जागिर पोस्ट',
-                icon: PlusCircle,
+                icon: CirclePlus,
               },
               {
                 tone: 'cyan' as KaamTone,
@@ -301,14 +394,14 @@ export function KaamDemoPage() {
               },
               {
                 tone: 'amber' as KaamTone,
-                label: 'Amber · Register / Interest',
-                title: 'व्यवसाय / इच्छुक',
+                label: 'Amber · Register / Users',
+                title: 'व्यवसाय / कामदार',
                 icon: Store,
               },
               {
-                tone: 'coral' as KaamTone,
-                label: 'Coral · Categories',
-                title: 'कामको प्रकार',
+                tone: 'rose' as KaamTone,
+                label: 'Rose · Safety / Interest',
+                title: 'सुरक्षा / इच्छुक',
                 icon: HandHeart,
               },
               {
@@ -413,7 +506,7 @@ export function KaamDemoPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-stretch">
           <div className="md:col-span-2 rounded-2xl border border-primary-line bg-surface tone-card-blue px-4 py-4 sm:px-5 sm:py-5 min-h-[82px] flex flex-row items-center justify-between gap-3 sm:gap-4">
             <div className="flex flex-row items-center gap-3.5 min-w-0 flex-1">
-              <ToneIcon tone="blue" icon={PlusCircle} />
+              <ToneIcon look="gem" tone="blue" icon={CirclePlus} />
               <div className="min-w-0 space-y-0.5">
                 <h3 className="font-nepali text-base sm:text-lg font-bold text-navy leading-[1.35] truncate sm:whitespace-normal">
                   जागिर पोस्ट गर्नुहोस्
@@ -430,7 +523,7 @@ export function KaamDemoPage() {
 
           <div className="rounded-2xl border border-primary-line bg-surface tone-card-amber px-4 py-3.5 min-h-[72px] flex flex-row items-center justify-between gap-3">
             <div className="flex flex-row items-center gap-3 min-w-0 flex-1">
-              <ToneIcon tone="amber" icon={Store} />
+              <ToneIcon look="gem" tone="amber" icon={Store} />
               <div className="min-w-0 space-y-0.5">
                 <h3 className="font-nepali text-[15px] sm:text-base font-bold text-navy leading-[1.35] truncate">
                   {hubState === 'signedOut' ? 'व्यवसाय दर्ता गर्नुहोस्' : 'विवरण बदल्नुहोस्'}
@@ -455,7 +548,7 @@ export function KaamDemoPage() {
 
           <div className="rounded-2xl border border-primary-line bg-surface tone-card-cyan px-4 py-3.5 min-h-[72px] flex flex-row items-center justify-between gap-3">
             <div className="flex flex-row items-center gap-3 min-w-0 flex-1">
-              <ToneIcon tone="cyan" icon={LayoutDashboard} />
+              <ToneIcon look="gem" tone="cyan" icon={LayoutDashboard} />
               <div className="min-w-0 space-y-0.5">
                 <h3 className="font-nepali text-[15px] sm:text-base font-bold text-navy leading-[1.35] truncate">
                   ड्यासबोर्ड

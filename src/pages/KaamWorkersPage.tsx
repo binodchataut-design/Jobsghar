@@ -660,7 +660,7 @@ export function KaamWorkersPage({
                       <div className="space-y-1.5 text-sm text-ink">
                         <div className="flex items-start gap-2">
                           <MapPin
-                            className="w-4 h-4 text-muted shrink-0 mt-0.5"
+                            className="w-4 h-4 text-[var(--tone-cyan-fg)] shrink-0 mt-0.5"
                             aria-hidden="true"
                           />
                           <span>
@@ -670,7 +670,7 @@ export function KaamWorkersPage({
                         </div>
                         <div className="flex items-center gap-2">
                           <Banknote
-                            className="w-4 h-4 text-primary shrink-0"
+                            className="w-4 h-4 text-[var(--tone-green-fg)] shrink-0"
                             aria-hidden="true"
                           />
                           <span className="font-semibold text-primary">{formatPay(worker)}</span>

@@ -1,13 +1,40 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { ArrowRight, Megaphone, Menu, PlusCircle, X } from 'lucide-react';
+import {
+  ArrowRight,
+  Briefcase,
+  CirclePlus,
+  FileText,
+  Home,
+  Landmark,
+  Megaphone,
+  Menu,
+  ShieldCheck,
+  Wrench,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 import type { JobCategory, SiteSettings } from '../types/portal';
 import { ANNOUNCEMENT_COLOR_STYLES, mergeSiteSettings } from '../lib/siteDefaults';
 import { Link, useRouter } from '../lib/router';
 import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
 import { getPrimaryNavItems, type PrimaryNavKey } from '../lib/navConfig';
+import type { IconTone } from '../lib/iconTones';
+import { IconPod } from './ui/icon-pod';
 import { LanguageSwitch } from './LanguageSwitch';
 import { ThemeToggle } from './ThemeToggle';
 import { DhakaZigzagBorder } from './DhakaPattern';
+
+const NAV_ITEM_ICON: Record<
+  PrimaryNavKey,
+  { icon: LucideIcon; tone: IconTone; colorClass: string }
+> = {
+  home: { icon: Home, tone: 'blue', colorClass: 'text-[var(--tone-blue-fg)]' },
+  jobs: { icon: Briefcase, tone: 'blue', colorClass: 'text-[var(--tone-blue-fg)]' },
+  kaam: { icon: Wrench, tone: 'amber', colorClass: 'text-[var(--tone-amber-fg)]' },
+  business: { icon: Landmark, tone: 'green', colorClass: 'text-[var(--tone-green-fg)]' },
+  guides: { icon: ShieldCheck, tone: 'rose', colorClass: 'text-[var(--tone-rose-fg)]' },
+  freeCv: { icon: FileText, tone: 'violet', colorClass: 'text-[var(--tone-violet-fg)]' },
+};
 
 const KaamRoleChooser = lazy(() => import('./kaam/KaamRoleChooser'));
 
@@ -246,6 +273,15 @@ export function Navbar({
             {desktopItems.map((item) => {
               const active = isActive(item.to, item.key);
               const label = getLabel(item.key);
+              const navMeta = NAV_ITEM_ICON[item.key];
+              const NavIcon = navMeta.icon;
+              const navIconEl = (
+                <NavIcon
+                  className={`w-4 h-4 shrink-0 ${navMeta.colorClass}`}
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              );
 
               if (item.highlight === 'freeCv') {
                 return (
@@ -255,6 +291,7 @@ export function Navbar({
                     ariaCurrent={active ? 'page' : undefined}
                     className={navLinkClass(active)}
                   >
+                    {navIconEl}
                     <span>{label}</span>
                     <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-primary-soft border border-primary-line text-[10.5px] font-semibold text-primary-text leading-none">
                       {copy.freeBadge}
@@ -272,6 +309,7 @@ export function Navbar({
                       ariaCurrent={active ? 'page' : undefined}
                       className={navLinkClass(active)}
                     >
+                      {navIconEl}
                       <span>{label}</span>
                     </Link>
                     <div
@@ -295,7 +333,8 @@ export function Navbar({
                       ariaCurrent={active ? 'page' : undefined}
                       className={navLinkClass(active)}
                     >
-                      {label}
+                      {navIconEl}
+                      <span>{label}</span>
                     </Link>
                     <div
                       role="note"
@@ -317,7 +356,8 @@ export function Navbar({
                   ariaCurrent={active ? 'page' : undefined}
                   className={navLinkClass(active)}
                 >
-                  {label}
+                  {navIconEl}
+                  <span>{label}</span>
                 </Link>
               );
             })}
@@ -338,7 +378,7 @@ export function Navbar({
                 isActive('/post-job') ? 'ring-2 ring-primary/30' : ''
               }`}
             >
-              <PlusCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+              <CirclePlus className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
               <span>{copy.postJob}</span>
             </Link>
 
@@ -373,6 +413,7 @@ export function Navbar({
               {mobileItems.map((item) => {
                 const active = isActive(item.to, item.key);
                 const label = getLabel(item.key);
+                const navMeta = NAV_ITEM_ICON[item.key];
                 return (
                   <Link
                     key={item.to}
@@ -381,30 +422,33 @@ export function Navbar({
                     onClick={(e) =>
                       item.key === 'kaam' ? handleKaamNavClick(e, true) : setMobileOpen(false)
                     }
-                    className={`flex flex-col justify-center min-h-[48px] px-3.5 py-2.5 rounded-xl text-[15px] leading-[1.45] transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
+                    className={`flex items-center gap-3 min-h-[48px] px-3.5 py-2.5 rounded-xl text-[15px] leading-[1.45] transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
                       active
                         ? 'bg-primary-soft text-primary-text font-semibold border-l-[3px] border-primary dark:border-[#7EB6FF]'
                         : 'text-navy font-medium hover:bg-primary-soft/60'
                     }`}
                   >
-                    <span className="inline-flex items-center gap-2">
-                      <span>{label}</span>
-                      {item.highlight === 'freeCv' && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-primary-soft border border-primary-line text-[11px] font-semibold text-primary-text leading-none">
-                          {copy.freeBadge}
+                    <IconPod size="sm" look="soft" tone={navMeta.tone} icon={navMeta.icon} />
+                    <span className="min-w-0 flex-1">
+                      <span className="inline-flex items-center gap-2">
+                        <span>{label}</span>
+                        {item.highlight === 'freeCv' && (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-primary-soft border border-primary-line text-[11px] font-semibold text-primary-text leading-none">
+                            {copy.freeBadge}
+                          </span>
+                        )}
+                      </span>
+                      {item.key === 'kaam' && (
+                        <span className="block text-xs font-normal text-muted leading-[1.45] mt-0.5">
+                          {copy.kaamHelper}
+                        </span>
+                      )}
+                      {item.key === 'business' && (
+                        <span className="block text-xs font-normal text-muted leading-[1.45] mt-0.5">
+                          {copy.businessHelper}
                         </span>
                       )}
                     </span>
-                    {item.key === 'kaam' && (
-                      <span className="text-xs font-normal text-muted leading-[1.45] mt-0.5">
-                        {copy.kaamHelper}
-                      </span>
-                    )}
-                    {item.key === 'business' && (
-                      <span className="text-xs font-normal text-muted leading-[1.45] mt-0.5">
-                        {copy.businessHelper}
-                      </span>
-                    )}
                   </Link>
                 );
               })}
@@ -417,7 +461,7 @@ export function Navbar({
               onClick={() => setMobileOpen(false)}
               className="btn-accent w-full min-h-[48px] px-4 text-[15px]"
             >
-              <PlusCircle className="w-4 h-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+              <CirclePlus className="w-4 h-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
               <span>{copy.postJob}</span>
             </Link>
 

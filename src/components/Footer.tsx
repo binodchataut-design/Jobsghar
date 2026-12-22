@@ -15,7 +15,14 @@ import {
   translateTenderSector,
   useSiteLanguage,
 } from '../lib/i18n';
-import { FileText, PlusCircle, ShieldCheck } from 'lucide-react';
+import {
+  Briefcase,
+  CirclePlus,
+  FileText,
+  Landmark,
+  ShieldCheck,
+  Wrench,
+} from 'lucide-react';
 import { LanguageSwitch } from './LanguageSwitch';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -134,7 +141,7 @@ export function Footer({
               <p className="text-sm text-[#B8C6DC] leading-relaxed">{copy.tagline}</p>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="glass-dark inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium text-white/90">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#7EB6FF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#F9A8D4] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>{lang === 'ne' ? 'कामदारलाई सधैँ निःशुल्क' : 'Always free for job seekers'}</span>
                 </span>
               </div>
@@ -145,14 +152,14 @@ export function Footer({
                 to="/post-job"
                 className="btn-primary !min-h-[42px] !rounded-xl px-4 text-xs sm:text-sm font-semibold"
               >
-                <PlusCircle className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                <CirclePlus className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
                 <span>{copy.postJob}</span>
               </Link>
               <Link
                 to="/resume-builder"
                 className="glass-dark inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white hover:bg-white/10 transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
               >
-                <FileText className="w-4 h-4 text-[#7EB6FF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <FileText className="w-4 h-4 text-[#C4B5FD] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>{copy.resumeBuilder}</span>
               </Link>
             </div>
@@ -169,41 +176,46 @@ export function Footer({
                 <li>
                   <Link
                     to="/jobs"
-                    className="inline-flex items-center text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                    className="inline-flex items-center gap-2 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
-                    {copy.jobs}
+                    <Briefcase className="w-3.5 h-3.5 text-[#93C5FD] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    <span>{copy.jobs}</span>
                   </Link>
                 </li>
                 <li>
                   <Link
                     to="/kaam"
-                    className="inline-flex items-center text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                    className="inline-flex items-center gap-2 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
-                    {copy.kaam}
+                    <Wrench className="w-3.5 h-3.5 text-[#FDBA74] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    <span>{copy.kaam}</span>
                   </Link>
                 </li>
                 <li>
                   <Link
                     to="/tenders"
-                    className="inline-flex items-center text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                    className="inline-flex items-center gap-2 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
-                    {copy.tenders}
+                    <Landmark className="w-3.5 h-3.5 text-[#6EE7B7] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    <span>{copy.tenders}</span>
                   </Link>
                 </li>
                 <li>
                   <Link
                     to="/resume-builder"
-                    className="inline-flex items-center text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                    className="inline-flex items-center gap-2 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
-                    {copy.resumeBuilder}
+                    <FileText className="w-3.5 h-3.5 text-[#C4B5FD] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    <span>{copy.resumeBuilder}</span>
                   </Link>
                 </li>
                 <li>
                   <Link
                     to="/blog"
-                    className="inline-flex items-center text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                    className="inline-flex items-center gap-2 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
-                    {copy.blog}
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#F9A8D4] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    <span>{copy.blog}</span>
                   </Link>
                 </li>
               </ul>
@@ -275,9 +287,10 @@ export function Footer({
                 <li>
                   <Link
                     to="/safety"
-                    className="inline-flex items-center text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                    className="inline-flex items-center gap-2 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
-                    {lang === 'ne' ? 'ठगीबाट बच्नुहोस्' : 'Avoid job scams'}
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#F9A8D4] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    <span>{lang === 'ne' ? 'ठगीबाट बच्नुहोस्' : 'Avoid job scams'}</span>
                   </Link>
                 </li>
               </ul>

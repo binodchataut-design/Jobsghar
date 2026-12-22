@@ -230,7 +230,7 @@ export function KaamDistrictPage({
                   className="flex flex-col justify-between gap-1 min-h-[64px] px-3.5 py-2.5 rounded-xl bg-surface border border-primary-line hover:border-primary hover:bg-primary-soft/40 transition-colors min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <span className="flex items-center gap-1.5 text-sm font-bold text-primary-text truncate">
-                    <MapPin className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
+                    <MapPin className="w-3.5 h-3.5 text-[var(--tone-cyan-fg)] shrink-0" aria-hidden="true" />
                     <span className={`truncate ${neTextClass}`}>{label}</span>
                   </span>
                   <span className={`text-xs font-semibold text-muted tabular-nums pl-5 ${neTextClass}`}>

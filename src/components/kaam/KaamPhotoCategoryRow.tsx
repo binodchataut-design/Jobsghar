@@ -34,7 +34,7 @@ export function KaamPhotoCategoryRow({
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <ToneIcon tone="coral" size="sm" icon={LayoutGrid} />
+          <ToneIcon tone="rose" look="glass" size="sm" icon={LayoutGrid} />
           <h2 className={`text-lg sm:text-xl font-bold text-navy ${neTextClass}`}>
             {seekerHub.categoriesHeading}
           </h2>
