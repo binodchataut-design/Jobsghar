@@ -211,7 +211,7 @@ export function KaamRoleChooser({
       initial={reduced ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: reduced ? 0 : 0.16, ease: 'easeOut' }}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#00015E]/35 dark:bg-black/60"
+      className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#00015E]/35 dark:bg-black/60"
       onClick={(e: React.MouseEvent<HTMLDivElement>) => {
         if (e.target === e.currentTarget) {
           handleDismiss();
@@ -227,7 +227,7 @@ export function KaamRoleChooser({
         initial={reduced ? false : { opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: reduced ? 0 : 0.18, ease: [0.16, 1, 0.3, 1] }}
-        className="glass w-full sm:max-w-[460px] rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 focus:outline-none max-h-[92dvh] overflow-y-auto"
+        className="glass w-full sm:max-w-[460px] rounded-t-2xl sm:rounded-2xl px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6 focus:outline-none max-h-[92dvh] overflow-y-auto"
       >
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="min-w-0">

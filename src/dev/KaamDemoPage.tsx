@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  ArrowRight,
   Briefcase,
   Check,
   ChevronDown,
@@ -7,14 +8,18 @@ import {
   Edit3,
   ExternalLink,
   HandHeart,
+  LayoutDashboard,
   Lock,
+  LogOut,
   MessageCircle,
   MoreHorizontal,
   Phone,
   Plus,
+  PlusCircle,
   Settings,
   ShieldAlert,
   ShieldCheck,
+  Store,
   Users,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -84,13 +89,159 @@ export function KaamDemoPage() {
   const [selectedExp, setSelectedExp] = useState('1_3y');
   const [payType, setPayType] = useState<'daily' | 'monthly'>('monthly');
 
+  const [hubState, setHubState] = useState<'signedOut' | 'unverified' | 'verified'>('signedOut');
+
   const newCount = interests.filter((i) => i.status === 'new').length;
 
   return (
-    <div className="page-container py-7 sm:py-10 space-y-10 max-w-3xl mx-auto">
+    <div className="page-container py-7 sm:py-10 space-y-10 max-w-4xl mx-auto">
       <div className="rounded-xl border border-primary-line bg-primary-soft px-4 py-3 text-sm text-primary-dark font-semibold">
         DEV PREVIEW: Kaam UI Presentation Demo (Mock Data)
       </div>
+
+      {/* 0. Employer Hub (/kaam/employer) States */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-heading text-lg font-bold text-primary-dark">
+            ०. Employer Hub (/kaam/employer) States
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                { key: 'signedOut', label: 'Signed out' },
+                { key: 'unverified', label: 'Signed in · Unverified' },
+                { key: 'verified', label: 'Signed in · Verified' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.key}
+                type="button"
+                onClick={() => setHubState(opt.key)}
+                className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${
+                  hubState === opt.key
+                    ? 'bg-primary border-primary text-white'
+                    : 'bg-surface border-primary-line text-navy hover:bg-primary-soft'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-2xl bg-primary-dark text-white px-5 py-6 sm:px-7 border border-primary/20 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div className="space-y-1">
+            <h3 className="font-nepali text-2xl font-extrabold text-white leading-[1.4]">
+              कामदार चाहिएको छ?
+            </h3>
+            <p className="text-sm text-white/85">Hiring workers?</p>
+          </div>
+          <span className="text-sm font-semibold text-white/95 underline underline-offset-4 font-nepali">
+            म काम खोज्दैछु →
+          </span>
+        </div>
+
+        {hubState !== 'signedOut' && (
+          <div className="rounded-2xl border border-primary-line bg-surface p-5 space-y-3">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="font-heading text-lg font-bold text-navy">
+                    {hubState === 'verified'
+                      ? 'हिमालयन मःम र भान्सा घर'
+                      : 'नयाँ काठमाडौँ किराना पसल'}
+                  </h3>
+                  <StatusChip
+                    tone={hubState === 'verified' ? 'verified' : 'pending'}
+                    label={hubState === 'verified' ? 'PAN प्रमाणित' : 'PAN जाँचमा'}
+                  />
+                </div>
+                <p className="text-xs sm:text-sm text-muted tabular-nums">
+                  {hubState === 'verified'
+                    ? '98••••••22 · राम बहादुर · काठमाडौँ'
+                    : '98••••••11 · सुनिता श्रेष्ठ · ललितपुर'}
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 min-h-[48px] px-4 py-2 rounded-xl border border-primary-line text-xs font-semibold text-primary-text">
+                <LogOut size={20} strokeWidth={1.75} aria-hidden="true" />
+                <span>लगआउट</span>
+              </span>
+            </div>
+            {hubState === 'unverified' && (
+              <p className="text-xs text-[#9A5B00] bg-[#FEF7E8] border border-[#F5A623]/40 rounded-xl px-3.5 py-2 leading-[1.5]">
+                तपाईंको PAN जाँच हुँदैछ। प्रमाणित भएपछि तपाईंको जागिर तुरुन्तै प्रकाशित हुनेछ।
+              </p>
+            )}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+          <div className="rounded-2xl border border-primary-line bg-surface p-5 flex flex-col justify-between gap-4">
+            <div className="space-y-2.5">
+              <div className="w-11 h-11 rounded-xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center">
+                <PlusCircle size={20} strokeWidth={1.75} aria-hidden="true" />
+              </div>
+              <h3 className="font-nepali text-lg font-bold text-navy leading-[1.4]">
+                जागिर पोस्ट गर्नुहोस्
+              </h3>
+              <p className="font-nepali text-sm text-muted">२ मिनेटमा · निःशुल्क</p>
+            </div>
+            <span className="btn-accent min-h-[48px] w-full">
+              <span>जागिर पोस्ट गर्नुहोस्</span>
+              <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />
+            </span>
+          </div>
+
+          <div className="rounded-2xl border border-primary-line bg-surface p-5 flex flex-col justify-between gap-4">
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="w-11 h-11 rounded-xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center">
+                  <Store size={20} strokeWidth={1.75} aria-hidden="true" />
+                </div>
+                {hubState !== 'signedOut' && (
+                  <StatusChip
+                    tone={hubState === 'verified' ? 'verified' : 'pending'}
+                    label={hubState === 'verified' ? 'प्रमाणित' : 'जाँचमा'}
+                  />
+                )}
+              </div>
+              <h3 className="font-nepali text-lg font-bold text-navy leading-[1.4]">
+                व्यवसाय दर्ता गर्नुहोस्
+              </h3>
+              <p className="font-nepali text-sm text-muted">
+                {hubState === 'signedOut'
+                  ? '९ अंकको PAN सहित एकपटक दर्ता'
+                  : hubState === 'verified'
+                    ? 'PAN: 601234567'
+                    : 'PAN: 609876543'}
+              </p>
+            </div>
+            <span className="btn-secondary !min-h-[48px] w-full">
+              {hubState === 'signedOut' ? 'व्यवसाय दर्ता गर्नुहोस्' : 'विवरण बदल्नुहोस्'}
+            </span>
+          </div>
+
+          <div className="rounded-2xl border border-primary-line bg-surface p-5 flex flex-col justify-between gap-4">
+            <div className="space-y-2.5">
+              <div className="w-11 h-11 rounded-xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center">
+                <LayoutDashboard size={20} strokeWidth={1.75} aria-hidden="true" />
+              </div>
+              <h3 className="font-nepali text-lg font-bold text-navy leading-[1.4]">
+                ड्यासबोर्ड
+              </h3>
+              <p className="font-nepali text-sm text-muted tabular-nums">
+                {hubState === 'signedOut'
+                  ? 'मोबाइल नम्बर र पासवर्डले खोल्नुहोस्'
+                  : `जागिर ३ · नयाँ इच्छुक ${newCount}`}
+              </p>
+            </div>
+            <span className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full px-5 py-2.5 rounded-xl bg-primary text-on-primary text-sm font-bold">
+              <span>{hubState === 'signedOut' ? 'लगइन खोल्नुहोस्' : 'ड्यासबोर्ड खोल्नुहोस्'}</span>
+              <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />
+            </span>
+          </div>
+        </div>
+      </section>
 
       {/* 1. Employer Signed-in Header (Verified + Unverified) */}
       <section className="space-y-4">
