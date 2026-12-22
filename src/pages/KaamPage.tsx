@@ -6,6 +6,7 @@ import { Link, useRouter } from '../lib/router';
 import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
 import { useKaamRole } from '../components/kaam/KaamRoleChooser';
 import { KaamAccountStrip } from '../components/kaam/KaamAccountStrip';
+import { KaamHero } from '../components/kaam/KaamHero';
 import { KaamPhotoCategoryRow } from '../components/kaam/KaamPhotoCategoryRow';
 import { KaamJobsListSection } from '../components/kaam/KaamJobsListSection';
 
@@ -73,54 +74,34 @@ export function KaamPage({
           </span>
         </nav>
 
-        {/* 1. Navy Hero */}
-        <section className="relative overflow-hidden rounded-2xl bg-primary-dark text-white px-5 py-5 sm:px-7 sm:py-7 border border-primary/20">
-          <div className="relative flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-2.5 max-w-2xl">
-              <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-white/85">
-                <span className="w-2 h-2 rounded-full bg-white/80 shrink-0" aria-hidden="true" />
-                <span className={neTextClass}>{copy.eyebrow}</span>
-              </div>
-
-              <div className="space-y-0.5">
-                <h1 className="font-nepali text-2xl sm:text-3xl lg:text-[2.15rem] font-extrabold text-white leading-[1.4] tracking-normal">
-                  {seekerHub.heroTitleNe}
-                </h1>
-                <p className="text-sm sm:text-base font-medium text-white/85 leading-[1.4]">
-                  {seekerHub.heroTitleEn}
-                </p>
-              </div>
-
-              <p className="font-nepali text-sm sm:text-base text-white/95 leading-[1.55] tracking-normal">
-                {seekerHub.heroSub}
-              </p>
-
-              <div className="pt-1">
-                <button
-                  type="button"
-                  onClick={scrollToAllJobs}
-                  className={`btn-accent min-h-[48px] px-6 ${neTextClass}`}
-                >
-                  <span>{seekerHub.browseBtn}</span>
-                  <ArrowDown size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-
-            <Link
-              to="/kaam/employer"
-              onClick={(e) => {
-                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                e.preventDefault();
-                setRole('employer');
-                navigate('/kaam/employer');
-              }}
-              className="inline-flex items-center self-start sm:self-end min-h-[48px] -my-2 text-sm sm:text-base font-semibold text-white/95 hover:text-white underline underline-offset-4 shrink-0 rounded focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4"
+        {/* 1. Navy Hero with Dhaka Weave + Seeker Warm Glow */}
+        <KaamHero
+          variant="seeker"
+          eyebrow={copy.eyebrow}
+          titleNe={seekerHub.heroTitleNe}
+          titleEn={seekerHub.heroTitleEn}
+          subtitle={seekerHub.heroSub}
+          action={
+            <button
+              type="button"
+              onClick={scrollToAllJobs}
+              className={`btn-accent min-h-[48px] px-6 ${neTextClass}`}
             >
-              <span className={neTextClass}>{seekerHub.switchToEmployer}</span>
-            </Link>
-          </div>
-        </section>
+              <span>{seekerHub.browseBtn}</span>
+              <ArrowDown size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+            </button>
+          }
+          switchLink={{
+            to: '/kaam/employer',
+            label: seekerHub.switchToEmployer,
+            onClick: (e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
+              setRole('employer');
+              navigate('/kaam/employer');
+            },
+          }}
+        />
 
         {/* 2. Account Strip */}
         <KaamAccountStrip hasWorkerProfile={false} lang={lang} />

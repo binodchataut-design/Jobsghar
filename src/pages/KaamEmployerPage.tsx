@@ -38,6 +38,8 @@ import { isEmployerAccountUser } from '../lib/workerAccount';
 import { SITE_COPY, translateLocation, useSiteLanguage } from '../lib/i18n';
 import { Link, useRouter } from '../lib/router';
 import { StatusChip } from '../components/kaam/StatusChip';
+import { KaamHero } from '../components/kaam/KaamHero';
+import { ToneIcon } from '../components/kaam/ToneIcon';
 import { useKaamRole } from '../components/kaam/KaamRoleChooser';
 import { NepaliTypingPreview, NepaliTypingToggle } from '../components/NepaliTypingToggle';
 
@@ -344,38 +346,23 @@ export function KaamEmployerPage() {
       </nav>
 
       <div className="max-w-4xl mx-auto space-y-5">
-        {/* 1a. Navy Hero Strip (same style as /kaam hero, trimmed bottom spacing) */}
-        <section className="relative overflow-hidden rounded-2xl bg-primary-dark text-white px-5 py-4 sm:px-7 sm:py-5 border border-primary/20">
-          <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
-            <div className="space-y-1 max-w-xl">
-              <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-white/85">
-                <span className="w-2 h-2 rounded-full bg-white/80 shrink-0" aria-hidden="true" />
-                <span className={neTextClass}>{copy.eyebrow}</span>
-              </div>
-
-              <h1 className="font-nepali text-2xl sm:text-3xl lg:text-[2.1rem] font-extrabold text-white leading-[1.35] tracking-normal">
-                {hub.heroTitleNe}
-              </h1>
-
-              <p className="text-sm sm:text-base font-medium text-white/85 leading-[1.35]">
-                {hub.heroTitleEn}
-              </p>
-            </div>
-
-            <Link
-              to="/kaam"
-              onClick={(e) => {
-                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                e.preventDefault();
-                setRole('seeker');
-                navigate('/kaam');
-              }}
-              className="inline-flex items-center self-start sm:self-end min-h-[48px] -my-2 text-sm sm:text-base font-semibold text-white/95 hover:text-white underline underline-offset-4 shrink-0 rounded focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4"
-            >
-              <span className={neTextClass}>{hub.switchToSeeker}</span>
-            </Link>
-          </div>
-        </section>
+        {/* 1a. Navy Dhaka Hero (Employer cool cyan glow) */}
+        <KaamHero
+          variant="employer"
+          eyebrow={copy.eyebrow}
+          titleNe={hub.heroTitleNe}
+          titleEn={hub.heroTitleEn}
+          switchLink={{
+            to: '/kaam',
+            label: hub.switchToSeeker,
+            onClick: (e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
+              setRole('seeker');
+              navigate('/kaam');
+            },
+          }}
+        />
 
         {statusMessage && (
           <div
@@ -453,49 +440,45 @@ export function KaamEmployerPage() {
           )
         )}
 
-        {/* 1b. THREE compact action cards (72px horizontal rows on mobile, 3-col on md+) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 items-stretch">
-          {/* Card 1: Post a job (royal blue CTA; whole card tappable; only card with visible button) */}
+        {/* 1b. THREE toned action cards: prominent 2-col Post card (blue) + compact Register (amber) & Dashboard (cyan) rows */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-stretch">
+          {/* Card 1: Post a job (blue tone, spans 2 columns on md+, keeps royal-blue CTA button) */}
           <Link
             to="/kaam/post"
-            className="group rounded-2xl border border-primary-line bg-surface hover:border-primary/60 px-3.5 py-3 min-h-[72px] md:p-5 flex flex-row md:flex-col items-center md:items-stretch justify-between gap-3 md:gap-4 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+            className="md:col-span-2 group rounded-2xl border border-primary-line bg-surface tone-card-blue hover:border-primary/60 px-4 py-4 sm:px-5 sm:py-5 min-h-[82px] flex flex-row items-center justify-between gap-3 sm:gap-4 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
           >
-            <div className="flex flex-row md:flex-col items-center md:items-start gap-3 min-w-0 flex-1">
-              <div className="w-11 h-11 rounded-xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center shrink-0">
-                <PlusCircle size={20} strokeWidth={1.75} aria-hidden="true" />
-              </div>
-              <div className="min-w-0 space-y-0.5 md:space-y-1">
-                <h2 className={`text-[15px] sm:text-base md:text-lg font-bold text-navy truncate md:whitespace-normal ${neTextClass}`}>
+            <div className="flex flex-row items-center gap-3.5 min-w-0 flex-1">
+              <ToneIcon tone="blue" icon={PlusCircle} />
+              <div className="min-w-0 space-y-0.5">
+                <h2 className={`text-base sm:text-lg font-bold text-navy truncate sm:whitespace-normal ${neTextClass}`}>
                   {hub.cardPostTitle}
                 </h2>
-                <p className={`text-xs sm:text-sm text-muted truncate md:whitespace-normal ${neTextClass}`}>
+                <p className={`text-xs sm:text-sm text-muted truncate sm:whitespace-normal ${neTextClass}`}>
                   {hub.cardPostDesc}
                 </p>
               </div>
             </div>
 
-            <span className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3.5 md:px-5 py-2 rounded-xl bg-primary group-hover:bg-primary-hover text-on-primary text-xs sm:text-sm font-bold shrink-0 md:w-full whitespace-nowrap transition-colors">
+            <span className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 sm:px-5 py-2.5 rounded-xl bg-primary group-hover:bg-primary-hover text-on-primary text-xs sm:text-sm font-bold shrink-0 whitespace-nowrap transition-colors">
               <span className={`sm:hidden ${neTextClass}`}>{hub.cardPostBtnCompact}</span>
               <span className={`hidden sm:inline ${neTextClass}`}>{hub.cardPostBtn}</span>
               <ArrowRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
             </span>
           </Link>
 
-          {/* Card 2: Register / Business details (whole card tappable, no visible button) */}
+          {/* Card 2: Register / Business details (amber tone, compact row) */}
           {!user ? (
             <Link
               to="/kaam/post"
-              className="group rounded-2xl border border-primary-line bg-surface hover:border-primary/60 px-3.5 py-3 min-h-[72px] md:p-5 flex flex-row md:flex-col items-center md:items-stretch justify-between gap-3 md:gap-4 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              className="group rounded-2xl border border-primary-line bg-surface tone-card-amber hover:border-primary/60 px-4 py-3.5 min-h-[72px] flex flex-row items-center justify-between gap-3 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
-              <div className="flex flex-row md:flex-col items-center md:items-start gap-3 min-w-0 flex-1">
-                <div className="w-11 h-11 rounded-xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center shrink-0">
-                  <Store size={20} strokeWidth={1.75} aria-hidden="true" />
-                </div>
-                <div className="min-w-0 space-y-0.5 md:space-y-1">
-                  <h2 className={`text-[15px] sm:text-base md:text-lg font-bold text-navy truncate md:whitespace-normal ${neTextClass}`}>
+              <div className="flex flex-row items-center gap-3 min-w-0 flex-1">
+                <ToneIcon tone="amber" icon={Store} />
+                <div className="min-w-0 space-y-0.5">
+                  <h2 className={`text-[15px] sm:text-base font-bold text-navy truncate ${neTextClass}`}>
                     {hub.cardRegisterTitle}
                   </h2>
-                  <p className={`text-xs sm:text-sm text-muted truncate md:whitespace-normal ${neTextClass}`}>
+                  <p className={`text-xs sm:text-sm text-muted truncate ${neTextClass}`}>
                     {hub.cardRegisterSignedOutDesc}
                   </p>
                 </div>
@@ -503,7 +486,7 @@ export function KaamEmployerPage() {
               <ArrowRight
                 size={20}
                 strokeWidth={1.75}
-                className="text-primary shrink-0 md:self-end transition-transform group-hover:translate-x-0.5"
+                className="text-primary shrink-0 transition-transform group-hover:translate-x-0.5"
                 aria-hidden="true"
               />
             </Link>
@@ -525,37 +508,23 @@ export function KaamEmployerPage() {
                   scrollAndFocusElement('employer-profile-form', 'employer-business-name');
                 }
               }}
-              className="group text-left w-full rounded-2xl border border-primary-line bg-surface hover:border-primary/60 px-3.5 py-3 min-h-[72px] md:p-5 flex flex-row md:flex-col items-center md:items-stretch justify-between gap-3 md:gap-4 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              className="group text-left w-full rounded-2xl border border-primary-line bg-surface tone-card-amber hover:border-primary/60 px-4 py-3.5 min-h-[72px] flex flex-row items-center justify-between gap-3 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
-              <div className="flex flex-row md:flex-col items-center md:items-stretch gap-3 min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2 shrink-0">
-                  <div className="w-11 h-11 rounded-xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center shrink-0">
-                    <Store size={20} strokeWidth={1.75} aria-hidden="true" />
-                  </div>
-                  {profile && (
-                    <span className="hidden md:inline-flex">
+              <div className="flex flex-row items-center gap-3 min-w-0 flex-1">
+                <ToneIcon tone="amber" icon={Store} />
+                <div className="min-w-0 space-y-0.5 flex-1">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <h2 className={`text-[15px] sm:text-base font-bold text-navy truncate ${neTextClass}`}>
+                      {profile ? hub.cardEditBtn : hub.cardRegisterTitle}
+                    </h2>
+                    {profile && (
                       <StatusChip
                         tone={profile.verified ? 'verified' : 'pending'}
                         label={profile.verified ? hub.chipVerified : hub.chipPending}
                       />
-                    </span>
-                  )}
-                </div>
-                <div className="min-w-0 space-y-0.5 md:space-y-1">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <h2 className={`text-[15px] sm:text-base md:text-lg font-bold text-navy truncate md:whitespace-normal ${neTextClass}`}>
-                      {profile ? hub.cardEditBtn : hub.cardRegisterTitle}
-                    </h2>
-                    {profile && (
-                      <span className="md:hidden shrink-0">
-                        <StatusChip
-                          tone={profile.verified ? 'verified' : 'pending'}
-                          label={profile.verified ? hub.chipVerified : hub.chipPending}
-                        />
-                      </span>
                     )}
                   </div>
-                  <p className={`text-xs sm:text-sm text-muted truncate md:whitespace-normal ${neTextClass}`}>
+                  <p className={`text-xs sm:text-sm text-muted truncate ${neTextClass}`}>
                     {profile ? `PAN: ${profile.panNumber}` : hub.cardRegisterSignedOutDesc}
                   </p>
                 </div>
@@ -563,27 +532,25 @@ export function KaamEmployerPage() {
               <ArrowRight
                 size={20}
                 strokeWidth={1.75}
-                className="text-primary shrink-0 md:self-end transition-transform group-hover:translate-x-0.5"
+                className="text-primary shrink-0 transition-transform group-hover:translate-x-0.5"
                 aria-hidden="true"
               />
             </button>
           )}
 
-          {/* Card 3: Dashboard (whole card tappable, no visible button, no extra Firestore query) */}
+          {/* Card 3: Dashboard (cyan tone, compact row) */}
           {user ? (
             <Link
               to="/kaam/employer/jobs"
-              className="group rounded-2xl border border-primary-line bg-surface hover:border-primary/60 px-3.5 py-3 min-h-[72px] md:p-5 flex flex-row md:flex-col items-center md:items-stretch justify-between gap-3 md:gap-4 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              className="group rounded-2xl border border-primary-line bg-surface tone-card-cyan hover:border-primary/60 px-4 py-3.5 min-h-[72px] flex flex-row items-center justify-between gap-3 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
-              <div className="flex flex-row md:flex-col items-center md:items-start gap-3 min-w-0 flex-1">
-                <div className="w-11 h-11 rounded-xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center shrink-0">
-                  <LayoutDashboard size={20} strokeWidth={1.75} aria-hidden="true" />
-                </div>
-                <div className="min-w-0 space-y-0.5 md:space-y-1">
-                  <h2 className={`text-[15px] sm:text-base md:text-lg font-bold text-navy truncate md:whitespace-normal ${neTextClass}`}>
+              <div className="flex flex-row items-center gap-3 min-w-0 flex-1">
+                <ToneIcon tone="cyan" icon={LayoutDashboard} />
+                <div className="min-w-0 space-y-0.5">
+                  <h2 className={`text-[15px] sm:text-base font-bold text-navy truncate ${neTextClass}`}>
                     {hub.cardDashboardTitle}
                   </h2>
-                  <p className={`text-xs sm:text-sm text-muted truncate md:whitespace-normal ${neTextClass}`}>
+                  <p className={`text-xs sm:text-sm text-muted truncate ${neTextClass}`}>
                     {hub.cardDashboardSignedInDesc}
                   </p>
                 </div>
@@ -591,7 +558,7 @@ export function KaamEmployerPage() {
               <ArrowRight
                 size={20}
                 strokeWidth={1.75}
-                className="text-primary shrink-0 md:self-end transition-transform group-hover:translate-x-0.5"
+                className="text-primary shrink-0 transition-transform group-hover:translate-x-0.5"
                 aria-hidden="true"
               />
             </Link>
@@ -599,17 +566,15 @@ export function KaamEmployerPage() {
             <button
               type="button"
               onClick={() => scrollAndFocusElement('employer-login-panel', 'employer-manage-phone')}
-              className="group text-left w-full rounded-2xl border border-primary-line bg-surface hover:border-primary/60 px-3.5 py-3 min-h-[72px] md:p-5 flex flex-row md:flex-col items-center md:items-stretch justify-between gap-3 md:gap-4 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              className="group text-left w-full rounded-2xl border border-primary-line bg-surface tone-card-cyan hover:border-primary/60 px-4 py-3.5 min-h-[72px] flex flex-row items-center justify-between gap-3 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
-              <div className="flex flex-row md:flex-col items-center md:items-start gap-3 min-w-0 flex-1">
-                <div className="w-11 h-11 rounded-xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center shrink-0">
-                  <LayoutDashboard size={20} strokeWidth={1.75} aria-hidden="true" />
-                </div>
-                <div className="min-w-0 space-y-0.5 md:space-y-1">
-                  <h2 className={`text-[15px] sm:text-base md:text-lg font-bold text-navy truncate md:whitespace-normal ${neTextClass}`}>
+              <div className="flex flex-row items-center gap-3 min-w-0 flex-1">
+                <ToneIcon tone="cyan" icon={LayoutDashboard} />
+                <div className="min-w-0 space-y-0.5">
+                  <h2 className={`text-[15px] sm:text-base font-bold text-navy truncate ${neTextClass}`}>
                     {hub.cardDashboardTitle}
                   </h2>
-                  <p className={`text-xs sm:text-sm text-muted truncate md:whitespace-normal ${neTextClass}`}>
+                  <p className={`text-xs sm:text-sm text-muted truncate ${neTextClass}`}>
                     {hub.cardDashboardSignedOutDesc}
                   </p>
                 </div>
@@ -617,7 +582,7 @@ export function KaamEmployerPage() {
               <ArrowRight
                 size={20}
                 strokeWidth={1.75}
-                className="text-primary shrink-0 md:self-end transition-transform group-hover:translate-x-0.5"
+                className="text-primary shrink-0 transition-transform group-hover:translate-x-0.5"
                 aria-hidden="true"
               />
             </button>
@@ -855,13 +820,12 @@ export function KaamEmployerPage() {
               </div>
             )}
 
-            {/* 1c. Signed-out Login & Register Panels laid out as one calm section */}
+            {/* 1c. Lighter Signed-out Login Panel (thin divider, no heavy outer box) */}
             {!user && (
               <section
                 id="employer-auth-section"
-                className="rounded-2xl border border-primary-line bg-surface p-5 sm:p-6 space-y-6"
+                className="pt-5 border-t border-primary-line space-y-4"
               >
-                {/* Existing Login Panel */}
                 <div id="employer-login-panel" className="space-y-4 scroll-mt-20">
                   <div className="space-y-1">
                     <h2 className={`text-lg font-bold text-navy ${neTextClass}`}>
@@ -887,7 +851,7 @@ export function KaamEmployerPage() {
                             setLoginPhone(digits);
                           }}
                           placeholder={copy.phonePlaceholder}
-                          className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus:bg-surface focus:border-primary focus:outline-none text-sm sm:text-base text-ink tabular-nums"
+                          className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-surface border border-primary-line focus:border-primary focus:outline-none text-sm sm:text-base text-ink tabular-nums"
                         />
                         {loginPhone.trim().length > 0 && !isLikelyNepalMobile(loginPhone) && (
                           <p className="text-xs text-[#9A5B00] leading-[1.45]">{common.nepalMobileSoftHint}</p>
@@ -902,7 +866,7 @@ export function KaamEmployerPage() {
                             type={showLoginPassword ? 'text' : 'password'}
                             value={loginPassword}
                             onChange={(e) => setLoginPassword(e.target.value)}
-                            className="w-full min-h-[48px] pl-4 pr-12 py-2.5 rounded-xl bg-primary-soft border border-primary-line focus:bg-surface focus:border-primary focus:outline-none text-sm sm:text-base text-ink"
+                            className="w-full min-h-[48px] pl-4 pr-12 py-2.5 rounded-xl bg-surface border border-primary-line focus:border-primary focus:outline-none text-sm sm:text-base text-ink"
                           />
                           <button
                             type="button"
@@ -953,7 +917,7 @@ export function KaamEmployerPage() {
                     )}
                   </form>
 
-                  <div className="pt-3 border-t border-primary-line">
+                  <div className="pt-1">
                     <Link
                       to="/kaam/post"
                       className="inline-flex items-center gap-1.5 min-h-[48px] text-xs sm:text-sm font-semibold text-primary-text hover:underline"
@@ -968,14 +932,22 @@ export function KaamEmployerPage() {
           </>
         )}
 
-        {/* 1c. Calm 3-Step Row + ONE Trust Line */}
-        <div className="space-y-3">
-          <div className="rounded-2xl border border-primary-line bg-surface px-4 py-4 sm:px-6">
-            <ol className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-              {steps.map((stepLabel, idx) => (
+        {/* 1c. Lighter 3-Step Row (thin divider, blue / amber / cyan step dots) + ONE Trust Line */}
+        <div className="pt-5 border-t border-primary-line space-y-4">
+          <ol className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+            {steps.map((stepLabel, idx) => {
+              const dotClass =
+                idx === 0
+                  ? 'tone-tile-blue'
+                  : idx === 1
+                    ? 'tone-tile-amber'
+                    : 'tone-tile-cyan';
+              return (
                 <React.Fragment key={stepLabel}>
                   <li className="flex items-center gap-2.5 min-w-0">
-                    <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-primary-soft border border-primary-line text-xs font-bold text-primary-text shrink-0">
+                    <span
+                      className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold shrink-0 ${dotClass}`}
+                    >
                       {idx + 1}
                     </span>
                     <span className={`text-sm font-semibold text-navy ${neTextClass}`}>
@@ -991,9 +963,9 @@ export function KaamEmployerPage() {
                     />
                   )}
                 </React.Fragment>
-              ))}
-            </ol>
-          </div>
+              );
+            })}
+          </ol>
 
           <p className={`flex items-center justify-center gap-2 text-xs sm:text-sm font-medium text-muted text-center ${neTextClass}`}>
             <ShieldCheck size={20} strokeWidth={1.75} className="text-primary shrink-0" aria-hidden="true" />

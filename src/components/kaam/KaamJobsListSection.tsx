@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
 import {
+  Briefcase,
   HandHeart,
   MapPin,
   MessageCircle,
   Phone,
   ShieldCheck,
 } from 'lucide-react';
+import { ToneIcon } from './ToneIcon';
 import { NEPAL_DISTRICTS, formatJobLocation, type Job } from '../../types/portal';
 import { daysBetweenAd, isJobNew } from '../../lib/bsDate';
 import {
@@ -114,24 +116,16 @@ export function KaamCompactJobCard({
             {payLabel}
           </span>
 
-          <div className="flex items-center gap-2.5 text-primary shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             {callEnabled && (
-              <Phone
-                size={20}
-                strokeWidth={1.75}
-                aria-label="Call"
-              />
+              <ToneIcon tone="blue" size="xs" icon={Phone} label="Call" />
             )}
             {whatsappEnabled && (
-              <MessageCircle
-                size={20}
-                strokeWidth={1.75}
-                aria-label="WhatsApp"
-              />
+              <ToneIcon tone="green" size="xs" icon={MessageCircle} label="WhatsApp" />
             )}
             {interestEnabled && (
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary-text">
-                <HandHeart size={20} strokeWidth={1.75} className="text-primary shrink-0" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
+                <ToneIcon tone="amber" size="xs" icon={HandHeart} />
                 <span className={neTextClass}>{seekerHub.interestBadge}</span>
               </span>
             )}
@@ -200,14 +194,17 @@ export function KaamJobsListSection({
   return (
     <section id="all-kaam-jobs" className="scroll-mt-24 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <h2 className={`text-lg sm:text-xl font-bold text-navy ${neTextClass}`}>
-          {seekerHub.jobsHeading}
-          {filteredJobs.length > 0 && (
-            <span className="ml-2 text-sm font-semibold text-muted tabular-nums">
-              ({formatStatNumber(filteredJobs.length, lang)})
-            </span>
-          )}
-        </h2>
+        <div className="flex items-center gap-2.5 min-w-0">
+          <ToneIcon tone="blue" size="sm" icon={Briefcase} />
+          <h2 className={`text-lg sm:text-xl font-bold text-navy ${neTextClass}`}>
+            {seekerHub.jobsHeading}
+            {filteredJobs.length > 0 && (
+              <span className="ml-2 text-sm font-semibold text-muted tabular-nums">
+                ({formatStatNumber(filteredJobs.length, lang)})
+              </span>
+            )}
+          </h2>
+        </div>
 
         <div className="w-full sm:w-56 shrink-0">
           <select

@@ -1,7 +1,9 @@
+import { LayoutGrid } from 'lucide-react';
 import type { KaamCategoryStat } from '../../lib/kaamBrowse';
 import type { KaamWorkTypeKey } from '../../lib/kaamWorkTypes';
 import { Link } from '../../lib/router';
 import { SITE_COPY, formatStatNumber, type SiteLanguage } from '../../lib/i18n';
+import { ToneIcon } from './ToneIcon';
 
 const PHOTO_CATEGORY_KEYS = new Set<KaamWorkTypeKey>([
   'cook',
@@ -31,9 +33,12 @@ export function KaamPhotoCategoryRow({
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className={`text-lg sm:text-xl font-bold text-navy ${neTextClass}`}>
-          {seekerHub.categoriesHeading}
-        </h2>
+        <div className="flex items-center gap-2.5 min-w-0">
+          <ToneIcon tone="coral" size="sm" icon={LayoutGrid} />
+          <h2 className={`text-lg sm:text-xl font-bold text-navy ${neTextClass}`}>
+            {seekerHub.categoriesHeading}
+          </h2>
+        </div>
         <Link
           to="/kaam/other"
           className={`inline-flex items-center min-h-[48px] -my-2 px-1 text-xs sm:text-sm font-semibold text-primary-text hover:underline shrink-0 ${neTextClass}`}

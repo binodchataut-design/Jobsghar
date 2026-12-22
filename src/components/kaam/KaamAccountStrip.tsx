@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Link } from '../../lib/router';
 import { SITE_COPY, type SiteLanguage } from '../../lib/i18n';
+import { ToneIcon } from './ToneIcon';
 import type { WorkerAuthMode } from './KaamWorkerAuthSheet';
 
 export type KaamAccountStripState =
@@ -155,9 +156,9 @@ export function KaamAccountStrip({
     return (
       <section
         data-testid="kaam-account-strip"
-        className="rounded-2xl border border-primary-line bg-surface px-4 py-3 sm:px-5 sm:py-3.5 flex items-center gap-2.5"
+        className="rounded-2xl border border-primary-line bg-surface tone-card-cyan px-4 py-3 sm:px-5 sm:py-3.5 flex items-center gap-3"
       >
-        <ShieldCheck size={20} strokeWidth={1.75} className="text-primary shrink-0" aria-hidden="true" />
+        <ToneIcon tone="cyan" size="sm" icon={ShieldCheck} />
         <p
           data-testid="kaam-employer-signed-in-note"
           className={`text-xs sm:text-sm font-medium text-navy ${neTextClass}`}
@@ -172,18 +173,21 @@ export function KaamAccountStrip({
     <>
       <section
         data-testid="kaam-account-strip"
-        className="rounded-2xl border border-primary-line bg-surface px-4 py-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        className="rounded-2xl border border-primary-line bg-surface tone-card-cyan px-4 py-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
       >
         {effectiveState === 'workerAccount' ? (
           <>
-            <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-navy font-semibold min-w-0">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary-soft border border-primary-line text-primary-text tabular-nums">
-                <Phone size={16} strokeWidth={1.75} aria-hidden="true" />
-                <span data-testid="kaam-worker-masked-phone">{effectiveMaskedPhone}</span>
-              </span>
-              <span className={`font-medium text-muted ${neTextClass}`}>
-                {seekerHub.profileReadyHint}
-              </span>
+            <div className="flex items-center gap-3 text-xs sm:text-sm text-navy font-semibold min-w-0">
+              <ToneIcon tone="cyan" size="sm" icon={UserCheck} />
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary-soft border border-primary-line text-primary-text tabular-nums">
+                  <Phone size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <span data-testid="kaam-worker-masked-phone">{effectiveMaskedPhone}</span>
+                </span>
+                <span className={`font-medium text-muted ${neTextClass}`}>
+                  {seekerHub.profileReadyHint}
+                </span>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -210,9 +214,12 @@ export function KaamAccountStrip({
           </>
         ) : effectiveState === 'anonWithProfile' ? (
           <>
-            <p className={`text-xs sm:text-sm font-medium text-muted ${neTextClass}`}>
-              {seekerHub.profileReadyHint}
-            </p>
+            <div className="flex items-center gap-3 min-w-0">
+              <ToneIcon tone="cyan" size="sm" icon={UserCheck} />
+              <p className={`text-xs sm:text-sm font-medium text-muted ${neTextClass}`}>
+                {seekerHub.profileReadyHint}
+              </p>
+            </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 shrink-0">
               <Link
@@ -237,9 +244,12 @@ export function KaamAccountStrip({
           </>
         ) : (
           <>
-            <p className={`text-xs sm:text-sm font-medium text-muted ${neTextClass}`}>
-              {seekerHub.accountHint}
-            </p>
+            <div className="flex items-center gap-3 min-w-0">
+              <ToneIcon tone="cyan" size="sm" icon={UserPlus} />
+              <p className={`text-xs sm:text-sm font-medium text-muted ${neTextClass}`}>
+                {seekerHub.accountHint}
+              </p>
+            </div>
 
             <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 shrink-0">
               <button

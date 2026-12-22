@@ -29,6 +29,8 @@ import { StatusChip } from '../components/kaam/StatusChip';
 import { EmployerInterestsSection } from '../components/kaam/EmployerInterestsSection';
 import { ContactModePicker } from '../components/kaam/ContactModePicker';
 import { CallHoursPicker } from '../components/kaam/CallHoursPicker';
+import { KaamHero } from '../components/kaam/KaamHero';
+import { TONE_CARD_CLASS, ToneIcon, type KaamTone } from '../components/kaam/ToneIcon';
 import {
   KaamAccountStrip,
   type KaamAccountStripState,
@@ -219,6 +221,91 @@ export function KaamDemoPage() {
         DEV PREVIEW: Kaam UI Presentation Demo (Mock Data)
       </div>
 
+      {/* 0A. Dhaka Heroes & 5 Tone Cards */}
+      <section className="space-y-4">
+        <h2 className="font-heading text-lg font-bold text-primary-dark">
+          ०क. Dhaka Heroes &amp; Five Tone Cards
+        </h2>
+
+        <KaamHero
+          variant="seeker"
+          eyebrow="सीप र क्षेत्रीय काम · नेपालभर"
+          titleNe="सीप र क्षेत्रीय काम"
+          titleEn="Skilled & Field Work"
+          subtitle="निःशुल्क · कामदारले कहिल्यै पैसा तिर्दैन · सिधा फोन वा WhatsApp"
+          action={
+            <button type="button" className="btn-accent min-h-[48px] px-6 font-nepali">
+              <span>खुला काम हेर्नुहोस्</span>
+            </button>
+          }
+          switchLink={{
+            to: '/kaam/employer',
+            label: 'कामदार चाहिएको छ? →',
+          }}
+        />
+
+        <KaamHero
+          variant="employer"
+          eyebrow="व्यवसाय र कामदार भर्ती"
+          titleNe="कामदार चाहिएको छ?"
+          titleEn="Hiring workers?"
+          switchLink={{
+            to: '/kaam',
+            label: 'म काम खोज्दैछु →',
+          }}
+        />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          {(
+            [
+              {
+                tone: 'blue' as KaamTone,
+                label: 'Blue · Post / Call',
+                title: 'जागिर पोस्ट',
+                icon: PlusCircle,
+              },
+              {
+                tone: 'cyan' as KaamTone,
+                label: 'Cyan · Account / Dash',
+                title: 'ड्यासबोर्ड / खाता',
+                icon: LayoutDashboard,
+              },
+              {
+                tone: 'amber' as KaamTone,
+                label: 'Amber · Register / Interest',
+                title: 'व्यवसाय / इच्छुक',
+                icon: Store,
+              },
+              {
+                tone: 'coral' as KaamTone,
+                label: 'Coral · Categories',
+                title: 'कामको प्रकार',
+                icon: HandHeart,
+              },
+              {
+                tone: 'green' as KaamTone,
+                label: 'Green · WhatsApp',
+                title: 'WhatsApp सम्पर्क',
+                icon: MessageCircle,
+              },
+            ] as const
+          ).map((card) => (
+            <div
+              key={card.tone}
+              className={`rounded-2xl border border-primary-line bg-surface ${TONE_CARD_CLASS[card.tone]} p-4 space-y-2.5`}
+            >
+              <ToneIcon tone={card.tone} icon={card.icon} />
+              <div className="space-y-0.5">
+                <p className="font-nepali text-sm font-bold text-navy leading-[1.4]">
+                  {card.title}
+                </p>
+                <p className="text-xs text-muted">{card.label}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* 0. Employer Hub (/kaam/employer) States */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -249,17 +336,16 @@ export function KaamDemoPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-primary-dark text-white px-5 py-4 sm:px-7 sm:py-5 border border-primary/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div className="space-y-1">
-            <h3 className="font-nepali text-2xl font-extrabold text-white leading-[1.35]">
-              कामदार चाहिएको छ?
-            </h3>
-            <p className="text-sm text-white/85 leading-[1.35]">Hiring workers?</p>
-          </div>
-          <span className="text-sm font-semibold text-white/95 underline underline-offset-4 font-nepali self-start sm:self-end">
-            म काम खोज्दैछु →
-          </span>
-        </div>
+        <KaamHero
+          variant="employer"
+          eyebrow="व्यवसाय र कामदार भर्ती"
+          titleNe="कामदार चाहिएको छ?"
+          titleEn="Hiring workers?"
+          switchLink={{
+            to: '/kaam',
+            label: 'म काम खोज्दैछु →',
+          }}
+        />
 
         {hubState !== 'signedOut' && (
           <div className="rounded-2xl border border-primary-line bg-surface p-5 space-y-3">
@@ -295,46 +381,32 @@ export function KaamDemoPage() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 items-stretch">
-          <div className="rounded-2xl border border-primary-line bg-surface px-3.5 py-3 min-h-[72px] md:p-5 flex flex-row md:flex-col items-center md:items-stretch justify-between gap-3 md:gap-4">
-            <div className="flex flex-row md:flex-col items-center md:items-start gap-3 min-w-0 flex-1">
-              <div className="w-11 h-11 rounded-xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center shrink-0">
-                <PlusCircle size={20} strokeWidth={1.75} aria-hidden="true" />
-              </div>
-              <div className="min-w-0">
-                <h3 className="font-nepali text-[15px] sm:text-base md:text-lg font-bold text-navy leading-[1.35] truncate md:whitespace-normal">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-stretch">
+          <div className="md:col-span-2 rounded-2xl border border-primary-line bg-surface tone-card-blue px-4 py-4 sm:px-5 sm:py-5 min-h-[82px] flex flex-row items-center justify-between gap-3 sm:gap-4">
+            <div className="flex flex-row items-center gap-3.5 min-w-0 flex-1">
+              <ToneIcon tone="blue" icon={PlusCircle} />
+              <div className="min-w-0 space-y-0.5">
+                <h3 className="font-nepali text-base sm:text-lg font-bold text-navy leading-[1.35] truncate sm:whitespace-normal">
                   जागिर पोस्ट गर्नुहोस्
                 </h3>
-                <p className="font-nepali text-xs sm:text-sm text-muted truncate md:whitespace-normal">२ मिनेटमा · निःशुल्क</p>
+                <p className="font-nepali text-xs sm:text-sm text-muted truncate sm:whitespace-normal">२ मिनेटमा · निःशुल्क</p>
               </div>
             </div>
-            <span className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3.5 md:px-5 py-2 rounded-xl bg-primary text-on-primary text-xs sm:text-sm font-bold shrink-0 md:w-full">
+            <span className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 sm:px-5 py-2.5 rounded-xl bg-primary text-on-primary text-xs sm:text-sm font-bold shrink-0 whitespace-nowrap">
               <span className="sm:hidden">पोस्ट</span>
               <span className="hidden sm:inline">जागिर पोस्ट गर्नुहोस्</span>
               <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />
             </span>
           </div>
 
-          <div className="rounded-2xl border border-primary-line bg-surface px-3.5 py-3 min-h-[72px] md:p-5 flex flex-row md:flex-col items-center md:items-stretch justify-between gap-3 md:gap-4">
-            <div className="flex flex-row md:flex-col items-center md:items-stretch gap-3 min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-2 shrink-0">
-                <div className="w-11 h-11 rounded-xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center">
-                  <Store size={20} strokeWidth={1.75} aria-hidden="true" />
-                </div>
-                {hubState !== 'signedOut' && (
-                  <span className="hidden md:inline-flex">
-                    <StatusChip
-                      tone={hubState === 'verified' ? 'verified' : 'pending'}
-                      label={hubState === 'verified' ? 'प्रमाणित' : 'जाँचमा'}
-                    />
-                  </span>
-                )}
-              </div>
-              <div className="min-w-0">
-                <h3 className="font-nepali text-[15px] sm:text-base md:text-lg font-bold text-navy leading-[1.35] truncate md:whitespace-normal">
+          <div className="rounded-2xl border border-primary-line bg-surface tone-card-amber px-4 py-3.5 min-h-[72px] flex flex-row items-center justify-between gap-3">
+            <div className="flex flex-row items-center gap-3 min-w-0 flex-1">
+              <ToneIcon tone="amber" icon={Store} />
+              <div className="min-w-0 space-y-0.5">
+                <h3 className="font-nepali text-[15px] sm:text-base font-bold text-navy leading-[1.35] truncate">
                   {hubState === 'signedOut' ? 'व्यवसाय दर्ता गर्नुहोस्' : 'विवरण बदल्नुहोस्'}
                 </h3>
-                <p className="font-nepali text-xs sm:text-sm text-muted truncate md:whitespace-normal">
+                <p className="font-nepali text-xs sm:text-sm text-muted truncate">
                   {hubState === 'signedOut'
                     ? 'पहिलो काम पोस्ट गरी दर्ता गर्नुहोस्'
                     : hubState === 'verified'
@@ -343,26 +415,30 @@ export function KaamDemoPage() {
                 </p>
               </div>
             </div>
-            <ArrowRight size={20} strokeWidth={1.75} className="text-primary shrink-0 md:self-end" aria-hidden="true" />
+            {hubState !== 'signedOut' && (
+              <StatusChip
+                tone={hubState === 'verified' ? 'verified' : 'pending'}
+                label={hubState === 'verified' ? 'प्रमाणित' : 'जाँचमा'}
+              />
+            )}
+            <ArrowRight size={20} strokeWidth={1.75} className="text-primary shrink-0" aria-hidden="true" />
           </div>
 
-          <div className="rounded-2xl border border-primary-line bg-surface px-3.5 py-3 min-h-[72px] md:p-5 flex flex-row md:flex-col items-center md:items-stretch justify-between gap-3 md:gap-4">
-            <div className="flex flex-row md:flex-col items-center md:items-start gap-3 min-w-0 flex-1">
-              <div className="w-11 h-11 rounded-xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center shrink-0">
-                <LayoutDashboard size={20} strokeWidth={1.75} aria-hidden="true" />
-              </div>
-              <div className="min-w-0">
-                <h3 className="font-nepali text-[15px] sm:text-base md:text-lg font-bold text-navy leading-[1.35] truncate md:whitespace-normal">
+          <div className="rounded-2xl border border-primary-line bg-surface tone-card-cyan px-4 py-3.5 min-h-[72px] flex flex-row items-center justify-between gap-3">
+            <div className="flex flex-row items-center gap-3 min-w-0 flex-1">
+              <ToneIcon tone="cyan" icon={LayoutDashboard} />
+              <div className="min-w-0 space-y-0.5">
+                <h3 className="font-nepali text-[15px] sm:text-base font-bold text-navy leading-[1.35] truncate">
                   ड्यासबोर्ड
                 </h3>
-                <p className="font-nepali text-xs sm:text-sm text-muted tabular-nums truncate md:whitespace-normal">
+                <p className="font-nepali text-xs sm:text-sm text-muted tabular-nums truncate">
                   {hubState === 'signedOut'
                     ? 'मोबाइल नम्बर र पासवर्डले खोल्नुहोस्'
                     : `जागिर ३ · नयाँ इच्छुक ${newCount}`}
                 </p>
               </div>
             </div>
-            <ArrowRight size={20} strokeWidth={1.75} className="text-primary shrink-0 md:self-end" aria-hidden="true" />
+            <ArrowRight size={20} strokeWidth={1.75} className="text-primary shrink-0" aria-hidden="true" />
           </div>
         </div>
       </section>
