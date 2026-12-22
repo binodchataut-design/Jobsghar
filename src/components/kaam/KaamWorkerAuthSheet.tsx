@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { AlertTriangle, Eye, EyeOff, Loader2, Phone, ShieldCheck, X } from 'lucide-react';
+import { AlertTriangle, Eye, EyeOff, Loader2, Phone, ShieldCheck, UserCheck, X } from 'lucide-react';
 import { div as MDiv } from 'motion/react-m';
 import { fromNepaliDigits } from '../../lib/bsDate';
 import { isLikelyNepalMobile } from '../../lib/phone';
 import { SITE_COPY, useSiteLanguage } from '../../lib/i18n';
 import { Link } from '../../lib/router';
+import { DhakaZigzagBorder } from '../DhakaPattern';
+import { ToneIcon } from './ToneIcon';
 
 export type WorkerAuthMode = 'register' | 'login';
 
@@ -236,21 +238,26 @@ export function KaamWorkerAuthSheet({
         initial={reduced ? false : { opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: reduced ? 0 : 0.18, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full sm:max-w-[440px] rounded-t-2xl sm:rounded-2xl border border-primary-line bg-surface shadow-xl px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6 focus:outline-none max-h-[92dvh] overflow-y-auto"
+        className="relative overflow-hidden w-full sm:max-w-[440px] rounded-t-2xl sm:rounded-2xl border border-primary-line bg-surface shadow-xl px-5 pt-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6 sm:pb-6 sm:pt-7 focus:outline-none max-h-[92dvh] overflow-y-auto"
       >
+        <DhakaZigzagBorder className="absolute inset-x-0 top-0 opacity-70" />
+
         {/* Header */}
         <div className="flex items-start justify-between gap-3 mb-4">
-          <div className="min-w-0 space-y-1">
-            <h2
-              id={titleId}
-              className={`text-xl font-bold text-navy ${neTextClass}`}
-            >
-              {mode === 'register' ? copy.tabRegister : copy.tabLogin}
-            </h2>
-            <p className={`inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-primary-text ${neTextClass}`}>
-              <ShieldCheck size={18} strokeWidth={1.75} className="shrink-0 text-primary" aria-hidden="true" />
-              <span>{copy.benefitLine}</span>
-            </p>
+          <div className="flex items-start gap-3 min-w-0">
+            <ToneIcon tone="cyan" icon={UserCheck} className="mt-0.5" />
+            <div className="min-w-0 space-y-1">
+              <h2
+                id={titleId}
+                className={`text-xl font-bold text-navy ${neTextClass}`}
+              >
+                {mode === 'register' ? copy.tabRegister : copy.tabLogin}
+              </h2>
+              <p className={`inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-primary-text ${neTextClass}`}>
+                <ShieldCheck size={18} strokeWidth={1.75} className="shrink-0 text-primary" aria-hidden="true" />
+                <span>{copy.benefitLine}</span>
+              </p>
+            </div>
           </div>
 
           <button

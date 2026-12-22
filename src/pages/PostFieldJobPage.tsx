@@ -11,7 +11,6 @@ import {
   LogOut,
   MessageCircle,
   ShieldCheck,
-  Wrench,
 } from 'lucide-react';
 import type { EmployerProfile, ExperienceLevel, JobType } from '../types/portal';
 import { NEPAL_DISTRICTS } from '../types/portal';
@@ -37,7 +36,7 @@ import {
 import { isEmployerAccountUser } from '../lib/workerAccount';
 import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
 import { Link } from '../lib/router';
-import { PageHeader } from '../components/PageHeader';
+import { KaamHero } from '../components/kaam/KaamHero';
 import {
   EMPTY_EMPLOYER_BUSINESS_FORM,
   validateEmployerBusinessForm,
@@ -1040,25 +1039,16 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
   return (
     <div className="page-container py-6 sm:py-9">
       <div className="max-w-2xl mx-auto space-y-5">
-        <PageHeader
+        <KaamHero
           compact
-          icon={<Wrench size={20} strokeWidth={1.75} aria-hidden="true" />}
-          title={copy.title}
+          variant="employer"
+          eyebrow={copy.eyebrow}
+          titleNe={copy.title}
           subtitle={copy.subtitle}
-          topBar={
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-primary leading-[1.45] tracking-normal">
-                {copy.eyebrow}
-              </span>
-              <Link
-                to="/post-job"
-                className="inline-flex items-center gap-1.5 min-h-[48px] -my-2 px-3 py-1.5 rounded-xl bg-surface border border-primary-line text-xs font-semibold text-primary-text hover:border-primary transition-colors"
-              >
-                <ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" />
-                <span>{copy.backToChooser}</span>
-              </Link>
-            </div>
-          }
+          switchLink={{
+            to: '/post-job',
+            label: `← ${copy.backToChooser}`,
+          }}
         />
 
         {authError && (
@@ -1076,28 +1066,57 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             <span>{copy.checkingAccount}</span>
           </div>
         ) : (
-          <form
-            onSubmit={handleSubmit}
-            noValidate
-            className="rounded-2xl border border-primary-line bg-surface p-4 sm:p-7 space-y-5"
-          >
-            {/* Progress Header */}
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm font-semibold">
+          <>
+            {/* Step indicator directly under compact hero: dots in blue, amber, cyan */}
+            <div className="space-y-2.5 px-1">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs sm:text-sm font-semibold">
                 {!hasSignedInProfile && (
                   <>
-                    <span className={step === 1 ? 'text-primary-text font-bold' : 'text-muted'}>
-                      १ व्यवसाय
+                    <span
+                      className={`inline-flex items-center gap-1.5 ${
+                        step === 1 ? 'text-navy font-bold' : 'text-muted'
+                      }`}
+                    >
+                      <span
+                        className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-xs font-extrabold tabular-nums tone-tile-blue ${
+                          step === 1 ? 'ring-2 ring-[var(--tone-blue-fg)]/45' : ''
+                        }`}
+                      >
+                        १
+                      </span>
+                      <span>व्यवसाय</span>
                     </span>
                     <span aria-hidden="true" className="text-muted">·</span>
                   </>
                 )}
-                <span className={step === 2 ? 'text-primary-text font-bold' : 'text-muted'}>
-                  २ काम
+                <span
+                  className={`inline-flex items-center gap-1.5 ${
+                    step === 2 ? 'text-navy font-bold' : 'text-muted'
+                  }`}
+                >
+                  <span
+                    className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-xs font-extrabold tabular-nums tone-tile-amber ${
+                      step === 2 ? 'ring-2 ring-[var(--tone-amber-fg)]/45' : ''
+                    }`}
+                  >
+                    २
+                  </span>
+                  <span>काम</span>
                 </span>
                 <span aria-hidden="true" className="text-muted">·</span>
-                <span className={step === 3 ? 'text-primary-text font-bold' : 'text-muted'}>
-                  ३ सम्पर्क
+                <span
+                  className={`inline-flex items-center gap-1.5 ${
+                    step === 3 ? 'text-navy font-bold' : 'text-muted'
+                  }`}
+                >
+                  <span
+                    className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-xs font-extrabold tabular-nums tone-tile-cyan ${
+                      step === 3 ? 'ring-2 ring-[var(--tone-cyan-fg)]/45' : ''
+                    }`}
+                  >
+                    ३
+                  </span>
+                  <span>सम्पर्क</span>
                 </span>
               </div>
               <div className="h-1.5 w-full rounded-full bg-primary-soft overflow-hidden">
@@ -1107,6 +1126,12 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 />
               </div>
             </div>
+
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="rounded-2xl border border-primary-line bg-surface p-4 sm:p-7 space-y-5"
+            >
 
             {/* Signed-in Business Strip */}
             {user && profile && (
@@ -1363,6 +1388,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
               )}
             </div>
           </form>
+          </>
         )}
       </div>
     </div>

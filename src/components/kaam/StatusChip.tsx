@@ -11,12 +11,12 @@ export function StatusChip({
 }) {
   const styles =
     tone === 'verified'
-      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+      ? 'tone-tile-green border-[var(--tone-green-fg)]/25'
       : tone === 'pending'
-        ? 'bg-[#FEF7E8] border-[#F5A623]/40 text-[#9A5B00]'
+        ? 'tone-tile-amber border-[var(--tone-amber-fg)]/25'
         : tone === 'closed'
-          ? 'bg-primary-soft border-primary-line text-slate-700'
-          : 'bg-primary-soft border-primary-line text-primary-text';
+          ? 'bg-primary-soft border-primary-line text-ink'
+          : 'tone-tile-blue border-[var(--tone-blue-fg)]/25';
 
   return (
     <span

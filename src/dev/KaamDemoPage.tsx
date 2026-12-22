@@ -1,16 +1,20 @@
 import { useState } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
+  Banknote,
   Briefcase,
   Check,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Clock,
   Edit3,
   ExternalLink,
   HandHeart,
   LayoutDashboard,
-  Lock,
   LogOut,
+  MapPin,
   MessageCircle,
   MoreHorizontal,
   Phone,
@@ -30,7 +34,15 @@ import { EmployerInterestsSection } from '../components/kaam/EmployerInterestsSe
 import { ContactModePicker } from '../components/kaam/ContactModePicker';
 import { CallHoursPicker } from '../components/kaam/CallHoursPicker';
 import { KaamHero } from '../components/kaam/KaamHero';
-import { TONE_CARD_CLASS, ToneIcon, type KaamTone } from '../components/kaam/ToneIcon';
+import {
+  TONE_AVATAR_CYCLE,
+  TONE_CARD_CLASS,
+  TONE_TILE_CLASS,
+  ToneAvatar,
+  ToneIcon,
+  getWorkTypeTone,
+  type KaamTone,
+} from '../components/kaam/ToneIcon';
 import {
   KaamAccountStrip,
   type KaamAccountStripState,
@@ -204,6 +216,8 @@ export function KaamDemoPage() {
   const [payType, setPayType] = useState<'daily' | 'monthly'>('monthly');
 
   const [hubState, setHubState] = useState<'signedOut' | 'unverified' | 'verified'>('signedOut');
+  const [manageVerified, setManageVerified] = useState(true);
+  const [postDemoStep, setPostDemoStep] = useState<1 | 2 | 3>(1);
   const [seekerAuthState, setSeekerAuthState] = useState<KaamAccountStripState>('anonEmpty');
   const [demoSheetOpen, setDemoSheetOpen] = useState(false);
   const [demoSheetMode, setDemoSheetMode] = useState<WorkerAuthMode>('register');
@@ -254,6 +268,21 @@ export function KaamDemoPage() {
             label: 'म काम खोज्दैछु →',
           }}
         />
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <KaamHero
+            compact
+            variant="seeker"
+            eyebrow="कामदार प्रोफाइल · निःशुल्क"
+            titleNe="तपाईंको कामदार प्रोफाइल"
+          />
+          <KaamHero
+            compact
+            variant="employer"
+            eyebrow="कामदार भर्ती · निःशुल्क"
+            titleNe="कामदार खोज्नुहोस्"
+          />
+        </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {(
@@ -608,29 +637,82 @@ export function KaamDemoPage() {
 
       {/* 2. Manage My Jobs */}
       <section className="space-y-4">
-        <h2 className="font-heading text-lg font-bold text-primary-dark">
-          २. Manage My Jobs (/kaam/employer/jobs)
-        </h2>
-
-        {/* Summary row */}
-        <div className="ui-card px-4 py-3.5 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <StatusChip tone="verified" label="PAN प्रमाणित" />
-            <span className="text-sm font-semibold text-[#1F2A37] tabular-nums">
-              जागिर ३ · नयाँ इच्छुक {newCount}
-            </span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-heading text-lg font-bold text-primary-dark">
+            २. Manage My Jobs (/kaam/employer/jobs)
+          </h2>
+          <div className="flex gap-2">
+            {(
+              [
+                { key: true, label: 'PAN प्रमाणित' },
+                { key: false, label: 'PAN जाँचमा' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={String(opt.key)}
+                type="button"
+                onClick={() => setManageVerified(opt.key)}
+                className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer ${
+                  manageVerified === opt.key
+                    ? 'bg-primary border-primary text-white'
+                    : 'bg-surface border-primary-line text-navy hover:bg-primary-soft'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
           </div>
-          <Button type="button" variant="default" size="compact">
-            <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>नयाँ जागिर</span>
-          </Button>
         </div>
 
-        {/* Open job with 3 interests (1 new) */}
-        <article className="ui-card p-5 space-y-4">
+        <KaamHero
+          compact
+          variant="employer"
+          eyebrow="व्यवसाय र कामदार भर्ती"
+          titleNe="मेरा जागिर र इच्छुक कामदार"
+          action={
+            <button type="button" className="btn-accent min-h-[48px] px-5 shrink-0">
+              <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
+              <span>नयाँ जागिर पोस्ट गर्नुहोस्</span>
+            </button>
+          }
+        />
+
+        {/* Three stat tiles */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="rounded-2xl border border-primary-line bg-surface tone-card-blue p-3.5 sm:p-4 flex items-center gap-3">
+            <ToneIcon tone="blue" icon={Briefcase} />
+            <div>
+              <p className="text-lg sm:text-xl font-extrabold text-navy tabular-nums leading-[1.2]">३</p>
+              <p className="font-nepali text-xs sm:text-sm font-semibold text-muted">जागिर</p>
+            </div>
+          </div>
+          <div className="rounded-2xl border border-primary-line bg-surface tone-card-amber p-3.5 sm:p-4 flex items-center gap-3">
+            <ToneIcon tone="amber" icon={Users} />
+            <div>
+              <p className="text-lg sm:text-xl font-extrabold text-navy tabular-nums leading-[1.2]">{newCount}</p>
+              <p className="font-nepali text-xs sm:text-sm font-semibold text-muted">नयाँ इच्छुक</p>
+            </div>
+          </div>
+          <div
+            className={`rounded-2xl border border-primary-line bg-surface ${
+              manageVerified ? 'tone-card-green' : 'tone-card-amber'
+            } p-3.5 sm:p-4 flex items-center gap-3`}
+          >
+            <ToneIcon tone={manageVerified ? 'green' : 'amber'} icon={manageVerified ? ShieldCheck : Clock} />
+            <div>
+              <p className="font-nepali text-sm sm:text-base font-extrabold text-navy leading-[1.3]">
+                {manageVerified ? 'PAN प्रमाणित' : 'PAN जाँचमा'}
+              </p>
+              <p className="font-nepali text-xs sm:text-sm font-semibold text-muted">प्रमाणित स्थिति</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Open job with 3px green stripe and 3 interests (1 new) */}
+        <article className="rounded-2xl border border-primary-line kaam-stripe-green bg-surface p-5 space-y-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <h3 className="font-heading text-lg font-bold text-[#1F2A37]">
+              <h3 className="font-heading text-lg font-bold text-ink">
                 होटल कुक (मःम र थकाली खाना)
               </h3>
               <StatusChip tone="verified" label="प्रकाशित" />
@@ -640,18 +722,15 @@ export function KaamDemoPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-sm text-[#1F2A37] pt-1">
-            <span className="inline-flex items-center gap-1.5 font-semibold">
-              <Users size={18} strokeWidth={1.75} className="text-primary" aria-hidden="true" />
-              <span>इच्छुक {interests.length}</span>
-              {newCount > 0 && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-soft text-primary-dark text-xs font-bold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true" />
-                  {newCount} नयाँ
-                </span>
-              )}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-primary-line text-sm">
+            <div className="flex items-center gap-2 font-semibold text-ink tabular-nums">
+              <ToneIcon tone="amber" size="xs" icon={Users} />
+              <span>इच्छुक: {interests.length} ({newCount} नयाँ)</span>
+            </div>
+            <span className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-muted tabular-nums">
+              <ToneIcon tone="blue" size="xs" icon={Clock} />
+              <span>१२ दिन बाँकी</span>
             </span>
-            <span className="text-muted">· १२ दिन बाँकी</span>
           </div>
 
           <EmployerInterestsSection
@@ -676,7 +755,7 @@ export function KaamDemoPage() {
               size="lg"
               onClick={() => setSettingsOpen((v) => !v)}
             >
-              <Settings size={18} strokeWidth={1.75} aria-hidden="true" />
+              <ToneIcon tone="blue" size="xs" icon={Settings} />
               <span>सेटिङ</span>
               {settingsOpen ? (
                 <ChevronUp size={18} strokeWidth={1.75} aria-hidden="true" />
@@ -738,11 +817,11 @@ export function KaamDemoPage() {
           )}
         </article>
 
-        {/* Pending job */}
-        <article className="ui-card p-5 space-y-3">
+        {/* Pending job (3px amber stripe) */}
+        <article className="rounded-2xl border border-primary-line kaam-stripe-amber bg-surface p-5 space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h3 className="font-heading text-lg font-bold text-[#1F2A37]">
+              <h3 className="font-heading text-lg font-bold text-ink">
                 पसल सहायक / क्यासियर
               </h3>
               <p className="text-sm text-muted">
@@ -753,11 +832,11 @@ export function KaamDemoPage() {
           </div>
         </article>
 
-        {/* Closed job */}
-        <article className="ui-card p-5 space-y-3 opacity-85">
+        {/* Closed job (3px neutral stripe) */}
+        <article className="rounded-2xl border border-primary-line kaam-stripe-neutral bg-surface p-5 space-y-3 opacity-85">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h3 className="font-heading text-lg font-bold text-[#1F2A37]">
+              <h3 className="font-heading text-lg font-bold text-ink">
                 डिलिभरी राइडर
               </h3>
               <p className="text-sm text-muted">
@@ -775,26 +854,34 @@ export function KaamDemoPage() {
           ३. Worker Profile Form (/kaam/profile)
         </h2>
 
+        <KaamHero
+          compact
+          variant="seeker"
+          eyebrow="कामदार प्रोफाइल · निःशुल्क"
+          titleNe="तपाईंको कामदार प्रोफाइल"
+        />
+
         <div className="ui-card p-5 sm:p-7 pb-0 space-y-6">
           <div className="space-y-4">
-            <h3 className="font-heading text-lg font-bold text-primary-dark">
-              १. तपाईंको बारेमा
+            <h3 className="inline-flex items-center gap-2.5 font-heading text-lg font-bold text-primary-text">
+              <ToneIcon tone="blue" size="sm" text="१" />
+              <span>तपाईंको बारेमा</span>
             </h3>
             <div className="space-y-1.5">
-              <label className="block text-[15px] font-semibold text-[#1F2A37]">
+              <label className="block text-[15px] font-semibold text-ink">
                 तपाईंको नाम <span className="text-rose-600">*</span>
               </label>
               <Input defaultValue="प्रकाश राई" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="block text-[15px] font-semibold text-[#1F2A37]">
+                <label className="block text-[15px] font-semibold text-ink">
                   मोबाइल नम्बर <span className="text-rose-600">*</span>
                 </label>
                 <Input type="tel" defaultValue="9841234567" />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-[15px] font-semibold text-[#1F2A37]">
+                <label className="block text-[15px] font-semibold text-ink">
                   जिल्ला <span className="text-rose-600">*</span>
                 </label>
                 <Input defaultValue="काठमाडौँ" />
@@ -803,8 +890,9 @@ export function KaamDemoPage() {
           </div>
 
           <div className="space-y-4 border-t border-primary-line pt-5">
-            <h3 className="font-heading text-lg font-bold text-primary-dark">
-              २. कस्तो काम
+            <h3 className="inline-flex items-center gap-2.5 font-heading text-lg font-bold text-primary-text">
+              <ToneIcon tone="amber" size="sm" text="२" />
+              <span>कस्तो काम</span>
             </h3>
             <div className="flex flex-wrap gap-2">
               {[
@@ -843,7 +931,7 @@ export function KaamDemoPage() {
                   className={`min-h-[48px] px-3.5 py-2.5 rounded-xl border text-sm cursor-pointer ${
                     selectedExp === exp.key
                       ? 'bg-primary border-primary text-white font-semibold'
-                      : 'bg-white border-primary-line text-[#1F2A37]'
+                      : 'bg-surface border-primary-line text-ink'
                   }`}
                 >
                   {exp.label}
@@ -859,7 +947,7 @@ export function KaamDemoPage() {
                   className={`min-h-[48px] px-3.5 py-2 rounded-xl border text-sm cursor-pointer ${
                     payType === pt
                       ? 'bg-primary-dark border-primary-dark text-white font-semibold'
-                      : 'bg-white border-primary-line text-[#1F2A37]'
+                      : 'bg-surface border-primary-line text-ink'
                   }`}
                 >
                   {pt === 'daily' ? 'दैनिक ज्याला' : 'मासिक तलब'}
@@ -869,13 +957,14 @@ export function KaamDemoPage() {
           </div>
 
           <div className="space-y-3 border-t border-primary-line pt-5">
-            <h3 className="font-heading text-lg font-bold text-primary-dark">
-              ३. थप
+            <h3 className="inline-flex items-center gap-2.5 font-heading text-lg font-bold text-primary-text">
+              <ToneIcon tone="cyan" size="sm" text="३" />
+              <span>थप</span>
             </h3>
-            <p className="text-xs text-muted flex items-center gap-1.5">
-              <Lock className="w-3.5 h-3.5 text-primary-dark shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <div className="rounded-xl border border-[var(--tone-green-fg)]/25 bg-[var(--tone-green-bg)]/55 px-3.5 py-2.5 flex items-center gap-2.5 text-xs sm:text-sm font-medium text-ink">
+              <ToneIcon tone="green" size="xs" icon={ShieldCheck} />
               <span>तपाईंको नम्बर केवल काम दिने रोजगारदातालाई मात्र देखाइन्छ।</span>
-            </p>
+            </div>
           </div>
 
           <div className="sticky bottom-0 z-20 -mx-5 sm:-mx-7 px-5 sm:px-7 py-3.5 bg-white/95 backdrop-blur border-t border-primary-line rounded-b-2xl flex flex-wrap gap-3">
@@ -925,6 +1014,205 @@ export function KaamDemoPage() {
               रिपोर्ट गर्नुहोस् →
             </a>
           </p>
+        </div>
+      </section>
+
+      {/* 5. Workers Board (/kaam/workers) */}
+      <section className="space-y-4">
+        <h2 className="font-heading text-lg font-bold text-primary-dark">
+          ५. Workers Board (/kaam/workers)
+        </h2>
+
+        <KaamHero
+          compact
+          variant="employer"
+          eyebrow="कामदार खोज्नुहोस् · PAN प्रमाणित व्यवसायका लागि"
+          titleNe="काम गर्न तयार कामदार"
+        />
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {[
+            {
+              id: 'w1',
+              name: 'अमित तामाङ',
+              availToday: true,
+              workTypes: ['cook', 'kitchen_helper'],
+              place: 'काठमाडौँ, ठमेल',
+              pay: 'रु. २२,००० / महिना',
+              exp: '१–३ वर्ष अनुभव',
+            },
+            {
+              id: 'w2',
+              name: 'मीना गुरुङ',
+              availToday: false,
+              workTypes: ['waiter', 'barista', 'cashier'],
+              place: 'कास्की, लेकसाइड',
+              pay: 'रु. १९,००० / महिना',
+              exp: '३+ वर्ष अनुभव',
+            },
+          ].map((w, idx) => (
+            <article
+              key={w.id}
+              className={`ui-card p-5 flex flex-col justify-between gap-4 ${
+                w.availToday ? 'kaam-stripe-green' : ''
+              }`}
+            >
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <ToneAvatar name={w.name} tone={TONE_AVATAR_CYCLE[idx % TONE_AVATAR_CYCLE.length]} size="md" />
+                    <h3 className="font-heading text-lg font-bold text-primary-text break-words">{w.name}</h3>
+                  </div>
+                  {w.availToday && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full tone-tile-green border border-[var(--tone-green-fg)]/25 text-xs font-bold shrink-0">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>आज उपलब्ध</span>
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {w.workTypes.map((wt) => (
+                    <span
+                      key={wt}
+                      className={`inline-block px-2.5 py-1 rounded-lg text-xs font-semibold ${TONE_TILE_CLASS[getWorkTypeTone(wt)]}`}
+                    >
+                      {wt === 'cook'
+                        ? 'कुक'
+                        : wt === 'kitchen_helper'
+                          ? 'भान्सा सहयोगी'
+                          : wt === 'waiter'
+                            ? 'वेटर'
+                            : wt === 'barista'
+                              ? 'बरिस्ता'
+                              : 'क्यासियर'}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="space-y-1.5 text-sm text-ink">
+                  <div className="flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-muted shrink-0" aria-hidden="true" />
+                    <span>{w.place}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Banknote className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                    <span className="font-semibold text-primary">{w.pay}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Briefcase className="w-4 h-4 text-muted shrink-0" aria-hidden="true" />
+                    <span className="text-muted">{w.exp}</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* 6. Post Flow Steps 1-3 (/kaam/post) */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-heading text-lg font-bold text-primary-dark">
+            ६. Post Field Job (/kaam/post) Steps 1–3
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            {([1, 2, 3] as const).map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setPostDemoStep(s)}
+                className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer ${
+                  postDemoStep === s
+                    ? 'bg-primary border-primary text-white'
+                    : 'bg-surface border-primary-line text-navy hover:bg-primary-soft'
+                }`}
+              >
+                Step {s}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <KaamHero
+          compact
+          variant="employer"
+          eyebrow="कामदार खोज्नुहोस् · २ मिनेटमा पोस्ट"
+          titleNe="सीप वा क्षेत्रीय काम राख्नुहोस्"
+          switchLink={{
+            to: '/post-job',
+            label: '← सामान्य जागिर पोस्ट',
+          }}
+        />
+
+        <div className="space-y-2.5 px-1">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs sm:text-sm font-semibold">
+            {(
+              [
+                { n: 1 as const, numNe: '१', label: 'व्यवसाय', toneClass: 'tone-tile-blue', ring: 'ring-[var(--tone-blue-fg)]/45' },
+                { n: 2 as const, numNe: '२', label: 'काम', toneClass: 'tone-tile-amber', ring: 'ring-[var(--tone-amber-fg)]/45' },
+                { n: 3 as const, numNe: '३', label: 'सम्पर्क', toneClass: 'tone-tile-cyan', ring: 'ring-[var(--tone-cyan-fg)]/45' },
+              ] as const
+            ).map((item, idx) => (
+              <span key={item.n} className="inline-flex items-center gap-2">
+                {idx > 0 && <span aria-hidden="true" className="text-muted mr-1">·</span>}
+                <span className={`inline-flex items-center gap-1.5 ${postDemoStep === item.n ? 'text-navy font-bold' : 'text-muted'}`}>
+                  <span
+                    className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-xs font-extrabold tabular-nums ${item.toneClass} ${
+                      postDemoStep === item.n ? `ring-2 ${item.ring}` : ''
+                    }`}
+                  >
+                    {item.numNe}
+                  </span>
+                  <span>{item.label}</span>
+                </span>
+              </span>
+            ))}
+          </div>
+          <div className="h-1.5 w-full rounded-full bg-primary-soft overflow-hidden">
+            <div
+              className="h-full rounded-full bg-primary transition-[width] duration-200"
+              style={{ width: postDemoStep === 1 ? '33.33%' : postDemoStep === 2 ? '66.66%' : '100%' }}
+            />
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-primary-line bg-surface p-5 space-y-4">
+          <p className="text-sm font-semibold text-navy">
+            {postDemoStep === 1
+              ? 'Step 1: व्यवसायको नाम, सम्पर्क व्यक्ति, मोबाइल, PAN र जिल्ला'
+              : postDemoStep === 2
+                ? 'Step 2: कामको प्रकार, संख्या, जिल्ला, तलब र सिफ्ट'
+                : 'Step 3: सम्पर्क माध्यम, फोन गर्ने समय र पासवर्ड'}
+          </p>
+          <div className="pt-3 border-t border-primary-line flex items-center justify-between gap-3">
+            {postDemoStep > 1 ? (
+              <button
+                type="button"
+                onClick={() => setPostDemoStep((s) => (s === 3 ? 2 : 1))}
+                className="inline-flex items-center gap-1.5 min-h-[48px] px-4 py-2.5 rounded-xl border border-primary-line bg-surface text-primary-text text-sm font-semibold cursor-pointer"
+              >
+                <ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" />
+                <span>पछाडि</span>
+              </button>
+            ) : (
+              <span />
+            )}
+            {postDemoStep < 3 ? (
+              <button
+                type="button"
+                onClick={() => setPostDemoStep((s) => (s === 1 ? 2 : 3))}
+                className="inline-flex items-center gap-1.5 min-h-[48px] px-6 py-2.5 rounded-xl bg-primary text-on-primary text-sm font-bold cursor-pointer"
+              >
+                <span>अर्को</span>
+                <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            ) : (
+              <button type="button" className="btn-accent min-h-[48px] px-6 text-sm">
+                <span>जागिर पोस्ट गर्नुहोस्</span>
+              </button>
+            )}
+          </div>
         </div>
       </section>
     </div>

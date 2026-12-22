@@ -623,6 +623,10 @@ html.dark {
   .kaam-hero-employer {
     background-image: radial-gradient(62% 82% at 88% 18%, rgba(14, 165, 233, 0.22) 0%, transparent 68%);
   }
+
+  .kaam-stripe-green { border-left: 3px solid var(--tone-green-fg); }
+  .kaam-stripe-amber { border-left: 3px solid var(--tone-amber-fg); }
+  .kaam-stripe-neutral { border-left: 3px solid var(--color-primary-line); }
 }
 
 /* Lucide icons: consistent 1.75 stroke site-wide (Tailwind stroke-* utilities can still override) */

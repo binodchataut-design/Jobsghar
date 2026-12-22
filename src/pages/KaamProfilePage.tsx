@@ -50,12 +50,13 @@ import {
   useSiteLanguage,
 } from '../lib/i18n';
 import { Link } from '../lib/router';
-import { PageHeader } from '../components/PageHeader';
 import { NepaliTypingPreview, NepaliTypingToggle } from '../components/NepaliTypingToggle';
 import { Button } from '../components/ui/button';
 import { Chip } from '../components/ui/chip';
 import { Input } from '../components/ui/input';
+import { KaamHero } from '../components/kaam/KaamHero';
 import { StatusChip } from '../components/kaam/StatusChip';
+import { ToneIcon } from '../components/kaam/ToneIcon';
 import type { WorkerAuthMode } from '../components/kaam/KaamWorkerAuthSheet';
 
 const LazyKaamWorkerAuthSheet = lazy(() =>
@@ -667,14 +668,12 @@ export function KaamProfilePage() {
       </nav>
 
       <div className="max-w-2xl mx-auto space-y-6">
-        <PageHeader
-          icon={<UserCheck size={20} strokeWidth={1.75} className="text-primary-text" aria-hidden="true" />}
-          tagline={wp.eyebrow}
-          title={wp.titleNe}
+        <KaamHero
+          compact
+          variant="seeker"
+          eyebrow={wp.eyebrow}
+          titleNe={wp.titleNe}
           subtitle={wp.subtitle}
-          topBar={
-            <StatusChip tone="info" label={wp.privacyBadge} />
-          }
         />
 
         {statusMessage && (
@@ -1024,8 +1023,9 @@ export function KaamProfilePage() {
             {/* Section 1: About you */}
             <section className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-heading text-lg font-bold text-primary-text leading-[1.4] tracking-normal">
-                  १. तपाईंको बारेमा
+                <h2 className="inline-flex items-center gap-2.5 font-heading text-lg font-bold text-primary-text leading-[1.4] tracking-normal">
+                  <ToneIcon tone="blue" size="sm" text="१" />
+                  <span>तपाईंको बारेमा</span>
                 </h2>
                 <NepaliTypingToggle
                   enabled={nepaliTypingEnabled}
@@ -1194,8 +1194,9 @@ export function KaamProfilePage() {
 
             {/* Section 2: What work */}
             <section className="space-y-4 border-t border-primary-line pt-5">
-              <h2 className="font-heading text-lg font-bold text-primary-text leading-[1.4] tracking-normal">
-                २. कस्तो काम
+              <h2 className="inline-flex items-center gap-2.5 font-heading text-lg font-bold text-primary-text leading-[1.4] tracking-normal">
+                <ToneIcon tone="amber" size="sm" text="२" />
+                <span>कस्तो काम</span>
               </h2>
 
               {/* Work types multi-select chips */}
@@ -1319,8 +1320,9 @@ export function KaamProfilePage() {
 
             {/* Section 3: Extra */}
             <section className="space-y-4 border-t border-primary-line pt-5">
-              <h2 className="font-heading text-lg font-bold text-primary-text leading-[1.4] tracking-normal">
-                ३. थप
+              <h2 className="inline-flex items-center gap-2.5 font-heading text-lg font-bold text-primary-text leading-[1.4] tracking-normal">
+                <ToneIcon tone="cyan" size="sm" text="३" />
+                <span>थप</span>
               </h2>
 
               {/* Short note about skills */}
@@ -1360,10 +1362,10 @@ export function KaamProfilePage() {
 
               {/* Calm consent / privacy note + checkbox */}
               <div className="space-y-2">
-                <p className="text-xs text-muted leading-[1.5] tracking-normal flex items-center gap-1.5">
-                  <Lock className="w-3.5 h-3.5 text-primary-text shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <div className="rounded-xl border border-[var(--tone-green-fg)]/25 bg-[var(--tone-green-bg)]/55 px-3.5 py-2.5 flex items-center gap-2.5 text-xs sm:text-sm font-medium text-ink leading-[1.5] tracking-normal">
+                  <ToneIcon tone="green" size="xs" icon={ShieldCheck} />
                   <span>{wp.privacyBadge}</span>
-                </p>
+                </div>
                 <label
                   htmlFor={FIELD_INPUT_IDS.consent}
                   className="flex items-start gap-3 py-2 cursor-pointer min-h-[48px]"

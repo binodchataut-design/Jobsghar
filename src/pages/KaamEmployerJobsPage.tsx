@@ -19,6 +19,7 @@ import {
   Plus,
   Settings,
   ShieldCheck,
+  Users,
   XCircle,
 } from 'lucide-react';
 import { Link } from '../lib/router';
@@ -54,10 +55,11 @@ import {
 } from '../lib/interestHelpers';
 import { CallHoursPicker } from '../components/kaam/CallHoursPicker';
 import { ContactModePicker } from '../components/kaam/ContactModePicker';
+import { KaamHero } from '../components/kaam/KaamHero';
 import { StatusChip } from '../components/kaam/StatusChip';
+import { ToneIcon } from '../components/kaam/ToneIcon';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { PageHeader } from '../components/PageHeader';
 
 function formatPostedAgoLabel(publishedAt: string, todayAd: string, lang: 'en' | 'ne'): string {
   const days = Math.max(0, daysBetweenAd(publishedAt.slice(0, 10), todayAd));
@@ -575,16 +577,17 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
       </nav>
 
       <div className="max-w-4xl mx-auto space-y-5">
-        <PageHeader
+        <KaamHero
           compact
-          icon={<Briefcase size={20} strokeWidth={1.75} className="text-primary" aria-hidden="true" />}
-          title={copy.titleNe}
+          variant="employer"
+          eyebrow={employerCopy.eyebrow}
+          titleNe={copy.titleNe}
           subtitle={copy.subtitle}
-          actions={
+          action={
             profile ? (
               <Link
                 to="/kaam/post"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm font-bold transition-colors whitespace-nowrap shrink-0"
+                className="btn-accent min-h-[48px] px-5 whitespace-nowrap shrink-0"
               >
                 <Plus size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
                 <span>{copy.postNewJobBtn}</span>
@@ -664,26 +667,17 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
           </div>
         ) : (
           <div className="space-y-5">
-            {/* 1. ONE Compact Summary Row */}
-            <section className="rounded-2xl border border-primary-line bg-surface p-4 sm:p-5 space-y-3">
+            {/* 1. Business header + 3 small stat tiles */}
+            <section className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2.5 min-w-0">
-                  <span className="font-heading text-base sm:text-lg font-bold text-ink truncate">
-                    {profile.businessName}
-                  </span>
-                  <StatusChip
-                    tone={profile.verified ? 'verified' : 'pending'}
-                    label={profile.verified ? 'PAN प्रमाणित' : 'PAN जाँचमा'}
-                  />
-                  <span className="text-xs sm:text-sm font-semibold text-primary-text tabular-nums">
-                    जागिर {toNepaliDigits(jobs.length)} · नयाँ इच्छुक {toNepaliDigits(newInterestsCount)}
-                  </span>
-                </div>
+                <span className="font-heading text-base sm:text-lg font-bold text-ink truncate">
+                  {profile.businessName}
+                </span>
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <Link
                     to="/kaam/employer"
-                    className="inline-flex items-center justify-center min-h-[48px] px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-soft border border-primary-line text-xs sm:text-sm font-semibold text-primary-text transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center min-h-[48px] px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint border border-primary-line text-xs sm:text-sm font-semibold text-primary-text transition-colors whitespace-nowrap"
                   >
                     {copy.businessProfileBtn}
                   </Link>
@@ -699,8 +693,53 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                 </div>
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="rounded-2xl border border-primary-line bg-surface tone-card-blue p-3.5 sm:p-4 flex items-center gap-3">
+                  <ToneIcon tone="blue" icon={Briefcase} />
+                  <div className="min-w-0">
+                    <p className="text-lg sm:text-xl font-extrabold text-navy tabular-nums leading-[1.2]">
+                      {toNepaliDigits(jobs.length)}
+                    </p>
+                    <p className="font-nepali text-xs sm:text-sm font-semibold text-muted leading-[1.4]">
+                      जागिर
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-primary-line bg-surface tone-card-amber p-3.5 sm:p-4 flex items-center gap-3">
+                  <ToneIcon tone="amber" icon={Users} />
+                  <div className="min-w-0">
+                    <p className="text-lg sm:text-xl font-extrabold text-navy tabular-nums leading-[1.2]">
+                      {toNepaliDigits(newInterestsCount)}
+                    </p>
+                    <p className="font-nepali text-xs sm:text-sm font-semibold text-muted leading-[1.4]">
+                      नयाँ इच्छुक
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  className={`rounded-2xl border border-primary-line bg-surface ${
+                    profile.verified ? 'tone-card-green' : 'tone-card-amber'
+                  } p-3.5 sm:p-4 flex items-center gap-3`}
+                >
+                  <ToneIcon
+                    tone={profile.verified ? 'green' : 'amber'}
+                    icon={profile.verified ? ShieldCheck : Clock}
+                  />
+                  <div className="min-w-0">
+                    <p className="font-nepali text-sm sm:text-base font-extrabold text-navy leading-[1.3]">
+                      {profile.verified ? 'PAN प्रमाणित' : 'PAN जाँचमा'}
+                    </p>
+                    <p className="font-nepali text-xs sm:text-sm font-semibold text-muted leading-[1.4]">
+                      प्रमाणित स्थिति
+                    </p>
+                  </div>
+                </div>
+              </div>
+
               {!profile.verified && (
-                <p className="text-xs sm:text-sm text-[#9A5B00] leading-[1.5]">
+                <p className="rounded-xl border border-[var(--tone-amber-fg)]/25 bg-[var(--tone-amber-bg)]/55 px-3.5 py-2.5 text-xs sm:text-sm text-ink leading-[1.5]">
                   PAN प्रमाणित भएपछि तपाईंको जागिर तुरुन्तै प्रकाशित हुन्छ।
                 </p>
               )}
@@ -785,10 +824,16 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                     ? formatPostedAgoLabel(job.publishedAt, todayAd, lang)
                     : '';
 
+                  const stripeClass = isClosed
+                    ? 'kaam-stripe-neutral'
+                    : isOpen
+                      ? 'kaam-stripe-green'
+                      : 'kaam-stripe-amber';
+
                   return (
                     <article
                       key={job.id}
-                      className="rounded-2xl border border-primary-line bg-surface p-4 sm:p-5 space-y-4"
+                      className={`rounded-2xl border border-primary-line ${stripeClass} bg-surface p-4 sm:p-5 space-y-4`}
                     >
                       {/* (a) Title + Status Badge + Meta Line */}
                       <div className="space-y-1.5">
@@ -816,15 +861,10 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                         </p>
                       </div>
 
-                      {/* (b) Stat Row: Interested Count + Days Left */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-primary-line text-sm">
-                        <div className="flex items-center gap-2 font-semibold text-primary-text tabular-nums">
-                          {newJobInterestsCount > 0 && (
-                            <span
-                              className="inline-block w-2.5 h-2.5 rounded-full bg-primary shrink-0"
-                              aria-label="नयाँ"
-                            />
-                          )}
+                      {/* (b) Stat Row: Interested Count (amber Users) + Days Left (blue Clock) */}
+                      <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-primary-line text-sm">
+                        <div className="flex items-center gap-2 font-semibold text-ink tabular-nums">
+                          <ToneIcon tone="amber" size="xs" icon={Users} />
                           <span>
                             इच्छुक: {toNepaliDigits(jobInterests.length)}
                             {newJobInterestsCount > 0
@@ -837,8 +877,9 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                             </span>
                           )}
                         </div>
-                        <span className="text-xs sm:text-sm font-medium text-muted tabular-nums">
-                          {daysText}
+                        <span className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-muted tabular-nums">
+                          <ToneIcon tone="blue" size="xs" icon={Clock} />
+                          <span>{daysText}</span>
                         </span>
                       </div>
 
@@ -1016,7 +1057,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                           className="w-full min-h-[48px] flex items-center justify-between gap-2 text-sm font-semibold text-primary-text hover:text-primary cursor-pointer"
                         >
                           <span className="inline-flex items-center gap-2">
-                            <Settings size={20} strokeWidth={1.75} className="text-primary shrink-0" aria-hidden="true" />
+                            <ToneIcon tone="blue" size="xs" icon={Settings} />
                             <span>सेटिङ</span>
                           </span>
                           {settingsOpen ? (

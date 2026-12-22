@@ -23,7 +23,13 @@ import {
 } from 'lucide-react';
 import { Link } from '../lib/router';
 import { SITE_COPY, formatStatNumber, translateLocation, useSiteLanguage } from '../lib/i18n';
-import { PageHeader } from '../components/PageHeader';
+import { KaamHero } from '../components/kaam/KaamHero';
+import {
+  TONE_AVATAR_CYCLE,
+  TONE_TILE_CLASS,
+  ToneAvatar,
+  getWorkTypeTone,
+} from '../components/kaam/ToneIcon';
 import { getTodayNepalAd } from '../lib/bsDate';
 import { DEFAULT_SITE_SETTINGS } from '../lib/siteDefaults';
 import {
@@ -274,10 +280,11 @@ export function KaamWorkersPage({
       {/* LOCKED / PENDING VIEW (also rendered on SSR — zero worker data loaded) */}
       {accessState !== 'verified' ? (
         <div className="max-w-3xl mx-auto space-y-6">
-          <PageHeader
-            icon={<Users className="w-6 h-6 text-primary" strokeWidth={1.85} aria-hidden="true" />}
-            tagline={copy.eyebrow}
-            title={copy.title}
+          <KaamHero
+            compact
+            variant="employer"
+            eyebrow={copy.eyebrow}
+            titleNe={copy.title}
             subtitle={copy.subtitle}
           />
 
@@ -381,31 +388,30 @@ export function KaamWorkersPage({
       ) : (
         /* VERIFIED EMPLOYER WORKERS BOARD */
         <div className="space-y-6">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-            <PageHeader
-              icon={<Users className="w-6 h-6 text-primary" strokeWidth={1.85} aria-hidden="true" />}
-              tagline={copy.eyebrow}
-              title={copy.title}
-              subtitle={copy.subtitle}
-            />
+          <KaamHero
+            compact
+            variant="employer"
+            eyebrow={copy.eyebrow}
+            titleNe={copy.title}
+            subtitle={copy.subtitle}
+          />
 
-            {employer && (
-              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#E8F8EE] border border-[#CBEAD7] text-[#146C3B] text-xs sm:text-sm font-semibold">
-                  <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>
-                    {copy.verifiedAs}: {employer.businessName}
-                  </span>
+          {employer && (
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl tone-tile-green border border-[var(--tone-green-fg)]/25 text-xs sm:text-sm font-semibold">
+                <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {copy.verifiedAs}: {employer.businessName}
                 </span>
-                <Link
-                  to="/kaam/employer"
-                  className="inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-xl bg-surface hover:bg-primary-soft border border-primary-line text-xs sm:text-sm font-semibold text-primary-text transition-colors"
-                >
-                  {copy.manageEmployer}
-                </Link>
-              </div>
-            )}
-          </div>
+              </span>
+              <Link
+                to="/kaam/employer"
+                className="inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-xl bg-surface hover:bg-primary-soft border border-primary-line text-xs sm:text-sm font-semibold text-primary-text transition-colors"
+              >
+                {copy.manageEmployer}
+              </Link>
+            </div>
+          )}
 
           {/* Filters card */}
           <section className="ui-card p-4 sm:p-5 space-y-4" aria-label={copy.title}>
@@ -596,8 +602,9 @@ export function KaamWorkersPage({
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {filteredWorkers.map((worker) => {
+              {filteredWorkers.map((worker, idx) => {
                 const availToday = isWorkerAvailableToday(worker, effectiveTodayAd);
+                const avatarTone = TONE_AVATAR_CYCLE[idx % TONE_AVATAR_CYCLE.length];
                 const revealedPhone = revealedPhones[worker.id];
                 const isRevealing = revealingId === worker.id;
                 const alreadyLogged = revealedIds.has(worker.id);
@@ -617,29 +624,32 @@ export function KaamWorkersPage({
                   <article
                     key={worker.id}
                     className={`ui-card p-5 flex flex-col justify-between gap-4 ${
-                      availToday ? 'border-[#146C3B]/40 ring-1 ring-[#146C3B]/15' : ''
+                      availToday ? 'kaam-stripe-green' : ''
                     }`}
                   >
                     <div className="space-y-3">
-                      {/* Header: First name + Available today badge */}
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <h2 className="font-heading text-lg font-bold text-primary-text break-words">
-                          {worker.firstName}
-                        </h2>
+                      {/* Header: Tone Avatar + First name + Available today green chip */}
+                      <div className="flex flex-wrap items-center justify-between gap-2.5">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <ToneAvatar name={worker.firstName} tone={avatarTone} size="md" />
+                          <h2 className="font-heading text-lg font-bold text-primary-text break-words">
+                            {worker.firstName}
+                          </h2>
+                        </div>
                         {availToday && (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8F8EE] border border-[#CBEAD7] text-[#146C3B] text-xs font-bold shrink-0">
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full tone-tile-green border border-[var(--tone-green-fg)]/25 text-xs font-bold shrink-0">
                             <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                             <span>{copy.availableTodayBadge}</span>
                           </span>
                         )}
                       </div>
 
-                      {/* Work type chips */}
+                      {/* Work type chips in tone colours */}
                       <div className="flex flex-wrap gap-1.5">
                         {normalizeKaamWorkTypeList(worker.workTypes).map((wt) => (
                           <span
                             key={wt}
-                            className="inline-block px-2.5 py-1 rounded-lg bg-primary-soft border border-primary/25 text-primary text-xs font-semibold"
+                            className={`inline-block px-2.5 py-1 rounded-lg text-xs font-semibold ${TONE_TILE_CLASS[getWorkTypeTone(wt)]}`}
                           >
                             {formatWorkType(wt)}
                           </span>

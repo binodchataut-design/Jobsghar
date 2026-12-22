@@ -12,6 +12,7 @@ import {
 import type { JobInterest, JobInterestBestTime, JobInterestStatus } from '../../types/portal';
 import { buildTelHref, buildWhatsAppChatHref } from '../../lib/phone';
 import { toNepaliDigits } from '../../lib/interestHelpers';
+import { TONE_AVATAR_CYCLE, ToneAvatar } from './ToneIcon';
 
 interface EmployerInterestsSectionProps {
   interests: JobInterest[];
@@ -65,41 +66,54 @@ export function EmployerInterestsSection({
   const hiddenItems = interests.filter((i) => i.status === 'not_suitable');
   const newCount = visibleItems.filter((i) => i.status === 'new').length;
 
-  const renderCard = (item: JobInterest) => {
+  const renderCard = (item: JobInterest, index: number) => {
     const telHref = buildTelHref(item.phone);
     const waHref = buildWhatsAppChatHref(item.phone);
     const isBusy = busyId === item.id;
-    const isNew = item.status === 'new';
+    const avatarTone = TONE_AVATAR_CYCLE[index % TONE_AVATAR_CYCLE.length];
+
+    const statusBadge =
+      item.status === 'called'
+        ? {
+            label: lang === 'en' ? 'Called' : 'फोन गरियो',
+            cls: 'tone-tile-green border border-[var(--tone-green-fg)]/25',
+          }
+        : item.status === 'not_suitable'
+          ? {
+              label: lang === 'en' ? 'Not suitable' : 'मिल्दैन',
+              cls: 'bg-primary-soft border border-primary-line text-ink',
+            }
+          : {
+              label: lang === 'en' ? 'New' : 'नयाँ',
+              cls: 'tone-tile-amber border border-[var(--tone-amber-fg)]/25',
+            };
 
     return (
       <div
         key={item.id}
         className="rounded-xl border border-primary-line bg-surface p-3 space-y-2.5"
       >
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              {isNew && (
+        <div className="flex items-start justify-between gap-2.5">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <ToneAvatar name={item.name} tone={avatarTone} size="sm" />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-sm font-bold text-ink truncate">
+                  {item.name}
+                </p>
                 <span
-                  aria-label={lang === 'en' ? 'New' : 'नयाँ'}
-                  className="inline-block h-2.5 w-2.5 rounded-full bg-primary shrink-0"
-                />
-              )}
-              <p className="text-sm font-bold text-ink truncate">
-                {item.name}
-              </p>
-              {item.status === 'called' && (
-                <span className="inline-flex items-center rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-primary-text">
-                  {lang === 'en' ? 'Called' : 'फोन गरियो'}
+                  className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${statusBadge.cls}`}
+                >
+                  {statusBadge.label}
                 </span>
-              )}
+              </div>
+              <p className="text-xs text-muted mt-0.5">
+                {item.district} · {formatBestTime(item.bestTime, lang)}
+                {item.createdAt ? ` · ${formatAgo(item.createdAt, lang)}` : ''}
+              </p>
             </div>
-            <p className="text-xs text-muted mt-0.5">
-              {item.district} · {formatBestTime(item.bestTime, lang)}
-              {item.createdAt ? ` · ${formatAgo(item.createdAt, lang)}` : ''}
-            </p>
           </div>
-          <span className="text-xs font-semibold text-primary-text tabular-nums shrink-0">
+          <span className="text-xs font-semibold text-primary-text tabular-nums shrink-0 pt-0.5">
             {item.phone}
           </span>
         </div>
@@ -202,7 +216,7 @@ export function EmployerInterestsSection({
               </p>
 
               <div className="space-y-2">
-                {visibleItems.map(renderCard)}
+                {visibleItems.map((item, idx) => renderCard(item, idx))}
               </div>
 
               {hiddenItems.length > 0 && (
@@ -226,7 +240,7 @@ export function EmployerInterestsSection({
                   </button>
                   {showHidden && (
                     <div className="mt-2 space-y-2">
-                      {hiddenItems.map(renderCard)}
+                      {hiddenItems.map((item, idx) => renderCard(item, idx))}
                     </div>
                   )}
                 </div>
