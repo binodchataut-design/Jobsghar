@@ -28,7 +28,7 @@ export function CookieConsentBanner({
     <div
       role="region"
       aria-label={copy.ariaLabel}
-      className="fixed bottom-0 inset-x-0 z-50 border-t glass-chrome print:hidden"
+      className="fixed bottom-0 inset-x-0 z-50 glass border-x-0 border-b-0 print:hidden"
     >
       <div className="page-container py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <p className="text-xs sm:text-sm text-ink">

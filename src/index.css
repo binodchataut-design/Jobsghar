@@ -110,13 +110,77 @@ html.dark {
     @apply text-sm sm:text-base text-muted;
   }
 
-  /* Subtle page canvas backdrop (no cyan) */
-  .page-atmosphere {
+  /* Static calm atmosphere behind top ~900px (pure CSS gradients, no blur/animation/fixed) */
+  .page-atmosphere:empty {
     position: fixed;
     inset: 0;
     pointer-events: none;
+    z-index: -2;
+    background-color: var(--color-canvas);
+  }
+
+  .page-atmosphere:not(:empty) {
+    position: relative;
+  }
+
+  .page-atmosphere:not(:empty)::before {
+    content: "";
+    position: absolute;
+    top: -4rem;
+    left: 0;
+    right: 0;
+    height: 900px;
+    pointer-events: none;
     z-index: -1;
     background-color: var(--color-canvas);
+    background-image:
+      radial-gradient(62% 52% at 14% 12%, rgba(0, 1, 94, 0.08) 0%, transparent 70%),
+      radial-gradient(60% 56% at 86% 16%, rgba(0, 56, 168, 0.12) 0%, transparent 72%),
+      radial-gradient(38% 34% at 52% 8%, rgba(254, 143, 23, 0.10) 0%, transparent 68%);
+  }
+
+  /* Shared calm glass (Navbar, Hero search & stats, Cookie bar) */
+  .glass {
+    background-color: rgba(255, 255, 255, 0.6);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 8px 24px -10px rgba(0, 1, 94, 0.12);
+  }
+
+  html.dark .glass {
+    background-color: rgba(11, 15, 26, 0.6);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 28px -12px rgba(0, 0, 0, 0.6);
+  }
+
+  @media (max-width: 640px) {
+    .glass {
+      -webkit-backdrop-filter: blur(10px) saturate(140%);
+      backdrop-filter: blur(10px) saturate(140%);
+    }
+  }
+
+  @supports not (backdrop-filter: blur(1px)) {
+    .glass {
+      background-color: rgba(255, 255, 255, 0.94);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    html.dark .glass {
+      background-color: rgba(11, 15, 26, 0.94);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .glass {
+      background-color: rgba(255, 255, 255, 0.94);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    html.dark .glass {
+      background-color: rgba(11, 15, 26, 0.94);
+    }
   }
 
   /* Tier 1 Glass: strictly Navbar, Sticky bars, Hero stats strip, Modals & Cookie bar */

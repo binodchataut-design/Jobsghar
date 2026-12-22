@@ -951,7 +951,7 @@ export function HomePage({
   ];
 
   return (
-    <div>
+    <div className="page-atmosphere">
       {/* Hero Section — Himalaya Sunrise & Nepal identity */}
       <section className="relative overflow-hidden">
         <HeroScene />
@@ -1008,7 +1008,7 @@ export function HomePage({
           {/* 3) Compact Search Capsule */}
           <form
             onSubmit={handleSearch}
-            className={`mx-auto mb-3.5 w-full max-w-[660px] rounded-2xl sm:rounded-full p-1.5 flex flex-col sm:flex-row sm:items-center gap-1.5 text-left transition-all border border-primary-line bg-surface shadow-[0_6px_18px_-8px_rgba(0,1,94,0.12)] dark:shadow-[0_12px_28px_-14px_rgba(0,0,0,0.7)] sm:h-[52px] ${
+            className={`glass mx-auto mb-3.5 w-full max-w-[660px] rounded-2xl sm:rounded-full p-1.5 flex flex-col sm:flex-row sm:items-center gap-1.5 text-left transition-all sm:h-[52px] ${
               shouldAnimateHero && !reducedMotion ? 'hero-stagger-item hero-delay-2' : ''
             }`}
           >
@@ -1068,9 +1068,9 @@ export function HomePage({
             </button>
           </form>
 
-          {/* 4) Hero Stats Strip (allowed real glass-pill backdrop-filter) */}
+          {/* 4) Hero Stats Strip */}
           <div
-            className={`glass-pill w-full sm:w-fit max-w-full mx-auto rounded-2xl sm:rounded-full px-2 sm:px-5 py-2 grid grid-cols-3 divide-x divide-primary-line sm:divide-x-0 sm:inline-flex sm:flex-nowrap sm:items-center sm:justify-center sm:gap-4 md:gap-5 ${
+            className={`glass w-full sm:w-fit max-w-full mx-auto rounded-2xl sm:rounded-full px-2 sm:px-5 py-2 grid grid-cols-3 divide-x divide-primary-line sm:divide-x-0 sm:inline-flex sm:flex-nowrap sm:items-center sm:justify-center sm:gap-4 md:gap-5 ${
               shouldAnimateHero && !reducedMotion ? 'hero-stagger-item hero-delay-3' : ''
             }`}
           >

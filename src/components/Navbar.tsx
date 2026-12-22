@@ -19,7 +19,6 @@ export function Navbar({
   const { pathname } = useRouter();
   const { lang } = useSiteLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef<HTMLElement | null>(null);
 
   const settings = mergeSiteSettings(siteSettings);
@@ -68,16 +67,6 @@ export function Navbar({
   };
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const onScroll = () => {
-      setScrolled(window.scrollY > 4);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
 
@@ -122,9 +111,7 @@ export function Navbar({
     <>
       <header
         ref={headerRef}
-        className={`sticky top-0 z-40 glass-chrome border-b transition-shadow duration-150 motion-reduce:transition-none print:hidden ${
-          scrolled ? 'shadow-[0_6px_22px_-12px_rgba(5,19,103,0.20)]' : ''
-        }`}
+        className="sticky top-0 z-40 glass border-x-0 border-t-0 transition-shadow duration-150 motion-reduce:transition-none print:hidden"
       >
         {showBanner && (
           <div
@@ -313,7 +300,7 @@ export function Navbar({
         {mobileOpen && (
           <div
             id="mobile-nav-panel"
-            className="lg:hidden border-t border-primary-line bg-white/95 dark:bg-[#0B0F1A]/95 backdrop-blur-md px-4 pt-3 pb-5 space-y-3 max-h-[calc(100dvh-56px)] overflow-y-auto shadow-[0_12px_32px_rgba(0,56,168,0.14)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.65)]"
+            className="lg:hidden border-t border-primary-line bg-white/95 dark:bg-[#0B0F1A]/95 px-4 pt-3 pb-5 space-y-3 max-h-[calc(100dvh-56px)] overflow-y-auto shadow-[0_12px_32px_rgba(0,56,168,0.14)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.65)]"
           >
             <nav className="flex flex-col space-y-1" aria-label={common.mobileNavAria}>
               {mobileItems.map((item) => {
@@ -384,7 +371,7 @@ export function Navbar({
         <div
           aria-hidden="true"
           onClick={() => setMobileOpen(false)}
-          className="lg:hidden fixed inset-0 z-30 bg-[#1F2A37]/30 dark:bg-black/60 backdrop-blur-[1px]"
+          className="lg:hidden fixed inset-0 z-30 bg-[#1F2A37]/30 dark:bg-black/60"
         />
       )}
     </>
