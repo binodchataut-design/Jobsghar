@@ -364,7 +364,42 @@ export function HomePage({
         if (!settings.homeShowCategories) return null;
         return (
           <section key="categories" className="page-container py-7 sm:py-9">
-            <BrowseBySectorLinks viewAllTo="/jobs" viewAllLabel={copy.allJobsLink} />
+            <div
+              onClickCapture={(e) => {
+                if (
+                  e.defaultPrevented ||
+                  e.metaKey ||
+                  e.ctrlKey ||
+                  e.shiftKey ||
+                  e.altKey ||
+                  e.button !== 0
+                ) {
+                  return;
+                }
+                const anchor = (e.target as Element | null)?.closest?.('a[href="/kaam"]');
+                if (!(anchor instanceof HTMLAnchorElement)) return;
+                e.preventDefault();
+                let remembered: string | null = null;
+                try {
+                  remembered = window.localStorage.getItem('jobsghar_kaam_role');
+                } catch {
+                  remembered = null;
+                }
+                if (remembered === 'seeker') {
+                  navigate('/kaam');
+                } else if (remembered === 'employer') {
+                  navigate('/kaam/employer');
+                } else {
+                  window.dispatchEvent(
+                    new CustomEvent('jobsghar:open-kaam-chooser', {
+                      detail: { triggerEl: anchor },
+                    })
+                  );
+                }
+              }}
+            >
+              <BrowseBySectorLinks viewAllTo="/jobs" viewAllLabel={copy.allJobsLink} />
+            </div>
             <AdSlot placement="home_banner" className="mt-5" />
           </section>
         );

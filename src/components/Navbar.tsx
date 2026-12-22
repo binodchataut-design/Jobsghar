@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Megaphone, Menu, PlusCircle, X } from 'lucide-react';
 import type { JobCategory, SiteSettings } from '../types/portal';
 import { ANNOUNCEMENT_COLOR_STYLES, mergeSiteSettings } from '../lib/siteDefaults';
@@ -9,6 +9,8 @@ import { LanguageSwitch } from './LanguageSwitch';
 import { ThemeToggle } from './ThemeToggle';
 import { DhakaZigzagBorder } from './DhakaPattern';
 
+const KaamRoleChooser = lazy(() => import('./kaam/KaamRoleChooser'));
+
 export function Navbar({
   siteSettings,
   activeJobCategory,
@@ -16,10 +18,13 @@ export function Navbar({
   siteSettings?: SiteSettings;
   activeJobCategory?: JobCategory | null;
 }) {
-  const { pathname } = useRouter();
+  const { pathname, navigate } = useRouter();
   const { lang } = useSiteLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [chooserOpen, setChooserOpen] = useState(false);
   const headerRef = useRef<HTMLElement | null>(null);
+  const mobileMenuBtnRef = useRef<HTMLButtonElement | null>(null);
+  const chooserTriggerRef = useRef<HTMLElement | null>(null);
 
   const settings = mergeSiteSettings(siteSettings);
   const copy = SITE_COPY[lang].nav;
@@ -68,6 +73,7 @@ export function Navbar({
 
   useEffect(() => {
     setMobileOpen(false);
+    setChooserOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -99,6 +105,65 @@ export function Navbar({
       document.removeEventListener('touchstart', onPointerDown);
     };
   }, [mobileOpen]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onOpenChooser = (event: Event) => {
+      const custom = event as CustomEvent<{ triggerEl?: HTMLElement | null }>;
+      const triggerEl = custom.detail?.triggerEl;
+      chooserTriggerRef.current =
+        triggerEl && triggerEl.isConnected
+          ? triggerEl
+          : (document.activeElement as HTMLElement | null);
+      setMobileOpen(false);
+      setChooserOpen(true);
+    };
+    window.addEventListener('jobsghar:open-kaam-chooser', onOpenChooser);
+    return () => window.removeEventListener('jobsghar:open-kaam-chooser', onOpenChooser);
+  }, []);
+
+  const handleKaamNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    fromMobileDrawer: boolean
+  ) => {
+    if (
+      e.defaultPrevented ||
+      e.metaKey ||
+      e.ctrlKey ||
+      e.shiftKey ||
+      e.altKey ||
+      e.button !== 0
+    ) {
+      return;
+    }
+    e.preventDefault();
+
+    let remembered: string | null = null;
+    try {
+      remembered = window.localStorage.getItem('jobsghar_kaam_role');
+    } catch {
+      remembered = null;
+    }
+
+    if (remembered === 'seeker') {
+      if (fromMobileDrawer) setMobileOpen(false);
+      navigate('/kaam');
+      return;
+    }
+    if (remembered === 'employer') {
+      if (fromMobileDrawer) setMobileOpen(false);
+      navigate('/kaam/employer');
+      return;
+    }
+
+    if (fromMobileDrawer) {
+      chooserTriggerRef.current = mobileMenuBtnRef.current;
+      setMobileOpen(false);
+    } else {
+      chooserTriggerRef.current = e.currentTarget;
+    }
+    setChooserOpen(true);
+  };
 
   const navLinkClass = (active: boolean) =>
     `inline-flex items-center gap-1.5 text-[15px] font-medium whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-4 rounded-sm ${
@@ -203,6 +268,7 @@ export function Navbar({
                   <div key={item.to} className="relative group">
                     <Link
                       to={item.to}
+                      onClick={(e) => handleKaamNavClick(e, false)}
                       ariaCurrent={active ? 'page' : undefined}
                       className={navLinkClass(active)}
                     >
@@ -277,6 +343,7 @@ export function Navbar({
             </Link>
 
             <button
+              ref={mobileMenuBtnRef}
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? common.closeMenuAria : common.openMenuAria}
@@ -311,7 +378,9 @@ export function Navbar({
                     key={item.to}
                     to={item.to}
                     ariaCurrent={active ? 'page' : undefined}
-                    onClick={() => setMobileOpen(false)}
+                    onClick={(e) =>
+                      item.key === 'kaam' ? handleKaamNavClick(e, true) : setMobileOpen(false)
+                    }
                     className={`flex flex-col justify-center min-h-[48px] px-3.5 py-2.5 rounded-xl text-[15px] leading-[1.45] transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
                       active
                         ? 'bg-primary-soft text-primary-text font-semibold border-l-[3px] border-primary dark:border-[#7EB6FF]'
@@ -373,6 +442,16 @@ export function Navbar({
           onClick={() => setMobileOpen(false)}
           className="lg:hidden fixed inset-0 z-30 bg-[#1F2A37]/30 dark:bg-black/60"
         />
+      )}
+
+      {chooserOpen && (
+        <Suspense fallback={null}>
+          <KaamRoleChooser
+            open={chooserOpen}
+            onClose={() => setChooserOpen(false)}
+            returnFocusTo={chooserTriggerRef.current}
+          />
+        </Suspense>
       )}
     </>
   );

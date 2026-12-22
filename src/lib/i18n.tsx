@@ -1280,6 +1280,18 @@ export const SITE_COPY = {
       },
     },
     kaam: {
+      roleChooser: {
+        titleNe: 'तपाईं को हुनुहुन्छ?',
+        titleEn: 'Who are you?',
+        seekerTitleNe: 'मलाई काम चाहियो',
+        seekerTitleEn: 'I need work',
+        seekerDesc: 'निःशुल्क · कामदारले कहिल्यै पैसा तिर्दैन',
+        employerTitleNe: 'मलाई कामदार चाहियो',
+        employerTitleEn: 'I need workers',
+        employerDesc: 'जागिर पोस्ट गर्नुहोस् · व्यवसाय दर्ता · ड्यासबोर्ड',
+        rememberLabel: 'मेरो छनोट सम्झनुहोस्',
+        closeAria: 'Close role chooser',
+      },
       eyebrow: 'Kaam · Hotels, restaurants & shops',
       heroTitle: 'Work for job seekers, helping hands for businesses.',
       heroSubtitle:
@@ -3189,6 +3201,18 @@ export const SITE_COPY = {
       },
     },
     kaam: {
+      roleChooser: {
+        titleNe: 'तपाईं को हुनुहुन्छ?',
+        titleEn: 'Who are you?',
+        seekerTitleNe: 'मलाई काम चाहियो',
+        seekerTitleEn: 'I need work',
+        seekerDesc: 'निःशुल्क · कामदारले कहिल्यै पैसा तिर्दैन',
+        employerTitleNe: 'मलाई कामदार चाहियो',
+        employerTitleEn: 'I need workers',
+        employerDesc: 'जागिर पोस्ट गर्नुहोस् · व्यवसाय दर्ता · ड्यासबोर्ड',
+        rememberLabel: 'मेरो छनोट सम्झनुहोस्',
+        closeAria: 'भूमिका छनोट बन्द गर्नुहोस्',
+      },
       eyebrow: 'काम · होटल, रेस्टुरेन्ट र पसल',
       heroTitle: 'काम खोज्नेलाई काम, कामदार खोज्नेलाई साथी।',
       heroSubtitle:
