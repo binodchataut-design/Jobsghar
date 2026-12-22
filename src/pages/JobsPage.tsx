@@ -59,11 +59,15 @@ export function JobsPage({
   todayAd,
   ssrPagination,
   hydratedFullData = true,
+  loadError = false,
+  onRetryLoad,
 }: {
   jobs: Job[];
   todayAd: string;
   ssrPagination?: PaginationMeta;
   hydratedFullData?: boolean;
+  loadError?: boolean;
+  onRetryLoad?: () => void;
 }) {
   const { search, navigate } = useRouter();
   const { lang } = useSiteLanguage();
@@ -283,6 +287,14 @@ export function JobsPage({
             actionLabel={copy.clearFilters}
             onAction={handleClear}
           />
+        ) : loadError ? (
+          <EmptyState
+            variant="jobs"
+            title={common.loadErrorTitle}
+            description={common.loadErrorBody}
+            actionLabel={common.retryLoadBtn}
+            onAction={onRetryLoad}
+          />
         ) : (
           <EmptyState
             variant="jobs"
@@ -335,7 +347,7 @@ export function JobsPage({
                 </p>
                 <div className="h-[2px] w-full rounded-full bg-primary-line overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-[linear-gradient(90deg,#0038A8_0%,#00C6FF_100%)] transition-all duration-300"
+                    className="h-full rounded-full bg-primary transition-all duration-300"
                     style={{ width: `${progressPct}%` }}
                   />
                 </div>

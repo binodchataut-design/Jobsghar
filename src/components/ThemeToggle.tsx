@@ -4,10 +4,12 @@ import { useTheme } from '../lib/theme';
 
 export function ThemeToggle({
   compact = false,
+  frameless = false,
   variant = 'auto',
   className = '',
 }: {
   compact?: boolean;
+  frameless?: boolean;
   variant?: 'auto' | 'dark';
   className?: string;
 }) {
@@ -23,10 +25,11 @@ export function ThemeToggle({
       : 'Switch to dark mode';
 
   if (compact) {
-    const surfaceClass =
-      variant === 'dark'
-        ? 'glass-dark text-white/90 hover:text-white focus-visible:outline-white'
-        : 'border border-primary/20 bg-white/70 text-primary hover:bg-primary-soft dark:border-white/15 dark:bg-[#121A2E]/75 dark:text-[#FFD000] dark:hover:bg-[#1B2742] focus-visible:outline-primary';
+    const surfaceClass = frameless
+      ? 'h-full w-7 text-primary hover:bg-primary-soft dark:text-[#FFD000] focus-visible:outline-primary'
+      : variant === 'dark'
+        ? 'h-7 w-7 glass-dark text-white/90 hover:text-white focus-visible:outline-white'
+        : 'h-7 w-7 border border-primary-line bg-surface text-primary hover:bg-primary-soft dark:text-[#FFD000] focus-visible:outline-primary';
 
     return (
       <button
@@ -35,12 +38,12 @@ export function ThemeToggle({
         aria-label={ariaLabel}
         aria-pressed={isDark}
         title={ariaLabel}
-        className={`relative inline-flex items-center justify-center h-6 w-6 rounded-full shrink-0 transition-colors duration-150 motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 before:content-[''] before:absolute before:-inset-2.5 ${surfaceClass} ${className}`}
+        className={`relative inline-flex items-center justify-center rounded-full shrink-0 transition-colors duration-150 motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 before:content-[''] before:absolute before:-inset-2 ${surfaceClass} ${className}`}
       >
         {isDark ? (
-          <Sun className="w-[13px] h-[13px] text-[#FFD000]" strokeWidth={1.75} aria-hidden="true" />
+          <Sun className="w-3.5 h-3.5 text-[#FFD000]" strokeWidth={1.75} aria-hidden="true" />
         ) : (
-          <Moon className="w-[13px] h-[13px] text-primary" strokeWidth={1.75} aria-hidden="true" />
+          <Moon className="w-3.5 h-3.5 text-primary" strokeWidth={1.75} aria-hidden="true" />
         )}
       </button>
     );

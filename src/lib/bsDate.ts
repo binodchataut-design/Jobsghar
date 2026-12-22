@@ -317,10 +317,35 @@ export function isJobExpired(deadlineIso: string, todayAd: string): boolean {
   return daysBetweenAd(todayAd, deadlineIso) < 0;
 }
 
-export function isJobNew(publishedIso: string, deadlineIso: string, todayAd: string): boolean {
-  if (isJobExpired(deadlineIso, todayAd)) return false;
-  const ageDays = daysBetweenAd(publishedIso, todayAd);
-  return ageDays >= 0 && ageDays <= 7;
+export function isJobNew(
+  publishedIso: string,
+  deadlineIso: string,
+  todayAd: string,
+  createdAtIso?: string
+): boolean {
+  if (!publishedIso || isJobExpired(deadlineIso, todayAd)) return false;
+
+  const tsCandidate =
+    createdAtIso && createdAtIso.includes('T')
+      ? createdAtIso
+      : publishedIso.includes('T')
+        ? publishedIso
+        : '';
+
+  if (tsCandidate) {
+    const parsedMs = Date.parse(tsCandidate);
+    if (Number.isFinite(parsedMs)) {
+      const refMs =
+        todayAd === getTodayNepalAd()
+          ? Date.now()
+          : (parseAdDateUtc(todayAd) ?? Date.now()) + 86400000 - 1;
+      const diffMs = refMs - parsedMs;
+      return diffMs >= 0 && diffMs < 48 * 60 * 60 * 1000;
+    }
+  }
+
+  const ageDays = daysBetweenAd(publishedIso.slice(0, 10), todayAd);
+  return ageDays >= 0 && ageDays <= 1;
 }
 
 export function isTenderClosingSoon(closingIso: string, todayAd: string): boolean {

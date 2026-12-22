@@ -236,7 +236,7 @@ export function JobDetailHeader({
     ? 'bg-rose-500'
     : daysLeft <= 3
       ? 'bg-[linear-gradient(90deg,#FE8F17_0%,#FF6B00_100%)]'
-      : 'bg-[linear-gradient(90deg,#0038A8_0%,#00C6FF_100%)]';
+      : 'bg-primary';
   const countdownTextClass = expired
     ? 'text-rose-700 dark:text-rose-300'
     : daysLeft <= 7
@@ -251,18 +251,11 @@ export function JobDetailHeader({
         shareMenuOpen ? 'z-30' : ''
       }`}
     >
-      {/* Tapered top edge hairline sheen */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px w-3/4 mx-auto bg-[linear-gradient(90deg,transparent_0%,#00C6FF_30%,#0038A8_55%,#FE8F17_80%,transparent_100%)] opacity-80"
-      />
-
       {/* Ambient radial color pools + masked delicate Dhaka motif */}
       <div
         aria-hidden="true"
         className="pointer-events-none select-none absolute inset-0 overflow-hidden rounded-2xl"
       >
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_52%_48%_at_8%_10%,rgba(0,56,168,0.09)_0%,transparent_68%),radial-gradient(ellipse_48%_44%_at_92%_12%,rgba(0,198,255,0.12)_0%,transparent_68%),radial-gradient(ellipse_46%_42%_at_90%_90%,rgba(254,143,23,0.09)_0%,transparent_70%)] dark:bg-[radial-gradient(ellipse_52%_48%_at_8%_10%,rgba(0,56,168,0.24)_0%,transparent_68%),radial-gradient(ellipse_48%_44%_at_92%_12%,rgba(0,198,255,0.16)_0%,transparent_68%),radial-gradient(ellipse_46%_42%_at_90%_90%,rgba(254,143,23,0.12)_0%,transparent_70%)]" />
         <DhakaPatternOverlay
           stroke="#0038A8"
           className="opacity-[0.035] dark:opacity-[0.04] [mask-image:linear-gradient(to_bottom,black_35%,transparent_100%)]"
@@ -591,7 +584,7 @@ export function JobDetailHeader({
                   aria-haspopup="menu"
                   aria-controls={shareMenuId}
                   onClick={handleShareButtonClick}
-                  className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] h-10 px-3.5 rounded-xl border bg-[rgba(0,198,255,0.08)] dark:bg-[rgba(0,198,255,0.12)] border-[rgba(0,112,243,0.28)] dark:border-[rgba(0,198,255,0.32)] text-[#0038A8] dark:text-[#7CC8FF] hover:bg-[rgba(0,198,255,0.16)] hover:border-[rgba(0,56,168,0.48)] text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                  className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] h-10 px-3.5 rounded-xl border bg-primary-soft border-primary-line text-primary dark:text-[#7EB6FF] hover:bg-primary-soft hover:border-[rgba(0,56,168,0.48)] text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                 >
                   {copied ? (
                     <Check

@@ -40,15 +40,13 @@ export function PageHeader({
         compact ? 'p-4 sm:px-7 sm:py-5' : 'p-5 sm:p-8'
       } ${className}`}
     >
-      <div className="ambient-mesh absolute inset-0" aria-hidden="true" />
-      <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.04] dark:opacity-[0.08]" />
-      <div className="energy-hairline absolute inset-x-0 bottom-0 z-20" aria-hidden="true" />
+      <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.03] dark:opacity-[0.06]" />
       {/* Subtle decorative Himalayan ridge motif */}
       <svg
         aria-hidden="true"
         viewBox="0 0 1200 72"
         preserveAspectRatio="none"
-        className={`pointer-events-none select-none absolute inset-x-0 bottom-0 w-full opacity-60 dark:opacity-20 ${
+        className={`pointer-events-none select-none absolute inset-x-0 bottom-0 w-full opacity-50 dark:opacity-20 ${
           compact ? 'h-8 sm:h-10' : 'h-11 sm:h-14'
         }`}
       >
@@ -73,7 +71,7 @@ export function PageHeader({
 
             <div className="min-w-0 flex-1 space-y-1.5">
               {tagline && (
-                <p className="text-[13px] font-semibold text-primary-text tracking-normal leading-[1.5]">
+                <p className="text-[13px] font-semibold text-navy tracking-normal leading-[1.5]">
                   {tagline}
                 </p>
               )}

@@ -9,12 +9,11 @@ import { DhakaPatternOverlay } from './DhakaPattern';
 export function HeroScene() {
   return (
     <>
-      <div className="ambient-mesh absolute inset-0" aria-hidden="true" />
-      <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.03] dark:opacity-[0.07]" />
+      <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.03] dark:opacity-[0.06]" />
 
       <div
         aria-hidden="true"
-        className="pointer-events-none select-none absolute inset-0 bg-[radial-gradient(ellipse_75%_65%_at_50%_42%,rgba(255,255,255,0.72)_0%,rgba(255,255,255,0)_75%)] dark:bg-[radial-gradient(ellipse_75%_65%_at_50%_42%,rgba(0,198,255,0.10)_0%,rgba(11,15,26,0)_75%)]"
+        className="pointer-events-none select-none absolute inset-0 bg-[radial-gradient(ellipse_75%_65%_at_50%_42%,rgba(255,255,255,0.72)_0%,rgba(255,255,255,0)_75%)] dark:bg-[radial-gradient(ellipse_75%_65%_at_50%_42%,rgba(0,56,168,0.16)_0%,rgba(11,15,26,0)_75%)]"
       />
 
       {/* Subtle decorative Himalayan ridge motif (matching PageHeader) */}

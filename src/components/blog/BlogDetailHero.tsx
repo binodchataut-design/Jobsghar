@@ -26,13 +26,8 @@ export function BlogDetailHero({
   const catLabel = translateBlogCategory(post.category, lang);
 
   return (
-    <header className="relative overflow-hidden rounded-2xl glass-card-featured p-5 sm:p-8 lg:p-10">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px w-3/4 mx-auto bg-[linear-gradient(90deg,transparent_0%,#00C6FF_30%,#0038A8_55%,#FE8F17_80%,transparent_100%)] opacity-80"
-      />
-      <div className="ambient-mesh absolute inset-0" aria-hidden="true" />
-      <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.04] dark:opacity-[0.08]" />
+    <header className="relative overflow-hidden rounded-2xl glass-card p-5 sm:p-8 lg:p-10">
+      <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.03] dark:opacity-[0.06]" />
 
       {/* Decorative Himalayan ridge silhouette along bottom edge */}
       <svg

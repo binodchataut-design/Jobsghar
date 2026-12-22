@@ -30,7 +30,6 @@ export function CookieConsentBanner({
       aria-label={copy.ariaLabel}
       className="fixed bottom-0 inset-x-0 z-50 border-t glass-chrome print:hidden"
     >
-      <div className="energy-hairline" aria-hidden="true" />
       <div className="page-container py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <p className="text-xs sm:text-sm text-ink">
           {copy.message}{' '}

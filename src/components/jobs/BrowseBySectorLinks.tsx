@@ -69,12 +69,12 @@ export function BrowseBySectorLinks({
           <Link
             key={key}
             to={to}
-            className="group flex items-center gap-3 min-h-[56px] p-3.5 sm:p-4 rounded-xl glass-card glass-card-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="group flex items-center gap-3 min-h-[56px] p-3.5 sm:p-4 rounded-2xl glass-card glass-card-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <IconPod size="md" tone={tone} interactive icon={Icon} />
             <span className="min-w-0 flex-1">
               <span
-                className={`block font-heading text-[14px] font-bold text-navy dark:text-[#F1F5FF] group-hover:text-primary-text truncate transition-colors ${neTextClass}`}
+                className={`block font-heading text-[14px] font-bold text-navy group-hover:text-primary dark:group-hover:text-[#7EB6FF] truncate transition-colors ${neTextClass}`}
               >
                 {primary}
               </span>

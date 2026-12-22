@@ -241,9 +241,12 @@ function AppShell({
   const { pathname, search } = useRouter();
   const cleanPath = normalizePath(pathname);
 
-  const [jobs, setJobs] = useState<Job[]>(initialData.jobs);
-  const [tenders, setTenders] = useState<Tender[]>(initialData.tenders);
+  const stripProdSamples = !import.meta.env.DEV && initialData.source === 'sample';
+  const [jobs, setJobs] = useState<Job[]>(stripProdSamples ? [] : initialData.jobs);
+  const [tenders, setTenders] = useState<Tender[]>(stripProdSamples ? [] : initialData.tenders);
   const [posts, setPosts] = useState<BlogPost[]>(initialData.posts || []);
+  const [jobsLoadError, setJobsLoadError] = useState(false);
+  const [tendersLoadError, setTendersLoadError] = useState(false);
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(() =>
     mergeSiteSettings(initialData.siteSettings)
   );
@@ -265,11 +268,11 @@ function AppShell({
     typeof window !== 'undefined' ? window.location.origin : initialData.origin;
 
   const facetCounts: FacetCounts = useMemo(() => {
-    if (!hydratedFullData && initialData.facetCounts) {
+    if (!hydratedFullData && initialData.facetCounts && !stripProdSamples) {
       return initialData.facetCounts;
     }
     return computeFacetCounts(jobs, tenders, posts, todayAd);
-  }, [hydratedFullData, initialData.facetCounts, jobs, tenders, posts, todayAd]);
+  }, [hydratedFullData, initialData.facetCounts, stripProdSamples, jobs, tenders, posts, todayAd]);
 
   const refreshFromFirestore = useCallback(async () => {
     try {
@@ -292,8 +295,20 @@ function AppShell({
         }
       }
 
-      if (nextJobs !== null) setJobs(nextJobs);
-      if (nextTenders !== null) setTenders(nextTenders);
+      if (nextJobs !== null) {
+        setJobs(nextJobs);
+        setJobsLoadError(false);
+      } else if (!import.meta.env.DEV) {
+        setJobsLoadError(true);
+      }
+
+      if (nextTenders !== null) {
+        setTenders(nextTenders);
+        setTendersLoadError(false);
+      } else if (!import.meta.env.DEV) {
+        setTendersLoadError(true);
+      }
+
       if (livePosts !== null) setPosts(livePosts);
       if (liveSettings) setSiteSettings(liveSettings);
       if (livePages) {
@@ -305,7 +320,10 @@ function AppShell({
         });
       }
     } catch {
-      // Keep SSR-rendered data if Firestore REST read encounters a transient error
+      if (!import.meta.env.DEV) {
+        setJobsLoadError(true);
+        setTendersLoadError(true);
+      }
     } finally {
       setHydratedFullData(true);
     }
@@ -520,6 +538,9 @@ function AppShell({
         todayAd={todayAd}
         facetCounts={facetCounts}
         siteSettings={siteSettings}
+        jobsLoadError={jobsLoadError}
+        tendersLoadError={tendersLoadError}
+        onRetryLoad={() => void refreshFromFirestore()}
       />
     );
   } else if (cleanPath === '/jobs') {
@@ -529,6 +550,8 @@ function AppShell({
         todayAd={todayAd}
         ssrPagination={activeSsrPagination}
         hydratedFullData={hydratedFullData}
+        loadError={jobsLoadError}
+        onRetryLoad={() => void refreshFromFirestore()}
       />
     );
   } else if (cleanPath.startsWith('/jobs/category/')) {
@@ -649,6 +672,8 @@ function AppShell({
         todayAd={todayAd}
         ssrPagination={activeSsrPagination}
         hydratedFullData={hydratedFullData}
+        loadError={tendersLoadError}
+        onRetryLoad={() => void refreshFromFirestore()}
       />
     );
   } else if (cleanPath.startsWith('/tenders/sector/')) {

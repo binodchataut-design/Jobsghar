@@ -43,14 +43,14 @@ export function BlogCoverImage({
         <div
           role="img"
           aria-label={title}
-          className="relative w-full h-full flex flex-col items-center justify-center px-6 text-center bg-[linear-gradient(135deg,#0038A8_0%,#0038A8_60%,var(--color-primary-hover)_100%)] text-white"
+          className="relative w-full h-full flex flex-col items-center justify-center px-6 text-center bg-[#00015E] text-white"
         >
-          <DhakaPatternOverlay stroke="#FFFFFF" className="opacity-[0.14]" />
+          <DhakaPatternOverlay stroke="#FFFFFF" className="opacity-[0.10]" />
           <svg
             aria-hidden="true"
             viewBox="0 0 1200 120"
             preserveAspectRatio="none"
-            className="pointer-events-none select-none absolute inset-x-0 bottom-0 w-full h-14 sm:h-20 opacity-25"
+            className="pointer-events-none select-none absolute inset-x-0 bottom-0 w-full h-14 sm:h-20 opacity-20"
           >
             <path
               d="M0 120V82L150 48L310 74L480 28L650 66L820 22L1010 64L1200 38V120H0Z"
@@ -58,7 +58,7 @@ export function BlogCoverImage({
             />
           </svg>
           <div className="relative z-10 flex flex-col items-center gap-2.5 max-w-lg">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-semibold text-white backdrop-blur-[2px]">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-semibold text-white">
               <BookOpen className="w-3.5 h-3.5 shrink-0" strokeWidth={1.9} aria-hidden="true" />
               <span>{catLabel}</span>
             </span>

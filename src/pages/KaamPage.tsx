@@ -195,7 +195,7 @@ export function KaamPage({
 
       {/* 1. Hero + Optional Live Strip */}
       <div className="space-y-3">
-        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary-dark via-[#265FA4] to-primary text-white px-5 py-7 sm:px-8 sm:py-9 border border-primary/20">
+        <section className="relative overflow-hidden rounded-2xl bg-primary-dark text-white px-5 py-7 sm:px-8 sm:py-9 border border-primary/20">
           <div className="relative space-y-4 max-w-2xl">
             <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#FDE6B8]">
               <span className="w-2 h-2 rounded-full bg-[#F5A623] shrink-0" aria-hidden="true" />
@@ -366,7 +366,7 @@ export function KaamPage({
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
               to="/kaam/post"
-              className={`btn-accent min-h-[48px] ${neTextClass}`}
+              className={`btn-primary min-h-[48px] ${neTextClass}`}
             >
               <span>जागिर पोस्ट गर्नुहोस्</span>
               <ArrowRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />

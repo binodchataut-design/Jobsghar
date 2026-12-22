@@ -34,15 +34,20 @@ export function TendersPage({
   todayAd,
   ssrPagination,
   hydratedFullData = true,
+  loadError = false,
+  onRetryLoad,
 }: {
   tenders: Tender[];
   todayAd: string;
   ssrPagination?: PaginationMeta;
   hydratedFullData?: boolean;
+  loadError?: boolean;
+  onRetryLoad?: () => void;
 }) {
   const { search, navigate } = useRouter();
   const { lang } = useSiteLanguage();
   const copy = SITE_COPY[lang].tenders;
+  const common = SITE_COPY[lang].common;
 
   const params = useMemo(() => new URLSearchParams(search), [search]);
   const rawPage = Number(params.get('page') || '1');
@@ -332,6 +337,14 @@ export function TendersPage({
             description={copy.noResultsBody}
             actionLabel={copy.clearFilters}
             onAction={handleReset}
+          />
+        ) : loadError ? (
+          <EmptyState
+            variant="tenders"
+            title={common.loadErrorTitle}
+            description={common.loadErrorBody}
+            actionLabel={common.retryLoadBtn}
+            onAction={onRetryLoad}
           />
         ) : (
           <EmptyState

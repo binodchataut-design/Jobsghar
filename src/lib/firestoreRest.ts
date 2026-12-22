@@ -24,7 +24,11 @@ import {
 } from './siteDefaults.ts';
 import { addDaysAd, getTodayNepalAd } from './bsDate.ts';
 
-const IS_DEV = process.env.NODE_ENV === 'development';
+const IS_PROD =
+  process.env.NODE_ENV === 'production' ||
+  (process.env.NODE_ENV !== 'development' &&
+    fs.existsSync(path.resolve(process.cwd(), 'dist/client/index.html')));
+const IS_DEV = !IS_PROD && process.env.NODE_ENV === 'development';
 
 interface FirebaseAppletConfig {
   projectId: string;
@@ -430,9 +434,7 @@ export async function getPublishedPortalDataSSR(): Promise<{
     const sample = await import('./sampleData.ts');
     if (!hasFirestoreJobs) jobs = sample.SAMPLE_JOBS;
     if (!hasFirestoreTenders) tenders = sample.SAMPLE_TENDERS;
-    if (!hasFirestoreJobs && !hasFirestoreTenders && !hasFirestorePosts) {
-      return { jobs, tenders, posts: [], siteSettings, sitePages, source: 'sample' };
-    }
+    return { jobs, tenders, posts, siteSettings, sitePages, source: 'sample' };
   }
 
   return { jobs, tenders, posts, siteSettings, sitePages, source: 'firestore' };

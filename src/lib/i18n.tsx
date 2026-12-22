@@ -440,6 +440,9 @@ export const SITE_COPY = {
       officialSourceLabel: 'Official Source',
       documentsHeading: 'Official Documents & Downloads',
       officialReferencesHeading: 'Official References',
+      loadErrorTitle: 'Could not load listings right now',
+      loadErrorBody: 'Please check your connection and try again in a moment.',
+      retryLoadBtn: 'Try again',
     },
     nav: {
       home: 'Home',
@@ -2352,6 +2355,9 @@ export const SITE_COPY = {
       officialSourceLabel: 'आधिकारिक स्रोत',
       documentsHeading: 'आधिकारिक कागजात र डाउनलोड',
       officialReferencesHeading: 'आधिकारिक सन्दर्भ लिंकहरू',
+      loadErrorTitle: 'अहिले विवरण लोड गर्न सकिएन',
+      loadErrorBody: 'कृपया आफ्नो इन्टरनेट जडान जाँच गरी एकछिनपछि फेरि प्रयास गर्नुहोस्।',
+      retryLoadBtn: 'फेरि प्रयास गर्नुहोस्',
     },
     nav: {
       home: 'गृहपृष्ठ',

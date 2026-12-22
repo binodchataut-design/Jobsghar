@@ -3,6 +3,7 @@ import type { Job } from '../types/portal';
 import { formatJobLocation } from '../types/portal';
 import { Link, useRouter } from '../lib/router';
 import { daysBetweenAd, isJobNew } from '../lib/bsDate';
+import { formatPostedAgoLabel } from '../lib/jobsView';
 import {
   doesJobAcceptInterest,
   extractSkilledFieldPlace,
@@ -18,7 +19,6 @@ import {
   SITE_COPY,
   formatLocalizedShortDate,
   formatStatNumber,
-  translateExperienceLevel,
   translateJobCategory,
   translateJobType,
   translateLocation,
@@ -31,15 +31,24 @@ import { useKaamInterest } from '../hooks/useKaamInterest';
 import { KaamInterestButton } from './kaam/KaamInterestButton';
 import { IconPod } from './ui/icon-pod';
 
-export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
+export function JobCard({
+  job,
+  todayAd,
+  featured,
+}: {
+  job: Job;
+  todayAd: string;
+  featured?: boolean;
+}) {
   const { lang } = useSiteLanguage();
   const { navigate } = useRouter();
   const copy = SITE_COPY[lang].jobCard;
 
+  const isFeatured = Boolean(featured ?? job.featured);
   const daysLeft = daysBetweenAd(todayAd, job.deadline);
   const expired = daysLeft < 0;
-  const closingSoon = !expired && !job.deadlineAuto && daysLeft <= 7;
-  const fresh = !expired && !closingSoon && isJobNew(job.publishedAt, job.deadline, todayAd);
+  const closingUrgent = !expired && !job.deadlineAuto && daysLeft <= 3;
+  const fresh = !expired && isJobNew(job.publishedAt, job.deadline, todayAd, job.createdAt);
   const postedToday = Math.max(0, daysBetweenAd(job.publishedAt, todayAd)) === 0;
 
   const urgentLabel =
@@ -84,37 +93,26 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
 
   const categoryTag = job.category ? translateJobCategory(job.category, lang) : '';
   const jobTypeTag = job.jobType ? translateJobType(job.jobType, lang) : '';
-  const experienceTag =
-    job.experienceLevel && job.experienceLevel !== 'Not specified'
-      ? translateExperienceLevel(job.experienceLevel, lang)
-      : '';
+  const cleanSalary = job.salary?.trim() || '';
 
   const shortDate = formatLocalizedShortDate(job.deadline, lang);
   const deadlineText = expired
     ? `${copy.closedPrefix} ${shortDate}`
     : job.deadlineAuto
       ? copy.openUntilFilled
-      : `${copy.closesPrefix} ${shortDate}`;
+      : closingUrgent
+        ? urgentLabel
+        : `${copy.closesPrefix} ${shortDate}`;
 
-  const statusBadge = expired ? (
-    <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300">
-      {copy.expiredBadge}
-    </span>
-  ) : closingSoon ? (
-    <span className="inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums bg-[#FEF3DC] dark:bg-amber-500/20 text-[#9A5B00] dark:text-[#FCD34D]">
-      <span
-        aria-hidden="true"
-        className="closing-soon-dot w-1.5 h-1.5 rounded-full bg-[#9A5B00] dark:bg-[#FCD34D] shrink-0"
-      />
-      <span>{urgentLabel}</span>
-    </span>
-  ) : fresh ? (
-    <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold bg-primary-soft text-primary-text">
-      {copy.newBadge}
-    </span>
-  ) : null;
+  const postedAgo = formatPostedAgoLabel(job.publishedAt, todayAd, copy, (n) =>
+    formatStatNumber(n, lang)
+  );
 
-  // Card layout for Skilled & Field jobs: pay first & big, work type, place, Urgent/Posted today tags, Call & WhatsApp
+  const cardSurfaceClass =
+    isFeatured && !expired
+      ? 'glass-card-featured glass-card-interactive'
+      : 'glass-card glass-card-interactive';
+
   if (isSkilledField) {
     const payLabel = formatSkilledFieldPay(job, lang);
     const workTypeLabel = extractSkilledFieldWorkType(job, lang);
@@ -127,42 +125,44 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
           if ((e.target as HTMLElement).closest('a, button')) return;
           navigate(`/jobs/${job.slug}`);
         }}
-        className="group flex h-full flex-col justify-between gap-4 glass-card glass-card-interactive rounded-2xl p-5 sm:p-6 cursor-pointer"
+        className={`group flex h-full flex-col justify-between gap-4 ${cardSurfaceClass} rounded-2xl p-5 sm:p-6 cursor-pointer`}
       >
         <div className="space-y-2 min-w-0">
-          {/* 1. Pay first and big + tags */}
           <div className="flex flex-wrap items-center gap-2">
             <p
-              className={`font-heading text-lg sm:text-xl font-extrabold text-primary-text tabular-nums ${
+              className={`font-heading text-lg sm:text-xl font-extrabold text-navy tabular-nums ${
                 lang === 'ne' ? 'leading-[1.45]' : 'leading-snug'
               }`}
             >
               {payLabel}
             </p>
+            {isFeatured && !expired && (
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF3DC] dark:bg-amber-500/20 text-[#8A3B00] dark:text-[#FFB830] border border-[#F5A623]/40 whitespace-nowrap shrink-0">
+                {copy.featuredBadge}
+              </span>
+            )}
             {isUrgent && (
               <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold bg-[#FEF3DC] dark:bg-amber-500/20 text-[#9A5B00] dark:text-[#FCD34D] border border-[#F5A623]/50 whitespace-nowrap shrink-0">
                 <Zap className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
                 <span>{copy.urgentBadge}</span>
               </span>
             )}
-            {!expired && postedToday && (
-              <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-primary-soft text-primary-text border border-primary/25 whitespace-nowrap shrink-0">
-                {copy.postedToday}
+            {!expired && (fresh || postedToday) && (
+              <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold bg-primary-soft text-navy border border-primary-line whitespace-nowrap shrink-0">
+                {postedToday ? copy.postedToday : copy.newBadge}
               </span>
             )}
           </div>
 
-          {/* 2. Work type */}
           <h3 className={`card-title text-[17px] sm:text-lg ${lang === 'ne' ? 'leading-[1.45]' : 'leading-snug'}`}>
             <Link
               to={`/jobs/${job.slug}`}
-              className="text-ink group-hover:text-primary-text transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 rounded"
+              className="text-navy group-hover:text-primary dark:group-hover:text-[#7EB6FF] transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 rounded"
             >
               {workTypeLabel}
             </Link>
           </h3>
 
-          {/* 3. Place + verified business name (no phone/contact person shown) */}
           <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-muted min-w-0">
             {placeLabel && (
               <span className="inline-flex items-center gap-1.5 min-w-0 font-medium text-ink">
@@ -184,7 +184,6 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
           </p>
         </div>
 
-        {/* 4. Call + WhatsApp logged reveal buttons (no raw phone in HTML) */}
         <div className="pt-1 space-y-2">
           {expired ? (
             <Link
@@ -341,56 +340,84 @@ export function JobCard({ job, todayAd }: { job: Job; todayAd: string }) {
   return (
     <Link
       to={`/jobs/${job.slug}`}
-      className="group flex h-full flex-col justify-between gap-4 glass-card glass-card-interactive rounded-2xl p-5 sm:p-6 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      className={`group flex h-full flex-col justify-between gap-3.5 ${cardSurfaceClass} rounded-2xl p-5 sm:p-6 active:scale-[0.995] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}
     >
-      {/* Top Row: Logo, Title + Subtitle, Single Status Badge */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-start gap-3.5 min-w-0 flex-1">
-          <CompanyLogo company={job.company} logoUrl={job.logoUrl} className="rounded-xl!" />
-          <div className="min-w-0 flex-1">
-            <h3 className="card-title group-hover:text-primary-text transition-colors">
-              {job.title}
-            </h3>
-            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted min-w-0">
-              <span className="truncate max-w-full">{job.company}</span>
+      <div className="space-y-2.5 min-w-0">
+        {/* 1. Title + chips & 2. Employer */}
+        <div className="flex items-start gap-3.5 min-w-0">
+          <CompanyLogo company={job.company} logoUrl={job.logoUrl} className="rounded-xl! shrink-0" />
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex items-start justify-between gap-2">
+              <h3 className="card-title group-hover:text-primary dark:group-hover:text-[#7EB6FF] transition-colors">
+                {job.title}
+              </h3>
+              {(expired || isFeatured || fresh) && (
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {expired ? (
+                    <span className="whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300">
+                      {copy.expiredBadge}
+                    </span>
+                  ) : (
+                    <>
+                      {isFeatured && (
+                        <span className="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold bg-[#FEF3DC] dark:bg-amber-500/20 text-[#8A3B00] dark:text-[#FFB830] border border-[#F5A623]/40">
+                          {copy.featuredBadge}
+                        </span>
+                      )}
+                      {fresh && (
+                        <span className="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold bg-primary-soft text-navy border border-primary-line">
+                          {copy.newBadge}
+                        </span>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-muted min-w-0">
+              <span className="font-medium text-ink truncate max-w-full">{job.company}</span>
               {displayLocation && (
-                <span className="inline-flex items-center gap-1.5 min-w-0">
-                  <IconPod size="xs" tone="cool" className="rounded-full" icon={MapPin} />
+                <span className="inline-flex items-center gap-1 min-w-0 whitespace-nowrap">
+                  <MapPin className="w-3.5 h-3.5 text-muted shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span className="truncate">{displayLocation}</span>
                 </span>
+              )}
+              {jobTypeTag && (
+                <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                  <Clock className="w-3.5 h-3.5 text-muted shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>{jobTypeTag}</span>
+                </span>
+              )}
+              {categoryTag && (
+                <span className="text-xs text-muted whitespace-nowrap">· {categoryTag}</span>
               )}
             </p>
           </div>
         </div>
 
-        {statusBadge}
+        {/* 3. Bold salary if present */}
+        {cleanSalary && (
+          <p className="text-sm font-bold text-navy tabular-nums truncate">
+            {cleanSalary}
+          </p>
+        )}
       </div>
 
-      {/* Bottom Row: Soft Pill Tags + Subtle Deadline Date */}
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-          {categoryTag && (
-            <span className="bg-primary-soft border border-primary-line text-muted rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
-              {categoryTag}
-            </span>
-          )}
-          {jobTypeTag && (
-            <span className="inline-flex items-center gap-1.5 bg-primary-soft border border-primary-line text-muted rounded-full pl-1 pr-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
-              <IconPod size="xs" tone="cool" className="rounded-full" icon={Clock} />
-              <span>{jobTypeTag}</span>
-            </span>
-          )}
-          {experienceTag && (
-            <span className="bg-primary-soft border border-primary-line text-muted rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
-              {experienceTag}
-            </span>
-          )}
-        </div>
-
-        <span className="inline-flex items-center gap-1.5 text-xs text-muted whitespace-nowrap tabular-nums ml-auto">
-          <IconPod size="xs" tone={closingSoon ? 'warm' : 'cool'} icon={Calendar} />
-          <span>{deadlineText}</span>
-        </span>
+      {/* 4. Deadline row + muted posted X ago */}
+      <div className="flex items-center justify-between gap-3 pt-2.5 border-t border-primary-line text-xs tabular-nums">
+        {closingUrgent ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold whitespace-nowrap bg-[#FEF3DC] dark:bg-amber-500/20 text-[#9A5B00] dark:text-[#FCD34D] border border-[#F5A623]/35">
+            <Calendar className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span>{deadlineText}</span>
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1.5 text-muted whitespace-nowrap">
+            <Calendar className="w-3.5 h-3.5 text-muted shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span>{deadlineText}</span>
+          </span>
+        )}
+        <span className="text-muted whitespace-nowrap">{postedAgo}</span>
       </div>
     </Link>
   );

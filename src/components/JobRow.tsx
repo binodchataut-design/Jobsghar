@@ -1,4 +1,4 @@
-import { Calendar, Clock, Loader2, MapPin, Phone, ShieldCheck, Star, Zap } from 'lucide-react';
+import { Calendar, Clock, Loader2, MapPin, Phone, ShieldCheck, Zap } from 'lucide-react';
 import type { Job } from '../types/portal';
 import { formatJobLocation } from '../types/portal';
 import { Link, useRouter } from '../lib/router';
@@ -46,8 +46,7 @@ export function JobRow({
   const daysLeft = daysBetweenAd(todayAd, job.deadline);
   const expired = daysLeft < 0;
   const closingUrgent = !expired && !job.deadlineAuto && daysLeft <= 3;
-  const closingSoon = !expired && !job.deadlineAuto && daysLeft <= 7;
-  const fresh = !expired && !closingSoon && isJobNew(job.publishedAt, job.deadline, todayAd);
+  const fresh = !expired && isJobNew(job.publishedAt, job.deadline, todayAd, job.createdAt);
 
   const urgentLabel =
     daysLeft === 0
@@ -60,13 +59,14 @@ export function JobRow({
   const displayLocation = rawLocation ? translateLocation(rawLocation, lang) : '';
   const categoryTag = job.category ? translateJobCategory(job.category, lang) : '';
   const jobTypeTag = job.jobType ? translateJobType(job.jobType, lang) : '';
+  const cleanSalary = job.salary?.trim() || '';
 
   const shortDate = formatLocalizedShortDate(job.deadline, lang);
   const deadlineText = expired
     ? `${copy.closedPrefix} ${shortDate}`
     : job.deadlineAuto
       ? copy.openUntilFilled
-      : closingSoon
+      : closingUrgent
         ? urgentLabel
         : `${copy.closesPrefix} ${shortDate}`;
 
@@ -106,13 +106,11 @@ export function JobRow({
   });
 
   const containerTone = expired
-    ? 'bg-primary-soft/60 border-primary-line opacity-70'
+    ? 'glass-card opacity-75'
     : featured
       ? 'glass-card-featured glass-card-interactive'
       : 'glass-card glass-card-interactive';
 
-  // Fast-contact layout for Skilled & Field jobs:
-  // Pay first & big -> Work type -> Place -> Urgent / Posted today tags -> large Call & WhatsApp buttons
   if (isSkilledField) {
     const payLabel = formatSkilledFieldPay(job, lang);
     const workTypeLabel = extractSkilledFieldWorkType(job, lang);
@@ -125,14 +123,13 @@ export function JobRow({
           if ((e.target as HTMLElement).closest('a, button')) return;
           navigate(`/jobs/${job.slug}`);
         }}
-        className={`group rounded-2xl border p-4 sm:p-5 transition-all duration-150 motion-reduce:transition-none hover:shadow-[0_6px_18px_rgba(0,1,94,0.09)] cursor-pointer ${containerTone}`}
+        className={`group rounded-2xl p-4 sm:p-5 cursor-pointer ${containerTone}`}
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
           <div className="min-w-0 flex-1 space-y-1.5">
-            {/* 1. Pay first and big */}
             <div className="flex flex-wrap items-center gap-2 min-w-0">
               <p
-                className={`font-heading text-lg sm:text-xl font-extrabold text-primary-text tabular-nums tracking-normal ${
+                className={`font-heading text-lg sm:text-xl font-extrabold text-navy tabular-nums tracking-normal ${
                   lang === 'ne' ? 'leading-[1.45]' : 'leading-snug'
                 }`}
               >
@@ -146,23 +143,21 @@ export function JobRow({
                 </span>
               )}
 
-              {!expired && postedToday && (
-                <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-primary-soft text-primary-text border border-primary/25 whitespace-nowrap shrink-0">
-                  {copy.postedToday}
+              {!expired && (fresh || postedToday) && (
+                <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold bg-primary-soft text-navy border border-primary-line whitespace-nowrap shrink-0">
+                  {postedToday ? copy.postedToday : copy.newBadge}
                 </span>
               )}
 
               {featured && !expired && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[rgba(254,143,23,0.16)] text-[#8A3B00] dark:text-[#FFB830] border border-[rgba(254,143,23,0.3)] shrink-0">
-                  <Star className="w-[11px] h-[11px] text-[#B84A00] dark:text-[#FFB830]" strokeWidth={1.75} aria-hidden="true" />
-                  <span>{copy.featuredBadge}</span>
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF3DC] dark:bg-amber-500/20 text-[#8A3B00] dark:text-[#FFB830] border border-[#F5A623]/40 shrink-0">
+                  {copy.featuredBadge}
                 </span>
               )}
             </div>
 
-            {/* 2. Work type */}
             <h3
-              className={`font-heading text-base sm:text-[17px] font-bold text-navy dark:text-[#F1F5FF] group-hover:text-primary dark:group-hover:text-[#7EB6FF] transition-colors break-words ${
+              className={`font-heading text-base sm:text-[17px] font-bold text-navy group-hover:text-primary dark:group-hover:text-[#7EB6FF] transition-colors break-words ${
                 lang === 'ne' ? 'leading-[1.45] tracking-normal' : 'leading-snug'
               }`}
             >
@@ -174,7 +169,6 @@ export function JobRow({
               </Link>
             </h3>
 
-            {/* 3. Place + verified business name (no phone/contact person shown) */}
             <div
               className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-muted ${
                 lang === 'ne' ? 'leading-[1.45]' : ''
@@ -182,7 +176,7 @@ export function JobRow({
             >
               {placeLabel && (
                 <span className="inline-flex items-center gap-1.5 font-medium text-ink">
-                  <MapPin className="w-[13px] h-[13px] text-primary/75 dark:text-[#7EB6FF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <MapPin className="w-[13px] h-[13px] text-muted shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>{placeLabel}</span>
                 </span>
               )}
@@ -197,11 +191,10 @@ export function JobRow({
                   )}
                 </span>
               )}
-              {!postedToday && <span className="whitespace-nowrap">{postedAgo}</span>}
+              {!postedToday && <span className="text-muted whitespace-nowrap">{postedAgo}</span>}
             </div>
           </div>
 
-          {/* 4. Call & WhatsApp logged reveal buttons (no raw phone in HTML) */}
           <div className="w-full sm:w-auto shrink-0 space-y-1.5">
             {expired ? (
               <Link
@@ -364,10 +357,9 @@ export function JobRow({
         if ((e.target as HTMLElement).closest('a, button')) return;
         navigate(`/jobs/${job.slug}`);
       }}
-      className={`group rounded-2xl border p-4 transition-all duration-150 motion-reduce:transition-none hover:shadow-[0_6px_18px_rgba(0,1,94,0.09)] cursor-pointer ${containerTone}`}
+      className={`group rounded-2xl p-4 sm:p-5 cursor-pointer ${containerTone}`}
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
-        {/* Left + Middle: 48px Logo + Title, Company, Chips */}
         <div className="flex items-start gap-3.5 min-w-0 flex-1">
           <CompanyLogo
             company={job.company}
@@ -375,24 +367,10 @@ export function JobRow({
             className="w-12 h-12 rounded-xl! shrink-0"
           />
 
-          <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex items-center gap-2 min-w-0">
-              {featured && !expired && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[rgba(254,143,23,0.16)] text-[#8A3B00] dark:text-[#FFB830] border border-[rgba(254,143,23,0.3)] shrink-0">
-                  <Star className="w-[11px] h-[11px] text-[#B84A00] dark:text-[#FFB830]" strokeWidth={1.75} aria-hidden="true" />
-                  <span>{copy.featuredBadge}</span>
-                </span>
-              )}
-              {expired ? (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 shrink-0">
-                  {copy.expiredBadge}
-                </span>
-              ) : fresh ? (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary-soft text-primary dark:text-[#7EB6FF] border border-primary-line shrink-0">
-                  {copy.newBadge}
-                </span>
-              ) : null}
-              <h3 className="font-heading text-[15.5px] sm:text-[16.5px] font-bold text-navy dark:text-[#F1F5FF] group-hover:text-primary dark:group-hover:text-[#7EB6FF] leading-snug truncate min-w-0 flex-1 transition-colors">
+          <div className="min-w-0 flex-1 space-y-1.5">
+            {/* 1. Title + chips (no star on Featured, <48h New chip) */}
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <h3 className="font-heading text-[15.5px] sm:text-[16.5px] font-bold text-navy group-hover:text-primary dark:group-hover:text-[#7EB6FF] leading-snug transition-colors">
                 <Link
                   to={`/jobs/${job.slug}`}
                   className="focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 rounded"
@@ -400,68 +378,72 @@ export function JobRow({
                   {job.title}
                 </Link>
               </h3>
+              {featured && !expired && (
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF3DC] dark:bg-amber-500/20 text-[#8A3B00] dark:text-[#FFB830] border border-[#F5A623]/40 shrink-0">
+                  {copy.featuredBadge}
+                </span>
+              )}
+              {expired ? (
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 shrink-0">
+                  {copy.expiredBadge}
+                </span>
+              ) : fresh ? (
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary-soft text-navy border border-primary-line shrink-0">
+                  {copy.newBadge}
+                </span>
+              ) : null}
             </div>
 
-            <p className="font-sans text-[13px] text-muted truncate">{job.company}</p>
-
-            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+            {/* 2. Employer + subtle metadata */}
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-muted min-w-0">
+              <span className="font-medium text-ink truncate max-w-full">{job.company}</span>
               {displayLocation && (
-                <span className="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full bg-primary-soft border border-primary-line text-ink text-[11.5px] font-medium whitespace-nowrap">
-                  <MapPin className="w-3 h-3 text-primary/75 dark:text-[#7EB6FF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                  <MapPin className="w-3 h-3 text-muted shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>{displayLocation}</span>
                 </span>
               )}
               {jobTypeTag && (
-                <span className="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full bg-primary-soft border border-primary-line text-muted text-[11.5px] font-medium whitespace-nowrap">
-                  <Clock className="w-3 h-3 text-primary/75 dark:text-[#7EB6FF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                  <Clock className="w-3 h-3 text-muted shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>{jobTypeTag}</span>
                 </span>
               )}
               {categoryTag && (
-                <span className="inline-flex items-center h-6 px-2.5 rounded-full bg-primary-soft border border-primary-line text-muted text-[11.5px] font-medium whitespace-nowrap">
-                  {categoryTag}
+                <span className="whitespace-nowrap">· {categoryTag}</span>
+              )}
+            </div>
+
+            {/* 3. Bold salary if present */}
+            {cleanSalary && (
+              <p className="text-[13.5px] font-bold text-navy tabular-nums truncate">
+                {cleanSalary}
+              </p>
+            )}
+
+            {/* 4. Deadline row + muted posted X ago */}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-xs tabular-nums">
+              {closingUrgent ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold whitespace-nowrap bg-[#FEF3DC] dark:bg-amber-500/20 text-[#9A5B00] dark:text-[#FCD34D] border border-[#F5A623]/35">
+                  <Calendar className="w-[13px] h-[13px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>{deadlineText}</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 text-muted whitespace-nowrap">
+                  <Calendar className="w-[13px] h-[13px] text-muted shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>{deadlineText}</span>
                 </span>
               )}
+              <span className="text-muted whitespace-nowrap">{postedAgo}</span>
             </div>
           </div>
         </div>
 
-        {/* Right: Deadline, Posted time, Salary, View button */}
-        <div className="flex flex-wrap sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 w-full sm:w-auto sm:shrink-0 min-w-0 pl-[62px] sm:pl-0">
-          <div className="flex flex-wrap sm:flex-col items-center sm:items-end gap-x-2.5 gap-y-1 text-xs tabular-nums min-w-0">
-            <span
-              className={`inline-flex items-center gap-1.5 font-semibold whitespace-nowrap ${
-                expired
-                  ? 'text-muted'
-                  : closingUrgent
-                    ? 'text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 rounded-full'
-                    : 'text-ink'
-              }`}
-            >
-              <Calendar
-                className={`w-[13px] h-[13px] shrink-0 ${
-                  closingUrgent
-                    ? 'text-rose-600 dark:text-rose-300'
-                    : closingSoon
-                      ? 'text-[#B84A00] dark:text-[#FFB830]'
-                      : 'text-primary/75 dark:text-[#7EB6FF]'
-                }`}
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-              <span>{deadlineText}</span>
-            </span>
-            <span className="text-muted whitespace-nowrap">{postedAgo}</span>
-            {job.salary?.trim() && (
-              <span className="font-semibold text-primary dark:text-[#7EB6FF] tabular-nums truncate max-w-full sm:max-w-[160px]">
-                {job.salary.trim()}
-              </span>
-            )}
-          </div>
-
+        {/* Right: Interactive Royal Blue action button */}
+        <div className="flex items-center justify-end w-full sm:w-auto sm:shrink-0 pl-[62px] sm:pl-0">
           <Link
             to={`/jobs/${job.slug}`}
-            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
+            className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[38px] px-4 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
           >
             {copy.viewBtn}
           </Link>
