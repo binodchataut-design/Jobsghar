@@ -29,6 +29,7 @@ import { DEFAULT_SITE_SETTINGS, mergeSiteSettings } from '../lib/siteDefaults';
 import { Link, useRouter } from '../lib/router';
 import { IconPod } from '../components/ui/icon-pod';
 import { Icon } from '../components/ui/icon';
+import { buttonVariants } from '../components/ui/button';
 import { getTenderSectorBadgeTone } from '../components/IconBadge';
 import { resolvePodTone, type IconTone } from '../lib/iconTones';
 import {
@@ -125,7 +126,7 @@ function HomeSectionHeading({
             <span>{viewAllLabel}</span>
             <Icon
               icon={ArrowRight}
-              size="xs"
+              size="sm"
               className="transition-transform duration-200 group-hover:translate-x-1"
             />
           </Link>
@@ -623,7 +624,13 @@ export function HomePage({
               ) : null}
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <Link to="/jobs" className="btn-secondary group">
+                <Link
+                  to="/jobs"
+                  className={buttonVariants({
+                    variant: 'secondary',
+                    className: 'group w-full sm:w-auto',
+                  })}
+                >
                   <span>{copy.viewAllJobs}</span>
                   <Icon
                     icon={ArrowRight}
@@ -652,10 +659,17 @@ export function HomePage({
 
                 <Link
                   to="/kaam"
-                  className="btn-primary !min-h-[44px] !px-4 !py-2 text-xs sm:text-sm shrink-0"
+                  className={buttonVariants({
+                    variant: 'primary',
+                    className: 'group w-full sm:w-auto shrink-0',
+                  })}
                 >
                   <span>{copy.skilledStripCta}</span>
-                  <Icon icon={ArrowRight} size="xs" />
+                  <Icon
+                    icon={ArrowRight}
+                    size="sm"
+                    className="transition-transform duration-200 group-hover:translate-x-1"
+                  />
                 </Link>
               </div>
 
@@ -726,7 +740,14 @@ export function HomePage({
                   ))}
                 </div>
                 <div className="sm:hidden mt-4">
-                  <Link to="/tenders" className="btn-secondary w-full group">
+                  <Link
+                    to="/tenders"
+                    className={buttonVariants({
+                      variant: 'secondary',
+                      size: 'full',
+                      className: 'group',
+                    })}
+                  >
                     <span>{copy.viewAllTenders}</span>
                     <Icon
                       icon={ArrowRight}
@@ -844,8 +865,14 @@ export function HomePage({
                 })}
               </div>
 
-              <RevealSection className="mt-7 sm:mt-9 flex flex-wrap items-center justify-center gap-3">
-                <Link to="/jobs" className="btn-primary group">
+              <RevealSection className="mt-7 sm:mt-9 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3">
+                <Link
+                  to="/jobs"
+                  className={buttonVariants({
+                    variant: 'primary',
+                    className: 'group w-full sm:w-auto',
+                  })}
+                >
                   <span>{copy.whyBrowseJobsCta}</span>
                   <Icon
                     icon={ArrowRight}
@@ -853,7 +880,13 @@ export function HomePage({
                     className="transition-transform duration-200 group-hover:translate-x-1"
                   />
                 </Link>
-                <Link to="/resume-builder" className="btn-secondary group">
+                <Link
+                  to="/resume-builder"
+                  className={buttonVariants({
+                    variant: 'secondary',
+                    className: 'group w-full sm:w-auto',
+                  })}
+                >
                   <span>{copy.whyBuildCvCta}</span>
                   <Icon
                     icon={ArrowRight}
@@ -861,7 +894,13 @@ export function HomePage({
                     className="transition-transform duration-200 group-hover:translate-x-1"
                   />
                 </Link>
-                <Link to="/post-job" className="btn-secondary group">
+                <Link
+                  to="/post-job"
+                  className={buttonVariants({
+                    variant: 'secondary',
+                    className: 'group w-full sm:w-auto',
+                  })}
+                >
                   <span>{copy.whyPostJobCta}</span>
                   <Icon
                     icon={ArrowRight}
@@ -907,8 +946,14 @@ export function HomePage({
                       ))}
                     </ul>
                     <div className="pt-2">
-                      <Link to="/resume-builder" className="btn-primary group">
-                        <Icon icon={FileText} size="sm" />
+                      <Link
+                        to="/resume-builder"
+                        className={buttonVariants({
+                          variant: 'primary',
+                          className: 'group w-full sm:w-auto',
+                        })}
+                      >
+                        <Icon icon={FileText} size="md" />
                         <span>{resumeCtaText}</span>
                         <Icon
                           icon={ArrowRight}
@@ -957,8 +1002,14 @@ export function HomePage({
                       ))}
                     </ul>
                     <div className="pt-2">
-                      <Link to="/post-job" className="btn-primary group">
-                        <Icon icon={Briefcase} size="sm" />
+                      <Link
+                        to="/post-job"
+                        className={buttonVariants({
+                          variant: 'primary',
+                          className: 'group w-full sm:w-auto',
+                        })}
+                      >
+                        <Icon icon={Briefcase} size="md" />
                         <span>{postJobCtaText}</span>
                         <Icon
                           icon={ArrowRight}
@@ -1077,19 +1128,19 @@ export function HomePage({
               <div className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
                 <Link
                   to="/jobs"
-                  className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-xl bg-white text-[#0038A8] hover:bg-primary-soft active:scale-[0.98] font-semibold text-[15px] transition-all"
+                  className="inline-flex items-center justify-center min-h-[48px] sm:min-h-[44px] w-full sm:w-auto px-6 py-2.5 rounded-xl bg-white text-[#0038A8] hover:bg-primary-soft active:scale-[0.98] motion-reduce:active:scale-100 font-semibold text-[15px] transition-all focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
                 >
                   {copy.closingCtaBrowseJobs}
                 </Link>
                 <Link
                   to="/resume-builder"
-                  className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-xl border border-white/80 text-white hover:bg-white/10 active:scale-[0.98] font-semibold text-[15px] transition-all"
+                  className="inline-flex items-center justify-center min-h-[48px] sm:min-h-[44px] w-full sm:w-auto px-6 py-2.5 rounded-xl border border-white/80 text-white hover:bg-white/10 active:scale-[0.98] motion-reduce:active:scale-100 font-semibold text-[15px] transition-all focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
                 >
                   {copy.closingCtaBuildCv}
                 </Link>
                 <Link
                   to="/post-job"
-                  className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-xl border border-white/80 text-white hover:bg-white/10 active:scale-[0.98] font-semibold text-[15px] transition-all"
+                  className="inline-flex items-center justify-center min-h-[48px] sm:min-h-[44px] w-full sm:w-auto px-6 py-2.5 rounded-xl border border-white/80 text-white hover:bg-white/10 active:scale-[0.98] motion-reduce:active:scale-100 font-semibold text-[15px] transition-all focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
                 >
                   {copy.closingCtaPostJob}
                 </Link>
@@ -1248,12 +1299,16 @@ export function HomePage({
 
             <button
               type="submit"
-              className="group w-full sm:w-auto min-h-[44px] sm:min-h-0 sm:h-[40px] px-5 rounded-xl sm:rounded-full bg-primary hover:bg-primary-hover text-on-primary text-[13.5px] font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer"
+              className={buttonVariants({
+                variant: 'finish',
+                size: 'capsule',
+                className: 'group w-full sm:w-auto shrink-0',
+              })}
             >
               <span>{copy.searchButton}</span>
               <Icon
                 icon={ArrowRight}
-                size="xs"
+                size="sm"
                 className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
               />
             </button>

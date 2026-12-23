@@ -16,14 +16,12 @@ import {
   useSiteLanguage,
 } from '../lib/i18n';
 import {
-  Briefcase,
   CirclePlus,
   FileText,
-  Landmark,
   ShieldCheck,
-  Wrench,
 } from 'lucide-react';
 import { Icon } from './ui/icon';
+import { buttonVariants } from './ui/button';
 import { LanguageSwitch } from './LanguageSwitch';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -151,16 +149,16 @@ export function Footer({
             <div className="glass-dark rounded-2xl p-3 sm:p-3.5 flex flex-wrap items-center gap-2.5 self-start lg:self-center">
               <Link
                 to="/post-job"
-                className="btn-primary !min-h-[42px] !rounded-xl px-4 text-xs sm:text-sm font-semibold"
+                className={buttonVariants({ variant: 'primary', size: 'compact' })}
               >
-                <Icon icon={CirclePlus} size="sm" />
+                <Icon icon={CirclePlus} size="md" />
                 <span>{copy.postJob}</span>
               </Link>
               <Link
                 to="/resume-builder"
-                className="glass-dark inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white hover:bg-white/10 transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
+                className={buttonVariants({ variant: 'secondary', size: 'compact' })}
               >
-                <Icon icon={FileText} size="sm" className="text-[#C4B5FD]" />
+                <Icon icon={FileText} size="md" tone="violet" />
                 <span>{copy.resumeBuilder}</span>
               </Link>
             </div>
@@ -177,46 +175,41 @@ export function Footer({
                 <li>
                   <Link
                     to="/jobs"
-                    className="inline-flex items-center gap-1.5 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                    className="inline-flex items-center text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
-                    <Icon icon={Briefcase} size="sm" className="text-[#93C5FD]" />
-                    <span>{copy.jobs}</span>
+                    {copy.jobs}
                   </Link>
                 </li>
                 <li>
                   <Link
                     to="/kaam"
-                    className="inline-flex items-center gap-1.5 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                    className="inline-flex items-center text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
-                    <Icon icon={Wrench} size="sm" className="text-[#FDBA74]" />
-                    <span>{copy.kaam}</span>
+                    {copy.kaam}
                   </Link>
                 </li>
                 <li>
                   <Link
                     to="/tenders"
-                    className="inline-flex items-center gap-1.5 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                    className="inline-flex items-center text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
-                    <Icon icon={Landmark} size="sm" className="text-[#6EE7B7]" />
-                    <span>{copy.tenders}</span>
+                    {copy.tenders}
                   </Link>
                 </li>
                 <li>
                   <Link
                     to="/resume-builder"
-                    className="inline-flex items-center gap-1.5 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                    className="inline-flex items-center text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
-                    <Icon icon={FileText} size="sm" className="text-[#C4B5FD]" />
-                    <span>{copy.resumeBuilder}</span>
+                    {copy.resumeBuilder}
                   </Link>
                 </li>
                 <li>
                   <Link
                     to="/blog"
-                    className="inline-flex items-center gap-1.5 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                    className="inline-flex items-center text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
-                    <Icon icon={ShieldCheck} size="sm" className="text-[#F9A8D4]" />
-                    <span>{copy.blog}</span>
+                    {copy.blog}
                   </Link>
                 </li>
               </ul>
@@ -288,10 +281,9 @@ export function Footer({
                 <li>
                   <Link
                     to="/safety"
-                    className="inline-flex items-center gap-1.5 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                    className="inline-flex items-center text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
-                    <Icon icon={ShieldCheck} size="sm" className="text-[#F9A8D4]" />
-                    <span>{lang === 'ne' ? 'ठगीबाट बच्नुहोस्' : 'Avoid job scams'}</span>
+                    {lang === 'ne' ? 'ठगीबाट बच्नुहोस्' : 'Avoid job scams'}
                   </Link>
                 </li>
               </ul>

@@ -13,6 +13,7 @@ import { Link } from '../../lib/router';
 import { SITE_COPY, type SiteLanguage } from '../../lib/i18n';
 import { ToneIcon } from './ToneIcon';
 import { Icon } from '../ui/icon';
+import { Button, buttonVariants } from '../ui/button';
 import type { WorkerAuthMode } from './KaamWorkerAuthSheet';
 
 export type KaamAccountStripState =
@@ -191,26 +192,32 @@ export function KaamAccountStrip({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 shrink-0">
               <Link
                 to="/kaam/profile"
                 data-testid="kaam-my-profile-btn"
-                className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${neTextClass}`}
+                className={buttonVariants({
+                  variant: 'primary',
+                  size: 'lg',
+                  className: `w-full sm:w-auto ${neTextClass}`,
+                })}
               >
                 <Icon icon={UserCheck} size="md" />
                 <span>{seekerHub.myProfileBtn}</span>
-                <Icon icon={ArrowRight} size="md" />
+                <Icon icon={ArrowRight} size="sm" />
               </Link>
-              <button
+              <Button
                 type="button"
-                disabled={signingOut}
+                variant="secondary"
+                size="lg"
+                loading={signingOut}
+                leadingIcon={<Icon icon={LogOut} size="md" />}
                 onClick={() => void handleSignOut()}
                 data-testid="kaam-logout-btn"
-                className={`btn-secondary !min-h-[48px] px-4 cursor-pointer disabled:opacity-60 ${neTextClass}`}
+                className={`w-full sm:w-auto ${neTextClass}`}
               >
-                <Icon icon={LogOut} size="md" />
                 <span>{seekerHub.logoutBtn}</span>
-              </button>
+              </Button>
             </div>
           </>
         ) : effectiveState === 'anonWithProfile' ? (
@@ -226,21 +233,27 @@ export function KaamAccountStrip({
               <Link
                 to="/kaam/profile"
                 data-testid="kaam-my-profile-btn"
-                className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${neTextClass}`}
+                className={buttonVariants({
+                  variant: 'primary',
+                  size: 'lg',
+                  className: `w-full sm:w-auto ${neTextClass}`,
+                })}
               >
                 <Icon icon={UserCheck} size="md" />
                 <span>{seekerHub.myProfileBtn}</span>
-                <Icon icon={ArrowRight} size="md" />
+                <Icon icon={ArrowRight} size="sm" />
               </Link>
-              <button
+              <Button
                 type="button"
+                variant="secondary"
+                size="lg"
                 onClick={(e) => openSheet('register', e.currentTarget)}
                 data-testid="kaam-save-account-nudge"
-                className={`btn-secondary !min-h-[48px] px-4 cursor-pointer ${neTextClass}`}
+                className={`w-full sm:w-auto ${neTextClass}`}
               >
                 <Icon icon={UserPlus} size="md" tone="blue" />
                 <span>{seekerHub.saveAccountNudge}</span>
-              </button>
+              </Button>
             </div>
           </>
         ) : (
@@ -253,24 +266,28 @@ export function KaamAccountStrip({
             </div>
 
             <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 shrink-0">
-              <button
+              <Button
                 type="button"
+                variant="secondary"
+                size="lg"
                 onClick={(e) => openSheet('login', e.currentTarget)}
                 data-testid="kaam-login-btn"
-                className={`btn-secondary !min-h-[48px] px-4 cursor-pointer ${neTextClass}`}
+                className={neTextClass}
               >
                 <Icon icon={LogIn} size="md" />
                 <span>{seekerHub.loginBtn}</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="primary"
+                size="lg"
                 onClick={(e) => openSheet('register', e.currentTarget)}
                 data-testid="kaam-register-btn"
-                className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-sm font-bold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${neTextClass}`}
+                className={neTextClass}
               >
                 <Icon icon={UserPlus} size="md" />
                 <span>{seekerHub.registerBtn}</span>
-              </button>
+              </Button>
             </div>
           </>
         )}

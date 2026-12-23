@@ -343,9 +343,9 @@ export function KaamDemoPage() {
           titleEn="Skilled & Field Work"
           subtitle="निःशुल्क · कामदारले कहिल्यै पैसा तिर्दैन · सिधा फोन वा WhatsApp"
           action={
-            <button type="button" className="btn-accent min-h-[48px] px-6 font-nepali">
+            <Button type="button" variant="finish" size="lg" className="w-full sm:w-auto font-nepali">
               <span>खुला काम हेर्नुहोस्</span>
-            </button>
+            </Button>
           }
           switchLink={{
             to: '/kaam/employer',
@@ -765,10 +765,10 @@ export function KaamDemoPage() {
           eyebrow="व्यवसाय र कामदार भर्ती"
           titleNe="मेरा जागिर र इच्छुक कामदार"
           action={
-            <button type="button" className="btn-accent min-h-[48px] px-5 shrink-0">
+            <Button type="button" variant="finish" size="lg" className="w-full sm:w-auto shrink-0">
               <Icon icon={Plus} size="md" />
               <span>नयाँ जागिर पोस्ट गर्नुहोस्</span>
-            </button>
+            </Button>
           }
         />
 
@@ -1299,9 +1299,9 @@ export function KaamDemoPage() {
                 <Icon icon={ArrowRight} size="md" />
               </button>
             ) : (
-              <button type="button" className="btn-accent min-h-[48px] px-6 text-sm">
+              <Button type="button" variant="finish" size="lg">
                 <span>जागिर पोस्ट गर्नुहोस्</span>
-              </button>
+              </Button>
             )}
           </div>
         </div>

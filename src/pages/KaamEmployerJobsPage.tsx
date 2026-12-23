@@ -58,7 +58,7 @@ import { ContactModePicker } from '../components/kaam/ContactModePicker';
 import { KaamHero } from '../components/kaam/KaamHero';
 import { StatusChip } from '../components/kaam/StatusChip';
 import { ToneIcon } from '../components/kaam/ToneIcon';
-import { Button } from '../components/ui/button';
+import { Button, buttonVariants } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Icon } from '../components/ui/icon';
 
@@ -588,7 +588,11 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
             profile ? (
               <Link
                 to="/kaam/post"
-                className="btn-primary min-h-[48px] px-5 whitespace-nowrap shrink-0"
+                className={buttonVariants({
+                  variant: 'finish',
+                  size: 'lg',
+                  className: 'w-full sm:w-auto shrink-0',
+                })}
               >
                 <Icon icon={Plus} size="md" />
                 <span>{copy.postNewJobBtn}</span>
@@ -625,13 +629,21 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
               <Link
                 to="/kaam/employer"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm font-bold transition-colors"
+                className={buttonVariants({
+                  variant: 'primary',
+                  size: 'lg',
+                  className: 'w-full sm:w-auto',
+                })}
               >
                 <span>मेरो जागिर व्यवस्थापन</span>
               </Link>
               <Link
                 to="/kaam/post"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-primary-soft hover:bg-primary-tint text-primary-text text-sm font-semibold transition-colors"
+                className={buttonVariants({
+                  variant: 'secondary',
+                  size: 'lg',
+                  className: 'w-full sm:w-auto',
+                })}
               >
                 <span>जागिर पोस्ट गर्नुहोस्</span>
               </Link>
@@ -651,15 +663,20 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link
                 to="/kaam/post"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm font-bold transition-colors"
+                className={buttonVariants({
+                  variant: 'primary',
+                  size: 'lg',
+                  className: 'w-full sm:w-auto',
+                })}
               >
                 <span>जागिर पोस्ट गर्नुहोस्</span>
               </Link>
               <Button
-                variant="outline"
+                variant="secondary"
                 size="lg"
                 disabled={authBusy}
                 onClick={() => void handleSignOut()}
+                className="w-full sm:w-auto"
               >
                 <Icon icon={LogOut} size="md" />
                 <span>{employerCopy.signOutBtn}</span>
@@ -678,12 +695,12 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <Link
                     to="/kaam/employer"
-                    className="inline-flex items-center justify-center min-h-[48px] px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint border border-primary-line text-xs sm:text-sm font-semibold text-primary-text transition-colors whitespace-nowrap"
+                    className={buttonVariants({ variant: 'secondary', size: 'lg' })}
                   >
                     {copy.businessProfileBtn}
                   </Link>
                   <Button
-                    variant="outline"
+                    variant="secondary"
                     size="lg"
                     disabled={authBusy}
                     onClick={() => void handleSignOut()}
@@ -771,7 +788,11 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                 <div>
                   <Link
                     to="/kaam/post"
-                    className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm font-bold transition-colors"
+                    className={buttonVariants({
+                      variant: 'primary',
+                      size: 'lg',
+                      className: 'w-full sm:w-auto',
+                    })}
                   >
                     <Icon icon={Plus} size="md" />
                     <span>{copy.postNewJobBtn}</span>
@@ -920,7 +941,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                       <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-primary-line">
                         {profile.verified && jobInterests.length > 0 ? (
                           <Button
-                            variant="default"
+                            variant="primary"
                             size="lg"
                             onClick={() => {
                               document
@@ -934,7 +955,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                           !isClosed &&
                           !isConfirmingClose && (
                             <Button
-                              variant="default"
+                              variant="primary"
                               size="lg"
                               onClick={() => setConfirmCloseId(job.id)}
                             >
@@ -955,7 +976,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
 
                         <div className="relative ml-auto">
                           <Button
-                            variant="outline"
+                            variant="secondary"
                             size="lg"
                             aria-expanded={moreOpen}
                             onClick={() =>
@@ -975,21 +996,18 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                             <Button
                               variant="secondary"
                               size="lg"
-                              disabled={!canExtend || Boolean(busyMap[`${job.id}:extend`])}
+                              loading={Boolean(busyMap[`${job.id}:extend`])}
+                              leadingIcon={<Icon icon={CalendarPlus} size="md" />}
+                              disabled={!canExtend}
                               onClick={() => void handleExtendDeadline(job)}
                             >
-                              {busyMap[`${job.id}:extend`] ? (
-                                <Icon icon={Loader2} size="md" className="animate-spin" />
-                              ) : (
-                                <Icon icon={CalendarPlus} size="md" />
-                              )}
                               <span>{canExtend ? copy.extendBtn : copy.atMaxDeadlineLabel}</span>
                             </Button>
                           )}
 
                           {!isClosed && (
                             <Button
-                              variant="outline"
+                              variant="secondary"
                               size="lg"
                               onClick={() => {
                                 openTextEditor(job);
@@ -1003,7 +1021,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
 
                           <Link
                             to={`/jobs/${job.slug}`}
-                            className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft text-primary-text text-sm font-semibold transition-colors"
+                            className={buttonVariants({ variant: 'secondary', size: 'lg' })}
                           >
                             <Icon icon={ExternalLink} size="md" />
                             <span>{copy.viewLiveJob}</span>
@@ -1025,18 +1043,15 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                             <Button
                               variant="dangerSolid"
                               size="lg"
-                              disabled={Boolean(busyMap[`${job.id}:close`])}
+                              loading={Boolean(busyMap[`${job.id}:close`])}
                               onClick={() => void handleConfirmClose(job)}
                             >
-                              {busyMap[`${job.id}:close`] && (
-                                <Icon icon={Loader2} size="md" className="animate-spin" />
-                              )}
                               <span>
                                 {busyMap[`${job.id}:close`] ? copy.closingBtn : copy.confirmCloseYes}
                               </span>
                             </Button>
                             <Button
-                              variant="outline"
+                              variant="secondary"
                               size="lg"
                               onClick={() => setConfirmCloseId(null)}
                             >
@@ -1118,7 +1133,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                             <div className="pt-3 border-t border-primary-line space-y-3">
                               {!isPhoneEditing ? (
                                 <Button
-                                  variant="outline"
+                                  variant="secondary"
                                   size="lg"
                                   onClick={() => void openPhoneEditor(job)}
                                 >
@@ -1160,18 +1175,16 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                                       <div className="flex items-center gap-2 shrink-0">
                                         <Button
                                           type="submit"
+                                          variant="primary"
                                           size="lg"
-                                          disabled={Boolean(busyMap[`${job.id}:phone`])}
+                                          loading={Boolean(busyMap[`${job.id}:phone`])}
                                         >
-                                          {busyMap[`${job.id}:phone`] && (
-                                            <Icon icon={Loader2} size="md" className="animate-spin" />
-                                          )}
                                           <span>
                                             {busyMap[`${job.id}:phone`] ? copy.savingPhoneBtn : copy.savePhoneBtn}
                                           </span>
                                         </Button>
                                         <Button
-                                          variant="outline"
+                                          variant="secondary"
                                           size="lg"
                                           onClick={() => {
                                             setEditingPhoneId(null);
@@ -1198,7 +1211,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                               <div className="pt-3 border-t border-primary-line space-y-3">
                                 {editingTextId !== job.id ? (
                                   <Button
-                                    variant="outline"
+                                    variant="secondary"
                                     size="lg"
                                     onClick={() => openTextEditor(job)}
                                   >
@@ -1263,16 +1276,14 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                                     <div className="flex flex-wrap items-center gap-2">
                                       <Button
                                         type="submit"
+                                        variant="primary"
                                         size="lg"
-                                        disabled={Boolean(busyMap[`${job.id}:editText`])}
+                                        loading={Boolean(busyMap[`${job.id}:editText`])}
                                       >
-                                        {busyMap[`${job.id}:editText`] && (
-                                          <Icon icon={Loader2} size="md" className="animate-spin" />
-                                        )}
                                         <span>सेभ गर्नुहोस्</span>
                                       </Button>
                                       <Button
-                                        variant="outline"
+                                        variant="secondary"
                                         size="lg"
                                         onClick={() => setEditingTextId(null)}
                                       >

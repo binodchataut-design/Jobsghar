@@ -43,6 +43,7 @@ import { ToneIcon } from '../components/kaam/ToneIcon';
 import { useKaamRole } from '../components/kaam/KaamRoleChooser';
 import { NepaliTypingPreview, NepaliTypingToggle } from '../components/NepaliTypingToggle';
 import { Icon } from '../components/ui/icon';
+import { Button, buttonVariants } from '../components/ui/button';
 
 interface EmployerFormState {
   businessName: string;
@@ -421,15 +422,16 @@ export function KaamEmployerPage() {
                   </p>
                 </div>
 
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="lg"
                   disabled={authBusy}
+                  leadingIcon={<Icon icon={LogOut} size="md" />}
                   onClick={() => void handleSignOut()}
-                  className="inline-flex items-center gap-1.5 min-h-[48px] px-4 py-2 rounded-xl bg-surface hover:bg-primary-soft border border-primary-line text-xs sm:text-sm font-semibold text-primary-text cursor-pointer"
                 >
-                  <Icon icon={LogOut} size="md" />
                   <span>{copy.signOutBtn}</span>
-                </button>
+                </Button>
               </div>
 
               {profile && !profile.verified && (
@@ -460,10 +462,16 @@ export function KaamEmployerPage() {
               </div>
             </div>
 
-            <span className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 sm:px-5 py-2.5 rounded-xl bg-primary group-hover:bg-primary-hover text-on-primary text-xs sm:text-sm font-bold shrink-0 whitespace-nowrap transition-colors">
+            <span
+              className={buttonVariants({
+                variant: 'finish',
+                size: 'lg',
+                className: 'shrink-0',
+              })}
+            >
               <span className={`sm:hidden ${neTextClass}`}>{hub.cardPostBtnCompact}</span>
               <span className={`hidden sm:inline ${neTextClass}`}>{hub.cardPostBtn}</span>
-              <Icon icon={ArrowRight} size="md" />
+              <Icon icon={ArrowRight} size="sm" />
             </span>
           </Link>
 
@@ -486,7 +494,7 @@ export function KaamEmployerPage() {
               </div>
               <Icon
                 icon={ArrowRight}
-                size="md"
+                size="sm"
                 className="text-primary transition-transform group-hover:translate-x-0.5"
               />
             </Link>
@@ -531,7 +539,7 @@ export function KaamEmployerPage() {
               </div>
               <Icon
                 icon={ArrowRight}
-                size="md"
+                size="sm"
                 className="text-primary transition-transform group-hover:translate-x-0.5"
               />
             </button>
@@ -556,7 +564,7 @@ export function KaamEmployerPage() {
               </div>
               <Icon
                 icon={ArrowRight}
-                size="md"
+                size="sm"
                 className="text-primary transition-transform group-hover:translate-x-0.5"
               />
             </Link>
@@ -579,7 +587,7 @@ export function KaamEmployerPage() {
               </div>
               <Icon
                 icon={ArrowRight}
-                size="md"
+                size="sm"
                 className="text-primary transition-transform group-hover:translate-x-0.5"
               />
             </button>
@@ -786,26 +794,29 @@ export function KaamEmployerPage() {
                   </div>
 
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
-                    <button
+                    <Button
                       type="submit"
-                      disabled={saving}
-                      className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm sm:text-base font-bold cursor-pointer disabled:opacity-60 transition-colors"
+                      variant="primary"
+                      size="lg"
+                      loading={saving}
+                      className="w-full sm:w-auto"
                     >
-                      {saving && <Icon icon={Loader2} size="md" className="animate-spin" />}
                       <span>{saving ? copy.submittingBtn : profile ? copy.saveChangesBtn : copy.submitBtn}</span>
-                    </button>
+                    </Button>
                     {profile && (
-                      <button
+                      <Button
                         type="button"
+                        variant="secondary"
+                        size="lg"
                         disabled={saving}
                         onClick={() => {
                           setEditing(false);
                           setFieldErrors({});
                         }}
-                        className="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 rounded-xl bg-surface border border-primary-line hover:bg-primary-soft text-primary-text text-sm font-semibold cursor-pointer"
+                        className="w-full sm:w-auto"
                       >
                         {copy.cancelEditBtn}
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </form>
@@ -876,23 +887,25 @@ export function KaamEmployerPage() {
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <button
+                    <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-3">
+                      <Button
                         type="submit"
-                        disabled={authBusy}
-                        className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-sm sm:text-base font-bold cursor-pointer disabled:opacity-60 transition-colors"
+                        variant="primary"
+                        size="lg"
+                        loading={authBusy}
+                        className={`w-full sm:w-auto ${neTextClass}`}
                       >
-                        {authBusy && <Icon icon={Loader2} size="md" className="animate-spin" />}
                         <span className={neTextClass}>{authBusy ? copy.loggingInBtn : copy.loginBtn}</span>
-                      </button>
+                      </Button>
 
-                      <button
+                      <Button
                         type="button"
+                        variant="link"
                         onClick={() => setShowForgotHelp((v) => !v)}
-                        className="text-xs sm:text-sm font-semibold text-primary-text hover:underline cursor-pointer min-h-[48px] inline-flex items-center"
+                        className="text-xs sm:text-sm"
                       >
                         {copy.forgotPasswordLabel}
-                      </button>
+                      </Button>
                     </div>
 
                     {showForgotHelp && (
@@ -900,10 +913,13 @@ export function KaamEmployerPage() {
                         <p>{copy.forgotPasswordHelp}</p>
                         <Link
                           to="/contact"
-                          className="inline-flex items-center gap-1 font-semibold text-primary-text hover:underline min-h-[48px]"
+                          className={buttonVariants({
+                            variant: 'link',
+                            className: 'text-xs sm:text-sm',
+                          })}
                         >
                           <span>{lang === 'ne' ? 'JobsGhar सम्पर्क पृष्ठ' : 'Contact JobsGhar'}</span>
-                          <Icon icon={ArrowRight} size="md" />
+                          <Icon icon={ArrowRight} size="sm" />
                         </Link>
                       </div>
                     )}
@@ -912,10 +928,13 @@ export function KaamEmployerPage() {
                   <div className="pt-1">
                     <Link
                       to="/kaam/post"
-                      className="inline-flex items-center gap-1.5 min-h-[48px] text-xs sm:text-sm font-semibold text-primary-text hover:underline"
+                      className={buttonVariants({
+                        variant: 'link',
+                        className: `text-xs sm:text-sm ${neTextClass}`,
+                      })}
                     >
-                      <span className={neTextClass}>{hub.registerPanelCta}</span>
-                      <Icon icon={ArrowRight} size="md" />
+                      <span>{hub.registerPanelCta}</span>
+                      <Icon icon={ArrowRight} size="sm" />
                     </Link>
                   </div>
                 </div>

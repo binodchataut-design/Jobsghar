@@ -102,7 +102,7 @@ export function SectionHeading({
             <span>{viewAllLabel}</span>
             <Icon
               icon={ArrowRight}
-              size="xs"
+              size="sm"
               className="transition-transform duration-200 group-hover:translate-x-1"
             />
           </Link>

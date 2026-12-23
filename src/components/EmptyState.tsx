@@ -1,6 +1,7 @@
 import { Briefcase, FileSpreadsheet, Search } from 'lucide-react';
 import { Link } from '../lib/router';
 import { IconPod } from './ui/icon-pod';
+import { buttonVariants } from './ui/button';
 import { ICON_TONE_META } from '../lib/iconTones';
 
 export type EmptyStateVariant = 'tenders' | 'search' | 'jobs';
@@ -179,13 +180,26 @@ export function EmptyState({
 
       {actionLabel && onAction ? (
         <div className="pt-1">
-          <button type="button" onClick={onAction} className={`btn-primary ${langClass}`}>
+          <button
+            type="button"
+            onClick={onAction}
+            className={buttonVariants({
+              variant: 'primary',
+              className: `w-full sm:w-auto ${langClass}`,
+            })}
+          >
             {actionLabel}
           </button>
         </div>
       ) : actionLabel && actionTo ? (
         <div className="pt-1">
-          <Link to={actionTo} className={`btn-primary ${langClass}`}>
+          <Link
+            to={actionTo}
+            className={buttonVariants({
+              variant: 'primary',
+              className: `w-full sm:w-auto ${langClass}`,
+            })}
+          >
             {actionLabel}
           </Link>
         </div>

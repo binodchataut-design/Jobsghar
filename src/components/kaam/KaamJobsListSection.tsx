@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { ToneIcon } from './ToneIcon';
 import { Icon } from '../ui/icon';
+import { Button, buttonVariants } from '../ui/button';
 import { NEPAL_DISTRICTS, formatJobLocation, type Job } from '../../types/portal';
 import { daysBetweenAd, isJobNew } from '../../lib/bsDate';
 import {
@@ -114,17 +115,46 @@ export function KaamCompactJobCard({
             {payLabel}
           </span>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
             {callEnabled && (
-              <ToneIcon tone="blue" size="xs" icon={Phone} label="Call" />
+              <span
+                aria-label="Call"
+                title="Call"
+                className={buttonVariants({
+                  variant: 'toneSoft',
+                  tone: 'blue',
+                  size: 'sm',
+                  className: 'px-2.5 pointer-events-none',
+                })}
+              >
+                <Icon icon={Phone} size="md" />
+              </span>
             )}
             {whatsappEnabled && (
-              <ToneIcon tone="green" size="xs" icon={MessageCircle} label="WhatsApp" />
+              <span
+                aria-label="WhatsApp"
+                title="WhatsApp"
+                className={buttonVariants({
+                  variant: 'toneSoft',
+                  tone: 'green',
+                  size: 'sm',
+                  className: 'px-2.5 pointer-events-none',
+                })}
+              >
+                <Icon icon={MessageCircle} size="md" />
+              </span>
             )}
             {interestEnabled && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
-                <ToneIcon tone="rose" size="xs" icon={HandHeart} />
-                <span className={neTextClass}>{seekerHub.interestBadge}</span>
+              <span
+                className={buttonVariants({
+                  variant: 'toneSoft',
+                  tone: 'rose',
+                  size: 'sm',
+                  className: `px-2.5 pointer-events-none ${neTextClass}`,
+                })}
+              >
+                <Icon icon={HandHeart} size="md" />
+                <span>{seekerHub.interestBadge}</span>
               </span>
             )}
           </div>
@@ -268,21 +298,27 @@ export function KaamJobsListSection({
             {isFiltered ? seekerHub.emptyFiltered : seekerHub.emptyAll}
           </p>
           {isFiltered ? (
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="lg"
               onClick={() => {
                 setSelectedWorkType('all');
                 setSelectedDistrictSlug('');
                 setVisibleCount(PAGE_BATCH);
               }}
-              className={`btn-secondary !min-h-[48px] mx-auto ${neTextClass}`}
+              className={`mx-auto w-full sm:w-auto ${neTextClass}`}
             >
               {seekerHub.resetFiltersBtn}
-            </button>
+            </Button>
           ) : (
             <Link
               to="/kaam/post"
-              className={`btn-secondary !min-h-[48px] inline-flex ${neTextClass}`}
+              className={buttonVariants({
+                variant: 'secondary',
+                size: 'lg',
+                className: `w-full sm:w-auto ${neTextClass}`,
+              })}
             >
               {seekerHub.postFirstJobBtn}
             </Link>
@@ -303,13 +339,15 @@ export function KaamJobsListSection({
 
           {hasMore && (
             <div className="pt-2 flex justify-center">
-              <button
+              <Button
                 type="button"
+                variant="secondary"
+                size="lg"
                 onClick={() => setVisibleCount((c) => c + PAGE_BATCH)}
-                className={`btn-secondary !min-h-[48px] px-6 ${neTextClass}`}
+                className={`w-full sm:w-auto ${neTextClass}`}
               >
                 {seekerHub.loadMoreBtn}
-              </button>
+              </Button>
             </div>
           )}
         </div>

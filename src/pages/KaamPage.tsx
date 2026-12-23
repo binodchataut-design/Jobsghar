@@ -11,6 +11,7 @@ import { KaamPhotoCategoryRow } from '../components/kaam/KaamPhotoCategoryRow';
 import { KaamJobsListSection } from '../components/kaam/KaamJobsListSection';
 import { ToneIcon } from '../components/kaam/ToneIcon';
 import { Icon } from '../components/ui/icon';
+import { Button } from '../components/ui/button';
 
 export function KaamPage({
   jobs,
@@ -84,14 +85,16 @@ export function KaamPage({
           titleEn={seekerHub.heroTitleEn}
           subtitle={seekerHub.heroSub}
           action={
-            <button
+            <Button
               type="button"
+              variant="finish"
+              size="lg"
               onClick={scrollToAllJobs}
-              className={`btn-accent min-h-[48px] px-6 ${neTextClass}`}
+              className={`w-full sm:w-auto ${neTextClass}`}
             >
               <span>{seekerHub.browseBtn}</span>
               <Icon icon={ArrowDown} size="md" />
-            </button>
+            </Button>
           }
           switchLink={{
             to: '/kaam/employer',

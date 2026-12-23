@@ -21,6 +21,7 @@ import { getPrimaryNavItems, type PrimaryNavKey } from '../lib/navConfig';
 import type { IconTone } from '../lib/iconTones';
 import { Icon } from './ui/icon';
 import { IconPod } from './ui/icon-pod';
+import { buttonVariants } from './ui/button';
 import { LanguageSwitch } from './LanguageSwitch';
 import { ThemeToggle } from './ThemeToggle';
 import { DhakaZigzagBorder } from './DhakaPattern';
@@ -362,16 +363,20 @@ export function Navbar({
               <ThemeToggle compact frameless />
             </div>
 
-            <Link
-              to="/post-job"
-              ariaCurrent={isActive('/post-job') ? 'page' : undefined}
-              className={`hidden sm:inline-flex btn-accent !min-h-[38px] h-9 !rounded-full !px-3.5 lg:!px-4 !py-0 text-[13.5px] font-bold focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
-                isActive('/post-job') ? 'ring-2 ring-primary/30' : ''
-              }`}
-            >
-              <Icon icon={CirclePlus} size="xs" />
-              <span>{copy.postJob}</span>
-            </Link>
+            <span className="hidden sm:inline-flex shrink-0">
+              <Link
+                to="/post-job"
+                ariaCurrent={isActive('/post-job') ? 'page' : undefined}
+                className={buttonVariants({
+                  variant: 'primary',
+                  size: 'sm',
+                  className: isActive('/post-job') ? 'ring-2 ring-primary/30' : '',
+                })}
+              >
+                <Icon icon={CirclePlus} size="md" />
+                <span>{copy.postJob}</span>
+              </Link>
+            </span>
 
             <button
               ref={mobileMenuBtnRef}
@@ -441,14 +446,14 @@ export function Navbar({
               })}
             </nav>
 
-            {/* Single orange CTA in mobile drawer: Post a Job */}
+            {/* Primary CTA in mobile drawer: Post a Job */}
             <Link
               to="/post-job"
               ariaCurrent={isActive('/post-job') ? 'page' : undefined}
               onClick={() => setMobileOpen(false)}
-              className="btn-accent w-full min-h-[48px] px-4 text-[15px]"
+              className={buttonVariants({ variant: 'primary', size: 'full' })}
             >
-              <Icon icon={CirclePlus} size="sm" />
+              <Icon icon={CirclePlus} size="md" />
               <span>{copy.postJob}</span>
             </Link>
 
