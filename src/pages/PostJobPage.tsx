@@ -45,6 +45,7 @@ import { LazyIllustration } from '../components/LazyIllustration';
 import { Icon } from '../components/ui/icon';
 import { IconPod } from '../components/ui/icon-pod';
 import { ICON_TONE_META } from '../lib/iconTones';
+import { Button, buttonVariants } from '../components/ui/button';
 
 const SUBMISSION_HISTORY_KEY = 'jobsghar_public_job_submissions_v1';
 const ONE_HOUR_MS = 60 * 60 * 1000;
@@ -572,14 +573,14 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
           </SlideInBlock>
 
           <SlideInBlock delay={0.16} className="pt-2 flex flex-wrap items-center justify-center gap-3">
-            <Link to="/jobs" className="btn-primary">
+            <Link to="/jobs" className={buttonVariants({ variant: 'primary' })}>
               <span>{copy.browseLiveJobs}</span>
               <Icon icon={ArrowRight} size="sm" />
             </Link>
             {recentCount < MAX_SUBMISSIONS_PER_HOUR && (
-              <button type="button" onClick={resetForAnother} className="btn-secondary">
+              <Button type="button" variant="secondary" onClick={resetForAnother}>
                 {copy.postAnotherJob}
-              </button>
+              </Button>
             )}
           </SlideInBlock>
         </div>
@@ -704,7 +705,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
               </div>
               <Link
                 to="/post-job"
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl bg-surface border border-primary-line text-xs font-semibold text-primary-text hover:border-primary transition-colors"
+                className={buttonVariants({ variant: 'secondary', size: 'compact' })}
               >
                 <Icon icon={ArrowLeft} size="xs" />
                 <span>{copy.backToJobType}</span>
@@ -844,18 +845,21 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                 </div>
 
                 {logo && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLogo(null);
-                      setLogoSizeKb(null);
-                      clearFieldError('logo');
-                    }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface border border-primary-line text-xs font-medium text-rose-600 hover:bg-rose-50 dark:bg-rose-950/60 cursor-pointer self-start sm:self-center shrink-0"
-                  >
-                    <Icon icon={Trash2} size="sm" tone="rose" />
-                    {copy.removeLogo}
-                  </button>
+                  <div className="self-start sm:self-center shrink-0">
+                    <Button
+                      type="button"
+                      variant="danger"
+                      size="sm"
+                      onClick={() => {
+                        setLogo(null);
+                        setLogoSizeKb(null);
+                        clearFieldError('logo');
+                      }}
+                      leadingIcon={<Icon icon={Trash2} size="sm" />}
+                    >
+                      {copy.removeLogo}
+                    </Button>
+                  </div>
                 )}
               </div>
 
@@ -1372,8 +1376,10 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                       : 'border-primary-line focus:border-primary-hover'
                   }`}
                 />
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="icon"
                   onClick={() => {
                     setMathChallenge(makeMathChallenge());
                     setMathAnswer('');
@@ -1381,10 +1387,9 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                   }}
                   aria-label={copy.newMathQuestionAria}
                   title={copy.newMathQuestionTitle}
-                  className="p-2.5 rounded-xl bg-surface border border-primary-line hover:border-primary-hover text-muted hover:text-primary-text active:scale-[0.98] transition-all cursor-pointer"
                 >
                   <Icon icon={RefreshCw} size="sm" />
-                </button>
+                </Button>
               </div>
             </div>
             {fieldErrors.mathAnswer && (
@@ -1403,9 +1408,14 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
               </Link>
               {copy.termsSuffix}
             </p>
-            <button type="submit" disabled={submitting} className="btn-primary shrink-0">
+            <Button
+              type="submit"
+              variant="finish"
+              loading={submitting}
+              className="shrink-0"
+            >
               {submitting ? copy.submittingBtn : copy.submitBtn}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

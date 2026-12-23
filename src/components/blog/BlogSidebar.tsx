@@ -16,6 +16,7 @@ import { AdSlot } from '../AdSlot.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { IconPod } from '../ui/icon-pod.tsx';
 import { ICON_TONE_META } from '../../lib/iconTones.ts';
+import { buttonVariants } from '../ui/button.tsx';
 
 export function BlogSidebar({
   headings,
@@ -100,7 +101,7 @@ export function BlogSidebar({
         </div>
         <Link
           to="/resume-builder"
-          className="btn-primary w-full"
+          className={buttonVariants({ variant: 'primary', size: 'full' })}
         >
           <span>{copy.sidebarCvCta}</span>
           <Icon icon={ArrowRight} size="sm" />
@@ -127,7 +128,7 @@ export function BlogSidebar({
 
         <Link
           to="/jobs"
-          className="btn-primary w-full"
+          className={buttonVariants({ variant: 'primary', size: 'full' })}
         >
           <span>{copy.sidebarJobsCta}</span>
           <Icon icon={ArrowRight} size="sm" />
@@ -191,7 +192,7 @@ export function BlogSidebar({
         </div>
         <Link
           to="/tenders"
-          className="w-full inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint border border-primary-line text-primary-text text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+          className={buttonVariants({ variant: 'secondary', size: 'full' })}
         >
           <span>{copy.sidebarTendersCta}</span>
           <Icon icon={ArrowRight} size="sm" />

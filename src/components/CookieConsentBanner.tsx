@@ -1,6 +1,7 @@
 import { Link } from '../lib/router';
 import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
 import { useAdConfig } from './AdSlot';
+import { Button } from './ui/button';
 
 export function CookieConsentBanner({
   cleanPath,
@@ -42,20 +43,12 @@ export function CookieConsentBanner({
         </p>
 
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={onDecline}
-            className="px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-line text-primary-text text-xs font-semibold cursor-pointer transition-colors"
-          >
+          <Button type="button" variant="secondary" size="compact" onClick={onDecline}>
             {copy.decline}
-          </button>
-          <button
-            type="button"
-            onClick={onAccept}
-            className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold cursor-pointer transition-colors"
-          >
+          </Button>
+          <Button type="button" variant="primary" size="compact" onClick={onAccept}>
             {copy.accept}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

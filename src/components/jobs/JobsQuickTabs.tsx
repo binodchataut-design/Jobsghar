@@ -3,6 +3,7 @@ import { Link } from '../../lib/router';
 import { jobCategoryToSlug } from '../../lib/landingData';
 import { QUICK_CATEGORY_TABS } from '../../lib/jobsView';
 import { SITE_COPY, translateJobCategory, useSiteLanguage } from '../../lib/i18n';
+import { buttonVariants } from '../ui/button';
 
 export function JobsQuickTabs({ activeCategory }: { activeCategory?: JobCategory | '' }) {
   const { lang } = useSiteLanguage();
@@ -15,11 +16,10 @@ export function JobsQuickTabs({ activeCategory }: { activeCategory?: JobCategory
       <div className="flex items-center gap-2 min-w-max pb-1">
         <Link
           to="/jobs"
-          className={`inline-flex items-center min-h-[44px] sm:min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border whitespace-nowrap transition-colors ${
-            isAll
-              ? 'bg-primary-dark text-white border-primary-dark'
-              : 'bg-surface text-ink border-primary-line hover:bg-primary-soft hover:text-primary-text'
-          }`}
+          className={buttonVariants({
+            variant: isAll ? 'primary' : 'secondary',
+            size: 'compact',
+          })}
         >
           {copy.allJobsTab}
         </Link>
@@ -32,11 +32,10 @@ export function JobsQuickTabs({ activeCategory }: { activeCategory?: JobCategory
             <Link
               key={cat}
               to={to}
-              className={`inline-flex items-center min-h-[44px] sm:min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border whitespace-nowrap transition-colors ${
-                active
-                  ? 'bg-primary-dark text-white border-primary-dark'
-                  : 'bg-surface text-ink border-primary-line hover:bg-primary-soft hover:text-primary-text'
-              }`}
+              className={buttonVariants({
+                variant: active ? 'primary' : 'secondary',
+                size: 'compact',
+              })}
             >
               {translateJobCategory(cat, lang)}
             </Link>

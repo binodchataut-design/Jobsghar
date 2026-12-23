@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from '../lib/router.tsx';
 import { Icon } from './ui/icon';
+import { buttonVariants } from './ui/button';
 import { SITE_COPY, formatStatNumber, useSiteLanguage } from '../lib/i18n';
 
 export function buildPaginatedHref(
@@ -55,7 +56,7 @@ export function PaginationNav({
       {currentPage > 1 && (
         <Link
           to={buildPaginatedHref(basePath, currentPage - 1, extraQuery)}
-          className="inline-flex items-center gap-1 min-h-[40px] px-3.5 py-2 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft text-xs sm:text-sm font-semibold text-primary-text transition-colors"
+          className={buttonVariants({ variant: 'secondary', size: 'compact' })}
         >
           <Icon icon={ChevronLeft} size="sm" />
           <span>{common.previous}</span>
@@ -76,11 +77,11 @@ export function PaginationNav({
             <Link
               to={buildPaginatedHref(basePath, p, extraQuery)}
               ariaCurrent={active ? 'page' : undefined}
-              className={`min-w-[40px] h-10 px-3 inline-flex items-center justify-center rounded-xl text-xs sm:text-sm font-semibold tabular-nums transition-colors ${
-                active
-                  ? 'bg-primary text-on-primary shadow-sm'
-                  : 'border border-primary-line bg-surface hover:bg-primary-soft text-primary-text'
-              }`}
+              className={buttonVariants({
+                variant: active ? 'primary' : 'secondary',
+                size: 'compact',
+                className: 'min-w-[44px] tabular-nums',
+              })}
             >
               {formatStatNumber(p, lang)}
             </Link>
@@ -91,7 +92,7 @@ export function PaginationNav({
       {currentPage < totalPages && (
         <Link
           to={buildPaginatedHref(basePath, currentPage + 1, extraQuery)}
-          className="inline-flex items-center gap-1 min-h-[40px] px-3.5 py-2 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft text-xs sm:text-sm font-semibold text-primary-text transition-colors"
+          className={buttonVariants({ variant: 'secondary', size: 'compact' })}
         >
           <span>{common.next}</span>
           <Icon icon={ChevronRight} size="sm" />

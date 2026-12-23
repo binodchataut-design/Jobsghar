@@ -48,6 +48,7 @@ import { FacebookIcon, ViberIcon, WhatsAppIcon } from '../components/jobDetail/J
 import { Icon } from '../components/ui/icon';
 import { IconPod } from '../components/ui/icon-pod';
 import { ICON_TONE_META } from '../lib/iconTones';
+import { Button, buttonVariants } from '../components/ui/button';
 import {
   getInitialPostStep,
   getNextPostStep,
@@ -939,7 +940,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   href={whatsappShareUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition-colors"
+                  className={buttonVariants({ variant: 'toneSoft', tone: 'green', size: 'lg' })}
                 >
                   <WhatsAppIcon />
                   <span>{copy.whatsappShareEn}</span>
@@ -947,7 +948,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
 
                 <a
                   href={viberShareUrl}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 py-2 rounded-xl bg-[#7360F2] hover:bg-[#5F4CE0] text-white text-xs sm:text-sm font-semibold transition-colors"
+                  className={buttonVariants({ variant: 'toneSoft', tone: 'violet', size: 'lg' })}
                 >
                   <ViberIcon />
                   <span>{copy.viberShareEn}</span>
@@ -957,7 +958,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   href={facebookShareUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 py-2 rounded-xl bg-[#1877F2] hover:bg-[#1464D0] text-white text-xs sm:text-sm font-semibold transition-colors"
+                  className={buttonVariants({ variant: 'toneSoft', tone: 'blue', size: 'lg' })}
                 >
                   <FacebookIcon />
                   <span>{copy.facebookShareEn}</span>
@@ -965,24 +966,28 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
 
                 <a
                   href={messengerShareUrl}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 py-2 rounded-xl bg-[#0084FF] hover:bg-[#006FE0] text-white text-xs sm:text-sm font-semibold transition-colors"
+                  className={buttonVariants({ variant: 'toneSoft', tone: 'cyan', size: 'lg' })}
                 >
                   <Icon icon={MessageCircle} size="md" />
                   <span>{copy.messengerShareEn}</span>
                 </a>
 
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="lg"
                   onClick={() => void handleCopyShareLink()}
-                  className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 py-2 rounded-xl bg-surface border border-primary-line hover:border-primary text-primary-text text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                  className="col-span-2 sm:col-span-1"
+                  leadingIcon={
+                    linkCopied ? (
+                      <Icon icon={Check} size="md" tone="green" />
+                    ) : (
+                      <Icon icon={Copy} size="md" />
+                    )
+                  }
                 >
-                  {linkCopied ? (
-                    <Icon icon={Check} size="md" tone="green" />
-                  ) : (
-                    <Icon icon={Copy} size="md" />
-                  )}
                   <span>{linkCopied ? copy.copiedShareEn : copy.copyShareEn}</span>
-                </button>
+                </Button>
               </div>
             </SlideInBlock>
           )}
@@ -992,7 +997,10 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             className="pt-1 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3"
           >
             {submittedJob.status === 'published' && (
-              <Link to={`/jobs/${submittedJob.slug}`} className="btn-primary min-h-[48px] justify-center">
+              <Link
+                to={`/jobs/${submittedJob.slug}`}
+                className={buttonVariants({ variant: 'primary', size: 'lg' })}
+              >
                 <span>{copy.viewPostedJobBtn}</span>
                 <Icon icon={ArrowRight} size="md" />
               </Link>
@@ -1000,9 +1008,10 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
 
             <Link
               to="/kaam/employer/jobs"
-              className={`${
-                submittedJob.status === 'pending' ? 'btn-primary' : 'btn-secondary'
-              } min-h-[48px] justify-center`}
+              className={buttonVariants({
+                variant: submittedJob.status === 'pending' ? 'primary' : 'secondary',
+                size: 'lg',
+              })}
             >
               <span>मेरो जागिर व्यवस्थापन</span>
               {submittedJob.status === 'pending' && (
@@ -1011,16 +1020,17 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             </Link>
 
             {(openJobsCount === null || openJobsCount < MAX_OPEN_KAAM_JOBS) && (
-              <button
+              <Button
                 type="button"
+                variant="secondary"
+                size="lg"
                 onClick={resetForm}
-                className="btn-secondary min-h-[48px] justify-center cursor-pointer"
               >
                 <span>{copy.postAnotherNe}</span>
-              </button>
+              </Button>
             )}
 
-            <Link to="/kaam" className="btn-secondary min-h-[48px] justify-center">
+            <Link to="/kaam" className={buttonVariants({ variant: 'secondary', size: 'lg' })}>
               <span>{copy.browseJobsNe}</span>
             </Link>
           </SlideInBlock>
@@ -1166,19 +1176,20 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <Link
                     to="/kaam/employer/jobs"
-                    className="inline-flex items-center justify-center min-h-[48px] px-3.5 py-2 rounded-xl bg-surface border border-primary-line hover:border-primary text-primary-text text-xs font-semibold transition-colors whitespace-nowrap"
+                    className={buttonVariants({ variant: 'secondary', size: 'lg' })}
                   >
                     मेरो जागिर व्यवस्थापन
                   </Link>
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
+                    size="lg"
                     disabled={authBusy}
                     onClick={() => void handleSignOut()}
-                    className="inline-flex items-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl bg-surface hover:bg-primary-soft border border-primary-line text-xs font-semibold text-primary-text cursor-pointer shrink-0"
+                    leadingIcon={<Icon icon={LogOut} size="sm" />}
                   >
-                    <Icon icon={LogOut} size="sm" />
                     <span>{SITE_COPY[lang].kaam.employer.signOutBtn}</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
@@ -1360,40 +1371,41 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             {/* Sticky Bottom Bar */}
             <div className="sticky bottom-0 z-20 -mx-4 sm:-mx-7 px-4 sm:px-7 py-3 bg-surface/95 backdrop-blur border-t border-primary-line rounded-b-2xl flex items-center justify-between gap-3">
               {(step === 3 || (step === 2 && !hasSignedInProfile)) ? (
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="lg"
                   disabled={submitting}
                   onClick={handlePrevStep}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2.5 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft text-primary-text text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                  leadingIcon={<Icon icon={ArrowLeft} size="md" />}
                 >
-                  <Icon icon={ArrowLeft} size="md" />
                   <span>पछाडि</span>
-                </button>
+                </Button>
               ) : (
                 <span />
               )}
 
               {step < 3 ? (
-                <button
+                <Button
                   type="button"
+                  variant="primary"
+                  size="lg"
                   disabled={isLimitReached}
                   onClick={handleNextStep}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm sm:text-base font-bold transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <span>अर्को</span>
                   <Icon icon={ArrowRight} size="md" />
-                </button>
+                </Button>
               ) : (
-                <button
+                <Button
                   type="submit"
-                  disabled={submitting || isLimitReached}
-                  className="btn-primary min-h-[48px] px-6 text-sm sm:text-base"
+                  variant="finish"
+                  size="lg"
+                  loading={submitting}
+                  disabled={isLimitReached}
                 >
-                  {submitting && (
-                    <Icon icon={Loader2} size="md" className="animate-spin" />
-                  )}
                   <span>{submitting ? copy.submittingBtnNe : 'जागिर पोस्ट गर्नुहोस्'}</span>
-                </button>
+                </Button>
               )}
             </div>
           </form>

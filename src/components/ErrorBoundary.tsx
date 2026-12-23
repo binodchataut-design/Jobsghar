@@ -1,5 +1,6 @@
 import React from 'react';
 import { SITE_COPY, type SiteLanguage } from '../lib/i18n';
+import { buttonVariants } from './ui/button';
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -44,7 +45,7 @@ export class ErrorBoundary extends React.Component<
         <div className="max-w-2xl mx-auto my-16 p-8 bg-surface rounded-2xl border border-primary-line shadow-sm text-center space-y-4">
           <h1 className="section-title text-primary-text">{copy.title}</h1>
           <p className="muted-text">{copy.description}</p>
-          <a href="/" className="btn-primary">
+          <a href="/" className={buttonVariants({ variant: 'primary' })}>
             {copy.backHome}
           </a>
         </div>

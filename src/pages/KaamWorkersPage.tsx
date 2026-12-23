@@ -23,6 +23,7 @@ import {
 import { Link } from '../lib/router';
 import { SITE_COPY, formatStatNumber, translateLocation, useSiteLanguage } from '../lib/i18n';
 import { Icon } from '../components/ui/icon';
+import { Button, buttonVariants } from '../components/ui/button';
 import { KaamHero } from '../components/kaam/KaamHero';
 import {
   TONE_AVATAR_CYCLE,
@@ -310,7 +311,11 @@ export function KaamWorkersPage({
               </div>
               <Link
                 to="/kaam/employer"
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-surface hover:bg-[#FEF3DC] border border-[#F5A623]/50 text-[#9A5B00] text-xs sm:text-sm font-semibold shrink-0 transition-colors"
+                className={buttonVariants({
+                  variant: 'secondary',
+                  size: 'compact',
+                  className: 'shrink-0',
+                })}
               >
                 <span>{copy.checkVerificationStatus}</span>
                 <Icon icon={ArrowRight} size="sm" />
@@ -343,7 +348,7 @@ export function KaamWorkersPage({
             <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 pt-1">
               <Link
                 to="/kaam/employer"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors"
+                className={buttonVariants({ variant: 'primary', size: 'lg' })}
               >
                 <Icon icon={ShieldCheck} size="sm" />
                 <span>{copy.verifyBusinessCta}</span>
@@ -352,7 +357,7 @@ export function KaamWorkersPage({
 
               <Link
                 to="/kaam/profile"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint border border-[#D4E6FA] text-primary-text text-sm font-semibold transition-colors"
+                className={buttonVariants({ variant: 'secondary', size: 'lg' })}
               >
                 <Icon icon={UserPlus} size="sm" tone="blue" />
                 <span>{copy.workerProfileCta}</span>
@@ -398,7 +403,7 @@ export function KaamWorkersPage({
               </span>
               <Link
                 to="/kaam/employer"
-                className="inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-xl bg-surface hover:bg-primary-soft border border-primary-line text-xs sm:text-sm font-semibold text-primary-text transition-colors"
+                className={buttonVariants({ variant: 'secondary', size: 'compact' })}
               >
                 {copy.manageEmployer}
               </Link>
@@ -409,32 +414,26 @@ export function KaamWorkersPage({
           <section className="ui-card p-4 sm:p-5 space-y-4" aria-label={copy.title}>
             {/* Work type chips */}
             <div className="flex flex-wrap gap-2">
-              <button
+              <Button
                 type="button"
+                variant={selectedWorkType === 'all' ? 'primary' : 'secondary'}
+                size="compact"
                 onClick={() => setSelectedWorkType('all')}
-                className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border cursor-pointer transition-colors ${
-                  selectedWorkType === 'all'
-                    ? 'bg-primary text-white border-primary'
-                    : 'bg-surface text-ink border-primary-line hover:bg-primary-soft hover:border-primary/40'
-                }`}
               >
                 {copy.allWorkTypes}
-              </button>
+              </Button>
               {KAAM_WORK_TYPE_KEYS.map((key) => {
                 const active = selectedWorkType === key;
                 return (
-                  <button
+                  <Button
                     key={key}
                     type="button"
+                    variant={active ? 'primary' : 'secondary'}
+                    size="compact"
                     onClick={() => setSelectedWorkType(key)}
-                    className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border cursor-pointer transition-colors ${
-                      active
-                        ? 'bg-primary text-white border-primary'
-                        : 'bg-surface text-ink border-primary-line hover:bg-primary-soft hover:border-primary/40'
-                    }`}
                   >
                     {formatWorkType(key)}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -499,27 +498,31 @@ export function KaamWorkersPage({
 
               <div className="flex items-center justify-between sm:justify-end gap-2">
                 {hasActiveFilters && (
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
+                    size="compact"
                     onClick={handleResetFilters}
-                    className="min-h-[44px] px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-primary-text text-sm font-semibold cursor-pointer transition-colors"
                   >
                     {copy.resetFilters}
-                  </button>
+                  </Button>
                 )}
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="compact"
                   disabled={loadingWorkers || !employerUid}
                   onClick={() => employerUid && void loadVerifiedBoard(employerUid)}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft text-primary-text text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
+                  leadingIcon={
+                    <Icon
+                      icon={RefreshCw}
+                      size="sm"
+                      className={loadingWorkers ? 'animate-spin' : undefined}
+                    />
+                  }
                 >
-                  <Icon
-                    icon={RefreshCw}
-                    size="sm"
-                    className={loadingWorkers ? 'animate-spin' : undefined}
-                  />
                   <span>{copy.refreshBtn}</span>
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -551,13 +554,14 @@ export function KaamWorkersPage({
                 <Icon icon={AlertCircle} size="md" tone="rose" className="mt-0.5" />
                 <p className="text-sm font-semibold">{loadError}</p>
               </div>
-              <button
+              <Button
                 type="button"
+                variant="dangerSolid"
                 onClick={() => employerUid && void loadVerifiedBoard(employerUid)}
-                className="min-h-[44px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold cursor-pointer shrink-0"
+                className="shrink-0"
               >
                 {copy.retryBtn}
-              </button>
+              </Button>
             </div>
           ) : workers.length === 0 ? (
             <div className="ui-card p-8 sm:p-10 text-center space-y-4">
@@ -570,7 +574,7 @@ export function KaamWorkersPage({
               <div className="pt-1">
                 <Link
                   to="/kaam/post"
-                  className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors"
+                  className={buttonVariants({ variant: 'primary', size: 'lg' })}
                 >
                   <span>{copy.cta}</span>
                   <Icon icon={ArrowRight} size="sm" />
@@ -585,13 +589,13 @@ export function KaamWorkersPage({
               <p className="text-sm text-muted max-w-lg mx-auto leading-[1.6]">
                 {copy.emptyFilterBody}
               </p>
-              <button
+              <Button
                 type="button"
+                variant="secondary"
                 onClick={handleResetFilters}
-                className="inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-primary-text text-sm font-semibold cursor-pointer"
               >
                 {copy.resetFilters}
-              </button>
+              </Button>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -697,7 +701,12 @@ export function KaamWorkersPage({
                               {telHref && (
                                 <a
                                   href={telHref}
-                                  className="flex-1 min-w-[120px] inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold transition-colors"
+                                  className={buttonVariants({
+                                    variant: 'toneSoft',
+                                    tone: 'blue',
+                                    size: 'lg',
+                                    className: 'flex-1 min-w-[120px]',
+                                  })}
                                 >
                                   <Icon icon={Phone} size="sm" />
                                   <span>{copy.callNow}</span>
@@ -708,7 +717,11 @@ export function KaamWorkersPage({
                                   href={waHref}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-sm font-semibold transition-colors"
+                                  className={buttonVariants({
+                                    variant: 'toneSoft',
+                                    tone: 'green',
+                                    size: 'lg',
+                                  })}
                                 >
                                   <Icon icon={MessageCircle} size="sm" />
                                   <span>{copy.whatsappBtn}</span>
@@ -717,7 +730,11 @@ export function KaamWorkersPage({
                               {viberHref && (
                                 <a
                                   href={viberHref}
-                                  className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2.5 rounded-xl bg-[#7360F2] hover:bg-[#5E4CE0] text-white text-sm font-semibold transition-colors"
+                                  className={buttonVariants({
+                                    variant: 'toneSoft',
+                                    tone: 'violet',
+                                    size: 'lg',
+                                  })}
                                 >
                                   <Icon icon={MessageCircle} size="sm" />
                                   <span>{copy.viberBtn}</span>
@@ -730,26 +747,22 @@ export function KaamWorkersPage({
                         )
                       ) : (
                         <div className="space-y-2">
-                          <button
+                          <Button
                             type="button"
-                            disabled={isRevealing}
+                            variant="primary"
+                            size="full"
+                            loading={isRevealing}
                             onClick={() => void handleRevealContact(worker.id)}
-                            className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm sm:text-base font-bold cursor-pointer disabled:opacity-60 transition-colors"
+                            leadingIcon={<Icon icon={PhoneCall} size="sm" />}
                           >
-                            {isRevealing ? (
-                              <>
-                                <Icon icon={Loader2} size="sm" className="animate-spin" />
-                                <span>{copy.revealing}</span>
-                              </>
-                            ) : (
-                              <>
-                                <Icon icon={PhoneCall} size="sm" />
-                                <span>
-                                  {alreadyLogged ? copy.showNumberAndCall : copy.revealAndCall}
-                                </span>
-                              </>
-                            )}
-                          </button>
+                            <span>
+                              {isRevealing
+                                ? copy.revealing
+                                : alreadyLogged
+                                  ? copy.showNumberAndCall
+                                  : copy.revealAndCall}
+                            </span>
+                          </Button>
 
                           {revealErr && (
                             <p role="alert" className="text-xs text-rose-700 dark:text-rose-300 font-medium">
@@ -762,9 +775,13 @@ export function KaamWorkersPage({
                       <div className="flex justify-end">
                         <a
                           href={buildReportHref(worker)}
-                          className="inline-flex items-center gap-1.5 min-h-[44px] px-1 text-xs font-medium text-muted hover:text-rose-700 dark:text-rose-300 transition-colors"
+                          className={buttonVariants({
+                            variant: 'toneSoft',
+                            tone: 'rose',
+                            size: 'compact',
+                          })}
                         >
-                          <Icon icon={Flag} size="xs" tone="rose" />
+                          <Icon icon={Flag} size="xs" />
                           <span>{copy.reportProfile}</span>
                         </a>
                       </div>

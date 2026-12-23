@@ -1,4 +1,4 @@
-import { Check, HandHeart, Loader2, Phone, Send, Share2 } from 'lucide-react';
+import { Bookmark, Check, HandHeart, Phone, Send, Share2 } from 'lucide-react';
 import type { Job, JobRevealChannel } from '../../types/portal';
 import { SITE_COPY, type SiteLanguage } from '../../lib/i18n';
 import { trackJobApplyClick } from '../../lib/analytics';
@@ -13,6 +13,7 @@ import type { RevealedJobContact } from '../../lib/jobReveal';
 import type { UseKaamInterestResult } from '../../hooks/useKaamInterest';
 import { CompanyLogo } from '../CompanyLogo';
 import { Icon } from '../ui/icon';
+import { Button, buttonVariants } from '../ui/button';
 import { WhatsAppIcon } from './JobDetailHeader';
 
 export interface KaamStickyRevealState {
@@ -35,7 +36,9 @@ export function JobStickyBars({
   kaamInterest,
   footerVisible,
   isCookieBannerVisible,
+  saved,
   copied,
+  onToggleSave,
   onScrollToApply,
   onMobileShare,
 }: {
@@ -52,7 +55,9 @@ export function JobStickyBars({
   kaamInterest?: UseKaamInterestResult;
   footerVisible: boolean;
   isCookieBannerVisible: boolean;
+  saved: boolean;
   copied: boolean;
+  onToggleSave: () => void;
   onScrollToApply: () => void;
   onMobileShare: () => void;
 }) {
@@ -123,7 +128,11 @@ export function JobStickyBars({
                       placement: 'main',
                     })
                   }
-                  className="btn-apply !min-h-[40px] !py-1.5 !px-4 group"
+                  className={buttonVariants({
+                    variant: 'finish',
+                    size: 'capsule',
+                    className: 'group',
+                  })}
                 >
                   <Icon
                     icon={Send}
@@ -140,20 +149,22 @@ export function JobStickyBars({
                 ) : (
                   <div className="flex items-center gap-2">
                     {acceptInterest && kaamInterest && (
-                      <button
+                      <Button
                         type="button"
+                        variant="toneSoft"
+                        tone="rose"
                         disabled={kaamInterest.busy || kaamInterest.interested}
                         onClick={() => void kaamInterest.handleTapInterested()}
-                        className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-150 ${
+                        className={
                           kaamInterest.interested
-                            ? 'bg-primary-soft border border-[#BFD9F5] text-primary-text'
-                            : 'bg-primary hover:bg-primary-dark text-white cursor-pointer active:scale-[0.98]'
-                        } disabled:opacity-75`}
+                            ? 'ring-1 ring-inset ring-[var(--tone-rose-fg)]/45'
+                            : undefined
+                        }
                       >
                         {kaamInterest.interested ? (
-                          <Icon icon={Check} size="sm" />
+                          <Icon icon={Check} size="sm" tone="rose" />
                         ) : (
-                          <Icon icon={HandHeart} size="sm" />
+                          <Icon icon={HandHeart} size="sm" tone="rose" />
                         )}
                         <span>
                           {kaamInterest.interested
@@ -164,21 +175,29 @@ export function JobStickyBars({
                               ? "I'm interested"
                               : 'म इच्छुक छु'}
                         </span>
-                      </button>
+                      </Button>
                     )}
                     {callEnabled &&
                       (revealed?.telHref ? (
                         <a
                           href={revealed.telHref}
-                          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-primary-dark hover:bg-primary text-white text-sm font-semibold whitespace-nowrap tabular-nums transition-all duration-150 active:scale-[0.98]"
+                          className={buttonVariants({
+                            variant: 'toneSoft',
+                            tone: 'blue',
+                            className: 'tabular-nums',
+                          })}
                         >
-                          <Icon icon={Phone} size="sm" />
+                          <Icon icon={Phone} size="sm" tone="blue" />
                           <span>{revealed.phone}</span>
                         </a>
                       ) : (
-                        <button
+                        <Button
                           type="button"
+                          variant="toneSoft"
+                          tone="blue"
+                          loading={loadingChannel === 'call'}
                           disabled={loadingChannel !== null}
+                          leadingIcon={<Icon icon={Phone} size="sm" tone="blue" />}
                           onClick={() => {
                             trackJobApplyClick({
                               jobSlug: job.slug,
@@ -188,33 +207,30 @@ export function JobStickyBars({
                             });
                             kaamReveal?.onReveal('call');
                           }}
-                          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-primary-dark hover:bg-primary disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer"
                         >
-                          {loadingChannel === 'call' ? (
-                            <Icon icon={Loader2} size="sm" className="animate-spin motion-reduce:animate-none" />
-                          ) : (
-                            <Icon icon={Phone} size="sm" />
-                          )}
                           <span>{loadingChannel === 'call' ? copy.revealingNumber : copy.callEmployer}</span>
-                        </button>
+                        </Button>
                       ))}
                     {!callEnabled && waEnabled && (
-                      <button
+                      <Button
                         type="button"
+                        variant="toneSoft"
+                        tone="green"
                         onClick={onScrollToApply}
-                        className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer"
                       >
                         <WhatsAppIcon />
                         <span>{copy.whatsappEmployer}</span>
-                      </button>
+                      </Button>
                     )}
                   </div>
                 )
               ) : (
-                <button
+                <Button
                   type="button"
+                  variant="finish"
+                  size="capsule"
                   onClick={onScrollToApply}
-                  className="btn-apply !min-h-[40px] !py-1.5 !px-4 group"
+                  className="group"
                 >
                   <Icon
                     icon={Send}
@@ -222,14 +238,14 @@ export function JobStickyBars({
                     className="transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
                   />
                   <span>{copy.applyNow}</span>
-                </button>
+                </Button>
               )}
             </div>
           </div>
         </div>
       )}
 
-      {/* Mobile bottom bar: Call + WhatsApp reveal buttons for Kaam, Apply + Share otherwise */}
+      {/* Mobile bottom bar: Call + WhatsApp reveal buttons for Kaam, Apply (finish ~60%) + Save + Share otherwise */}
       {showMobile && !footerVisible && !isCookieBannerVisible && (
         <div className="md:hidden fixed bottom-0 inset-x-0 z-40 glass-chrome border-t px-3 py-1.5 min-h-[56px] pb-[max(0.375rem,env(safe-area-inset-bottom))] flex items-center gap-2 print:hidden">
           {isSkilledField ? (
@@ -242,36 +258,41 @@ export function JobStickyBars({
                 >
                   {copy.employerNotTakingCalls}
                 </p>
-                <button
+                <Button
                   type="button"
+                  variant="toneSoft"
+                  tone="cyan"
+                  size="icon"
                   onClick={onMobileShare}
                   aria-label={copy.mobileShareBtn}
-                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-surface border border-primary-line text-primary-text text-sm font-semibold shrink-0 cursor-pointer"
+                  className="shrink-0"
                 >
                   {copied ? (
-                    <Icon icon={Check} size="sm" tone="green" />
+                    <Icon icon={Check} size="md" tone="green" />
                   ) : (
-                    <Icon icon={Share2} size="sm" tone="cyan" />
+                    <Icon icon={Share2} size="md" tone="cyan" />
                   )}
-                </button>
+                </Button>
               </>
             ) : (
               <>
                 {acceptInterest && kaamInterest && (
-                  <button
+                  <Button
                     type="button"
+                    variant="toneSoft"
+                    tone="rose"
                     disabled={kaamInterest.busy || kaamInterest.interested}
                     onClick={() => void kaamInterest.handleTapInterested()}
-                    className={`flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${
+                    className={
                       kaamInterest.interested
-                        ? 'bg-primary-soft border border-[#BFD9F5] text-primary-text'
-                        : 'bg-primary hover:bg-primary-dark active:scale-[0.98] text-white cursor-pointer'
-                    } disabled:opacity-75`}
+                        ? 'flex-1 min-w-0 ring-1 ring-inset ring-[var(--tone-rose-fg)]/45'
+                        : 'flex-1 min-w-0'
+                    }
                   >
                     {kaamInterest.interested ? (
-                      <Icon icon={Check} size="sm" />
+                      <Icon icon={Check} size="sm" tone="rose" />
                     ) : (
-                      <Icon icon={HandHeart} size="sm" />
+                      <Icon icon={HandHeart} size="sm" tone="rose" />
                     )}
                     <span className="truncate">
                       {kaamInterest.interested
@@ -282,22 +303,30 @@ export function JobStickyBars({
                           ? "I'm interested"
                           : 'म इच्छुक छु'}
                     </span>
-                  </button>
+                  </Button>
                 )}
 
                 {callEnabled &&
                   (revealed?.telHref ? (
                     <a
                       href={revealed.telHref}
-                      className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-xl bg-primary-dark hover:bg-primary active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap tabular-nums transition-all"
+                      className={buttonVariants({
+                        variant: 'toneSoft',
+                        tone: 'blue',
+                        className: 'flex-1 min-w-0 tabular-nums',
+                      })}
                     >
-                      <Icon icon={Phone} size="sm" />
+                      <Icon icon={Phone} size="sm" tone="blue" />
                       <span className="truncate">{revealed.phone}</span>
                     </a>
                   ) : (
-                    <button
+                    <Button
                       type="button"
+                      variant="toneSoft"
+                      tone="blue"
+                      loading={loadingChannel === 'call'}
                       disabled={loadingChannel !== null}
+                      leadingIcon={<Icon icon={Phone} size="sm" tone="blue" />}
                       onClick={() => {
                         trackJobApplyClick({
                           jobSlug: job.slug,
@@ -307,17 +336,12 @@ export function JobStickyBars({
                         });
                         kaamReveal?.onReveal('call');
                       }}
-                      className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-xl bg-primary-dark hover:bg-primary active:scale-[0.98] disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all cursor-pointer"
+                      className="flex-1 min-w-0"
                     >
-                      {loadingChannel === 'call' ? (
-                        <Icon icon={Loader2} size="sm" className="animate-spin motion-reduce:animate-none" />
-                      ) : (
-                        <Icon icon={Phone} size="sm" />
-                      )}
                       <span className="truncate">
                         {loadingChannel === 'call' ? copy.revealingNumber : copy.callEmployer}
                       </span>
-                    </button>
+                    </Button>
                   ))}
 
                 {waEnabled &&
@@ -326,15 +350,23 @@ export function JobStickyBars({
                       href={revealed.waHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap transition-all"
+                      className={buttonVariants({
+                        variant: 'toneSoft',
+                        tone: 'green',
+                        className: 'flex-1 min-w-0',
+                      })}
                     >
                       <WhatsAppIcon />
                       <span className="truncate">{copy.openWhatsappBtn}</span>
                     </a>
                   ) : (
-                    <button
+                    <Button
                       type="button"
+                      variant="toneSoft"
+                      tone="green"
+                      loading={loadingChannel === 'whatsapp'}
                       disabled={loadingChannel !== null}
+                      leadingIcon={<WhatsAppIcon />}
                       onClick={() => {
                         trackJobApplyClick({
                           jobSlug: job.slug,
@@ -344,31 +376,29 @@ export function JobStickyBars({
                         });
                         kaamReveal?.onReveal('whatsapp');
                       }}
-                      className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all cursor-pointer"
+                      className="flex-1 min-w-0"
                     >
-                      {loadingChannel === 'whatsapp' ? (
-                        <Icon icon={Loader2} size="sm" className="animate-spin motion-reduce:animate-none" />
-                      ) : (
-                        <WhatsAppIcon />
-                      )}
                       <span className="truncate">
                         {loadingChannel === 'whatsapp' ? copy.revealingNumber : copy.whatsappEmployer}
                       </span>
-                    </button>
+                    </Button>
                   ))}
 
-                <button
+                <Button
                   type="button"
+                  variant="toneSoft"
+                  tone="cyan"
+                  size="icon"
                   onClick={onMobileShare}
                   aria-label={copy.mobileShareBtn}
-                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-surface border border-primary-line text-primary-text text-sm font-semibold shrink-0 cursor-pointer"
+                  className="shrink-0"
                 >
                   {copied ? (
-                    <Icon icon={Check} size="sm" tone="green" />
+                    <Icon icon={Check} size="md" tone="green" />
                   ) : (
-                    <Icon icon={Share2} size="sm" tone="cyan" />
+                    <Icon icon={Share2} size="md" tone="cyan" />
                   )}
-                </button>
+                </Button>
               </>
             )
           ) : (
@@ -386,34 +416,58 @@ export function JobStickyBars({
                       placement: 'main',
                     })
                   }
-                  className="btn-primary flex-1 bg-primary hover:bg-primary-dark"
+                  className={buttonVariants({
+                    variant: 'finish',
+                    className: 'flex-1 min-w-[60%]',
+                  })}
                 >
                   <Icon icon={Send} size="sm" />
                   <span>{copy.applyNow}</span>
                 </a>
               ) : (
-                <button
+                <Button
                   type="button"
+                  variant="finish"
                   onClick={onScrollToApply}
-                  className="btn-primary flex-1 bg-primary hover:bg-primary-dark"
+                  className="flex-1 min-w-[60%]"
                 >
                   <Icon icon={Send} size="sm" />
                   <span>{copy.applyNow}</span>
-                </button>
+                </Button>
               )}
 
-              <button
+              <Button
                 type="button"
+                variant="toneSoft"
+                tone="violet"
+                size="icon"
+                aria-pressed={saved}
+                aria-label={saved ? copy.savedJob : copy.saveJob}
+                onClick={onToggleSave}
+                className={
+                  saved
+                    ? 'shrink-0 ring-1 ring-inset ring-[var(--tone-violet-fg)]/45'
+                    : 'shrink-0'
+                }
+              >
+                <Icon icon={Bookmark} size="md" tone="violet" filled={saved} />
+              </Button>
+
+              <Button
+                type="button"
+                variant="toneSoft"
+                tone="cyan"
+                size="icon"
+                aria-label={copied ? common.linkCopied : copy.mobileShareBtn}
                 onClick={onMobileShare}
-                className="btn-secondary shrink-0"
+                className="shrink-0"
               >
                 {copied ? (
-                  <Icon icon={Check} size="sm" tone="green" />
+                  <Icon icon={Check} size="md" tone="green" />
                 ) : (
-                  <Icon icon={Share2} size="sm" tone="cyan" />
+                  <Icon icon={Share2} size="md" tone="cyan" />
                 )}
-                <span>{copied ? common.linkCopied : copy.mobileShareBtn}</span>
-              </button>
+              </Button>
             </>
           )}
         </div>

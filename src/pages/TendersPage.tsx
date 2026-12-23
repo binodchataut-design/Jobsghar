@@ -30,6 +30,7 @@ import { RevealGridItem } from '../components/MotionPrimitives';
 import { LazyIllustration } from '../components/LazyIllustration';
 import { Icon } from '../components/ui/icon';
 import { ICON_TONE_META } from '../lib/iconTones';
+import { Button } from '../components/ui/button';
 
 export function TendersPage({
   tenders,
@@ -244,23 +245,22 @@ export function TendersPage({
 
           {/* Closing Soon Toggle */}
           <div className="col-span-2 md:col-span-2 flex items-center">
-            <button
+            <Button
               type="button"
+              variant={onlyClosingSoon ? 'toneSoft' : 'secondary'}
+              tone={onlyClosingSoon ? 'amber' : undefined}
+              size="compact"
               onClick={() => {
                 const next = !onlyClosingSoon;
                 setOnlyClosingSoon(next);
                 syncUrl({ q, sector, location, closingSoon: next });
               }}
               aria-pressed={onlyClosingSoon}
-              className={`w-full min-h-[44px] px-2.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all duration-150 motion-reduce:transition-none active:scale-[0.98] cursor-pointer border ${
-                onlyClosingSoon
-                  ? 'bg-[var(--tone-amber-bg)] border-[var(--tone-amber-fg)]/45 text-[var(--tone-amber-fg)] shadow-sm'
-                  : 'bg-surface border-primary-line text-ink hover:border-[var(--tone-amber-fg)]/50 hover:bg-[var(--tone-amber-bg)]/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
-              }`}
+              className="w-full"
+              leadingIcon={<Icon icon={Clock} size="sm" tone="amber" />}
             >
-              <Icon icon={Clock} size="sm" tone="amber" />
               <span className="truncate">{copy.closingSoonOnly}</span>
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -290,14 +290,15 @@ export function TendersPage({
             )}
           </p>
           {hasFilters && (
-            <button
+            <Button
               type="button"
+              variant="link"
+              size="sm"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-text active:scale-[0.98] transition-all motion-reduce:transition-none cursor-pointer"
+              leadingIcon={<Icon icon={RotateCcw} size="xs" />}
             >
-              <Icon icon={RotateCcw} size="xs" />
-              <span className="link-underline">{copy.resetFilters}</span>
-            </button>
+              <span>{copy.resetFilters}</span>
+            </Button>
           )}
         </div>
       </div>

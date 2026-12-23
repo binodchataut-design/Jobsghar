@@ -4,6 +4,7 @@ import { Link } from '../../lib/router.tsx';
 import { SITE_COPY, type SiteLanguage } from '../../lib/i18n';
 import { trackJobShareClick } from '../../lib/analytics.ts';
 import { Icon } from '../ui/icon.tsx';
+import { Button, buttonVariants } from '../ui/button.tsx';
 
 type HelpfulChoice = 'yes' | 'no' | null;
 
@@ -75,7 +76,11 @@ export function BlogArticleActions({
                   itemSlug: slug,
                 })
               }
-              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 active:scale-[0.98] text-xs sm:text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              className={buttonVariants({
+                variant: 'toneSoft',
+                tone: 'green',
+                size: 'compact',
+              })}
             >
               {common.whatsapp}
             </a>
@@ -90,28 +95,40 @@ export function BlogArticleActions({
                   itemSlug: slug,
                 })
               }
-              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint active:scale-[0.98] text-primary-text text-xs sm:text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              className={buttonVariants({
+                variant: 'toneSoft',
+                tone: 'blue',
+                size: 'compact',
+              })}
             >
               {common.facebook}
             </a>
-            <button
+            <Button
               type="button"
+              variant="toneSoft"
+              tone="cyan"
+              size="compact"
               onClick={onCopy}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint active:scale-[0.98] text-primary-text text-xs sm:text-sm font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              leadingIcon={
+                copied ? (
+                  <Icon icon={Check} size="sm" tone="green" />
+                ) : (
+                  <Icon icon={Copy} size="sm" />
+                )
+              }
             >
-              {copied ? (
-                <Icon icon={Check} size="sm" tone="green" />
-              ) : (
-                <Icon icon={Copy} size="sm" tone="cyan" />
-              )}
               <span>{copied ? common.linkCopied : common.copyLink}</span>
-            </button>
+            </Button>
           </div>
         </div>
 
         <Link
           to="/blog"
-          className="inline-flex items-center justify-center gap-1.5 self-start sm:self-end min-h-[44px] px-4 py-2 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft text-primary-text text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+          className={buttonVariants({
+            variant: 'secondary',
+            size: 'compact',
+            className: 'self-start sm:self-end',
+          })}
         >
           <Icon icon={ArrowLeft} size="sm" />
           <span>{copy.backToAllGuides}</span>
@@ -132,24 +149,28 @@ export function BlogArticleActions({
           </p>
         ) : (
           <div className="flex items-center gap-2">
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="compact"
               onClick={() => handleHelpful('yes')}
               aria-pressed={helpful === 'yes'}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[76px] px-3.5 py-2 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft hover:border-primary/50 text-primary-text text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              className="min-w-[76px]"
+              leadingIcon={<Icon icon={ThumbsUp} size="sm" tone="green" />}
             >
-              <Icon icon={ThumbsUp} size="sm" tone="green" />
               <span>{copy.helpfulYes}</span>
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="secondary"
+              size="compact"
               onClick={() => handleHelpful('no')}
               aria-pressed={helpful === 'no'}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[76px] px-3.5 py-2 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft hover:border-primary/50 text-muted hover:text-primary-text text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              className="min-w-[76px]"
+              leadingIcon={<Icon icon={ThumbsDown} size="sm" tone="rose" />}
             >
-              <Icon icon={ThumbsDown} size="sm" tone="rose" />
               <span>{copy.helpfulNo}</span>
-            </button>
+            </Button>
           </div>
         )}
       </div>

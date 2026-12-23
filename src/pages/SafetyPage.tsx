@@ -11,6 +11,7 @@ import { PageHeader } from '../components/PageHeader';
 import { IconPod } from '../components/ui/icon-pod';
 import { Icon } from '../components/ui/icon';
 import { ICON_TONE_META } from '../lib/iconTones';
+import { buttonVariants } from '../components/ui/button';
 
 const CHECKER_ITEMS: Record<ScamCheckerItemId, { ne: string; en: string }> = {
   asked_pay_before_start: {
@@ -87,7 +88,11 @@ export function SafetyPage() {
         </div>
         <Link
           to="/contact?subject=Report%20scam%20job"
-          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm font-semibold whitespace-nowrap shrink-0 transition-colors"
+          className={buttonVariants({
+            variant: 'finish',
+            size: 'compact',
+            className: 'shrink-0',
+          })}
         >
           <Icon icon={Flag} size="sm" />
           <span>रिपोर्ट गर्नुहोस् / Report</span>
@@ -218,7 +223,7 @@ export function SafetyPage() {
         <div className="pt-2 flex flex-wrap gap-3">
           <Link
             to="/contact?subject=Report%20scam%20job"
-            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-primary-line bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-primary-text transition-colors"
+            className={buttonVariants({ variant: 'secondary' })}
           >
             <Icon icon={Flag} size="sm" tone="rose" />
             <span>शंकास्पद जागिर रिपोर्ट गर्नुहोस् / Report a suspicious job</span>

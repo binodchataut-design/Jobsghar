@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Flag, Loader2, X } from 'lucide-react';
+import { CheckCircle2, Flag, X } from 'lucide-react';
 import {
   SCAM_REPORT_REASONS,
   submitScamReport,
@@ -160,7 +160,7 @@ export default function ScamReportModal({
             </p>
             <p className="text-sm text-muted">Thank you. We will review this report.</p>
             <div className="pt-2">
-              <Button type="button" onClick={onClose}>
+              <Button type="button" variant="primary" onClick={onClose}>
                 बन्द गर्नुहोस् / Close
               </Button>
             </div>
@@ -265,11 +265,10 @@ export default function ScamReportModal({
             )}
 
             <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
-              <Button type="button" variant="outline" onClick={onClose}>
+              <Button type="button" variant="secondary" onClick={onClose}>
                 रद्द / Cancel
               </Button>
-              <Button type="submit" disabled={submitting}>
-                {submitting && <Icon icon={Loader2} size="sm" className="animate-spin motion-reduce:animate-none" />}
+              <Button type="submit" variant="primary" loading={submitting}>
                 <span>पठाउनुहोस् / Submit</span>
               </Button>
             </div>

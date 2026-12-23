@@ -45,6 +45,7 @@ import { HomePage } from './pages/HomePage';
 import { AppMotionProvider, RouteFade } from './components/MotionPrimitives';
 import { LazyIllustration } from './components/LazyIllustration';
 import { ScrollChrome } from './components/ScrollChrome';
+import { buttonVariants } from './components/ui/button';
 
 const DevKaamDemoPage = import.meta.env.DEV
   ? lazy(() => import('./dev/KaamDemoPage').then((m) => ({ default: m.KaamDemoPage })))
@@ -146,10 +147,10 @@ function NotFoundView({ siteName }: { siteName: string }) {
         {notFoundCopy.descriptionPrefix} {siteName}.
       </p>
       <div className="pt-2 flex flex-wrap justify-center gap-3">
-        <Link to="/" className="btn-primary">
+        <Link to="/" className={buttonVariants({ variant: 'primary' })}>
           {notFoundCopy.goHome}
         </Link>
-        <Link to="/jobs" className="btn-secondary">
+        <Link to="/jobs" className={buttonVariants({ variant: 'secondary' })}>
           {notFoundCopy.browseJobs}
         </Link>
       </div>

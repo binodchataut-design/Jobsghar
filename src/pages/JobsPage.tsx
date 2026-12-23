@@ -354,17 +354,17 @@ export function JobsPage({
                   />
                 </div>
               </div>
-              <button
+              <Button
                 type="button"
+                variant="secondary"
                 onClick={() => setVisibleCount((prev) => prev + JOBS_BATCH_SIZE)}
-                className="btn-energy !min-h-[44px] !rounded-full !px-6 text-sm font-semibold"
               >
                 <span>
                   {copy.seeMoreJobs} ({formatStatNumber(Math.min(JOBS_BATCH_SIZE, remainingCount), lang)}{' '}
                   {copy.moreRemaining})
                 </span>
                 <Icon icon={ChevronDown} size="sm" />
-              </button>
+              </Button>
             </div>
           )}
         </>
@@ -419,7 +419,7 @@ export function JobsPage({
                 aria-label={copy.searchAria}
               />
             </div>
-            <Button type="submit" size="compact" className="shrink-0">
+            <Button type="submit" variant="finish" size="compact" className="shrink-0">
               <Icon icon={Search} size="sm" />
               <span className="hidden sm:inline">{SITE_COPY[lang].home.searchSrLabel}</span>
             </Button>
@@ -570,7 +570,7 @@ export function JobsPage({
                 {chip.label}
               </Chip>
             ))}
-            <Button variant="ghost" size="sm" onClick={handleClear}>
+            <Button variant="secondary" onClick={handleClear}>
               <Icon icon={RotateCcw} size="sm" />
               <span>{copy.clearFilters}</span>
             </Button>

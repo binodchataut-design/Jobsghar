@@ -20,6 +20,7 @@ import { RevealGridItem } from '../components/MotionPrimitives.tsx';
 import { IconPod } from '../components/ui/icon-pod.tsx';
 import { Icon } from '../components/ui/icon.tsx';
 import { ICON_TONE_META } from '../lib/iconTones.ts';
+import { buttonVariants } from '../components/ui/button.tsx';
 
 export function BlogListPage({
   posts,
@@ -54,10 +55,10 @@ export function BlogListPage({
         <h1 className="page-title">{copy.notFoundCategoryTitle}</h1>
         <p className="muted-text">{copy.notFoundCategoryBody}</p>
         <div className="pt-2 flex flex-wrap justify-center gap-3">
-          <Link to="/blog" className="btn-primary">
+          <Link to="/blog" className={buttonVariants({ variant: 'primary' })}>
             {notFoundCopy.allCareerGuides}
           </Link>
-          <Link to="/jobs" className="btn-secondary">
+          <Link to="/jobs" className={buttonVariants({ variant: 'secondary' })}>
             {notFoundCopy.browseJobs}
           </Link>
         </div>
@@ -135,11 +136,10 @@ export function BlogListPage({
           <Link
             to="/blog"
             ariaCurrent={!activeCategory ? 'page' : undefined}
-            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold active:scale-[0.98] transition-all ${
-              !activeCategory
-                ? 'bg-primary dark:bg-[#0B4AC9] text-white border border-primary/40 shadow-sm'
-                : 'bg-surface border border-primary-line text-primary-text hover:bg-primary-soft'
-            }`}
+            className={buttonVariants({
+              variant: !activeCategory ? 'primary' : 'secondary',
+              size: 'compact',
+            })}
           >
             {copy.allArticles}
           </Link>
@@ -150,11 +150,10 @@ export function BlogListPage({
                 key={cat}
                 to={`/blog/category/${blogCategoryToSlug(cat)}`}
                 ariaCurrent={selected ? 'page' : undefined}
-                className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold active:scale-[0.98] transition-all ${
-                  selected
-                    ? 'bg-primary dark:bg-[#0B4AC9] text-white border border-primary/40 shadow-sm'
-                    : 'bg-surface border border-primary-line text-primary-text hover:bg-primary-soft'
-                }`}
+                className={buttonVariants({
+                  variant: selected ? 'primary' : 'secondary',
+                  size: 'compact',
+                })}
               >
                 {translateBlogCategory(cat, lang)}
               </Link>
@@ -178,17 +177,14 @@ export function BlogListPage({
           <p className="muted-text max-w-lg mx-auto">{copy.comingSoonBody}</p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             {activeCategory && (
-              <Link to="/blog" className="btn-secondary">
+              <Link to="/blog" className={buttonVariants({ variant: 'secondary' })}>
                 {copy.viewAllTopics}
               </Link>
             )}
-            <Link to="/jobs" className="btn-primary">
+            <Link to="/jobs" className={buttonVariants({ variant: 'primary' })}>
               {copy.browseJobs}
             </Link>
-            <Link
-              to="/resume-builder"
-              className="btn-secondary"
-            >
+            <Link to="/resume-builder" className={buttonVariants({ variant: 'secondary' })}>
               {copy.buildYourCv}
             </Link>
           </div>

@@ -27,6 +27,7 @@ import { LazyIllustration } from '../components/LazyIllustration';
 import { IconPod } from '../components/ui/icon-pod';
 import { Icon } from '../components/ui/icon';
 import { ICON_TONE_META } from '../lib/iconTones';
+import { Button, buttonVariants } from '../components/ui/button';
 
 export function TenderDetailPage({
   slug,
@@ -53,7 +54,7 @@ export function TenderDetailPage({
           <LazyIllustration name="notFound" eager />
           <h1 className="section-title text-primary-text">{copy.notFoundTitle}</h1>
           <p className="muted-text">{copy.notFoundBody}</p>
-          <Link to="/tenders" className="btn-primary">
+          <Link to="/tenders" className={buttonVariants({ variant: 'primary' })}>
             <Icon icon={ArrowLeft} size="sm" />
             <span>{copy.browseAllTenders}</span>
           </Link>
@@ -66,6 +67,7 @@ export function TenderDetailPage({
   const close = formatLocalizedDualDate(tender.closingDate, lang);
   const closingSoon = isTenderClosingSoon(tender.closingDate, todayAd);
   const closed = isTenderClosed(tender.closingDate, todayAd);
+  const hasApplyUrl = Boolean(tender.applyUrl && /^(https?:\/\/|mailto:)/i.test(tender.applyUrl));
 
   const shareUrl =
     typeof window !== 'undefined' ? window.location.href : `${origin}/tenders/${tender.slug}`;
@@ -250,12 +252,12 @@ export function TenderDetailPage({
               )}
             </div>
             <div className="flex flex-wrap gap-2.5 shrink-0">
-              {tender.applyUrl && /^(https?:\/\/|mailto:)/i.test(tender.applyUrl) && (
+              {hasApplyUrl && (
                 <a
                   href={tender.applyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-primary bg-primary hover:bg-primary-dark shrink-0"
+                  className={buttonVariants({ variant: 'finish', className: 'shrink-0' })}
                 >
                   <span>Apply / Submit Bid</span>
                   <Icon icon={ExternalLink} size="sm" />
@@ -266,7 +268,10 @@ export function TenderDetailPage({
                   href={tender.noticeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-primary bg-primary-dark hover:bg-primary shrink-0"
+                  className={buttonVariants({
+                    variant: hasApplyUrl ? 'secondary' : 'finish',
+                    className: 'shrink-0',
+                  })}
                 >
                   <span>{copy.viewOriginalNotice}</span>
                   <Icon icon={ExternalLink} size="sm" />
@@ -286,7 +291,11 @@ export function TenderDetailPage({
                 href={`https://wa.me/?text=${encodeURIComponent(`${shareText} — ${shareUrl}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.98] text-emerald-700 text-xs font-semibold transition-all"
+                className={buttonVariants({
+                  variant: 'toneSoft',
+                  tone: 'green',
+                  size: 'compact',
+                })}
               >
                 {common.whatsapp}
               </a>
@@ -294,22 +303,30 @@ export function TenderDetailPage({
                 href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint active:scale-[0.98] text-primary-text text-xs font-semibold transition-all"
+                className={buttonVariants({
+                  variant: 'toneSoft',
+                  tone: 'blue',
+                  size: 'compact',
+                })}
               >
                 {common.facebook}
               </a>
-              <button
+              <Button
                 type="button"
+                variant="toneSoft"
+                tone="cyan"
+                size="compact"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint active:scale-[0.98] text-primary-text text-xs font-semibold transition-all cursor-pointer"
+                leadingIcon={
+                  copied ? (
+                    <Icon icon={Check} size="sm" tone="green" />
+                  ) : (
+                    <Icon icon={Copy} size="sm" />
+                  )
+                }
               >
-                {copied ? (
-                  <Icon icon={Check} size="sm" tone="green" />
-                ) : (
-                  <Icon icon={Copy} size="sm" />
-                )}
                 <span>{copied ? common.linkCopied : common.copyLink}</span>
-              </button>
+              </Button>
             </div>
           </footer>
         </article>

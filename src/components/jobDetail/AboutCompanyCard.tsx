@@ -7,6 +7,7 @@ import { FormattedText } from '../../lib/richText';
 import { CompanyLogo } from '../CompanyLogo';
 import { Icon } from '../ui/icon';
 import { IconPod } from '../ui/icon-pod';
+import { Button, buttonVariants } from '../ui/button';
 import { ICON_TONE_META } from '../../lib/iconTones';
 import { RevealSection } from '../MotionPrimitives';
 
@@ -83,7 +84,11 @@ export function AboutCompanyCard({
               href={safeCompanyWebsite}
               target="_blank"
               rel="nofollow noopener"
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-surface border border-primary-line hover:border-primary active:scale-[0.98] text-xs sm:text-sm font-semibold text-primary-text transition-all shrink-0 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              className={buttonVariants({
+                variant: 'secondary',
+                size: 'compact',
+                className: 'shrink-0',
+              })}
             >
               <Icon icon={Globe} size="sm" tone="cyan" />
               <span>{copy.visitWebsite}</span>
@@ -99,15 +104,16 @@ export function AboutCompanyCard({
             </div>
 
             {(needsToggle || expanded) && (
-              <button
+              <Button
                 type="button"
+                variant="link"
                 aria-expanded={expanded}
                 onClick={() => setExpanded((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-primary hover:text-primary-text transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 rounded-md"
+                className="px-0"
               >
                 <span>{expanded ? copy.readLess : copy.readMore}</span>
                 <Icon icon={expanded ? ChevronUp : ChevronDown} size="sm" />
-              </button>
+              </Button>
             )}
           </div>
         )}

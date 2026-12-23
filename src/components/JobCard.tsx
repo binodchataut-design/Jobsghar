@@ -1,4 +1,4 @@
-import { Calendar, Clock, Loader2, MapPin, Phone, ShieldCheck, Zap } from 'lucide-react';
+import { Calendar, Clock, MapPin, Phone, ShieldCheck, Zap } from 'lucide-react';
 import type { Job } from '../types/portal';
 import { formatJobLocation } from '../types/portal';
 import { Link, useRouter } from '../lib/router';
@@ -30,6 +30,7 @@ import { useKaamReveal } from '../hooks/useKaamReveal';
 import { useKaamInterest } from '../hooks/useKaamInterest';
 import { KaamInterestButton } from './kaam/KaamInterestButton';
 import { Icon } from './ui/icon';
+import { Button, buttonVariants } from './ui/button';
 
 export function JobCard({
   job,
@@ -188,7 +189,7 @@ export function JobCard({
           {expired ? (
             <Link
               to={`/jobs/${job.slug}`}
-              className="inline-flex items-center justify-center w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-primary-text text-sm font-semibold transition-colors"
+              className={buttonVariants({ variant: 'primary', size: 'full' })}
             >
               {copy.viewBtn}
             </Link>
@@ -214,43 +215,47 @@ export function JobCard({
                     >
                       {callEnabled &&
                         (!callWindowOpen ? (
-                          <button
+                          <Button
                             type="button"
+                            variant="secondary"
+                            size="lg"
                             disabled
                             onClick={(e) => e.stopPropagation()}
-                            className={`inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-muted text-xs sm:text-sm font-semibold cursor-not-allowed ${
-                              lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
-                            }`}
+                            className={lang === 'ne' ? 'leading-[1.45] tracking-normal' : undefined}
                           >
                             <Icon icon={Phone} size="sm" />
                             <span>{copy.notTakingCallsNow}</span>
-                          </button>
+                          </Button>
                         ) : revealed?.telHref ? (
                           <a
                             href={revealed.telHref}
                             onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-white text-sm font-semibold tabular-nums transition-all focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                            className={buttonVariants({
+                              variant: 'toneSoft',
+                              tone: 'blue',
+                              size: 'lg',
+                              className: 'tabular-nums',
+                            })}
                           >
-                            <Icon icon={Phone} size="sm" />
+                            <Icon icon={Phone} size="sm" tone="blue" />
                             <span>{revealed.phone}</span>
                           </a>
                         ) : (
-                          <button
+                          <Button
                             type="button"
+                            variant="toneSoft"
+                            tone="blue"
+                            size="lg"
+                            loading={loadingChannel === 'call'}
                             disabled={loadingChannel !== null}
+                            leadingIcon={<Icon icon={Phone} size="sm" tone="blue" />}
                             onClick={(e) => {
                               e.stopPropagation();
                               void triggerReveal('call', true);
                             }}
-                            className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] disabled:opacity-70 text-white text-sm font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                           >
-                            {loadingChannel === 'call' ? (
-                              <Icon icon={Loader2} size="sm" className="animate-spin motion-reduce:animate-none" />
-                            ) : (
-                              <Icon icon={Phone} size="sm" />
-                            )}
                             <span>{loadingChannel === 'call' ? copy.revealingNumber : copy.callBtn}</span>
-                          </button>
+                          </Button>
                         ))}
 
                       {waEnabled &&
@@ -260,30 +265,33 @@ export function JobCard({
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-emerald-700 focus-visible:outline-offset-2"
+                            className={buttonVariants({
+                              variant: 'toneSoft',
+                              tone: 'green',
+                              size: 'lg',
+                            })}
                           >
                             <WhatsAppIcon />
                             <span>{copy.openWhatsappBtn}</span>
                           </a>
                         ) : (
-                          <button
+                          <Button
                             type="button"
+                            variant="toneSoft"
+                            tone="green"
+                            size="lg"
+                            loading={loadingChannel === 'whatsapp'}
                             disabled={loadingChannel !== null}
+                            leadingIcon={<WhatsAppIcon />}
                             onClick={(e) => {
                               e.stopPropagation();
                               void triggerReveal('whatsapp', true);
                             }}
-                            className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-70 text-white text-sm font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-700 focus-visible:outline-offset-2"
                           >
-                            {loadingChannel === 'whatsapp' ? (
-                              <Icon icon={Loader2} size="sm" className="animate-spin motion-reduce:animate-none" />
-                            ) : (
-                              <WhatsAppIcon />
-                            )}
                             <span>
                               {loadingChannel === 'whatsapp' ? copy.revealingNumber : copy.whatsappBtn}
                             </span>
-                          </button>
+                          </Button>
                         ))}
                     </div>
                   )}
@@ -323,13 +331,14 @@ export function JobCard({
               }`}
             >
               <span>{revealError}</span>
-              <button
+              <Button
                 type="button"
+                variant="link"
+                size="sm"
                 onClick={() => retryReveal()}
-                className="underline font-semibold text-primary-text cursor-pointer"
               >
                 {copy.retryBtn}
-              </button>
+              </Button>
             </div>
           )}
         </div>

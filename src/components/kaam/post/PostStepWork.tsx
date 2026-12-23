@@ -20,6 +20,7 @@ import {
   NepaliTypingToggle,
 } from '../../NepaliTypingToggle';
 import { Icon } from '../../ui/icon';
+import { Button } from '../../ui/button';
 import {
   BENEFIT_KEYS,
   EXPERIENCE_KEYS,
@@ -212,13 +213,14 @@ export function PostStepWork({
                 {WORK_TYPE_META[workType].ne}
               </span>
             </div>
-            <button
+            <Button
               type="button"
+              variant="link"
+              size="compact"
               onClick={() => setChangingWorkType(true)}
-              className="min-h-[48px] -my-2 px-2.5 text-xs sm:text-sm font-semibold text-primary-text hover:text-primary underline underline-offset-2 cursor-pointer"
             >
               बदल्नुहोस्
-            </button>
+            </Button>
           </div>
         ) : (
           <div className="space-y-2.5">
@@ -227,14 +229,15 @@ export function PostStepWork({
             </div>
 
             {!showMoreWorkTypes ? (
-              <button
+              <Button
                 type="button"
+                variant="secondary"
+                size="lg"
                 onClick={() => setShowMoreWorkTypes(true)}
-                className="inline-flex items-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft text-sm font-semibold text-primary-text transition-colors cursor-pointer"
               >
                 <span>अरु काम देखाउनुहोस्</span>
                 <Icon icon={ChevronDown} size="md" />
-              </button>
+              </Button>
             ) : (
               <div className="space-y-2.5 pt-1">
                 <div className="relative">

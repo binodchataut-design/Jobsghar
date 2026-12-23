@@ -24,6 +24,7 @@ import { Link } from '../lib/router';
 import { SITE_COPY, translateLocation, useSiteLanguage } from '../lib/i18n';
 import { AdSlot } from '../components/AdSlot';
 import { Icon } from '../components/ui/icon';
+import { buttonVariants } from '../components/ui/button';
 
 interface DistrictListEntry {
   districtSlug: string;
@@ -278,14 +279,14 @@ export function KaamCategoryPage({
             <div className="flex flex-wrap gap-2.5 pt-1">
               <Link
                 to="/kaam"
-                className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors ${neTextClass}`}
+                className={buttonVariants({ variant: 'primary', className: neTextClass })}
               >
                 <span>{browse.allCategoriesBtn}</span>
                 <Icon icon={ArrowRight} size="sm" />
               </Link>
               <Link
                 to="/kaam/post"
-                className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-surface border border-primary-line hover:border-primary text-primary-text text-sm font-semibold transition-colors ${neTextClass}`}
+                className={buttonVariants({ variant: 'secondary', className: neTextClass })}
               >
                 <span>{browse.postForEmployerLink}</span>
               </Link>

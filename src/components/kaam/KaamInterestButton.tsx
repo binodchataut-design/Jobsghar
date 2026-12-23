@@ -1,7 +1,8 @@
 import React, { Suspense, lazy } from 'react';
-import { Check, HandHeart, Loader2 } from 'lucide-react';
+import { Check, HandHeart } from 'lucide-react';
 import type { UseKaamInterestResult } from '../../hooks/useKaamInterest';
 import { Icon } from '../ui/icon';
+import { Button } from '../ui/button';
 
 const LazyInterestBottomSheet = lazy(() =>
   import('./InterestBottomSheet').then((m) => ({
@@ -55,44 +56,39 @@ export function KaamInterestButton({
           </span>
           {showSecondaryActions && (
             <>
-              <button
+              <Button
                 type="button"
+                variant="link"
+                size="compact"
                 disabled={busy}
                 onClick={() => void handleWithdraw()}
-                className="min-h-[44px] px-2.5 py-1.5 text-xs font-medium text-muted hover:text-primary-text underline underline-offset-2 disabled:opacity-60"
               >
                 {lang === 'en' ? 'Withdraw' : 'रुचि फिर्ता लिनुहोस्'}
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="link"
+                size="compact"
                 disabled={busy}
                 onClick={openSheetForEdit}
-                className="min-h-[44px] px-2.5 py-1.5 text-xs font-medium text-primary hover:text-primary-text underline underline-offset-2 disabled:opacity-60"
               >
                 {lang === 'en' ? 'Change details' : 'बदल्नुहोस्'}
-              </button>
+              </Button>
             </>
           )}
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
-          <button
+          <Button
             type="button"
-            disabled={busy}
+            variant="toneSoft"
+            tone="rose"
+            size="lg"
+            loading={busy}
             onClick={() => void handleTapInterested()}
-            className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-semibold transition-colors cursor-pointer disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2 ${
-              compact ? 'w-full text-sm' : 'text-sm sm:text-base'
-            }`}
+            className={compact ? 'w-full' : undefined}
+            leadingIcon={<Icon icon={HandHeart} size="md" />}
           >
-            {busy ? (
-              <Icon
-                icon={Loader2}
-                size="md"
-                className="animate-spin motion-reduce:animate-none"
-              />
-            ) : (
-              <Icon icon={HandHeart} size="md" />
-            )}
             <span>
               {busy
                 ? lang === 'en'
@@ -102,16 +98,17 @@ export function KaamInterestButton({
                   ? "I'm interested"
                   : 'म इच्छुक छु'}
             </span>
-          </button>
+          </Button>
           {showSecondaryActions && savedProfile && (
-            <button
+            <Button
               type="button"
+              variant="link"
+              size="compact"
               disabled={busy}
               onClick={openSheetForEdit}
-              className="min-h-[44px] px-2.5 py-1.5 text-xs font-medium text-primary hover:text-primary-text underline underline-offset-2"
             >
               {lang === 'en' ? 'Edit my details' : 'बदल्नुहोस्'}
-            </button>
+            </Button>
           )}
         </div>
       )}

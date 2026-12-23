@@ -30,6 +30,7 @@ import { LazyIllustration } from '../components/LazyIllustration';
 import { getTenderSectorBadgeTone } from '../components/IconBadge';
 import { Icon } from '../components/ui/icon';
 import { resolvePodTone } from '../lib/iconTones';
+import { buttonVariants } from '../components/ui/button';
 
 export function TendersSectorPage({
   slug,
@@ -62,10 +63,10 @@ export function TendersSectorPage({
         <h1 className="page-title">{copy.notFoundTitle}</h1>
         <p className="muted-text">{copy.notFoundBody}</p>
         <div className="pt-2 flex flex-wrap justify-center gap-3">
-          <Link to="/tenders" className="btn-primary">
+          <Link to="/tenders" className={buttonVariants({ variant: 'primary' })}>
             {notFoundCopy.browseAllTenders}
           </Link>
-          <Link to="/" className="btn-secondary">
+          <Link to="/" className={buttonVariants({ variant: 'secondary' })}>
             {notFoundCopy.goHome}
           </Link>
         </div>
@@ -157,11 +158,11 @@ export function TendersSectorPage({
           </div>
 
           <div className="flex flex-wrap gap-3">
-            <Link to="/tenders" className="btn-primary">
+            <Link to="/tenders" className={buttonVariants({ variant: 'primary' })}>
               <span>{copy.browseAllTenders}</span>
               <Icon icon={ArrowRight} size="sm" />
             </Link>
-            <Link to="/jobs" className="btn-secondary">
+            <Link to="/jobs" className={buttonVariants({ variant: 'secondary' })}>
               <Icon icon={Briefcase} size="sm" />
               <span>{copy.browseOpenJobs}</span>
             </Link>

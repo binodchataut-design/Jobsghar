@@ -6,6 +6,7 @@ import {
 } from '../../lib/callHours';
 import { IconPod } from '../ui/icon-pod';
 import { ICON_TONE_META } from '../../lib/iconTones';
+import { Button } from '../ui/button';
 
 interface CallHoursPickerProps {
   fromMin: number;
@@ -46,48 +47,39 @@ export function CallHoursPicker({
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <button
+        <Button
           type="button"
+          variant={isRecommended ? 'primary' : 'secondary'}
+          size="compact"
           disabled={disabled}
           onClick={() => onChange(CALL_HOUR_PRESETS[0].fromMin, CALL_HOUR_PRESETS[0].toMin)}
-          className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer disabled:opacity-55 ${
-            isRecommended
-              ? 'bg-primary text-on-primary border-primary'
-              : 'bg-surface text-primary-text border-primary-line hover:bg-primary-soft'
-          }`}
         >
           बिहान ८ देखि बेलुका ८ (सिफारिस)
-        </button>
+        </Button>
 
-        <button
+        <Button
           type="button"
+          variant={isOffice ? 'primary' : 'secondary'}
+          size="compact"
           disabled={disabled}
           onClick={() => onChange(CALL_HOUR_PRESETS[1].fromMin, CALL_HOUR_PRESETS[1].toMin)}
-          className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer disabled:opacity-55 ${
-            isOffice
-              ? 'bg-primary text-on-primary border-primary'
-              : 'bg-surface text-primary-text border-primary-line hover:bg-primary-soft'
-          }`}
         >
           बिहान ९ देखि साँझ ६
-        </button>
+        </Button>
 
-        <button
+        <Button
           type="button"
+          variant={isCustom ? 'primary' : 'secondary'}
+          size="compact"
           disabled={disabled}
           onClick={() => {
             if (!isCustom) {
               onChange(420, 1140); // 7:00 AM – 7:00 PM as starting custom range
             }
           }}
-          className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer disabled:opacity-55 ${
-            isCustom
-              ? 'bg-primary text-on-primary border-primary'
-              : 'bg-surface text-primary-text border-primary-line hover:bg-primary-soft'
-          }`}
         >
           आफैँ छान्नुहोस्
-        </button>
+        </Button>
       </div>
 
       {isCustom && (

@@ -25,6 +25,7 @@ import { AdSlot } from '../components/AdSlot';
 import { IconPod } from '../components/ui/icon-pod';
 import { ICON_TONE_META } from '../lib/iconTones';
 import { Icon } from '../components/ui/icon';
+import { buttonVariants } from '../components/ui/button';
 
 const PAGE_SIZE = 20;
 
@@ -174,14 +175,14 @@ export function KaamDistrictPage({
             <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3 pt-1">
               <Link
                 to={`/kaam/${typeKey}`}
-                className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors ${neTextClass}`}
+                className={buttonVariants({ variant: 'primary', size: 'lg', className: neTextClass })}
               >
                 <span>{browse.allDistrictsForWorkBtn(workLabel)}</span>
                 <Icon icon={ArrowRight} size="sm" />
               </Link>
               <Link
                 to="/kaam/profile"
-                className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-surface border border-primary-line hover:border-primary text-primary-text text-sm font-semibold transition-colors ${neTextClass}`}
+                className={buttonVariants({ variant: 'secondary', size: 'lg', className: neTextClass })}
               >
                 <Icon icon={UserPlus} size="sm" tone="blue" />
                 <span>{copy.workerProfileHeroBtn}</span>

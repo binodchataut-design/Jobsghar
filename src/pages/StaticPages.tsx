@@ -14,6 +14,7 @@ import { PageHeader } from '../components/PageHeader';
 import { Icon } from '../components/ui/icon';
 import { ICON_TONE_META } from '../lib/iconTones';
 import { AnimatedCheckBadge, SlideInBlock } from '../components/MotionPrimitives';
+import { Button, buttonVariants } from '../components/ui/button';
 
 function formatUpdatedDateLabel(raw: string | undefined, lang: SiteLanguage): string {
   const ymd = (raw || '').trim().slice(0, 10);
@@ -89,7 +90,7 @@ export function AboutPage({ page }: { page?: SitePageContent }) {
         <BlogArticleBody body={resolved.body} />
 
         <div className="pt-2">
-          <Link to="/jobs" className="btn-primary">
+          <Link to="/jobs" className={buttonVariants({ variant: 'primary' })}>
             {copy.exploreOpenJobs}
           </Link>
         </div>
@@ -196,8 +197,9 @@ export function ContactPage({
                 <p className="text-sm text-muted">
                   {copy.messageReceivedBody(name, email)}
                 </p>
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
                   onClick={() => {
                     setSubmitted(false);
                     setName('');
@@ -205,10 +207,10 @@ export function ContactPage({
                     setSubject('');
                     setMessage('');
                   }}
-                  className="btn-secondary mt-2"
+                  className="mt-2"
                 >
                   {copy.sendAnotherMessage}
-                </button>
+                </Button>
               </SlideInBlock>
             </div>
           ) : (
@@ -282,9 +284,9 @@ export function ContactPage({
                   className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
                 />
               </div>
-              <button type="submit" className="btn-primary w-full">
+              <Button type="submit" variant="finish" size="full">
                 {copy.sendMessageBtn}
-              </button>
+              </Button>
             </form>
           )}
         </div>

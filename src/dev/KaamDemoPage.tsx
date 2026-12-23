@@ -678,13 +678,13 @@ export function KaamDemoPage() {
                 राम बहादुर · ९८४१••••२२ · काठमाडौँ
               </p>
             </div>
-            <Button type="button" variant="ghost" size="sm">
+            <Button type="button" variant="secondary" size="sm">
               <Icon icon={Edit3} size="sm" />
               <span>विवरण बदल्नुहोस्</span>
             </Button>
           </div>
           <div className="flex flex-wrap gap-3 pt-2 border-t border-primary-line">
-            <Button type="button" variant="default" size="lg">
+            <Button type="button" variant="primary" size="lg">
               <Icon icon={Plus} size="md" />
               <span>जागिर पोस्ट गर्नुहोस्</span>
             </Button>
@@ -709,7 +709,7 @@ export function KaamDemoPage() {
                 सुनिता श्रेष्ठ · ९८०३••••११ · ललितपुर
               </p>
             </div>
-            <Button type="button" variant="ghost" size="sm">
+            <Button type="button" variant="secondary" size="sm">
               <Icon icon={Edit3} size="sm" />
               <span>विवरण बदल्नुहोस्</span>
             </Button>
@@ -718,7 +718,7 @@ export function KaamDemoPage() {
             तपाईंको PAN जाँच हुँदैछ। प्रमाणित भएपछि तपाईंको जागिर तुरुन्तै प्रकाशित हुनेछ।
           </p>
           <div className="flex flex-wrap gap-3 pt-2 border-t border-primary-line">
-            <Button type="button" variant="default" size="lg">
+            <Button type="button" variant="primary" size="lg">
               <Icon icon={Plus} size="md" />
               <span>जागिर पोस्ट गर्नुहोस्</span>
             </Button>
@@ -856,7 +856,7 @@ export function KaamDemoPage() {
             </Button>
             <Button
               type="button"
-              variant="ghost"
+              variant="secondary"
               size="lg"
               onClick={() => setMoreOpen((v) => !v)}
             >
@@ -873,7 +873,7 @@ export function KaamDemoPage() {
               <Button type="button" variant="secondary" size="sm">
                 विवरण सम्पादन
               </Button>
-              <Button type="button" variant="ghost" size="sm">
+              <Button type="button" variant="link" size="sm">
                 <Icon icon={ExternalLink} size="sm" />
                 <span>सार्वजनिक पेज हेर्नुहोस्</span>
               </Button>
@@ -1059,7 +1059,7 @@ export function KaamDemoPage() {
           </div>
 
           <div className="sticky bottom-0 z-20 -mx-5 sm:-mx-7 px-5 sm:px-7 py-3.5 bg-white/95 backdrop-blur border-t border-primary-line rounded-b-2xl flex flex-wrap gap-3">
-            <Button type="button" variant="default" size="lg">
+            <Button type="button" variant="finish" size="lg">
               <Icon icon={ShieldCheck} size="md" />
               <span>प्रोफाइल सेभ गर्नुहोस्</span>
             </Button>
@@ -1084,16 +1084,16 @@ export function KaamDemoPage() {
           </div>
 
           <div className="flex flex-col sm:flex-row flex-wrap gap-3">
-            <Button type="button" variant="default" size="lg">
+            <Button type="button" variant="toneSoft" tone="rose" size="lg">
               <Icon icon={HandHeart} size="md" />
               <span>म इच्छुक छु</span>
             </Button>
-            <Button type="button" variant="secondary" size="lg">
-              <Icon icon={Phone} size="md" tone="blue" />
+            <Button type="button" variant="toneSoft" tone="blue" size="lg">
+              <Icon icon={Phone} size="md" />
               <span>फोन गर्नुहोस्</span>
             </Button>
-            <Button type="button" variant="secondary" size="lg">
-              <Icon icon={MessageCircle} size="md" tone="green" />
+            <Button type="button" variant="toneSoft" tone="green" size="lg">
+              <Icon icon={MessageCircle} size="md" />
               <span>WhatsApp</span>
             </Button>
           </div>
@@ -1278,26 +1278,28 @@ export function KaamDemoPage() {
           </p>
           <div className="pt-3 border-t border-primary-line flex items-center justify-between gap-3">
             {postDemoStep > 1 ? (
-              <button
+              <Button
                 type="button"
+                variant="secondary"
+                size="lg"
                 onClick={() => setPostDemoStep((s) => (s === 3 ? 2 : 1))}
-                className="inline-flex items-center gap-1.5 min-h-[48px] px-4 py-2.5 rounded-xl border border-primary-line bg-surface text-primary-text text-sm font-semibold cursor-pointer"
+                leadingIcon={<Icon icon={ArrowLeft} size="md" />}
               >
-                <Icon icon={ArrowLeft} size="md" />
                 <span>पछाडि</span>
-              </button>
+              </Button>
             ) : (
               <span />
             )}
             {postDemoStep < 3 ? (
-              <button
+              <Button
                 type="button"
+                variant="primary"
+                size="lg"
                 onClick={() => setPostDemoStep((s) => (s === 1 ? 2 : 3))}
-                className="inline-flex items-center gap-1.5 min-h-[48px] px-6 py-2.5 rounded-xl bg-primary text-on-primary text-sm font-bold cursor-pointer"
               >
                 <span>अर्को</span>
                 <Icon icon={ArrowRight} size="md" />
-              </button>
+              </Button>
             ) : (
               <Button type="button" variant="finish" size="lg">
                 <span>जागिर पोस्ट गर्नुहोस्</span>

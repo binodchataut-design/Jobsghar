@@ -5,47 +5,11 @@ const ROOT = process.cwd();
 const SRC_DIR = path.join(ROOT, 'src');
 
 /**
- * Files outside the BT1 button standardization scope:
+ * Files outside the BT1/BT2 button standardization scope:
  * - Button primitive itself
  * - Intentional choice card in KaamRoleChooser ("the two big choices stay as cards")
- * - BT2 (Jobs, Job Detail, Tenders, Forms, Blog, Safety)
  * - BT3 (CV templates / CV builder, Admin)
  */
-const BT2_ALLOWLIST = new Set<string>([
-  'src/pages/JobsPage.tsx',
-  'src/pages/JobsLandingPage.tsx',
-  'src/pages/JobDetailPage.tsx',
-  'src/pages/TendersPage.tsx',
-  'src/pages/TendersSectorPage.tsx',
-  'src/pages/TenderDetailPage.tsx',
-  'src/pages/PostJobPage.tsx',
-  'src/pages/PostFieldJobPage.tsx',
-  'src/pages/BlogListPage.tsx',
-  'src/pages/BlogDetailPage.tsx',
-  'src/pages/SafetyPage.tsx',
-  'src/pages/StaticPages.tsx',
-  'src/pages/KaamCategoryPage.tsx',
-  'src/pages/KaamDistrictPage.tsx',
-  'src/pages/KaamProfilePage.tsx',
-  'src/pages/KaamWorkersPage.tsx',
-  'src/components/JobCard.tsx',
-  'src/components/JobRow.tsx',
-  'src/components/HomeJobCard.tsx',
-  'src/components/TenderRow.tsx',
-  'src/components/jobs/JobsSidebar.tsx',
-  'src/components/jobs/BrowseBySectorLinks.tsx',
-  'src/components/jobDetail/JobDetailHeader.tsx',
-  'src/components/jobDetail/JobRequirementsBlock.tsx',
-  'src/components/jobDetail/AboutCompanyCard.tsx',
-  'src/components/jobDetail/JobCvCheckerCard.tsx',
-  'src/components/jobDetail/JobStickyBars.tsx',
-  'src/components/jobDetail/ScamReportModal.tsx',
-  'src/components/jobDetail/CvMatchModal.tsx',
-  'src/components/blog/BlogArticleActions.tsx',
-  'src/components/blog/BlogCoverImage.tsx',
-  'src/components/blog/BlogDetailHero.tsx',
-  'src/components/blog/BlogSidebar.tsx',
-]);
 
 const BT3_ALLOWLIST = new Set<string>([
   'src/pages/ResumeEditorPage.tsx',
@@ -84,7 +48,6 @@ const BT3_ALLOWLIST = new Set<string>([
 const RAW_ORANGE_ALLOWLIST = new Set<string>([
   'src/components/ui/button.tsx',
   'src/components/kaam/KaamRoleChooser.tsx',
-  ...BT2_ALLOWLIST,
   ...BT3_ALLOWLIST,
 ]);
 
@@ -220,16 +183,15 @@ for (const absPath of walkFiles(SRC_DIR)) {
     }
   }
 
-  // Rule (c): At most ONE finish/accent/energy button per BT1 page, and 0 in Navbar/Footer
-  const isBt1Page =
+  // Rule (c): At most ONE finish/accent/energy button per BT1+BT2 page, and 0 in Navbar/Footer
+  const isPublicPage =
     relPath.startsWith('src/pages/') &&
-    !BT2_ALLOWLIST.has(relPath) &&
     !BT3_ALLOWLIST.has(relPath) &&
     !MULTI_FINISH_ALLOWLIST.has(relPath);
   const isChromeZeroFinish =
     relPath === 'src/components/Navbar.tsx' || relPath === 'src/components/Footer.tsx';
 
-  if (isBt1Page || isChromeZeroFinish) {
+  if (isPublicPage || isChromeZeroFinish) {
     const finishMatches = [...code.matchAll(FINISH_PROP_RE)];
     const rawOrangeButtonCount = tags.filter((t) => ORANGE_BG_RE.test(t.attrs)).length;
     const totalFinish = finishMatches.length + (RAW_ORANGE_ALLOWLIST.has(relPath) ? 0 : rawOrangeButtonCount);
@@ -242,7 +204,7 @@ for (const absPath of walkFiles(SRC_DIR)) {
       });
     }
 
-    if (isBt1Page) {
+    if (isPublicPage) {
       finishCountsByPage.push({ file: relPath, count: totalFinish });
       if (totalFinish > 1) {
         violations.push({
@@ -253,9 +215,33 @@ for (const absPath of walkFiles(SRC_DIR)) {
       }
     }
   }
+
+  // Rule (d): No legacy btn-* CSS classes or removed Button variant aliases outside BT3
+  if (!BT3_ALLOWLIST.has(relPath) && relPath !== 'src/components/ui/button.tsx') {
+    for (const tag of tags) {
+      if (/\bbtn-(?:primary|secondary|energy|apply|accent)\b/.test(tag.attrs)) {
+        violations.push({
+          file: relPath,
+          line: getLineNumber(code, tag.index),
+          message: `Legacy .btn-* class on <${tag.tagName}>; use <Button> or buttonVariants().`,
+        });
+      }
+      if (
+        /\bvariant\s*=\s*["'](?:default|accent|energy|accentSoft|outline|ghost)["']|\bvariant\s*:\s*["'](?:default|accent|energy|accentSoft|outline|ghost)["']/.test(
+          tag.attrs
+        )
+      ) {
+        violations.push({
+          file: relPath,
+          line: getLineNumber(code, tag.index),
+          message: `Removed legacy Button variant alias on <${tag.tagName}>; use finish/primary/secondary/toneSoft/link/danger/dangerSolid.`,
+        });
+      }
+    }
+  }
 }
 
-console.log('=== JobsGhar Button Consistency Report (BT1) ===');
+console.log('=== JobsGhar Button Consistency Report (BT1 + BT2) ===');
 for (const entry of finishCountsByPage) {
   console.log(`  ${entry.file}: ${entry.count} finish button(s)`);
 }
@@ -268,4 +254,4 @@ if (violations.length > 0) {
   process.exit(1);
 }
 
-console.log('\nPASS: All BT1 pages, Navbar, Footer, and Kaam hub components comply with the 6-level button rules.');
+console.log('\nPASS: All BT1 + BT2 pages, Navbar, Footer, and components comply with the 6-level button rules.');

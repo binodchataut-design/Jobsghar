@@ -40,6 +40,7 @@ import { CompanyLogo } from '../CompanyLogo';
 import { DhakaPatternOverlay } from '../DhakaPattern';
 import { Icon } from '../ui/icon';
 import { IconPod } from '../ui/icon-pod';
+import { Button, buttonVariants } from '../ui/button';
 import { ICON_TONE_META, type IconTone } from '../../lib/iconTones';
 import { getJobCategoryTone } from '../../lib/domainIcons';
 import { trackJobApplyClick, trackJobShareClick } from '../../lib/analytics';
@@ -583,7 +584,11 @@ export function JobDetailHeader({
                       placement: 'main',
                     })
                   }
-                  className="btn-apply w-full group focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                  className={buttonVariants({
+                    variant: 'finish',
+                    size: 'full',
+                    className: 'group',
+                  })}
                 >
                   <Icon
                     icon={Send}
@@ -593,10 +598,12 @@ export function JobDetailHeader({
                   <span>{copy.applyNow}</span>
                 </a>
               ) : (
-                <button
+                <Button
                   type="button"
+                  variant="finish"
+                  size="full"
                   onClick={onScrollToApply}
-                  className="btn-apply w-full group focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                  className="group"
                 >
                   <Icon
                     icon={Send}
@@ -604,7 +611,7 @@ export function JobDetailHeader({
                     className="transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
                   />
                   <span>{copy.applyNow}</span>
-                </button>
+                </Button>
               )
             ) : (
               <p className="text-sm text-muted rounded-xl bg-primary-soft border border-primary-line px-3.5 py-2.5">
@@ -613,34 +620,37 @@ export function JobDetailHeader({
             )}
 
             <div className="grid grid-cols-2 gap-2.5">
-              <button
+              <Button
                 type="button"
+                variant="toneSoft"
+                tone="violet"
                 aria-pressed={saved}
                 onClick={onToggleSave}
-                className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] h-10 px-3.5 rounded-xl border text-sm whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
+                className={
                   saved
-                    ? 'bg-primary hover:bg-primary-hover border-primary text-on-primary font-bold shadow-sm'
-                    : 'bg-primary-soft border-primary-line text-primary-text hover:bg-primary-tint hover:border-primary/40 font-semibold'
-                }`}
+                    ? 'ring-1 ring-inset ring-[var(--tone-violet-fg)]/45 font-bold'
+                    : undefined
+                }
               >
                 <Icon
                   icon={Bookmark}
                   size="sm"
-                  tone={saved ? undefined : 'violet'}
+                  tone="violet"
                   filled={saved}
-                  className={saved ? 'text-on-primary' : undefined}
                 />
                 <span>{saved ? copy.savedJob : copy.saveJob}</span>
-              </button>
+              </Button>
 
               <div ref={shareWrapperRef} className="relative">
-                <button
+                <Button
                   type="button"
+                  variant="toneSoft"
+                  tone="cyan"
                   aria-expanded={shareMenuOpen}
                   aria-haspopup="menu"
                   aria-controls={shareMenuId}
                   onClick={handleShareButtonClick}
-                  className="w-full inline-flex items-center justify-center gap-1.5 min-h-[44px] h-10 px-3.5 rounded-xl border bg-primary-soft border-primary-line text-primary-text hover:border-[rgba(0,56,168,0.48)] text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                  className="w-full"
                 >
                   {copied ? (
                     <Icon
@@ -652,7 +662,7 @@ export function JobDetailHeader({
                     <Icon icon={Share2} size="sm" tone="cyan" />
                   )}
                   <span>{copied ? common.linkCopied : copy.shareBtn}</span>
-                </button>
+                </Button>
 
                 {shareMenuOpen && (
                   <div

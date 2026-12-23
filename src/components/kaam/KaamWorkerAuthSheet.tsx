@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { AlertTriangle, Eye, EyeOff, Loader2, Phone, ShieldCheck, UserCheck, X } from 'lucide-react';
+import { AlertTriangle, Eye, EyeOff, Phone, ShieldCheck, UserCheck, X } from 'lucide-react';
 import { div as MDiv } from 'motion/react-m';
 import { fromNepaliDigits } from '../../lib/bsDate';
 import { isLikelyNepalMobile } from '../../lib/phone';
@@ -9,6 +9,7 @@ import { Link } from '../../lib/router';
 import { DhakaZigzagBorder } from '../DhakaPattern';
 import { ToneIcon } from './ToneIcon';
 import { Icon } from '../ui/icon';
+import { Button } from '../ui/button';
 
 export type WorkerAuthMode = 'register' | 'login';
 
@@ -394,33 +395,38 @@ export function KaamWorkerAuthSheet({
                 {confirmSwitchMsg}
               </p>
               <div className="flex flex-wrap gap-2">
-                <button
+                <Button
                   type="button"
+                  variant="primary"
+                  size="lg"
                   disabled={busy}
                   onClick={() => void performSubmit(true)}
-                  className={`min-h-[48px] px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs sm:text-sm font-bold cursor-pointer disabled:opacity-60 ${neTextClass}`}
+                  className={neTextClass}
                 >
                   {copy.confirmSwitchContinue}
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="lg"
                   disabled={busy}
                   onClick={() => setConfirmSwitchMsg('')}
-                  className={`min-h-[48px] px-4 py-2 rounded-xl bg-surface border border-primary-line text-navy hover:bg-primary-soft text-xs sm:text-sm font-semibold cursor-pointer ${neTextClass}`}
+                  className={neTextClass}
                 >
                   {copy.confirmSwitchCancel}
-                </button>
+                </Button>
               </div>
             </div>
           )}
 
           {!confirmSwitchMsg && (
-            <button
+            <Button
               type="submit"
-              disabled={busy}
-              className={`w-full min-h-[48px] px-5 py-3 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${neTextClass}`}
+              variant="primary"
+              size="full"
+              loading={busy}
+              className={neTextClass}
             >
-              {busy && <Icon icon={Loader2} size="md" className="animate-spin" />}
               <span>
                 {busy
                   ? copy.submitting
@@ -428,7 +434,7 @@ export function KaamWorkerAuthSheet({
                     ? copy.submitRegister
                     : copy.submitLogin}
               </span>
-            </button>
+            </Button>
           )}
         </form>
 

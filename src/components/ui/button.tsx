@@ -23,19 +23,6 @@ const buttonVariants = cva(
           'bg-surface dark:bg-rose-950/50 border border-[var(--tone-rose-fg)]/35 text-[var(--tone-rose-fg)] hover:bg-[var(--tone-rose-bg)]',
         dangerSolid:
           'bg-rose-700 text-white hover:bg-rose-800 shadow-[0_6px_16px_-6px_rgba(190,18,60,0.45)]',
-
-        // Backward-compatibility aliases (kept for unmigrated BT2/BT3 pages)
-        default:
-          'bg-[linear-gradient(135deg,#0B4AC9_0%,#0038A8_58%,#051367_100%)] text-on-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_6px_16px_-6px_rgba(0,56,168,0.45)] hover:brightness-105',
-        accent:
-          'bg-[linear-gradient(135deg,#FFA33B_0%,#FE8F17_55%,#EB7B05_100%)] text-[#00015E] dark:text-[#00015E] font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_20px_-6px_rgba(254,143,23,0.48)] hover:brightness-105 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_10px_24px_-6px_rgba(254,143,23,0.58)]',
-        energy:
-          'bg-[linear-gradient(135deg,#FFA33B_0%,#FE8F17_55%,#EB7B05_100%)] text-[#00015E] dark:text-[#00015E] font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_20px_-6px_rgba(254,143,23,0.48)] hover:brightness-105 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_10px_24px_-6px_rgba(254,143,23,0.58)]',
-        accentSoft:
-          'bg-[var(--tone-amber-bg)] border border-[var(--tone-amber-fg)]/25 text-[var(--tone-amber-fg)] hover:brightness-95 dark:hover:brightness-110',
-        outline:
-          'bg-white/90 dark:bg-[#121A2E]/85 border border-primary-line text-navy hover:bg-primary-soft hover:border-primary/40',
-        ghost: 'bg-transparent text-primary-text hover:bg-primary-soft',
       },
       tone: {
         blue: 'bg-[var(--tone-blue-bg)] text-[var(--tone-blue-fg)] border-[var(--tone-blue-fg)]/20 hover:brightness-95 dark:hover:brightness-115',
@@ -60,21 +47,12 @@ const buttonVariants = cva(
     },
     compoundVariants: [
       {
-        variant: ['finish', 'primary', 'default', 'accent', 'energy'],
+        variant: ['finish', 'primary'],
         size: ['default', 'compact'],
         class: 'min-h-[48px] sm:min-h-[44px]',
       },
       {
-        variant: [
-          'secondary',
-          'toneSoft',
-          'link',
-          'danger',
-          'dangerSolid',
-          'accentSoft',
-          'outline',
-          'ghost',
-        ],
+        variant: ['secondary', 'toneSoft', 'link', 'danger', 'dangerSolid'],
         size: ['default', 'compact'],
         class: 'min-h-[44px]',
       },

@@ -8,6 +8,7 @@ import type { SavedWorkerInterestProfile } from '../../lib/jobInterests';
 import { IconPod } from '../ui/icon-pod';
 import { ICON_TONE_META } from '../../lib/iconTones';
 import { Icon } from '../ui/icon';
+import { Button } from '../ui/button';
 
 interface InterestBottomSheetProps {
   open: boolean;
@@ -288,12 +289,13 @@ export function InterestBottomSheet({
             </p>
           )}
 
-          <button
+          <Button
             type="submit"
-            disabled={submitting}
-            className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold transition-colors disabled:opacity-60"
+            variant="primary"
+            size="full"
+            loading={submitting}
+            leadingIcon={<Icon icon={CheckCircle2} size="md" />}
           >
-            <Icon icon={CheckCircle2} size="md" />
             <span>
               {submitting
                 ? lang === 'en'
@@ -303,7 +305,7 @@ export function InterestBottomSheet({
                   ? 'Send my interest'
                   : 'रुचि पठाउनुहोस्'}
             </span>
-          </button>
+          </Button>
         </form>
       </div>
     </div>

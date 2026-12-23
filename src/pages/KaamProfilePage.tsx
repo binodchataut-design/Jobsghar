@@ -51,7 +51,7 @@ import {
 } from '../lib/i18n';
 import { Link } from '../lib/router';
 import { NepaliTypingPreview, NepaliTypingToggle } from '../components/NepaliTypingToggle';
-import { Button } from '../components/ui/button';
+import { Button, buttonVariants } from '../components/ui/button';
 import { Chip } from '../components/ui/chip';
 import { Input } from '../components/ui/input';
 import { KaamHero } from '../components/kaam/KaamHero';
@@ -715,14 +715,14 @@ export function KaamProfilePage() {
             <div className="flex flex-wrap gap-3">
               <Button
                 type="button"
-                variant="default"
+                variant="primary"
                 size="lg"
                 onClick={() => window.location.reload()}
               >
                 <Icon icon={RefreshCw} size="md" />
                 <span>{wp.retryBtn}</span>
               </Button>
-              <Link to="/kaam" className="btn-secondary min-h-[48px]">
+              <Link to="/kaam" className={buttonVariants({ variant: 'secondary', size: 'lg' })}>
                 <Icon icon={ArrowLeft} size="md" />
                 <span>{wp.backToKaam}</span>
               </Link>
@@ -736,30 +736,34 @@ export function KaamProfilePage() {
               {SITE_COPY[lang].kaam.workerAuth.benefitLine}
             </p>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <button
+              <Button
                 type="button"
+                variant="primary"
+                size="lg"
                 onClick={(e) => {
                   authSheetTriggerRef.current = e.currentTarget;
                   setAuthSheetMode('register');
                   setAuthSheetOpen(true);
                 }}
                 data-testid="profile-create-account-nudge"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs sm:text-sm font-bold transition-colors cursor-pointer font-nepali leading-[1.45] tracking-normal"
+                className="font-nepali leading-[1.45] tracking-normal"
+                leadingIcon={<Icon icon={UserPlus} size="md" />}
               >
-                <Icon icon={UserPlus} size="md" />
                 <span>{SITE_COPY[lang].kaam.seekerHub.registerBtn}</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="secondary"
+                size="lg"
                 onClick={(e) => {
                   authSheetTriggerRef.current = e.currentTarget;
                   setAuthSheetMode('login');
                   setAuthSheetOpen(true);
                 }}
-                className="btn-secondary !min-h-[48px] px-4 text-xs sm:text-sm cursor-pointer font-nepali leading-[1.45] tracking-normal"
+                className="font-nepali leading-[1.45] tracking-normal"
               >
                 <span>{SITE_COPY[lang].kaam.seekerHub.loginBtn}</span>
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -775,15 +779,17 @@ export function KaamProfilePage() {
                 {SITE_COPY[lang].kaam.seekerHub.profileAccountReady}
               </span>
             </div>
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="lg"
               disabled={signingOutWorker}
               onClick={() => void handleWorkerSignOut()}
-              className="btn-secondary !min-h-[48px] px-4 text-xs sm:text-sm cursor-pointer disabled:opacity-60 font-nepali leading-[1.45] tracking-normal"
+              className="font-nepali leading-[1.45] tracking-normal"
+              leadingIcon={<Icon icon={LogOut} size="md" />}
             >
-              <Icon icon={LogOut} size="md" />
               <span>{SITE_COPY[lang].kaam.seekerHub.logoutBtn}</span>
-            </button>
+            </Button>
           </div>
         )}
 
@@ -954,7 +960,7 @@ export function KaamProfilePage() {
                 {profile.status !== 'hidden' && (
                   <Button
                     type="button"
-                    variant="default"
+                    variant="primary"
                     size="lg"
                     disabled={togglingState}
                     onClick={() => {
@@ -992,7 +998,11 @@ export function KaamProfilePage() {
 
                 <Link
                   to="/kaam"
-                  className="btn-secondary min-h-[48px] justify-center sm:ml-auto"
+                  className={buttonVariants({
+                    variant: 'secondary',
+                    size: 'lg',
+                    className: 'sm:ml-auto',
+                  })}
                 >
                   <Icon icon={ArrowLeft} size="md" />
                   <span>{wp.backToKaam}</span>
@@ -1395,7 +1405,7 @@ export function KaamProfilePage() {
             <div className="sticky bottom-0 z-20 -mx-5 sm:-mx-7 px-5 sm:px-7 py-3.5 bg-white/95 backdrop-blur border-t border-primary-line rounded-b-2xl flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <Button
                 type="submit"
-                variant="default"
+                variant="finish"
                 size="lg"
                 disabled={saving}
               >
@@ -1426,7 +1436,11 @@ export function KaamProfilePage() {
 
               <Link
                 to="/kaam"
-                className="btn-secondary min-h-[48px] justify-center sm:ml-auto"
+                className={buttonVariants({
+                  variant: 'secondary',
+                  size: 'lg',
+                  className: 'sm:ml-auto',
+                })}
               >
                 <Icon icon={ArrowLeft} size="md" />
                 <span>{wp.backToKaam}</span>

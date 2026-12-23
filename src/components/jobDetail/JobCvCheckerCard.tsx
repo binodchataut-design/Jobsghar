@@ -5,6 +5,7 @@ import type { CvSettingsDoc } from '../../lib/cvTemplateStore';
 import { SITE_COPY, useSiteLanguage } from '../../lib/i18n';
 import { Icon } from '../ui/icon';
 import { IconPod } from '../ui/icon-pod';
+import { Button } from '../ui/button';
 import { ICON_TONE_META } from '../../lib/iconTones';
 
 const LazyCvMatchModal = lazy(() => import('./CvMatchModal'));
@@ -75,14 +76,15 @@ export function JobCvCheckerCard({
           </div>
         </div>
 
-        <button
+        <Button
           type="button"
+          variant="secondary"
+          size="full"
           onClick={() => setIsModalOpen(true)}
-          className="btn-energy w-full text-xs sm:text-sm"
         >
           <span>{copy.popupTriggerBtn}</span>
           <Icon icon={ArrowRight} size="sm" />
-        </button>
+        </Button>
 
         <p className="text-[11px] text-muted flex items-center gap-1.5 leading-[1.45]">
           <Icon icon={ShieldCheck} size="xs" tone="green" />

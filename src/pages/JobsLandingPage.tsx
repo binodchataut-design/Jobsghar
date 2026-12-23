@@ -39,6 +39,7 @@ import { RevealGridItem, RevealSection } from '../components/MotionPrimitives';
 import { LazyIllustration } from '../components/LazyIllustration';
 import { IconPod } from '../components/ui/icon-pod';
 import { Icon } from '../components/ui/icon';
+import { Button, buttonVariants } from '../components/ui/button';
 import { ICON_TONE_META } from '../lib/iconTones';
 
 const SKILLED_ROLE_KEYWORDS: Record<string, RegExp> = {
@@ -94,10 +95,10 @@ export function JobsLandingPage({
         <h1 className="page-title">{copy.notFoundTitle}</h1>
         <p className="muted-text">{copy.notFoundBody}</p>
         <div className="pt-2 flex flex-wrap justify-center gap-3">
-          <Link to="/jobs" className="btn-primary">
+          <Link to="/jobs" className={buttonVariants({ variant: 'primary' })}>
             {notFoundCopy.browseAllJobs}
           </Link>
-          <Link to="/" className="btn-secondary">
+          <Link to="/" className={buttonVariants({ variant: 'secondary' })}>
             {notFoundCopy.goHome}
           </Link>
         </div>
@@ -268,32 +269,24 @@ export function JobsLandingPage({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <button
+              <Button
                 type="button"
+                variant={roleFilter === '' ? 'primary' : 'secondary'}
                 onClick={() => setRoleFilter('')}
-                className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold border transition-colors cursor-pointer ${
-                  roleFilter === ''
-                    ? 'bg-primary-dark text-white border-primary-dark'
-                    : 'bg-surface text-ink border-primary-line hover:bg-primary-soft'
-                }`}
               >
                 {copy.skilledFieldAllChip}
-              </button>
+              </Button>
               {copy.skilledFieldChips.map((chip) => {
                 const active = roleFilter === chip.key;
                 return (
-                  <button
+                  <Button
                     key={chip.key}
                     type="button"
+                    variant={active ? 'primary' : 'secondary'}
                     onClick={() => setRoleFilter(active ? '' : chip.key)}
-                    className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold border transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-primary-dark text-white border-primary-dark'
-                        : 'bg-surface text-ink border-primary-line hover:bg-primary-soft'
-                    }`}
                   >
                     {chip.label}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -348,21 +341,21 @@ export function JobsLandingPage({
                 <div className="flex flex-wrap gap-3">
                   <Link
                     to="/kaam/post"
-                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-primary-dark hover:bg-primary text-white text-sm font-semibold whitespace-nowrap transition-colors"
+                    className={buttonVariants({ variant: 'primary' })}
                   >
                     <span>{copy.skilledEmptyCta}</span>
                     <Icon icon={ArrowRight} size="sm" />
                   </Link>
                   {roleFilter && (
-                    <button
+                    <Button
                       type="button"
+                      variant="secondary"
                       onClick={() => setRoleFilter('')}
-                      className="btn-secondary cursor-pointer"
                     >
                       <span>{copy.skilledFieldAllChip}</span>
-                    </button>
+                    </Button>
                   )}
-                  <Link to="/jobs" className="btn-secondary">
+                  <Link to="/jobs" className={buttonVariants({ variant: 'secondary' })}>
                     <span>{copy.browseAllOpenJobs}</span>
                   </Link>
                 </div>
@@ -377,17 +370,17 @@ export function JobsLandingPage({
                 </div>
 
                 <div className="flex flex-wrap gap-3">
-                  <Link to="/jobs" className="btn-primary">
+                  <Link to="/jobs" className={buttonVariants({ variant: 'primary' })}>
                     <span>{copy.browseAllOpenJobs}</span>
                     <Icon icon={ArrowRight} size="sm" />
                   </Link>
-                  <Link to="/resume-builder" className="btn-secondary">
+                  <Link to="/resume-builder" className={buttonVariants({ variant: 'secondary' })}>
                     <Icon icon={FileText} size="sm" />
                     <span>{copy.buildYourCv}</span>
                   </Link>
                   <Link
                     to="/post-job"
-                    className="btn-primary"
+                    className={buttonVariants({ variant: 'secondary' })}
                   >
                     <span>{copy.postJobFree}</span>
                   </Link>

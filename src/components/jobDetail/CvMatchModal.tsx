@@ -41,6 +41,7 @@ import { Link } from '../../lib/router';
 import { SITE_COPY, formatStatNumber, translateLocation, useSiteLanguage } from '../../lib/i18n';
 import { IconPod } from '../ui/icon-pod';
 import { Icon } from '../ui/icon';
+import { Button, buttonVariants } from '../ui/button';
 import { ICON_TONE_META } from '../../lib/iconTones';
 
 export const CV_BUILDER_STORAGE_KEY = 'jobsghar_cv_builder_v1';
@@ -728,15 +729,15 @@ export function CvMatchModal({
                     </p>
                     <p className="text-xs text-muted leading-[1.45]">{copy.uploadCvHint}</p>
                   </div>
-                  <button
+                  <Button
                     type="button"
+                    variant="primary"
                     disabled={readingFile}
                     onClick={() => fileInputRef.current?.click()}
-                    className="min-h-[44px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <Icon icon={Upload} size="sm" />
                     <span>{copy.uploadCvBtn}</span>
-                  </button>
+                  </Button>
                 </div>
 
                 {/* Option 2: Use CV from Builder */}
@@ -762,19 +763,20 @@ export function CvMatchModal({
                   </div>
 
                   {savedDraft ? (
-                    <button
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="full"
                       onClick={handleUseBuilderDraft}
-                      className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-primary-tint border border-[#C5DDF7] text-primary-text text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       <Icon icon={FileText} size="sm" />
                       <span>{copy.useBuilderDraftBtn}</span>
-                    </button>
+                    </Button>
                   ) : (
                     <Link
                       to="/resume-builder"
                       onClick={handleClose}
-                      className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-surface hover:bg-primary-soft border border-primary-line text-primary-text text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className={buttonVariants({ variant: 'secondary', size: 'full' })}
                     >
                       <span>{copy.popupCreateBuilderFirst}</span>
                       <Icon icon={ArrowRight} size="sm" />
@@ -785,11 +787,12 @@ export function CvMatchModal({
 
               {/* Fallback Paste CV Toggle */}
               <div className="pt-1 border-t border-[#EEF4FB]">
-                <button
+                <Button
                   type="button"
+                  variant="link"
                   onClick={() => setShowPasteBox((v) => !v)}
                   aria-expanded={showPasteBox}
-                  className="min-h-[44px] px-2 text-xs sm:text-sm font-semibold text-primary hover:text-primary-text inline-flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
+                  className="px-2"
                 >
                   <span>{copy.popupOrPasteToggle}</span>
                   {showPasteBox ? (
@@ -797,7 +800,7 @@ export function CvMatchModal({
                   ) : (
                     <Icon icon={ChevronDown} size="sm" />
                   )}
-                </button>
+                </Button>
 
                 {showPasteBox && (
                   <div className="mt-2 space-y-2.5">
@@ -816,21 +819,21 @@ export function CvMatchModal({
                       className="w-full rounded-xl border border-primary-line bg-primary-soft focus:bg-surface focus:border-primary focus:outline-none p-3 text-xs sm:text-sm text-ink leading-[1.5] resize-y"
                     />
                     <div className="flex flex-wrap items-center gap-2">
-                      <button
+                      <Button
                         type="button"
+                        variant="primary"
                         onClick={handleCheckPasted}
-                        className="min-h-[44px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         {copy.checkBtn}
-                      </button>
+                      </Button>
                       {pastedText.trim().length > 0 && (
-                        <button
+                        <Button
                           type="button"
+                          variant="secondary"
                           onClick={() => setPastedText('')}
-                          className="min-h-[44px] px-4 py-2 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft text-muted text-xs font-semibold cursor-pointer transition-colors"
                         >
                           {copy.clearBtn}
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </div>
@@ -1032,17 +1035,18 @@ export function CvMatchModal({
                     )}
 
                     {chipLists.matched.length > matchedLimit && (
-                      <button
+                      <Button
                         type="button"
+                        variant="link"
                         onClick={() => setShowAllMatched((v) => !v)}
-                        className="min-h-[44px] px-2 text-xs font-semibold text-primary hover:text-primary-text inline-flex items-center gap-1 cursor-pointer"
+                        className="px-2"
                       >
                         {showAllMatched
                           ? copy.popupShowLess
                           : copy.popupShowMore(
                               formatStatNumber(chipLists.matched.length - matchedLimit, lang)
                             )}
-                      </button>
+                      </Button>
                     )}
                   </div>
 
@@ -1077,17 +1081,18 @@ export function CvMatchModal({
                     )}
 
                     {chipLists.missing.length > missingLimit && (
-                      <button
+                      <Button
                         type="button"
+                        variant="link"
                         onClick={() => setShowAllMissing((v) => !v)}
-                        className="min-h-[44px] px-2 text-xs font-semibold text-primary hover:text-primary-text inline-flex items-center gap-1 cursor-pointer"
+                        className="px-2"
                       >
                         {showAllMissing
                           ? copy.popupShowLess
                           : copy.popupShowMore(
                               formatStatNumber(chipLists.missing.length - missingLimit, lang)
                             )}
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </section>
@@ -1214,7 +1219,7 @@ export function CvMatchModal({
                       <Link
                         to="/jobs"
                         onClick={handleClose}
-                        className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors"
+                        className={buttonVariants({ variant: 'primary' })}
                       >
                         <span>{copy.browseAllJobs}</span>
                         <Icon icon={ArrowRight} size="sm" />
@@ -1272,7 +1277,10 @@ export function CvMatchModal({
                             <Link
                               to={`/jobs/${m.job.slug}`}
                               onClick={handleClose}
-                              className="min-h-[44px] px-4 py-2 rounded-xl bg-surface hover:bg-[#EAF3FC] border border-primary-line text-primary-text text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                              className={buttonVariants({
+                                variant: 'primary',
+                                className: 'shrink-0',
+                              })}
                             >
                               <span>{copy.viewJob}</span>
                               <Icon icon={ArrowRight} size="xs" />
@@ -1290,28 +1298,31 @@ export function CvMatchModal({
                 <Link
                   to="/resume-builder"
                   onClick={handleClose}
-                  className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className={buttonVariants({
+                    variant: 'primary',
+                    className: 'flex-1',
+                  })}
                 >
                   <span>{copy.improveInBuilderBtn}</span>
                   <Icon icon={ArrowRight} size="sm" />
                 </Link>
 
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
                   onClick={resetSession}
-                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-surface hover:bg-primary-soft border border-primary-line text-primary-text text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <Icon icon={RotateCcw} size="sm" />
                   <span>{copy.popupTryAnotherBtn}</span>
-                </button>
+                </Button>
 
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
                   onClick={handleClose}
-                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-primary-soft hover:bg-[#EAF3FC] border border-primary-line text-muted text-xs sm:text-sm font-semibold inline-flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   {copy.closeBtn}
-                </button>
+                </Button>
               </div>
             </div>
           )}

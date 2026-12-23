@@ -28,6 +28,7 @@ import { BlogSidebar } from '../components/blog/BlogSidebar.tsx';
 import { BlogArticleActions } from '../components/blog/BlogArticleActions.tsx';
 import { BlogComments } from '../components/blog/BlogComments.tsx';
 import { Icon } from '../components/ui/icon.tsx';
+import { buttonVariants } from '../components/ui/button.tsx';
 
 export function BlogDetailPage({
   slug,
@@ -94,11 +95,11 @@ export function BlogDetailPage({
           <h1 className="section-title text-primary-text">{copy.notFoundArticleTitle}</h1>
           <p className="muted-text">{copy.notFoundArticleBody}</p>
           <div className="pt-2 flex flex-wrap justify-center gap-3">
-            <Link to="/blog" className="btn-primary">
+            <Link to="/blog" className={buttonVariants({ variant: 'primary' })}>
               <Icon icon={ArrowLeft} size="sm" />
               <span>{copy.browseAllArticles}</span>
             </Link>
-            <Link to="/jobs" className="btn-secondary">
+            <Link to="/jobs" className={buttonVariants({ variant: 'secondary' })}>
               {copy.browseJobs}
             </Link>
           </div>
@@ -254,14 +255,14 @@ export function BlogDetailPage({
                   <div className="flex flex-wrap gap-3 shrink-0">
                     <Link
                       to="/resume-builder"
-                      className="btn-primary min-h-[44px] focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                      className={buttonVariants({ variant: 'finish' })}
                     >
                       <Icon icon={FileText} size="sm" />
                       <span>{copy.buildYourCv}</span>
                     </Link>
                     <Link
                       to="/jobs"
-                      className="btn-secondary min-h-[44px] focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                      className={buttonVariants({ variant: 'secondary' })}
                     >
                       <Icon icon={Briefcase} size="sm" tone="blue" />
                       <span>{copy.browseJobsLower}</span>
