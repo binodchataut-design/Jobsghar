@@ -5,6 +5,7 @@ import { CallHoursPicker } from '../CallHoursPicker';
 import { ContactModePicker } from '../ContactModePicker';
 import type { FieldErrorKey, PhoneMode } from './postFieldTypes';
 import { IconPod } from '../../ui/icon-pod';
+import { Icon } from '../../ui/icon';
 import { ICON_TONE_META } from '../../../lib/iconTones';
 
 export interface PostStepContactProps {
@@ -196,7 +197,7 @@ export function PostStepContact({
         )}
 
         <p className="flex items-start gap-1.5 text-xs text-primary-text leading-[1.45]">
-          <Lock size={14} strokeWidth={1.75} className="shrink-0 mt-0.5" aria-hidden="true" />
+          <Icon icon={Lock} size="xs" tone="blue" className="mt-0.5" />
           <span>{copy.phonePrivacyNoteNe}</span>
         </p>
       </div>
@@ -245,11 +246,7 @@ export function PostStepContact({
                   }
                   className="absolute right-1 top-1/2 -translate-y-1/2 w-12 h-12 inline-flex items-center justify-center rounded-lg text-muted hover:text-primary-text cursor-pointer"
                 >
-                  {showPassword ? (
-                    <EyeOff size={20} strokeWidth={1.75} aria-hidden="true" />
-                  ) : (
-                    <Eye size={20} strokeWidth={1.75} aria-hidden="true" />
-                  )}
+                  <Icon icon={showPassword ? EyeOff : Eye} size="md" />
                 </button>
               </div>
               {passwordError && (

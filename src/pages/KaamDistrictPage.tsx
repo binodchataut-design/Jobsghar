@@ -24,6 +24,7 @@ import { TenderRowSkeletonList } from '../components/ListSkeletons';
 import { AdSlot } from '../components/AdSlot';
 import { IconPod } from '../components/ui/icon-pod';
 import { ICON_TONE_META } from '../lib/iconTones';
+import { Icon } from '../components/ui/icon';
 
 const PAGE_SIZE = 20;
 
@@ -122,14 +123,14 @@ export function KaamDistrictPage({
         >
           {SITE_COPY[lang].nav.kaam}
         </Link>
-        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <Icon icon={ChevronRight} size="sm" />
         <Link
           to={`/kaam/${typeKey}`}
           className={`inline-flex items-center min-h-[44px] -my-2 py-2 hover:text-primary-text transition-colors font-medium rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${neTextClass}`}
         >
           {workLabel}
         </Link>
-        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <Icon icon={ChevronRight} size="sm" />
         <span className={`font-semibold text-primary-text truncate ${neTextClass}`}>
           {districtLabel}
         </span>
@@ -176,13 +177,13 @@ export function KaamDistrictPage({
                 className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors ${neTextClass}`}
               >
                 <span>{browse.allDistrictsForWorkBtn(workLabel)}</span>
-                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <Icon icon={ArrowRight} size="sm" />
               </Link>
               <Link
                 to="/kaam/profile"
                 className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-surface border border-primary-line hover:border-primary text-primary-text text-sm font-semibold transition-colors ${neTextClass}`}
               >
-                <UserPlus className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <Icon icon={UserPlus} size="sm" tone="blue" />
                 <span>{copy.workerProfileHeroBtn}</span>
               </Link>
             </div>
@@ -215,7 +216,7 @@ export function KaamDistrictPage({
             className={`inline-flex items-center gap-1 min-h-[44px] px-2 text-sm font-semibold text-primary hover:text-primary-text transition-colors ${neTextClass}`}
           >
             <span>{browse.allDistrictsForWorkBtn(workLabel)}</span>
-            <ChevronRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <Icon icon={ChevronRight} size="sm" />
           </Link>
         </div>
 
@@ -232,7 +233,7 @@ export function KaamDistrictPage({
                   className="flex flex-col justify-between gap-1 min-h-[64px] px-3.5 py-2.5 rounded-xl bg-surface border border-primary-line hover:border-primary hover:bg-primary-soft/40 transition-colors min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <span className="flex items-center gap-1.5 text-sm font-bold text-primary-text truncate">
-                    <MapPin className="w-3.5 h-3.5 text-[var(--tone-cyan-fg)] shrink-0" aria-hidden="true" />
+                    <Icon icon={MapPin} size="xs" tone="cyan" />
                     <span className={`truncate ${neTextClass}`}>{label}</span>
                   </span>
                   <span className={`text-xs font-semibold text-muted tabular-nums pl-5 ${neTextClass}`}>
@@ -250,14 +251,14 @@ export function KaamDistrictPage({
             className={`inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-primary-text hover:text-primary transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${neTextClass}`}
           >
             <span>{browse.allCategoriesBtn}</span>
-            <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <Icon icon={ArrowRight} size="sm" />
           </Link>
           <Link
             to="/kaam/post"
             className={`inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-primary hover:text-primary-text transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${neTextClass}`}
           >
             <span>{browse.postForEmployerLink}</span>
-            <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <Icon icon={ArrowRight} size="sm" />
           </Link>
         </div>
       </section>
@@ -281,7 +282,7 @@ export function KaamDistrictPage({
             href={reportMailto}
             className={`inline-flex items-center gap-1.5 min-h-[44px] -my-2 py-2 text-xs sm:text-sm font-semibold text-primary-text hover:text-primary underline underline-offset-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${neTextClass}`}
           >
-            <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Icon icon={Flag} size="xs" tone="rose" />
             <span>{copy.safetyReportLink}</span>
           </a>
         </div>

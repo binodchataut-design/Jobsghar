@@ -19,6 +19,7 @@ import {
   NepaliTypingPreview,
   NepaliTypingToggle,
 } from '../../NepaliTypingToggle';
+import { Icon } from '../../ui/icon';
 import {
   BENEFIT_KEYS,
   EXPERIENCE_KEYS,
@@ -162,7 +163,6 @@ export function PostStepWork({
   const renderWorkChip = (key: WorkTypeKey) => {
     const selected = workType === key;
     const item = WORK_TYPE_META[key];
-    const Icon = item.icon;
     return (
       <button
         key={key}
@@ -180,12 +180,7 @@ export function PostStepWork({
             : 'bg-primary-soft border-primary-line text-ink hover:bg-primary-soft hover:border-primary/40'
         }`}
       >
-        <Icon
-          size={20}
-          strokeWidth={1.75}
-          className={`shrink-0 ${selected ? 'text-white' : 'text-primary'}`}
-          aria-hidden="true"
-        />
+        <Icon icon={item.icon} size="md" tone={selected ? undefined : 'blue'} />
         <span className="text-sm font-semibold leading-[1.4] tracking-normal truncate">
           {item.ne}
         </span>
@@ -212,17 +207,7 @@ export function PostStepWork({
         {!showChooserGrid && workType ? (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary-line bg-primary-soft px-3.5 py-2.5 min-h-[48px]">
             <div className="flex items-center gap-2.5 min-w-0">
-              {(() => {
-                const SelectedIcon = WORK_TYPE_META[workType].icon;
-                return (
-                  <SelectedIcon
-                    size={20}
-                    strokeWidth={1.75}
-                    className="text-primary shrink-0"
-                    aria-hidden="true"
-                  />
-                );
-              })()}
+              <Icon icon={WORK_TYPE_META[workType].icon} size="md" tone="blue" />
               <span className="text-sm sm:text-base font-bold text-primary-text truncate">
                 {WORK_TYPE_META[workType].ne}
               </span>
@@ -248,16 +233,16 @@ export function PostStepWork({
                 className="inline-flex items-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft text-sm font-semibold text-primary-text transition-colors cursor-pointer"
               >
                 <span>अरु काम देखाउनुहोस्</span>
-                <ChevronDown size={20} strokeWidth={1.75} aria-hidden="true" />
+                <Icon icon={ChevronDown} size="md" />
               </button>
             ) : (
               <div className="space-y-2.5 pt-1">
                 <div className="relative">
-                  <Search
-                    size={20}
-                    strokeWidth={1.75}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none"
-                    aria-hidden="true"
+                  <Icon
+                    icon={Search}
+                    size="md"
+                    tone="blue"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                   />
                   <input
                     type="search"
@@ -341,7 +326,7 @@ export function PostStepWork({
             disabled={workersCount <= 1}
             className="min-w-[48px] min-h-[48px] inline-flex items-center justify-center rounded-xl bg-surface border border-primary-line text-primary-text hover:border-primary disabled:opacity-40 cursor-pointer transition-colors"
           >
-            <Minus size={20} strokeWidth={1.75} aria-hidden="true" />
+            <Icon icon={Minus} size="md" />
           </button>
           <input
             id="field-workers-count"
@@ -371,7 +356,7 @@ export function PostStepWork({
             disabled={workersCount >= 99}
             className="min-w-[48px] min-h-[48px] inline-flex items-center justify-center rounded-xl bg-primary-soft border border-primary-line text-primary-text hover:border-primary disabled:opacity-40 cursor-pointer transition-colors"
           >
-            <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
+            <Icon icon={Plus} size="md" />
           </button>
         </div>
         {fieldErrors.workersCount && (
@@ -539,11 +524,7 @@ export function PostStepWork({
           className="w-full min-h-[48px] flex items-center justify-between gap-2 rounded-xl border border-primary-line bg-primary-soft hover:bg-primary-soft px-4 py-2.5 text-sm font-bold text-primary-text transition-colors cursor-pointer"
         >
           <span>थप विवरण (ऐच्छिक)</span>
-          {optionalExpanded ? (
-            <ChevronUp size={20} strokeWidth={1.75} aria-hidden="true" />
-          ) : (
-            <ChevronDown size={20} strokeWidth={1.75} aria-hidden="true" />
-          )}
+          <Icon icon={optionalExpanded ? ChevronUp : ChevronDown} size="md" />
         </button>
 
         {optionalExpanded && (
@@ -623,11 +604,11 @@ export function PostStepWork({
                           : 'bg-surface border-primary-line text-ink hover:border-primary'
                       }`}
                     >
-                      <CheckCircle2
-                        size={20}
-                        strokeWidth={1.75}
-                        className={`shrink-0 ${selected ? 'text-primary' : 'text-muted/70'}`}
-                        aria-hidden="true"
+                      <Icon
+                        icon={CheckCircle2}
+                        size="md"
+                        tone={selected ? 'green' : undefined}
+                        className={selected ? undefined : 'text-muted/70'}
                       />
                       <span className="text-sm leading-[1.4] tracking-normal">{b.ne}</span>
                     </button>

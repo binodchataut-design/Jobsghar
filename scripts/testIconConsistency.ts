@@ -5,40 +5,15 @@ const ROOT = process.cwd();
 const SRC_DIR = path.join(ROOT, 'src');
 
 /**
- * Files outside the public `<Icon>` migration scope:
+ * Files outside the public & Kaam `<Icon>` migration scope:
  * - Icon primitives & tone registry
- * - Kaam, CV Builder, and Admin modules (tracked separately)
+ * - CV Builder and Admin modules (tracked separately)
  */
 const ALLOWLIST = new Set<string>([
   // Shared icon primitives & tone registry
   'src/components/ui/icon.tsx',
   'src/components/ui/icon-pod.tsx',
   'src/lib/iconTones.ts',
-
-  // Untouched Kaam pages & components (later steps)
-  'src/pages/KaamPage.tsx',
-  'src/pages/KaamEmployerPage.tsx',
-  'src/pages/KaamEmployerJobsPage.tsx',
-  'src/pages/KaamProfilePage.tsx',
-  'src/pages/KaamWorkersPage.tsx',
-  'src/pages/KaamCategoryPage.tsx',
-  'src/pages/KaamDistrictPage.tsx',
-  'src/components/kaam/KaamJobsListSection.tsx',
-  'src/components/kaam/post/PostStepContact.tsx',
-  'src/components/kaam/post/PostStepWork.tsx',
-  'src/components/kaam/post/postFieldTypes.ts',
-  'src/components/kaam/ContactModePicker.tsx',
-  'src/components/kaam/EmployerInterestsSection.tsx',
-  'src/components/kaam/CallHoursPicker.tsx',
-  'src/components/kaam/StatusChip.tsx',
-  'src/components/kaam/KaamInterestButton.tsx',
-  'src/components/kaam/InterestBottomSheet.tsx',
-  'src/components/kaam/ToneIcon.tsx',
-  'src/components/kaam/KaamRoleChooser.tsx',
-  'src/components/kaam/KaamAccountStrip.tsx',
-  'src/components/kaam/KaamPhotoCategoryRow.tsx',
-  'src/components/kaam/KaamWorkerAuthSheet.tsx',
-  'src/dev/KaamDemoPage.tsx',
 
   // CV Builder files (CV color & A4 output firewall + later steps)
   'src/pages/ResumeEditorPage.tsx',

@@ -12,6 +12,7 @@ import {
 import { Link } from '../../lib/router';
 import { SITE_COPY, type SiteLanguage } from '../../lib/i18n';
 import { ToneIcon } from './ToneIcon';
+import { Icon } from '../ui/icon';
 import type { WorkerAuthMode } from './KaamWorkerAuthSheet';
 
 export type KaamAccountStripState =
@@ -181,7 +182,7 @@ export function KaamAccountStrip({
               <ToneIcon look="glass" tone="cyan" size="sm" icon={UserCheck} />
               <div className="flex flex-wrap items-center gap-2 min-w-0">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary-soft border border-primary-line text-primary-text tabular-nums">
-                  <Phone size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={Phone} size="sm" tone="blue" />
                   <span data-testid="kaam-worker-masked-phone">{effectiveMaskedPhone}</span>
                 </span>
                 <span className={`font-medium text-muted ${neTextClass}`}>
@@ -196,9 +197,9 @@ export function KaamAccountStrip({
                 data-testid="kaam-my-profile-btn"
                 className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${neTextClass}`}
               >
-                <UserCheck size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                <Icon icon={UserCheck} size="md" />
                 <span>{seekerHub.myProfileBtn}</span>
-                <ArrowRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                <Icon icon={ArrowRight} size="md" />
               </Link>
               <button
                 type="button"
@@ -207,7 +208,7 @@ export function KaamAccountStrip({
                 data-testid="kaam-logout-btn"
                 className={`btn-secondary !min-h-[48px] px-4 cursor-pointer disabled:opacity-60 ${neTextClass}`}
               >
-                <LogOut size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                <Icon icon={LogOut} size="md" />
                 <span>{seekerHub.logoutBtn}</span>
               </button>
             </div>
@@ -227,9 +228,9 @@ export function KaamAccountStrip({
                 data-testid="kaam-my-profile-btn"
                 className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${neTextClass}`}
               >
-                <UserCheck size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                <Icon icon={UserCheck} size="md" />
                 <span>{seekerHub.myProfileBtn}</span>
-                <ArrowRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                <Icon icon={ArrowRight} size="md" />
               </Link>
               <button
                 type="button"
@@ -237,7 +238,7 @@ export function KaamAccountStrip({
                 data-testid="kaam-save-account-nudge"
                 className={`btn-secondary !min-h-[48px] px-4 cursor-pointer ${neTextClass}`}
               >
-                <UserPlus size={20} strokeWidth={1.75} className="shrink-0 text-primary" aria-hidden="true" />
+                <Icon icon={UserPlus} size="md" tone="blue" />
                 <span>{seekerHub.saveAccountNudge}</span>
               </button>
             </div>
@@ -258,7 +259,7 @@ export function KaamAccountStrip({
                 data-testid="kaam-login-btn"
                 className={`btn-secondary !min-h-[48px] px-4 cursor-pointer ${neTextClass}`}
               >
-                <LogIn size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                <Icon icon={LogIn} size="md" />
                 <span>{seekerHub.loginBtn}</span>
               </button>
               <button
@@ -267,7 +268,7 @@ export function KaamAccountStrip({
                 data-testid="kaam-register-btn"
                 className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-sm font-bold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${neTextClass}`}
               >
-                <UserPlus size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                <Icon icon={UserPlus} size="md" />
                 <span>{seekerHub.registerBtn}</span>
               </button>
             </div>

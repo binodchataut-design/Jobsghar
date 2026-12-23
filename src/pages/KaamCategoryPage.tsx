@@ -23,6 +23,7 @@ import { isSkilledFieldUrgent } from '../lib/skilledField';
 import { Link } from '../lib/router';
 import { SITE_COPY, translateLocation, useSiteLanguage } from '../lib/i18n';
 import { AdSlot } from '../components/AdSlot';
+import { Icon } from '../components/ui/icon';
 
 interface DistrictListEntry {
   districtSlug: string;
@@ -174,7 +175,7 @@ export function KaamCategoryPage({
         >
           {SITE_COPY[lang].nav.kaam}
         </Link>
-        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <Icon icon={ChevronRight} size="sm" />
         <span className={`font-semibold text-primary-text truncate ${neTextClass}`}>
           {workLabel}
         </span>
@@ -198,7 +199,7 @@ export function KaamCategoryPage({
             className="inline-flex flex-wrap items-center gap-2.5 min-h-[48px] px-4 py-2.5 rounded-2xl border-2 border-[var(--tone-amber-fg)]/45 bg-[var(--tone-amber-bg)]/65 hover:bg-[var(--tone-amber-bg)] text-ink transition-colors shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <span className="inline-flex items-center gap-1.5 text-xs font-bold tone-tile-amber px-2.5 py-1 rounded-lg">
-              <Sparkles className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={Sparkles} size="xs" />
               <span className={neTextClass}>{browse.myDistrictLabel}</span>
             </span>
             <span className={`font-heading text-base font-bold text-primary-text ${neTextClass}`}>
@@ -209,7 +210,7 @@ export function KaamCategoryPage({
                 ? copy.tileOpenCount(myDistrictEntry.openPositions)
                 : browse.emptyDistrictShort}
             </span>
-            <ArrowRight className="w-4 h-4 text-primary-text shrink-0" aria-hidden="true" />
+            <Icon icon={ArrowRight} size="sm" className="text-primary-text" />
           </Link>
         </section>
       )}
@@ -245,7 +246,7 @@ export function KaamCategoryPage({
 
                   <div className="pr-4 min-w-0">
                     <div className="flex items-center gap-1.5 text-primary-text">
-                      <MapPin className="w-4 h-4 shrink-0 text-[var(--tone-cyan-fg)]" strokeWidth={1.75} aria-hidden="true" />
+                      <Icon icon={MapPin} size="sm" tone="cyan" />
                       <span className={`font-heading text-base sm:text-lg font-bold truncate ${neTextClass}`}>
                         {neName}
                       </span>
@@ -256,9 +257,10 @@ export function KaamCategoryPage({
                     <span className={`text-xs sm:text-sm font-bold text-primary tabular-nums ${neTextClass}`}>
                       {copy.tileOpenCount(dist.openPositions)}
                     </span>
-                    <ChevronRight
-                      className="w-4 h-4 text-muted group-hover:text-primary-text group-hover:translate-x-0.5 transition-all shrink-0"
-                      aria-hidden="true"
+                    <Icon
+                      icon={ChevronRight}
+                      size="sm"
+                      className="text-muted group-hover:text-primary-text group-hover:translate-x-0.5 transition-all"
                     />
                   </div>
                 </Link>
@@ -279,7 +281,7 @@ export function KaamCategoryPage({
                 className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors ${neTextClass}`}
               >
                 <span>{browse.allCategoriesBtn}</span>
-                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <Icon icon={ArrowRight} size="sm" />
               </Link>
               <Link
                 to="/kaam/post"
@@ -300,9 +302,11 @@ export function KaamCategoryPage({
           </h2>
 
           <div className="relative w-full sm:w-72">
-            <Search
-              className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
+            <Icon
+              icon={Search}
+              size="sm"
+              tone="blue"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
             />
             <input
               type="search"
@@ -319,7 +323,7 @@ export function KaamCategoryPage({
                 aria-label={browse.clearSearch}
                 className="absolute right-0 top-0 bottom-0 min-w-[44px] min-h-[44px] rounded-r-xl flex items-center justify-center text-muted hover:bg-primary-soft cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                <X className="w-4 h-4" aria-hidden="true" />
+                <Icon icon={X} size="sm" />
               </button>
             )}
           </div>

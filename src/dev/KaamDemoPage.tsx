@@ -493,7 +493,7 @@ export function KaamDemoPage() {
                 </p>
               </div>
               <span className="inline-flex items-center gap-1.5 min-h-[48px] px-4 py-2 rounded-xl border border-primary-line text-xs font-semibold text-primary-text">
-                <LogOut size={20} strokeWidth={1.75} aria-hidden="true" />
+                <Icon icon={LogOut} size="md" />
                 <span>लगआउट</span>
               </span>
             </div>
@@ -519,7 +519,7 @@ export function KaamDemoPage() {
             <span className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 sm:px-5 py-2.5 rounded-xl bg-primary text-on-primary text-xs sm:text-sm font-bold shrink-0 whitespace-nowrap">
               <span className="sm:hidden">पोस्ट</span>
               <span className="hidden sm:inline">जागिर पोस्ट गर्नुहोस्</span>
-              <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={ArrowRight} size="md" />
             </span>
           </div>
 
@@ -545,7 +545,7 @@ export function KaamDemoPage() {
                 label={hubState === 'verified' ? 'प्रमाणित' : 'जाँचमा'}
               />
             )}
-            <ArrowRight size={20} strokeWidth={1.75} className="text-primary shrink-0" aria-hidden="true" />
+            <Icon icon={ArrowRight} size="md" tone="blue" />
           </div>
 
           <div className="rounded-2xl border border-primary-line bg-surface tone-card-cyan px-4 py-3.5 min-h-[72px] flex flex-row items-center justify-between gap-3">
@@ -562,7 +562,7 @@ export function KaamDemoPage() {
                 </p>
               </div>
             </div>
-            <ArrowRight size={20} strokeWidth={1.75} className="text-primary shrink-0" aria-hidden="true" />
+            <Icon icon={ArrowRight} size="md" tone="blue" />
           </div>
         </div>
       </section>
@@ -679,17 +679,17 @@ export function KaamDemoPage() {
               </p>
             </div>
             <Button type="button" variant="ghost" size="sm">
-              <Edit3 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={Edit3} size="sm" />
               <span>विवरण बदल्नुहोस्</span>
             </Button>
           </div>
           <div className="flex flex-wrap gap-3 pt-2 border-t border-primary-line">
             <Button type="button" variant="default" size="lg">
-              <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={Plus} size="md" />
               <span>जागिर पोस्ट गर्नुहोस्</span>
             </Button>
             <Button type="button" variant="secondary" size="lg">
-              <Briefcase size={20} strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={Briefcase} size="md" />
               <span>मेरा जागिर</span>
             </Button>
           </div>
@@ -710,7 +710,7 @@ export function KaamDemoPage() {
               </p>
             </div>
             <Button type="button" variant="ghost" size="sm">
-              <Edit3 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={Edit3} size="sm" />
               <span>विवरण बदल्नुहोस्</span>
             </Button>
           </div>
@@ -719,11 +719,11 @@ export function KaamDemoPage() {
           </p>
           <div className="flex flex-wrap gap-3 pt-2 border-t border-primary-line">
             <Button type="button" variant="default" size="lg">
-              <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={Plus} size="md" />
               <span>जागिर पोस्ट गर्नुहोस्</span>
             </Button>
             <Button type="button" variant="secondary" size="lg">
-              <Briefcase size={20} strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={Briefcase} size="md" />
               <span>मेरा जागिर</span>
             </Button>
           </div>
@@ -766,7 +766,7 @@ export function KaamDemoPage() {
           titleNe="मेरा जागिर र इच्छुक कामदार"
           action={
             <button type="button" className="btn-accent min-h-[48px] px-5 shrink-0">
-              <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={Plus} size="md" />
               <span>नयाँ जागिर पोस्ट गर्नुहोस्</span>
             </button>
           }
@@ -852,11 +852,7 @@ export function KaamDemoPage() {
             >
               <ToneIcon tone="blue" size="xs" icon={Settings} />
               <span>सेटिङ</span>
-              {settingsOpen ? (
-                <ChevronUp size={18} strokeWidth={1.75} aria-hidden="true" />
-              ) : (
-                <ChevronDown size={18} strokeWidth={1.75} aria-hidden="true" />
-              )}
+              <Icon icon={settingsOpen ? ChevronUp : ChevronDown} size="md" />
             </Button>
             <Button
               type="button"
@@ -864,7 +860,7 @@ export function KaamDemoPage() {
               size="lg"
               onClick={() => setMoreOpen((v) => !v)}
             >
-              <MoreHorizontal size={18} strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={MoreHorizontal} size="md" />
               <span>थप</span>
             </Button>
           </div>
@@ -878,7 +874,7 @@ export function KaamDemoPage() {
                 विवरण सम्पादन
               </Button>
               <Button type="button" variant="ghost" size="sm">
-                <ExternalLink className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                <Icon icon={ExternalLink} size="sm" />
                 <span>सार्वजनिक पेज हेर्नुहोस्</span>
               </Button>
             </div>
@@ -1007,7 +1003,7 @@ export function KaamDemoPage() {
                       )
                     }
                   >
-                    {selected && <Check className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
+                    {selected && <Icon icon={Check} size="sm" />}
                     <span>{wt.label}</span>
                   </Chip>
                 );
@@ -1064,7 +1060,7 @@ export function KaamDemoPage() {
 
           <div className="sticky bottom-0 z-20 -mx-5 sm:-mx-7 px-5 sm:px-7 py-3.5 bg-white/95 backdrop-blur border-t border-primary-line rounded-b-2xl flex flex-wrap gap-3">
             <Button type="button" variant="default" size="lg">
-              <ShieldCheck size={20} strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={ShieldCheck} size="md" />
               <span>प्रोफाइल सेभ गर्नुहोस्</span>
             </Button>
           </div>
@@ -1089,21 +1085,21 @@ export function KaamDemoPage() {
 
           <div className="flex flex-col sm:flex-row flex-wrap gap-3">
             <Button type="button" variant="default" size="lg">
-              <HandHeart size={20} strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={HandHeart} size="md" />
               <span>म इच्छुक छु</span>
             </Button>
             <Button type="button" variant="secondary" size="lg">
-              <Phone size={20} strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={Phone} size="md" tone="blue" />
               <span>फोन गर्नुहोस्</span>
             </Button>
             <Button type="button" variant="secondary" size="lg">
-              <MessageCircle size={20} strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={MessageCircle} size="md" tone="green" />
               <span>WhatsApp</span>
             </Button>
           </div>
 
           <p className="text-xs text-muted leading-[1.5] flex flex-wrap items-center gap-1.5 pt-1 border-t border-primary-line">
-            <ShieldAlert className="w-3.5 h-3.5 text-primary-dark shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Icon icon={ShieldAlert} size="xs" tone="rose" />
             <span>कामदारले कहिल्यै पैसा तिर्नु पर्दैन।</span>
             <a href="/safety" className="text-primary-dark font-semibold hover:underline">
               रिपोर्ट गर्नुहोस् →
@@ -1160,7 +1156,7 @@ export function KaamDemoPage() {
                   </div>
                   {w.availToday && (
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full tone-tile-green border border-[var(--tone-green-fg)]/25 text-xs font-bold shrink-0">
-                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <Icon icon={CheckCircle2} size="xs" />
                       <span>आज उपलब्ध</span>
                     </span>
                   )}
@@ -1187,15 +1183,15 @@ export function KaamDemoPage() {
 
                 <div className="space-y-1.5 text-sm text-ink">
                   <div className="flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-muted shrink-0" aria-hidden="true" />
+                    <Icon icon={MapPin} size="sm" tone="cyan" />
                     <span>{w.place}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Banknote className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                    <Icon icon={Banknote} size="sm" tone="green" />
                     <span className="font-semibold text-primary">{w.pay}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Briefcase className="w-4 h-4 text-muted shrink-0" aria-hidden="true" />
+                    <Icon icon={Briefcase} size="sm" tone="violet" />
                     <span className="text-muted">{w.exp}</span>
                   </div>
                 </div>
@@ -1287,7 +1283,7 @@ export function KaamDemoPage() {
                 onClick={() => setPostDemoStep((s) => (s === 3 ? 2 : 1))}
                 className="inline-flex items-center gap-1.5 min-h-[48px] px-4 py-2.5 rounded-xl border border-primary-line bg-surface text-primary-text text-sm font-semibold cursor-pointer"
               >
-                <ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" />
+                <Icon icon={ArrowLeft} size="md" />
                 <span>पछाडि</span>
               </button>
             ) : (
@@ -1300,7 +1296,7 @@ export function KaamDemoPage() {
                 className="inline-flex items-center gap-1.5 min-h-[48px] px-6 py-2.5 rounded-xl bg-primary text-on-primary text-sm font-bold cursor-pointer"
               >
                 <span>अर्को</span>
-                <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />
+                <Icon icon={ArrowRight} size="md" />
               </button>
             ) : (
               <button type="button" className="btn-accent min-h-[48px] px-6 text-sm">

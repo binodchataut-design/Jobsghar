@@ -5,6 +5,7 @@ import {
   type ContactChannelFlags,
 } from '../../lib/interestHelpers';
 import type { ContactModePreset } from '../../types/portal';
+import { Icon } from '../ui/icon';
 
 interface ContactModePickerProps {
   contactCall: boolean;
@@ -109,9 +110,9 @@ export function ContactModePicker({
 
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1.5 text-sm font-semibold text-ink">
-                  {opt.icon === 'all' && <Phone size={15} strokeWidth={1.75} className="text-[var(--tone-blue-fg)] shrink-0" aria-hidden="true" />}
-                  {opt.icon === 'interest_only' && <UserCheck size={15} strokeWidth={1.75} className="text-[var(--tone-rose-fg)] shrink-0" aria-hidden="true" />}
-                  {opt.icon === 'direct_only' && <MessageSquare size={15} strokeWidth={1.75} className="text-[var(--tone-green-fg)] shrink-0" aria-hidden="true" />}
+                  {opt.icon === 'all' && <Icon icon={Phone} size="sm" tone="blue" />}
+                  {opt.icon === 'interest_only' && <Icon icon={UserCheck} size="sm" tone="rose" />}
+                  {opt.icon === 'direct_only' && <Icon icon={MessageSquare} size="sm" tone="green" />}
                   <span>{lang === 'en' ? opt.titleEn : opt.titleNp}</span>
                 </span>
                 <span className="block text-xs text-muted mt-0.5 leading-relaxed">

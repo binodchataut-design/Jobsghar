@@ -42,6 +42,7 @@ import { KaamHero } from '../components/kaam/KaamHero';
 import { ToneIcon } from '../components/kaam/ToneIcon';
 import { useKaamRole } from '../components/kaam/KaamRoleChooser';
 import { NepaliTypingPreview, NepaliTypingToggle } from '../components/NepaliTypingToggle';
+import { Icon } from '../components/ui/icon';
 
 interface EmployerFormState {
   businessName: string;
@@ -332,14 +333,14 @@ export function KaamEmployerPage() {
         >
           {common.home}
         </Link>
-        <ChevronRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+        <Icon icon={ChevronRight} size="sm" />
         <Link
           to="/kaam"
           className="inline-flex items-center min-h-[48px] -my-2 py-2 hover:text-primary-text transition-colors"
         >
           {navCopy.kaam}
         </Link>
-        <ChevronRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+        <Icon icon={ChevronRight} size="sm" />
         <span className={`font-semibold text-primary-text ${neTextClass}`}>
           {hub.breadcrumbLabel}
         </span>
@@ -369,7 +370,7 @@ export function KaamEmployerPage() {
             role="status"
             className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 flex items-center gap-2.5 text-sm font-semibold text-emerald-900"
           >
-            <CheckCircle2 size={20} strokeWidth={1.75} className="text-emerald-700 shrink-0" aria-hidden="true" />
+            <Icon icon={CheckCircle2} size="md" tone="green" />
             <span>{statusMessage}</span>
           </div>
         )}
@@ -386,7 +387,7 @@ export function KaamEmployerPage() {
         {authReady && user && (
           profileLoading ? (
             <div className="rounded-2xl border border-primary-line bg-surface p-6 flex items-center justify-center gap-3 text-sm text-muted">
-              <Loader2 size={20} strokeWidth={1.75} className="animate-spin text-primary" aria-hidden="true" />
+              <Icon icon={Loader2} size="md" className="animate-spin text-primary" />
               <span>{copy.loadingText}</span>
             </div>
           ) : (
@@ -406,7 +407,7 @@ export function KaamEmployerPage() {
                   </div>
                   <p className="text-xs sm:text-sm text-muted tabular-nums flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="inline-flex items-center gap-1.5">
-                      <Phone size={20} strokeWidth={1.75} className="text-primary shrink-0" aria-hidden="true" />
+                      <Icon icon={Phone} size="sm" tone="blue" />
                       <span>{maskedMobile}</span>
                     </span>
                     {profile && (
@@ -426,7 +427,7 @@ export function KaamEmployerPage() {
                   onClick={() => void handleSignOut()}
                   className="inline-flex items-center gap-1.5 min-h-[48px] px-4 py-2 rounded-xl bg-surface hover:bg-primary-soft border border-primary-line text-xs sm:text-sm font-semibold text-primary-text cursor-pointer"
                 >
-                  <LogOut size={20} strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={LogOut} size="md" />
                   <span>{copy.signOutBtn}</span>
                 </button>
               </div>
@@ -462,7 +463,7 @@ export function KaamEmployerPage() {
             <span className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 sm:px-5 py-2.5 rounded-xl bg-primary group-hover:bg-primary-hover text-on-primary text-xs sm:text-sm font-bold shrink-0 whitespace-nowrap transition-colors">
               <span className={`sm:hidden ${neTextClass}`}>{hub.cardPostBtnCompact}</span>
               <span className={`hidden sm:inline ${neTextClass}`}>{hub.cardPostBtn}</span>
-              <ArrowRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+              <Icon icon={ArrowRight} size="md" />
             </span>
           </Link>
 
@@ -483,11 +484,10 @@ export function KaamEmployerPage() {
                   </p>
                 </div>
               </div>
-              <ArrowRight
-                size={20}
-                strokeWidth={1.75}
-                className="text-primary shrink-0 transition-transform group-hover:translate-x-0.5"
-                aria-hidden="true"
+              <Icon
+                icon={ArrowRight}
+                size="md"
+                className="text-primary transition-transform group-hover:translate-x-0.5"
               />
             </Link>
           ) : (
@@ -529,11 +529,10 @@ export function KaamEmployerPage() {
                   </p>
                 </div>
               </div>
-              <ArrowRight
-                size={20}
-                strokeWidth={1.75}
-                className="text-primary shrink-0 transition-transform group-hover:translate-x-0.5"
-                aria-hidden="true"
+              <Icon
+                icon={ArrowRight}
+                size="md"
+                className="text-primary transition-transform group-hover:translate-x-0.5"
               />
             </button>
           )}
@@ -555,11 +554,10 @@ export function KaamEmployerPage() {
                   </p>
                 </div>
               </div>
-              <ArrowRight
-                size={20}
-                strokeWidth={1.75}
-                className="text-primary shrink-0 transition-transform group-hover:translate-x-0.5"
-                aria-hidden="true"
+              <Icon
+                icon={ArrowRight}
+                size="md"
+                className="text-primary transition-transform group-hover:translate-x-0.5"
               />
             </Link>
           ) : (
@@ -579,11 +577,10 @@ export function KaamEmployerPage() {
                   </p>
                 </div>
               </div>
-              <ArrowRight
-                size={20}
-                strokeWidth={1.75}
-                className="text-primary shrink-0 transition-transform group-hover:translate-x-0.5"
-                aria-hidden="true"
+              <Icon
+                icon={ArrowRight}
+                size="md"
+                className="text-primary transition-transform group-hover:translate-x-0.5"
               />
             </button>
           )}
@@ -591,7 +588,7 @@ export function KaamEmployerPage() {
 
         {!authReady ? (
           <div className="rounded-2xl border border-primary-line bg-surface p-8 flex items-center justify-center gap-3 text-sm text-muted">
-            <Loader2 size={20} strokeWidth={1.75} className="animate-spin text-primary" aria-hidden="true" />
+            <Icon icon={Loader2} size="md" className="animate-spin text-primary" />
             <span>{copy.loadingText}</span>
           </div>
         ) : (
@@ -614,12 +611,7 @@ export function KaamEmployerPage() {
 
                 {profile && (
                   <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 flex items-start gap-2.5 text-xs sm:text-sm text-amber-900">
-                    <AlertTriangle
-                      size={20}
-                      strokeWidth={1.75}
-                      className="text-[#9A5B00] shrink-0 mt-0.5"
-                      aria-hidden="true"
-                    />
+                    <Icon icon={AlertTriangle} size="md" tone="amber" className="mt-0.5" />
                     <span className="leading-[1.5]">{copy.editResetWarning}</span>
                   </div>
                 )}
@@ -799,7 +791,7 @@ export function KaamEmployerPage() {
                       disabled={saving}
                       className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm sm:text-base font-bold cursor-pointer disabled:opacity-60 transition-colors"
                     >
-                      {saving && <Loader2 size={20} strokeWidth={1.75} className="animate-spin" aria-hidden="true" />}
+                      {saving && <Icon icon={Loader2} size="md" className="animate-spin" />}
                       <span>{saving ? copy.submittingBtn : profile ? copy.saveChangesBtn : copy.submitBtn}</span>
                     </button>
                     {profile && (
@@ -875,9 +867,9 @@ export function KaamEmployerPage() {
                             className="absolute right-1 top-1/2 -translate-y-1/2 w-12 h-12 inline-flex items-center justify-center rounded-lg text-muted hover:text-primary-text cursor-pointer"
                           >
                             {showLoginPassword ? (
-                              <EyeOff size={20} strokeWidth={1.75} aria-hidden="true" />
+                              <Icon icon={EyeOff} size="md" />
                             ) : (
-                              <Eye size={20} strokeWidth={1.75} aria-hidden="true" />
+                              <Icon icon={Eye} size="md" />
                             )}
                           </button>
                         </div>
@@ -890,7 +882,7 @@ export function KaamEmployerPage() {
                         disabled={authBusy}
                         className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-sm sm:text-base font-bold cursor-pointer disabled:opacity-60 transition-colors"
                       >
-                        {authBusy && <Loader2 size={20} strokeWidth={1.75} className="animate-spin" aria-hidden="true" />}
+                        {authBusy && <Icon icon={Loader2} size="md" className="animate-spin" />}
                         <span className={neTextClass}>{authBusy ? copy.loggingInBtn : copy.loginBtn}</span>
                       </button>
 
@@ -911,7 +903,7 @@ export function KaamEmployerPage() {
                           className="inline-flex items-center gap-1 font-semibold text-primary-text hover:underline min-h-[48px]"
                         >
                           <span>{lang === 'ne' ? 'JobsGhar सम्पर्क पृष्ठ' : 'Contact JobsGhar'}</span>
-                          <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />
+                          <Icon icon={ArrowRight} size="md" />
                         </Link>
                       </div>
                     )}
@@ -923,7 +915,7 @@ export function KaamEmployerPage() {
                       className="inline-flex items-center gap-1.5 min-h-[48px] text-xs sm:text-sm font-semibold text-primary-text hover:underline"
                     >
                       <span className={neTextClass}>{hub.registerPanelCta}</span>
-                      <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />
+                      <Icon icon={ArrowRight} size="md" />
                     </Link>
                   </div>
                 </div>
@@ -955,11 +947,10 @@ export function KaamEmployerPage() {
                     </span>
                   </li>
                   {idx < steps.length - 1 && (
-                    <ArrowRight
-                      size={20}
-                      strokeWidth={1.75}
-                      className="hidden sm:block text-muted shrink-0"
-                      aria-hidden="true"
+                    <Icon
+                      icon={ArrowRight}
+                      size="md"
+                      className="hidden sm:block text-muted"
                     />
                   )}
                 </React.Fragment>

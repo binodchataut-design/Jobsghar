@@ -8,6 +8,7 @@ import { SITE_COPY, useSiteLanguage } from '../../lib/i18n';
 import { Link } from '../../lib/router';
 import { DhakaZigzagBorder } from '../DhakaPattern';
 import { ToneIcon } from './ToneIcon';
+import { Icon } from '../ui/icon';
 
 export type WorkerAuthMode = 'register' | 'login';
 
@@ -254,7 +255,7 @@ export function KaamWorkerAuthSheet({
                 {mode === 'register' ? copy.tabRegister : copy.tabLogin}
               </h2>
               <p className={`inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-primary-text ${neTextClass}`}>
-                <ShieldCheck size={18} strokeWidth={1.75} className="shrink-0 text-[var(--tone-rose-fg)]" aria-hidden="true" />
+                <Icon icon={ShieldCheck} size="sm" tone="rose" />
                 <span>{copy.benefitLine}</span>
               </p>
             </div>
@@ -266,7 +267,7 @@ export function KaamWorkerAuthSheet({
             aria-label={copy.closeAria}
             className="min-w-[48px] min-h-[48px] w-12 h-12 -mt-1.5 -mr-1.5 inline-flex items-center justify-center rounded-xl text-navy hover:text-primary-text hover:bg-primary-soft transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 cursor-pointer shrink-0"
           >
-            <X size={20} strokeWidth={1.75} aria-hidden="true" />
+            <Icon icon={X} size="md" />
           </button>
         </div>
 
@@ -313,11 +314,11 @@ export function KaamWorkerAuthSheet({
               {copy.mobileLabel}
             </label>
             <div className="relative">
-              <Phone
-                size={20}
-                strokeWidth={1.75}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary pointer-events-none"
-                aria-hidden="true"
+              <Icon
+                icon={Phone}
+                size="md"
+                tone="blue"
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
               />
               <input
                 ref={phoneInputRef}
@@ -366,9 +367,9 @@ export function KaamWorkerAuthSheet({
                 className="absolute right-0 top-1/2 -translate-y-1/2 w-12 h-12 inline-flex items-center justify-center rounded-xl text-muted hover:text-navy cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
               >
                 {showPassword ? (
-                  <EyeOff size={20} strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={EyeOff} size="md" />
                 ) : (
-                  <Eye size={20} strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={Eye} size="md" />
                 )}
               </button>
             </div>
@@ -379,7 +380,7 @@ export function KaamWorkerAuthSheet({
               role="alert"
               className="rounded-xl border border-rose-200 bg-rose-50 dark:bg-rose-950/60 p-3 flex items-start gap-2 text-xs sm:text-sm text-rose-900 dark:text-rose-200"
             >
-              <AlertTriangle size={20} strokeWidth={1.75} className="text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
+              <Icon icon={AlertTriangle} size="md" tone="rose" className="mt-0.5" />
               <span className={neTextClass}>{error}</span>
             </div>
           )}
@@ -419,7 +420,7 @@ export function KaamWorkerAuthSheet({
               disabled={busy}
               className={`w-full min-h-[48px] px-5 py-3 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${neTextClass}`}
             >
-              {busy && <Loader2 size={20} strokeWidth={1.75} className="animate-spin" aria-hidden="true" />}
+              {busy && <Icon icon={Loader2} size="md" className="animate-spin" />}
               <span>
                 {busy
                   ? copy.submitting

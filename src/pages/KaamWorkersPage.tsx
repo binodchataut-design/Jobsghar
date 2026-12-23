@@ -19,10 +19,10 @@ import {
   ShieldCheck,
   Sparkles,
   UserPlus,
-  Users,
 } from 'lucide-react';
 import { Link } from '../lib/router';
 import { SITE_COPY, formatStatNumber, translateLocation, useSiteLanguage } from '../lib/i18n';
+import { Icon } from '../components/ui/icon';
 import { KaamHero } from '../components/kaam/KaamHero';
 import {
   TONE_AVATAR_CYCLE,
@@ -269,11 +269,11 @@ export function KaamWorkersPage({
         <Link to="/" className="hover:text-primary transition-colors">
           {common.home}
         </Link>
-        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <Icon icon={ChevronRight} size="sm" />
         <Link to="/kaam" className="hover:text-primary transition-colors">
           {navCopy.kaam}
         </Link>
-        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <Icon icon={ChevronRight} size="sm" />
         <span className="font-semibold text-primary">{copy.eyebrow}</span>
       </nav>
 
@@ -290,7 +290,7 @@ export function KaamWorkersPage({
 
           {checkingAuth && (
             <div className="rounded-xl border border-primary-line bg-primary-soft px-4 py-3 flex items-center gap-2.5 text-sm text-muted">
-              <Loader2 className="w-4 h-4 text-primary animate-spin shrink-0" aria-hidden="true" />
+              <Icon icon={Loader2} size="sm" className="text-primary animate-spin" />
               <span>{copy.checkingAccess}</span>
             </div>
           )}
@@ -298,7 +298,7 @@ export function KaamWorkersPage({
           {accessState === 'pending' && employer && (
             <div className="rounded-2xl border border-[#F5A623]/50 bg-[#FEF8EC] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-3">
-                <Clock className="w-5 h-5 text-[#B45309] shrink-0 mt-0.5" aria-hidden="true" />
+                <Icon icon={Clock} size="md" tone="amber" className="mt-0.5" />
                 <div className="space-y-1">
                   <p className="font-heading text-sm sm:text-base font-bold text-[#9A5B00]">
                     {copy.pendingBannerTitle}
@@ -313,18 +313,14 @@ export function KaamWorkersPage({
                 className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-surface hover:bg-[#FEF3DC] border border-[#F5A623]/50 text-[#9A5B00] text-xs sm:text-sm font-semibold shrink-0 transition-colors"
               >
                 <span>{copy.checkVerificationStatus}</span>
-                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <Icon icon={ArrowRight} size="sm" />
               </Link>
             </div>
           )}
 
           <div className="ui-card p-6 sm:p-8 space-y-5">
             <div className="flex items-start gap-3 rounded-xl bg-primary-soft border border-primary/25 p-4 text-sm sm:text-base text-ink">
-              <Lock
-                className="w-5 h-5 text-primary shrink-0 mt-0.5"
-                strokeWidth={2}
-                aria-hidden="true"
-              />
+              <Icon icon={Lock} size="md" tone="blue" className="mt-0.5" />
               <div className="space-y-2 leading-[1.6]">
                 <h2 className="font-heading text-base sm:text-lg font-bold text-primary">
                   {copy.lockedTitle}
@@ -335,11 +331,7 @@ export function KaamWorkersPage({
             </div>
 
             <div className="flex items-start gap-3 rounded-xl bg-primary-soft border border-primary-line p-4 text-sm text-ink">
-              <Sparkles
-                className="w-5 h-5 text-[#146C3B] shrink-0 mt-0.5"
-                strokeWidth={2}
-                aria-hidden="true"
-              />
+              <Icon icon={Sparkles} size="md" tone="green" className="mt-0.5" />
               <div className="space-y-1.5 leading-[1.6]">
                 <h3 className="font-heading text-sm sm:text-base font-bold text-primary-text">
                   {copy.availableExplainerTitle}
@@ -353,16 +345,16 @@ export function KaamWorkersPage({
                 to="/kaam/employer"
                 className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors"
               >
-                <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <Icon icon={ShieldCheck} size="sm" />
                 <span>{copy.verifyBusinessCta}</span>
-                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <Icon icon={ArrowRight} size="sm" />
               </Link>
 
               <Link
                 to="/kaam/profile"
                 className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint border border-[#D4E6FA] text-primary-text text-sm font-semibold transition-colors"
               >
-                <UserPlus className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <Icon icon={UserPlus} size="sm" tone="blue" />
                 <span>{copy.workerProfileCta}</span>
               </Link>
             </div>
@@ -373,13 +365,13 @@ export function KaamWorkersPage({
                 className="inline-flex items-center gap-1.5 min-h-[44px] font-semibold text-primary-text hover:text-primary"
               >
                 <span>{copy.cta}</span>
-                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <Icon icon={ArrowRight} size="sm" />
               </Link>
               <Link
                 to="/kaam"
                 className="inline-flex items-center gap-1.5 min-h-[44px] font-medium text-muted hover:text-primary-text"
               >
-                <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <Icon icon={ArrowLeft} size="sm" />
                 <span>{copy.backToKaam}</span>
               </Link>
             </div>
@@ -399,7 +391,7 @@ export function KaamWorkersPage({
           {employer && (
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl tone-tile-green border border-[var(--tone-green-fg)]/25 text-xs sm:text-sm font-semibold">
-                <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <Icon icon={ShieldCheck} size="sm" />
                 <span>
                   {copy.verifiedAs}: {employer.businessName}
                 </span>
@@ -521,9 +513,10 @@ export function KaamWorkersPage({
                   onClick={() => employerUid && void loadVerifiedBoard(employerUid)}
                   className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft text-primary-text text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
                 >
-                  <RefreshCw
-                    className={`w-4 h-4 shrink-0 ${loadingWorkers ? 'animate-spin' : ''}`}
-                    aria-hidden="true"
+                  <Icon
+                    icon={RefreshCw}
+                    size="sm"
+                    className={loadingWorkers ? 'animate-spin' : undefined}
                   />
                   <span>{copy.refreshBtn}</span>
                 </button>
@@ -536,7 +529,7 @@ export function KaamWorkersPage({
               </span>
               {availableTodayCount > 0 && (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E8F8EE] border border-[#CBEAD7] text-[#146C3B] text-xs font-semibold">
-                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <Icon icon={CheckCircle2} size="xs" />
                   <span>{copy.availableTodayCount(availableTodayCount)}</span>
                 </span>
               )}
@@ -546,7 +539,7 @@ export function KaamWorkersPage({
           {/* Loading / Error / Empty / Cards */}
           {loadingWorkers ? (
             <div className="ui-card p-10 flex flex-col items-center justify-center gap-3 text-center">
-              <Loader2 className="w-7 h-7 text-primary animate-spin" aria-hidden="true" />
+              <Icon icon={Loader2} size="lg" className="text-primary animate-spin" />
               <p className="text-sm font-semibold text-muted">{copy.loadingWorkers}</p>
             </div>
           ) : loadError ? (
@@ -555,7 +548,7 @@ export function KaamWorkersPage({
               className="rounded-2xl border border-rose-200 bg-rose-50 dark:bg-rose-950/60 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-rose-900"
             >
               <div className="flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
+                <Icon icon={AlertCircle} size="md" tone="rose" className="mt-0.5" />
                 <p className="text-sm font-semibold">{loadError}</p>
               </div>
               <button
@@ -580,7 +573,7 @@ export function KaamWorkersPage({
                   className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors"
                 >
                   <span>{copy.cta}</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <Icon icon={ArrowRight} size="sm" />
                 </Link>
               </div>
             </div>
@@ -638,7 +631,7 @@ export function KaamWorkersPage({
                         </div>
                         {availToday && (
                           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full tone-tile-green border border-[var(--tone-green-fg)]/25 text-xs font-bold shrink-0">
-                            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            <Icon icon={CheckCircle2} size="xs" />
                             <span>{copy.availableTodayBadge}</span>
                           </span>
                         )}
@@ -659,27 +652,18 @@ export function KaamWorkersPage({
                       {/* Location, Pay, Experience */}
                       <div className="space-y-1.5 text-sm text-ink">
                         <div className="flex items-start gap-2">
-                          <MapPin
-                            className="w-4 h-4 text-[var(--tone-cyan-fg)] shrink-0 mt-0.5"
-                            aria-hidden="true"
-                          />
+                          <Icon icon={MapPin} size="sm" tone="cyan" className="mt-0.5" />
                           <span>
                             <strong>{translateLocation(worker.district, lang)}</strong>
                             {worker.area ? `, ${worker.area}` : ''}
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Banknote
-                            className="w-4 h-4 text-[var(--tone-green-fg)] shrink-0"
-                            aria-hidden="true"
-                          />
+                          <Icon icon={Banknote} size="sm" tone="green" />
                           <span className="font-semibold text-primary">{formatPay(worker)}</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Briefcase
-                            className="w-4 h-4 text-muted shrink-0"
-                            aria-hidden="true"
-                          />
+                          <Icon icon={Briefcase} size="sm" tone="violet" />
                           <span className="text-muted">
                             {copy.expLabels[worker.experience] || worker.experience}
                           </span>
@@ -701,10 +685,7 @@ export function KaamWorkersPage({
                           <div className="space-y-2.5">
                             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary-soft border border-primary/25 px-3.5 py-2.5">
                               <span className="inline-flex items-center gap-2 font-mono text-base font-bold text-primary-text tabular-nums">
-                                <PhoneCall
-                                  className="w-4 h-4 text-primary shrink-0"
-                                  aria-hidden="true"
-                                />
+                                <Icon icon={PhoneCall} size="sm" tone="blue" />
                                 <span>{revealedPhone}</span>
                               </span>
                               <span className="text-[11px] font-semibold text-[#146C3B]">
@@ -718,7 +699,7 @@ export function KaamWorkersPage({
                                   href={telHref}
                                   className="flex-1 min-w-[120px] inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold transition-colors"
                                 >
-                                  <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                  <Icon icon={Phone} size="sm" />
                                   <span>{copy.callNow}</span>
                                 </a>
                               )}
@@ -729,7 +710,7 @@ export function KaamWorkersPage({
                                   rel="noopener noreferrer"
                                   className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-sm font-semibold transition-colors"
                                 >
-                                  <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                  <Icon icon={MessageCircle} size="sm" />
                                   <span>{copy.whatsappBtn}</span>
                                 </a>
                               )}
@@ -738,7 +719,7 @@ export function KaamWorkersPage({
                                   href={viberHref}
                                   className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2.5 rounded-xl bg-[#7360F2] hover:bg-[#5E4CE0] text-white text-sm font-semibold transition-colors"
                                 >
-                                  <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                  <Icon icon={MessageCircle} size="sm" />
                                   <span>{copy.viberBtn}</span>
                                 </a>
                               )}
@@ -757,12 +738,12 @@ export function KaamWorkersPage({
                           >
                             {isRevealing ? (
                               <>
-                                <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
+                                <Icon icon={Loader2} size="sm" className="animate-spin" />
                                 <span>{copy.revealing}</span>
                               </>
                             ) : (
                               <>
-                                <PhoneCall className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                <Icon icon={PhoneCall} size="sm" />
                                 <span>
                                   {alreadyLogged ? copy.showNumberAndCall : copy.revealAndCall}
                                 </span>
@@ -783,7 +764,7 @@ export function KaamWorkersPage({
                           href={buildReportHref(worker)}
                           className="inline-flex items-center gap-1.5 min-h-[44px] px-1 text-xs font-medium text-muted hover:text-rose-700 dark:text-rose-300 transition-colors"
                         >
-                          <Flag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <Icon icon={Flag} size="xs" tone="rose" />
                           <span>{copy.reportProfile}</span>
                         </a>
                       </div>

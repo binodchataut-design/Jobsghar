@@ -8,6 +8,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { ToneIcon } from './ToneIcon';
+import { Icon } from '../ui/icon';
 import { NEPAL_DISTRICTS, formatJobLocation, type Job } from '../../types/portal';
 import { daysBetweenAd, isJobNew } from '../../lib/bsDate';
 import {
@@ -94,18 +95,15 @@ export function KaamCompactJobCard({
             <span className="inline-flex items-center gap-1 font-medium text-ink min-w-0">
               <span className="truncate max-w-[200px] sm:max-w-[280px]">{job.company}</span>
               {job.panVerified === true && (
-                <ShieldCheck
-                  size={16}
-                  strokeWidth={1.75}
-                  className="text-emerald-700 shrink-0"
-                  aria-label="PAN"
-                />
+                <span aria-label="PAN" className="inline-flex items-center shrink-0">
+                  <Icon icon={ShieldCheck} size="sm" tone="green" />
+                </span>
               )}
             </span>
           )}
           {placeLabel && (
             <span className="inline-flex items-center gap-1 text-muted min-w-0">
-              <MapPin size={16} strokeWidth={1.75} className="text-[var(--tone-cyan-fg)] shrink-0" aria-hidden="true" />
+              <Icon icon={MapPin} size="sm" tone="cyan" />
               <span className="truncate">{placeLabel}</span>
             </span>
           )}

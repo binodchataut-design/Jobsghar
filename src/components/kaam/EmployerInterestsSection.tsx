@@ -13,6 +13,7 @@ import type { JobInterest, JobInterestBestTime, JobInterestStatus } from '../../
 import { buildTelHref, buildWhatsAppChatHref } from '../../lib/phone';
 import { toNepaliDigits } from '../../lib/interestHelpers';
 import { TONE_AVATAR_CYCLE, ToneAvatar } from './ToneIcon';
+import { Icon } from '../ui/icon';
 
 interface EmployerInterestsSectionProps {
   interests: JobInterest[];
@@ -124,7 +125,7 @@ export function EmployerInterestsSection({
               href={telHref}
               className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-primary-dark hover:bg-primary text-white text-xs font-semibold transition-colors"
             >
-              <Phone size={15} strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={Phone} size="sm" />
               <span>{lang === 'en' ? 'Call' : 'फोन गर्नुहोस्'}</span>
             </a>
           )}
@@ -135,7 +136,7 @@ export function EmployerInterestsSection({
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors"
             >
-              <MessageCircle size={15} strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={MessageCircle} size="sm" />
               <span>WhatsApp</span>
             </a>
           )}
@@ -146,7 +147,7 @@ export function EmployerInterestsSection({
               onClick={() => onUpdateStatus(item.id, 'called')}
               className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-primary-text text-xs font-semibold transition-colors disabled:opacity-60"
             >
-              <UserCheck size={15} strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={UserCheck} size="sm" tone="green" />
               <span>{lang === 'en' ? 'Called' : 'फोन गरियो'}</span>
             </button>
           )}
@@ -157,7 +158,7 @@ export function EmployerInterestsSection({
               onClick={() => onUpdateStatus(item.id, 'not_suitable')}
               className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft text-muted text-xs font-semibold transition-colors disabled:opacity-60"
             >
-              <UserX size={15} strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={UserX} size="sm" />
               <span>{lang === 'en' ? 'Not suitable' : 'मिल्दैन'}</span>
             </button>
           )}
@@ -175,7 +176,7 @@ export function EmployerInterestsSection({
         className="w-full min-h-[44px] flex items-center justify-between gap-2 rounded-xl bg-primary-soft hover:bg-primary-soft border border-primary-line px-3.5 py-2 text-left transition-colors"
       >
         <span className="flex items-center gap-2 text-sm font-bold text-primary-text">
-          <Users size={16} strokeWidth={1.75} aria-hidden="true" />
+          <Icon icon={Users} size="sm" tone="amber" />
           <span>
             {lang === 'en'
               ? `Interested (${interests.length})`
@@ -190,9 +191,9 @@ export function EmployerInterestsSection({
           )}
         </span>
         {expanded ? (
-          <ChevronUp size={18} strokeWidth={1.75} className="text-muted shrink-0" aria-hidden="true" />
+          <Icon icon={ChevronUp} size="md" className="text-muted" />
         ) : (
-          <ChevronDown size={18} strokeWidth={1.75} className="text-muted shrink-0" aria-hidden="true" />
+          <Icon icon={ChevronDown} size="md" className="text-muted" />
         )}
       </button>
 
@@ -207,7 +208,7 @@ export function EmployerInterestsSection({
           ) : (
             <>
               <p className="flex items-start gap-1.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] px-3 py-2 text-xs text-[#92400E] leading-[1.45]">
-                <ShieldAlert size={15} strokeWidth={1.75} className="shrink-0 mt-0.5" aria-hidden="true" />
+                <Icon icon={ShieldAlert} size="sm" tone="amber" className="mt-0.5" />
                 <span>
                   {lang === 'en'
                     ? 'These numbers are not verified. Confirm the number when calling.'
@@ -233,9 +234,9 @@ export function EmployerInterestsSection({
                         : `लुकाएको (${toNepaliDigits(hiddenItems.length)})`}
                     </span>
                     {showHidden ? (
-                      <ChevronUp size={15} aria-hidden="true" />
+                      <Icon icon={ChevronUp} size="xs" />
                     ) : (
-                      <ChevronDown size={15} aria-hidden="true" />
+                      <Icon icon={ChevronDown} size="xs" />
                     )}
                   </button>
                   {showHidden && (

@@ -1,4 +1,5 @@
 import { CheckCircle2, Clock, XCircle } from 'lucide-react';
+import { Icon } from '../ui/icon';
 
 export type KaamStatusTone = 'verified' | 'pending' | 'closed' | 'info';
 
@@ -22,15 +23,9 @@ export function StatusChip({
     <span
       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap ${styles}`}
     >
-      {tone === 'verified' && (
-        <CheckCircle2 size={14} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-      )}
-      {tone === 'pending' && (
-        <Clock size={14} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-      )}
-      {tone === 'closed' && (
-        <XCircle size={14} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-      )}
+      {tone === 'verified' && <Icon icon={CheckCircle2} size="xs" />}
+      {tone === 'pending' && <Icon icon={Clock} size="xs" />}
+      {tone === 'closed' && <Icon icon={XCircle} size="xs" />}
       <span>{label}</span>
     </span>
   );

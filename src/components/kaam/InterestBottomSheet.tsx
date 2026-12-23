@@ -7,6 +7,7 @@ import { useNepaliTyping } from '../../lib/nepaliTyping';
 import type { SavedWorkerInterestProfile } from '../../lib/jobInterests';
 import { IconPod } from '../ui/icon-pod';
 import { ICON_TONE_META } from '../../lib/iconTones';
+import { Icon } from '../ui/icon';
 
 interface InterestBottomSheetProps {
   open: boolean;
@@ -158,7 +159,7 @@ export function InterestBottomSheet({
             aria-label={lang === 'en' ? 'Close' : 'बन्द गर्नुहोस्'}
             className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-muted hover:bg-primary-soft hover:text-primary-text"
           >
-            <X size={20} strokeWidth={1.75} aria-hidden="true" />
+            <Icon icon={X} size="md" />
           </button>
         </div>
 
@@ -169,7 +170,7 @@ export function InterestBottomSheet({
                 htmlFor="interest-name"
                 className="text-xs sm:text-sm font-semibold text-ink flex items-center gap-1.5"
               >
-                <User size={15} strokeWidth={1.75} className="text-primary" aria-hidden="true" />
+                <Icon icon={User} size="sm" tone="amber" />
                 <span>{lang === 'en' ? 'First name' : 'तपाईंको नाम'} *</span>
               </label>
             </div>
@@ -202,7 +203,7 @@ export function InterestBottomSheet({
               htmlFor="interest-phone"
               className="block text-xs sm:text-sm font-semibold text-ink mb-1 flex items-center gap-1.5"
             >
-              <Phone size={15} strokeWidth={1.75} className="text-primary" aria-hidden="true" />
+              <Icon icon={Phone} size="sm" tone="blue" />
               <span>{lang === 'en' ? 'Mobile number' : 'मोबाइल नम्बर'} *</span>
             </label>
             <input
@@ -223,7 +224,7 @@ export function InterestBottomSheet({
               htmlFor="interest-district"
               className="block text-xs sm:text-sm font-semibold text-ink mb-1 flex items-center gap-1.5"
             >
-              <MapPin size={15} strokeWidth={1.75} className="text-primary" aria-hidden="true" />
+              <Icon icon={MapPin} size="sm" tone="cyan" />
               <span>{lang === 'en' ? 'District' : 'जिल्ला'} *</span>
             </label>
             <select
@@ -242,7 +243,7 @@ export function InterestBottomSheet({
 
           <div>
             <p className="text-xs sm:text-sm font-semibold text-ink mb-1.5 flex items-center gap-1.5">
-              <Clock size={15} strokeWidth={1.75} className="text-primary" aria-hidden="true" />
+              <Icon icon={Clock} size="sm" tone="blue" />
               <span>{lang === 'en' ? 'Best time to call' : 'फोन गर्ने उपयुक्त समय'}</span>
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -292,7 +293,7 @@ export function InterestBottomSheet({
             disabled={submitting}
             className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold transition-colors disabled:opacity-60"
           >
-            <CheckCircle2 size={18} strokeWidth={1.75} aria-hidden="true" />
+            <Icon icon={CheckCircle2} size="md" />
             <span>
               {submitting
                 ? lang === 'en'

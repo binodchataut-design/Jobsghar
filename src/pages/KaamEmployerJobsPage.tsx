@@ -60,6 +60,7 @@ import { StatusChip } from '../components/kaam/StatusChip';
 import { ToneIcon } from '../components/kaam/ToneIcon';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
+import { Icon } from '../components/ui/icon';
 
 function formatPostedAgoLabel(publishedAt: string, todayAd: string, lang: 'en' | 'ne'): string {
   const days = Math.max(0, daysBetweenAd(publishedAt.slice(0, 10), todayAd));
@@ -131,7 +132,7 @@ function BigSwitchRow({
             checked ? 'translate-x-7' : 'translate-x-1'
           }`}
         >
-          {busy && <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />}
+          {busy && <Icon icon={Loader2} size="xs" className="animate-spin text-primary" />}
         </span>
       </button>
     </div>
@@ -564,15 +565,15 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
         <Link to="/" className="inline-flex items-center min-h-[48px] -my-2 py-2 hover:text-primary-text transition-colors">
           {common.home}
         </Link>
-        <ChevronRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+        <Icon icon={ChevronRight} size="sm" />
         <Link to="/kaam" className="inline-flex items-center min-h-[48px] -my-2 py-2 hover:text-primary-text transition-colors">
           {navCopy.kaam}
         </Link>
-        <ChevronRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+        <Icon icon={ChevronRight} size="sm" />
         <Link to="/kaam/employer" className="inline-flex items-center min-h-[48px] -my-2 py-2 hover:text-primary-text transition-colors">
           {employerCopy.breadcrumb}
         </Link>
-        <ChevronRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+        <Icon icon={ChevronRight} size="sm" />
         <span className="font-semibold text-primary-text">{copy.breadcrumb}</span>
       </nav>
 
@@ -589,7 +590,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                 to="/kaam/post"
                 className="btn-primary min-h-[48px] px-5 whitespace-nowrap shrink-0"
               >
-                <Plus size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                <Icon icon={Plus} size="md" />
                 <span>{copy.postNewJobBtn}</span>
               </Link>
             ) : undefined
@@ -607,13 +608,13 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
 
         {!authReady || (user && profileLoading) ? (
           <div className="rounded-2xl border border-primary-line bg-surface p-8 flex items-center justify-center gap-3 text-sm text-muted">
-            <Loader2 size={20} strokeWidth={1.75} className="animate-spin text-primary shrink-0" aria-hidden="true" />
+            <Icon icon={Loader2} size="md" className="animate-spin text-primary" />
             <span>{copy.checkingAuth}</span>
           </div>
         ) : !user ? (
           <div className="rounded-2xl border border-primary-line bg-surface p-6 sm:p-8 text-center space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center mx-auto">
-              <Building2 size={20} strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={Building2} size="lg" />
             </div>
             <div className="space-y-1.5 max-w-md mx-auto">
               <h2 className="font-heading text-lg font-bold text-primary-text leading-[1.45]">
@@ -639,7 +640,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
         ) : !profile ? (
           <div className="rounded-2xl border border-primary-line bg-surface p-6 sm:p-8 text-center space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-[#FEF7E8] border border-[#F5A623]/40 text-[#9A5B00] flex items-center justify-center mx-auto">
-              <ShieldCheck size={20} strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={ShieldCheck} size="lg" />
             </div>
             <div className="space-y-1.5 max-w-md mx-auto">
               <h2 className="font-heading text-lg font-bold text-primary-text leading-[1.45]">
@@ -660,7 +661,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                 disabled={authBusy}
                 onClick={() => void handleSignOut()}
               >
-                <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
+                <Icon icon={LogOut} size="md" />
                 <span>{employerCopy.signOutBtn}</span>
               </Button>
             </div>
@@ -687,7 +688,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                     disabled={authBusy}
                     onClick={() => void handleSignOut()}
                   >
-                    <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
+                    <Icon icon={LogOut} size="md" />
                     <span>{employerCopy.signOutBtn}</span>
                   </Button>
                 </div>
@@ -757,7 +758,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
 
             {jobsLoading ? (
               <div className="rounded-2xl border border-primary-line bg-surface p-8 flex items-center justify-center gap-3 text-sm text-muted">
-                <Loader2 size={20} strokeWidth={1.75} className="animate-spin text-primary shrink-0" aria-hidden="true" />
+                <Icon icon={Loader2} size="md" className="animate-spin text-primary" />
                 <span>{copy.loadingJobs}</span>
               </div>
             ) : jobs.length === 0 ? (
@@ -772,7 +773,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                     to="/kaam/post"
                     className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm font-bold transition-colors"
                   >
-                    <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
+                    <Icon icon={Plus} size="md" />
                     <span>{copy.postNewJobBtn}</span>
                   </Link>
                 </div>
@@ -892,9 +893,9 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                           }`}
                         >
                           {feedback.tone === 'ok' ? (
-                            <CheckCircle2 size={18} strokeWidth={1.75} className="text-emerald-700 shrink-0" aria-hidden="true" />
+                            <Icon icon={CheckCircle2} size="sm" tone="green" />
                           ) : (
-                            <XCircle size={18} strokeWidth={1.75} className="text-rose-700 dark:text-rose-300 shrink-0" aria-hidden="true" />
+                            <Icon icon={XCircle} size="sm" tone="rose" />
                           )}
                           <span>{feedback.text}</span>
                         </div>
@@ -961,7 +962,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                               setOpenMoreMap((prev) => ({ ...prev, [job.id]: !prev[job.id] }))
                             }
                           >
-                            <MoreHorizontal size={20} strokeWidth={1.75} aria-hidden="true" />
+                            <Icon icon={MoreHorizontal} size="md" />
                             <span>थप</span>
                           </Button>
                         </div>
@@ -978,9 +979,9 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                               onClick={() => void handleExtendDeadline(job)}
                             >
                               {busyMap[`${job.id}:extend`] ? (
-                                <Loader2 size={18} strokeWidth={1.75} className="animate-spin shrink-0" aria-hidden="true" />
+                                <Icon icon={Loader2} size="md" className="animate-spin" />
                               ) : (
-                                <CalendarPlus size={18} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                                <Icon icon={CalendarPlus} size="md" />
                               )}
                               <span>{canExtend ? copy.extendBtn : copy.atMaxDeadlineLabel}</span>
                             </Button>
@@ -995,7 +996,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                                 setOpenSettingsMap((prev) => ({ ...prev, [job.id]: true }));
                               }}
                             >
-                              <Edit3 size={18} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                              <Icon icon={Edit3} size="md" />
                               <span>सम्पादन गर्नुहोस्</span>
                             </Button>
                           )}
@@ -1004,7 +1005,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                             to={`/jobs/${job.slug}`}
                             className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft text-primary-text text-sm font-semibold transition-colors"
                           >
-                            <ExternalLink size={18} strokeWidth={1.75} aria-hidden="true" />
+                            <Icon icon={ExternalLink} size="md" />
                             <span>{copy.viewLiveJob}</span>
                           </Link>
                         </div>
@@ -1028,7 +1029,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                               onClick={() => void handleConfirmClose(job)}
                             >
                               {busyMap[`${job.id}:close`] && (
-                                <Loader2 size={18} strokeWidth={1.75} className="animate-spin" aria-hidden="true" />
+                                <Icon icon={Loader2} size="md" className="animate-spin" />
                               )}
                               <span>
                                 {busyMap[`${job.id}:close`] ? copy.closingBtn : copy.confirmCloseYes}
@@ -1059,11 +1060,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                             <ToneIcon tone="blue" size="xs" icon={Settings} />
                             <span>सेटिङ</span>
                           </span>
-                          {settingsOpen ? (
-                            <ChevronUp size={20} strokeWidth={1.75} className="text-muted" aria-hidden="true" />
-                          ) : (
-                            <ChevronDown size={20} strokeWidth={1.75} className="text-muted" aria-hidden="true" />
-                          )}
+                          <Icon icon={settingsOpen ? ChevronUp : ChevronDown} size="md" className="text-muted" />
                         </button>
 
                         {settingsOpen && (
@@ -1087,7 +1084,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                                   checked={callEnabled}
                                   disabled={isClosed}
                                   busy={Boolean(busyMap[`${job.id}:contactCall`])}
-                                  icon={<Phone size={20} strokeWidth={1.75} aria-hidden="true" />}
+                                  icon={<Icon icon={Phone} size="sm" tone={callEnabled && !isClosed ? 'blue' : undefined} />}
                                   onToggle={() => void handleToggleChannel(job, 'contactCall')}
                                 />
                                 <BigSwitchRow
@@ -1096,7 +1093,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                                   checked={whatsappEnabled}
                                   disabled={isClosed}
                                   busy={Boolean(busyMap[`${job.id}:contactWhatsapp`])}
-                                  icon={<MessageCircle size={20} strokeWidth={1.75} aria-hidden="true" />}
+                                  icon={<Icon icon={MessageCircle} size="sm" tone={whatsappEnabled && !isClosed ? 'green' : undefined} />}
                                   onToggle={() => void handleToggleChannel(job, 'contactWhatsapp')}
                                 />
                               </div>
@@ -1125,7 +1122,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                                   size="lg"
                                   onClick={() => void openPhoneEditor(job)}
                                 >
-                                  <Phone size={18} strokeWidth={1.75} aria-hidden="true" />
+                                  <Icon icon={Phone} size="md" />
                                   <span>{copy.editPhoneBtn}</span>
                                 </Button>
                               ) : (
@@ -1143,7 +1140,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
 
                                   {phoneLoadingId === job.id ? (
                                     <div className="flex items-center gap-2 text-xs text-muted min-h-[48px]">
-                                      <Loader2 size={18} strokeWidth={1.75} className="animate-spin text-primary" aria-hidden="true" />
+                                      <Icon icon={Loader2} size="sm" className="animate-spin text-primary" />
                                       <span>{copy.phoneLoading}</span>
                                     </div>
                                   ) : (
@@ -1167,7 +1164,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                                           disabled={Boolean(busyMap[`${job.id}:phone`])}
                                         >
                                           {busyMap[`${job.id}:phone`] && (
-                                            <Loader2 size={18} strokeWidth={1.75} className="animate-spin" aria-hidden="true" />
+                                            <Icon icon={Loader2} size="md" className="animate-spin" />
                                           )}
                                           <span>
                                             {busyMap[`${job.id}:phone`] ? copy.savingPhoneBtn : copy.savePhoneBtn}
@@ -1205,7 +1202,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                                     size="lg"
                                     onClick={() => openTextEditor(job)}
                                   >
-                                    <Edit3 size={18} strokeWidth={1.75} aria-hidden="true" />
+                                    <Icon icon={Edit3} size="md" />
                                     <span>शीर्षक / विवरण बदल्नुहोस्</span>
                                   </Button>
                                 ) : (
@@ -1270,7 +1267,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                                         disabled={Boolean(busyMap[`${job.id}:editText`])}
                                       >
                                         {busyMap[`${job.id}:editText`] && (
-                                          <Loader2 size={18} strokeWidth={1.75} className="animate-spin" aria-hidden="true" />
+                                          <Icon icon={Loader2} size="md" className="animate-spin" />
                                         )}
                                         <span>सेभ गर्नुहोस्</span>
                                       </Button>

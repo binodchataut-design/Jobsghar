@@ -3,6 +3,7 @@ import { HardHat, Store, X } from 'lucide-react';
 import { div as MDiv } from 'motion/react-m';
 import { SITE_COPY, useSiteLanguage } from '../../lib/i18n';
 import { useRouter } from '../../lib/router';
+import { Icon } from '../ui/icon';
 
 export type KaamRole = 'seeker' | 'employer';
 
@@ -246,7 +247,7 @@ export function KaamRoleChooser({
             aria-label={copy.closeAria}
             className="min-w-[48px] min-h-[48px] w-12 h-12 -mt-1.5 -mr-1.5 inline-flex items-center justify-center rounded-xl text-navy hover:text-primary-text hover:bg-primary-soft transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 cursor-pointer shrink-0"
           >
-            <X size={20} strokeWidth={1.75} aria-hidden="true" />
+            <Icon icon={X} size="md" />
           </button>
         </div>
 
@@ -259,7 +260,7 @@ export function KaamRoleChooser({
             className="w-full min-h-[68px] rounded-xl bg-[#FE8F17] hover:bg-[#ED800D] text-[#00015E] px-4 py-3.5 flex items-center gap-3.5 text-left shadow-sm transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#0038A8] focus-visible:outline-offset-2 cursor-pointer"
           >
             <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#00015E]/10 shrink-0">
-              <HardHat size={20} strokeWidth={1.75} className="text-[#00015E]" aria-hidden="true" />
+              <Icon icon={HardHat} size="md" className="text-[#00015E]" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block font-nepali text-[15.5px] font-bold leading-[1.4] tracking-normal text-[#00015E]">
@@ -281,7 +282,7 @@ export function KaamRoleChooser({
             className="w-full min-h-[68px] rounded-xl bg-[#00015E] hover:bg-[#051367] text-white border border-white/15 px-4 py-3.5 flex items-center gap-3.5 text-left shadow-sm transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#0038A8] focus-visible:outline-offset-2 cursor-pointer"
           >
             <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/12 shrink-0">
-              <Store size={20} strokeWidth={1.75} className="text-white" aria-hidden="true" />
+              <Icon icon={Store} size="md" className="text-white" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block font-nepali text-[15.5px] font-bold leading-[1.4] tracking-normal text-white">

@@ -57,6 +57,7 @@ import { Input } from '../components/ui/input';
 import { KaamHero } from '../components/kaam/KaamHero';
 import { StatusChip } from '../components/kaam/StatusChip';
 import { ToneIcon } from '../components/kaam/ToneIcon';
+import { Icon } from '../components/ui/icon';
 import type { WorkerAuthMode } from '../components/kaam/KaamWorkerAuthSheet';
 
 const LazyKaamWorkerAuthSheet = lazy(() =>
@@ -659,11 +660,11 @@ export function KaamProfilePage() {
         <Link to="/" className="hover:text-primary transition-colors">
           {common.home}
         </Link>
-        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <Icon icon={ChevronRight} size="sm" />
         <Link to="/kaam" className="hover:text-primary transition-colors">
           {navCopy.kaam}
         </Link>
-        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <Icon icon={ChevronRight} size="sm" />
         <span className="font-semibold text-primary-text">{wp.breadcrumb}</span>
       </nav>
 
@@ -681,7 +682,7 @@ export function KaamProfilePage() {
             role="status"
             className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 flex items-center gap-2.5 text-sm font-semibold text-emerald-900"
           >
-            <CheckCircle2 size={20} strokeWidth={1.75} className="text-emerald-700 shrink-0" aria-hidden="true" />
+            <Icon icon={CheckCircle2} size="md" tone="green" />
             <span className={lang === 'ne' ? 'leading-[1.5] tracking-normal' : ''}>
               {statusMessage}
             </span>
@@ -693,7 +694,7 @@ export function KaamProfilePage() {
             role="alert"
             className="rounded-2xl border border-rose-200 bg-rose-50 dark:bg-rose-950/60 p-4 flex items-start gap-2.5 text-sm text-rose-900"
           >
-            <AlertTriangle size={20} strokeWidth={1.75} className="text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
+            <Icon icon={AlertTriangle} size="md" tone="rose" className="mt-0.5" />
             <span>{submitError}</span>
           </div>
         )}
@@ -708,7 +709,7 @@ export function KaamProfilePage() {
         {!loading && authError && (
           <div className="ui-card p-6 sm:p-8 space-y-4 border-rose-200 bg-rose-50 dark:bg-rose-950/60/50">
             <div className="flex items-start gap-3 text-rose-900">
-              <AlertTriangle size={20} strokeWidth={1.75} className="text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
+              <Icon icon={AlertTriangle} size="md" tone="rose" className="mt-0.5" />
               <p className="text-sm leading-[1.6] tracking-normal">{authError}</p>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -718,11 +719,11 @@ export function KaamProfilePage() {
                 size="lg"
                 onClick={() => window.location.reload()}
               >
-                <RefreshCw size={20} strokeWidth={1.75} aria-hidden="true" />
+                <Icon icon={RefreshCw} size="md" />
                 <span>{wp.retryBtn}</span>
               </Button>
               <Link to="/kaam" className="btn-secondary min-h-[48px]">
-                <ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" />
+                <Icon icon={ArrowLeft} size="md" />
                 <span>{wp.backToKaam}</span>
               </Link>
             </div>
@@ -745,7 +746,7 @@ export function KaamProfilePage() {
                 data-testid="profile-create-account-nudge"
                 className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs sm:text-sm font-bold transition-colors cursor-pointer font-nepali leading-[1.45] tracking-normal"
               >
-                <UserPlus size={20} strokeWidth={1.75} aria-hidden="true" />
+                <Icon icon={UserPlus} size="md" />
                 <span>{SITE_COPY[lang].kaam.seekerHub.registerBtn}</span>
               </button>
               <button
@@ -767,7 +768,7 @@ export function KaamProfilePage() {
           <div className="rounded-2xl border border-primary-line bg-surface px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary-soft border border-primary-line font-semibold text-primary-text tabular-nums">
-                <Phone size={16} strokeWidth={1.75} aria-hidden="true" />
+                <Icon icon={Phone} size="sm" tone="blue" />
                 <span>{maskedAccountPhone}</span>
               </span>
               <span className="font-medium text-muted font-nepali leading-[1.45] tracking-normal">
@@ -780,7 +781,7 @@ export function KaamProfilePage() {
               onClick={() => void handleWorkerSignOut()}
               className="btn-secondary !min-h-[48px] px-4 text-xs sm:text-sm cursor-pointer disabled:opacity-60 font-nepali leading-[1.45] tracking-normal"
             >
-              <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={LogOut} size="md" />
               <span>{SITE_COPY[lang].kaam.seekerHub.logoutBtn}</span>
             </button>
           </div>
@@ -793,7 +794,7 @@ export function KaamProfilePage() {
               {/* Status banner */}
               {profile.status === 'pending' && (
                 <div className="rounded-2xl border border-amber-300/70 bg-[#FEF8EA] p-4 sm:p-5 flex items-start gap-3">
-                  <Clock className="w-5 h-5 text-[#9A5B00] shrink-0 mt-0.5" aria-hidden="true" />
+                  <Icon icon={Clock} size="md" tone="amber" className="mt-0.5" />
                   <div className="space-y-1">
                     <p className="font-heading text-base font-bold text-[#9A5B00] leading-[1.45] tracking-normal">
                       {wp.statusPendingTitle}
@@ -807,7 +808,7 @@ export function KaamProfilePage() {
 
               {profile.status === 'hidden' && (
                 <div className="rounded-2xl border border-rose-200 bg-rose-50 dark:bg-rose-950/60 p-4 sm:p-5 flex items-start gap-3">
-                  <EyeOff className="w-5 h-5 text-rose-700 dark:text-rose-300 shrink-0 mt-0.5" aria-hidden="true" />
+                  <Icon icon={EyeOff} size="md" tone="rose" className="mt-0.5" />
                   <div className="space-y-1">
                     <p className="font-heading text-base font-bold text-rose-900 leading-[1.45] tracking-normal">
                       {wp.statusHiddenTitle}
@@ -848,7 +849,7 @@ export function KaamProfilePage() {
                         }`}
                       >
                         <span className="flex items-center gap-3 min-w-0">
-                          <Zap size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                          <Icon icon={Zap} size="md" />
                           <span className="min-w-0">
                             <span className="block font-heading text-base font-bold leading-[1.4] tracking-normal">
                               {wp.availableToggleTitle}
@@ -928,7 +929,7 @@ export function KaamProfilePage() {
 
                   <div className="rounded-xl bg-primary-soft/70 border border-primary-line p-3">
                     <dt className="text-xs text-primary-text font-medium flex items-center gap-1">
-                      <Lock className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                      <Icon icon={Lock} size="xs" tone="blue" />
                       <span>{wp.summaryPhonePrivate}</span>
                     </dt>
                     <dd className="font-semibold text-ink mt-0.5 tabular-nums">
@@ -962,7 +963,7 @@ export function KaamProfilePage() {
                       setStatusMessage('');
                     }}
                   >
-                    <Edit3 size={20} strokeWidth={1.75} aria-hidden="true" />
+                    <Icon icon={Edit3} size="md" />
                     <span>{wp.editProfileBtn}</span>
                   </Button>
                 )}
@@ -977,12 +978,12 @@ export function KaamProfilePage() {
                   >
                     {profile.paused ? (
                       <>
-                        <PlayCircle size={20} strokeWidth={1.75} className="text-primary" aria-hidden="true" />
+                        <Icon icon={PlayCircle} size="md" tone="blue" />
                         <span>{wp.resumeBtn}</span>
                       </>
                     ) : (
                       <>
-                        <PauseCircle size={20} strokeWidth={1.75} className="text-muted" aria-hidden="true" />
+                        <Icon icon={PauseCircle} size="md" className="text-muted" />
                         <span>{wp.pauseBtn}</span>
                       </>
                     )}
@@ -993,7 +994,7 @@ export function KaamProfilePage() {
                   to="/kaam"
                   className="btn-secondary min-h-[48px] justify-center sm:ml-auto"
                 >
-                  <ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={ArrowLeft} size="md" />
                   <span>{wp.backToKaam}</span>
                 </Link>
               </div>
@@ -1212,7 +1213,7 @@ export function KaamProfilePage() {
                         selected={selected}
                         onClick={() => toggleWorkType(key)}
                       >
-                        {selected && <Check className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
+                        {selected && <Icon icon={Check} size="sm" />}
                         <span className="leading-[1.4] tracking-normal">{wt.ne}</span>
                       </Chip>
                     );
@@ -1398,7 +1399,7 @@ export function KaamProfilePage() {
                 size="lg"
                 disabled={saving}
               >
-                <ShieldCheck size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                <Icon icon={ShieldCheck} size="md" />
                 <span>
                   {saving
                     ? wp.savingBtn
@@ -1427,7 +1428,7 @@ export function KaamProfilePage() {
                 to="/kaam"
                 className="btn-secondary min-h-[48px] justify-center sm:ml-auto"
               >
-                <ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" />
+                <Icon icon={ArrowLeft} size="md" />
                 <span>{wp.backToKaam}</span>
               </Link>
             </div>

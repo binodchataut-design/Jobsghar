@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { Check, HandHeart, Loader2 } from 'lucide-react';
 import type { UseKaamInterestResult } from '../../hooks/useKaamInterest';
+import { Icon } from '../ui/icon';
 
 const LazyInterestBottomSheet = lazy(() =>
   import('./InterestBottomSheet').then((m) => ({
@@ -49,7 +50,7 @@ export function KaamInterestButton({
               compact ? 'text-xs sm:text-sm w-full sm:w-auto' : 'text-sm'
             }`}
           >
-            <Check size={16} strokeWidth={2} aria-hidden="true" />
+            <Icon icon={Check} size="sm" tone="green" />
             <span>{lang === 'en' ? 'Interest sent ✓' : 'रुचि पठाइयो ✓'}</span>
           </span>
           {showSecondaryActions && (
@@ -84,14 +85,13 @@ export function KaamInterestButton({
             }`}
           >
             {busy ? (
-              <Loader2
-                size={18}
-                strokeWidth={1.75}
+              <Icon
+                icon={Loader2}
+                size="md"
                 className="animate-spin motion-reduce:animate-none"
-                aria-hidden="true"
               />
             ) : (
-              <HandHeart size={18} strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={HandHeart} size="md" />
             )}
             <span>
               {busy

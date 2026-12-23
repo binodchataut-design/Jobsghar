@@ -10,6 +10,7 @@ import { KaamHero } from '../components/kaam/KaamHero';
 import { KaamPhotoCategoryRow } from '../components/kaam/KaamPhotoCategoryRow';
 import { KaamJobsListSection } from '../components/kaam/KaamJobsListSection';
 import { ToneIcon } from '../components/kaam/ToneIcon';
+import { Icon } from '../components/ui/icon';
 
 export function KaamPage({
   jobs,
@@ -69,7 +70,7 @@ export function KaamPage({
           >
             {common.home}
           </Link>
-          <ChevronRight size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+          <Icon icon={ChevronRight} size="sm" />
           <span className={`font-semibold text-primary-text ${neTextClass}`}>
             {SITE_COPY[lang].nav.kaam}
           </span>
@@ -89,7 +90,7 @@ export function KaamPage({
               className={`btn-accent min-h-[48px] px-6 ${neTextClass}`}
             >
               <span>{seekerHub.browseBtn}</span>
-              <ArrowDown size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+              <Icon icon={ArrowDown} size="md" />
             </button>
           }
           switchLink={{
