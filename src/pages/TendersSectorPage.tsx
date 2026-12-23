@@ -28,6 +28,7 @@ import { PageHeader } from '../components/PageHeader';
 import { RevealGridItem, RevealSection } from '../components/MotionPrimitives';
 import { LazyIllustration } from '../components/LazyIllustration';
 import { getTenderSectorBadgeTone } from '../components/IconBadge';
+import { Icon } from '../components/ui/icon';
 import { resolvePodTone } from '../lib/iconTones';
 
 export function TendersSectorPage({
@@ -111,21 +112,21 @@ export function TendersSectorPage({
         <Link to="/" className="hover:text-primary-text transition-colors">
           {common.home}
         </Link>
-        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <Icon icon={ChevronRight} size="sm" />
         <Link to="/tenders" className="hover:text-primary-text transition-colors">
           {common.tenders}
         </Link>
-        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <Icon icon={ChevronRight} size="sm" />
         <span className="font-medium text-primary-text">{displaySector}</span>
       </nav>
 
       <PageHeader
-        iconTone={sectorTone as unknown as 'cool'}
+        iconTone={sectorTone}
         icon={<TenderSectorIcon sector={sector} size={24} className="!text-current" />}
         topBar={
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-text bg-surface px-3 py-1 rounded-lg border border-primary-line tabular-nums">
-              <FileSpreadsheet className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={FileSpreadsheet} size="sm" className="text-primary" />
               <span>
                 {formatStatNumber(totalOpenCount, lang)}{' '}
                 {totalOpenCount === 1 ? copy.openTenderSingular : copy.openTendersPlural}
@@ -158,10 +159,10 @@ export function TendersSectorPage({
           <div className="flex flex-wrap gap-3">
             <Link to="/tenders" className="btn-primary">
               <span>{copy.browseAllTenders}</span>
-              <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={ArrowRight} size="sm" />
             </Link>
             <Link to="/jobs" className="btn-secondary">
-              <Briefcase className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={Briefcase} size="sm" />
               <span>{copy.browseOpenJobs}</span>
             </Link>
           </div>
@@ -250,7 +251,7 @@ export function TendersSectorPage({
                   to={`/jobs/location/${districtToSlug(d.district)}`}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-soft border border-primary-line hover:border-primary/60 text-xs sm:text-sm font-medium text-primary-text transition-all"
                 >
-                  <MapPin className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={MapPin} size="sm" className="text-primary" />
                   <span>{translateLocation(d.district, lang)}</span>
                   {d.count > 0 && (
                     <span className="text-xs text-primary tabular-nums">

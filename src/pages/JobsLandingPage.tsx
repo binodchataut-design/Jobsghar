@@ -38,6 +38,7 @@ import { LanguageSwitch } from '../components/LanguageSwitch';
 import { RevealGridItem, RevealSection } from '../components/MotionPrimitives';
 import { LazyIllustration } from '../components/LazyIllustration';
 import { IconPod } from '../components/ui/icon-pod';
+import { Icon } from '../components/ui/icon';
 import { ICON_TONE_META } from '../lib/iconTones';
 
 const SKILLED_ROLE_KEYWORDS: Record<string, RegExp> = {
@@ -205,35 +206,35 @@ export function JobsLandingPage({
         <Link to="/" className="hover:text-primary-text transition-colors">
           {common.home}
         </Link>
-        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <Icon icon={ChevronRight} size="sm" />
         <Link to="/jobs" className="hover:text-primary-text transition-colors">
           {common.jobs}
         </Link>
-        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <Icon icon={ChevronRight} size="sm" />
         <span className="font-medium text-primary-text">{currentCatOrLocLabel}</span>
       </nav>
 
       {/* Landing Header + Unique Intro */}
       <PageHeader
         iconTone={
-          (mode === 'location'
+          mode === 'location'
             ? ICON_TONE_META.location.tone
-            : ICON_TONE_META.jobs.tone) as unknown as 'cool'
+            : ICON_TONE_META.jobs.tone
         }
         icon={
           mode === 'category' && category ? (
             <JobCategoryIcon category={category} size={24} className="!text-current" />
           ) : (
-            <MapPin className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+            <Icon icon={MapPin} size="lg" />
           )
         }
         topBar={
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-text bg-surface px-3 py-1 rounded-lg border border-primary-line tabular-nums">
               {mode === 'location' ? (
-                <MapPin className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                <Icon icon={MapPin} size="sm" className="text-primary" />
               ) : (
-                <Briefcase className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                <Icon icon={Briefcase} size="sm" className="text-primary" />
               )}
               <span>
                 {formatStatNumber(totalOpenCount, lang)}{' '}
@@ -350,7 +351,7 @@ export function JobsLandingPage({
                     className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-primary-dark hover:bg-primary text-white text-sm font-semibold whitespace-nowrap transition-colors"
                   >
                     <span>{copy.skilledEmptyCta}</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    <Icon icon={ArrowRight} size="sm" />
                   </Link>
                   {roleFilter && (
                     <button
@@ -378,10 +379,10 @@ export function JobsLandingPage({
                 <div className="flex flex-wrap gap-3">
                   <Link to="/jobs" className="btn-primary">
                     <span>{copy.browseAllOpenJobs}</span>
-                    <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                    <Icon icon={ArrowRight} size="sm" />
                   </Link>
                   <Link to="/resume-builder" className="btn-secondary">
-                    <FileText className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                    <Icon icon={FileText} size="sm" />
                     <span>{copy.buildYourCv}</span>
                   </Link>
                   <Link
@@ -434,7 +435,7 @@ export function JobsLandingPage({
                   {featured.length > 0 && (
                     <div className="rounded-2xl bg-[var(--tone-amber-bg)]/50 border border-[var(--tone-amber-fg)]/25 p-3 sm:p-4 space-y-2.5">
                       <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--tone-amber-fg)]">
-                        <Star className="w-3.5 h-3.5 fill-current shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                        <Icon icon={Star} size="xs" filled />
                         <span>{SITE_COPY[lang].jobs.featuredHeading}</span>
                       </div>
                       <div className="space-y-2.5">
@@ -551,7 +552,7 @@ export function JobsLandingPage({
                     to={`/jobs/location/${districtToSlug(dist)}`}
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-soft border border-primary-line hover:border-primary/60 text-xs sm:text-sm font-medium text-primary-text transition-all"
                   >
-                    <MapPin className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                    <Icon icon={MapPin} size="sm" className="text-primary" />
                     <span>{translateLocation(dist, lang)}</span>
                     {typeof count === 'number' && count > 0 && (
                       <span className="text-xs text-primary tabular-nums">

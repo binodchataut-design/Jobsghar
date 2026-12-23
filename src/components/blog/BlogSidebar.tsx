@@ -13,6 +13,7 @@ import type { BlogHeading } from '../../lib/blogRenderer.tsx';
 import { Link } from '../../lib/router.tsx';
 import { SITE_COPY, formatLocalizedDate, type SiteLanguage } from '../../lib/i18n';
 import { AdSlot } from '../AdSlot.tsx';
+import { Icon } from '../ui/icon.tsx';
 import { IconPod } from '../ui/icon-pod.tsx';
 import { ICON_TONE_META } from '../../lib/iconTones.ts';
 
@@ -102,7 +103,7 @@ export function BlogSidebar({
           className="btn-primary w-full"
         >
           <span>{copy.sidebarCvCta}</span>
-          <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.9} aria-hidden="true" />
+          <Icon icon={ArrowRight} size="sm" />
         </Link>
       </section>
 
@@ -129,7 +130,7 @@ export function BlogSidebar({
           className="btn-primary w-full"
         >
           <span>{copy.sidebarJobsCta}</span>
-          <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.9} aria-hidden="true" />
+          <Icon icon={ArrowRight} size="sm" />
         </Link>
 
         {openJobs.length > 0 && (
@@ -148,13 +149,13 @@ export function BlogSidebar({
                       {job.title}
                     </p>
                     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-                      <span className="inline-flex items-center gap-1 min-w-0 truncate max-w-full">
-                        <Building2 className="w-3.5 h-3.5 text-primary dark:text-[#7EB6FF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span className="inline-flex items-center gap-1.5 min-w-0 truncate max-w-full">
+                        <Icon icon={Building2} size="xs" className="text-primary dark:text-[#7EB6FF]" />
                         <span className="truncate">{job.company}</span>
                       </span>
                       {job.deadline && (
-                        <span className="inline-flex items-center gap-1 tabular-nums shrink-0">
-                          <Calendar className="w-3.5 h-3.5 text-primary dark:text-[#7EB6FF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                        <span className="inline-flex items-center gap-1.5 tabular-nums shrink-0">
+                          <Icon icon={Calendar} size="xs" className="text-primary dark:text-[#7EB6FF]" />
                           <span>
                             {copy.sidebarJobDeadlinePrefix} {formatLocalizedDate(job.deadline, lang)}
                           </span>
@@ -190,10 +191,10 @@ export function BlogSidebar({
         </div>
         <Link
           to="/tenders"
-          className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint border border-primary-line text-primary-text text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+          className="w-full inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint border border-primary-line text-primary-text text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
         >
           <span>{copy.sidebarTendersCta}</span>
-          <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.9} aria-hidden="true" />
+          <Icon icon={ArrowRight} size="sm" />
         </Link>
       </section>
 
@@ -203,8 +204,8 @@ export function BlogSidebar({
           aria-label={copy.tocAria}
           className="glass-card rounded-2xl p-5 space-y-3"
         >
-          <div className="flex items-center gap-2">
-            <List className="w-4 h-4 text-primary dark:text-[#7EB6FF] shrink-0" strokeWidth={1.9} aria-hidden="true" />
+          <div className="flex items-center gap-1.5">
+            <Icon icon={List} size="sm" className="text-primary dark:text-[#7EB6FF]" />
             <h2 className="font-heading text-sm font-bold text-navy dark:text-[#F1F5FF] leading-[1.4]">
               {copy.tocTitle}
             </h2>

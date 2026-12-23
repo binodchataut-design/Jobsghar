@@ -27,6 +27,7 @@ import { BlogReadingProgress } from '../components/blog/BlogReadingProgress.tsx'
 import { BlogSidebar } from '../components/blog/BlogSidebar.tsx';
 import { BlogArticleActions } from '../components/blog/BlogArticleActions.tsx';
 import { BlogComments } from '../components/blog/BlogComments.tsx';
+import { Icon } from '../components/ui/icon.tsx';
 
 export function BlogDetailPage({
   slug,
@@ -94,8 +95,8 @@ export function BlogDetailPage({
           <p className="muted-text">{copy.notFoundArticleBody}</p>
           <div className="pt-2 flex flex-wrap justify-center gap-3">
             <Link to="/blog" className="btn-primary">
-              <ArrowLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />{' '}
-              {copy.browseAllArticles}
+              <Icon icon={ArrowLeft} size="sm" />
+              <span>{copy.browseAllArticles}</span>
             </Link>
             <Link to="/jobs" className="btn-secondary">
               {copy.browseJobs}
@@ -158,14 +159,14 @@ export function BlogDetailPage({
             >
               {common.home}
             </Link>
-            <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Icon icon={ChevronRight} size="sm" />
             <Link
               to="/blog"
               className="hover:text-primary-text transition-colors rounded focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               {common.blog}
             </Link>
-            <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Icon icon={ChevronRight} size="sm" />
             <Link
               to={`/blog/category/${blogCategoryToSlug(post.category)}`}
               className="hover:text-primary-text transition-colors rounded focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
@@ -255,14 +256,14 @@ export function BlogDetailPage({
                       to="/resume-builder"
                       className="btn-primary min-h-[44px] focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                     >
-                      <FileText className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                      <Icon icon={FileText} size="sm" />
                       <span>{copy.buildYourCv}</span>
                     </Link>
                     <Link
                       to="/jobs"
                       className="btn-secondary min-h-[44px] focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                     >
-                      <Briefcase className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                      <Icon icon={Briefcase} size="sm" />
                       <span>{copy.browseJobsLower}</span>
                     </Link>
                   </div>

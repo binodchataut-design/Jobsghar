@@ -12,6 +12,7 @@ import {
 import type { RevealedJobContact } from '../../lib/jobReveal';
 import type { UseKaamInterestResult } from '../../hooks/useKaamInterest';
 import { CompanyLogo } from '../CompanyLogo';
+import { Icon } from '../ui/icon';
 import { WhatsAppIcon } from './JobDetailHeader';
 
 export interface KaamStickyRevealState {
@@ -124,7 +125,11 @@ export function JobStickyBars({
                   }
                   className="btn-apply !min-h-[40px] !py-1.5 !px-4 group"
                 >
-                  <Send className="w-[15px] h-[15px] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" strokeWidth={2} aria-hidden="true" />
+                  <Icon
+                    icon={Send}
+                    size="sm"
+                    className="transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                  />
                   <span>{copy.applyNow}</span>
                 </a>
               ) : isSkilledField ? (
@@ -146,9 +151,9 @@ export function JobStickyBars({
                         } disabled:opacity-75`}
                       >
                         {kaamInterest.interested ? (
-                          <Check className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                          <Icon icon={Check} size="sm" />
                         ) : (
-                          <HandHeart className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                          <Icon icon={HandHeart} size="sm" />
                         )}
                         <span>
                           {kaamInterest.interested
@@ -165,9 +170,9 @@ export function JobStickyBars({
                       (revealed?.telHref ? (
                         <a
                           href={revealed.telHref}
-                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-primary-dark hover:bg-primary text-white text-sm font-semibold whitespace-nowrap tabular-nums transition-all duration-150 active:scale-[0.98]"
+                          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-primary-dark hover:bg-primary text-white text-sm font-semibold whitespace-nowrap tabular-nums transition-all duration-150 active:scale-[0.98]"
                         >
-                          <Phone className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                          <Icon icon={Phone} size="sm" />
                           <span>{revealed.phone}</span>
                         </a>
                       ) : (
@@ -183,12 +188,12 @@ export function JobStickyBars({
                             });
                             kaamReveal?.onReveal('call');
                           }}
-                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-primary-dark hover:bg-primary disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer"
+                          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-primary-dark hover:bg-primary disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer"
                         >
                           {loadingChannel === 'call' ? (
-                            <Loader2 className="w-4 h-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                            <Icon icon={Loader2} size="sm" className="animate-spin motion-reduce:animate-none" />
                           ) : (
-                            <Phone className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                            <Icon icon={Phone} size="sm" />
                           )}
                           <span>{loadingChannel === 'call' ? copy.revealingNumber : copy.callEmployer}</span>
                         </button>
@@ -211,7 +216,11 @@ export function JobStickyBars({
                   onClick={onScrollToApply}
                   className="btn-apply !min-h-[40px] !py-1.5 !px-4 group"
                 >
-                  <Send className="w-[15px] h-[15px] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" strokeWidth={2} aria-hidden="true" />
+                  <Icon
+                    icon={Send}
+                    size="sm"
+                    className="transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                  />
                   <span>{copy.applyNow}</span>
                 </button>
               )}
@@ -240,9 +249,9 @@ export function JobStickyBars({
                   className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-surface border border-primary-line text-primary-text text-sm font-semibold shrink-0 cursor-pointer"
                 >
                   {copied ? (
-                    <Check className="w-4 h-4 text-emerald-700" strokeWidth={1.75} aria-hidden="true" />
+                    <Icon icon={Check} size="sm" className="text-emerald-700" />
                   ) : (
-                    <Share2 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                    <Icon icon={Share2} size="sm" />
                   )}
                 </button>
               </>
@@ -260,9 +269,9 @@ export function JobStickyBars({
                     } disabled:opacity-75`}
                   >
                     {kaamInterest.interested ? (
-                      <Check className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                      <Icon icon={Check} size="sm" />
                     ) : (
-                      <HandHeart className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <Icon icon={HandHeart} size="sm" />
                     )}
                     <span className="truncate">
                       {kaamInterest.interested
@@ -282,7 +291,7 @@ export function JobStickyBars({
                       href={revealed.telHref}
                       className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-xl bg-primary-dark hover:bg-primary active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap tabular-nums transition-all"
                     >
-                      <Phone className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                      <Icon icon={Phone} size="sm" />
                       <span className="truncate">{revealed.phone}</span>
                     </a>
                   ) : (
@@ -301,9 +310,9 @@ export function JobStickyBars({
                       className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-xl bg-primary-dark hover:bg-primary active:scale-[0.98] disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all cursor-pointer"
                     >
                       {loadingChannel === 'call' ? (
-                        <Loader2 className="w-4 h-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                        <Icon icon={Loader2} size="sm" className="animate-spin motion-reduce:animate-none" />
                       ) : (
-                        <Phone className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                        <Icon icon={Phone} size="sm" />
                       )}
                       <span className="truncate">
                         {loadingChannel === 'call' ? copy.revealingNumber : copy.callEmployer}
@@ -338,7 +347,7 @@ export function JobStickyBars({
                       className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all cursor-pointer"
                     >
                       {loadingChannel === 'whatsapp' ? (
-                        <Loader2 className="w-4 h-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                        <Icon icon={Loader2} size="sm" className="animate-spin motion-reduce:animate-none" />
                       ) : (
                         <WhatsAppIcon />
                       )}
@@ -355,9 +364,9 @@ export function JobStickyBars({
                   className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-surface border border-primary-line text-primary-text text-sm font-semibold shrink-0 cursor-pointer"
                 >
                   {copied ? (
-                    <Check className="w-4 h-4 text-emerald-700" strokeWidth={1.75} aria-hidden="true" />
+                    <Icon icon={Check} size="sm" className="text-emerald-700" />
                   ) : (
-                    <Share2 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                    <Icon icon={Share2} size="sm" />
                   )}
                 </button>
               </>
@@ -379,7 +388,7 @@ export function JobStickyBars({
                   }
                   className="btn-primary flex-1 bg-primary hover:bg-primary-dark"
                 >
-                  <Send className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={Send} size="sm" />
                   <span>{copy.applyNow}</span>
                 </a>
               ) : (
@@ -388,7 +397,7 @@ export function JobStickyBars({
                   onClick={onScrollToApply}
                   className="btn-primary flex-1 bg-primary hover:bg-primary-dark"
                 >
-                  <Send className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={Send} size="sm" />
                   <span>{copy.applyNow}</span>
                 </button>
               )}
@@ -399,9 +408,9 @@ export function JobStickyBars({
                 className="btn-secondary shrink-0"
               >
                 {copied ? (
-                  <Check className="w-4 h-4 text-emerald-700" strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={Check} size="sm" className="text-emerald-700" />
                 ) : (
-                  <Share2 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={Share2} size="sm" />
                 )}
                 <span>{copied ? common.linkCopied : copy.mobileShareBtn}</span>
               </button>

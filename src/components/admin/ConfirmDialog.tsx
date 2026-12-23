@@ -1,4 +1,5 @@
 import { AlertTriangle } from 'lucide-react';
+import { IconPod } from '../ui/icon-pod';
 
 export function ConfirmDialog({
   open,
@@ -25,12 +26,8 @@ export function ConfirmDialog({
 }) {
   if (!open) return null;
 
-  const iconBg =
-    variant === 'primary'
-      ? 'bg-primary-soft text-primary-text'
-      : variant === 'warning'
-        ? 'bg-[#FEF3DC] text-[#9A5B00]'
-        : 'bg-rose-50 text-rose-600';
+  const iconTone =
+    variant === 'primary' ? 'blue' : variant === 'warning' ? 'amber' : 'coral';
 
   const confirmBtn =
     variant === 'primary'
@@ -48,9 +45,7 @@ export function ConfirmDialog({
     >
       <div className="w-full max-w-md bg-surface rounded-2xl border border-primary-line shadow-xl p-6 space-y-5">
         <div className="flex items-start gap-3.5">
-          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconBg}`}>
-            <AlertTriangle className="w-5 h-5" />
-          </div>
+          <IconPod size="md" look="soft" tone={iconTone} icon={AlertTriangle} />
           <div className="space-y-1">
             <h3 id="confirm-dialog-title" className="font-heading text-lg font-bold text-ink">
               {title}

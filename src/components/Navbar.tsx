@@ -19,21 +19,19 @@ import { Link, useRouter } from '../lib/router';
 import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
 import { getPrimaryNavItems, type PrimaryNavKey } from '../lib/navConfig';
 import type { IconTone } from '../lib/iconTones';
+import { Icon } from './ui/icon';
 import { IconPod } from './ui/icon-pod';
 import { LanguageSwitch } from './LanguageSwitch';
 import { ThemeToggle } from './ThemeToggle';
 import { DhakaZigzagBorder } from './DhakaPattern';
 
-const NAV_ITEM_ICON: Record<
-  PrimaryNavKey,
-  { icon: LucideIcon; tone: IconTone; colorClass: string }
-> = {
-  home: { icon: Home, tone: 'blue', colorClass: 'text-[var(--tone-blue-fg)]' },
-  jobs: { icon: Briefcase, tone: 'blue', colorClass: 'text-[var(--tone-blue-fg)]' },
-  kaam: { icon: Wrench, tone: 'amber', colorClass: 'text-[var(--tone-amber-fg)]' },
-  business: { icon: Landmark, tone: 'green', colorClass: 'text-[var(--tone-green-fg)]' },
-  guides: { icon: ShieldCheck, tone: 'rose', colorClass: 'text-[var(--tone-rose-fg)]' },
-  freeCv: { icon: FileText, tone: 'violet', colorClass: 'text-[var(--tone-violet-fg)]' },
+const NAV_ITEM_ICON: Record<PrimaryNavKey, { icon: LucideIcon; tone: IconTone }> = {
+  home: { icon: Home, tone: 'blue' },
+  jobs: { icon: Briefcase, tone: 'blue' },
+  kaam: { icon: Wrench, tone: 'amber' },
+  business: { icon: Landmark, tone: 'green' },
+  guides: { icon: ShieldCheck, tone: 'rose' },
+  freeCv: { icon: FileText, tone: 'violet' },
 };
 
 const KaamRoleChooser = lazy(() => import('./kaam/KaamRoleChooser'));
@@ -210,14 +208,14 @@ export function Navbar({
             className={`border-b px-4 py-2 text-xs sm:text-sm font-medium ${bannerStyle.barClass}`}
           >
             <div className="max-w-6xl mx-auto flex items-center justify-center gap-2 text-center">
-              <Megaphone className="w-3.5 h-3.5 shrink-0 opacity-90" aria-hidden="true" />
+              <Icon icon={Megaphone} size="xs" className="opacity-90" />
               {isInternalBannerLink ? (
                 <Link
                   to={bannerLink}
                   className="inline-flex items-center gap-1.5 hover:underline underline-offset-2"
                 >
                   <span>{settings.announcementText}</span>
-                  <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <Icon icon={ArrowRight} size="xs" />
                 </Link>
               ) : isExternalBannerLink ? (
                 <a
@@ -227,7 +225,7 @@ export function Navbar({
                   className="inline-flex items-center gap-1.5 hover:underline underline-offset-2"
                 >
                   <span>{settings.announcementText}</span>
-                  <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <Icon icon={ArrowRight} size="xs" />
                 </a>
               ) : (
                 <span>{settings.announcementText}</span>
@@ -274,14 +272,7 @@ export function Navbar({
               const active = isActive(item.to, item.key);
               const label = getLabel(item.key);
               const navMeta = NAV_ITEM_ICON[item.key];
-              const NavIcon = navMeta.icon;
-              const navIconEl = (
-                <NavIcon
-                  className={`w-4 h-4 shrink-0 ${navMeta.colorClass}`}
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-              );
+              const navIconEl = <Icon icon={navMeta.icon} size="sm" tone={navMeta.tone} />;
 
               if (item.highlight === 'freeCv') {
                 return (
@@ -378,7 +369,7 @@ export function Navbar({
                 isActive('/post-job') ? 'ring-2 ring-primary/30' : ''
               }`}
             >
-              <CirclePlus className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+              <Icon icon={CirclePlus} size="xs" />
               <span>{copy.postJob}</span>
             </Link>
 
@@ -391,11 +382,7 @@ export function Navbar({
               aria-controls="mobile-nav-panel"
               className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl text-primary-text hover:bg-primary-soft transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
-              {mobileOpen ? (
-                <X className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
-              ) : (
-                <Menu className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
-              )}
+              <Icon icon={mobileOpen ? X : Menu} size="md" />
             </button>
           </div>
         </div>
@@ -461,7 +448,7 @@ export function Navbar({
               onClick={() => setMobileOpen(false)}
               className="btn-accent w-full min-h-[48px] px-4 text-[15px]"
             >
-              <CirclePlus className="w-4 h-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+              <Icon icon={CirclePlus} size="sm" />
               <span>{copy.postJob}</span>
             </Link>
 

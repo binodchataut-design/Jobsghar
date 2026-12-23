@@ -9,6 +9,7 @@ import {
 import { useSiteLanguage } from '../../lib/i18n';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
+import { Icon } from '../ui/icon';
 import { IconPod } from '../ui/icon-pod';
 import { ICON_TONE_META } from '../../lib/iconTones';
 
@@ -136,7 +137,7 @@ export default function ScamReportModal({
             aria-label="Close"
             className="min-h-[44px] min-w-[44px] rounded-xl inline-flex items-center justify-center text-muted hover:text-primary-text hover:bg-primary-soft transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+            <Icon icon={X} size="md" />
           </button>
         </div>
 
@@ -268,7 +269,7 @@ export default function ScamReportModal({
                 रद्द / Cancel
               </Button>
               <Button type="submit" disabled={submitting}>
-                {submitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+                {submitting && <Icon icon={Loader2} size="sm" className="animate-spin motion-reduce:animate-none" />}
                 <span>पठाउनुहोस् / Submit</span>
               </Button>
             </div>

@@ -40,6 +40,7 @@ import type { CvFileReadErrorCode } from '../../lib/cvFileReader';
 import { Link } from '../../lib/router';
 import { SITE_COPY, formatStatNumber, translateLocation, useSiteLanguage } from '../../lib/i18n';
 import { IconPod } from '../ui/icon-pod';
+import { Icon } from '../ui/icon';
 import { ICON_TONE_META } from '../../lib/iconTones';
 
 export const CV_BUILDER_STORAGE_KEY = 'jobsghar_cv_builder_v1';
@@ -647,7 +648,7 @@ export function CvMatchModal({
             aria-label={copy.popupModalCloseAria}
             className="w-11 h-11 inline-flex items-center justify-center rounded-xl text-muted hover:text-ink hover:bg-[#EAF3FC] transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <X className="w-5 h-5" aria-hidden="true" />
+            <Icon icon={X} size="md" />
           </button>
         </div>
 
@@ -658,7 +659,7 @@ export function CvMatchModal({
         >
           {/* Privacy Assurance Banner */}
           <div className="rounded-xl bg-[#EAF3FC] border border-[#C5DDF7] px-3.5 py-2.5 flex items-center gap-2.5 text-xs sm:text-sm text-primary-text leading-[1.5]">
-            <ShieldCheck className="w-4 h-4 text-[#16A34A] shrink-0" aria-hidden="true" />
+            <Icon icon={ShieldCheck} size="sm" className="text-[#16A34A]" />
             <span className="font-medium">{copy.popupBrowserPrivacy}</span>
           </div>
 
@@ -668,7 +669,7 @@ export function CvMatchModal({
               role="alert"
               className="rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-xs sm:text-sm text-rose-800 flex items-start gap-2.5 leading-[1.5]"
             >
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+              <Icon icon={AlertCircle} size="sm" className="mt-0.5" />
               <span>{errorMsg}</span>
             </div>
           )}
@@ -711,11 +712,11 @@ export function CvMatchModal({
                     className="hidden"
                   />
                   <IconPod size="md" tone={ICON_TONE_META.upload.tone} look={ICON_TONE_META.upload.look}>
-                    {readingFile ? (
-                      <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
-                    ) : (
-                      <Upload className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-                    )}
+                    <Icon
+                      icon={readingFile ? Loader2 : Upload}
+                      size="md"
+                      className={readingFile ? 'animate-spin motion-reduce:animate-none' : undefined}
+                    />
                   </IconPod>
                   <div className="space-y-1">
                     <p className="text-sm font-semibold text-ink leading-[1.45]">
@@ -733,7 +734,7 @@ export function CvMatchModal({
                     onClick={() => fileInputRef.current?.click()}
                     className="min-h-[44px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
-                    <Upload className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <Icon icon={Upload} size="sm" />
                     <span>{copy.uploadCvBtn}</span>
                   </button>
                 </div>
@@ -766,7 +767,7 @@ export function CvMatchModal({
                       onClick={handleUseBuilderDraft}
                       className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-primary-tint border border-[#C5DDF7] text-primary-text text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
-                      <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <Icon icon={FileText} size="sm" />
                       <span>{copy.useBuilderDraftBtn}</span>
                     </button>
                   ) : (
@@ -776,7 +777,7 @@ export function CvMatchModal({
                       className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-surface hover:bg-primary-soft border border-primary-line text-primary-text text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       <span>{copy.popupCreateBuilderFirst}</span>
-                      <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <Icon icon={ArrowRight} size="sm" />
                     </Link>
                   )}
                 </div>
@@ -792,9 +793,9 @@ export function CvMatchModal({
                 >
                   <span>{copy.popupOrPasteToggle}</span>
                   {showPasteBox ? (
-                    <ChevronUp className="w-4 h-4" aria-hidden="true" />
+                    <Icon icon={ChevronUp} size="sm" />
                   ) : (
-                    <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                    <Icon icon={ChevronDown} size="sm" />
                   )}
                 </button>
 
@@ -854,10 +855,10 @@ export function CvMatchModal({
                   <Link
                     to={`/jobs/${activeJobContext.job.slug}`}
                     onClick={handleClose}
-                    className="min-h-[44px] inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-text whitespace-nowrap shrink-0"
+                    className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-text whitespace-nowrap shrink-0"
                   >
                     <span>{copy.viewJob}</span>
-                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    <Icon icon={ExternalLink} size="xs" />
                   </Link>
                 </div>
               )}
@@ -911,17 +912,17 @@ export function CvMatchModal({
                           className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border text-xs font-bold leading-[1.4] tabular-nums ${activeVisuals.badge}`}
                         >
                           {activeMatch.band === 'strong' || activeMatch.band === 'good' ? (
-                            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            <Icon icon={CheckCircle2} size="xs" />
                           ) : (
-                            <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            <Icon icon={AlertTriangle} size="xs" />
                           )}
                           <span>
                             {bandLabel(activeMatch.band)} · {formatStatNumber(activeMatch.score, lang)}%
                           </span>
                         </span>
                         {activeMatch.limited && (
-                          <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-800">
-                            <Info className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-800">
+                            <Icon icon={Info} size="xs" />
                             <span>{copy.limitedDetailChip}</span>
                           </span>
                         )}
@@ -1004,7 +1005,7 @@ export function CvMatchModal({
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="font-heading text-sm font-bold text-ink flex items-center gap-1.5 leading-[1.4]">
-                        <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0" aria-hidden="true" />
+                        <Icon icon={CheckCircle2} size="sm" className="text-[#16A34A]" />
                         <span>{copy.popupMatchesHeading}</span>
                       </h3>
                       <span className="text-xs font-semibold text-muted tabular-nums">
@@ -1019,10 +1020,7 @@ export function CvMatchModal({
                             key={`matched-${item}`}
                             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium leading-[1.4]"
                           >
-                            <CheckCircle2
-                              className="w-3.5 h-3.5 text-emerald-600 shrink-0"
-                              aria-hidden="true"
-                            />
+                            <Icon icon={CheckCircle2} size="xs" className="text-emerald-600" />
                             <span className="break-words">{item}</span>
                           </span>
                         ))}
@@ -1052,7 +1050,7 @@ export function CvMatchModal({
                   <div className="pt-3 border-t border-[#EEF4FB] space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="font-heading text-sm font-bold text-ink flex items-center gap-1.5 leading-[1.4]">
-                        <AlertTriangle className="w-4 h-4 text-[#D97706] shrink-0" aria-hidden="true" />
+                        <Icon icon={AlertTriangle} size="sm" className="text-[#D97706]" />
                         <span>{copy.popupMissingHeading}</span>
                       </h3>
                       <span className="text-xs font-semibold text-muted tabular-nums">
@@ -1067,10 +1065,7 @@ export function CvMatchModal({
                             key={`missing-${item}`}
                             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-950 text-xs font-medium leading-[1.4]"
                           >
-                            <AlertTriangle
-                              className="w-3.5 h-3.5 text-amber-600 shrink-0"
-                              aria-hidden="true"
-                            />
+                            <Icon icon={AlertTriangle} size="xs" className="text-amber-600" />
                             <span className="break-words">{item}</span>
                           </span>
                         ))}
@@ -1103,7 +1098,7 @@ export function CvMatchModal({
                 <section className="rounded-2xl border border-primary-line bg-surface p-4 sm:p-5 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="font-heading text-sm sm:text-base font-bold text-primary-text flex items-center gap-2 leading-[1.4]">
-                      <Sparkles className="w-4 h-4 text-[#F5A623] shrink-0" aria-hidden="true" />
+                      <Icon icon={Sparkles} size="sm" className="text-[#F5A623]" />
                       <span>{copy.popupHowToImprove}</span>
                     </h3>
                   </div>
@@ -1184,15 +1179,9 @@ export function CvMatchModal({
                         }`}
                       >
                         {isPass ? (
-                          <CheckCircle2
-                            className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"
-                            aria-hidden="true"
-                          />
+                          <Icon icon={CheckCircle2} size="sm" className="text-emerald-600 mt-0.5" />
                         ) : (
-                          <AlertTriangle
-                            className="w-4 h-4 text-amber-600 shrink-0 mt-0.5"
-                            aria-hidden="true"
-                          />
+                          <Icon icon={AlertTriangle} size="sm" className="text-amber-600 mt-0.5" />
                         )}
                         <div className="min-w-0">
                           <p className="font-semibold text-ink">{item.label}</p>
@@ -1209,7 +1198,7 @@ export function CvMatchModal({
                 <section className="rounded-2xl border border-primary-line bg-surface p-4 sm:p-5 space-y-3">
                   <div>
                     <h3 className="font-heading text-sm sm:text-base font-bold text-ink flex items-center gap-2 leading-[1.4]">
-                      <Briefcase className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                      <Icon icon={Briefcase} size="sm" className="text-primary" />
                       <span>{copy.popupBestJobsTitle}</span>
                     </h3>
                     {session.topMatches.length > 0 && (
@@ -1228,7 +1217,7 @@ export function CvMatchModal({
                         className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors"
                       >
                         <span>{copy.browseAllJobs}</span>
-                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                        <Icon icon={ArrowRight} size="sm" />
                       </Link>
                     </div>
                   ) : (
@@ -1286,7 +1275,7 @@ export function CvMatchModal({
                               className="min-h-[44px] px-4 py-2 rounded-xl bg-surface hover:bg-[#EAF3FC] border border-primary-line text-primary-text text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                             >
                               <span>{copy.viewJob}</span>
-                              <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                              <Icon icon={ArrowRight} size="xs" />
                             </Link>
                           </div>
                         );
@@ -1304,7 +1293,7 @@ export function CvMatchModal({
                   className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <span>{copy.improveInBuilderBtn}</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <Icon icon={ArrowRight} size="sm" />
                 </Link>
 
                 <button
@@ -1312,7 +1301,7 @@ export function CvMatchModal({
                   onClick={resetSession}
                   className="min-h-[44px] px-4 py-2.5 rounded-xl bg-surface hover:bg-primary-soft border border-primary-line text-primary-text text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <Icon icon={RotateCcw} size="sm" />
                   <span>{copy.popupTryAnotherBtn}</span>
                 </button>
 

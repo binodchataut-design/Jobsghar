@@ -11,6 +11,8 @@ import {
   type SiteLanguage,
 } from '../lib/i18n';
 import { PageHeader } from '../components/PageHeader';
+import { Icon } from '../components/ui/icon';
+import { ICON_TONE_META } from '../lib/iconTones';
 import { AnimatedCheckBadge, SlideInBlock } from '../components/MotionPrimitives';
 
 function formatUpdatedDateLabel(raw: string | undefined, lang: SiteLanguage): string {
@@ -55,7 +57,7 @@ function UpdatedDateBadge({ label, prefix }: { label: string; prefix: string }) 
   if (!label) return null;
   return (
     <p className="inline-flex items-center gap-1.5 text-xs text-muted bg-white/90 border border-primary-line rounded-xl px-3 py-1.5">
-      <Calendar className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
+      <Icon icon={Calendar} size="sm" className="text-primary" />
       <span>
         {prefix}: {label}
       </span>
@@ -74,7 +76,8 @@ export function AboutPage({ page }: { page?: SitePageContent }) {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-6">
       <PageHeader
-        icon={<Info className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
+        icon={<Icon icon={Info} size="lg" />}
+        iconTone={ICON_TONE_META.guides.tone}
         tagline={copy.missionTaglineCareer}
         title={title}
         subtitle={subtitle || undefined}
@@ -143,7 +146,8 @@ export function ContactPage({
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-6">
       <PageHeader
-        icon={<Mail className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
+        icon={<Icon icon={Mail} size="lg" />}
+        iconTone={ICON_TONE_META.location.tone}
         title={title}
         subtitle={subtitle || undefined}
       >
@@ -154,7 +158,7 @@ export function ContactPage({
         <div className="md:col-span-5 space-y-5">
           <div className="space-y-3 text-sm text-ink bg-primary-soft border border-primary-line rounded-2xl p-5">
             <div className="flex items-center gap-2.5">
-              <Mail className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={Mail} size="sm" className="text-primary" />
               <a
                 href={`mailto:${resolvedSettings.contactEmail}`}
                 className="link-underline hover:text-primary-text break-all"
@@ -164,12 +168,12 @@ export function ContactPage({
             </div>
             {resolvedSettings.contactPhone && (
               <div className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <Icon icon={Phone} size="sm" className="text-primary" />
                 <span>{resolvedSettings.contactPhone}</span>
               </div>
             )}
             <div className="flex items-center gap-2.5">
-              <MapPin className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={MapPin} size="sm" className="text-primary" />
               <span>{resolvedSettings.contactAddress}</span>
             </div>
           </div>
@@ -299,7 +303,8 @@ export function PrivacyPage({ page }: { page?: SitePageContent }) {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-6">
       <PageHeader
-        icon={<Shield className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
+        icon={<Icon icon={Shield} size="lg" />}
+        iconTone={ICON_TONE_META.safety.tone}
         title={title}
         subtitle={subtitle || undefined}
       >
@@ -323,7 +328,8 @@ export function TermsPage({ page }: { page?: SitePageContent }) {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-6">
       <PageHeader
-        icon={<FileText className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
+        icon={<Icon icon={FileText} size="lg" />}
+        iconTone={ICON_TONE_META.description.tone}
         title={title}
         subtitle={subtitle || undefined}
       >

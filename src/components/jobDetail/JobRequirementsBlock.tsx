@@ -2,6 +2,7 @@ import React from 'react';
 import { Check } from 'lucide-react';
 import { getJobRequirementsText } from '../../types/portal';
 import { FormattedText } from '../../lib/richText';
+import { Icon } from '../ui/icon';
 
 interface ParsedReqBlock {
   type: 'checklist' | 'text';
@@ -106,10 +107,10 @@ export function JobRequirementsBlock({
                   key={idx}
                   className="flex items-start gap-3 px-4 py-3 text-[16px] sm:text-[17px] leading-[1.75] [html[lang='ne']_&]:leading-[1.9] text-ink/90 dark:text-white"
                 >
-                  <Check
-                    className="w-4 h-4 text-primary dark:text-[#7EB6FF] shrink-0 mt-1.5"
-                    strokeWidth={2.2}
-                    aria-hidden="true"
+                  <Icon
+                    icon={Check}
+                    size="sm"
+                    className="text-primary dark:text-[#7EB6FF] mt-1.5"
                   />
                   <span className="min-w-0 flex-1">{renderBoldInline(item)}</span>
                 </li>

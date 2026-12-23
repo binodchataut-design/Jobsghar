@@ -28,6 +28,7 @@ import { NEPAL_DISTRICTS, TENDER_SECTORS } from '../types/portal';
 import { DEFAULT_SITE_SETTINGS, mergeSiteSettings } from '../lib/siteDefaults';
 import { Link, useRouter } from '../lib/router';
 import { IconPod } from '../components/ui/icon-pod';
+import { Icon } from '../components/ui/icon';
 import { getTenderSectorBadgeTone } from '../components/IconBadge';
 import { resolvePodTone, type IconTone } from '../lib/iconTones';
 import {
@@ -122,10 +123,10 @@ function HomeSectionHeading({
         {viewAllTo && viewAllLabel && (
           <Link to={viewAllTo} className={SECTION_VIEW_ALL_CLASS}>
             <span>{viewAllLabel}</span>
-            <ArrowRight
-              className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
-              strokeWidth={2}
-              aria-hidden="true"
+            <Icon
+              icon={ArrowRight}
+              size="xs"
+              className="transition-transform duration-200 group-hover:translate-x-1"
             />
           </Link>
         )}
@@ -624,10 +625,10 @@ export function HomePage({
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <Link to="/jobs" className="btn-secondary group">
                   <span>{copy.viewAllJobs}</span>
-                  <ArrowRight
-                    className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
+                  <Icon
+                    icon={ArrowRight}
+                    size="sm"
+                    className="transition-transform duration-200 group-hover:translate-x-1"
                   />
                 </Link>
               </div>
@@ -654,7 +655,7 @@ export function HomePage({
                   className="btn-primary !min-h-[44px] !px-4 !py-2 text-xs sm:text-sm shrink-0"
                 >
                   <span>{copy.skilledStripCta}</span>
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  <Icon icon={ArrowRight} size="xs" />
                 </Link>
               </div>
 
@@ -727,10 +728,10 @@ export function HomePage({
                 <div className="sm:hidden mt-4">
                   <Link to="/tenders" className="btn-secondary w-full group">
                     <span>{copy.viewAllTenders}</span>
-                    <ArrowRight
-                      className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
+                    <Icon
+                      icon={ArrowRight}
+                      size="sm"
+                      className="transition-transform duration-200 group-hover:translate-x-1"
                     />
                   </Link>
                 </div>
@@ -778,10 +779,10 @@ export function HomePage({
                           </p>
                         )}
                       </div>
-                      <ArrowRight
-                        aria-hidden="true"
-                        className="hidden sm:block w-4 h-4 text-muted group-hover:text-primary dark:group-hover:text-[#7EB6FF] group-hover:translate-x-0.5 transition-all duration-200 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 shrink-0"
-                        strokeWidth={1.75}
+                      <Icon
+                        icon={ArrowRight}
+                        size="sm"
+                        className="hidden sm:block text-muted group-hover:text-primary dark:group-hover:text-[#7EB6FF] group-hover:translate-x-0.5 transition-all duration-200 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
                       />
                     </Link>
                     );
@@ -817,12 +818,12 @@ export function HomePage({
 
               <div className="mt-7 sm:mt-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 items-stretch">
                 {copy.whyCards.map((card, idx) => {
-                  const { icon: Icon, tone } = getWhyCardMeta(card.id);
+                  const { icon: WhyIcon, tone } = getWhyCardMeta(card.id);
                   return (
                     <RevealGridItem key={card.id} index={idx} className="h-full">
                       <div className="rounded-2xl glass-card p-4 sm:p-5 flex flex-col items-start h-full">
                         <div className="flex items-center justify-between gap-3 w-full">
-                          <IconPod size="md" look="soft" tone={tone} icon={Icon} />
+                          <IconPod size="md" look="soft" tone={tone} icon={WhyIcon} />
                           <span className="text-xs font-semibold whitespace-nowrap text-navy">
                             {card.pill}
                           </span>
@@ -846,26 +847,26 @@ export function HomePage({
               <RevealSection className="mt-7 sm:mt-9 flex flex-wrap items-center justify-center gap-3">
                 <Link to="/jobs" className="btn-primary group">
                   <span>{copy.whyBrowseJobsCta}</span>
-                  <ArrowRight
-                    className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
+                  <Icon
+                    icon={ArrowRight}
+                    size="sm"
+                    className="transition-transform duration-200 group-hover:translate-x-1"
                   />
                 </Link>
                 <Link to="/resume-builder" className="btn-secondary group">
                   <span>{copy.whyBuildCvCta}</span>
-                  <ArrowRight
-                    className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
+                  <Icon
+                    icon={ArrowRight}
+                    size="sm"
+                    className="transition-transform duration-200 group-hover:translate-x-1"
                   />
                 </Link>
                 <Link to="/post-job" className="btn-secondary group">
                   <span>{copy.whyPostJobCta}</span>
-                  <ArrowRight
-                    className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
+                  <Icon
+                    icon={ArrowRight}
+                    size="sm"
+                    className="transition-transform duration-200 group-hover:translate-x-1"
                   />
                 </Link>
               </RevealSection>
@@ -907,12 +908,12 @@ export function HomePage({
                     </ul>
                     <div className="pt-2">
                       <Link to="/resume-builder" className="btn-primary group">
-                        <FileText className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                        <Icon icon={FileText} size="sm" />
                         <span>{resumeCtaText}</span>
-                        <ArrowRight
-                          className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
-                          strokeWidth={1.75}
-                          aria-hidden="true"
+                        <Icon
+                          icon={ArrowRight}
+                          size="sm"
+                          className="transition-transform duration-200 group-hover:translate-x-1"
                         />
                       </Link>
                     </div>
@@ -957,12 +958,12 @@ export function HomePage({
                     </ul>
                     <div className="pt-2">
                       <Link to="/post-job" className="btn-primary group">
-                        <Briefcase className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                        <Icon icon={Briefcase} size="sm" />
                         <span>{postJobCtaText}</span>
-                        <ArrowRight
-                          className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
-                          strokeWidth={1.75}
-                          aria-hidden="true"
+                        <Icon
+                          icon={ArrowRight}
+                          size="sm"
+                          className="transition-transform duration-200 group-hover:translate-x-1"
                         />
                       </Link>
                     </div>
@@ -1108,7 +1109,7 @@ export function HomePage({
     numericValue: number;
     label: string;
     Icon: LucideIcon;
-    iconClass: string;
+    tone: IconTone;
     to?: string;
   }> = [
     ...(totalOpenJobs > 0
@@ -1118,7 +1119,7 @@ export function HomePage({
             numericValue: totalOpenJobs,
             label: copy.statJobsLabel,
             Icon: Briefcase,
-            iconClass: 'text-[var(--tone-blue-fg)]',
+            tone: 'blue' as IconTone,
             to: '/jobs',
           },
         ]
@@ -1130,7 +1131,7 @@ export function HomePage({
             numericValue: totalOpenTenders,
             label: copy.statTendersLabel,
             Icon: Landmark,
-            iconClass: 'text-[var(--tone-violet-fg)]',
+            tone: 'violet' as IconTone,
             to: '/tenders',
           },
         ]
@@ -1140,7 +1141,7 @@ export function HomePage({
       numericValue: districtsCoveredCount,
       label: copy.statDistrictsLabel,
       Icon: MapPin,
-      iconClass: 'text-[var(--tone-cyan-fg)]',
+      tone: 'cyan',
     },
   ];
 
@@ -1210,11 +1211,7 @@ export function HomePage({
               <label htmlFor="hero-job-keyword" className="sr-only">
                 {copy.searchSrLabel}
               </label>
-              <Search
-                className="w-4 h-4 text-primary dark:text-[#7EB6FF] shrink-0"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
+              <Icon icon={Search} size="sm" className="text-primary dark:text-[#7EB6FF]" />
               <input
                 id="hero-job-keyword"
                 type="text"
@@ -1231,7 +1228,7 @@ export function HomePage({
               <label htmlFor="hero-job-district" className="sr-only">
                 {copy.allNepal}
               </label>
-              <MapPin className="w-4 h-4 text-muted shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={MapPin} size="sm" className="text-muted" />
               <select
                 id="hero-job-district"
                 value={district}
@@ -1254,10 +1251,10 @@ export function HomePage({
               className="group w-full sm:w-auto min-h-[44px] sm:min-h-0 sm:h-[40px] px-5 rounded-xl sm:rounded-full bg-primary hover:bg-primary-hover text-on-primary text-[13.5px] font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer"
             >
               <span>{copy.searchButton}</span>
-              <ArrowRight
-                className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
-                strokeWidth={2}
-                aria-hidden="true"
+              <Icon
+                icon={ArrowRight}
+                size="xs"
+                className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
               />
             </button>
           </form>
@@ -1269,15 +1266,10 @@ export function HomePage({
             }`}
           >
             {heroStats.map((stat, idx) => {
-              const StatIcon = stat.Icon;
               const inner = (
                 <>
                   <span className="inline-flex items-center gap-1.5">
-                    <StatIcon
-                      className={`w-3.5 h-3.5 shrink-0 ${stat.iconClass}`}
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
+                    <Icon icon={stat.Icon} size="xs" tone={stat.tone} />
                     <span className="font-heading font-bold text-sm sm:text-[14.5px] leading-none text-navy tabular-nums">
                       <CountUpNumber target={stat.numericValue} lang={lang} />
                     </span>

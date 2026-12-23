@@ -3,6 +3,7 @@ import { ArrowRight, FileSearch, ShieldCheck } from 'lucide-react';
 import type { Job } from '../../types/portal';
 import type { CvSettingsDoc } from '../../lib/cvTemplateStore';
 import { SITE_COPY, useSiteLanguage } from '../../lib/i18n';
+import { Icon } from '../ui/icon';
 import { IconPod } from '../ui/icon-pod';
 import { ICON_TONE_META } from '../../lib/iconTones';
 
@@ -80,11 +81,11 @@ export function JobCvCheckerCard({
           className="btn-energy w-full text-xs sm:text-sm"
         >
           <span>{copy.popupTriggerBtn}</span>
-          <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <Icon icon={ArrowRight} size="sm" />
         </button>
 
         <p className="text-[11px] text-muted flex items-center gap-1.5 leading-[1.45]">
-          <ShieldCheck className="w-3.5 h-3.5 text-[#16A34A] shrink-0" aria-hidden="true" />
+          <Icon icon={ShieldCheck} size="xs" className="text-[#16A34A]" />
           <span>{copy.popupBrowserPrivacy}</span>
         </p>
       </section>

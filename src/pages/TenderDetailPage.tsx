@@ -25,6 +25,7 @@ import { TenderSectorIcon } from '../lib/domainIcons';
 import { FormattedText } from '../lib/richText';
 import { LazyIllustration } from '../components/LazyIllustration';
 import { IconPod } from '../components/ui/icon-pod';
+import { Icon } from '../components/ui/icon';
 import { ICON_TONE_META } from '../lib/iconTones';
 
 export function TenderDetailPage({
@@ -53,8 +54,8 @@ export function TenderDetailPage({
           <h1 className="section-title text-primary-text">{copy.notFoundTitle}</h1>
           <p className="muted-text">{copy.notFoundBody}</p>
           <Link to="/tenders" className="btn-primary">
-            <ArrowLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />{' '}
-            {copy.browseAllTenders}
+            <Icon icon={ArrowLeft} size="sm" />
+            <span>{copy.browseAllTenders}</span>
           </Link>
         </div>
       </div>
@@ -90,10 +91,10 @@ export function TenderDetailPage({
             to="/tenders"
             className="group inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary-text transition-colors"
           >
-            <ArrowLeft
-              className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-0.5"
-              strokeWidth={1.75}
-              aria-hidden="true"
+            <Icon
+              icon={ArrowLeft}
+              size="sm"
+              className="transition-transform duration-200 group-hover:-translate-x-0.5"
             />
             <span className="link-underline">{copy.backToTenders}</span>
           </Link>
@@ -140,11 +141,11 @@ export function TenderDetailPage({
 
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink">
               <span className="inline-flex items-center gap-2 font-medium">
-                <Building2 className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                <Icon icon={Building2} size="sm" className="text-primary" />
                 {tender.organization}
               </span>
               <span className="inline-flex items-center gap-1.5 text-muted">
-                <MapPin className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                <Icon icon={MapPin} size="sm" className="text-primary" />
                 {translateLocation(tender.location, lang)}, {common.nepal}
               </span>
             </div>
@@ -153,7 +154,7 @@ export function TenderDetailPage({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div className="rounded-2xl bg-primary-soft border border-primary-line p-4 space-y-1 tabular-nums">
                 <p className="text-xs font-medium text-muted flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={Calendar} size="sm" className="text-primary" />
                   {copy.publishedDate}
                 </p>
                 <p className="text-sm font-semibold text-ink">{pub.primary}</p>
@@ -162,7 +163,7 @@ export function TenderDetailPage({
 
               <div className="rounded-2xl bg-primary-soft border border-primary-line p-4 space-y-1 tabular-nums">
                 <p className="text-xs font-medium text-primary-text flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-primary-text" strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={Calendar} size="sm" className="text-primary-text" />
                   {copy.closingDate}
                 </p>
                 <p className="text-sm font-bold text-primary-text">{close.primary}</p>
@@ -226,11 +227,7 @@ export function TenderDetailPage({
                         rel="noopener noreferrer"
                         className="inline-flex items-start gap-2 text-sm font-medium text-primary hover:text-primary-text underline underline-offset-2 break-all"
                       >
-                        <ExternalLink
-                          className="w-4 h-4 shrink-0 mt-0.5"
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
+                        <Icon icon={ExternalLink} size="sm" className="mt-0.5" />
                         <span>
                           {docItem.label || docItem.url}
                           {docItem.doc_type && docItem.doc_type !== 'other'
@@ -261,7 +258,7 @@ export function TenderDetailPage({
                   className="btn-primary bg-primary hover:bg-primary-dark shrink-0"
                 >
                   <span>Apply / Submit Bid</span>
-                  <ExternalLink className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={ExternalLink} size="sm" />
                 </a>
               )}
               {/^https?:\/\//i.test(tender.noticeUrl) && (
@@ -272,7 +269,7 @@ export function TenderDetailPage({
                   className="btn-primary bg-primary-dark hover:bg-primary shrink-0"
                 >
                   <span>{copy.viewOriginalNotice}</span>
-                  <ExternalLink className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={ExternalLink} size="sm" />
                 </a>
               )}
             </div>
@@ -280,7 +277,7 @@ export function TenderDetailPage({
 
           <footer className="pt-4 border-t border-primary-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-center gap-2 text-sm font-medium text-muted">
-              <Share2 className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={Share2} size="sm" className="text-primary" />
               <span>{copy.shareThisNotice}</span>
             </div>
 
@@ -307,9 +304,9 @@ export function TenderDetailPage({
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint active:scale-[0.98] text-primary-text text-xs font-semibold transition-all cursor-pointer"
               >
                 {copied ? (
-                  <Check className="w-4 h-4 text-emerald-700" strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={Check} size="sm" className="text-emerald-700" />
                 ) : (
-                  <Copy className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={Copy} size="sm" />
                 )}
                 <span>{copied ? common.linkCopied : common.copyLink}</span>
               </button>

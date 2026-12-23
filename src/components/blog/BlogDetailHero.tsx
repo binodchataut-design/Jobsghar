@@ -11,6 +11,7 @@ import {
   type SiteLanguage,
 } from '../../lib/i18n';
 import { DhakaPatternOverlay } from '../DhakaPattern.tsx';
+import { Icon } from '../ui/icon.tsx';
 
 export function BlogDetailHero({
   post,
@@ -49,7 +50,7 @@ export function BlogDetailHero({
       <div className="relative z-10 max-w-4xl space-y-4">
         {/* 1. Small "JobsGhar Career Guide" label above the pill */}
         <p className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-primary-text leading-[1.5] tracking-normal">
-          <BookOpen className="w-3.5 h-3.5 shrink-0" strokeWidth={1.9} aria-hidden="true" />
+          <Icon icon={BookOpen} size="xs" />
           <span>{copy.careerGuideLabel}</span>
         </p>
 
@@ -80,17 +81,17 @@ export function BlogDetailHero({
         {/* 5. Meta row: author, published date, reading time */}
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 pt-2 text-xs sm:text-sm text-muted border-t border-primary-line/90">
           <span className="inline-flex items-center gap-1.5 font-medium text-ink">
-            <UserIcon className="w-4 h-4 text-primary dark:text-[#7EB6FF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Icon icon={UserIcon} size="sm" className="text-primary dark:text-[#7EB6FF]" />
             <span>{post.authorName || copy.authorFallback}</span>
           </span>
           <span className="inline-flex items-center gap-1.5 tabular-nums">
-            <Calendar className="w-4 h-4 text-primary dark:text-[#7EB6FF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Icon icon={Calendar} size="sm" className="text-primary dark:text-[#7EB6FF]" />
             <span>
               {copy.publishedPrefix} {formatLocalizedDate(post.publishedAt, lang)}
             </span>
           </span>
           <span className="inline-flex items-center gap-1.5 tabular-nums">
-            <Clock className="w-4 h-4 text-primary dark:text-[#7EB6FF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Icon icon={Clock} size="sm" className="text-primary dark:text-[#7EB6FF]" />
             <span>
               {formatStatNumber(readingMin, lang)} {common.minRead}
             </span>

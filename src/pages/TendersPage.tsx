@@ -28,6 +28,7 @@ import { PageHeader } from '../components/PageHeader';
 import { TenderRowSkeletonList } from '../components/ListSkeletons';
 import { RevealGridItem } from '../components/MotionPrimitives';
 import { LazyIllustration } from '../components/LazyIllustration';
+import { Icon } from '../components/ui/icon';
 import { ICON_TONE_META } from '../lib/iconTones';
 
 export function TendersPage({
@@ -136,8 +137,8 @@ export function TendersPage({
     <div className="page-atmosphere" data-atmosphere="soft">
       <div className="page-container py-8 sm:py-10">
       <PageHeader
-        icon={<FileSpreadsheet className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
-        iconTone={ICON_TONE_META.tenders.tone as unknown as 'cool'}
+        icon={<Icon icon={FileSpreadsheet} size="lg" />}
+        iconTone={ICON_TONE_META.tenders.tone}
         title={copy.title}
         subtitle={TENDERS_PAGE_INTRO[lang]}
         illustration={<LazyIllustration name="tendersHeader" eager />}
@@ -168,11 +169,7 @@ export function TendersPage({
                 : 'bg-surface border-primary-line hover:border-primary/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
             }`}
           >
-            <Search
-              className="w-4 h-4 text-[var(--tone-blue-fg)] shrink-0"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
+            <Icon icon={Search} size="sm" tone="blue" />
             <input
               type="text"
               value={q}
@@ -195,11 +192,7 @@ export function TendersPage({
                 : 'bg-surface border-primary-line hover:border-primary/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
             }`}
           >
-            <Layers
-              className="w-4 h-4 text-[var(--tone-blue-fg)] shrink-0"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
+            <Icon icon={Layers} size="sm" tone="blue" />
             <select
               value={sector}
               onChange={(e) => {
@@ -217,11 +210,7 @@ export function TendersPage({
                 </option>
               ))}
             </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-muted"
-              strokeWidth={2}
-              aria-hidden="true"
-            />
+            <Icon icon={ChevronDown} size="xs" className="pointer-events-none absolute right-2 text-muted" />
           </div>
 
           {/* District Select */}
@@ -232,11 +221,7 @@ export function TendersPage({
                 : 'bg-surface border-primary-line hover:border-primary/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
             }`}
           >
-            <MapPin
-              className="w-4 h-4 text-[var(--tone-cyan-fg)] shrink-0"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
+            <Icon icon={MapPin} size="sm" tone="cyan" />
             <select
               value={location}
               onChange={(e) => {
@@ -254,11 +239,7 @@ export function TendersPage({
                 </option>
               ))}
             </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-muted"
-              strokeWidth={2}
-              aria-hidden="true"
-            />
+            <Icon icon={ChevronDown} size="xs" className="pointer-events-none absolute right-2 text-muted" />
           </div>
 
           {/* Closing Soon Toggle */}
@@ -277,11 +258,7 @@ export function TendersPage({
                   : 'bg-surface border-primary-line text-ink hover:border-[var(--tone-amber-fg)]/50 hover:bg-[var(--tone-amber-bg)]/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
               }`}
             >
-              <Clock
-                className="w-3.5 h-3.5 shrink-0 text-[var(--tone-amber-fg)]"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
+              <Icon icon={Clock} size="xs" tone="amber" />
               <span className="truncate">{copy.closingSoonOnly}</span>
             </button>
           </div>
@@ -318,7 +295,7 @@ export function TendersPage({
               onClick={handleReset}
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-text active:scale-[0.98] transition-all motion-reduce:transition-none cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={RotateCcw} size="xs" />
               <span className="link-underline">{copy.resetFilters}</span>
             </button>
           )}

@@ -60,6 +60,7 @@ import { trackJobApplyClick, trackJobShareClick } from '../lib/analytics';
 import { RevealSection } from '../components/MotionPrimitives';
 import { LazyIllustration } from '../components/LazyIllustration';
 import { IconPod } from '../components/ui/icon-pod';
+import { Icon } from '../components/ui/icon';
 import { ICON_TONE_META } from '../lib/iconTones';
 import {
   JobDetailHeader,
@@ -377,8 +378,8 @@ export function JobDetailPage({
           <h1 className="section-title text-primary-text">{copy.notFoundTitle}</h1>
           <p className="muted-text">{copy.notFoundBody}</p>
           <Link to="/jobs" className="btn-primary">
-            <ArrowLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />{' '}
-            {copy.browseAllJobs}
+            <Icon icon={ArrowLeft} size="sm" />
+            <span>{copy.browseAllJobs}</span>
           </Link>
         </div>
       </div>
@@ -597,14 +598,14 @@ export function JobDetailPage({
             <Link to="/kaam" className={`hover:text-primary-text transition-colors font-medium ${neCls}`}>
               {SITE_COPY[lang].nav.kaam}
             </Link>
-            <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Icon icon={ChevronRight} size="sm" />
             <Link
               to={`/kaam/${kaamWorkKey}`}
               className={`hover:text-primary-text transition-colors font-medium ${neCls}`}
             >
               {kaamWorkLabel}
             </Link>
-            <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Icon icon={ChevronRight} size="sm" />
             <Link
               to={`/kaam/${kaamWorkKey}/${kaamDist.districtSlug}`}
               className={`font-semibold text-primary-text hover:text-primary transition-colors truncate max-w-[240px] ${neCls}`}
@@ -628,10 +629,10 @@ export function JobDetailPage({
               : 'text-primary hover:text-primary-text'
           }`}
         >
-          <ArrowLeft
-            className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
-            strokeWidth={1.75}
-            aria-hidden="true"
+          <Icon
+            icon={ArrowLeft}
+            size="sm"
+            className="transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
           />
           <span>{isSkilledField ? copy.backToKaam : copy.backBtn}</span>
         </Link>
@@ -645,10 +646,10 @@ export function JobDetailPage({
             similarOpenJobs.length > 0 ? 'mb-6' : 'mb-3.5'
           } bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/70 rounded-2xl p-5 flex items-start gap-3.5 text-rose-900 dark:text-rose-100`}
         >
-          <AlertTriangle
-            className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5"
-            strokeWidth={1.75}
-            aria-hidden="true"
+          <Icon
+            icon={AlertTriangle}
+            size="md"
+            className="text-rose-600 dark:text-rose-400 mt-0.5"
           />
           <div className="space-y-1">
             <p className="font-heading text-base font-bold">{copy.expiredTitle}</p>
@@ -673,10 +674,10 @@ export function JobDetailPage({
               className="group inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-text min-h-[44px]"
             >
               <span className="link-underline">{copy.seeAllCategoryJobs(translatedCategory)}</span>
-              <ArrowRight
-                className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
-                strokeWidth={1.75}
-                aria-hidden="true"
+              <Icon
+                icon={ArrowRight}
+                size="sm"
+                className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
               />
             </Link>
           </div>
@@ -863,7 +864,7 @@ export function JobDetailPage({
                                     lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
                                   }`}
                                 >
-                                  <Phone className="w-5 h-5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                                  <Icon icon={Phone} size="md" />
                                   <span>{copy.notTakingCallsNow}</span>
                                 </button>
                               ) : kaamRevealed?.telHref ? (
@@ -871,7 +872,7 @@ export function JobDetailPage({
                                   href={kaamRevealed.telHref}
                                   className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-primary-dark hover:bg-primary active:scale-[0.98] text-white text-base font-semibold tabular-nums transition-all focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
                                 >
-                                  <Phone className="w-5 h-5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                                  <Icon icon={Phone} size="md" />
                                   <span>{kaamRevealed.phone}</span>
                                 </a>
                               ) : (
@@ -890,9 +891,9 @@ export function JobDetailPage({
                                   className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-primary-dark hover:bg-primary active:scale-[0.98] disabled:opacity-70 text-white text-base font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
                                 >
                                   {kaamLoadingChannel === 'call' ? (
-                                    <Loader2 className="w-5 h-5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                                    <Icon icon={Loader2} size="md" className="animate-spin motion-reduce:animate-none" />
                                   ) : (
-                                    <Phone className="w-5 h-5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                                    <Icon icon={Phone} size="md" />
                                   )}
                                   <span>
                                     {kaamLoadingChannel === 'call'
@@ -929,7 +930,7 @@ export function JobDetailPage({
                                   className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-70 text-white text-base font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
                                 >
                                   {kaamLoadingChannel === 'whatsapp' ? (
-                                    <Loader2 className="w-5 h-5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                                    <Icon icon={Loader2} size="md" className="animate-spin motion-reduce:animate-none" />
                                   ) : (
                                     <WhatsAppIcon />
                                   )}
@@ -979,9 +980,9 @@ export function JobDetailPage({
                       <span>कामदारले कहिल्यै पैसा तिर्नु पर्दैन।</span>
                       <Link
                         to="/safety"
-                        className="inline-flex items-center gap-1 font-semibold text-primary-text hover:text-primary underline underline-offset-2 min-h-[44px]"
+                        className="inline-flex items-center gap-1.5 font-semibold text-primary-text hover:text-primary underline underline-offset-2 min-h-[44px]"
                       >
-                        <Flag size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                        <Icon icon={Flag} size="sm" />
                         <span>{copy.reportThisJob}</span>
                       </Link>
                     </p>
@@ -1038,7 +1039,7 @@ export function JobDetailPage({
                             }}
                             className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-primary-dark hover:bg-primary active:scale-[0.98] text-white text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-primary-dark focus-visible:outline-offset-2"
                           >
-                            <Phone className="w-5 h-5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                            <Icon icon={Phone} size="md" />
                             <span>{copy.callEmployer}</span>
                           </a>
 
@@ -1085,10 +1086,10 @@ export function JobDetailPage({
 
                         <div className="rounded-xl bg-[#FFF9EB] dark:bg-amber-950/40 border border-[#F5A623]/40 dark:border-amber-500/35 p-4 text-sm sm:text-base text-ink leading-[1.6] space-y-1.5">
                           <p className="flex items-start gap-2.5">
-                            <ShieldAlert
-                              className="w-5 h-5 text-[#9A5B00] dark:text-[#FFB830] shrink-0 mt-0.5"
-                              strokeWidth={2}
-                              aria-hidden="true"
+                            <Icon
+                              icon={ShieldAlert}
+                              size="md"
+                              className="text-[#9A5B00] dark:text-[#FFB830] mt-0.5"
                             />
                             <span>{copy.skilledSafetyWarning}</span>
                           </p>
@@ -1104,7 +1105,7 @@ export function JobDetailPage({
                               onClick={() => setScamModalOpen(true)}
                               className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 py-1.5 rounded-lg text-xs font-semibold text-primary-text hover:bg-primary-soft underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
                             >
-                              <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                              <Icon icon={Flag} size="xs" />
                               <span>यो जागिर रिपोर्ट गर्नुहोस् / Report this job</span>
                             </button>
                           </div>
@@ -1153,7 +1154,11 @@ export function JobDetailPage({
                             }
                             className="btn-apply group"
                           >
-                            <ExternalLink className="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" strokeWidth={2} aria-hidden="true" />
+                            <Icon
+                              icon={ExternalLink}
+                              size="sm"
+                              className="transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                            />
                             <span>{copy.applyOnline}</span>
                           </a>
                         </div>
@@ -1187,11 +1192,7 @@ export function JobDetailPage({
                                         rel="noopener noreferrer"
                                         className="inline-flex items-start gap-1.5 text-xs sm:text-sm font-medium text-primary dark:text-[#7EB6FF] hover:underline underline-offset-2 break-all"
                                       >
-                                        <ExternalLink
-                                          className="w-3.5 h-3.5 shrink-0 mt-1"
-                                          strokeWidth={1.75}
-                                          aria-hidden="true"
-                                        />
+                                        <Icon icon={ExternalLink} size="xs" className="mt-1" />
                                         <span>
                                           {docItem.label || docItem.url}
                                           {docItem.doc_type && docItem.doc_type !== 'other'
@@ -1236,10 +1237,10 @@ export function JobDetailPage({
 
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <p className="flex items-start gap-2 text-xs text-muted leading-relaxed">
-                            <ShieldCheck
-                              className="w-3.5 h-3.5 text-primary dark:text-[#7EB6FF] shrink-0 mt-0.5"
-                              strokeWidth={1.75}
-                              aria-hidden="true"
+                            <Icon
+                              icon={ShieldCheck}
+                              size="xs"
+                              className="text-primary dark:text-[#7EB6FF] mt-0.5"
                             />
                             <span>{copy.applyCalmSafetyNote}</span>
                           </p>
@@ -1249,7 +1250,7 @@ export function JobDetailPage({
                             onClick={() => setScamModalOpen(true)}
                             className="lg:hidden inline-flex items-center gap-1.5 min-h-[44px] px-2.5 py-1.5 rounded-lg text-xs font-semibold text-primary-text hover:bg-primary-soft underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
                           >
-                            <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                            <Icon icon={Flag} size="xs" />
                             <span>{copy.reportThisJob}</span>
                           </button>
                         </div>
@@ -1275,10 +1276,10 @@ export function JobDetailPage({
                           className="btn-energy shrink-0 group"
                         >
                           <span>{copy.prepareCvBtn}</span>
-                          <ArrowRight
-                            className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
-                            strokeWidth={1.75}
-                            aria-hidden="true"
+                          <Icon
+                            icon={ArrowRight}
+                            size="sm"
+                            className="transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
                           />
                         </Link>
                       </section>
@@ -1328,14 +1329,14 @@ export function JobDetailPage({
                   onClick={() => setReportMenuOpen((prev) => !prev)}
                   className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--tone-coral-fg)]/30 bg-[var(--tone-coral-bg)]/45 hover:bg-[var(--tone-coral-bg)] text-xs sm:text-sm font-semibold text-[var(--tone-coral-fg)] transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                 >
-                  <Flag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={Flag} size="xs" />
                   <span>{copy.reportThisJob}</span>
-                  <ChevronDown
-                    className={`w-4 h-4 shrink-0 transition-transform duration-150 ${
+                  <Icon
+                    icon={ChevronDown}
+                    size="sm"
+                    className={`transition-transform duration-150 ${
                       reportMenuOpen ? 'rotate-180' : ''
                     }`}
-                    strokeWidth={1.75}
-                    aria-hidden="true"
                   />
                 </button>
 
@@ -1382,10 +1383,10 @@ export function JobDetailPage({
                 className="btn-primary w-full group"
               >
                 <span>{copy.buildYourCv}</span>
-                <ArrowRight
-                  className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
+                <Icon
+                  icon={ArrowRight}
+                  size="sm"
+                  className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none"
                 />
               </Link>
             </div>
@@ -1412,10 +1413,10 @@ export function JobDetailPage({
                       className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-primary dark:text-[#7EB6FF] hover:underline"
                     >
                       <span>{copy.seeAllCategoryJobs(translatedCategory)}</span>
-                      <ArrowRight
-                        className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
-                        strokeWidth={1.75}
-                        aria-hidden="true"
+                      <Icon
+                        icon={ArrowRight}
+                        size="sm"
+                        className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
                       />
                     </Link>
                   </div>
@@ -1438,10 +1439,10 @@ export function JobDetailPage({
                       className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-primary dark:text-[#7EB6FF] hover:underline"
                     >
                       <span>{copy.seeAllDistrictJobs(translatedDistrict)}</span>
-                      <ArrowRight
-                        className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
-                        strokeWidth={1.75}
-                        aria-hidden="true"
+                      <Icon
+                        icon={ArrowRight}
+                        size="sm"
+                        className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
                       />
                     </Link>
                   </div>
@@ -1468,10 +1469,10 @@ export function JobDetailPage({
                         <span>
                           {isSkilledField ? copy.backToKaam : copy.seeAllJobs}
                         </span>
-                        <ArrowRight
-                          className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
-                          strokeWidth={1.75}
-                          aria-hidden="true"
+                        <Icon
+                          icon={ArrowRight}
+                          size="sm"
+                          className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
                         />
                       </Link>
                     </div>

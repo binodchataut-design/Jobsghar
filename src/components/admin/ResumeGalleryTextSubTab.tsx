@@ -9,6 +9,7 @@ import {
 } from '../../lib/cvTemplateStore';
 import { SITE_COPY } from '../../lib/i18n';
 import { IconPod } from '../ui/icon-pod';
+import { ICON_TONE_META } from '../../lib/iconTones';
 
 interface GalleryTextDraft {
   galleryTitle: LocalizedCvText;
@@ -235,7 +236,7 @@ export function ResumeGalleryTextSubTab({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="rounded-2xl bg-surface p-4 border border-primary-line border-l-4 border-l-[#F5A623] shadow-xs">
             <div className="flex items-start gap-3">
-              <IconPod size="md" tone="warm" icon={Landmark} />
+              <IconPod size="md" look="soft" tone="amber" icon={Landmark} />
               <div className="space-y-1">
                 <span className={`font-heading text-sm font-bold text-ink ${nepaliCls}`}>
                   {draft.governmentCard.title[previewLang]}
@@ -252,7 +253,7 @@ export function ResumeGalleryTextSubTab({
 
           <div className="rounded-2xl bg-surface p-4 border border-primary-line shadow-xs">
             <div className="flex items-start gap-3">
-              <IconPod size="md" tone="cool" icon={Sparkles} />
+              <IconPod size="md" look="soft" tone={ICON_TONE_META.guides.tone} icon={Sparkles} />
               <div className="space-y-1">
                 <span className={`font-heading text-sm font-bold text-ink ${nepaliCls}`}>
                   {draft.modernCard.title[previewLang]}

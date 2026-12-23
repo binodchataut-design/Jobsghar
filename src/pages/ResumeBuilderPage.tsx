@@ -98,7 +98,7 @@ export function ResumeBuilderPage() {
       <PageHeader
         compact
         icon={<FileText className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
-        iconTone={ICON_TONE_META.cv.tone as unknown as 'cool'}
+        iconTone={ICON_TONE_META.cv.tone}
         title={copy.title}
         subtitle={RESUME_BUILDER_INTRO[lang]}
         illustration={

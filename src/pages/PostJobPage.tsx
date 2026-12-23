@@ -602,7 +602,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
         <div className="max-w-4xl mx-auto space-y-7">
           <PageHeader
             icon={<Briefcase className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
-            iconTone={ICON_TONE_META.post.tone as unknown as 'cool'}
+            iconTone={ICON_TONE_META.post.tone}
             tagline={copy.missionTaglineTeam}
             title={copy.chooserTitle}
             subtitle={copy.chooserSubtitle}
@@ -692,7 +692,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
         {/* Header & Free Note */}
         <PageHeader
           icon={<Briefcase className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
-          iconTone={ICON_TONE_META.post.tone as unknown as 'cool'}
+          iconTone={ICON_TONE_META.post.tone}
           tagline={copy.missionTaglineTeam}
           title={copy.title}
           subtitle={copy.helperLine}

@@ -9,6 +9,7 @@ import { useSiteLanguage } from '../lib/i18n';
 import { Link } from '../lib/router';
 import { PageHeader } from '../components/PageHeader';
 import { IconPod } from '../components/ui/icon-pod';
+import { Icon } from '../components/ui/icon';
 import { ICON_TONE_META } from '../lib/iconTones';
 
 const CHECKER_ITEMS: Record<ScamCheckerItemId, { ne: string; en: string }> = {
@@ -64,8 +65,8 @@ export function SafetyPage() {
   return (
     <div className="page-container py-8 sm:py-10 max-w-3xl space-y-6">
       <PageHeader
-        icon={<ShieldCheck className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
-        iconTone={ICON_TONE_META.safety.tone as unknown as 'cool'}
+        icon={<Icon icon={ShieldCheck} size="lg" />}
+        iconTone={ICON_TONE_META.safety.tone}
         title="ठगीबाट बच्नुहोस् / Avoid job scams"
         subtitle={
           lang === 'ne'
@@ -88,7 +89,7 @@ export function SafetyPage() {
           to="/contact?subject=Report%20scam%20job"
           className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm font-semibold whitespace-nowrap shrink-0 transition-colors"
         >
-          <Flag className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+          <Icon icon={Flag} size="sm" />
           <span>रिपोर्ट गर्नुहोस् / Report</span>
         </Link>
       </div>
@@ -219,7 +220,7 @@ export function SafetyPage() {
             to="/contact?subject=Report%20scam%20job"
             className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-primary-line bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-primary-text transition-colors"
           >
-            <Flag className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+            <Icon icon={Flag} size="sm" />
             <span>शंकास्पद जागिर रिपोर्ट गर्नुहोस् / Report a suspicious job</span>
           </Link>
         </div>

@@ -38,6 +38,7 @@ import {
 } from '../../lib/skilledField';
 import { CompanyLogo } from '../CompanyLogo';
 import { DhakaPatternOverlay } from '../DhakaPattern';
+import { Icon } from '../ui/icon';
 import { IconPod } from '../ui/icon-pod';
 import { ICON_TONE_META, type IconTone } from '../../lib/iconTones';
 import { trackJobApplyClick, trackJobShareClick } from '../../lib/analytics';
@@ -305,7 +306,7 @@ export function JobDetailHeader({
                       </p>
                       {isKaam && job.panVerified === true && (
                         <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[var(--tone-green-bg)] text-[var(--tone-green-fg)] border border-[var(--tone-green-fg)]/25 whitespace-nowrap shrink-0">
-                          <ShieldCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                          <Icon icon={ShieldCheck} size="xs" />
                           <span>{copy.panVerifiedBadge}</span>
                         </span>
                       )}
@@ -319,7 +320,7 @@ export function JobDetailHeader({
             <div className="flex flex-wrap items-center gap-2 pt-0.5">
               {isSkilledFieldJob(job) && !expired && isSkilledFieldUrgent(job) && (
                 <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30 whitespace-nowrap">
-                  <Zap className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+                  <Icon icon={Zap} size="xs" />
                   <span>{copy.startNowBadge}</span>
                 </span>
               )}
@@ -509,7 +510,7 @@ export function JobDetailHeader({
                           lang === 'ne' ? 'leading-[1.4]' : ''
                         }`}
                       >
-                        <Check className="w-3.5 h-3.5 text-primary dark:text-[#7EB6FF] shrink-0" strokeWidth={2.25} aria-hidden="true" />
+                        <Icon icon={Check} size="xs" className="text-primary dark:text-[#7EB6FF]" />
                         <span>{benefitLabels[key][lang]}</span>
                       </span>
                     ))}
@@ -582,10 +583,10 @@ export function JobDetailHeader({
                   }
                   className="btn-apply w-full group focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                 >
-                  <Send
-                    className="w-[15px] h-[15px] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
-                    strokeWidth={2}
-                    aria-hidden="true"
+                  <Icon
+                    icon={Send}
+                    size="sm"
+                    className="transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
                   />
                   <span>{copy.applyNow}</span>
                 </a>
@@ -595,10 +596,10 @@ export function JobDetailHeader({
                   onClick={onScrollToApply}
                   className="btn-apply w-full group focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                 >
-                  <Send
-                    className="w-[15px] h-[15px] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
-                    strokeWidth={2}
-                    aria-hidden="true"
+                  <Icon
+                    icon={Send}
+                    size="sm"
+                    className="transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
                   />
                   <span>{copy.applyNow}</span>
                 </button>
@@ -614,18 +615,17 @@ export function JobDetailHeader({
                 type="button"
                 aria-pressed={saved}
                 onClick={onToggleSave}
-                className={`inline-flex items-center justify-center gap-2 min-h-[44px] h-10 px-3.5 rounded-xl border text-sm whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
+                className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] h-10 px-3.5 rounded-xl border text-sm whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
                   saved
                     ? 'bg-primary hover:bg-primary-hover border-primary text-on-primary font-bold shadow-sm'
                     : 'bg-primary-soft border-primary-line text-primary-text hover:bg-primary-tint hover:border-primary/40 font-semibold'
                 }`}
               >
-                <Bookmark
-                  className={`w-[15px] h-[15px] shrink-0 ${
-                    saved ? 'fill-current text-on-primary' : 'text-primary dark:text-[#7EB6FF]'
-                  }`}
-                  strokeWidth={1.85}
-                  aria-hidden="true"
+                <Icon
+                  icon={Bookmark}
+                  size="sm"
+                  filled={saved}
+                  className={saved ? 'text-on-primary' : 'text-primary dark:text-[#7EB6FF]'}
                 />
                 <span>{saved ? copy.savedJob : copy.saveJob}</span>
               </button>
@@ -637,20 +637,16 @@ export function JobDetailHeader({
                   aria-haspopup="menu"
                   aria-controls={shareMenuId}
                   onClick={handleShareButtonClick}
-                  className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] h-10 px-3.5 rounded-xl border bg-primary-soft border-primary-line text-primary dark:text-[#7EB6FF] hover:bg-primary-soft hover:border-[rgba(0,56,168,0.48)] text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                  className="w-full inline-flex items-center justify-center gap-1.5 min-h-[44px] h-10 px-3.5 rounded-xl border bg-primary-soft border-primary-line text-primary dark:text-[#7EB6FF] hover:bg-primary-soft hover:border-[rgba(0,56,168,0.48)] text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                 >
                   {copied ? (
-                    <Check
-                      className="w-[15px] h-[15px] text-emerald-700 dark:text-emerald-400 shrink-0"
-                      strokeWidth={2}
-                      aria-hidden="true"
+                    <Icon
+                      icon={Check}
+                      size="sm"
+                      className="text-emerald-700 dark:text-emerald-400"
                     />
                   ) : (
-                    <Share2
-                      className="w-[15px] h-[15px] shrink-0"
-                      strokeWidth={1.85}
-                      aria-hidden="true"
-                    />
+                    <Icon icon={Share2} size="sm" />
                   )}
                   <span>{copied ? common.linkCopied : copy.shareBtn}</span>
                 </button>
@@ -735,16 +731,16 @@ export function JobDetailHeader({
                       className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-ink hover:bg-primary-soft hover:text-primary-text transition-colors cursor-pointer text-left"
                     >
                       {copied ? (
-                        <Check
-                          className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0"
-                          strokeWidth={1.75}
-                          aria-hidden="true"
+                        <Icon
+                          icon={Check}
+                          size="sm"
+                          className="text-emerald-700 dark:text-emerald-400"
                         />
                       ) : (
-                        <Copy
-                          className="w-4 h-4 text-primary dark:text-[#7EB6FF] shrink-0"
-                          strokeWidth={1.75}
-                          aria-hidden="true"
+                        <Icon
+                          icon={Copy}
+                          size="sm"
+                          className="text-primary dark:text-[#7EB6FF]"
                         />
                       )}
                       <span>{copied ? common.linkCopied : copy.shareMenuCopy}</span>
@@ -761,11 +757,7 @@ export function JobDetailHeader({
                       }}
                       className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-ink hover:bg-primary-soft hover:text-primary-text transition-colors cursor-pointer text-left"
                     >
-                      <Printer
-                        className="w-4 h-4 text-muted shrink-0"
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                      />
+                      <Icon icon={Printer} size="sm" className="text-muted" />
                       <span>{copy.shareMenuPrint}</span>
                     </button>
                   </div>

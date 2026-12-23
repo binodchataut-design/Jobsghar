@@ -1,6 +1,7 @@
 import { Briefcase, FileSpreadsheet, Search } from 'lucide-react';
 import { Link } from '../lib/router';
 import { IconPod } from './ui/icon-pod';
+import { ICON_TONE_META } from '../lib/iconTones';
 
 export type EmptyStateVariant = 'tenders' | 'search' | 'jobs';
 
@@ -159,7 +160,17 @@ export function EmptyState({
       </div>
 
       <div className="flex justify-center">
-        <IconPod size="lg" tone={variant === 'tenders' ? 'warm' : 'cool'}>
+        <IconPod
+          size="lg"
+          look="soft"
+          tone={
+            variant === 'tenders'
+              ? ICON_TONE_META.tenders.tone
+              : variant === 'jobs'
+                ? ICON_TONE_META.jobs.tone
+                : ICON_TONE_META.search.tone
+          }
+        >
           {badgeIcon}
         </IconPod>
       </div>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, type LucideIcon } from 'lucide-react';
 import { Link } from '../lib/router';
 import { IconPod } from './ui/icon-pod';
+import type { IconLook, IconTone } from '../lib/iconTones';
 
 export const SECTION_H2_CLASS =
   'font-heading font-bold text-[19px] sm:text-[21px] tracking-[-0.02em] leading-tight';
@@ -15,7 +16,8 @@ export function SectionHeading({
   title,
   subtitle,
   icon: Icon,
-  iconTone = 'cool',
+  iconTone = 'blue',
+  look = 'soft',
   viewAllTo,
   viewAllLabel,
   langClass = '',
@@ -25,7 +27,8 @@ export function SectionHeading({
   title: string;
   subtitle?: string;
   icon?: LucideIcon;
-  iconTone?: 'cool' | 'warm';
+  iconTone?: IconTone;
+  look?: IconLook;
   viewAllTo?: string;
   viewAllLabel?: string;
   langClass?: string;
@@ -73,6 +76,7 @@ export function SectionHeading({
           {Icon && (
             <IconPod
               size="md"
+              look={look}
               tone={iconTone}
               className="!h-8 !w-8 !rounded-[10px] [&>svg]:!h-4 [&>svg]:!w-4"
               icon={Icon}

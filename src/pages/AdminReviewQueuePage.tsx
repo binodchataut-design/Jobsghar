@@ -66,6 +66,8 @@ import {
 import { Link } from '../lib/router';
 import { ConfirmDialog } from '../components/admin/ConfirmDialog';
 import { DraftPublicPreview } from '../components/admin/DraftPublicPreview';
+import { IconPod } from '../components/ui/icon-pod';
+import { ICON_TONE_META } from '../lib/iconTones';
 
 const REJECT_REASONS = [
   'Duplicate',
@@ -566,7 +568,13 @@ export function AdminReviewQueuePage({
     return (
       <div className="max-w-lg mx-auto px-4 py-16">
         <div className="bg-surface rounded-2xl border border-primary-line p-8 text-center space-y-4 shadow-sm">
-          <ShieldCheck className="w-10 h-10 text-primary-text mx-auto" />
+          <IconPod
+            size="lg"
+            look="soft"
+            tone={ICON_TONE_META.verified.tone}
+            icon={ShieldCheck}
+            className="mx-auto"
+          />
           <h1 className="font-heading text-xl font-bold text-primary-text">
             Newsroom Review Queue (Admin Only)
           </h1>
@@ -888,7 +896,13 @@ export function AdminReviewQueuePage({
       {/* Main Split Workspace */}
       {filteredDrafts.length === 0 ? (
         <div className="bg-surface rounded-2xl border border-primary-line p-10 text-center space-y-3">
-          <Sparkles className="w-8 h-8 text-primary mx-auto" />
+          <IconPod
+            size="lg"
+            look="soft"
+            tone={ICON_TONE_META.search.tone}
+            icon={Sparkles}
+            className="mx-auto"
+          />
           <h2 className="font-heading text-lg font-bold text-primary-text">
             No drafts match these filters
           </h2>

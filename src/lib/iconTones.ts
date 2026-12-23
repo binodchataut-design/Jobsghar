@@ -224,6 +224,16 @@ const LEGACY_TONE_MAP: Record<string, IconTone> = {
   danger: 'coral',
 };
 
+export const ICON_TONE_TEXT_CLASS: Record<IconTone, string> = {
+  blue: 'text-[var(--tone-blue-fg)]',
+  cyan: 'text-[var(--tone-cyan-fg)]',
+  amber: 'text-[var(--tone-amber-fg)]',
+  rose: 'text-[var(--tone-rose-fg)]',
+  green: 'text-[var(--tone-green-fg)]',
+  violet: 'text-[var(--tone-violet-fg)]',
+  coral: 'text-[var(--tone-coral-fg)]',
+};
+
 export function resolvePodTone(
   tone?: IconTone | LegacyPodTone | 'teal' | 'indigo' | null
 ): { tone: IconTone; defaultLook: IconLook } {

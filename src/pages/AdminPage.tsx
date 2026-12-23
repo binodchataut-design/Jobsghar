@@ -1747,7 +1747,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         setEditingTender(null);
                         setTenderFormMode('add');
                       }}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-ink text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                     >
                       <Plus className="w-4 h-4" />
                       Add tender
@@ -3092,7 +3092,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   type="button"
                   disabled={busy}
                   onClick={handleSeed}
-                  className="px-4 py-2 rounded-xl bg-[#F5A623] hover:bg-[#E09214] text-ink text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-primary-soft border border-primary-line hover:bg-primary-tint text-primary-text text-xs font-semibold disabled:opacity-50 cursor-pointer"
                 >
                   Seed 8 Sample Jobs &amp; 5 Tenders to Firestore
                 </button>
@@ -3109,7 +3109,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 type="button"
                 disabled={busy}
                 onClick={() => setMigratePhonesConfirmOpen(true)}
-                className="px-4 py-2 rounded-xl bg-[#F0FDF9] border border-[#0F766E]/35 hover:bg-[#CCFBF1] text-[#0F766E] text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-primary-soft border border-primary-line hover:bg-primary-tint text-primary-text text-xs font-semibold disabled:opacity-50 cursor-pointer"
               >
                 Move existing field job phone numbers to private
               </button>

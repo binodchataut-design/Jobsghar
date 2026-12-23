@@ -23,10 +23,12 @@ import {
   Settings,
   ShieldAlert,
   ShieldCheck,
+  Star,
   Store,
   Users,
 } from 'lucide-react';
 import { IconPod } from '../components/ui/icon-pod';
+import { Icon, ICON_SIZE_PX } from '../components/ui/icon';
 import {
   ALL_ICON_LOOKS,
   ALL_ICON_TONES,
@@ -1305,6 +1307,82 @@ export function KaamDemoPage() {
                 <span>जागिर पोस्ट गर्नुहोस्</span>
               </button>
             )}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. Icon Scale Showcase (xs / sm / md / lg + IconPod) */}
+      <section className="space-y-4">
+        <div className="space-y-1">
+          <h2 className="font-heading text-lg font-bold text-primary-dark">
+            ७. Icon Scale (xs / sm / md / lg · strokeWidth 1.75)
+          </h2>
+          <p className="text-xs sm:text-sm text-muted">
+            Fixed 4-step public scale using shared <code>&lt;Icon /&gt;</code> and <code>&lt;IconPod /&gt;</code> on light and midnight surfaces.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Light panel */}
+          <div className="rounded-2xl border border-primary-line bg-surface p-5 space-y-4">
+            <p className="text-xs font-bold uppercase tracking-wide text-muted">Light Surface</p>
+            <div className="flex flex-wrap items-end gap-5">
+              {(['xs', 'sm', 'md', 'lg'] as const).map((sz) => (
+                <div key={sz} className="flex flex-col items-center gap-1.5">
+                  <div className="w-10 h-10 rounded-xl bg-primary-soft border border-primary-line flex items-center justify-center">
+                    <Icon icon={Briefcase} size={sz} tone="blue" />
+                  </div>
+                  <span className="text-[11px] font-semibold text-navy tabular-nums">
+                    {sz} ({ICON_SIZE_PX[sz]}px)
+                  </span>
+                </div>
+              ))}
+              <div className="flex flex-col items-center gap-1.5">
+                <div className="w-10 h-10 rounded-xl bg-[var(--tone-amber-bg)] border border-[var(--tone-amber-fg)]/25 flex items-center justify-center">
+                  <Icon icon={Star} size="sm" tone="amber" filled />
+                </div>
+                <span className="text-[11px] font-semibold text-navy">filled</span>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-end gap-4 pt-2 border-t border-primary-line">
+              {(['xs', 'sm', 'md', 'lg'] as const).map((sz) => (
+                <div key={`pod-light-${sz}`} className="flex flex-col items-center gap-1.5">
+                  <IconPod size={sz} look="soft" tone="blue" icon={ShieldCheck} />
+                  <span className="text-[11px] text-muted">{sz} pod</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Dark panel */}
+          <div className="dark rounded-2xl border border-white/15 bg-midnight p-5 space-y-4 text-white">
+            <p className="text-xs font-bold uppercase tracking-wide text-white/70">Dark / Midnight Surface</p>
+            <div className="flex flex-wrap items-end gap-5">
+              {(['xs', 'sm', 'md', 'lg'] as const).map((sz) => (
+                <div key={`dark-${sz}`} className="flex flex-col items-center gap-1.5">
+                  <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center">
+                    <Icon icon={Briefcase} size={sz} className="text-[#7EB6FF]" />
+                  </div>
+                  <span className="text-[11px] font-semibold text-white/90 tabular-nums">
+                    {sz} ({ICON_SIZE_PX[sz]}px)
+                  </span>
+                </div>
+              ))}
+              <div className="flex flex-col items-center gap-1.5">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center">
+                  <Icon icon={Star} size="sm" className="text-[#FFB830]" filled />
+                </div>
+                <span className="text-[11px] font-semibold text-white/90">filled</span>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-end gap-4 pt-2 border-t border-white/15">
+              {(['xs', 'sm', 'md', 'lg'] as const).map((sz) => (
+                <div key={`pod-dark-${sz}`} className="flex flex-col items-center gap-1.5">
+                  <IconPod size={sz} look="soft" tone="blue" icon={ShieldCheck} />
+                  <span className="text-[11px] text-white/75">{sz} pod</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>

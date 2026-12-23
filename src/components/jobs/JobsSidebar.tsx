@@ -4,6 +4,7 @@ import type { Job } from '../../types/portal';
 import { Link } from '../../lib/router';
 import { SITE_COPY, useSiteLanguage } from '../../lib/i18n';
 import { SectionHeading } from '../SectionHeading';
+import { Icon } from '../ui/icon';
 import { IconPod } from '../ui/icon-pod';
 import { ICON_TONE_META } from '../../lib/iconTones';
 
@@ -47,7 +48,7 @@ export function JobsSidebar({
             <div className="min-w-0 flex-1">
               <p className="font-heading text-sm font-bold text-primary-text group-hover:text-primary flex items-center justify-between gap-2 leading-[1.4]">
                 <span>{copy.sidebarCvTitle}</span>
-                <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} aria-hidden="true" />
+                <Icon icon={ArrowRight} size="sm" className="transition-transform group-hover:translate-x-0.5" />
               </p>
               <p className="text-xs text-muted leading-[1.5] mt-1">{copy.sidebarCvDesc}</p>
             </div>
@@ -72,7 +73,7 @@ export function JobsSidebar({
               <div className="min-w-0 flex-1">
                 <p className="font-heading text-sm font-bold text-ink group-hover:text-primary-text flex items-center justify-between gap-2 leading-[1.4]">
                   <span>{copy.kaamNoticeCta}</span>
-                  <ArrowRight className="w-4 h-4 text-primary-text shrink-0 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={ArrowRight} size="sm" className="text-primary-text transition-transform group-hover:translate-x-0.5" />
                 </p>
                 <p className="text-xs text-muted leading-[1.5] mt-1">{copy.kaamNoticePrompt}</p>
               </div>
@@ -99,7 +100,7 @@ export function JobsSidebar({
               <div className="min-w-0 flex-1">
                 <p className="font-heading text-sm font-bold text-primary-text group-hover:text-primary flex items-center justify-between gap-2 leading-[1.4]">
                   <span>{copy.sidebarCheckCvTitle}</span>
-                  <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={ArrowRight} size="sm" className="transition-transform group-hover:translate-x-0.5" />
                 </p>
                 <p className="text-xs text-muted leading-[1.5] mt-1">{copy.sidebarCheckCvDesc}</p>
               </div>
@@ -122,7 +123,7 @@ export function JobsSidebar({
               <div className="min-w-0 flex-1">
                 <p className="font-heading text-sm font-bold text-primary-text group-hover:text-primary flex items-center justify-between gap-2 leading-[1.4]">
                   <span>{copy.sidebarCheckCvTitle}</span>
-                  <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={ArrowRight} size="sm" className="transition-transform group-hover:translate-x-0.5" />
                 </p>
                 <p className="text-xs text-muted leading-[1.5] mt-1">{copy.sidebarCheckCvDesc}</p>
               </div>
@@ -147,7 +148,7 @@ export function JobsSidebar({
             <div className="min-w-0 flex-1">
               <p className="font-heading text-sm font-bold text-ink group-hover:text-primary-text flex items-center justify-between gap-2 leading-[1.4]">
                 <span>{copy.sidebarPostJobTitle}</span>
-                <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} aria-hidden="true" />
+                <Icon icon={ArrowRight} size="sm" className="transition-transform group-hover:translate-x-0.5" />
               </p>
               <p className="text-xs text-muted leading-[1.5] mt-1">{copy.sidebarPostJobDesc}</p>
             </div>
@@ -172,7 +173,7 @@ export function JobsSidebar({
               <div className="min-w-0 flex-1">
                 <p className="font-heading text-sm font-bold text-ink group-hover:text-primary-text flex items-center justify-between gap-2 leading-[1.4]">
                   <span>{copy.sidebarSkilledTitle}</span>
-                  <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={ArrowRight} size="sm" className="transition-transform group-hover:translate-x-0.5" />
                 </p>
                 <p className="text-xs text-muted leading-[1.5] mt-1">{copy.sidebarSkilledDesc}</p>
               </div>
@@ -217,9 +218,9 @@ export function JobsMobileActionStrip({
         <div className="flex items-stretch gap-2.5 min-w-max">
           <Link
             to="/resume-builder"
-            className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl glass-card text-primary-text text-xs font-semibold whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl glass-card text-primary-text text-xs font-semibold whitespace-nowrap"
           >
-            <FileText className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Icon icon={FileText} size="sm" />
             <span>{copy.sidebarCvTitle}</span>
           </Link>
 
@@ -227,26 +228,26 @@ export function JobsMobileActionStrip({
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl glass-card text-primary-text text-xs font-semibold whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl glass-card text-primary-text text-xs font-semibold whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <FileSearch className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={FileSearch} size="sm" />
               <span>{copy.sidebarCheckCvTitle}</span>
             </button>
           ) : (
             <Link
               to={checkCvTo}
-              className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl glass-card text-primary-text text-xs font-semibold whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl glass-card text-primary-text text-xs font-semibold whitespace-nowrap"
             >
-              <FileSearch className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={FileSearch} size="sm" />
               <span>{copy.sidebarCheckCvTitle}</span>
             </Link>
           )}
 
           <Link
             to="/post-job"
-            className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl glass-card-featured text-ink text-xs font-semibold whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl glass-card-featured text-ink text-xs font-semibold whitespace-nowrap"
           >
-            <Briefcase className="w-4 h-4 text-[var(--tone-amber-fg)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Icon icon={Briefcase} size="sm" tone={ICON_TONE_META.kaam.tone} />
             <span>{copy.sidebarPostJobTitle}</span>
           </Link>
         </div>
@@ -288,7 +289,7 @@ export function JobsBottomTools({
         <SectionHeading
           title={copy.moreToolsHeading}
           icon={Wrench}
-          iconTone={ICON_TONE_META.kaam.tone as unknown as 'cool'}
+          iconTone={ICON_TONE_META.kaam.tone}
           className="mb-4"
         />
 
@@ -312,12 +313,12 @@ export function JobsBottomTools({
             <p className="text-[12.5px] text-muted leading-relaxed line-clamp-2 mt-1">
               {copy.sidebarCvDesc}
             </p>
-            <span className="mt-auto pt-3 inline-flex items-center gap-1 text-[12.5px] font-semibold text-primary dark:text-[#7EB6FF]">
+            <span className="mt-auto pt-3 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-primary dark:text-[#7EB6FF]">
               <span>{copy.toolCreateCvCta}</span>
-              <ArrowRight
-                className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
-                strokeWidth={2}
-                aria-hidden="true"
+              <Icon
+                icon={ArrowRight}
+                size="xs"
+                className="transition-transform duration-150 group-hover:translate-x-0.5"
               />
             </span>
           </Link>
@@ -343,12 +344,12 @@ export function JobsBottomTools({
               <p className="text-[12.5px] text-muted leading-relaxed line-clamp-2 mt-1">
                 {copy.sidebarCheckCvDesc}
               </p>
-              <span className="mt-auto pt-3 inline-flex items-center gap-1 text-[12.5px] font-semibold text-primary dark:text-[#7EB6FF]">
+              <span className="mt-auto pt-3 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-primary dark:text-[#7EB6FF]">
                 <span>{copy.toolCheckMatchCta}</span>
-                <ArrowRight
-                  className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
-                  strokeWidth={2}
-                  aria-hidden="true"
+                <Icon
+                  icon={ArrowRight}
+                  size="xs"
+                  className="transition-transform duration-150 group-hover:translate-x-0.5"
                 />
               </span>
             </button>
@@ -371,12 +372,12 @@ export function JobsBottomTools({
               <p className="text-[12.5px] text-muted leading-relaxed line-clamp-2 mt-1">
                 {copy.sidebarCheckCvDesc}
               </p>
-              <span className="mt-auto pt-3 inline-flex items-center gap-1 text-[12.5px] font-semibold text-primary dark:text-[#7EB6FF]">
+              <span className="mt-auto pt-3 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-primary dark:text-[#7EB6FF]">
                 <span>{copy.toolCheckMatchCta}</span>
-                <ArrowRight
-                  className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
-                  strokeWidth={2}
-                  aria-hidden="true"
+                <Icon
+                  icon={ArrowRight}
+                  size="xs"
+                  className="transition-transform duration-150 group-hover:translate-x-0.5"
                 />
               </span>
             </Link>
@@ -401,12 +402,12 @@ export function JobsBottomTools({
             <p className="text-[12.5px] text-muted leading-relaxed line-clamp-2 mt-1">
               {copy.kaamNoticePrompt}
             </p>
-            <span className="mt-auto pt-3 inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#B84A00] dark:text-[#FFB830]">
+            <span className="mt-auto pt-3 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#B84A00] dark:text-[#FFB830]">
               <span>{copy.toolBrowseKaamCta}</span>
-              <ArrowRight
-                className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
-                strokeWidth={2}
-                aria-hidden="true"
+              <Icon
+                icon={ArrowRight}
+                size="xs"
+                className="transition-transform duration-150 group-hover:translate-x-0.5"
               />
             </span>
           </Link>
@@ -430,12 +431,12 @@ export function JobsBottomTools({
             <p className="text-[12.5px] text-muted leading-relaxed line-clamp-2 mt-1">
               {copy.sidebarPostJobDesc}
             </p>
-            <span className="mt-auto pt-3 inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#B84A00] dark:text-[#FFB830]">
+            <span className="mt-auto pt-3 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#B84A00] dark:text-[#FFB830]">
               <span>{copy.toolPostNowCta}</span>
-              <ArrowRight
-                className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
-                strokeWidth={2}
-                aria-hidden="true"
+              <Icon
+                icon={ArrowRight}
+                size="xs"
+                className="transition-transform duration-150 group-hover:translate-x-0.5"
               />
             </span>
           </Link>

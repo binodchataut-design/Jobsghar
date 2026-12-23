@@ -42,6 +42,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Chip } from '../components/ui/chip';
 import { IconPod } from '../components/ui/icon-pod';
+import { Icon } from '../components/ui/icon';
 import { ICON_TONE_META } from '../lib/iconTones';
 
 const JOBS_BATCH_SIZE = 12; // Easily changeable to 15
@@ -362,7 +363,7 @@ export function JobsPage({
                   {copy.seeMoreJobs} ({formatStatNumber(Math.min(JOBS_BATCH_SIZE, remainingCount), lang)}{' '}
                   {copy.moreRemaining})
                 </span>
-                <ChevronDown className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <Icon icon={ChevronDown} size="sm" />
               </button>
             </div>
           )}
@@ -376,8 +377,8 @@ export function JobsPage({
       <div className={hasRightRailAd ? 'max-w-7xl mx-auto' : 'max-w-5xl mx-auto'}>
         <PageHeader
           compact
-          iconTone={ICON_TONE_META.jobs.tone as unknown as 'cool'}
-          icon={<Briefcase className="w-[22px] h-[22px]" strokeWidth={1.75} aria-hidden="true" />}
+          iconTone={ICON_TONE_META.jobs.tone}
+          icon={<Icon icon={Briefcase} size="lg" />}
           title={copy.title}
           subtitle={JOBS_PAGE_INTRO[lang]}
           className="mb-4"
@@ -399,10 +400,10 @@ export function JobsPage({
             className="relative z-10 flex items-center gap-2"
           >
             <div className="relative flex-1 min-w-0">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted"
-                strokeWidth={1.75}
-                aria-hidden="true"
+              <Icon
+                icon={Search}
+                size="sm"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
               />
               <Input
                 type="text"
@@ -418,7 +419,7 @@ export function JobsPage({
               />
             </div>
             <Button type="submit" size="compact" className="shrink-0">
-              <Search className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={Search} size="sm" />
               <span className="hidden sm:inline">{SITE_COPY[lang].home.searchSrLabel}</span>
             </Button>
           </form>
@@ -433,11 +434,7 @@ export function JobsPage({
                   : 'bg-surface/90 border-primary-line hover:border-primary/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
               }`}
             >
-              <Layers
-                className="w-[15px] h-[15px] text-primary dark:text-[#7EB6FF] shrink-0"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
+              <Icon icon={Layers} size="sm" className="text-primary dark:text-[#7EB6FF]" />
               <select
                 value={category}
                 onChange={(e) => {
@@ -457,11 +454,7 @@ export function JobsPage({
                   </option>
                 ))}
               </select>
-              <ChevronDown
-                className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-muted"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
+              <Icon icon={ChevronDown} size="xs" className="pointer-events-none absolute right-2 text-muted" />
             </div>
 
             {/* District Select */}
@@ -472,11 +465,7 @@ export function JobsPage({
                   : 'bg-surface/90 border-primary-line hover:border-primary/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
               }`}
             >
-              <MapPin
-                className="w-[15px] h-[15px] text-primary dark:text-[#7EB6FF] shrink-0"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
+              <Icon icon={MapPin} size="sm" className="text-primary dark:text-[#7EB6FF]" />
               <select
                 value={location}
                 onChange={(e) => {
@@ -499,11 +488,7 @@ export function JobsPage({
                   </option>
                 ))}
               </select>
-              <ChevronDown
-                className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-muted"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
+              <Icon icon={ChevronDown} size="xs" className="pointer-events-none absolute right-2 text-muted" />
             </div>
 
             {/* Job Type Select */}
@@ -514,11 +499,7 @@ export function JobsPage({
                   : 'bg-surface/90 border-primary-line hover:border-primary/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
               }`}
             >
-              <Clock
-                className="w-[15px] h-[15px] text-[#B84A00] dark:text-[#FFB830] shrink-0"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
+              <Icon icon={Clock} size="sm" className="text-[#B84A00] dark:text-[#FFB830]" />
               <select
                 value={jobType}
                 onChange={(e) => {
@@ -538,11 +519,7 @@ export function JobsPage({
                   </option>
                 ))}
               </select>
-              <ChevronDown
-                className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-muted"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
+              <Icon icon={ChevronDown} size="xs" className="pointer-events-none absolute right-2 text-muted" />
             </div>
 
             {/* Experience Level Select */}
@@ -553,11 +530,7 @@ export function JobsPage({
                   : 'bg-surface/90 border-primary-line hover:border-primary/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
               }`}
             >
-              <Award
-                className="w-[15px] h-[15px] text-primary dark:text-[#7EB6FF] shrink-0"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
+              <Icon icon={Award} size="sm" className="text-primary dark:text-[#7EB6FF]" />
               <select
                 value={experienceLevel}
                 onChange={(e) => {
@@ -577,11 +550,7 @@ export function JobsPage({
                   </option>
                 ))}
               </select>
-              <ChevronDown
-                className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-muted"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
+              <Icon icon={ChevronDown} size="xs" className="pointer-events-none absolute right-2 text-muted" />
             </div>
           </div>
         </div>
@@ -601,7 +570,7 @@ export function JobsPage({
               </Chip>
             ))}
             <Button variant="ghost" size="sm" onClick={handleClear}>
-              <RotateCcw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={RotateCcw} size="sm" />
               <span>{copy.clearFilters}</span>
             </Button>
           </div>

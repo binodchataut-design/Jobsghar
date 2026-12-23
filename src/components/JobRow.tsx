@@ -28,6 +28,7 @@ import { CompanyLogo } from './CompanyLogo';
 import { WhatsAppIcon } from './jobDetail/JobDetailHeader';
 import { useKaamReveal } from '../hooks/useKaamReveal';
 import { useKaamInterest } from '../hooks/useKaamInterest';
+import { Icon } from './ui/icon';
 import { KaamInterestButton } from './kaam/KaamInterestButton';
 
 export function JobRow({
@@ -137,8 +138,8 @@ export function JobRow({
               </p>
 
               {isUrgent && (
-                <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30 whitespace-nowrap shrink-0">
-                  <Zap className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30 whitespace-nowrap shrink-0">
+                  <Icon icon={Zap} size="xs" />
                   <span>{copy.urgentBadge}</span>
                 </span>
               )}
@@ -176,7 +177,7 @@ export function JobRow({
             >
               {placeLabel && (
                 <span className="inline-flex items-center gap-1.5 font-medium text-ink">
-                  <MapPin className="w-[13px] h-[13px] text-muted shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={MapPin} size="xs" className="text-muted" />
                   <span>{placeLabel}</span>
                 </span>
               )}
@@ -184,8 +185,8 @@ export function JobRow({
                 <span className="inline-flex items-center gap-1.5 font-medium text-ink min-w-0 max-w-full">
                   <span className="truncate max-w-[220px]">{job.company}</span>
                   {job.panVerified === true && (
-                    <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold bg-[var(--tone-green-bg)] text-[var(--tone-green-fg)] border border-[var(--tone-green-fg)]/25 whitespace-nowrap shrink-0">
-                      <ShieldCheck className="w-3 h-3 shrink-0" strokeWidth={2} aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold bg-[var(--tone-green-bg)] text-[var(--tone-green-fg)] border border-[var(--tone-green-fg)]/25 whitespace-nowrap shrink-0">
+                      <Icon icon={ShieldCheck} size="xs" />
                       <span>{copy.panVerifiedBadge}</span>
                     </span>
                   )}
@@ -233,7 +234,7 @@ export function JobRow({
                                 lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
                               }`}
                             >
-                              <Phone className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                              <Icon icon={Phone} size="sm" />
                               <span className="truncate">{copy.notTakingCallsNow}</span>
                             </button>
                           ) : revealed?.telHref ? (
@@ -242,7 +243,7 @@ export function JobRow({
                               onClick={(e) => e.stopPropagation()}
                               className="min-w-0 inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[48px] px-3 sm:px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap tabular-nums transition-all focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                             >
-                              <Phone className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                              <Icon icon={Phone} size="sm" />
                               <span className="truncate">{revealed.phone}</span>
                             </a>
                           ) : (
@@ -256,9 +257,9 @@ export function JobRow({
                               className="min-w-0 inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[48px] px-3 sm:px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                             >
                               {loadingChannel === 'call' ? (
-                                <Loader2 className="w-4 h-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                                <Icon icon={Loader2} size="sm" className="animate-spin motion-reduce:animate-none" />
                               ) : (
-                                <Phone className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                                <Icon icon={Phone} size="sm" />
                               )}
                               <span className="truncate">
                                 {loadingChannel === 'call' ? copy.revealingNumber : copy.callBtn}
@@ -289,7 +290,7 @@ export function JobRow({
                               className="min-w-0 inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[48px] px-3 sm:px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-70 text-white text-sm font-semibold whitespace-nowrap transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-700 focus-visible:outline-offset-2"
                             >
                               {loadingChannel === 'whatsapp' ? (
-                                <Loader2 className="w-4 h-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                                <Icon icon={Loader2} size="sm" className="animate-spin motion-reduce:animate-none" />
                               ) : (
                                 <WhatsAppIcon />
                               )}
@@ -398,14 +399,14 @@ export function JobRow({
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-muted min-w-0">
               <span className="font-medium text-ink truncate max-w-full">{job.company}</span>
               {displayLocation && (
-                <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                  <MapPin className="w-3 h-3 text-muted shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <Icon icon={MapPin} size="xs" className="text-muted" />
                   <span>{displayLocation}</span>
                 </span>
               )}
               {jobTypeTag && (
-                <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                  <Clock className="w-3 h-3 text-muted shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <Icon icon={Clock} size="xs" className="text-muted" />
                   <span>{jobTypeTag}</span>
                 </span>
               )}
@@ -425,12 +426,12 @@ export function JobRow({
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-xs tabular-nums">
               {closingUrgent ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold whitespace-nowrap bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30">
-                  <Calendar className="w-[13px] h-[13px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={Calendar} size="xs" />
                   <span>{deadlineText}</span>
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 text-muted whitespace-nowrap">
-                  <Calendar className="w-[13px] h-[13px] text-muted shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={Calendar} size="xs" className="text-muted" />
                   <span>{deadlineText}</span>
                 </span>
               )}

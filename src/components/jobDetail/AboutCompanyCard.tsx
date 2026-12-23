@@ -5,6 +5,7 @@ import { Link } from '../../lib/router';
 import { SITE_COPY, type SiteLanguage } from '../../lib/i18n';
 import { FormattedText } from '../../lib/richText';
 import { CompanyLogo } from '../CompanyLogo';
+import { Icon } from '../ui/icon';
 import { IconPod } from '../ui/icon-pod';
 import { ICON_TONE_META } from '../../lib/iconTones';
 import { RevealSection } from '../MotionPrimitives';
@@ -84,9 +85,9 @@ export function AboutCompanyCard({
               rel="nofollow noopener"
               className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-surface border border-primary-line hover:border-primary active:scale-[0.98] text-xs sm:text-sm font-semibold text-primary-text transition-all shrink-0 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
-              <Globe className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={Globe} size="sm" className="text-primary" />
               <span>{copy.visitWebsite}</span>
-              <ExternalLink className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={ExternalLink} size="sm" />
             </a>
           )}
         </div>
@@ -102,14 +103,10 @@ export function AboutCompanyCard({
                 type="button"
                 aria-expanded={expanded}
                 onClick={() => setExpanded((prev) => !prev)}
-                className="inline-flex items-center gap-1 min-h-[44px] text-sm font-semibold text-primary hover:text-primary-text transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 rounded-md"
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-primary hover:text-primary-text transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 rounded-md"
               >
                 <span>{expanded ? copy.readLess : copy.readMore}</span>
-                {expanded ? (
-                  <ChevronUp className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                ) : (
-                  <ChevronDown className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                )}
+                <Icon icon={expanded ? ChevronUp : ChevronDown} size="sm" />
               </button>
             )}
           </div>
@@ -122,10 +119,10 @@ export function AboutCompanyCard({
               className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-primary hover:text-primary-text transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 rounded-md"
             >
               <span className="link-underline">{copy.moreJobsFromCompany(job.company)}</span>
-              <ArrowRight
-                className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
-                strokeWidth={1.75}
-                aria-hidden="true"
+              <Icon
+                icon={ArrowRight}
+                size="sm"
+                className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
               />
             </Link>
           </div>

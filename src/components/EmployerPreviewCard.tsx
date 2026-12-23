@@ -1,6 +1,7 @@
 import { Building2, CheckCircle2, Clock, MapPin, ShieldCheck } from 'lucide-react';
 import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
 import { IconPod } from './ui/icon-pod';
+import { ICON_TONE_META } from '../lib/iconTones';
 
 /**
  * SSR-safe live employer job-card preview shown in the Home "Post a job for free" section.
@@ -30,7 +31,7 @@ export function EmployerPreviewCard() {
         {/* Mock published job card */}
         <div className="p-4 sm:p-5 space-y-3.5">
           <div className="flex items-start gap-3">
-            <IconPod size="md" tone="energy" icon={Building2} />
+            <IconPod size="md" look="soft" tone={ICON_TONE_META.private.tone} icon={Building2} />
             <div className="min-w-0 flex-1">
               <p className="font-heading text-[15px] font-semibold text-ink leading-snug">
                 {preview.jobTitle}

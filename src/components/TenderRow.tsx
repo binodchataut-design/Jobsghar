@@ -11,6 +11,7 @@ import {
 } from '../lib/i18n';
 import { TenderSectorIcon } from '../lib/domainIcons';
 import { getTenderSectorBadgeTone } from './IconBadge';
+import { Icon } from './ui/icon';
 import { IconPod } from './ui/icon-pod';
 import { ICON_TONE_META, resolvePodTone } from '../lib/iconTones';
 
@@ -48,8 +49,8 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
                 <span>{translateTenderSector(tender.sector, lang)}</span>
               </span>
               <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5 text-primary-text shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5">
+                <Icon icon={MapPin} size="xs" className="text-primary-text" />
                 <span>{translateLocation(tender.location, lang)}</span>
               </span>
               {tender.noticeNumber && (
@@ -67,7 +68,7 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
             </h3>
 
             <p className="inline-flex items-center gap-1.5 text-sm text-primary-text font-medium">
-              <Building2 className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={Building2} size="sm" />
               <span>{tender.organization}</span>
             </p>
           </div>
@@ -113,12 +114,12 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
             </p>
           </div>
 
-          <span className="hidden lg:inline-flex items-center gap-1 text-xs font-semibold text-primary-text">
+          <span className="hidden lg:inline-flex items-center gap-1.5 text-xs font-semibold text-primary-text">
             <span className="link-underline">{copy.viewNotice}</span>
-            <ArrowRight
-              className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
-              strokeWidth={1.75}
-              aria-hidden="true"
+            <Icon
+              icon={ArrowRight}
+              size="sm"
+              className="transition-transform duration-200 group-hover:translate-x-1"
             />
           </span>
         </div>

@@ -59,7 +59,8 @@ export function BrowseBySectorLinks({
       <SectionHeading
         title={headingTitle}
         icon={LayoutGrid}
-        iconTone={ICON_TONE_META.browse.tone as unknown as 'cool'}
+        iconTone={ICON_TONE_META.browse.tone}
+        look="glass"
         viewAllTo={viewAllTo}
         viewAllLabel={viewAllLabel}
         className="mb-4"

@@ -18,6 +18,7 @@ import { PageHeader } from '../components/PageHeader.tsx';
 import { LazyIllustration } from '../components/LazyIllustration.tsx';
 import { RevealGridItem } from '../components/MotionPrimitives.tsx';
 import { IconPod } from '../components/ui/icon-pod.tsx';
+import { Icon } from '../components/ui/icon.tsx';
 import { ICON_TONE_META } from '../lib/iconTones.ts';
 
 export function BlogListPage({
@@ -104,13 +105,13 @@ export function BlogListPage({
         <Link to="/" className="hover:text-primary-text transition-colors">
           {common.home}
         </Link>
-        <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <Icon icon={ChevronRight} size="sm" />
         {activeCategory ? (
           <>
             <Link to="/blog" className="hover:text-primary-text transition-colors">
               {common.blog}
             </Link>
-            <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Icon icon={ChevronRight} size="sm" />
             <span className="font-medium text-primary-text">{activeCategoryLabel}</span>
           </>
         ) : (
@@ -119,8 +120,8 @@ export function BlogListPage({
       </nav>
 
       <PageHeader
-        icon={<BookOpen className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
-        iconTone={ICON_TONE_META.guides.tone as unknown as 'cool'}
+        icon={<Icon icon={BookOpen} size="lg" />}
+        iconTone={ICON_TONE_META.guides.tone}
         tagline={copy.missionTaglineCareer}
         title={
           activeCategory
@@ -246,12 +247,8 @@ export function BlogListPage({
                             >
                               {catLabel}
                             </Link>
-                            <span className="inline-flex items-center gap-1 tabular-nums">
-                              <Clock
-                                className="w-4 h-4 text-primary dark:text-[#7EB6FF]"
-                                strokeWidth={1.75}
-                                aria-hidden="true"
-                              />
+                            <span className="inline-flex items-center gap-1.5 tabular-nums">
+                              <Icon icon={Clock} size="sm" className="text-primary dark:text-[#7EB6FF]" />
                               {formatStatNumber(readingMin, lang)} {common.minRead}
                             </span>
                           </div>
@@ -272,22 +269,18 @@ export function BlogListPage({
 
                         <div className="pt-3 border-t border-primary-line flex items-center justify-between text-[13px] text-muted">
                           <span className="inline-flex items-center gap-1.5 tabular-nums">
-                            <Calendar
-                              className="w-4 h-4 text-primary dark:text-[#7EB6FF]"
-                              strokeWidth={1.75}
-                              aria-hidden="true"
-                            />
+                            <Icon icon={Calendar} size="sm" className="text-primary dark:text-[#7EB6FF]" />
                             {formatLocalizedDate(post.publishedAt, lang)}
                           </span>
                           <Link
                             to={`/blog/${post.slug}`}
-                            className="inline-flex items-center gap-1 font-semibold text-primary-text hover:text-primary dark:hover:text-[#A5CEFF]"
+                            className="inline-flex items-center gap-1.5 font-semibold text-primary-text hover:text-primary dark:hover:text-[#A5CEFF]"
                           >
                             <span className="link-underline">{copy.readGuide}</span>
-                            <ArrowRight
-                              className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5"
-                              strokeWidth={1.75}
-                              aria-hidden="true"
+                            <Icon
+                              icon={ArrowRight}
+                              size="sm"
+                              className="transition-transform duration-150 group-hover:translate-x-0.5"
                             />
                           </Link>
                         </div>
