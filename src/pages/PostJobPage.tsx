@@ -42,6 +42,7 @@ import { trackPostJobSubmitted } from '../lib/analytics';
 import { PageHeader } from '../components/PageHeader';
 import { AnimatedCheckBadge, SlideInBlock } from '../components/MotionPrimitives';
 import { LazyIllustration } from '../components/LazyIllustration';
+import { Icon } from '../components/ui/icon';
 import { IconPod } from '../components/ui/icon-pod';
 import { ICON_TONE_META } from '../lib/iconTones';
 
@@ -573,7 +574,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
           <SlideInBlock delay={0.16} className="pt-2 flex flex-wrap items-center justify-center gap-3">
             <Link to="/jobs" className="btn-primary">
               <span>{copy.browseLiveJobs}</span>
-              <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={ArrowRight} size="sm" />
             </Link>
             {recentCount < MAX_SUBMISSIONS_PER_HOUR && (
               <button type="button" onClick={resetForAnother} className="btn-secondary">
@@ -601,7 +602,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
       <div className="page-container py-10 sm:py-14">
         <div className="max-w-4xl mx-auto space-y-7">
           <PageHeader
-            icon={<Briefcase className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
+            icon={<Icon icon={Briefcase} size="lg" className="!text-current" />}
             iconTone={ICON_TONE_META.post.tone}
             tagline={copy.missionTaglineTeam}
             title={copy.chooserTitle}
@@ -644,7 +645,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
 
               <div className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-primary-dark text-white text-sm font-semibold self-start group-hover:bg-primary transition-colors">
                 <span>{copy.officeCardCta}</span>
-                <ArrowRight className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+                <Icon icon={ArrowRight} size="sm" />
               </div>
             </button>
 
@@ -677,7 +678,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
 
               <div className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold self-start group-hover:bg-primary-dark transition-colors">
                 <span>{copy.fieldCardCta}</span>
-                <ArrowRight className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+                <Icon icon={ArrowRight} size="sm" />
               </div>
             </Link>
           </div>
@@ -691,7 +692,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Header & Free Note */}
         <PageHeader
-          icon={<Briefcase className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />}
+          icon={<Icon icon={Briefcase} size="lg" className="!text-current" />}
           iconTone={ICON_TONE_META.post.tone}
           tagline={copy.missionTaglineTeam}
           title={copy.title}
@@ -705,7 +706,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                 to="/post-job"
                 className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl bg-surface border border-primary-line text-xs font-semibold text-primary-text hover:border-primary transition-colors"
               >
-                <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
+                <Icon icon={ArrowLeft} size="xs" />
                 <span>{copy.backToJobType}</span>
               </Link>
             </div>
@@ -852,7 +853,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                     }}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface border border-primary-line text-xs font-medium text-rose-600 hover:bg-rose-50 dark:bg-rose-950/60 cursor-pointer self-start sm:self-center shrink-0"
                   >
-                    <Trash2 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                    <Icon icon={Trash2} size="sm" tone="rose" />
                     {copy.removeLogo}
                   </button>
                 )}
@@ -860,7 +861,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
 
               <div className="flex flex-wrap items-center gap-3">
                 <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface border border-primary-line hover:border-primary-hover text-sm font-medium text-primary-text cursor-pointer active:scale-[0.98] transition-all">
-                  <Upload className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={Upload} size="sm" tone="blue" />
                   <span>{processingLogo ? copy.resizingLogo : copy.chooseLogo}</span>
                   <input
                     type="file"
@@ -1382,7 +1383,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                   title={copy.newMathQuestionTitle}
                   className="p-2.5 rounded-xl bg-surface border border-primary-line hover:border-primary-hover text-muted hover:text-primary-text active:scale-[0.98] transition-all cursor-pointer"
                 >
-                  <RefreshCw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={RefreshCw} size="sm" />
                 </button>
               </div>
             </div>

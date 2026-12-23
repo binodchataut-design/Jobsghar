@@ -60,7 +60,7 @@ export function BlogArticleActions({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-2.5">
           <div className="flex items-center gap-1.5 text-sm font-semibold text-ink">
-            <Icon icon={Share2} size="sm" className="text-primary dark:text-[#7EB6FF]" />
+            <Icon icon={Share2} size="sm" tone="cyan" />
             <span>{copy.shareThisGuide}</span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -100,9 +100,9 @@ export function BlogArticleActions({
               className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint active:scale-[0.98] text-primary-text text-xs sm:text-sm font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               {copied ? (
-                <Icon icon={Check} size="sm" className="text-emerald-700 dark:text-emerald-400" />
+                <Icon icon={Check} size="sm" tone="green" />
               ) : (
-                <Icon icon={Copy} size="sm" />
+                <Icon icon={Copy} size="sm" tone="cyan" />
               )}
               <span>{copied ? common.linkCopied : common.copyLink}</span>
             </button>
@@ -127,7 +127,7 @@ export function BlogArticleActions({
             aria-live="polite"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-800 dark:text-emerald-300"
           >
-            <Icon icon={Check} size="sm" />
+            <Icon icon={Check} size="sm" tone="green" />
             <span>{copy.helpfulThanks}</span>
           </p>
         ) : (
@@ -138,7 +138,7 @@ export function BlogArticleActions({
               aria-pressed={helpful === 'yes'}
               className="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[76px] px-3.5 py-2 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft hover:border-primary/50 text-primary-text text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
-              <Icon icon={ThumbsUp} size="sm" />
+              <Icon icon={ThumbsUp} size="sm" tone="green" />
               <span>{copy.helpfulYes}</span>
             </button>
             <button
@@ -147,7 +147,7 @@ export function BlogArticleActions({
               aria-pressed={helpful === 'no'}
               className="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[76px] px-3.5 py-2 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft hover:border-primary/50 text-muted hover:text-primary-text text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
-              <Icon icon={ThumbsDown} size="sm" />
+              <Icon icon={ThumbsDown} size="sm" tone="rose" />
               <span>{copy.helpfulNo}</span>
             </button>
           </div>

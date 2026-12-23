@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, type LucideIcon } from 'lucide-react';
 import { Link } from '../lib/router';
+import { Icon } from './ui/icon';
 import { IconPod } from './ui/icon-pod';
 import type { IconLook, IconTone } from '../lib/iconTones';
 
@@ -15,7 +16,7 @@ export const SECTION_VIEW_ALL_CLASS =
 export function SectionHeading({
   title,
   subtitle,
-  icon: Icon,
+  icon: HeadingIcon,
   iconTone = 'blue',
   look = 'soft',
   viewAllTo,
@@ -73,13 +74,13 @@ export function SectionHeading({
     <div ref={ref} className={className}>
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          {Icon && (
+          {HeadingIcon && (
             <IconPod
               size="md"
               look={look}
               tone={iconTone}
               className="!h-8 !w-8 !rounded-[10px] [&>svg]:!h-4 [&>svg]:!w-4"
-              icon={Icon}
+              icon={HeadingIcon}
             />
           )}
           <div className="min-w-0">
@@ -99,17 +100,17 @@ export function SectionHeading({
         {viewAllTo && viewAllLabel && (
           <Link to={viewAllTo} className={`${SECTION_VIEW_ALL_CLASS} ${langClass}`}>
             <span>{viewAllLabel}</span>
-            <ArrowRight
-              className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
-              strokeWidth={2}
-              aria-hidden="true"
+            <Icon
+              icon={ArrowRight}
+              size="xs"
+              className="transition-transform duration-200 group-hover:translate-x-1"
             />
           </Link>
         )}
       </div>
 
       {subtitle && (
-        <p className={`${SECTION_SUBTITLE_CLASS} ${Icon ? 'pl-[42px]' : ''} ${langClass}`}>
+        <p className={`${SECTION_SUBTITLE_CLASS} ${HeadingIcon ? 'pl-[42px]' : ''} ${langClass}`}>
           {subtitle}
         </p>
       )}

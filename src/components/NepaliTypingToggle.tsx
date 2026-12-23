@@ -1,5 +1,6 @@
 import { Languages } from 'lucide-react';
 import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
+import { Icon } from './ui/icon';
 
 export function NepaliTypingToggle({
   enabled,
@@ -23,7 +24,7 @@ export function NepaliTypingToggle({
           : 'bg-surface border-primary-line text-ink hover:bg-primary-soft hover:border-primary'
       }`}
     >
-      <Languages className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+      <Icon icon={Languages} size="md" tone="blue" />
       <span>{common.nepaliTypingLabel}</span>
       <span
         className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${

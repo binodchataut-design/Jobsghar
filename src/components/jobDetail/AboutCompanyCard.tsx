@@ -85,7 +85,7 @@ export function AboutCompanyCard({
               rel="nofollow noopener"
               className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-surface border border-primary-line hover:border-primary active:scale-[0.98] text-xs sm:text-sm font-semibold text-primary-text transition-all shrink-0 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
-              <Icon icon={Globe} size="sm" className="text-primary" />
+              <Icon icon={Globe} size="sm" tone="cyan" />
               <span>{copy.visitWebsite}</span>
               <Icon icon={ExternalLink} size="sm" />
             </a>

@@ -659,7 +659,7 @@ export function CvMatchModal({
         >
           {/* Privacy Assurance Banner */}
           <div className="rounded-xl bg-[#EAF3FC] border border-[#C5DDF7] px-3.5 py-2.5 flex items-center gap-2.5 text-xs sm:text-sm text-primary-text leading-[1.5]">
-            <Icon icon={ShieldCheck} size="sm" className="text-[#16A34A]" />
+            <Icon icon={ShieldCheck} size="sm" tone="green" />
             <span className="font-medium">{copy.popupBrowserPrivacy}</span>
           </div>
 
@@ -1005,7 +1005,7 @@ export function CvMatchModal({
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="font-heading text-sm font-bold text-ink flex items-center gap-1.5 leading-[1.4]">
-                        <Icon icon={CheckCircle2} size="sm" className="text-[#16A34A]" />
+                        <Icon icon={CheckCircle2} size="sm" tone="green" />
                         <span>{copy.popupMatchesHeading}</span>
                       </h3>
                       <span className="text-xs font-semibold text-muted tabular-nums">
@@ -1020,7 +1020,7 @@ export function CvMatchModal({
                             key={`matched-${item}`}
                             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium leading-[1.4]"
                           >
-                            <Icon icon={CheckCircle2} size="xs" className="text-emerald-600" />
+                            <Icon icon={CheckCircle2} size="xs" tone="green" />
                             <span className="break-words">{item}</span>
                           </span>
                         ))}
@@ -1050,7 +1050,7 @@ export function CvMatchModal({
                   <div className="pt-3 border-t border-[#EEF4FB] space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="font-heading text-sm font-bold text-ink flex items-center gap-1.5 leading-[1.4]">
-                        <Icon icon={AlertTriangle} size="sm" className="text-[#D97706]" />
+                        <Icon icon={AlertTriangle} size="sm" tone="amber" />
                         <span>{copy.popupMissingHeading}</span>
                       </h3>
                       <span className="text-xs font-semibold text-muted tabular-nums">
@@ -1065,7 +1065,7 @@ export function CvMatchModal({
                             key={`missing-${item}`}
                             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-950 text-xs font-medium leading-[1.4]"
                           >
-                            <Icon icon={AlertTriangle} size="xs" className="text-amber-600" />
+                            <Icon icon={AlertTriangle} size="xs" tone="amber" />
                             <span className="break-words">{item}</span>
                           </span>
                         ))}
@@ -1098,7 +1098,7 @@ export function CvMatchModal({
                 <section className="rounded-2xl border border-primary-line bg-surface p-4 sm:p-5 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="font-heading text-sm sm:text-base font-bold text-primary-text flex items-center gap-2 leading-[1.4]">
-                      <Icon icon={Sparkles} size="sm" className="text-[#F5A623]" />
+                      <Icon icon={Sparkles} size="sm" tone="amber" />
                       <span>{copy.popupHowToImprove}</span>
                     </h3>
                   </div>
@@ -1179,9 +1179,9 @@ export function CvMatchModal({
                         }`}
                       >
                         {isPass ? (
-                          <Icon icon={CheckCircle2} size="sm" className="text-emerald-600 mt-0.5" />
+                          <Icon icon={CheckCircle2} size="sm" tone="green" className="mt-0.5" />
                         ) : (
-                          <Icon icon={AlertTriangle} size="sm" className="text-amber-600 mt-0.5" />
+                          <Icon icon={AlertTriangle} size="sm" tone="amber" className="mt-0.5" />
                         )}
                         <div className="min-w-0">
                           <p className="font-semibold text-ink">{item.label}</p>
@@ -1198,7 +1198,7 @@ export function CvMatchModal({
                 <section className="rounded-2xl border border-primary-line bg-surface p-4 sm:p-5 space-y-3">
                   <div>
                     <h3 className="font-heading text-sm sm:text-base font-bold text-ink flex items-center gap-2 leading-[1.4]">
-                      <Icon icon={Briefcase} size="sm" className="text-primary" />
+                      <Icon icon={Briefcase} size="sm" tone="blue" />
                       <span>{copy.popupBestJobsTitle}</span>
                     </h3>
                     {session.topMatches.length > 0 && (

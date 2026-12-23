@@ -150,12 +150,12 @@ export function BlogSidebar({
                     </p>
                     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
                       <span className="inline-flex items-center gap-1.5 min-w-0 truncate max-w-full">
-                        <Icon icon={Building2} size="xs" className="text-primary dark:text-[#7EB6FF]" />
+                        <Icon icon={Building2} size="sm" tone="blue" />
                         <span className="truncate">{job.company}</span>
                       </span>
                       {job.deadline && (
                         <span className="inline-flex items-center gap-1.5 tabular-nums shrink-0">
-                          <Icon icon={Calendar} size="xs" className="text-primary dark:text-[#7EB6FF]" />
+                          <Icon icon={Calendar} size="sm" tone="amber" />
                           <span>
                             {copy.sidebarJobDeadlinePrefix} {formatLocalizedDate(job.deadline, lang)}
                           </span>
@@ -205,7 +205,7 @@ export function BlogSidebar({
           className="glass-card rounded-2xl p-5 space-y-3"
         >
           <div className="flex items-center gap-1.5">
-            <Icon icon={List} size="sm" className="text-primary dark:text-[#7EB6FF]" />
+            <Icon icon={List} size="sm" tone="blue" />
             <h2 className="font-heading text-sm font-bold text-navy dark:text-[#F1F5FF] leading-[1.4]">
               {copy.tocTitle}
             </h2>

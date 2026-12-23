@@ -104,7 +104,7 @@ export function TenderDetailPage({
           <header className="space-y-4 pb-6 border-b border-primary-line">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-primary">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
                   <TenderSectorIcon sector={tender.sector} size={16} />
                   <span>{translateTenderSector(tender.sector, lang)}</span>
                 </span>
@@ -141,11 +141,11 @@ export function TenderDetailPage({
 
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink">
               <span className="inline-flex items-center gap-2 font-medium">
-                <Icon icon={Building2} size="sm" className="text-primary" />
+                <Icon icon={Building2} size="sm" tone="blue" />
                 {tender.organization}
               </span>
               <span className="inline-flex items-center gap-1.5 text-muted">
-                <Icon icon={MapPin} size="sm" className="text-primary" />
+                <Icon icon={MapPin} size="sm" tone="cyan" />
                 {translateLocation(tender.location, lang)}, {common.nepal}
               </span>
             </div>
@@ -154,21 +154,21 @@ export function TenderDetailPage({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div className="rounded-2xl bg-primary-soft border border-primary-line p-4 space-y-1 tabular-nums">
                 <p className="text-xs font-medium text-muted flex items-center gap-1.5">
-                  <Icon icon={Calendar} size="sm" className="text-primary" />
+                  <Icon icon={Calendar} size="sm" tone="blue" />
                   {copy.publishedDate}
                 </p>
                 <p className="text-sm font-semibold text-ink">{pub.primary}</p>
-                {pub.secondary && <p className="text-xs text-primary">({pub.secondary})</p>}
+                {pub.secondary && <p className="text-xs text-muted">({pub.secondary})</p>}
               </div>
 
               <div className="rounded-2xl bg-primary-soft border border-primary-line p-4 space-y-1 tabular-nums">
-                <p className="text-xs font-medium text-primary-text flex items-center gap-1.5">
-                  <Icon icon={Calendar} size="sm" className="text-primary-text" />
+                <p className="text-xs font-medium text-muted flex items-center gap-1.5">
+                  <Icon icon={Calendar} size="sm" tone="amber" />
                   {copy.closingDate}
                 </p>
-                <p className="text-sm font-bold text-primary-text">{close.primary}</p>
+                <p className="text-sm font-bold text-ink">{close.primary}</p>
                 {close.secondary && (
-                  <p className="text-xs font-medium text-primary-text/85">({close.secondary})</p>
+                  <p className="text-xs font-medium text-muted">({close.secondary})</p>
                 )}
               </div>
             </div>
@@ -277,7 +277,7 @@ export function TenderDetailPage({
 
           <footer className="pt-4 border-t border-primary-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-center gap-2 text-sm font-medium text-muted">
-              <Icon icon={Share2} size="sm" className="text-primary" />
+              <Icon icon={Share2} size="sm" tone="cyan" />
               <span>{copy.shareThisNotice}</span>
             </div>
 
@@ -304,7 +304,7 @@ export function TenderDetailPage({
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint active:scale-[0.98] text-primary-text text-xs font-semibold transition-all cursor-pointer"
               >
                 {copied ? (
-                  <Icon icon={Check} size="sm" className="text-emerald-700" />
+                  <Icon icon={Check} size="sm" tone="green" />
                 ) : (
                   <Icon icon={Copy} size="sm" />
                 )}

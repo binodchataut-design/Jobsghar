@@ -249,9 +249,9 @@ export function JobStickyBars({
                   className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-surface border border-primary-line text-primary-text text-sm font-semibold shrink-0 cursor-pointer"
                 >
                   {copied ? (
-                    <Icon icon={Check} size="sm" className="text-emerald-700" />
+                    <Icon icon={Check} size="sm" tone="green" />
                   ) : (
-                    <Icon icon={Share2} size="sm" />
+                    <Icon icon={Share2} size="sm" tone="cyan" />
                   )}
                 </button>
               </>
@@ -364,9 +364,9 @@ export function JobStickyBars({
                   className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-surface border border-primary-line text-primary-text text-sm font-semibold shrink-0 cursor-pointer"
                 >
                   {copied ? (
-                    <Icon icon={Check} size="sm" className="text-emerald-700" />
+                    <Icon icon={Check} size="sm" tone="green" />
                   ) : (
-                    <Icon icon={Share2} size="sm" />
+                    <Icon icon={Share2} size="sm" tone="cyan" />
                   )}
                 </button>
               </>
@@ -408,9 +408,9 @@ export function JobStickyBars({
                 className="btn-secondary shrink-0"
               >
                 {copied ? (
-                  <Icon icon={Check} size="sm" className="text-emerald-700" />
+                  <Icon icon={Check} size="sm" tone="green" />
                 ) : (
-                  <Icon icon={Share2} size="sm" />
+                  <Icon icon={Share2} size="sm" tone="cyan" />
                 )}
                 <span>{copied ? common.linkCopied : copy.mobileShareBtn}</span>
               </button>

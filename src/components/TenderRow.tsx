@@ -13,7 +13,7 @@ import { TenderSectorIcon } from '../lib/domainIcons';
 import { getTenderSectorBadgeTone } from './IconBadge';
 import { Icon } from './ui/icon';
 import { IconPod } from './ui/icon-pod';
-import { ICON_TONE_META, resolvePodTone } from '../lib/iconTones';
+import { resolvePodTone } from '../lib/iconTones';
 
 export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string }) {
   const { lang } = useSiteLanguage();
@@ -44,13 +44,13 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
 
           <div className="space-y-2 min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
-              <span className="inline-flex items-center gap-1.5 font-medium text-primary-text">
+              <span className="inline-flex items-center gap-1.5 font-medium text-muted">
                 <TenderSectorIcon sector={tender.sector} size={16} className="sm:hidden" />
                 <span>{translateTenderSector(tender.sector, lang)}</span>
               </span>
               <span aria-hidden="true">·</span>
               <span className="inline-flex items-center gap-1.5">
-                <Icon icon={MapPin} size="xs" className="text-primary-text" />
+                <Icon icon={MapPin} size="sm" tone="cyan" />
                 <span>{translateLocation(tender.location, lang)}</span>
               </span>
               {tender.noticeNumber && (
@@ -67,9 +67,9 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
               {tender.title}
             </h3>
 
-            <p className="inline-flex items-center gap-1.5 text-sm text-primary-text font-medium">
-              <Icon icon={Building2} size="sm" />
-              <span>{tender.organization}</span>
+            <p className="inline-flex items-center gap-1.5 text-sm text-muted font-medium">
+              <Icon icon={Building2} size="sm" tone="blue" />
+              <span className="text-ink">{tender.organization}</span>
             </p>
           </div>
         </div>
@@ -98,17 +98,12 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
               {pub.secondary ? <span className="text-muted"> ({pub.secondary})</span> : null}
             </p>
             <p className="inline-flex items-center gap-1.5 text-muted">
-              <IconPod
-                size="xs"
-                look="soft"
-                tone={closingSoon ? ICON_TONE_META.deadline.tone : ICON_TONE_META.jobs.tone}
-                icon={Calendar}
-              />
+              <Icon icon={Calendar} size="sm" tone="amber" />
               <span>
                 {copy.closing}{' '}
-                <span className="text-primary-text font-semibold">{close.primary}</span>
+                <span className="text-ink font-semibold">{close.primary}</span>
                 {close.secondary ? (
-                  <span className="text-primary-text font-medium"> ({close.secondary})</span>
+                  <span className="text-muted font-medium"> ({close.secondary})</span>
                 ) : null}
               </span>
             </p>

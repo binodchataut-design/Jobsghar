@@ -248,7 +248,7 @@ export function BlogListPage({
                               {catLabel}
                             </Link>
                             <span className="inline-flex items-center gap-1.5 tabular-nums">
-                              <Icon icon={Clock} size="sm" className="text-primary dark:text-[#7EB6FF]" />
+                              <Icon icon={Clock} size="sm" tone="blue" />
                               {formatStatNumber(readingMin, lang)} {common.minRead}
                             </span>
                           </div>
@@ -269,7 +269,7 @@ export function BlogListPage({
 
                         <div className="pt-3 border-t border-primary-line flex items-center justify-between text-[13px] text-muted">
                           <span className="inline-flex items-center gap-1.5 tabular-nums">
-                            <Icon icon={Calendar} size="sm" className="text-primary dark:text-[#7EB6FF]" />
+                            <Icon icon={Calendar} size="sm" tone="amber" />
                             {formatLocalizedDate(post.publishedAt, lang)}
                           </span>
                           <Link

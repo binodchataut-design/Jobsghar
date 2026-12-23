@@ -2,6 +2,7 @@ import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { X } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { Icon } from './icon';
 
 const chipVariants = cva(
   'inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border px-3.5 py-2 text-xs sm:text-sm font-medium whitespace-nowrap cursor-pointer transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50',
@@ -57,10 +58,10 @@ const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
           <span className="text-xs text-muted tabular-nums">({count})</span>
         )}
         {removable && (
-          <X
-            className="w-4 h-4 shrink-0 text-primary-text"
-            strokeWidth={1.75}
-            aria-hidden="true"
+          <Icon
+            icon={X}
+            size="sm"
+            className={isSelected ? 'text-on-primary' : 'text-primary-text'}
           />
         )}
       </button>

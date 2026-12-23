@@ -41,6 +41,7 @@ import { DhakaPatternOverlay } from '../DhakaPattern';
 import { Icon } from '../ui/icon';
 import { IconPod } from '../ui/icon-pod';
 import { ICON_TONE_META, type IconTone } from '../../lib/iconTones';
+import { getJobCategoryTone } from '../../lib/domainIcons';
 import { trackJobApplyClick, trackJobShareClick } from '../../lib/analytics';
 
 export function WhatsAppIcon() {
@@ -93,27 +94,28 @@ function getCategoryPillSpec(category: JobCategory): {
   Icon: LucideIcon;
   tone: IconTone;
 } {
+  const tone = getJobCategoryTone(category);
   switch (category) {
     case 'IT':
-      return { Icon: Code2, tone: 'violet' };
+      return { Icon: Code2, tone };
     case 'Banking & Finance':
-      return { Icon: Landmark, tone: 'blue' };
+      return { Icon: Landmark, tone };
     case 'NGO/INGO':
-      return { Icon: Globe, tone: 'cyan' };
+      return { Icon: Globe, tone };
     case 'Government':
-      return { Icon: Building2, tone: 'blue' };
+      return { Icon: Building2, tone };
     case 'Health':
-      return { Icon: Stethoscope, tone: 'cyan' };
+      return { Icon: Stethoscope, tone };
     case 'Education':
-      return { Icon: GraduationCap, tone: 'blue' };
+      return { Icon: GraduationCap, tone };
     case 'Engineering':
-      return { Icon: HardHat, tone: 'violet' };
+      return { Icon: HardHat, tone };
     case 'Hospitality':
-      return { Icon: Utensils, tone: 'amber' };
+      return { Icon: Utensils, tone };
     case 'Sales & Marketing':
-      return { Icon: TrendingUp, tone: 'rose' };
+      return { Icon: TrendingUp, tone };
     default:
-      return { Icon: Briefcase, tone: 'blue' };
+      return { Icon: Briefcase, tone };
   }
 }
 
@@ -240,9 +242,9 @@ export function JobDetailHeader({
       ? 'bg-[linear-gradient(90deg,#FE8F17_0%,#FF6B00_100%)]'
       : 'bg-primary';
   const countdownTextClass = expired
-    ? 'text-rose-700 dark:text-rose-300'
+    ? 'text-[var(--tone-rose-fg)]'
     : daysLeft <= 7
-      ? 'text-[#B84A00] dark:text-[#FFB830]'
+      ? 'text-[var(--tone-amber-fg)]'
       : 'text-muted';
 
   const { Icon: CatIcon, tone: catTone } = getCategoryPillSpec(job.category);
@@ -306,7 +308,7 @@ export function JobDetailHeader({
                       </p>
                       {isKaam && job.panVerified === true && (
                         <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[var(--tone-green-bg)] text-[var(--tone-green-fg)] border border-[var(--tone-green-fg)]/25 whitespace-nowrap shrink-0">
-                          <Icon icon={ShieldCheck} size="xs" />
+                          <Icon icon={ShieldCheck} size="xs" tone="green" />
                           <span>{copy.panVerifiedBadge}</span>
                         </span>
                       )}
@@ -320,7 +322,7 @@ export function JobDetailHeader({
             <div className="flex flex-wrap items-center gap-2 pt-0.5">
               {isSkilledFieldJob(job) && !expired && isSkilledFieldUrgent(job) && (
                 <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30 whitespace-nowrap">
-                  <Icon icon={Zap} size="xs" />
+                  <Icon icon={Zap} size="xs" tone="amber" />
                   <span>{copy.startNowBadge}</span>
                 </span>
               )}
@@ -420,9 +422,9 @@ export function JobDetailHeader({
                 label: copy.factJobType,
                 value: translatedJobType,
                 Icon: Clock,
-                tone: ICON_TONE_META.jobs.tone,
+                tone: 'violet',
                 look: 'soft',
-                duotone: ICON_TONE_META.jobs.duotone,
+                duotone: true,
               });
             }
             if (expValue && expValue !== 'Not specified') {
@@ -430,9 +432,9 @@ export function JobDetailHeader({
                 label: copy.factExperience,
                 value: expValue,
                 Icon: Award,
-                tone: ICON_TONE_META.experience.tone,
+                tone: 'amber',
                 look: 'soft',
-                duotone: ICON_TONE_META.experience.duotone,
+                duotone: true,
               });
             }
             if (openings && openings !== 'Not specified') {
@@ -510,7 +512,7 @@ export function JobDetailHeader({
                           lang === 'ne' ? 'leading-[1.4]' : ''
                         }`}
                       >
-                        <Icon icon={Check} size="xs" className="text-primary dark:text-[#7EB6FF]" />
+                        <Icon icon={Check} size="xs" tone="green" />
                         <span>{benefitLabels[key][lang]}</span>
                       </span>
                     ))}
@@ -624,8 +626,9 @@ export function JobDetailHeader({
                 <Icon
                   icon={Bookmark}
                   size="sm"
+                  tone={saved ? undefined : 'violet'}
                   filled={saved}
-                  className={saved ? 'text-on-primary' : 'text-primary dark:text-[#7EB6FF]'}
+                  className={saved ? 'text-on-primary' : undefined}
                 />
                 <span>{saved ? copy.savedJob : copy.saveJob}</span>
               </button>
@@ -637,16 +640,16 @@ export function JobDetailHeader({
                   aria-haspopup="menu"
                   aria-controls={shareMenuId}
                   onClick={handleShareButtonClick}
-                  className="w-full inline-flex items-center justify-center gap-1.5 min-h-[44px] h-10 px-3.5 rounded-xl border bg-primary-soft border-primary-line text-primary dark:text-[#7EB6FF] hover:bg-primary-soft hover:border-[rgba(0,56,168,0.48)] text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                  className="w-full inline-flex items-center justify-center gap-1.5 min-h-[44px] h-10 px-3.5 rounded-xl border bg-primary-soft border-primary-line text-primary-text hover:border-[rgba(0,56,168,0.48)] text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                 >
                   {copied ? (
                     <Icon
                       icon={Check}
                       size="sm"
-                      className="text-emerald-700 dark:text-emerald-400"
+                      tone="green"
                     />
                   ) : (
-                    <Icon icon={Share2} size="sm" />
+                    <Icon icon={Share2} size="sm" tone="cyan" />
                   )}
                   <span>{copied ? common.linkCopied : copy.shareBtn}</span>
                 </button>
@@ -734,13 +737,13 @@ export function JobDetailHeader({
                         <Icon
                           icon={Check}
                           size="sm"
-                          className="text-emerald-700 dark:text-emerald-400"
+                          tone="green"
                         />
                       ) : (
                         <Icon
                           icon={Copy}
                           size="sm"
-                          className="text-primary dark:text-[#7EB6FF]"
+                          tone="cyan"
                         />
                       )}
                       <span>{copied ? common.linkCopied : copy.shareMenuCopy}</span>

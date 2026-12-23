@@ -403,7 +403,8 @@ export function JobsPage({
               <Icon
                 icon={Search}
                 size="sm"
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+                tone="blue"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
               />
               <Input
                 type="text"
@@ -434,7 +435,7 @@ export function JobsPage({
                   : 'bg-surface/90 border-primary-line hover:border-primary/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
               }`}
             >
-              <Icon icon={Layers} size="sm" className="text-primary dark:text-[#7EB6FF]" />
+              <Icon icon={Layers} size="sm" tone="blue" />
               <select
                 value={category}
                 onChange={(e) => {
@@ -465,7 +466,7 @@ export function JobsPage({
                   : 'bg-surface/90 border-primary-line hover:border-primary/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
               }`}
             >
-              <Icon icon={MapPin} size="sm" className="text-primary dark:text-[#7EB6FF]" />
+              <Icon icon={MapPin} size="sm" tone="cyan" />
               <select
                 value={location}
                 onChange={(e) => {
@@ -495,11 +496,11 @@ export function JobsPage({
             <div
               className={`col-span-1 lg:col-span-2 relative flex items-center gap-2 pl-3 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${
                 jobType
-                  ? 'bg-[#FFF9ED] dark:bg-amber-500/15 border-[#F5A623]/75 shadow-[0_2px_8px_rgba(245,166,35,0.12)]'
+                  ? 'bg-[var(--tone-violet-bg)] border-[var(--tone-violet-fg)]/45 shadow-[0_2px_8px_rgba(75,50,176,0.1)]'
                   : 'bg-surface/90 border-primary-line hover:border-primary/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
               }`}
             >
-              <Icon icon={Clock} size="sm" className="text-[#B84A00] dark:text-[#FFB830]" />
+              <Icon icon={Clock} size="sm" tone="violet" />
               <select
                 value={jobType}
                 onChange={(e) => {
@@ -530,7 +531,7 @@ export function JobsPage({
                   : 'bg-surface/90 border-primary-line hover:border-primary/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
               }`}
             >
-              <Icon icon={Award} size="sm" className="text-primary dark:text-[#7EB6FF]" />
+              <Icon icon={Award} size="sm" tone="amber" />
               <select
                 value={experienceLevel}
                 onChange={(e) => {

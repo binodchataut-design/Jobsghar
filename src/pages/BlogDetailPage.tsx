@@ -263,7 +263,7 @@ export function BlogDetailPage({
                       to="/jobs"
                       className="btn-secondary min-h-[44px] focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                     >
-                      <Icon icon={Briefcase} size="sm" />
+                      <Icon icon={Briefcase} size="sm" tone="blue" />
                       <span>{copy.browseJobsLower}</span>
                     </Link>
                   </div>

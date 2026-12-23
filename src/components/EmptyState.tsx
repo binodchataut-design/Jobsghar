@@ -143,13 +143,7 @@ export function EmptyState({
   className?: string;
 }) {
   const badgeIcon =
-    variant === 'tenders' ? (
-      <FileSpreadsheet className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
-    ) : variant === 'jobs' ? (
-      <Briefcase className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
-    ) : (
-      <Search className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
-    );
+    variant === 'tenders' ? FileSpreadsheet : variant === 'jobs' ? Briefcase : Search;
 
   return (
     <div
@@ -170,9 +164,8 @@ export function EmptyState({
                 ? ICON_TONE_META.jobs.tone
                 : ICON_TONE_META.search.tone
           }
-        >
-          {badgeIcon}
-        </IconPod>
+          icon={badgeIcon}
+        />
       </div>
 
       <div className="space-y-1.5">

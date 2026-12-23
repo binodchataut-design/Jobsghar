@@ -50,7 +50,7 @@ export function BlogDetailHero({
       <div className="relative z-10 max-w-4xl space-y-4">
         {/* 1. Small "JobsGhar Career Guide" label above the pill */}
         <p className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-primary-text leading-[1.5] tracking-normal">
-          <Icon icon={BookOpen} size="xs" />
+          <Icon icon={BookOpen} size="xs" tone="blue" />
           <span>{copy.careerGuideLabel}</span>
         </p>
 
@@ -81,17 +81,17 @@ export function BlogDetailHero({
         {/* 5. Meta row: author, published date, reading time */}
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 pt-2 text-xs sm:text-sm text-muted border-t border-primary-line/90">
           <span className="inline-flex items-center gap-1.5 font-medium text-ink">
-            <Icon icon={UserIcon} size="sm" className="text-primary dark:text-[#7EB6FF]" />
+            <Icon icon={UserIcon} size="sm" tone="blue" />
             <span>{post.authorName || copy.authorFallback}</span>
           </span>
           <span className="inline-flex items-center gap-1.5 tabular-nums">
-            <Icon icon={Calendar} size="sm" className="text-primary dark:text-[#7EB6FF]" />
+            <Icon icon={Calendar} size="sm" tone="amber" />
             <span>
               {copy.publishedPrefix} {formatLocalizedDate(post.publishedAt, lang)}
             </span>
           </span>
           <span className="inline-flex items-center gap-1.5 tabular-nums">
-            <Icon icon={Clock} size="sm" className="text-primary dark:text-[#7EB6FF]" />
+            <Icon icon={Clock} size="sm" tone="blue" />
             <span>
               {formatStatNumber(readingMin, lang)} {common.minRead}
             </span>

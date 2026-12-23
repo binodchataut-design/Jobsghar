@@ -649,7 +649,8 @@ export function JobDetailPage({
           <Icon
             icon={AlertTriangle}
             size="md"
-            className="text-rose-600 dark:text-rose-400 mt-0.5"
+            tone="rose"
+            className="mt-0.5"
           />
           <div className="space-y-1">
             <p className="font-heading text-base font-bold">{copy.expiredTitle}</p>
@@ -982,7 +983,7 @@ export function JobDetailPage({
                         to="/safety"
                         className="inline-flex items-center gap-1.5 font-semibold text-primary-text hover:text-primary underline underline-offset-2 min-h-[44px]"
                       >
-                        <Icon icon={Flag} size="sm" />
+                        <Icon icon={Flag} size="sm" tone="rose" />
                         <span>{copy.reportThisJob}</span>
                       </Link>
                     </p>
@@ -1089,7 +1090,8 @@ export function JobDetailPage({
                             <Icon
                               icon={ShieldAlert}
                               size="md"
-                              className="text-[#9A5B00] dark:text-[#FFB830] mt-0.5"
+                              tone="amber"
+                              className="mt-0.5"
                             />
                             <span>{copy.skilledSafetyWarning}</span>
                           </p>
@@ -1105,7 +1107,7 @@ export function JobDetailPage({
                               onClick={() => setScamModalOpen(true)}
                               className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 py-1.5 rounded-lg text-xs font-semibold text-primary-text hover:bg-primary-soft underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
                             >
-                              <Icon icon={Flag} size="xs" />
+                              <Icon icon={Flag} size="xs" tone="rose" />
                               <span>यो जागिर रिपोर्ट गर्नुहोस् / Report this job</span>
                             </button>
                           </div>
@@ -1192,7 +1194,7 @@ export function JobDetailPage({
                                         rel="noopener noreferrer"
                                         className="inline-flex items-start gap-1.5 text-xs sm:text-sm font-medium text-primary dark:text-[#7EB6FF] hover:underline underline-offset-2 break-all"
                                       >
-                                        <Icon icon={ExternalLink} size="xs" className="mt-1" />
+                                        <Icon icon={ExternalLink} size="xs" tone="blue" className="mt-1" />
                                         <span>
                                           {docItem.label || docItem.url}
                                           {docItem.doc_type && docItem.doc_type !== 'other'
@@ -1240,7 +1242,8 @@ export function JobDetailPage({
                             <Icon
                               icon={ShieldCheck}
                               size="xs"
-                              className="text-primary dark:text-[#7EB6FF] mt-0.5"
+                              tone="green"
+                              className="mt-0.5"
                             />
                             <span>{copy.applyCalmSafetyNote}</span>
                           </p>
@@ -1250,7 +1253,7 @@ export function JobDetailPage({
                             onClick={() => setScamModalOpen(true)}
                             className="lg:hidden inline-flex items-center gap-1.5 min-h-[44px] px-2.5 py-1.5 rounded-lg text-xs font-semibold text-primary-text hover:bg-primary-soft underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
                           >
-                            <Icon icon={Flag} size="xs" />
+                            <Icon icon={Flag} size="xs" tone="rose" />
                             <span>{copy.reportThisJob}</span>
                           </button>
                         </div>

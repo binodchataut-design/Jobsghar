@@ -258,7 +258,7 @@ export function TendersPage({
                   : 'bg-surface border-primary-line text-ink hover:border-[var(--tone-amber-fg)]/50 hover:bg-[var(--tone-amber-bg)]/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
               }`}
             >
-              <Icon icon={Clock} size="xs" tone="amber" />
+              <Icon icon={Clock} size="sm" tone="amber" />
               <span className="truncate">{copy.closingSoonOnly}</span>
             </button>
           </div>

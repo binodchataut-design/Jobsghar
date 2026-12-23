@@ -6,16 +6,14 @@ const SRC_DIR = path.join(ROOT, 'src');
 
 /**
  * Files outside the public `<Icon>` migration scope:
- * - Icon primitives & domain/tone registries
+ * - Icon primitives & tone registry
  * - Kaam, CV Builder, and Admin modules (tracked separately)
- * - Untouched shared chrome / form pages deferred to later steps
  */
 const ALLOWLIST = new Set<string>([
-  // Shared icon primitives & registries
+  // Shared icon primitives & tone registry
   'src/components/ui/icon.tsx',
   'src/components/ui/icon-pod.tsx',
   'src/lib/iconTones.ts',
-  'src/lib/domainIcons.tsx',
 
   // Untouched Kaam pages & components (later steps)
   'src/pages/KaamPage.tsx',
@@ -25,7 +23,6 @@ const ALLOWLIST = new Set<string>([
   'src/pages/KaamWorkersPage.tsx',
   'src/pages/KaamCategoryPage.tsx',
   'src/pages/KaamDistrictPage.tsx',
-  'src/pages/PostFieldJobPage.tsx',
   'src/components/kaam/KaamJobsListSection.tsx',
   'src/components/kaam/post/PostStepContact.tsx',
   'src/components/kaam/post/PostStepWork.tsx',
@@ -77,19 +74,6 @@ const ALLOWLIST = new Set<string>([
   'src/components/admin/TenderFormPanel.tsx',
   'src/components/admin/LinesEditor.tsx',
   'src/components/admin/FormattingTextarea.tsx',
-
-  // Untouched public-adjacent form & shared chrome files (deferred)
-  'src/pages/PostJobPage.tsx',
-  'src/components/SectionHeading.tsx',
-  'src/components/EmployerPreviewCard.tsx',
-  'src/components/PaginationNav.tsx',
-  'src/components/ThemeToggle.tsx',
-  'src/components/NepaliTypingToggle.tsx',
-  'src/components/ScrollChrome.tsx',
-  'src/components/EmptyState.tsx',
-  'src/components/ui/chip.tsx',
-  'src/components/KaamCategoryTile.tsx',
-  'src/components/jobs/BrowseBySectorLinks.tsx',
 ]);
 
 function walkFiles(dir: string): string[] {
@@ -133,8 +117,10 @@ interface Violation {
 }
 
 const violations: Violation[] = [];
-const sizeCounts: Record<string, number> = { xs: 0, sm: 0, md: 0, lg: 0 };
+const sizeCounts: Record<string, number> = { xs: 0, sm: 0, md: 0, lg: 0, dynamic: 0 };
 let publicIconTagCount = 0;
+let tonedPublicIconCount = 0;
+let untonedPublicIconCount = 0;
 
 function getLineNumber(code: string, index: number): number {
   let line = 1;
@@ -175,9 +161,26 @@ for (const absPath of walkFiles(SRC_DIR)) {
 
       if (!isAllowlisted) {
         publicIconTagCount++;
-        const sizeMatch = attrs.match(/\bsize=["'](xs|sm|md|lg)["']/);
-        const sizeKey = sizeMatch ? sizeMatch[1] : 'sm';
-        sizeCounts[sizeKey] = (sizeCounts[sizeKey] || 0) + 1;
+        const literalSizeMatch = attrs.match(/\bsize=["'](xs|sm|md|lg)["']/);
+        const hasAnySize = /\bsize\s*=/.test(attrs);
+        if (!hasAnySize) {
+          violations.push({
+            file: relPath,
+            line,
+            message: `<Icon> in public scope must specify explicit size="xs|sm|md|lg".`,
+          });
+        } else if (literalSizeMatch) {
+          const sizeKey = literalSizeMatch[1];
+          sizeCounts[sizeKey] = (sizeCounts[sizeKey] || 0) + 1;
+        } else {
+          sizeCounts.dynamic = (sizeCounts.dynamic || 0) + 1;
+        }
+
+        if (/\btone\s*=/.test(attrs)) {
+          tonedPublicIconCount++;
+        } else {
+          untonedPublicIconCount++;
+        }
       }
 
       if (/\bstrokeWidth\s*=/.test(attrs)) {
@@ -225,7 +228,10 @@ for (const absPath of walkFiles(SRC_DIR)) {
 console.log('=== JobsGhar Public Icon Consistency Report ===');
 console.log(`Total <Icon /> usages in standardized public scope: ${publicIconTagCount}`);
 console.log(
-  `Sizes: xs(14px)=${sizeCounts.xs}, sm(16px)=${sizeCounts.sm}, md(20px)=${sizeCounts.md}, lg(24px)=${sizeCounts.lg}`
+  `Sizes: xs(14px)=${sizeCounts.xs}, sm(16px)=${sizeCounts.sm}, md(20px)=${sizeCounts.md}, lg(24px)=${sizeCounts.lg}, dynamic=${sizeCounts.dynamic}`
+);
+console.log(
+  `Tones: toned=${tonedPublicIconCount}, untoned(inherited/utility)=${untonedPublicIconCount}`
 );
 console.log('Stroke width: locked at 1.75 (0 overrides permitted)');
 

@@ -30,8 +30,6 @@ import { useKaamReveal } from '../hooks/useKaamReveal';
 import { useKaamInterest } from '../hooks/useKaamInterest';
 import { KaamInterestButton } from './kaam/KaamInterestButton';
 import { Icon } from './ui/icon';
-import { IconPod } from './ui/icon-pod';
-import { ICON_TONE_META } from '../lib/iconTones';
 
 export function JobCard({
   job,
@@ -145,7 +143,7 @@ export function JobCard({
             )}
             {isUrgent && (
               <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30 whitespace-nowrap shrink-0">
-                <Icon icon={Zap} size="xs" />
+                <Icon icon={Zap} size="xs" tone="amber" />
                 <span>{copy.urgentBadge}</span>
               </span>
             )}
@@ -167,8 +165,8 @@ export function JobCard({
 
           <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-muted min-w-0">
             {placeLabel && (
-              <span className="inline-flex items-center gap-1.5 min-w-0 font-medium text-ink">
-                <IconPod size="xs" tone={ICON_TONE_META.location.tone} className="rounded-full" icon={MapPin} />
+              <span className="inline-flex items-center gap-1.5 min-w-0">
+                <Icon icon={MapPin} size="sm" tone="cyan" />
                 <span className="truncate">{placeLabel}</span>
               </span>
             )}
@@ -177,7 +175,7 @@ export function JobCard({
                 <span className="truncate max-w-full">{job.company}</span>
                 {job.panVerified === true && (
                   <span className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold bg-[var(--tone-green-bg)] text-[var(--tone-green-fg)] border border-[var(--tone-green-fg)]/25 whitespace-nowrap shrink-0">
-                    <Icon icon={ShieldCheck} size="xs" />
+                    <Icon icon={ShieldCheck} size="xs" tone="green" />
                     <span>{copy.panVerifiedBadge}</span>
                   </span>
                 )}
@@ -381,13 +379,13 @@ export function JobCard({
               <span className="font-medium text-ink truncate max-w-full">{job.company}</span>
               {displayLocation && (
                 <span className="inline-flex items-center gap-1.5 min-w-0 whitespace-nowrap">
-                  <Icon icon={MapPin} size="xs" className="text-muted" />
+                  <Icon icon={MapPin} size="sm" tone="cyan" />
                   <span className="truncate">{displayLocation}</span>
                 </span>
               )}
               {jobTypeTag && (
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                  <Icon icon={Clock} size="xs" className="text-muted" />
+                  <Icon icon={Clock} size="sm" tone="violet" />
                   <span>{jobTypeTag}</span>
                 </span>
               )}
@@ -410,12 +408,12 @@ export function JobCard({
       <div className="flex items-center justify-between gap-3 pt-2.5 border-t border-primary-line text-xs tabular-nums">
         {closingUrgent ? (
           <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold whitespace-nowrap bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30">
-            <Icon icon={Calendar} size="xs" />
+            <Icon icon={Calendar} size="sm" tone="amber" />
             <span>{deadlineText}</span>
           </span>
         ) : (
           <span className="inline-flex items-center gap-1.5 text-muted whitespace-nowrap">
-            <Icon icon={Calendar} size="xs" className="text-muted" />
+            <Icon icon={Calendar} size="sm" tone="amber" />
             <span>{deadlineText}</span>
           </span>
         )}

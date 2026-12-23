@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from '../lib/router.tsx';
+import { Icon } from './ui/icon';
 import { SITE_COPY, formatStatNumber, useSiteLanguage } from '../lib/i18n';
 
 export function buildPaginatedHref(
@@ -56,7 +57,7 @@ export function PaginationNav({
           to={buildPaginatedHref(basePath, currentPage - 1, extraQuery)}
           className="inline-flex items-center gap-1 min-h-[40px] px-3.5 py-2 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft text-xs sm:text-sm font-semibold text-primary-text transition-colors"
         >
-          <ChevronLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+          <Icon icon={ChevronLeft} size="sm" />
           <span>{common.previous}</span>
         </Link>
       )}
@@ -93,7 +94,7 @@ export function PaginationNav({
           className="inline-flex items-center gap-1 min-h-[40px] px-3.5 py-2 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft text-xs sm:text-sm font-semibold text-primary-text transition-colors"
         >
           <span>{common.next}</span>
-          <ChevronRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+          <Icon icon={ChevronRight} size="sm" />
         </Link>
       )}
     </nav>

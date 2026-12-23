@@ -56,8 +56,8 @@ function resolveLocalizedHeader(
 function UpdatedDateBadge({ label, prefix }: { label: string; prefix: string }) {
   if (!label) return null;
   return (
-    <p className="inline-flex items-center gap-1.5 text-xs text-muted bg-white/90 border border-primary-line rounded-xl px-3 py-1.5">
-      <Icon icon={Calendar} size="sm" className="text-primary" />
+    <p className="inline-flex items-center gap-1.5 text-xs text-muted bg-surface border border-primary-line rounded-xl px-3 py-1.5">
+      <Icon icon={Calendar} size="sm" tone="amber" />
       <span>
         {prefix}: {label}
       </span>
@@ -158,7 +158,7 @@ export function ContactPage({
         <div className="md:col-span-5 space-y-5">
           <div className="space-y-3 text-sm text-ink bg-primary-soft border border-primary-line rounded-2xl p-5">
             <div className="flex items-center gap-2.5">
-              <Icon icon={Mail} size="sm" className="text-primary" />
+              <Icon icon={Mail} size="sm" tone="blue" />
               <a
                 href={`mailto:${resolvedSettings.contactEmail}`}
                 className="link-underline hover:text-primary-text break-all"
@@ -168,12 +168,12 @@ export function ContactPage({
             </div>
             {resolvedSettings.contactPhone && (
               <div className="flex items-center gap-2.5">
-                <Icon icon={Phone} size="sm" className="text-primary" />
+                <Icon icon={Phone} size="sm" tone="blue" />
                 <span>{resolvedSettings.contactPhone}</span>
               </div>
             )}
             <div className="flex items-center gap-2.5">
-              <Icon icon={MapPin} size="sm" className="text-primary" />
+              <Icon icon={MapPin} size="sm" tone="cyan" />
               <span>{resolvedSettings.contactAddress}</span>
             </div>
           </div>

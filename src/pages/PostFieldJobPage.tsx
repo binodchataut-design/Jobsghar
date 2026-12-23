@@ -45,6 +45,7 @@ import {
 } from '../components/KaamEmployerBusinessFields';
 import { AnimatedCheckBadge, SlideInBlock } from '../components/MotionPrimitives';
 import { FacebookIcon, ViberIcon, WhatsAppIcon } from '../components/jobDetail/JobDetailHeader';
+import { Icon } from '../components/ui/icon';
 import { IconPod } from '../components/ui/icon-pod';
 import { ICON_TONE_META } from '../lib/iconTones';
 import {
@@ -966,7 +967,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   href={messengerShareUrl}
                   className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 py-2 rounded-xl bg-[#0084FF] hover:bg-[#006FE0] text-white text-xs sm:text-sm font-semibold transition-colors"
                 >
-                  <MessageCircle size={20} strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={MessageCircle} size="md" />
                   <span>{copy.messengerShareEn}</span>
                 </a>
 
@@ -976,9 +977,9 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 py-2 rounded-xl bg-surface border border-primary-line hover:border-primary text-primary-text text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
                 >
                   {linkCopied ? (
-                    <Check size={20} strokeWidth={1.75} className="text-emerald-700 shrink-0" aria-hidden="true" />
+                    <Icon icon={Check} size="md" tone="green" />
                   ) : (
-                    <Copy size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                    <Icon icon={Copy} size="md" />
                   )}
                   <span>{linkCopied ? copy.copiedShareEn : copy.copyShareEn}</span>
                 </button>
@@ -993,7 +994,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             {submittedJob.status === 'published' && (
               <Link to={`/jobs/${submittedJob.slug}`} className="btn-primary min-h-[48px] justify-center">
                 <span>{copy.viewPostedJobBtn}</span>
-                <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />
+                <Icon icon={ArrowRight} size="md" />
               </Link>
             )}
 
@@ -1005,7 +1006,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             >
               <span>मेरो जागिर व्यवस्थापन</span>
               {submittedJob.status === 'pending' && (
-                <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />
+                <Icon icon={ArrowRight} size="md" />
               )}
             </Link>
 
@@ -1064,7 +1065,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
 
         {!authReady || (user && profileLoading) ? (
           <div className="rounded-2xl border border-primary-line bg-surface p-8 flex items-center justify-center gap-3 text-sm text-muted">
-            <Loader2 size={20} strokeWidth={1.75} className="animate-spin text-primary shrink-0" aria-hidden="true" />
+            <Icon icon={Loader2} size="md" className="animate-spin text-primary" />
             <span>{copy.checkingAccount}</span>
           </div>
         ) : (
@@ -1145,12 +1146,12 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                     </p>
                     {profile.verified ? (
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--tone-green-bg)] border border-[var(--tone-green-fg)]/25 text-[var(--tone-green-fg)] text-xs font-semibold shrink-0">
-                        <ShieldCheck size={14} strokeWidth={1.75} aria-hidden="true" />
+                        <Icon icon={ShieldCheck} size="xs" tone="green" />
                         <span>{copy.panVerifiedBadge}</span>
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--tone-amber-bg)] border border-[var(--tone-amber-fg)]/30 text-[var(--tone-amber-fg)] text-xs font-semibold shrink-0">
-                        <Clock size={14} strokeWidth={1.75} aria-hidden="true" />
+                        <Icon icon={Clock} size="xs" tone="amber" />
                         <span>PAN जाँचमा</span>
                       </span>
                     )}
@@ -1175,7 +1176,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                     onClick={() => void handleSignOut()}
                     className="inline-flex items-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl bg-surface hover:bg-primary-soft border border-primary-line text-xs font-semibold text-primary-text cursor-pointer shrink-0"
                   >
-                    <LogOut size={16} strokeWidth={1.75} aria-hidden="true" />
+                    <Icon icon={LogOut} size="sm" />
                     <span>{SITE_COPY[lang].kaam.employer.signOutBtn}</span>
                   </button>
                 </div>
@@ -1253,7 +1254,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             <Suspense
               fallback={
                 <div className="py-10 flex items-center justify-center gap-2 text-sm text-muted">
-                  <Loader2 size={20} strokeWidth={1.75} className="animate-spin text-primary" aria-hidden="true" />
+                  <Icon icon={Loader2} size="md" className="animate-spin text-primary" />
                   <span>लोड हुँदैछ...</span>
                 </div>
               }
@@ -1365,7 +1366,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   onClick={handlePrevStep}
                   className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2.5 rounded-xl border border-primary-line bg-surface hover:bg-primary-soft text-primary-text text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  <ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={ArrowLeft} size="md" />
                   <span>पछाडि</span>
                 </button>
               ) : (
@@ -1380,7 +1381,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-sm sm:text-base font-bold transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <span>अर्को</span>
-                  <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />
+                  <Icon icon={ArrowRight} size="md" />
                 </button>
               ) : (
                 <button
@@ -1389,7 +1390,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   className="btn-primary min-h-[48px] px-6 text-sm sm:text-base"
                 >
                   {submitting && (
-                    <Loader2 size={20} strokeWidth={1.75} className="animate-spin" aria-hidden="true" />
+                    <Icon icon={Loader2} size="md" className="animate-spin" />
                   )}
                   <span>{submitting ? copy.submittingBtnNe : 'जागिर पोस्ट गर्नुहोस्'}</span>
                 </button>

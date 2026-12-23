@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
+import { Icon } from './ui/icon';
 
 export function ScrollChrome({
   hideProgress = false,
@@ -80,7 +81,7 @@ export function ScrollChrome({
             : 'opacity-0 translate-y-2 pointer-events-none'
         }`}
       >
-        <ArrowUp className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+        <Icon icon={ArrowUp} size="md" />
       </button>
     </>
   );

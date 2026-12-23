@@ -101,19 +101,19 @@ export function HomeJobCard({
               <p className="font-medium text-ink truncate">{job.company}</p>
               {isSkilledField && job.panVerified === true && (
                 <span className="inline-flex items-center gap-1.5 bg-[var(--tone-green-bg)] border border-[var(--tone-green-fg)]/25 text-[var(--tone-green-fg)] rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap shrink-0">
-                  <Icon icon={ShieldCheck} size="xs" />
+                  <Icon icon={ShieldCheck} size="xs" tone="green" />
                   <span>{copy.panVerifiedBadge}</span>
                 </span>
               )}
               {displayLocation && (
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                  <Icon icon={MapPin} size="xs" className="text-muted" />
+                  <Icon icon={MapPin} size="sm" tone="cyan" />
                   <span>{displayLocation}</span>
                 </span>
               )}
               {jobTypeTag && (
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                  <Icon icon={Clock} size="xs" className="text-muted" />
+                  <Icon icon={Clock} size="sm" tone="violet" />
                   <span>{jobTypeTag}</span>
                 </span>
               )}
@@ -138,12 +138,12 @@ export function HomeJobCard({
       <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-primary-line text-xs tabular-nums">
         {closingUrgent ? (
           <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold whitespace-nowrap bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30">
-            <Icon icon={Calendar} size="xs" />
+            <Icon icon={Calendar} size="sm" tone="amber" />
             <span>{deadlineText}</span>
           </span>
         ) : (
           <span className="inline-flex items-center gap-1.5 text-muted whitespace-nowrap">
-            <Icon icon={Calendar} size="xs" className="text-muted" />
+            <Icon icon={Calendar} size="sm" tone="amber" />
             <span>{deadlineText}</span>
           </span>
         )}

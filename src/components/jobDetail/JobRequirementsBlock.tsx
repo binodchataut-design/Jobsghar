@@ -110,7 +110,8 @@ export function JobRequirementsBlock({
                   <Icon
                     icon={Check}
                     size="sm"
-                    className="text-primary dark:text-[#7EB6FF] mt-1.5"
+                    tone="green"
+                    className="mt-1.5"
                   />
                   <span className="min-w-0 flex-1">{renderBoldInline(item)}</span>
                 </li>

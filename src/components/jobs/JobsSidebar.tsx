@@ -220,7 +220,7 @@ export function JobsMobileActionStrip({
             to="/resume-builder"
             className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl glass-card text-primary-text text-xs font-semibold whitespace-nowrap"
           >
-            <Icon icon={FileText} size="sm" />
+            <Icon icon={FileText} size="sm" tone="violet" />
             <span>{copy.sidebarCvTitle}</span>
           </Link>
 
@@ -230,7 +230,7 @@ export function JobsMobileActionStrip({
               onClick={() => setModalOpen(true)}
               className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl glass-card text-primary-text text-xs font-semibold whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <Icon icon={FileSearch} size="sm" />
+              <Icon icon={FileSearch} size="sm" tone="violet" />
               <span>{copy.sidebarCheckCvTitle}</span>
             </button>
           ) : (
@@ -238,7 +238,7 @@ export function JobsMobileActionStrip({
               to={checkCvTo}
               className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl glass-card text-primary-text text-xs font-semibold whitespace-nowrap"
             >
-              <Icon icon={FileSearch} size="sm" />
+              <Icon icon={FileSearch} size="sm" tone="violet" />
               <span>{copy.sidebarCheckCvTitle}</span>
             </Link>
           )}
@@ -247,7 +247,7 @@ export function JobsMobileActionStrip({
             to="/post-job"
             className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl glass-card-featured text-ink text-xs font-semibold whitespace-nowrap"
           >
-            <Icon icon={Briefcase} size="sm" tone={ICON_TONE_META.kaam.tone} />
+            <Icon icon={Briefcase} size="sm" tone="blue" />
             <span>{copy.sidebarPostJobTitle}</span>
           </Link>
         </div>
@@ -386,7 +386,7 @@ export function JobsBottomTools({
           {/* 3. Go to Kaam */}
           <Link
             to="/kaam"
-            className="group rounded-2xl glass-card glass-card-interactive border-[rgba(254,143,23,0.32)] hover:border-[rgba(254,143,23,0.58)] p-4 flex flex-col h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="group rounded-2xl glass-card glass-card-interactive p-4 flex flex-col h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <IconPod
               size="md"
@@ -396,13 +396,13 @@ export function JobsBottomTools({
               interactive
               icon={PhoneCall}
             />
-            <h3 className="font-heading font-bold text-[14.5px] text-navy dark:text-[#F1F5FF] group-hover:text-[#B84A00] dark:group-hover:text-[#FFB830] leading-snug mt-3 transition-colors">
+            <h3 className="font-heading font-bold text-[14.5px] text-navy dark:text-[#F1F5FF] group-hover:text-primary dark:group-hover:text-[#7EB6FF] leading-snug mt-3 transition-colors">
               {copy.kaamNoticeCta}
             </h3>
             <p className="text-[12.5px] text-muted leading-relaxed line-clamp-2 mt-1">
               {copy.kaamNoticePrompt}
             </p>
-            <span className="mt-auto pt-3 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#B84A00] dark:text-[#FFB830]">
+            <span className="mt-auto pt-3 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-primary dark:text-[#7EB6FF]">
               <span>{copy.toolBrowseKaamCta}</span>
               <Icon
                 icon={ArrowRight}
@@ -415,7 +415,7 @@ export function JobsBottomTools({
           {/* 4. Post a free job */}
           <Link
             to="/post-job"
-            className="group rounded-2xl glass-card glass-card-interactive border-[rgba(254,143,23,0.32)] hover:border-[rgba(254,143,23,0.58)] p-4 flex flex-col h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="group rounded-2xl glass-card glass-card-interactive p-4 flex flex-col h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <IconPod
               size="md"
@@ -425,13 +425,13 @@ export function JobsBottomTools({
               interactive
               icon={Briefcase}
             />
-            <h3 className="font-heading font-bold text-[14.5px] text-navy dark:text-[#F1F5FF] group-hover:text-[#B84A00] dark:group-hover:text-[#FFB830] leading-snug mt-3 transition-colors">
+            <h3 className="font-heading font-bold text-[14.5px] text-navy dark:text-[#F1F5FF] group-hover:text-primary dark:group-hover:text-[#7EB6FF] leading-snug mt-3 transition-colors">
               {copy.sidebarPostJobTitle}
             </h3>
             <p className="text-[12.5px] text-muted leading-relaxed line-clamp-2 mt-1">
               {copy.sidebarPostJobDesc}
             </p>
-            <span className="mt-auto pt-3 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#B84A00] dark:text-[#FFB830]">
+            <span className="mt-auto pt-3 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-primary dark:text-[#7EB6FF]">
               <span>{copy.toolPostNowCta}</span>
               <Icon
                 icon={ArrowRight}

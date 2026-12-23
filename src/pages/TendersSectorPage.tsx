@@ -126,7 +126,7 @@ export function TendersSectorPage({
         topBar={
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-text bg-surface px-3 py-1 rounded-lg border border-primary-line tabular-nums">
-              <Icon icon={FileSpreadsheet} size="sm" className="text-primary" />
+              <Icon icon={FileSpreadsheet} size="sm" tone="green" />
               <span>
                 {formatStatNumber(totalOpenCount, lang)}{' '}
                 {totalOpenCount === 1 ? copy.openTenderSingular : copy.openTendersPlural}
@@ -251,7 +251,7 @@ export function TendersSectorPage({
                   to={`/jobs/location/${districtToSlug(d.district)}`}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-soft border border-primary-line hover:border-primary/60 text-xs sm:text-sm font-medium text-primary-text transition-all"
                 >
-                  <Icon icon={MapPin} size="sm" className="text-primary" />
+                  <Icon icon={MapPin} size="sm" tone="cyan" />
                   <span>{translateLocation(d.district, lang)}</span>
                   {d.count > 0 && (
                     <span className="text-xs text-primary tabular-nums">

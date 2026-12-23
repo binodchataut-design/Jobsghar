@@ -901,7 +901,7 @@ export function HomePage({
                           key={benefit}
                           className="flex items-start gap-2.5 text-sm font-medium text-ink"
                         >
-                          <IconPod size="xs" look="soft" tone="violet" className="rounded-full mt-0.5" icon={CheckCircle2} />
+                          <Icon icon={CheckCircle2} size="sm" tone="green" className="mt-0.5" />
                           <span>{benefit}</span>
                         </li>
                       ))}
@@ -951,7 +951,7 @@ export function HomePage({
                           key={benefit}
                           className="inline-flex items-center gap-2 text-sm font-medium text-ink"
                         >
-                          <IconPod size="xs" look="soft" tone="amber" className="rounded-full" icon={CheckCircle2} />
+                          <Icon icon={CheckCircle2} size="sm" tone="green" />
                           <span>{benefit}</span>
                         </li>
                       ))}
@@ -1158,8 +1158,8 @@ export function HomePage({
               shouldAnimateHero && !reducedMotion ? 'hero-stagger-item hero-delay-0' : ''
             }`}
           >
-            <p className="bg-surface border border-primary-line shadow-2xs inline-flex items-center justify-center gap-1.5 h-[26px] sm:h-[28px] pl-1 pr-2.5 sm:pr-3 rounded-full text-[12px] sm:text-[12.5px] font-medium text-navy leading-[1.4] tracking-normal whitespace-nowrap max-w-full">
-              <IconPod size="xs" look="soft" tone="amber" className="rounded-full" icon={Calendar} />
+            <p className="bg-surface border border-primary-line shadow-2xs inline-flex items-center justify-center gap-1.5 h-[26px] sm:h-[28px] px-2.5 sm:px-3 rounded-full text-[12px] sm:text-[12.5px] font-medium text-navy leading-[1.4] tracking-normal whitespace-nowrap max-w-full">
+              <Icon icon={Calendar} size="xs" tone="amber" />
               {heroDateParts.prefix ? (
                 <span className="truncate">
                   {heroDateParts.prefix.includes('·') ? (
@@ -1211,7 +1211,7 @@ export function HomePage({
               <label htmlFor="hero-job-keyword" className="sr-only">
                 {copy.searchSrLabel}
               </label>
-              <Icon icon={Search} size="sm" className="text-primary dark:text-[#7EB6FF]" />
+              <Icon icon={Search} size="sm" tone="blue" />
               <input
                 id="hero-job-keyword"
                 type="text"
@@ -1228,7 +1228,7 @@ export function HomePage({
               <label htmlFor="hero-job-district" className="sr-only">
                 {copy.allNepal}
               </label>
-              <Icon icon={MapPin} size="sm" className="text-muted" />
+              <Icon icon={MapPin} size="sm" tone="cyan" />
               <select
                 id="hero-job-district"
                 value={district}

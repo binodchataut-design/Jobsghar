@@ -1,5 +1,6 @@
 import { Building2, CheckCircle2, Clock, MapPin, ShieldCheck } from 'lucide-react';
 import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
+import { Icon } from './ui/icon';
 import { IconPod } from './ui/icon-pod';
 import { ICON_TONE_META } from '../lib/iconTones';
 
@@ -41,16 +42,16 @@ export function EmployerPreviewCard() {
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-            <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft border border-primary-line px-2.5 py-0.5 font-medium text-primary-text">
-              <MapPin className="w-3 h-3" strokeWidth={1.75} />
+            <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft border border-primary-line px-2.5 py-0.5 font-medium text-muted">
+              <Icon icon={MapPin} size="xs" tone="cyan" />
               <span>{preview.location}</span>
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft border border-primary-line px-2.5 py-0.5 font-medium text-muted">
-              <Clock className="w-3 h-3 text-primary-text" strokeWidth={1.75} />
+              <Icon icon={Clock} size="xs" tone="violet" />
               <span>{preview.jobType}</span>
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/35 px-2.5 py-0.5 font-medium text-emerald-800 dark:text-emerald-300">
-              <ShieldCheck className="w-3 h-3" strokeWidth={1.75} />
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/35 px-2.5 py-0.5 font-medium text-muted">
+              <Icon icon={ShieldCheck} size="xs" tone="green" />
               <span>{preview.reviewedBadge}</span>
             </span>
           </div>
@@ -71,7 +72,7 @@ export function EmployerPreviewCard() {
           </div>
 
           <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted">
-            <CheckCircle2 className="w-3.5 h-3.5 text-primary-text shrink-0" strokeWidth={1.75} />
+            <Icon icon={CheckCircle2} size="xs" tone="green" />
             <span>{preview.minFieldsNote}</span>
           </div>
         </div>

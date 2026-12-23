@@ -232,9 +232,9 @@ export function JobsLandingPage({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-text bg-surface px-3 py-1 rounded-lg border border-primary-line tabular-nums">
               {mode === 'location' ? (
-                <Icon icon={MapPin} size="sm" className="text-primary" />
+                <Icon icon={MapPin} size="sm" tone="cyan" />
               ) : (
-                <Icon icon={Briefcase} size="sm" className="text-primary" />
+                <Icon icon={Briefcase} size="sm" tone="blue" />
               )}
               <span>
                 {formatStatNumber(totalOpenCount, lang)}{' '}
@@ -434,8 +434,8 @@ export function JobsLandingPage({
 
                   {featured.length > 0 && (
                     <div className="rounded-2xl bg-[var(--tone-amber-bg)]/50 border border-[var(--tone-amber-fg)]/25 p-3 sm:p-4 space-y-2.5">
-                      <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--tone-amber-fg)]">
-                        <Icon icon={Star} size="xs" filled />
+                      <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink">
+                        <Icon icon={Star} size="xs" tone="amber" filled />
                         <span>{SITE_COPY[lang].jobs.featuredHeading}</span>
                       </div>
                       <div className="space-y-2.5">
@@ -552,7 +552,7 @@ export function JobsLandingPage({
                     to={`/jobs/location/${districtToSlug(dist)}`}
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-soft border border-primary-line hover:border-primary/60 text-xs sm:text-sm font-medium text-primary-text transition-all"
                   >
-                    <Icon icon={MapPin} size="sm" className="text-primary" />
+                    <Icon icon={MapPin} size="sm" tone="cyan" />
                     <span>{translateLocation(dist, lang)}</span>
                     {typeof count === 'number' && count > 0 && (
                       <span className="text-xs text-primary tabular-nums">

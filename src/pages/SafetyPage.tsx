@@ -220,7 +220,7 @@ export function SafetyPage() {
             to="/contact?subject=Report%20scam%20job"
             className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-primary-line bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-primary-text transition-colors"
           >
-            <Icon icon={Flag} size="sm" />
+            <Icon icon={Flag} size="sm" tone="rose" />
             <span>शंकास्पद जागिर रिपोर्ट गर्नुहोस् / Report a suspicious job</span>
           </Link>
         </div>

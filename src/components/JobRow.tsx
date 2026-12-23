@@ -139,7 +139,7 @@ export function JobRow({
 
               {isUrgent && (
                 <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30 whitespace-nowrap shrink-0">
-                  <Icon icon={Zap} size="xs" />
+                  <Icon icon={Zap} size="xs" tone="amber" />
                   <span>{copy.urgentBadge}</span>
                 </span>
               )}
@@ -176,8 +176,8 @@ export function JobRow({
               }`}
             >
               {placeLabel && (
-                <span className="inline-flex items-center gap-1.5 font-medium text-ink">
-                  <Icon icon={MapPin} size="xs" className="text-muted" />
+                <span className="inline-flex items-center gap-1.5">
+                  <Icon icon={MapPin} size="sm" tone="cyan" />
                   <span>{placeLabel}</span>
                 </span>
               )}
@@ -186,7 +186,7 @@ export function JobRow({
                   <span className="truncate max-w-[220px]">{job.company}</span>
                   {job.panVerified === true && (
                     <span className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold bg-[var(--tone-green-bg)] text-[var(--tone-green-fg)] border border-[var(--tone-green-fg)]/25 whitespace-nowrap shrink-0">
-                      <Icon icon={ShieldCheck} size="xs" />
+                      <Icon icon={ShieldCheck} size="xs" tone="green" />
                       <span>{copy.panVerifiedBadge}</span>
                     </span>
                   )}
@@ -400,13 +400,13 @@ export function JobRow({
               <span className="font-medium text-ink truncate max-w-full">{job.company}</span>
               {displayLocation && (
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                  <Icon icon={MapPin} size="xs" className="text-muted" />
+                  <Icon icon={MapPin} size="sm" tone="cyan" />
                   <span>{displayLocation}</span>
                 </span>
               )}
               {jobTypeTag && (
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                  <Icon icon={Clock} size="xs" className="text-muted" />
+                  <Icon icon={Clock} size="sm" tone="violet" />
                   <span>{jobTypeTag}</span>
                 </span>
               )}
@@ -426,12 +426,12 @@ export function JobRow({
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-xs tabular-nums">
               {closingUrgent ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold whitespace-nowrap bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30">
-                  <Icon icon={Calendar} size="xs" />
+                  <Icon icon={Calendar} size="sm" tone="amber" />
                   <span>{deadlineText}</span>
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 text-muted whitespace-nowrap">
-                  <Icon icon={Calendar} size="xs" className="text-muted" />
+                  <Icon icon={Calendar} size="sm" tone="amber" />
                   <span>{deadlineText}</span>
                 </span>
               )}

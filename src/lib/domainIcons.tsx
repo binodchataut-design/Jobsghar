@@ -13,83 +13,120 @@ import {
   Utensils,
   Wrench,
   Zap,
+  type LucideIcon,
 } from 'lucide-react';
 import type { JobCategory, TenderSector } from '../types/portal';
+import type { IconTone } from './iconTones';
+import { Icon, type IconSize as SharedIconSize } from '../components/ui/icon';
 
 type IconSize = 16 | 20 | 24;
 
-function sizeToClass(size: IconSize): string {
-  if (size === 16) return 'w-4 h-4';
-  if (size === 20) return 'w-5 h-5';
-  return 'w-6 h-6';
+function mapDomainIconSize(size: IconSize): SharedIconSize {
+  if (size === 16) return 'sm';
+  if (size === 20) return 'md';
+  return 'lg';
+}
+
+export const JOB_CATEGORY_TONE: Record<JobCategory, IconTone> = {
+  IT: 'cyan',
+  'Banking & Finance': 'green',
+  Education: 'violet',
+  Health: 'rose',
+  'NGO/INGO': 'cyan',
+  Engineering: 'amber',
+  'Sales & Marketing': 'green',
+  Hospitality: 'amber',
+  Government: 'violet',
+  'Skilled & Field': 'amber',
+  Other: 'blue',
+};
+
+export const TENDER_SECTOR_TONE: Record<TenderSector, IconTone> = {
+  'Construction & Infrastructure': 'amber',
+  'IT & Telecom': 'cyan',
+  'Health & Medical': 'rose',
+  'Consulting & Services': 'blue',
+  'Supply & Procurement': 'green',
+  'Energy & Hydropower': 'amber',
+  Education: 'violet',
+};
+
+const JOB_CATEGORY_LUCIDE: Record<JobCategory, LucideIcon> = {
+  IT: Laptop,
+  'Banking & Finance': Landmark,
+  Education: GraduationCap,
+  Health: HeartPulse,
+  'NGO/INGO': Globe2,
+  Engineering: HardHat,
+  'Sales & Marketing': TrendingUp,
+  Hospitality: Utensils,
+  Government: Building,
+  'Skilled & Field': Wrench,
+  Other: Briefcase,
+};
+
+const TENDER_SECTOR_LUCIDE: Record<TenderSector, LucideIcon> = {
+  'Construction & Infrastructure': HardHat,
+  'IT & Telecom': Cpu,
+  'Health & Medical': HeartPulse,
+  'Consulting & Services': Briefcase,
+  'Supply & Procurement': Package,
+  'Energy & Hydropower': Zap,
+  Education: GraduationCap,
+};
+
+export function getJobCategoryTone(category: JobCategory): IconTone {
+  return JOB_CATEGORY_TONE[category] || 'blue';
+}
+
+export function getTenderSectorTone(sector: TenderSector): IconTone {
+  return TENDER_SECTOR_TONE[sector] || 'blue';
 }
 
 export function JobCategoryIcon({
   category,
   size = 20,
+  tone,
   className = '',
 }: {
   category: JobCategory;
   size?: IconSize;
+  tone?: IconTone;
   className?: string;
 }) {
-  const cls = `${sizeToClass(size)} text-primary shrink-0 ${className}`;
-  const props = { className: cls, strokeWidth: 1.75, 'aria-hidden': true as const };
+  const iconComponent = JOB_CATEGORY_LUCIDE[category] || Briefcase;
+  const resolvedTone = tone || getJobCategoryTone(category);
 
-  switch (category) {
-    case 'IT':
-      return <Laptop {...props} />;
-    case 'Banking & Finance':
-      return <Landmark {...props} />;
-    case 'Education':
-      return <GraduationCap {...props} />;
-    case 'Health':
-      return <HeartPulse {...props} />;
-    case 'NGO/INGO':
-      return <Globe2 {...props} />;
-    case 'Engineering':
-      return <HardHat {...props} />;
-    case 'Sales & Marketing':
-      return <TrendingUp {...props} />;
-    case 'Hospitality':
-      return <Utensils {...props} />;
-    case 'Government':
-      return <Building {...props} />;
-    case 'Skilled & Field':
-      return <Wrench {...props} />;
-    default:
-      return <Briefcase {...props} />;
-  }
+  return (
+    <Icon
+      icon={iconComponent}
+      size={mapDomainIconSize(size)}
+      tone={resolvedTone}
+      className={className}
+    />
+  );
 }
 
 export function TenderSectorIcon({
   sector,
   size = 16,
+  tone,
   className = '',
 }: {
   sector: TenderSector;
   size?: IconSize;
+  tone?: IconTone;
   className?: string;
 }) {
-  const cls = `${sizeToClass(size)} text-primary shrink-0 ${className}`;
-  const props = { className: cls, strokeWidth: 1.75, 'aria-hidden': true as const };
+  const iconComponent = TENDER_SECTOR_LUCIDE[sector] || Briefcase;
+  const resolvedTone = tone || getTenderSectorTone(sector);
 
-  switch (sector) {
-    case 'Construction & Infrastructure':
-      return <HardHat {...props} />;
-    case 'IT & Telecom':
-      return <Cpu {...props} />;
-    case 'Health & Medical':
-      return <HeartPulse {...props} />;
-    case 'Consulting & Services':
-      return <Briefcase {...props} />;
-    case 'Supply & Procurement':
-      return <Package {...props} />;
-    case 'Energy & Hydropower':
-      return <Zap {...props} />;
-    case 'Education':
-      return <GraduationCap {...props} />;
-    default:
-      return <Briefcase {...props} />;
-  }
+  return (
+    <Icon
+      icon={iconComponent}
+      size={mapDomainIconSize(size)}
+      tone={resolvedTone}
+      className={className}
+    />
+  );
 }
