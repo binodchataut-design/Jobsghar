@@ -20,11 +20,11 @@ export function EmployerPreviewCard() {
       <div className="relative rounded-2xl glass-card overflow-hidden text-left transition-transform duration-200 hover:-translate-y-[3px]">
         {/* Top status bar */}
         <div className="flex items-center justify-between gap-2 px-4 py-2.5 bg-primary-soft border-b border-primary-line">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-primary-text">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-text">
             <span className="closing-soon-dot w-2 h-2 rounded-full bg-emerald-500" />
             <span>{preview.statusBar}</span>
           </span>
-          <span className="rounded-full bg-[#FEF7E8] dark:bg-amber-500/20 border border-[#F5A623]/30 px-2.5 py-0.5 text-[10px] font-semibold text-[#9A5B00] dark:text-[#FCD34D]">
+          <span className="rounded-full bg-[#FEF7E8] dark:bg-amber-500/20 border border-[#F5A623]/30 px-2.5 py-0.5 text-xs font-semibold text-[#9A5B00] dark:text-[#FCD34D]">
             {preview.feeBadge}
           </span>
         </div>
@@ -41,7 +41,7 @@ export function EmployerPreviewCard() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
             <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft border border-primary-line px-2.5 py-0.5 font-medium text-muted">
               <Icon icon={MapPin} size="xs" tone="cyan" />
               <span>{preview.location}</span>
@@ -63,15 +63,15 @@ export function EmployerPreviewCard() {
                 key={step}
                 className="rounded-xl bg-primary-soft border border-primary-line px-2 py-2 space-y-1"
               >
-                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-primary-tint text-[10px] font-bold text-primary-text tabular-nums">
+                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-tint text-xs font-bold text-primary-text tabular-nums">
                   {idx + 1}
                 </span>
-                <p className="text-[10.5px] font-medium text-ink leading-tight">{step}</p>
+                <p className="text-xs font-medium text-ink leading-snug">{step}</p>
               </div>
             ))}
           </div>
 
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-muted">
             <Icon icon={CheckCircle2} size="xs" tone="green" />
             <span>{preview.minFieldsNote}</span>
           </div>

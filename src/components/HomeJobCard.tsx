@@ -88,12 +88,12 @@ export function HomeJobCard({
               {(featured || fresh) && (
                 <div className="flex items-center gap-1.5 shrink-0">
                   {featured && (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30">
                       {copy.featuredBadge}
                     </span>
                   )}
                   {fresh && (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary-soft text-navy border border-primary-line">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-primary-soft text-navy border border-primary-line">
                       {copy.newBadge}
                     </span>
                   )}
@@ -106,7 +106,7 @@ export function HomeJobCard({
                 {job.company}
               </p>
               {isSkilledField && job.panVerified === true && (
-                <span className="inline-flex items-center gap-1.5 bg-[var(--tone-green-bg)] border border-[var(--tone-green-fg)]/25 text-[var(--tone-green-fg)] rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap shrink-0">
+                <span className="inline-flex items-center gap-1.5 bg-[var(--tone-green-bg)] border border-[var(--tone-green-fg)]/25 text-[var(--tone-green-fg)] rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
                   <Icon icon={ShieldCheck} size="xs" tone="green" />
                   <span>{copy.panVerifiedBadge}</span>
                 </span>
@@ -124,7 +124,7 @@ export function HomeJobCard({
                 </span>
               )}
               {isSkilledField && !expired && isSkilledFieldUrgent(job) && (
-                <span className="inline-flex items-center bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30 rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap">
+                <span className="inline-flex items-center bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30 rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap">
                   {copy.urgentBadge}
                 </span>
               )}

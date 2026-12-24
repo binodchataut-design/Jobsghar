@@ -78,12 +78,12 @@ export function KaamCompactJobCard({
           {(isFresh || showDaysLeft) && (
             <div className="flex flex-wrap items-center gap-1.5 shrink-0">
               {isFresh && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary-soft text-navy border border-primary-line whitespace-nowrap">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-primary-soft text-navy border border-primary-line whitespace-nowrap">
                   {seekerHub.newChip}
                 </span>
               )}
               {showDaysLeft && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF3DC] text-[#9A5B00] border border-[#F5A623]/50 whitespace-nowrap tabular-nums">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-[#FEF3DC] text-[#9A5B00] border border-[#F5A623]/50 whitespace-nowrap tabular-nums">
                   {seekerHub.daysLeftChip(formatStatNumber(daysLeft, lang))}
                 </span>
               )}

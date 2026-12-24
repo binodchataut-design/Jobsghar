@@ -103,7 +103,7 @@ export function EmployerInterestsSection({
                   {item.name}
                 </p>
                 <span
-                  className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${statusBadge.cls}`}
+                  className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${statusBadge.cls}`}
                 >
                   {statusBadge.label}
                 </span>
@@ -183,7 +183,7 @@ export function EmployerInterestsSection({
               : `इच्छुक (${toNepaliDigits(interests.length)})`}
           </span>
           {newCount > 0 && (
-            <span className="inline-flex items-center rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-white">
+            <span className="inline-flex items-center rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-white">
               {lang === 'en'
                 ? `${newCount} new`
                 : `${toNepaliDigits(newCount)} नयाँ`}

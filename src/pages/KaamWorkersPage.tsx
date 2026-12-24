@@ -693,7 +693,7 @@ export function KaamWorkersPage({
                                 <Icon icon={PhoneCall} size="sm" tone="blue" />
                                 <span>{revealedPhone}</span>
                               </span>
-                              <span className="text-[11px] font-semibold text-[#146C3B]">
+                              <span className="text-xs font-semibold text-[#146C3B]">
                                 {copy.revealLoggedHint}
                               </span>
                             </div>

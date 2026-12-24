@@ -904,7 +904,7 @@ export function CvMatchModal({
                         <span className="font-heading text-3xl font-extrabold text-ink tabular-nums leading-none">
                           {formatStatNumber(activeMatch.score, lang)}%
                         </span>
-                        <span className="mt-1 text-[11px] font-bold text-muted leading-tight">
+                        <span className="mt-1 text-xs font-bold text-muted leading-tight">
                           {bandLabel(activeMatch.band)}
                         </span>
                       </div>
@@ -971,7 +971,7 @@ export function CvMatchModal({
                             </span>
                             <div className="flex items-center gap-2 shrink-0">
                               <span
-                                className={`inline-flex items-center px-2 py-0.5 rounded border text-[11px] font-semibold leading-[1.3] ${tone.pill}`}
+                                className={`inline-flex items-center px-2 py-0.5 rounded border text-xs font-semibold leading-[1.3] ${tone.pill}`}
                               >
                                 {statusText}
                               </span>
@@ -1123,7 +1123,7 @@ export function CvMatchModal({
                           <span className="break-words">{action.text}</span>
                         </div>
                         {action.gainBadge && (
-                          <span className="self-start sm:self-auto shrink-0 inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold tabular-nums leading-[1.3]">
+                          <span className="self-start sm:self-auto shrink-0 inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold tabular-nums leading-[1.3]">
                             {action.gainBadge}
                           </span>
                         )}

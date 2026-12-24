@@ -750,7 +750,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                     <p className="font-nepali text-xs sm:text-base font-extrabold text-navy leading-[1.35] break-words">
                       {profile.verified ? 'PAN प्रमाणित' : 'PAN जाँचमा'}
                     </p>
-                    <p className="font-nepali text-[11px] sm:text-sm font-semibold text-muted leading-[1.4]">
+                    <p className="font-nepali text-xs sm:text-sm font-semibold text-muted leading-[1.4]">
                       प्रमाणित स्थिति
                     </p>
                   </div>

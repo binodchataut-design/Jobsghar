@@ -148,13 +148,13 @@ export function JobRow({
               )}
 
               {!expired && (fresh || postedToday) && (
-                <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold bg-primary-soft text-navy border border-primary-line whitespace-nowrap shrink-0">
+                <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold bg-primary-soft text-navy border border-primary-line whitespace-nowrap shrink-0">
                   {postedToday ? copy.postedToday : copy.newBadge}
                 </span>
               )}
 
               {featured && !expired && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30 shrink-0">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30 shrink-0">
                   {copy.featuredBadge}
                 </span>
               )}
@@ -191,7 +191,7 @@ export function JobRow({
                     {job.company}
                   </span>
                   {job.panVerified === true && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold bg-[var(--tone-green-bg)] text-[var(--tone-green-fg)] border border-[var(--tone-green-fg)]/25 whitespace-nowrap shrink-0">
+                    <span className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold bg-[var(--tone-green-bg)] text-[var(--tone-green-fg)] border border-[var(--tone-green-fg)]/25 whitespace-nowrap shrink-0">
                       <Icon icon={ShieldCheck} size="xs" tone="green" />
                       <span>{copy.panVerifiedBadge}</span>
                     </span>
@@ -405,16 +405,16 @@ export function JobRow({
                 </Link>
               </h3>
               {featured && !expired && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30 shrink-0">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30 shrink-0">
                   {copy.featuredBadge}
                 </span>
               )}
               {expired ? (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 shrink-0">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 shrink-0">
                   {copy.expiredBadge}
                 </span>
               ) : fresh ? (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary-soft text-navy border border-primary-line shrink-0">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-primary-soft text-navy border border-primary-line shrink-0">
                   {copy.newBadge}
                 </span>
               ) : null}

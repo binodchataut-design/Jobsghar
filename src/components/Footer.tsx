@@ -140,7 +140,7 @@ export function Footer({
               </Link>
               <p className="text-sm text-[#B8C6DC] leading-relaxed">{copy.tagline}</p>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="glass-dark inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium text-white/90">
+                <span className="glass-dark inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium text-white/90">
                   <Icon icon={ShieldCheck} size="xs" className="text-[#F9A8D4]" />
                   <span>{lang === 'ne' ? 'कामदारलाई सधैँ निःशुल्क' : 'Always free for job seekers'}</span>
                 </span>
@@ -168,7 +168,7 @@ export function Footer({
           {/* Row 2: Balanced Navigation Grid */}
           <div className="grid grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-6 py-8 border-b border-white/10">
             <div className="lg:col-span-3 space-y-3">
-              <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/90">
+              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-white/90">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#7EB6FF] shrink-0" aria-hidden="true" />
                 <span>{copy.exploreHeading}</span>
               </p>
@@ -217,7 +217,7 @@ export function Footer({
             </div>
 
             <div className="lg:col-span-3 space-y-3">
-              <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/90">
+              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-white/90">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
                 <span>{copy.employersHeading}</span>
               </p>
@@ -250,7 +250,7 @@ export function Footer({
             </div>
 
             <div className="lg:col-span-3 space-y-3">
-              <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/90">
+              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-white/90">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#7EB6FF] shrink-0" aria-hidden="true" />
                 <span>{copy.companyHeading}</span>
               </p>
@@ -291,7 +291,7 @@ export function Footer({
             </div>
 
             <div className="col-span-2 lg:col-span-3 space-y-3">
-              <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/90">
+              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-white/90">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
                 <span>{lang === 'ne' ? 'सम्पर्क र सामाजिक' : 'Connect'}</span>
               </p>

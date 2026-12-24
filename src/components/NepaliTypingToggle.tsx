@@ -28,7 +28,7 @@ export function NepaliTypingToggle({
       <span lang={lang === 'ne' ? 'ne' : undefined}>{common.nepaliTypingLabel}</span>
       <span
         lang={lang === 'ne' ? 'ne' : undefined}
-        className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${
+        className={`px-2 py-0.5 rounded-md text-xs font-bold ${
           enabled ? 'bg-primary text-on-primary' : 'bg-primary-soft text-muted'
         }`}
       >

@@ -557,7 +557,7 @@ export function HomePage({
                       {secondary && (
                         <span
                           lang={getNepaliLangAttr(secondary, lang)}
-                          className="block font-sans text-[11.5px] font-medium text-muted truncate"
+                          className="block font-sans text-xs font-medium text-muted truncate"
                         >
                           {secondary}
                         </span>
@@ -1385,7 +1385,7 @@ export function HomePage({
                       <CountUpNumber target={stat.numericValue} lang={lang} />
                     </span>
                   </span>
-                  <span className="text-[10.5px] sm:text-xs text-muted leading-tight sm:whitespace-nowrap">
+                  <span className="text-xs text-muted leading-tight sm:whitespace-nowrap">
                     {stat.label}
                   </span>
                 </>

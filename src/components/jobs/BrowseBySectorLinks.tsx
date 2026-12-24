@@ -91,7 +91,7 @@ export function BrowseBySectorLinks({
               {secondary && (
                 <span
                   lang={getNepaliLangAttr(secondary, lang)}
-                  className="block font-sans text-[11.5px] font-medium text-muted truncate"
+                  className="block font-sans text-xs font-medium text-muted truncate"
                 >
                   {secondary}
                 </span>

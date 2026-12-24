@@ -140,7 +140,7 @@ export function JobCard({
               {payLabel}
             </p>
             {isFeatured && !expired && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30 whitespace-nowrap shrink-0">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30 whitespace-nowrap shrink-0">
                 {copy.featuredBadge}
               </span>
             )}
@@ -151,7 +151,7 @@ export function JobCard({
               </span>
             )}
             {!expired && (fresh || postedToday) && (
-              <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold bg-primary-soft text-navy border border-primary-line whitespace-nowrap shrink-0">
+              <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold bg-primary-soft text-navy border border-primary-line whitespace-nowrap shrink-0">
                 {postedToday ? copy.postedToday : copy.newBadge}
               </span>
             )}
@@ -182,7 +182,7 @@ export function JobCard({
                   {job.company}
                 </span>
                 {job.panVerified === true && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold bg-[var(--tone-green-bg)] text-[var(--tone-green-fg)] border border-[var(--tone-green-fg)]/25 whitespace-nowrap shrink-0">
+                  <span className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold bg-[var(--tone-green-bg)] text-[var(--tone-green-fg)] border border-[var(--tone-green-fg)]/25 whitespace-nowrap shrink-0">
                     <Icon icon={ShieldCheck} size="xs" tone="green" />
                     <span>{copy.panVerifiedBadge}</span>
                   </span>
@@ -371,20 +371,20 @@ export function JobCard({
                 {job.title}
               </h3>
               {(expired || isFeatured || fresh) && (
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
                   {expired ? (
-                    <span className="whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300">
+                    <span className="whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300">
                       {copy.expiredBadge}
                     </span>
                   ) : (
                     <>
                       {isFeatured && (
-                        <span className="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30">
+                        <span className="whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-bold bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30">
                           {copy.featuredBadge}
                         </span>
                       )}
                       {fresh && (
-                        <span className="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold bg-primary-soft text-navy border border-primary-line">
+                        <span className="whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold bg-primary-soft text-navy border border-primary-line">
                           {copy.newBadge}
                         </span>
                       )}

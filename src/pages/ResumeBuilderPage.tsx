@@ -158,18 +158,18 @@ export function ResumeBuilderPage() {
       />
 
       {/* Helper Guides & FAQs (SEO & Career Resources) */}
-      <section className="pt-6 border-t border-primary-line space-y-12">
+      <section className="pt-5 border-t border-primary-line space-y-8 sm:space-y-10">
         {/* General CV Tips */}
-        <div className="space-y-4">
+        <div className="space-y-3.5">
           <RevealSection className="space-y-1.5">
             <h2 className="section-title text-[#1E4E8C]">{copy.guideTipsTitle}</h2>
             <p className="muted-text max-w-2xl">{copy.guideTipsSubtitle}</p>
           </RevealSection>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5">
             {writingTips.map((tip, idx) => (
               <RevealGridItem key={tip.title} index={idx} className="h-full">
-                <article className="ui-card-interactive p-5 space-y-2 h-full">
+                <article className="ui-card-interactive p-4 sm:p-5 space-y-1.5 h-full">
                   <h3 className="card-title">{tip.title}</h3>
                   <p className="text-sm text-[#5B6B7E] leading-relaxed">{tip.body}</p>
                 </article>
@@ -179,7 +179,7 @@ export function ResumeBuilderPage() {
         </div>
 
         {/* Nepal Government Job Prep Guide */}
-        <RevealSection className="space-y-4 bg-primary-soft rounded-2xl border border-primary-line p-5 sm:p-8">
+        <RevealSection className="space-y-3.5 bg-primary-soft rounded-2xl border border-primary-line p-4 sm:p-7">
           <div className="space-y-2 max-w-3xl">
             <div className="flex items-center gap-2.5">
               <IconPod
@@ -193,10 +193,10 @@ export function ResumeBuilderPage() {
             <p className="text-sm sm:text-base text-ink leading-relaxed">{copy.govPrepIntro}</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 pt-1">
             {govTips.map((tip, idx) => (
               <RevealGridItem key={tip.title} index={idx} className="h-full">
-                <article className="ui-card-interactive p-5 space-y-2 h-full">
+                <article className="ui-card-interactive p-4 sm:p-5 space-y-1.5 h-full">
                   <h3 className="card-title text-[#1E4E8C]">{tip.title}</h3>
                   <p className="text-sm text-[#5B6B7E] leading-relaxed">{tip.body}</p>
                 </article>
@@ -206,14 +206,14 @@ export function ResumeBuilderPage() {
         </RevealSection>
 
         {/* Frequently Asked Questions */}
-        <div className="space-y-4">
+        <div className="space-y-3.5">
           <RevealSection>
             <h2 className="section-title text-[#1E4E8C]">{copy.faqTitle}</h2>
           </RevealSection>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
             {faqs.map((faq, idx) => (
               <RevealGridItem key={faq.question} index={idx} className="h-full">
-                <article className="bg-primary-soft rounded-2xl border border-primary-line hover:border-[#2F73BF]/50 p-5 space-y-2 h-full transition-colors">
+                <article className="bg-primary-soft rounded-2xl border border-primary-line hover:border-[#2F73BF]/50 p-4 sm:p-5 space-y-1.5 h-full transition-colors">
                   <h3 className="card-title">{faq.question}</h3>
                   <p className="text-sm text-[#5B6B7E] leading-relaxed">{faq.answer}</p>
                 </article>
@@ -224,7 +224,7 @@ export function ResumeBuilderPage() {
 
         {/* Helpful Internal Links */}
         <RevealSection>
-          <div className="bg-[#EAF3FC] rounded-2xl border border-[#D4E6FA] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-[#EAF3FC] rounded-2xl border border-[#D4E6FA] p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <h2 className="font-heading text-xl font-bold text-[#1E4E8C]">{copy.bottomCtaTitle}</h2>
               <p className="text-sm text-[#5B6B7E]">{copy.bottomCtaBody}</p>

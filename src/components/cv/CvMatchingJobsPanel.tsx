@@ -60,7 +60,7 @@ function MatchedJobRow({
           <p className="font-heading text-xs sm:text-sm font-bold text-ink leading-[1.4] break-words">
             {job.title}
           </p>
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-[#5B6B7E] leading-[1.45]">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-[#5B6B7E] leading-[1.45]">
             <span className="inline-flex items-center gap-1">
               <Building2 className="w-3 h-3 shrink-0" aria-hidden="true" />
               <span>{job.company}</span>
@@ -96,14 +96,14 @@ function MatchedJobRow({
 
       <div className="flex flex-wrap items-center gap-1.5">
         <span
-          className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-semibold leading-[1.4] ${getBandStyle(
+          className={`inline-flex items-center px-2 py-0.5 rounded-full border text-xs font-semibold leading-[1.4] ${getBandStyle(
             match.band
           )}`}
         >
           {getBandLabel(match.band, copy)}
         </span>
         {match.limited && (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-primary-line bg-surface text-[11px] font-medium text-[#5B6B7E] leading-[1.4]">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-primary-line bg-surface text-xs font-medium text-[#5B6B7E] leading-[1.4]">
             <Info className="w-3 h-3 shrink-0" aria-hidden="true" />
             <span>{copy.limitedDetailChip}</span>
           </span>
@@ -111,7 +111,7 @@ function MatchedJobRow({
         {chips.map((kw) => (
           <span
             key={kw}
-            className="inline-flex items-center px-2 py-0.5 rounded-md bg-surface border border-primary-line text-[11px] font-medium text-ink leading-[1.4]"
+            className="inline-flex items-center px-2 py-0.5 rounded-md bg-surface border border-primary-line text-xs font-medium text-ink leading-[1.4]"
           >
             {kw}
           </span>
@@ -186,7 +186,7 @@ export function CvMatchingJobsCard({
             <h2 className="font-heading text-xs sm:text-sm font-bold text-ink leading-[1.4]">
               {copy.cardTitle}
             </h2>
-            <p className="text-[11px] text-[#5B6B7E] leading-[1.4]">
+            <p className="text-xs text-[#5B6B7E] leading-[1.4]">
               {isReady ? copy.cardSubtitle(countStr) : copy.emptyHint}
             </p>
           </div>
@@ -240,7 +240,7 @@ export function CvMatchingJobsCard({
             </>
           )}
 
-          <p className="text-[11px] text-[#5B6B7E] leading-[1.45]">{copy.guideNote}</p>
+          <p className="text-xs text-[#5B6B7E] leading-[1.45]">{copy.guideNote}</p>
         </div>
       )}
     </section>
@@ -334,7 +334,7 @@ export function CvAllMatchingJobsModal({
         </div>
 
         <div className="px-4 py-3 border-t border-[#EEF4FB] bg-primary-soft flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <p className="text-[11px] text-[#5B6B7E] leading-[1.45]">{copy.guideNote}</p>
+          <p className="text-xs text-[#5B6B7E] leading-[1.45]">{copy.guideNote}</p>
           <Link
             to="/jobs"
             onClick={onClose}
@@ -465,7 +465,7 @@ export function CvPostDownloadMatchModal({
               {copy.closeBtn}
             </Button>
           </div>
-          <p className="text-[11px] text-[#5B6B7E] leading-[1.45]">{copy.guideNote}</p>
+          <p className="text-xs text-[#5B6B7E] leading-[1.45]">{copy.guideNote}</p>
         </div>
       </div>
     </div>

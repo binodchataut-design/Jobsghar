@@ -424,7 +424,13 @@ export function JobsPage({
                 aria-label={copy.searchAria}
               />
             </div>
-            <Button type="submit" variant="finish" size="compact" className="shrink-0">
+            <Button
+              type="submit"
+              variant="finish"
+              size="compact"
+              aria-label={SITE_COPY[lang].home.searchSrLabel}
+              className="shrink-0"
+            >
               <Icon icon={Search} size="sm" />
               <span className="hidden sm:inline">{SITE_COPY[lang].home.searchSrLabel}</span>
             </Button>

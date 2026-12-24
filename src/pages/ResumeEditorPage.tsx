@@ -1077,7 +1077,7 @@ export function ResumeEditorPage({
       </div>
 
       <div className="flex items-center gap-2.5">
-        <span className="text-[11px] font-semibold text-[#5B6B7E] tabular-nums">
+        <span className="text-xs font-semibold text-[#5B6B7E] tabular-nums">
           {CV_FONT_SIZE_MIN}
         </span>
         <input
@@ -1090,13 +1090,13 @@ export function ResumeEditorPage({
           onChange={(e) => handleSetFontSizePt(parseFloat(e.target.value))}
           className="flex-1 accent-[#2F73BF] h-2 cursor-pointer"
         />
-        <span className="text-[11px] font-semibold text-[#5B6B7E] tabular-nums">
+        <span className="text-xs font-semibold text-[#5B6B7E] tabular-nums">
           {CV_FONT_SIZE_MAX}
         </span>
       </div>
 
       {fontSizePageHint && (
-        <p className="text-[11px] text-[var(--tone-amber-fg)] bg-[var(--tone-amber-bg)] border border-[var(--tone-amber-fg)]/25 rounded-xl px-2.5 py-1.5 leading-[1.45]">
+        <p className="text-xs text-[var(--tone-amber-fg)] bg-[var(--tone-amber-bg)] border border-[var(--tone-amber-fg)]/25 rounded-xl px-2.5 py-1.5 leading-[1.45]">
           {ed.largerTextPageHint}
         </p>
       )}
@@ -1138,7 +1138,7 @@ export function ResumeEditorPage({
               >
                 {displayLabel}
               </span>
-              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#F1F6FC] text-[#1E4E8C] shrink-0">
+              <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[#F1F6FC] text-[#1E4E8C] shrink-0">
                 {bestFor}
               </span>
             </div>
@@ -1194,11 +1194,11 @@ export function ResumeEditorPage({
         <span className="min-w-0">
           <span className="block">{docxBusy ? copy.creatingWord : copy.downloadDocx}</span>
           {currentTplDef.docxMode === 'simplified' && (
-            <span className="block text-[11px] font-normal text-[#5B6B7E]">
+            <span className="block text-xs font-normal text-[#5B6B7E]">
               {copy.docxSimplifiedNote}
             </span>
           )}
-          <span className="block text-[11px] font-normal text-[#5B6B7E] leading-[1.4]">
+          <span className="block text-xs font-normal text-[#5B6B7E] leading-[1.4]">
             {ed.docxFontNote}
           </span>
         </span>
@@ -1415,7 +1415,7 @@ export function ResumeEditorPage({
                 </div>
               </div>
               {slices.length > 1 && (
-                <span className="text-[11px] font-medium text-[#5B6B7E] tabular-nums">
+                <span className="text-xs font-medium text-[#5B6B7E] tabular-nums">
                   {ed.pageOfTotal(
                     formatStatNumber(pageIdx + 1, lang),
                     formatStatNumber(slices.length, lang)
@@ -1660,7 +1660,7 @@ export function ResumeEditorPage({
                         <h2 className="font-heading text-xs sm:text-sm font-bold text-[#1E4E8C] leading-[1.4]">
                           {copy.jobMatch.targetJobTitle}
                         </h2>
-                        <p className="mt-0.5 text-[11px] text-[#5B6B7E] leading-[1.45]">
+                        <p className="mt-0.5 text-xs text-[#5B6B7E] leading-[1.45]">
                           {copy.jobMatch.targetJobSubtitle(targetJob.title, targetJob.company)}
                         </p>
                       </div>
@@ -1806,7 +1806,7 @@ export function ResumeEditorPage({
                               }`}
                             >
                               <TemplateMiniThumb template={tpl.id} />
-                              <p className="mt-1.5 text-[11px] font-semibold text-ink truncate">
+                              <p className="mt-1.5 text-xs font-semibold text-ink truncate">
                                 {tpl.label}
                               </p>
                             </button>
@@ -1840,7 +1840,7 @@ export function ResumeEditorPage({
                     {colorPopoverOpen && (
                       <div className="absolute left-0 top-full mt-2 w-72 rounded-2xl bg-surface border border-primary-line shadow-[0_14px_36px_rgba(30,78,140,0.18)] p-3.5 z-50 space-y-3.5">
                         <div>
-                          <p className="text-[11px] font-bold uppercase tracking-wide text-[#5B6B7E] mb-2">
+                          <p className="text-xs font-bold uppercase tracking-wide text-[#5B6B7E] mb-2">
                             {ed.colorPaletteLabel}
                           </p>
                           <div
@@ -1881,7 +1881,7 @@ export function ResumeEditorPage({
                         <div className="pt-2.5 border-t border-[#EEF4FB] space-y-2">
                           <label
                             htmlFor="cv-custom-color-picker"
-                            className="block text-[11px] font-bold uppercase tracking-wide text-[#5B6B7E]"
+                            className="block text-xs font-bold uppercase tracking-wide text-[#5B6B7E]"
                           >
                             {ed.customColorLabel}
                           </label>
@@ -1924,7 +1924,7 @@ export function ResumeEditorPage({
                             />
                           </div>
                           {hexInvalid && (
-                            <p className="text-[11px] text-rose-700 dark:text-rose-300">{ed.hexInvalidHint}</p>
+                            <p className="text-xs text-rose-700 dark:text-rose-300">{ed.hexInvalidHint}</p>
                           )}
                         </div>
 
@@ -1970,7 +1970,7 @@ export function ResumeEditorPage({
 
                   {fontPopoverOpen && (
                     <div className="absolute left-0 top-full mt-2 w-80 max-h-[68vh] overflow-y-auto rounded-2xl bg-surface border border-primary-line shadow-[0_14px_36px_rgba(30,78,140,0.18)] p-3 z-50 space-y-2">
-                      <p className="text-[11px] font-bold uppercase tracking-wide text-[#5B6B7E]">
+                      <p className="text-xs font-bold uppercase tracking-wide text-[#5B6B7E]">
                         {ed.fontFamilyLabel}
                       </p>
                       {renderFontFamilyList()}
@@ -2017,7 +2017,7 @@ export function ResumeEditorPage({
 
                   {sizePopoverOpen && (
                     <div className="absolute right-0 top-full mt-2 w-72 rounded-2xl bg-surface border border-primary-line shadow-[0_14px_36px_rgba(30,78,140,0.18)] p-3.5 z-50 space-y-2.5">
-                      <p className="text-[11px] font-bold uppercase tracking-wide text-[#5B6B7E]">
+                      <p className="text-xs font-bold uppercase tracking-wide text-[#5B6B7E]">
                         {ed.fontSizeLabel}
                       </p>
                       {renderFontSizeControls()}
@@ -2322,7 +2322,7 @@ export function ResumeEditorPage({
                         }`}
                       >
                         <TemplateMiniThumb template={tpl.id} />
-                        <p className="mt-1.5 text-[11px] font-semibold text-ink truncate">
+                        <p className="mt-1.5 text-xs font-semibold text-ink truncate">
                           {tpl.label}
                         </p>
                       </button>

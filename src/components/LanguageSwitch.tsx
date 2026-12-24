@@ -49,7 +49,7 @@ export function LanguageSwitch({
           aria-label="Switch to English"
           title="English"
           lang="en"
-          className={`relative h-full px-2 rounded-full text-[11px] font-bold tracking-wide leading-none whitespace-nowrap transition-colors duration-150 motion-reduce:transition-none cursor-pointer ${focusOutlineClass} before:content-[''] before:absolute before:-inset-y-2.5 before:inset-x-0 ${getCompactBtnClass(
+          className={`relative h-full px-2 rounded-full text-xs font-bold tracking-wide leading-none whitespace-nowrap transition-colors duration-150 motion-reduce:transition-none cursor-pointer ${focusOutlineClass} before:content-[''] before:absolute before:-inset-y-2.5 before:inset-x-0 ${getCompactBtnClass(
             lang === 'en'
           )}`}
         >
@@ -62,7 +62,7 @@ export function LanguageSwitch({
           aria-label="नेपालीमा हेर्नुहोस्"
           title="नेपाली"
           lang="ne"
-          className={`font-nepali relative h-full px-2 rounded-full text-[11px] font-bold leading-none whitespace-nowrap transition-colors duration-150 motion-reduce:transition-none cursor-pointer ${focusOutlineClass} before:content-[''] before:absolute before:-inset-y-2.5 before:inset-x-0 ${getCompactBtnClass(
+          className={`font-nepali relative h-full px-2 rounded-full text-xs font-bold leading-none whitespace-nowrap transition-colors duration-150 motion-reduce:transition-none cursor-pointer ${focusOutlineClass} before:content-[''] before:absolute before:-inset-y-2.5 before:inset-x-0 ${getCompactBtnClass(
             lang === 'ne'
           )}`}
         >

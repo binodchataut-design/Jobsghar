@@ -280,7 +280,7 @@ export function JobDetailHeader({
                 <IconPod size="xs" tone={catTone} look="soft" icon={CatIcon} />
                 <span
                   lang={getNepaliLangAttr(translatedCategory, lang)}
-                  className="font-heading font-bold text-[11.5px] tracking-wide text-primary dark:text-[#7EB6FF]"
+                  className="font-heading font-bold text-xs tracking-wide text-primary dark:text-[#7EB6FF]"
                 >
                   {translatedCategory}
                 </span>
@@ -483,7 +483,7 @@ export function JobDetailHeader({
                     />
                     <div className="min-w-0 flex-1">
                       <dt
-                        className={`text-[10.5px] uppercase tracking-wider text-muted font-medium truncate ${
+                        className={`text-xs uppercase tracking-wider text-muted font-medium truncate ${
                           lang === 'ne' ? 'normal-case tracking-normal leading-[1.45]' : 'leading-tight'
                         }`}
                       >

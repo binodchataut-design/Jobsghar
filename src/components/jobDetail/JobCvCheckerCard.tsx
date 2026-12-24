@@ -86,7 +86,7 @@ export function JobCvCheckerCard({
           <Icon icon={ArrowRight} size="sm" />
         </Button>
 
-        <p className="text-[11px] text-muted flex items-center gap-1.5 leading-[1.45]">
+        <p className="text-xs text-muted flex items-center gap-1.5 leading-[1.45]">
           <Icon icon={ShieldCheck} size="xs" tone="green" />
           <span>{copy.popupBrowserPrivacy}</span>
         </p>

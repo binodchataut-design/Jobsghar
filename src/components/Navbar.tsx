@@ -287,7 +287,7 @@ export function Navbar({
                     <span lang={getNepaliLangAttr(label, lang)}>{label}</span>
                     <span
                       lang={getNepaliLangAttr(copy.freeBadge, lang)}
-                      className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-primary-soft border border-primary-line text-[10.5px] font-semibold text-primary-text leading-none"
+                      className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-primary-soft border border-primary-line text-xs font-semibold text-primary-text leading-none"
                     >
                       {copy.freeBadge}
                     </span>
@@ -430,7 +430,7 @@ export function Navbar({
                         {item.highlight === 'freeCv' && (
                           <span
                             lang={getNepaliLangAttr(copy.freeBadge, lang)}
-                            className="inline-flex items-center px-2 py-0.5 rounded-full bg-primary-soft border border-primary-line text-[11px] font-semibold text-primary-text leading-none"
+                            className="inline-flex items-center px-2 py-0.5 rounded-full bg-primary-soft border border-primary-line text-xs font-semibold text-primary-text leading-none"
                           >
                             {copy.freeBadge}
                           </span>
