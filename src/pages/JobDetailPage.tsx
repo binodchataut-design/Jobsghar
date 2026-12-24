@@ -1334,7 +1334,7 @@ export function JobDetailPage({
             {/* Card 1: Stay safe + Report menu (glass-card matching Check your CV) */}
             <div className="glass-card rounded-2xl p-5 sm:p-6 space-y-3.5 border-[var(--tone-rose-fg)]/25">
               <div className="flex items-center gap-2.5">
-                <IconPod size="sm" {...ICON_TONE_META.safety} icon={ShieldAlert} />
+                <IconPod size="md" {...ICON_TONE_META.safety} icon={ShieldAlert} />
                 <h2 className="font-heading text-[15px] font-bold text-navy dark:text-[#F1F5FF]">
                   {copy.safetyTitle}
                 </h2>
