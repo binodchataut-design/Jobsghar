@@ -79,7 +79,7 @@ export function SafetyPage() {
       {/* Core brand trust line */}
       <div className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-0.5">
-          <p className="font-heading text-base font-bold text-primary-text leading-[1.45]">
+          <p lang="ne" className="font-heading text-base font-bold text-primary-text leading-[1.45]">
             कामदारले कहिल्यै पैसा तिर्नु पर्दैन।
           </p>
           <p className="text-xs sm:text-sm text-muted">
@@ -91,11 +91,13 @@ export function SafetyPage() {
           className={buttonVariants({
             variant: 'finish',
             size: 'compact',
-            className: 'shrink-0',
+            className: 'shrink-0 w-full sm:w-auto',
           })}
         >
           <Icon icon={Flag} size="sm" />
-          <span>रिपोर्ट गर्नुहोस् / Report</span>
+          <span>
+            <span lang="ne">रिपोर्ट गर्नुहोस्</span> / Report
+          </span>
         </Link>
       </div>
 
@@ -109,9 +111,11 @@ export function SafetyPage() {
               look={ICON_TONE_META.safety.look}
               icon={ShieldCheck}
             />
-            <span>संकेत जाँच गर्नुहोस् · Check warning signs</span>
+            <span>
+              <span lang="ne">संकेत जाँच गर्नुहोस्</span> · Check warning signs
+            </span>
           </h2>
-          <p className="text-xs sm:text-sm text-muted leading-[1.5]">
+          <p lang="ne" className="text-xs sm:text-sm text-muted leading-[1.5]">
             तपाईंले देख्नुभएका बुँदाहरूमा चिन्ह लगाउनुहोस् (कुनै डेटा सेभ हुँदैन):
           </p>
         </div>
@@ -136,7 +140,9 @@ export function SafetyPage() {
                   className="mt-0.5 h-5 w-5 rounded accent-primary shrink-0"
                 />
                 <span className="min-w-0 space-y-0.5">
-                  <span className="block text-sm font-semibold leading-[1.45]">{item.ne}</span>
+                  <span lang="ne" className="block text-sm font-semibold leading-[1.45]">
+                    {item.ne}
+                  </span>
                   <span className="block text-xs text-muted">{item.en}</span>
                 </span>
               </label>
@@ -180,6 +186,7 @@ export function SafetyPage() {
             />
           )}
           <h3
+            lang="ne"
             className={`font-heading text-base sm:text-lg font-bold leading-[1.4] ${
               risk === 'high'
                 ? 'text-[var(--tone-coral-fg)]'
@@ -195,7 +202,7 @@ export function SafetyPage() {
                 : 'कम जोखिम (Low risk) — सामान्य सावधानी अपनाउनुहोस्'}
           </h3>
         </div>
-        <p className="text-sm leading-[1.6]">
+        <p lang="ne" className="text-sm leading-[1.6]">
           {risk === 'high'
             ? '२ वा सोभन्दा बढी शंकास्पद संकेत भेटिए। पैसा, बैंक विवरण वा OTP नपठाउनुहोस् र तुरुन्तै रिपोर्ट गर्नुहोस्।'
             : risk === 'medium'
@@ -213,20 +220,27 @@ export function SafetyPage() {
 
       {/* Foreign employment guidance (no invented legal claims or URLs) */}
       <section className="rounded-2xl border border-primary-line bg-surface p-5 space-y-2">
-        <p className="text-sm font-semibold text-primary-text leading-[1.5]">
+        <p lang="ne" className="text-sm font-semibold text-primary-text leading-[1.5]">
           विदेश रोजगारीको लागि सरकारी विभागमा एजेन्सीको इजाजतपत्र जाँच गर्नुहोस्।
         </p>
         <p className="text-xs sm:text-sm text-muted leading-[1.5]">
           Verify the foreign-employment agency&apos;s licence with the government department before
           paying or submitting your passport.
         </p>
-        <div className="pt-2 flex flex-wrap gap-3">
+        <div className="pt-2">
           <Link
             to="/contact?subject=Report%20scam%20job"
-            className={buttonVariants({ variant: 'secondary' })}
+            className={buttonVariants({
+              variant: 'secondary',
+              size: 'full',
+              className:
+                'whitespace-normal! h-auto min-h-[44px] py-2.5 text-center leading-[1.45]',
+            })}
           >
-            <Icon icon={Flag} size="sm" tone="rose" />
-            <span>शंकास्पद जागिर रिपोर्ट गर्नुहोस् / Report a suspicious job</span>
+            <Icon icon={Flag} size="sm" tone="rose" className="shrink-0" />
+            <span className="min-w-0">
+              <span lang="ne">शंकास्पद जागिर रिपोर्ट गर्नुहोस्</span> / Report a suspicious job
+            </span>
           </Link>
         </div>
       </section>

@@ -16,7 +16,7 @@ import {
 import type { JobCategory, SiteSettings } from '../types/portal';
 import { ANNOUNCEMENT_COLOR_STYLES, mergeSiteSettings } from '../lib/siteDefaults';
 import { Link, useRouter } from '../lib/router';
-import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
+import { SITE_COPY, getNepaliLangAttr, useSiteLanguage } from '../lib/i18n';
 import { getPrimaryNavItems, type PrimaryNavKey } from '../lib/navConfig';
 import type { IconTone } from '../lib/iconTones';
 import { Icon } from './ui/icon';
@@ -284,8 +284,11 @@ export function Navbar({
                     className={navLinkClass(active)}
                   >
                     {navIconEl}
-                    <span>{label}</span>
-                    <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-primary-soft border border-primary-line text-[10.5px] font-semibold text-primary-text leading-none">
+                    <span lang={getNepaliLangAttr(label, lang)}>{label}</span>
+                    <span
+                      lang={getNepaliLangAttr(copy.freeBadge, lang)}
+                      className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-primary-soft border border-primary-line text-[10.5px] font-semibold text-primary-text leading-none"
+                    >
                       {copy.freeBadge}
                     </span>
                   </Link>
@@ -302,15 +305,15 @@ export function Navbar({
                       className={navLinkClass(active)}
                     >
                       {navIconEl}
-                      <span>{label}</span>
+                      <span lang={getNepaliLangAttr(label, lang)}>{label}</span>
                     </Link>
                     <div
                       role="note"
                       className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 motion-reduce:transition-none absolute left-1/2 -translate-x-1/2 top-full pt-2.5 z-50 w-52"
                     >
                       <div className="bg-surface border border-primary-line shadow-lg rounded-xl px-3.5 py-2 text-xs text-muted leading-[1.45] text-center">
-                        <p className="font-semibold text-navy">{label}</p>
-                        <p>{copy.kaamHelper}</p>
+                        <p lang={getNepaliLangAttr(label, lang)} className="font-semibold text-navy">{label}</p>
+                        <p lang="ne">{copy.kaamHelper}</p>
                       </div>
                     </div>
                   </div>
@@ -326,15 +329,15 @@ export function Navbar({
                       className={navLinkClass(active)}
                     >
                       {navIconEl}
-                      <span>{label}</span>
+                      <span lang={getNepaliLangAttr(label, lang)}>{label}</span>
                     </Link>
                     <div
                       role="note"
                       className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 motion-reduce:transition-none absolute left-1/2 -translate-x-1/2 top-full pt-2.5 z-50 w-64"
                     >
                       <div className="bg-surface border border-primary-line shadow-lg rounded-xl px-3.5 py-2.5 text-xs text-muted leading-[1.5]">
-                        <p className="font-semibold text-navy mb-0.5">{label}</p>
-                        <p>{copy.businessHelper}</p>
+                        <p lang={getNepaliLangAttr(label, lang)} className="font-semibold text-navy mb-0.5">{label}</p>
+                        <p lang={getNepaliLangAttr(copy.businessHelper, lang)}>{copy.businessHelper}</p>
                       </div>
                     </div>
                   </div>
@@ -349,7 +352,7 @@ export function Navbar({
                   className={navLinkClass(active)}
                 >
                   {navIconEl}
-                  <span>{label}</span>
+                  <span lang={getNepaliLangAttr(label, lang)}>{label}</span>
                 </Link>
               );
             })}
@@ -374,7 +377,7 @@ export function Navbar({
                 })}
               >
                 <Icon icon={CirclePlus} size="md" />
-                <span>{copy.postJob}</span>
+                <span lang={getNepaliLangAttr(copy.postJob, lang)}>{copy.postJob}</span>
               </Link>
             </span>
 
@@ -423,20 +426,26 @@ export function Navbar({
                     <IconPod size="sm" look="soft" tone={navMeta.tone} icon={navMeta.icon} />
                     <span className="min-w-0 flex-1">
                       <span className="inline-flex items-center gap-2">
-                        <span>{label}</span>
+                        <span lang={getNepaliLangAttr(label, lang)}>{label}</span>
                         {item.highlight === 'freeCv' && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-primary-soft border border-primary-line text-[11px] font-semibold text-primary-text leading-none">
+                          <span
+                            lang={getNepaliLangAttr(copy.freeBadge, lang)}
+                            className="inline-flex items-center px-2 py-0.5 rounded-full bg-primary-soft border border-primary-line text-[11px] font-semibold text-primary-text leading-none"
+                          >
                             {copy.freeBadge}
                           </span>
                         )}
                       </span>
                       {item.key === 'kaam' && (
-                        <span className="block text-xs font-normal text-muted leading-[1.45] mt-0.5">
+                        <span lang="ne" className="block text-xs font-normal text-muted leading-[1.45] mt-0.5">
                           {copy.kaamHelper}
                         </span>
                       )}
                       {item.key === 'business' && (
-                        <span className="block text-xs font-normal text-muted leading-[1.45] mt-0.5">
+                        <span
+                          lang={getNepaliLangAttr(copy.businessHelper, lang)}
+                          className="block text-xs font-normal text-muted leading-[1.45] mt-0.5"
+                        >
                           {copy.businessHelper}
                         </span>
                       )}
@@ -454,7 +463,7 @@ export function Navbar({
               className={buttonVariants({ variant: 'primary', size: 'full' })}
             >
               <Icon icon={CirclePlus} size="md" />
-              <span>{copy.postJob}</span>
+              <span lang={getNepaliLangAttr(copy.postJob, lang)}>{copy.postJob}</span>
             </Link>
 
             {/* Grouped compact EN/NE & Theme Toggle control */}

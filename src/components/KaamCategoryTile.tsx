@@ -76,6 +76,7 @@ export function KaamCategoryTile({
 
       <div className="min-w-0 w-full space-y-0.5">
         <p
+          lang="ne"
           className={`font-heading font-bold text-navy group-hover:text-primary dark:group-hover:text-[#7EB6FF] leading-[1.4] tracking-normal truncate transition-colors ${
             compact ? 'text-xs sm:text-sm' : 'text-sm'
           }`}

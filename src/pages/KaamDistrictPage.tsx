@@ -116,6 +116,7 @@ export function KaamDistrictPage({
       {/* Breadcrumb: काम > {काम} > {जिल्ला} */}
       <nav
         aria-label={common.breadcrumbAria}
+        lang={lang === 'ne' ? 'ne' : undefined}
         className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted min-w-0"
       >
         <Link
@@ -140,6 +141,7 @@ export function KaamDistrictPage({
       {/* District Page Title */}
       <header className="rounded-2xl border border-primary-line bg-gradient-to-r from-primary-soft via-primary-soft/50 to-surface px-5 py-5 sm:px-7 sm:py-6 space-y-1.5">
         <h1
+          lang={lang === 'ne' ? 'ne' : undefined}
           className={`font-heading text-xl sm:text-2xl lg:text-3xl font-extrabold text-primary-text ${
             lang === 'ne' ? 'leading-[1.4] tracking-normal' : 'leading-tight'
           }`}
@@ -147,7 +149,10 @@ export function KaamDistrictPage({
           {browse.districtTitle(districtLabel, workLabel)}
         </h1>
         {totalItems > 0 && (
-          <p className={`text-sm font-semibold text-primary tabular-nums ${neTextClass}`}>
+          <p
+            lang={lang === 'ne' ? 'ne' : undefined}
+            className={`text-sm font-semibold text-primary tabular-nums ${neTextClass}`}
+          >
             {browse.districtSubtitleCount(
               Math.max(totalOpenPositions, totalItems),
               totalItems

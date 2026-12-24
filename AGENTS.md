@@ -2,6 +2,8 @@
 
 JobsGhar (`jobsghar.com`) is a Nepal-only job and tender portal.
 
+Read docs/STRATEGY.md before any task: it holds the product strategy and the rules every change must follow.
+
 ## Tech Stack & Architecture
 - **Frontend**: React 19 + TypeScript + Tailwind CSS 4 + Vite
 - **Server / SSR**: Express server with server-side rendering (`server.ts`, `src/entry-server.tsx`)

@@ -1,5 +1,6 @@
-import { Briefcase, FileSpreadsheet, Search } from 'lucide-react';
+import { AlertCircle, Briefcase, FileSpreadsheet, Search } from 'lucide-react';
 import { Link } from '../lib/router';
+import { getNepaliLangAttr, useSiteLanguage } from '../lib/i18n';
 import { IconPod } from './ui/icon-pod';
 import { buttonVariants } from './ui/button';
 import { ICON_TONE_META } from '../lib/iconTones';
@@ -131,6 +132,7 @@ export function EmptyState({
   actionLabel,
   actionTo,
   onAction,
+  compact = false,
   langClass = '',
   className = '',
 }: {
@@ -140,9 +142,66 @@ export function EmptyState({
   actionLabel?: string;
   actionTo?: string;
   onAction?: () => void;
+  compact?: boolean;
   langClass?: string;
   className?: string;
 }) {
+  const { lang } = useSiteLanguage();
+  const titleLang = getNepaliLangAttr(title, lang);
+  const descLang = getNepaliLangAttr(description, lang);
+
+  if (compact) {
+    return (
+      <div
+        role="alert"
+        className={`glass-card rounded-2xl px-4 py-3 sm:px-5 min-h-[72px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left ${className}`}
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <IconPod
+            size="sm"
+            look="soft"
+            tone={ICON_TONE_META.urgent.tone}
+            icon={AlertCircle}
+            className="shrink-0"
+          />
+          <div className="min-w-0 space-y-0.5">
+            <p lang={titleLang} className={`font-heading text-sm sm:text-[15px] font-bold text-ink leading-snug ${langClass}`}>
+              {title}
+            </p>
+            <p lang={descLang} className={`text-xs sm:text-[13px] text-muted leading-snug line-clamp-2 ${langClass}`}>
+              {description}
+            </p>
+          </div>
+        </div>
+
+        {actionLabel && onAction ? (
+          <button
+            type="button"
+            onClick={onAction}
+            className={buttonVariants({
+              variant: 'secondary',
+              size: 'compact',
+              className: `shrink-0 w-full sm:w-auto ${langClass}`,
+            })}
+          >
+            {actionLabel}
+          </button>
+        ) : actionLabel && actionTo ? (
+          <Link
+            to={actionTo}
+            className={buttonVariants({
+              variant: 'secondary',
+              size: 'compact',
+              className: `shrink-0 w-full sm:w-auto ${langClass}`,
+            })}
+          >
+            {actionLabel}
+          </Link>
+        ) : null}
+      </div>
+    );
+  }
+
   const badgeIcon =
     variant === 'tenders' ? FileSpreadsheet : variant === 'jobs' ? Briefcase : Search;
 
@@ -170,10 +229,10 @@ export function EmptyState({
       </div>
 
       <div className="space-y-1.5">
-        <p className={`font-heading text-xl font-bold text-ink ${langClass}`}>
+        <p lang={titleLang} className={`font-heading text-xl font-bold text-ink ${langClass}`}>
           {title}
         </p>
-        <p className={`muted-text max-w-md mx-auto leading-relaxed ${langClass}`}>
+        <p lang={descLang} className={`muted-text max-w-md mx-auto leading-relaxed ${langClass}`}>
           {description}
         </p>
       </div>

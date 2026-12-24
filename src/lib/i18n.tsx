@@ -115,6 +115,18 @@ export function useSiteLanguage(): LanguageContextValue {
   return useContext(LanguageContext);
 }
 
+export function hasDevanagari(text?: string | null): boolean {
+  return Boolean(text && /[\u0900-\u097F]/.test(text));
+}
+
+export function getNepaliLangAttr(
+  text?: string | null,
+  lang?: SiteLanguage
+): 'ne' | undefined {
+  if (lang === 'ne' || hasDevanagari(text)) return 'ne';
+  return undefined;
+}
+
 export function formatStatNumber(n: number, lang: SiteLanguage): string {
   return lang === 'ne' ? toNepaliDigits(n) : String(n);
 }

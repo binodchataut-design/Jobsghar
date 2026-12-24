@@ -9,6 +9,7 @@ import {
   SITE_COPY,
   formatLocalizedDate,
   formatStatNumber,
+  getNepaliLangAttr,
   translateBlogCategory,
   useSiteLanguage,
 } from '../lib/i18n';
@@ -101,15 +102,16 @@ export function BlogListPage({
     <div className="page-container py-8 sm:py-10 space-y-8">
       <nav
         aria-label={common.breadcrumbAria}
+        lang={lang === 'ne' ? 'ne' : undefined}
         className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted"
       >
-        <Link to="/" className="hover:text-primary-text transition-colors">
+        <Link to="/" className="inline-flex items-center min-h-[44px] -my-2 py-2 hover:text-primary-text transition-colors">
           {common.home}
         </Link>
         <Icon icon={ChevronRight} size="sm" />
         {activeCategory ? (
           <>
-            <Link to="/blog" className="hover:text-primary-text transition-colors">
+            <Link to="/blog" className="inline-flex items-center min-h-[44px] -my-2 py-2 hover:text-primary-text transition-colors">
               {common.blog}
             </Link>
             <Icon icon={ChevronRight} size="sm" />
@@ -249,7 +251,7 @@ export function BlogListPage({
                             </span>
                           </div>
 
-                          <h2 className="card-title text-navy dark:text-[#F1F5FF]">
+                          <h2 lang={getNepaliLangAttr(post.title, lang)} className="card-title text-navy dark:text-[#F1F5FF]">
                             <Link
                               to={`/blog/${post.slug}`}
                               className="group-hover:text-primary-text transition-colors"
@@ -258,7 +260,7 @@ export function BlogListPage({
                             </Link>
                           </h2>
 
-                          <p className="text-sm text-muted leading-relaxed line-clamp-3">
+                          <p lang={getNepaliLangAttr(post.excerpt, lang)} className="text-sm text-muted leading-relaxed line-clamp-3">
                             {post.excerpt}
                           </p>
                         </div>

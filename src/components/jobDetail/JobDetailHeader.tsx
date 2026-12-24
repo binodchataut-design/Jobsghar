@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 import type { Job, JobCategory } from '../../types/portal';
 import { Link } from '../../lib/router';
-import { SITE_COPY, type SiteLanguage } from '../../lib/i18n';
+import { SITE_COPY, getNepaliLangAttr, type SiteLanguage } from '../../lib/i18n';
 import {
   extractSkilledFieldBenefits,
   formatSkilledFieldPay,
@@ -278,7 +278,10 @@ export function JobDetailHeader({
                 className="inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-white/75 dark:bg-[#16213A]/75 border border-primary-line shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-none hover:border-primary/40 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
               >
                 <IconPod size="xs" tone={catTone} look="soft" icon={CatIcon} />
-                <span className="font-heading font-bold text-[11.5px] tracking-wide text-primary dark:text-[#7EB6FF]">
+                <span
+                  lang={getNepaliLangAttr(translatedCategory, lang)}
+                  className="font-heading font-bold text-[11.5px] tracking-wide text-primary dark:text-[#7EB6FF]"
+                >
                   {translatedCategory}
                 </span>
               </Link>
@@ -300,11 +303,14 @@ export function JobDetailHeader({
                     </div>
                   )}
                   <div className="min-w-0 flex-1 space-y-1.5 pt-0.5">
-                    <h1 className="font-heading text-2xl sm:text-3xl font-bold text-navy dark:text-[#F1F5FF] leading-snug text-balance break-words">
+                    <h1
+                      lang={getNepaliLangAttr(job.title, lang)}
+                      className="font-heading text-2xl sm:text-3xl font-bold text-navy dark:text-[#F1F5FF] leading-snug text-balance break-words"
+                    >
                       {job.title}
                     </h1>
                     <div className="flex flex-wrap items-center gap-2 min-w-0">
-                      <p className="text-base sm:text-lg font-medium text-ink break-words">
+                      <p lang={getNepaliLangAttr(job.company, lang)} className="text-base sm:text-lg font-medium text-ink break-words">
                         {job.company}
                       </p>
                       {isKaam && job.panVerified === true && (

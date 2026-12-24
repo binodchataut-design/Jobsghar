@@ -9,6 +9,7 @@ import {
   SITE_COPY,
   formatLocalizedShortDate,
   formatStatNumber,
+  getNepaliLangAttr,
   translateJobType,
   translateLocation,
   useSiteLanguage,
@@ -78,7 +79,10 @@ export function HomeJobCard({
           )}
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex items-start justify-between gap-2">
-              <h3 className="font-heading text-[15.5px] font-bold text-navy group-hover:text-primary dark:group-hover:text-[#7EB6FF] line-clamp-2 leading-snug transition-colors">
+              <h3
+                lang={getNepaliLangAttr(job.title, lang)}
+                className="font-heading text-[15.5px] font-bold text-navy group-hover:text-primary dark:group-hover:text-[#7EB6FF] line-clamp-2 leading-snug transition-colors"
+              >
                 {job.title}
               </h3>
               {(featured || fresh) && (
@@ -98,7 +102,9 @@ export function HomeJobCard({
             </div>
 
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0 text-xs sm:text-[13.5px] text-muted">
-              <p className="font-medium text-ink truncate">{job.company}</p>
+              <p lang={getNepaliLangAttr(job.company, lang)} className="font-medium text-ink truncate">
+                {job.company}
+              </p>
               {isSkilledField && job.panVerified === true && (
                 <span className="inline-flex items-center gap-1.5 bg-[var(--tone-green-bg)] border border-[var(--tone-green-fg)]/25 text-[var(--tone-green-fg)] rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap shrink-0">
                   <Icon icon={ShieldCheck} size="xs" tone="green" />
@@ -128,14 +134,17 @@ export function HomeJobCard({
 
         {/* 3. Bold salary if present */}
         {cleanSalary && (
-          <p className="text-[13.5px] font-bold text-navy tabular-nums truncate">
+          <p lang={getNepaliLangAttr(cleanSalary, lang)} className="text-[13.5px] font-bold text-navy tabular-nums truncate">
             {cleanSalary}
           </p>
         )}
       </div>
 
       {/* 4. Deadline row + muted posted X ago */}
-      <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-primary-line text-xs tabular-nums">
+      <div
+        lang={lang === 'ne' ? 'ne' : undefined}
+        className="flex items-center justify-between gap-2 pt-2.5 border-t border-primary-line text-xs tabular-nums"
+      >
         {closingUrgent ? (
           <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold whitespace-nowrap bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)] border border-[var(--tone-amber-fg)]/30">
             <Icon icon={Calendar} size="sm" tone="amber" />

@@ -592,22 +592,23 @@ export function JobDetailPage({
         return (
           <nav
             aria-label={common.breadcrumbAria}
+            lang={lang === 'ne' ? 'ne' : undefined}
             className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted mb-2"
           >
-            <Link to="/kaam" className={`hover:text-primary-text transition-colors font-medium ${neCls}`}>
+            <Link to="/kaam" className={`inline-flex items-center min-h-[44px] -my-2 py-2 hover:text-primary-text transition-colors font-medium ${neCls}`}>
               {SITE_COPY[lang].nav.kaam}
             </Link>
             <Icon icon={ChevronRight} size="sm" />
             <Link
               to={`/kaam/${kaamWorkKey}`}
-              className={`hover:text-primary-text transition-colors font-medium ${neCls}`}
+              className={`inline-flex items-center min-h-[44px] -my-2 py-2 hover:text-primary-text transition-colors font-medium ${neCls}`}
             >
               {kaamWorkLabel}
             </Link>
             <Icon icon={ChevronRight} size="sm" />
             <Link
               to={`/kaam/${kaamWorkKey}/${kaamDist.districtSlug}`}
-              className={`font-semibold text-primary-text hover:text-primary transition-colors truncate max-w-[240px] ${neCls}`}
+              className={`inline-flex items-center min-h-[44px] -my-2 py-2 font-semibold text-primary-text hover:text-primary transition-colors truncate max-w-[240px] ${neCls}`}
             >
               {kaamDistLabel}
             </Link>

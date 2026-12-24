@@ -26,6 +26,7 @@ import { isSkilledFieldJob } from '../lib/skilledField';
 import {
   SITE_COPY,
   formatStatNumber,
+  getNepaliLangAttr,
   translateExperienceLevel,
   translateJobCategory,
   translateJobType,
@@ -291,6 +292,7 @@ export function JobsPage({
           />
         ) : loadError ? (
           <EmptyState
+            compact
             variant="jobs"
             title={common.loadErrorTitle}
             description={common.loadErrorBody}
@@ -312,7 +314,10 @@ export function JobsPage({
             <div className="space-y-3">
               <div className="flex items-center gap-2">
                 <IconPod size="sm" {...ICON_TONE_META.featured} icon={Star} />
-                <h2 className="font-heading font-bold text-[15px] text-navy dark:text-[#F1F5FF]">
+                <h2
+                  lang={getNepaliLangAttr(copy.featuredHeading, lang)}
+                  className="font-heading font-bold text-[15px] text-navy dark:text-[#F1F5FF]"
+                >
                   {copy.featuredHeading}
                 </h2>
               </div>
@@ -579,7 +584,12 @@ export function JobsPage({
 
         {/* Result Count Above List */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-          <p className="text-[13px] font-medium text-muted tabular-nums">{resultCountLabel}</p>
+          <p
+            lang={getNepaliLangAttr(resultCountLabel, lang)}
+            className="text-[13px] font-medium text-muted tabular-nums"
+          >
+            {resultCountLabel}
+          </p>
         </div>
 
         {/* Clean Single-Column Job Feed (with optional zero-height AdSlot right rail when active) */}

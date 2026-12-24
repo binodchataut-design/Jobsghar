@@ -71,7 +71,7 @@ export function ThemeToggle({
       className={`inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3 rounded-xl border border-primary-line bg-surface text-ink hover:bg-primary-soft text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${className}`}
     >
       {themeIcon}
-      <span>{labelText}</span>
+      <span lang={lang === 'ne' ? 'ne' : undefined}>{labelText}</span>
     </button>
   );
 }

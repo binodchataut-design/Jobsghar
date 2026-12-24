@@ -19,6 +19,7 @@ import {
   SITE_COPY,
   formatLocalizedShortDate,
   formatStatNumber,
+  getNepaliLangAttr,
   translateJobCategory,
   translateJobType,
   translateLocation,
@@ -131,6 +132,7 @@ export function JobRow({
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2 min-w-0">
               <p
+                lang={getNepaliLangAttr(payLabel, lang)}
                 className={`font-heading text-lg sm:text-xl font-extrabold text-navy tabular-nums tracking-normal ${
                   lang === 'ne' ? 'leading-[1.45]' : 'leading-snug'
                 }`}
@@ -159,6 +161,7 @@ export function JobRow({
             </div>
 
             <h3
+              lang={getNepaliLangAttr(workTypeLabel, lang)}
               className={`font-heading text-base sm:text-[17px] font-bold text-navy group-hover:text-primary dark:group-hover:text-[#7EB6FF] transition-colors break-words ${
                 lang === 'ne' ? 'leading-[1.45] tracking-normal' : 'leading-snug'
               }`}
@@ -184,7 +187,9 @@ export function JobRow({
               )}
               {job.company && (
                 <span className="inline-flex items-center gap-1.5 font-medium text-ink min-w-0 max-w-full">
-                  <span className="truncate max-w-[220px]">{job.company}</span>
+                  <span lang={getNepaliLangAttr(job.company, lang)} className="truncate max-w-[220px]">
+                    {job.company}
+                  </span>
                   {job.panVerified === true && (
                     <span className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold bg-[var(--tone-green-bg)] text-[var(--tone-green-fg)] border border-[var(--tone-green-fg)]/25 whitespace-nowrap shrink-0">
                       <Icon icon={ShieldCheck} size="xs" tone="green" />
@@ -388,7 +393,10 @@ export function JobRow({
           <div className="min-w-0 flex-1 space-y-1.5">
             {/* 1. Title + chips (no star on Featured, <48h New chip) */}
             <div className="flex flex-wrap items-center gap-2 min-w-0">
-              <h3 className="font-heading text-[15.5px] sm:text-[16.5px] font-bold text-navy group-hover:text-primary dark:group-hover:text-[#7EB6FF] leading-snug transition-colors">
+              <h3
+                lang={getNepaliLangAttr(job.title, lang)}
+                className="font-heading text-[15.5px] sm:text-[16.5px] font-bold text-navy group-hover:text-primary dark:group-hover:text-[#7EB6FF] leading-snug transition-colors"
+              >
                 <Link
                   to={`/jobs/${job.slug}`}
                   className="focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 rounded"
@@ -414,7 +422,9 @@ export function JobRow({
 
             {/* 2. Employer + subtle metadata */}
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-muted min-w-0">
-              <span className="font-medium text-ink truncate max-w-full">{job.company}</span>
+              <span lang={getNepaliLangAttr(job.company, lang)} className="font-medium text-ink truncate max-w-full">
+                {job.company}
+              </span>
               {displayLocation && (
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                   <Icon icon={MapPin} size="sm" tone="cyan" />
@@ -434,7 +444,7 @@ export function JobRow({
 
             {/* 3. Bold salary if present */}
             {cleanSalary && (
-              <p className="text-[13.5px] font-bold text-navy tabular-nums truncate">
+              <p lang={getNepaliLangAttr(cleanSalary, lang)} className="text-[13.5px] font-bold text-navy tabular-nums truncate">
                 {cleanSalary}
               </p>
             )}

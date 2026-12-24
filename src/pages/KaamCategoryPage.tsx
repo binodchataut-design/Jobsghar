@@ -168,6 +168,7 @@ export function KaamCategoryPage({
       {/* Breadcrumb */}
       <nav
         aria-label={common.breadcrumbAria}
+        lang={lang === 'ne' ? 'ne' : undefined}
         className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted min-w-0"
       >
         <Link
@@ -184,10 +185,16 @@ export function KaamCategoryPage({
 
       {/* Category Header */}
       <header className="rounded-3xl bg-gradient-to-br from-primary-dark via-[#265FA4] to-primary text-white px-5 py-6 sm:px-8 sm:py-8 space-y-2.5 shadow-[0_10px_28px_rgba(0,1,94,0.16)]">
-        <h1 className="font-heading text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-[1.4] tracking-normal">
+        <h1
+          lang={lang === 'ne' ? 'ne' : undefined}
+          className="font-heading text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-[1.4] tracking-normal"
+        >
           {browse.categoryTitle(workLabel)}
         </h1>
-        <p className="text-sm sm:text-base text-white/90 max-w-2xl leading-[1.55] tracking-normal">
+        <p
+          lang={lang === 'ne' ? 'ne' : undefined}
+          className="text-sm sm:text-base text-white/90 max-w-2xl leading-[1.55] tracking-normal"
+        >
           {browse.categorySubtitle}
         </p>
       </header>

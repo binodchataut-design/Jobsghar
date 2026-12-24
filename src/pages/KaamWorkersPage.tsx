@@ -265,13 +265,14 @@ export function KaamWorkersPage({
     <div className="page-container py-7 sm:py-10 space-y-6">
       <nav
         aria-label={common.breadcrumbAria}
+        lang={lang === 'ne' ? 'ne' : undefined}
         className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted"
       >
-        <Link to="/" className="hover:text-primary transition-colors">
+        <Link to="/" className="inline-flex items-center min-h-[44px] -my-2 py-2 hover:text-primary transition-colors">
           {common.home}
         </Link>
         <Icon icon={ChevronRight} size="sm" />
-        <Link to="/kaam" className="hover:text-primary transition-colors">
+        <Link to="/kaam" className="inline-flex items-center min-h-[44px] -my-2 py-2 hover:text-primary transition-colors">
           {navCopy.kaam}
         </Link>
         <Icon icon={ChevronRight} size="sm" />

@@ -108,13 +108,14 @@ export function TendersSectorPage({
     <div className="page-container py-8 sm:py-10 space-y-8">
       <nav
         aria-label={common.breadcrumbAria}
+        lang={lang === 'ne' ? 'ne' : undefined}
         className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted"
       >
-        <Link to="/" className="hover:text-primary-text transition-colors">
+        <Link to="/" className="inline-flex items-center min-h-[44px] -my-2 py-2 hover:text-primary-text transition-colors">
           {common.home}
         </Link>
         <Icon icon={ChevronRight} size="sm" />
-        <Link to="/tenders" className="hover:text-primary-text transition-colors">
+        <Link to="/tenders" className="inline-flex items-center min-h-[44px] -my-2 py-2 hover:text-primary-text transition-colors">
           {common.tenders}
         </Link>
         <Icon icon={ChevronRight} size="sm" />

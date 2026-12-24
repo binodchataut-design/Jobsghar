@@ -902,19 +902,19 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
           </div>
 
           <SlideInBlock className="space-y-3">
-            <h1 className="font-heading text-xl sm:text-2xl font-bold text-primary-text leading-[1.45] tracking-normal">
+            <h1 lang="ne" className="font-heading text-xl sm:text-2xl font-bold text-primary-text leading-[1.45] tracking-normal">
               {submittedJob.status === 'pending'
                 ? 'तपाईंको जागिर जाँचका लागि पठाइयो। तपाईंको PAN प्रमाणित भएपछि जागिर देखिन्छ।'
                 : copy.successTitleNe}
             </h1>
             {submittedJob.status === 'pending' && (
-              <p className="text-sm sm:text-base text-ink leading-[1.6]">
+              <p lang="ne" className="text-sm sm:text-base text-ink leading-[1.6]">
                 जागिर पाएपछि बन्द गर्न वा परिवर्तन गर्न &apos;मेरो जागिर व्यवस्थापन&apos; मा आफ्नो मोबाइल
                 नम्बर र पासवर्डले जानुहोस्।
               </p>
             )}
             <div className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm font-semibold text-primary-text">
-              <span>{copy.referenceLabel}</span>
+              <span lang={lang === 'ne' ? 'ne' : undefined}>{copy.referenceLabel}</span>
               <span className="font-mono font-bold text-ink">
                 {submittedJob.referenceNumber}
               </span>

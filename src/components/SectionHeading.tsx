@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, type LucideIcon } from 'lucide-react';
 import { Link } from '../lib/router';
+import { getNepaliLangAttr, useSiteLanguage } from '../lib/i18n';
 import { Icon } from './ui/icon';
 import { IconPod } from './ui/icon-pod';
 import type { IconLook, IconTone } from '../lib/iconTones';
@@ -11,7 +12,7 @@ export const SECTION_H2_CLASS =
 export const SECTION_SUBTITLE_CLASS = 'text-[13px] text-muted mt-1';
 
 export const SECTION_VIEW_ALL_CLASS =
-  'group inline-flex items-center gap-1 text-[13px] font-semibold text-primary dark:text-[#7EB6FF] hover:underline whitespace-nowrap shrink-0 transition-colors';
+  'group inline-flex items-center gap-1 min-h-[40px] py-2 -my-2 text-[13px] font-semibold text-primary dark:text-[#7EB6FF] hover:underline whitespace-nowrap shrink-0 transition-colors';
 
 export function SectionHeading({
   title,
@@ -36,6 +37,7 @@ export function SectionHeading({
   titleColorClass?: string;
   className?: string;
 }) {
+  const { lang } = useSiteLanguage();
   const ref = useRef<HTMLDivElement | null>(null);
   const [drawn, setDrawn] = useState(true);
 
@@ -84,7 +86,12 @@ export function SectionHeading({
             />
           )}
           <div className="min-w-0">
-            <h2 className={`${SECTION_H2_CLASS} ${titleColorClass} ${langClass}`}>{title}</h2>
+            <h2
+              lang={getNepaliLangAttr(title, lang)}
+              className={`${SECTION_H2_CLASS} ${titleColorClass} ${langClass}`}
+            >
+              {title}
+            </h2>
             <span
               aria-hidden="true"
               className={`section-underline flex items-center gap-1 mt-1 origin-left transition-transform duration-500 ease-out ${
@@ -98,8 +105,11 @@ export function SectionHeading({
         </div>
 
         {viewAllTo && viewAllLabel && (
-          <Link to={viewAllTo} className={`${SECTION_VIEW_ALL_CLASS} ${langClass}`}>
-            <span>{viewAllLabel}</span>
+          <Link
+            to={viewAllTo}
+            className={`${SECTION_VIEW_ALL_CLASS} ${langClass}`}
+          >
+            <span lang={getNepaliLangAttr(viewAllLabel, lang)}>{viewAllLabel}</span>
             <Icon
               icon={ArrowRight}
               size="sm"
@@ -110,7 +120,10 @@ export function SectionHeading({
       </div>
 
       {subtitle && (
-        <p className={`${SECTION_SUBTITLE_CLASS} ${HeadingIcon ? 'pl-[42px]' : ''} ${langClass}`}>
+        <p
+          lang={getNepaliLangAttr(subtitle, lang)}
+          className={`${SECTION_SUBTITLE_CLASS} ${HeadingIcon ? 'pl-[42px]' : ''} ${langClass}`}
+        >
           {subtitle}
         </p>
       )}

@@ -25,8 +25,9 @@ export function NepaliTypingToggle({
       }`}
     >
       <Icon icon={Languages} size="md" tone="blue" />
-      <span>{common.nepaliTypingLabel}</span>
+      <span lang={lang === 'ne' ? 'ne' : undefined}>{common.nepaliTypingLabel}</span>
       <span
+        lang={lang === 'ne' ? 'ne' : undefined}
         className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${
           enabled ? 'bg-primary text-on-primary' : 'bg-primary-soft text-muted'
         }`}
@@ -53,8 +54,8 @@ export function NepaliTypingPreview({
     <div className="mt-1.5 rounded-xl border border-primary-line bg-primary-soft px-3 py-2 space-y-1.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs sm:text-sm text-ink leading-[1.45] tracking-normal break-words min-w-0">
-          <span className="font-semibold text-primary-text">नेपाली: </span>
-          <span>{preview}</span>
+          <span lang="ne" className="font-semibold text-primary-text">नेपाली: </span>
+          <span lang="ne">{preview}</span>
         </p>
         <button
           type="button"

@@ -124,6 +124,7 @@ export default function ScamReportModal({
             <div className="min-w-0">
               <h2
                 id="scam-report-modal-title"
+                lang="ne"
                 className="font-heading text-base sm:text-lg font-bold text-primary-text leading-[1.4]"
               >
                 यो जागिर रिपोर्ट गर्नुहोस्
@@ -141,7 +142,7 @@ export default function ScamReportModal({
           </button>
         </div>
 
-        <div className="rounded-xl bg-primary-soft/70 border border-primary-line px-3.5 py-2.5 text-xs sm:text-sm text-primary-text leading-[1.5]">
+        <div lang="ne" className="rounded-xl bg-primary-soft/70 border border-primary-line px-3.5 py-2.5 text-xs sm:text-sm text-primary-text leading-[1.5]">
           कामदारले कहिल्यै पैसा तिर्नु पर्दैन।
         </div>
 
@@ -155,13 +156,13 @@ export default function ScamReportModal({
               className="rounded-full mx-auto"
               icon={CheckCircle2}
             />
-            <p className="font-heading text-lg font-bold text-primary-text leading-[1.45]">
+            <p lang="ne" className="font-heading text-lg font-bold text-primary-text leading-[1.45]">
               धन्यवाद। हामी जाँच गर्छौं।
             </p>
             <p className="text-sm text-muted">Thank you. We will review this report.</p>
             <div className="pt-2">
               <Button type="button" variant="primary" onClick={onClose}>
-                बन्द गर्नुहोस् / Close
+                <span lang="ne">बन्द गर्नुहोस्</span> / Close
               </Button>
             </div>
           </div>
@@ -182,7 +183,8 @@ export default function ScamReportModal({
 
             <fieldset className="space-y-2">
               <legend className="text-sm font-semibold text-ink leading-[1.45]">
-                रिपोर्टको कारण छान्नुहोस् <span className="text-xs font-normal text-muted">(Reason)</span>
+                <span lang="ne">रिपोर्टको कारण छान्नुहोस्</span>{' '}
+                <span className="text-xs font-normal text-muted">(Reason)</span>
               </legend>
               <div className="space-y-2">
                 {SCAM_REPORT_REASONS.map((key) => {
@@ -206,7 +208,7 @@ export default function ScamReportModal({
                         className="mt-1 h-4 w-4 accent-primary shrink-0"
                       />
                       <span className="min-w-0">
-                        <span className="block text-sm font-semibold leading-[1.45]">
+                        <span lang="ne" className="block text-sm font-semibold leading-[1.45]">
                           {label.ne}
                         </span>
                         <span className="block text-xs text-muted">{label.en}</span>
@@ -222,7 +224,7 @@ export default function ScamReportModal({
                 htmlFor="scam-report-details"
                 className="block text-sm font-semibold text-ink leading-[1.45]"
               >
-                थप विवरण (ऐच्छिक){' '}
+                <span lang="ne">थप विवरण (ऐच्छिक)</span>{' '}
                 <span className="text-xs font-normal text-muted">· Details (optional)</span>
               </label>
               <textarea
@@ -241,7 +243,7 @@ export default function ScamReportModal({
                 htmlFor="scam-report-phone"
                 className="block text-sm font-semibold text-ink leading-[1.45]"
               >
-                तपाईंको फोन नम्बर (ऐच्छिक){' '}
+                <span lang="ne">तपाईंको फोन नम्बर (ऐच्छिक)</span>{' '}
                 <span className="text-xs font-normal text-muted">· Your phone (optional)</span>
               </label>
               <Input
@@ -266,10 +268,10 @@ export default function ScamReportModal({
 
             <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
               <Button type="button" variant="secondary" onClick={onClose}>
-                रद्द / Cancel
+                <span lang="ne">रद्द</span> / Cancel
               </Button>
               <Button type="submit" variant="primary" loading={submitting}>
-                <span>पठाउनुहोस् / Submit</span>
+                <span><span lang="ne">पठाउनुहोस्</span> / Submit</span>
               </Button>
             </div>
           </form>

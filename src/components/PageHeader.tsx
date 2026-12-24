@@ -1,4 +1,5 @@
 import React from 'react';
+import { getNepaliLangAttr, useSiteLanguage } from '../lib/i18n';
 import { DhakaPatternOverlay } from './DhakaPattern';
 import { IconPod } from './ui/icon-pod';
 import type { IconTone } from '../lib/iconTones';
@@ -35,6 +36,8 @@ export function PageHeader({
   compact?: boolean;
   className?: string;
 }) {
+  const { lang } = useSiteLanguage();
+
   return (
     <header
       className={`relative overflow-hidden rounded-2xl glass-card ${
@@ -72,13 +75,19 @@ export function PageHeader({
 
             <div className="min-w-0 flex-1 space-y-1.5">
               {tagline && (
-                <p className="text-[13px] font-semibold text-navy tracking-normal leading-[1.5]">
+                <p
+                  lang={getNepaliLangAttr(tagline, lang)}
+                  className="text-[13px] font-semibold text-navy tracking-normal leading-[1.5]"
+                >
                   {tagline}
                 </p>
               )}
-              <h1 className="page-title text-balance">{title}</h1>
+              <h1 lang={getNepaliLangAttr(title, lang)} className="page-title text-balance">
+                {title}
+              </h1>
               {subtitle && (
                 <p
+                  lang={getNepaliLangAttr(subtitle, lang)}
                   className={`muted-text max-w-3xl leading-relaxed ${
                     compact ? 'sm:line-clamp-2' : ''
                   }`}

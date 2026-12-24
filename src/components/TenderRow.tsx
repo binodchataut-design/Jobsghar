@@ -5,6 +5,7 @@ import { isTenderClosingSoon, isTenderClosed } from '../lib/bsDate';
 import {
   SITE_COPY,
   formatLocalizedDualDate,
+  getNepaliLangAttr,
   translateLocation,
   translateTenderSector,
   useSiteLanguage,
@@ -63,13 +64,15 @@ export function TenderRow({ tender, todayAd }: { tender: Tender; todayAd: string
               )}
             </div>
 
-            <h3 className="card-title group-hover:text-primary-text transition-colors">
+            <h3 lang={getNepaliLangAttr(tender.title, lang)} className="card-title group-hover:text-primary-text transition-colors">
               {tender.title}
             </h3>
 
             <p className="inline-flex items-center gap-1.5 text-sm text-muted font-medium">
               <Icon icon={Building2} size="sm" tone="blue" />
-              <span className="text-ink">{tender.organization}</span>
+              <span lang={getNepaliLangAttr(tender.organization, lang)} className="text-ink">
+                {tender.organization}
+              </span>
             </p>
           </div>
         </div>

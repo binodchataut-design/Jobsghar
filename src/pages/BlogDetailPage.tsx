@@ -152,25 +152,26 @@ export function BlogDetailPage({
           {/* Breadcrumbs */}
           <nav
             aria-label={common.breadcrumbAria}
+            lang={lang === 'ne' ? 'ne' : undefined}
             className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted"
           >
             <Link
               to="/"
-              className="hover:text-primary-text transition-colors rounded focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              className="inline-flex items-center min-h-[44px] -my-2 py-2 hover:text-primary-text transition-colors rounded focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               {common.home}
             </Link>
             <Icon icon={ChevronRight} size="sm" />
             <Link
               to="/blog"
-              className="hover:text-primary-text transition-colors rounded focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              className="inline-flex items-center min-h-[44px] -my-2 py-2 hover:text-primary-text transition-colors rounded focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               {common.blog}
             </Link>
             <Icon icon={ChevronRight} size="sm" />
             <Link
               to={`/blog/category/${blogCategoryToSlug(post.category)}`}
-              className="hover:text-primary-text transition-colors rounded focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              className="inline-flex items-center min-h-[44px] -my-2 py-2 hover:text-primary-text transition-colors rounded focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               {catLabel}
             </Link>

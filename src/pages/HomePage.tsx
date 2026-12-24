@@ -54,6 +54,7 @@ import {
   SITE_COPY,
   formatLocalizedDate,
   formatStatNumber,
+  getNepaliLangAttr,
   translateBlogCategory,
   translateLocation,
   translateTenderSector,
@@ -107,13 +108,20 @@ function HomeSectionHeading({
   viewAllLabel?: string;
   className?: string;
 }) {
+  const { lang } = useSiteLanguage();
+
   return (
     <div className={className}>
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <IconPod size="sm" look="glass" tone={tone} duotone={duotone} icon={icon} />
           <div className="min-w-0">
-            <h2 className={`${SECTION_H2_CLASS} text-navy dark:text-[#F1F5FF]`}>{title}</h2>
+            <h2
+              lang={getNepaliLangAttr(title, lang)}
+              className={`${SECTION_H2_CLASS} text-navy dark:text-[#F1F5FF]`}
+            >
+              {title}
+            </h2>
             <span aria-hidden="true" className="section-underline flex items-center gap-1 mt-1">
               <span className="h-[2.5px] w-5 rounded-full bg-primary" />
               <span className="h-[2.5px] w-1.5 rounded-full bg-accent" />
@@ -122,8 +130,11 @@ function HomeSectionHeading({
         </div>
 
         {viewAllTo && viewAllLabel && (
-          <Link to={viewAllTo} className={SECTION_VIEW_ALL_CLASS}>
-            <span>{viewAllLabel}</span>
+          <Link
+            to={viewAllTo}
+            className={SECTION_VIEW_ALL_CLASS}
+          >
+            <span lang={getNepaliLangAttr(viewAllLabel, lang)}>{viewAllLabel}</span>
             <Icon
               icon={ArrowRight}
               size="sm"
@@ -133,7 +144,14 @@ function HomeSectionHeading({
         )}
       </div>
 
-      {subtitle && <p className={`${SECTION_SUBTITLE_CLASS} pl-[42px]`}>{subtitle}</p>}
+      {subtitle && (
+        <p
+          lang={getNepaliLangAttr(subtitle, lang)}
+          className={`${SECTION_SUBTITLE_CLASS} pl-[42px]`}
+        >
+          {subtitle}
+        </p>
+      )}
     </div>
   );
 }
@@ -531,12 +549,16 @@ export function HomePage({
                     />
                     <span className="min-w-0 flex-1">
                       <span
+                        lang={getNepaliLangAttr(primary, lang)}
                         className={`block font-heading text-[14px] font-bold text-navy group-hover:text-primary dark:group-hover:text-[#7EB6FF] truncate transition-colors ${browseNeClass}`}
                       >
                         {primary}
                       </span>
                       {secondary && (
-                        <span className="block font-sans text-[11.5px] font-medium text-muted truncate">
+                        <span
+                          lang={getNepaliLangAttr(secondary, lang)}
+                          className="block font-sans text-[11.5px] font-medium text-muted truncate"
+                        >
                           {secondary}
                         </span>
                       )}
@@ -597,6 +619,7 @@ export function HomePage({
                 <RevealSection>
                   {jobsLoadError ? (
                     <EmptyState
+                      compact
                       variant="jobs"
                       title={common.loadErrorTitle}
                       description={common.loadErrorBody}
@@ -648,6 +671,7 @@ export function HomePage({
                   <IconPod size="md" look="glass" tone="blue" duotone icon={Phone} />
                   <div className="min-w-0">
                     <p
+                      lang={getNepaliLangAttr(copy.skilledStripTitle, lang)}
                       className={`font-heading text-sm sm:text-base font-bold text-navy ${
                         lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
                       }`}
@@ -710,6 +734,7 @@ export function HomePage({
               <RevealSection>
                 {tendersLoadError ? (
                   <EmptyState
+                    compact
                     variant="tenders"
                     title={common.loadErrorTitle}
                     description={common.loadErrorBody}
@@ -784,6 +809,7 @@ export function HomePage({
                         </IconPod>
                       <div className="min-w-0 flex-1">
                         <p
+                          lang={getNepaliLangAttr(translateTenderSector(sector, lang), lang)}
                           className={`font-heading font-semibold text-[13px] sm:text-[14px] text-navy group-hover:text-primary dark:group-hover:text-[#7EB6FF] truncate transition-colors ${
                             lang === 'ne' ? 'font-nepali leading-[1.45] tracking-normal' : 'leading-snug'
                           }`}
@@ -824,15 +850,26 @@ export function HomePage({
             <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.025] dark:opacity-[0.06]" />
             <div className="relative z-10 page-container py-10 sm:py-12">
               <RevealSection className="text-center max-w-[680px] mx-auto">
-                <p className="text-xs font-semibold text-navy tracking-wide">
+                <p
+                  lang={getNepaliLangAttr(copy.whyEyebrow, lang)}
+                  className="text-xs font-semibold text-navy tracking-wide"
+                >
                   {copy.whyEyebrow}
                 </p>
-                <h2 className={`${SECTION_H2_CLASS} text-navy mt-1.5 text-balance`}>{copy.whyTitle}</h2>
+                <h2
+                  lang={getNepaliLangAttr(copy.whyTitle, lang)}
+                  className={`${SECTION_H2_CLASS} text-navy mt-1.5 text-balance`}
+                >
+                  {copy.whyTitle}
+                </h2>
                 <span
                   aria-hidden="true"
                   className="block mx-auto mt-2.5 h-[3px] w-12 rounded-full bg-accent"
                 />
-                <p className="mt-3 text-sm sm:text-base leading-relaxed text-muted">
+                <p
+                  lang={getNepaliLangAttr(copy.whyIntro, lang)}
+                  className="mt-3 text-sm sm:text-base leading-relaxed text-muted"
+                >
                   {copy.whyIntro}
                 </p>
               </RevealSection>
@@ -845,18 +882,25 @@ export function HomePage({
                       <div className="rounded-2xl glass-card p-4 sm:p-5 flex flex-col items-start h-full">
                         <div className="flex items-center justify-between gap-3 w-full">
                           <IconPod size="md" look="soft" tone={tone} icon={WhyIcon} />
-                          <span className="text-xs font-semibold whitespace-nowrap text-navy">
+                          <span
+                            lang={getNepaliLangAttr(card.pill, lang)}
+                            className="text-xs font-semibold whitespace-nowrap text-navy"
+                          >
                             {card.pill}
                           </span>
                         </div>
                         <h3
+                          lang={getNepaliLangAttr(card.title, lang)}
                           className={`font-heading text-[15px] sm:text-base font-bold text-navy mt-3.5 ${
                             lang === 'ne' ? 'font-nepali leading-[1.45] tracking-normal' : 'leading-snug'
                           }`}
                         >
                           {card.title}
                         </h3>
-                        <p className="mt-1.5 text-[13.5px] sm:text-sm leading-relaxed text-muted flex-1">
+                        <p
+                          lang={getNepaliLangAttr(card.description, lang)}
+                          className="mt-1.5 text-[13.5px] sm:text-sm leading-relaxed text-muted flex-1"
+                        >
                           {card.description}
                         </p>
                       </div>
@@ -1068,10 +1112,16 @@ export function HomePage({
                       >
                         {translateBlogCategory(post.category, lang)}
                       </span>
-                      <h3 className="card-title group-hover:text-primary dark:group-hover:text-[#7EB6FF] transition-colors">
+                      <h3
+                        lang={getNepaliLangAttr(post.title, lang)}
+                        className="card-title group-hover:text-primary dark:group-hover:text-[#7EB6FF] transition-colors"
+                      >
                         {post.title}
                       </h3>
-                      <p className="text-[13px] sm:text-sm text-muted line-clamp-2 leading-relaxed">
+                      <p
+                        lang={getNepaliLangAttr(post.excerpt, lang)}
+                        className="text-[13px] sm:text-sm text-muted line-clamp-2 leading-relaxed"
+                      >
                         {post.excerpt}
                       </p>
                     </div>
@@ -1111,6 +1161,7 @@ export function HomePage({
 
             <RevealSection className="relative z-10 max-w-[760px] mx-auto px-4 sm:px-6 py-[40px] sm:py-[56px] text-center">
               <h2
+                lang={getNepaliLangAttr(closingCtaHeadlineText, lang)}
                 className={`font-heading font-bold text-[28px] sm:text-[40px] text-white text-balance ${
                   lang === 'ne' ? 'leading-[1.4] tracking-normal' : 'leading-[1.15]'
                 }`}
@@ -1118,6 +1169,7 @@ export function HomePage({
                 {closingCtaHeadlineText}
               </h2>
               <p
+                lang={getNepaliLangAttr(closingCtaSubtitleText, lang)}
                 className={`mt-3 text-[16px] sm:text-[18px] text-white/85 max-w-[640px] mx-auto ${
                   lang === 'ne' ? 'leading-[1.7] tracking-normal' : 'leading-[1.6]'
                 }`}
@@ -1209,7 +1261,10 @@ export function HomePage({
               shouldAnimateHero && !reducedMotion ? 'hero-stagger-item hero-delay-0' : ''
             }`}
           >
-            <p className="bg-surface border border-primary-line shadow-2xs inline-flex items-center justify-center gap-1.5 h-[26px] sm:h-[28px] px-2.5 sm:px-3 rounded-full text-[12px] sm:text-[12.5px] font-medium text-navy leading-[1.4] tracking-normal whitespace-nowrap max-w-full">
+            <p
+              lang={lang === 'ne' ? 'ne' : undefined}
+              className="bg-surface border border-primary-line shadow-2xs inline-flex items-center justify-center gap-1.5 h-[26px] sm:h-[28px] px-2.5 sm:px-3 rounded-full text-[12px] sm:text-[12.5px] font-medium text-navy leading-[1.4] tracking-normal whitespace-nowrap max-w-full"
+            >
               <Icon icon={Calendar} size="xs" tone="amber" />
               {heroDateParts.prefix ? (
                 <span className="truncate">
@@ -1242,6 +1297,7 @@ export function HomePage({
 
           {/* 2) Headline (immediately visible for LCP) */}
           <h1
+            lang={getNepaliLangAttr(heroHeadlineText, lang)}
             className={`mb-4 mx-auto max-w-[900px] text-balance font-hero font-bold text-[clamp(2rem,4.6vw,3.5rem)] text-navy ${
               lang === 'ne'
                 ? 'tracking-normal! leading-[1.35]!'

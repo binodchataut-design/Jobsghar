@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Bookmark, Check, HandHeart, Phone, Send, Share2 } from 'lucide-react';
 import type { Job, JobRevealChannel } from '../../types/portal';
-import { SITE_COPY, type SiteLanguage } from '../../lib/i18n';
+import { SITE_COPY, getNepaliLangAttr, type SiteLanguage } from '../../lib/i18n';
 import { trackJobApplyClick } from '../../lib/analytics';
 import {
   doesJobAcceptInterest,
@@ -125,7 +125,7 @@ export function JobStickyBars({
                   className="!w-9 !h-9"
                 />
               )}
-              <p className="font-heading text-sm font-bold text-primary-text truncate">
+              <p lang={getNepaliLangAttr(job.title, lang)} className="font-heading text-sm font-bold text-primary-text truncate">
                 {job.title}
               </p>
             </div>
@@ -194,7 +194,7 @@ export function JobStickyBars({
                         ) : (
                           <Icon icon={HandHeart} size="sm" tone="rose" />
                         )}
-                        <span>
+                        <span lang={lang === 'ne' ? 'ne' : undefined}>
                           {kaamInterest.interested
                             ? lang === 'en'
                               ? 'Interest sent ✓'
@@ -326,7 +326,7 @@ export function JobStickyBars({
                     ) : (
                       <Icon icon={HandHeart} size="sm" tone="rose" />
                     )}
-                    <span className="truncate">
+                    <span lang={lang === 'ne' ? 'ne' : undefined} className="truncate">
                       {kaamInterest.interested
                         ? lang === 'en'
                           ? 'Sent ✓'

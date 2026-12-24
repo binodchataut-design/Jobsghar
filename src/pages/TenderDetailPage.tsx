@@ -17,6 +17,7 @@ import { isTenderClosingSoon, isTenderClosed } from '../lib/bsDate';
 import {
   SITE_COPY,
   formatLocalizedDualDate,
+  getNepaliLangAttr,
   translateLocation,
   translateTenderSector,
   useSiteLanguage,
@@ -139,10 +140,12 @@ export function TenderDetailPage({
               ) : null}
             </div>
 
-            <h1 className="page-title text-2xl sm:text-3xl">{tender.title}</h1>
+            <h1 lang={getNepaliLangAttr(tender.title, lang)} className="page-title text-2xl sm:text-3xl">
+              {tender.title}
+            </h1>
 
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink">
-              <span className="inline-flex items-center gap-2 font-medium">
+              <span lang={getNepaliLangAttr(tender.organization, lang)} className="inline-flex items-center gap-2 font-medium">
                 <Icon icon={Building2} size="sm" tone="blue" />
                 {tender.organization}
               </span>

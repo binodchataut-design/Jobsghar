@@ -110,6 +110,7 @@ export function Footer({
   return (
     <footer
       id="site-footer"
+      lang={lang === 'ne' ? 'ne' : undefined}
       className="mt-16 px-3 sm:px-6 lg:px-8 pt-6 pb-4 sm:pb-6 print:hidden"
     >
       <div className="max-w-7xl mx-auto relative overflow-hidden rounded-[28px] sm:rounded-[32px] bg-midnight text-white border border-white/10 shadow-[0_24px_60px_-20px_rgba(5,19,103,0.42)] dark:shadow-[0_28px_70px_-16px_rgba(0,0,0,0.88)]">
@@ -171,11 +172,11 @@ export function Footer({
                 <span className="w-1.5 h-1.5 rounded-full bg-[#7EB6FF] shrink-0" aria-hidden="true" />
                 <span>{copy.exploreHeading}</span>
               </p>
-              <ul className="space-y-2.5 text-sm">
+              <ul className="space-y-0 text-sm">
                 <li>
                   <Link
                     to="/jobs"
-                    className="inline-flex items-center text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                    className="inline-flex items-center min-h-[44px] py-3 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
                     {copy.jobs}
                   </Link>
@@ -183,7 +184,7 @@ export function Footer({
                 <li>
                   <Link
                     to="/kaam"
-                    className="inline-flex items-center text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                    className="inline-flex items-center min-h-[44px] py-3 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
                     {copy.kaam}
                   </Link>
@@ -191,7 +192,7 @@ export function Footer({
                 <li>
                   <Link
                     to="/tenders"
-                    className="inline-flex items-center text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                    className="inline-flex items-center min-h-[44px] py-3 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
                     {copy.tenders}
                   </Link>
@@ -199,7 +200,7 @@ export function Footer({
                 <li>
                   <Link
                     to="/resume-builder"
-                    className="inline-flex items-center text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                    className="inline-flex items-center min-h-[44px] py-3 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
                     {copy.resumeBuilder}
                   </Link>
@@ -207,7 +208,7 @@ export function Footer({
                 <li>
                   <Link
                     to="/blog"
-                    className="inline-flex items-center text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                    className="inline-flex items-center min-h-[44px] py-3 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
                     {copy.blog}
                   </Link>
@@ -220,11 +221,11 @@ export function Footer({
                 <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
                 <span>{copy.employersHeading}</span>
               </p>
-              <ul className="space-y-2.5 text-sm">
+              <ul className="space-y-0 text-sm">
                 <li>
                   <Link
                     to="/post-job"
-                    className="inline-flex items-center text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                    className="inline-flex items-center min-h-[44px] py-3 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
                     {copy.postJob}
                   </Link>
@@ -232,7 +233,7 @@ export function Footer({
                 <li>
                   <Link
                     to="/kaam/post"
-                    className="inline-flex items-center text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                    className="inline-flex items-center min-h-[44px] py-3 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
                     {lang === 'ne' ? 'कामदार खोज्नुहोस् (काम)' : 'Post field job (Kaam)'}
                   </Link>
@@ -240,7 +241,7 @@ export function Footer({
                 <li>
                   <Link
                     to="/contact"
-                    className="inline-flex items-center text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                    className="inline-flex items-center min-h-[44px] py-3 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
                     {copy.contact}
                   </Link>
@@ -253,11 +254,11 @@ export function Footer({
                 <span className="w-1.5 h-1.5 rounded-full bg-[#7EB6FF] shrink-0" aria-hidden="true" />
                 <span>{copy.companyHeading}</span>
               </p>
-              <ul className="space-y-2.5 text-sm">
+              <ul className="space-y-0 text-sm">
                 <li>
                   <Link
                     to="/about"
-                    className="inline-flex items-center text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                    className="inline-flex items-center min-h-[44px] py-3 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
                     {copy.about}
                   </Link>
@@ -265,7 +266,7 @@ export function Footer({
                 <li>
                   <Link
                     to="/privacy"
-                    className="inline-flex items-center text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                    className="inline-flex items-center min-h-[44px] py-3 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
                     {copy.privacy}
                   </Link>
@@ -273,7 +274,7 @@ export function Footer({
                 <li>
                   <Link
                     to="/terms"
-                    className="inline-flex items-center text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                    className="inline-flex items-center min-h-[44px] py-3 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
                     {copy.terms}
                   </Link>
@@ -281,7 +282,7 @@ export function Footer({
                 <li>
                   <Link
                     to="/safety"
-                    className="inline-flex items-center text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                    className="inline-flex items-center min-h-[44px] py-3 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
                     {lang === 'ne' ? 'ठगीबाट बच्नुहोस्' : 'Avoid job scams'}
                   </Link>
@@ -304,7 +305,7 @@ export function Footer({
                       rel="noopener noreferrer"
                       aria-label={social.label}
                       title={social.label}
-                      className="glass-dark inline-flex items-center justify-center w-9 h-9 rounded-xl text-[#B8C6DC] hover:text-white hover:ring-1 hover:ring-[#7EB6FF]/45 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-150"
+                      className="glass-dark inline-flex items-center justify-center w-10 h-10 rounded-xl text-[#B8C6DC] hover:text-white hover:ring-1 hover:ring-[#7EB6FF]/45 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-150"
                     >
                       <SocialIcon id={social.id} />
                     </a>
@@ -325,39 +326,39 @@ export function Footer({
             aria-label={copy.directoryAria}
             className="py-5 border-b border-white/10 space-y-2.5 text-[13px] leading-relaxed text-[#9FB0C8]"
           >
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <span className="text-white/85 font-medium">{copy.jobsByCategory}</span>
               {JOB_CATEGORIES.filter((cat) => cat !== 'Skilled & Field').map((cat) => (
                 <Link
                   key={cat}
                   to={`/jobs/category/${jobCategoryToSlug(cat)}`}
-                  className="hover:text-white hover:underline transition-colors"
+                  className="inline-flex items-center min-h-[44px] py-3 -my-2 hover:text-white hover:underline transition-colors"
                 >
                   {translateJobCategory(cat, lang)}
                 </Link>
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <span className="text-white/85 font-medium">{copy.jobsByLocation}</span>
               {topLocations.map((item) => (
                 <Link
                   key={item.district}
                   to={`/jobs/location/${districtToSlug(item.district)}`}
-                  className="hover:text-white hover:underline transition-colors"
+                  className="inline-flex items-center min-h-[44px] py-3 -my-2 hover:text-white hover:underline transition-colors"
                 >
                   {translateLocation(item.district, lang)}
                 </Link>
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <span className="text-white/85 font-medium">{copy.tendersBySector}</span>
               {TENDER_SECTORS.map((sec) => (
                 <Link
                   key={sec}
                   to={`/tenders/sector/${tenderSectorToSlug(sec)}`}
-                  className="hover:text-white hover:underline transition-colors"
+                  className="inline-flex items-center min-h-[44px] py-3 -my-2 hover:text-white hover:underline transition-colors"
                 >
                   {translateTenderSector(sec, lang)}
                 </Link>
@@ -369,10 +370,16 @@ export function Footer({
           <div className="pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[13px] text-[#9FB0C8]">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <p>{copyrightDisplay}</p>
-              <Link to="/privacy" className="hover:text-white transition-colors">
+              <Link
+                to="/privacy"
+                className="inline-flex items-center min-h-[44px] py-3 -my-2 hover:text-white transition-colors"
+              >
                 {copy.privacy}
               </Link>
-              <Link to="/terms" className="hover:text-white transition-colors">
+              <Link
+                to="/terms"
+                className="inline-flex items-center min-h-[44px] py-3 -my-2 hover:text-white transition-colors"
+              >
                 {copy.terms}
               </Link>
             </div>

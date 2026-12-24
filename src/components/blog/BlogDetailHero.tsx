@@ -7,6 +7,7 @@ import {
   SITE_COPY,
   formatLocalizedDate,
   formatStatNumber,
+  getNepaliLangAttr,
   translateBlogCategory,
   type SiteLanguage,
 } from '../../lib/i18n';
@@ -49,7 +50,7 @@ export function BlogDetailHero({
 
       <div className="relative z-10 max-w-4xl space-y-4">
         {/* 1. Small "JobsGhar Career Guide" label above the pill */}
-        <p className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-primary-text leading-[1.5] tracking-normal">
+        <p lang={getNepaliLangAttr(copy.careerGuideLabel, lang)} className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-primary-text leading-[1.5] tracking-normal">
           <Icon icon={BookOpen} size="xs" tone="blue" />
           <span>{copy.careerGuideLabel}</span>
         </p>
@@ -62,18 +63,24 @@ export function BlogDetailHero({
               post.category
             )}`}
           >
-            {catLabel}
+            <span lang={getNepaliLangAttr(catLabel, lang)}>{catLabel}</span>
           </Link>
         </div>
 
         {/* 3. Title (large, crisp display ink, text-balance) */}
-        <h1 className="font-heading text-2xl sm:text-3xl lg:text-[2.25rem] font-bold text-navy dark:text-[#F1F5FF] leading-[1.25] sm:leading-[1.22] text-balance tracking-normal">
+        <h1
+          lang={getNepaliLangAttr(post.title, lang)}
+          className="font-heading text-2xl sm:text-3xl lg:text-[2.25rem] font-bold text-navy dark:text-[#F1F5FF] leading-[1.25] sm:leading-[1.22] text-balance tracking-normal"
+        >
           {post.title}
         </h1>
 
         {/* 4. Excerpt */}
         {post.excerpt && (
-          <p className="text-base sm:text-[17px] text-muted leading-relaxed max-w-3xl">
+          <p
+            lang={getNepaliLangAttr(post.excerpt, lang)}
+            className="text-base sm:text-[17px] text-muted leading-relaxed max-w-3xl"
+          >
             {post.excerpt}
           </p>
         )}

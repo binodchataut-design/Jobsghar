@@ -1367,7 +1367,7 @@ export function ResumeEditorPage({
     </div>
   );
 
-  const renderStackedA4Pages = (scale: number) => {
+  const renderStackedA4Pages = (scale: number, isSheet = false) => {
     const isNative100 = Math.abs(scale - 1) < 0.001;
     return (
       <div
@@ -1409,7 +1409,7 @@ export function ResumeEditorPage({
                         transform: `translateY(-${sliceStart}px)`,
                       }}
                     >
-                      <CvPreviewSheet cv={cv} forExport />
+                      <CvPreviewSheet cv={cv} forExport decorativePreview={isSheet || pageIdx > 0} />
                     </div>
                   </div>
                 </div>
@@ -2133,7 +2133,7 @@ export function ResumeEditorPage({
 
                 {/* Print-only full unclipped sheet */}
                 <div className="hidden print:block">
-                  <CvPreviewSheet cv={cv} forExport />
+                  <CvPreviewSheet cv={cv} forExport decorativePreview />
                 </div>
               </div>
             </div>
@@ -2230,7 +2230,7 @@ export function ResumeEditorPage({
             }}
             className="flex-1 min-h-0 overflow-auto p-2 space-y-3"
           >
-            {renderStackedA4Pages(sheetActiveScale)}
+            {renderStackedA4Pages(sheetActiveScale, true)}
 
             {/* Matching jobs entry inside phone Preview sheet */}
             <div className="pt-1">
@@ -2540,7 +2540,7 @@ export function ResumeEditorPage({
         }}
       >
         <div ref={measureHostRef} style={{ width: EXPORT_RENDER_WIDTH_PX }}>
-          <CvPreviewSheet cv={cv} forExport />
+          <CvPreviewSheet cv={cv} forExport decorativePreview />
         </div>
       </div>
 

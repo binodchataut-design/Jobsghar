@@ -1,6 +1,6 @@
 import { Building2, Globe, Landmark, LayoutGrid, Wrench } from 'lucide-react';
 import { Link } from '../../lib/router';
-import { SITE_COPY, useSiteLanguage } from '../../lib/i18n';
+import { SITE_COPY, getNepaliLangAttr, useSiteLanguage } from '../../lib/i18n';
 import { SectionHeading } from '../SectionHeading';
 import { IconPod } from '../ui/icon-pod';
 import { ICON_TONE_META } from '../../lib/iconTones';
@@ -83,12 +83,16 @@ export function BrowseBySectorLinks({
             />
             <span className="min-w-0 flex-1">
               <span
+                lang={getNepaliLangAttr(primary, lang)}
                 className={`block font-heading text-[14px] font-bold text-navy group-hover:text-primary dark:group-hover:text-[#7EB6FF] truncate transition-colors ${neTextClass}`}
               >
                 {primary}
               </span>
               {secondary && (
-                <span className="block font-sans text-[11.5px] font-medium text-muted truncate">
+                <span
+                  lang={getNepaliLangAttr(secondary, lang)}
+                  className="block font-sans text-[11.5px] font-medium text-muted truncate"
+                >
                   {secondary}
                 </span>
               )}

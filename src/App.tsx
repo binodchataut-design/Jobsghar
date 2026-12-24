@@ -828,6 +828,8 @@ function AppShell({
     ) : (
       <RouteChunkFallback />
     );
+  } else if (cleanPath === '/privacy-policy') {
+    pageContent = <ClientRedirect to="/privacy" />;
   } else if (cleanPath === '/privacy') {
     const PrivacyComp = getRegisteredComponent('PrivacyPage');
     pageContent = PrivacyComp ? <PrivacyComp page={sitePages.privacy} /> : <RouteChunkFallback />;

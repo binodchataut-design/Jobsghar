@@ -265,7 +265,7 @@ export function TendersPage({
         </div>
 
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 mt-2 pt-2 border-t border-primary-line px-1 text-xs">
-          <p className="text-muted tabular-nums">
+          <p lang={lang === 'ne' ? 'ne' : undefined} className="text-muted tabular-nums">
             {lang === 'ne' ? (
               <>
                 <span className="font-semibold text-ink">
@@ -316,6 +316,7 @@ export function TendersPage({
           />
         ) : loadError ? (
           <EmptyState
+            compact
             variant="tenders"
             title={common.loadErrorTitle}
             description={common.loadErrorBody}
