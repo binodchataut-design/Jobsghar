@@ -52,9 +52,7 @@ export function ScrollChrome({
     window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
   };
 
-  const bottomPositionClass = cookieBannerVisible
-    ? 'bottom-36 sm:bottom-24'
-    : 'bottom-6 sm:bottom-8';
+  const fallbackCookie = cookieBannerVisible ? '72px' : '0px';
 
   return (
     <>
@@ -75,7 +73,10 @@ export function ScrollChrome({
         onClick={scrollToTop}
         aria-label={backToTopLabel}
         title={backToTopLabel}
-        className={`fixed ${bottomPositionClass} right-4 sm:right-6 z-40 w-11 h-11 rounded-full bg-surface border border-primary-line shadow-md text-primary-text hover:bg-primary-soft active:scale-[0.98] inline-flex items-center justify-center transition-all duration-200 print:hidden cursor-pointer ${
+        style={{
+          bottom: `max(1.5rem, calc(var(--jg-cookie-h, ${fallbackCookie}) + var(--jg-sticky-bar-h, 0px) + 12px))`,
+        }}
+        className={`fixed right-4 sm:right-6 z-40 w-11 h-11 rounded-full bg-surface border border-primary-line shadow-md text-primary-text hover:bg-primary-soft active:scale-[0.98] inline-flex items-center justify-center transition-all duration-200 print:hidden cursor-pointer ${
           showTop
             ? 'opacity-100 translate-y-0 pointer-events-auto'
             : 'opacity-0 translate-y-2 pointer-events-none'

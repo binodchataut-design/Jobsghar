@@ -46,6 +46,7 @@ import {
 } from '../../lib/i18n';
 import { ICON_TONE_META } from '../../lib/iconTones';
 import { IconPod } from '../ui/icon-pod';
+import { Button } from '../ui/button';
 import { SmartCvTextarea } from './SmartCvTextarea';
 
 const RATING_NE: Record<CvLanguageSkillRating, string> = {
@@ -140,32 +141,35 @@ function ItemRowControls({
 }) {
   return (
     <div className="flex items-center gap-1 shrink-0">
-      <button
+      <Button
         type="button"
+        variant="secondary"
+        size="sm"
         disabled={index === 0}
         onClick={onUp}
         aria-label={lang === 'ne' ? `${label} माथि सार्नुहोस्` : `Move ${label} up`}
-        className="p-1.5 rounded-lg text-[#5B6B7E] hover:text-[#1E4E8C] hover:bg-[#EAF3FC] disabled:opacity-35 cursor-pointer disabled:cursor-default"
       >
         <ArrowUp className="w-3.5 h-3.5" />
-      </button>
-      <button
+      </Button>
+      <Button
         type="button"
+        variant="secondary"
+        size="sm"
         disabled={index === total - 1}
         onClick={onDown}
         aria-label={lang === 'ne' ? `${label} तल सार्नुहोस्` : `Move ${label} down`}
-        className="p-1.5 rounded-lg text-[#5B6B7E] hover:text-[#1E4E8C] hover:bg-[#EAF3FC] disabled:opacity-35 cursor-pointer disabled:cursor-default"
       >
         <ArrowDown className="w-3.5 h-3.5" />
-      </button>
-      <button
+      </Button>
+      <Button
         type="button"
+        variant="danger"
+        size="sm"
         onClick={onRemove}
         aria-label={lang === 'ne' ? `${label} हटाउनुहोस्` : `Remove ${label}`}
-        className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
       >
         <Trash2 className="w-3.5 h-3.5" />
-      </button>
+      </Button>
     </div>
   );
 }
@@ -653,14 +657,15 @@ export function CvLoksewaSections({
               />
             </label>
             {cv.personal.photoDataUrl && (
-              <button
+              <Button
                 type="button"
+                variant="danger"
+                size="sm"
                 onClick={() => updatePersonal('photoDataUrl', '')}
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-medium text-rose-700 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                {common.remove}
-              </button>
+                <span>{common.remove}</span>
+              </Button>
             )}
           </div>
           {photoError && <p className="text-xs text-[var(--tone-coral-fg)]">{photoError}</p>}
@@ -899,14 +904,15 @@ export function CvLoksewaSections({
             <h3 className="text-xs font-bold text-[#1E4E8C]">
               {ne ? 'अस्थायी ठेगाना' : 'अस्थायी ठेगाना / Temporary Address'}
             </h3>
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               onClick={copyPermanentToTemporary}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-[#4A90D9] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
             >
               <CopyCheck className="w-3.5 h-3.5" />
               <span>{ed.sameAsPermanent}</span>
-            </button>
+            </Button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <select
@@ -1089,8 +1095,9 @@ export function CvLoksewaSections({
             </div>
           ))}
 
-          <button
+          <Button
             type="button"
+            variant="secondary"
             onClick={() => {
               const item: CvEducationItem = {
                 id: makeId('edu'),
@@ -1103,10 +1110,10 @@ export function CvLoksewaSections({
               };
               onChange((prev) => ({ ...prev, education: [...prev.education, item] }));
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
           >
-            <Plus className="w-4 h-4" /> {ed.addEducationRow}
-          </button>
+            <Plus className="w-4 h-4" />
+            <span>{ed.addEducationRow}</span>
+          </Button>
         </div>
       </SectionCard>
 
@@ -1131,8 +1138,10 @@ export function CvLoksewaSections({
             <h3 className="text-xs font-bold text-[#1E4E8C]">
               {ne ? 'प्राप्त तालिम' : 'प्राप्त तालिम / Training Received'}
             </h3>
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 const item: CvTrainingItem = {
                   id: makeId('trn'),
@@ -1144,10 +1153,10 @@ export function CvLoksewaSections({
                 };
                 onChange((prev) => ({ ...prev, trainings: [...prev.trainings, item] }));
               }}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#EAF3FC] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" /> {ed.addTraining}
-            </button>
+              <Plus className="w-3.5 h-3.5" />
+              <span>{ed.addTraining}</span>
+            </Button>
           </div>
 
           {cv.trainings.map((trn, idx) => (
@@ -1237,8 +1246,10 @@ export function CvLoksewaSections({
                 ? 'प्रदान गरिएको तालिम (ऐच्छिक)'
                 : 'प्रदान गरिएको तालिम / Training Delivered (Optional)'}
             </h3>
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 const item: CvTrainingDeliveredItem = {
                   id: makeId('trnd'),
@@ -1249,10 +1260,10 @@ export function CvLoksewaSections({
                 };
                 updateGov('trainingsDelivered', [...gov.trainingsDelivered, item]);
               }}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#EAF3FC] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" /> {ed.addDeliveredTraining}
-            </button>
+              <Plus className="w-3.5 h-3.5" />
+              <span>{ed.addDeliveredTraining}</span>
+            </Button>
           </div>
 
           {gov.trainingsDelivered.map((item, idx) => (
@@ -1529,8 +1540,9 @@ export function CvLoksewaSections({
             );
           })}
 
-          <button
+          <Button
             type="button"
+            variant="secondary"
             onClick={() => {
               const item: CvExperienceItem = {
                 id: makeId('exp'),
@@ -1548,10 +1560,10 @@ export function CvLoksewaSections({
               };
               onChange((prev) => ({ ...prev, experiences: [...prev.experiences, item] }));
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
           >
-            <Plus className="w-4 h-4" /> {ed.addExperience}
-          </button>
+            <Plus className="w-4 h-4" />
+            <span>{ed.addExperience}</span>
+          </Button>
         </div>
       </SectionCard>
 
@@ -1565,9 +1577,11 @@ export function CvLoksewaSections({
       >
         <div className="flex flex-wrap gap-2">
           {['Nepali', 'English', 'Hindi', 'Newari', 'Maithili'].map((preset) => (
-            <button
+            <Button
               key={preset}
               type="button"
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 const level: CvLanguageLevel = preset === 'Nepali' ? 'Native' : 'Fluent';
                 const item: CvLanguageItem = {
@@ -1580,10 +1594,9 @@ export function CvLoksewaSections({
                 };
                 onChange((prev) => ({ ...prev, languages: [...prev.languages, item] }));
               }}
-              className="px-2.5 py-1 rounded-lg bg-primary-soft border border-primary-line hover:border-[#4A90D9] text-xs text-[#1E4E8C] cursor-pointer"
             >
               + {ne ? PRESET_LANG_NE[preset] || preset : preset}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -1661,8 +1674,9 @@ export function CvLoksewaSections({
             </div>
           ))}
 
-          <button
+          <Button
             type="button"
+            variant="secondary"
             onClick={() => {
               const item: CvLanguageItem = {
                 id: makeId('lang'),
@@ -1674,10 +1688,10 @@ export function CvLoksewaSections({
               };
               onChange((prev) => ({ ...prev, languages: [...prev.languages, item] }));
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-xs font-semibold text-[#1E4E8C] cursor-pointer"
           >
-            <Plus className="w-4 h-4" /> {ed.addLanguageRow}
-          </button>
+            <Plus className="w-4 h-4" />
+            <span>{ed.addLanguageRow}</span>
+          </Button>
         </div>
       </SectionCard>
 

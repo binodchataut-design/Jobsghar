@@ -90,6 +90,7 @@ import type {
 } from '../types/portal';
 import { formatJobLocation, isJobIncomplete } from '../types/portal';
 import { CompanyLogo } from '../components/CompanyLogo';
+import { Button, buttonVariants } from '../components/ui/button';
 import { FormattedText } from '../lib/richText';
 import { ConfirmDialog } from '../components/admin/ConfirmDialog';
 import { JobFormPanel } from '../components/admin/JobFormPanel';
@@ -1343,7 +1344,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
               href="/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-[#D7E9FA] border border-[#D4E6FA] text-xs font-semibold text-primary-text transition-colors"
+              className={buttonVariants({ variant: 'secondary', size: 'sm' })}
             >
               <span>View site</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -1351,13 +1352,13 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
             {user ? (
               <>
                 <span className="text-xs text-muted truncate max-w-[220px]">{user.email}</span>
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={() => signOutAdmin()}
-                  className="px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-ink cursor-pointer"
                 >
                   Sign out
-                </button>
+                </Button>
               </>
             ) : null}
           </div>
@@ -1371,13 +1372,13 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
               Sign in with the verified administrator Google account to manage JobsGhar jobs,
               tenders, and company logos.
             </p>
-            <button
-              type="button"
+            <Button
+              variant="primary"
+              size="sm"
               onClick={handleSignIn}
-              className="px-6 py-3 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-sm font-semibold cursor-pointer"
             >
               Sign in with Google
-            </button>
+            </Button>
           </div>
         ) : (
           <div className="space-y-6">
@@ -1388,31 +1389,25 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 aria-label="Admin sections"
                 className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-[#F2F7FD] border border-primary-line overflow-x-auto"
               >
-                <button
-                  type="button"
+                <Button
                   role="tab"
                   aria-selected={activeTab === 'dashboard'}
+                  variant={activeTab === 'dashboard' ? 'primary' : 'secondary'}
+                  size="sm"
+                  className="shrink-0"
                   onClick={() => switchTab('dashboard')}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                    activeTab === 'dashboard'
-                      ? 'bg-primary-dark text-white shadow-xs'
-                      : 'text-primary-text hover:bg-white/70'
-                  }`}
                 >
                   <LayoutDashboard className="w-4 h-4" />
                   <span>Dashboard</span>
-                </button>
+                </Button>
 
-                <button
-                  type="button"
+                <Button
                   role="tab"
                   aria-selected={activeTab === 'pending'}
+                  variant={activeTab === 'pending' ? 'primary' : 'secondary'}
+                  size="sm"
+                  className="shrink-0"
                   onClick={() => switchTab('pending')}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                    activeTab === 'pending'
-                      ? 'bg-primary-dark text-white shadow-xs'
-                      : 'text-primary-text hover:bg-white/70'
-                  }`}
                 >
                   <Clock className="w-4 h-4" />
                   <span>Pending</span>
@@ -1427,33 +1422,27 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   >
                     {pendingJobsList.length}
                   </span>
-                </button>
+                </Button>
 
-                <button
-                  type="button"
+                <Button
                   role="tab"
                   aria-selected={activeTab === 'jobs'}
+                  variant={activeTab === 'jobs' ? 'primary' : 'secondary'}
+                  size="sm"
+                  className="shrink-0"
                   onClick={() => switchTab('jobs')}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                    activeTab === 'jobs'
-                      ? 'bg-primary-dark text-white shadow-xs'
-                      : 'text-primary-text hover:bg-white/70'
-                  }`}
                 >
                   <Briefcase className="w-4 h-4" />
                   <span>Jobs ({jobs.length})</span>
-                </button>
+                </Button>
 
-                <button
-                  type="button"
+                <Button
                   role="tab"
                   aria-selected={activeTab === 'employers'}
+                  variant={activeTab === 'employers' ? 'primary' : 'secondary'}
+                  size="sm"
+                  className="shrink-0"
                   onClick={() => switchTab('employers')}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                    activeTab === 'employers'
-                      ? 'bg-primary-dark text-white shadow-xs'
-                      : 'text-primary-text hover:bg-white/70'
-                  }`}
                 >
                   <Building2 className="w-4 h-4" />
                   <span>Employers</span>
@@ -1468,18 +1457,15 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   >
                     {pendingEmployersCount}
                   </span>
-                </button>
+                </Button>
 
-                <button
-                  type="button"
+                <Button
                   role="tab"
                   aria-selected={activeTab === 'workers'}
+                  variant={activeTab === 'workers' ? 'primary' : 'secondary'}
+                  size="sm"
+                  className="shrink-0"
                   onClick={() => switchTab('workers')}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                    activeTab === 'workers'
-                      ? 'bg-primary-dark text-white shadow-xs'
-                      : 'text-primary-text hover:bg-white/70'
-                  }`}
                 >
                   <Users className="w-4 h-4" />
                   <span>Workers</span>
@@ -1494,102 +1480,89 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   >
                     {pendingWorkersCount}
                   </span>
-                </button>
+                </Button>
 
-                <button
-                  type="button"
+                <Button
                   role="tab"
                   aria-selected={activeTab === 'tenders'}
+                  variant={activeTab === 'tenders' ? 'primary' : 'secondary'}
+                  size="sm"
+                  className="shrink-0"
                   onClick={() => switchTab('tenders')}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                    activeTab === 'tenders'
-                      ? 'bg-primary-dark text-white shadow-xs'
-                      : 'text-primary-text hover:bg-white/70'
-                  }`}
                 >
                   <FileSpreadsheet className="w-4 h-4" />
                   <span>Tenders ({tenders.length})</span>
-                </button>
+                </Button>
 
-                <button
-                  type="button"
+                <Button
                   role="tab"
                   aria-selected={activeTab === 'blog'}
+                  variant={activeTab === 'blog' ? 'primary' : 'secondary'}
+                  size="sm"
+                  className="shrink-0"
                   onClick={() => switchTab('blog')}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                    activeTab === 'blog'
-                      ? 'bg-primary-dark text-white shadow-xs'
-                      : 'text-primary-text hover:bg-white/70'
-                  }`}
                 >
                   <BookOpen className="w-4 h-4" />
                   <span>Blog ({posts.length})</span>
-                </button>
+                </Button>
 
-                <button
-                  type="button"
+                <Button
                   role="tab"
                   aria-selected={activeTab === 'resume'}
+                  variant={activeTab === 'resume' ? 'primary' : 'secondary'}
+                  size="sm"
+                  className="shrink-0"
                   onClick={() => switchTab('resume')}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                    activeTab === 'resume'
-                      ? 'bg-primary-dark text-white shadow-xs'
-                      : 'text-primary-text hover:bg-white/70'
-                  }`}
                 >
                   <FileText className="w-4 h-4" />
                   <span>Resume</span>
-                </button>
+                </Button>
 
-                <button
-                  type="button"
+                <Button
                   role="tab"
                   aria-selected={activeTab === 'pages'}
+                  variant={activeTab === 'pages' ? 'primary' : 'secondary'}
+                  size="sm"
+                  className="shrink-0"
                   onClick={() => switchTab('pages')}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                    activeTab === 'pages'
-                      ? 'bg-primary-dark text-white shadow-xs'
-                      : 'text-primary-text hover:bg-white/70'
-                  }`}
                 >
                   <SlidersHorizontal className="w-4 h-4" />
                   <span>Pages &amp; Settings</span>
-                </button>
+                </Button>
 
-                <button
-                  type="button"
+                <Button
                   role="tab"
                   aria-selected={activeTab === 'reports'}
+                  variant={activeTab === 'reports' ? 'primary' : 'secondary'}
+                  size="sm"
+                  className="shrink-0"
                   onClick={() => switchTab('reports')}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                    activeTab === 'reports'
-                      ? 'bg-primary-dark text-white shadow-xs'
-                      : 'text-primary-text hover:bg-white/70'
-                  }`}
                 >
                   <Flag className="w-4 h-4" />
                   <span>Reports</span>
-                </button>
+                </Button>
               </div>
 
               <div className="flex items-center gap-2 self-start md:self-auto shrink-0">
-                <button
-                  type="button"
+                <Button
+                  variant="primary"
+                  size="sm"
+                  className="shrink-0"
                   onClick={() => navigate('/admin/review-queue')}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F5A623] hover:opacity-90 text-sm font-bold text-ink whitespace-nowrap shrink-0 cursor-pointer transition-opacity"
                 >
                   <span>Review Queue</span>
                   <ExternalLink className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="shrink-0"
                   disabled={refreshing || busy}
                   onClick={() => void loadAdminRecords()}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary-soft hover:bg-[#D7E9FA] border border-[#D4E6FA] text-sm font-semibold text-primary-text whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 transition-colors"
                 >
                   <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
                   <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -1611,14 +1584,15 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                       {jobsError.technicalLine}
                     </p>
                   </div>
-                  <button
-                    type="button"
+                  <Button
+                    variant="dangerSolid"
+                    size="sm"
                     disabled={refreshing}
                     onClick={() => void loadAdminRecords()}
-                    className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer shrink-0 self-start sm:self-center"
+                    className="shrink-0 self-start sm:self-center"
                   >
                     Try Again
-                  </button>
+                  </Button>
                 </div>
               )}
             {tendersError && (activeTab === 'dashboard' || activeTab === 'tenders') && (
@@ -1633,14 +1607,15 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                     {tendersError.technicalLine}
                   </p>
                 </div>
-                <button
-                  type="button"
+                <Button
+                  variant="dangerSolid"
+                  size="sm"
                   disabled={refreshing}
                   onClick={() => void loadAdminRecords()}
-                  className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer shrink-0 self-start sm:self-center"
+                  className="shrink-0 self-start sm:self-center"
                 >
                   Try Again
-                </button>
+                </Button>
               </div>
             )}
             {postsError && activeTab === 'blog' && (
@@ -1655,14 +1630,15 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                     {postsError.technicalLine}
                   </p>
                 </div>
-                <button
-                  type="button"
+                <Button
+                  variant="dangerSolid"
+                  size="sm"
                   disabled={refreshing}
                   onClick={() => void loadAdminRecords()}
-                  className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer shrink-0 self-start sm:self-center"
+                  className="shrink-0 self-start sm:self-center"
                 >
                   Try Again
-                </button>
+                </Button>
               </div>
             )}
             {error && (
@@ -1728,86 +1704,86 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   </div>
 
                   <div className="flex flex-wrap gap-2.5">
-                    <button
-                      type="button"
+                    <Button
+                      variant="primary"
+                      size="sm"
                       onClick={() => {
                         switchTab('jobs');
                         setEditingJob(null);
                         setJobFormMode('add');
                       }}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                     >
                       <Plus className="w-4 h-4" />
                       Add job
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
+                      variant="primary"
+                      size="sm"
                       onClick={() => {
                         switchTab('tenders');
                         setEditingTender(null);
                         setTenderFormMode('add');
                       }}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                     >
                       <Plus className="w-4 h-4" />
                       Add tender
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
+                      variant="primary"
+                      size="sm"
                       onClick={() => {
                         switchTab('blog');
                         setEditingPost(null);
                         setBlogFormMode('add');
                       }}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                     >
                       <BookOpen className="w-4 h-4" />
                       Write blog post
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       onClick={() => {
                         setPagesSubTab('about');
                         switchTab('pages');
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface border border-primary-line hover:border-primary-hover text-primary-text text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                     >
                       <FileText className="w-4 h-4" />
                       Edit About page
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       onClick={() => {
                         setPagesSubTab('contact');
                         switchTab('pages');
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface border border-primary-line hover:border-primary-hover text-primary-text text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                     >
                       <Mail className="w-4 h-4" />
                       Edit Contact page
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       onClick={() => {
                         setPagesSubTab('home');
                         switchTab('pages');
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface border border-primary-line hover:border-primary-hover text-primary-text text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                     >
                       <Home className="w-4 h-4" />
                       Edit home page
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       onClick={() => {
                         setPagesSubTab('settings');
                         switchTab('pages');
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface border border-primary-line hover:border-primary-hover text-primary-text text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                     >
                       <Settings className="w-4 h-4" />
                       Site settings
-                    </button>
+                    </Button>
                   </div>
                 </div>
 
@@ -1847,13 +1823,13 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                             <span className="text-xs text-muted tabular-nums">
                               {entry.displayTime}
                             </span>
-                            <button
-                              type="button"
+                            <Button
+                              variant="secondary"
+                              size="sm"
                               onClick={entry.open}
-                              className="px-2.5 py-1 rounded-lg bg-primary-soft hover:bg-[#D7E9FA] text-primary-text text-xs font-semibold cursor-pointer"
                             >
                               Edit
-                            </button>
+                            </Button>
                           </div>
                         </div>
                       ))}
@@ -2043,35 +2019,37 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                               )}
 
                               <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-primary-line">
-                                <button
-                                  type="button"
+                                <Button
+                                  variant="secondary"
+                                  size="sm"
                                   disabled={busy}
                                   onClick={() => {
                                     setPreviewPanError('');
                                     setPreviewJob(job);
                                   }}
-                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface border border-primary-line hover:border-primary-hover text-xs font-semibold text-primary-text cursor-pointer"
                                 >
                                   <Eye className="w-3.5 h-3.5" />
                                   <span>Preview</span>
-                                </button>
+                                </Button>
 
                                 {kaamEmployer && !kaamEmployer.verified && (
-                                  <button
-                                    type="button"
+                                  <Button
+                                    variant="primary"
+                                    size="sm"
                                     disabled={busy}
                                     onClick={() =>
                                       setPanPublishTarget({ job, employer: kaamEmployer })
                                     }
-                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-xs font-semibold cursor-pointer disabled:opacity-50"
                                   >
                                     <ShieldCheck className="w-3.5 h-3.5" />
                                     <span>PAN प्रमाणित गरेर प्रकाशित गर्नुहोस्</span>
-                                  </button>
+                                  </Button>
                                 )}
 
-                                <button
-                                  type="button"
+                                <Button
+                                  variant={isBlockedByPan ? 'secondary' : 'toneSoft'}
+                                  tone={isBlockedByPan ? undefined : 'green'}
+                                  size="sm"
                                   disabled={busy}
                                   aria-disabled={isBlockedByPan}
                                   title={
@@ -2080,38 +2058,36 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                       : undefined
                                   }
                                   onClick={() => handleApprovePending(job)}
-                                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer disabled:opacity-50 ${
-                                    isBlockedByPan
-                                      ? 'bg-slate-200 hover:bg-slate-300 text-slate-700 border border-primary-line'
-                                      : 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                                  }`}
                                 >
                                   <CheckCircle className="w-3.5 h-3.5" />
                                   <span>Approve &amp; Publish</span>
-                                </button>
+                                </Button>
 
-                                <button
-                                  type="button"
+                                <Button
+                                  variant="secondary"
+                                  size="sm"
                                   disabled={busy}
                                   onClick={() => setPendingEditingJob(job)}
-                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-[#D7E9FA] text-xs font-semibold text-primary-text cursor-pointer"
                                 >
                                   <Edit3 className="w-3.5 h-3.5" />
                                   <span>Edit</span>
-                                </button>
+                                </Button>
 
-                                <button
-                                  type="button"
+                                <Button
+                                  variant="toneSoft"
+                                  tone="amber"
+                                  size="sm"
                                   disabled={busy}
                                   onClick={() => handleOpenContactModal(job)}
-                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FEF3DC] hover:bg-[#FCE6B6] text-xs font-semibold text-[#9A5B00] cursor-pointer"
                                 >
                                   <PhoneCall className="w-3.5 h-3.5" />
                                   <span>Contact Details</span>
-                                </button>
+                                </Button>
 
-                                <button
-                                  type="button"
+                                <Button
+                                  variant="toneSoft"
+                                  tone="rose"
+                                  size="sm"
                                   disabled={busy}
                                   onClick={() =>
                                     setDeleteTarget({
@@ -2121,11 +2097,10 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                       isPendingReject: true,
                                     })
                                   }
-                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 hover:bg-rose-100 text-xs font-semibold text-rose-700 dark:text-rose-300 cursor-pointer"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                   <span>Reject</span>
-                                </button>
+                                </Button>
                               </div>
                             </div>
                           );
@@ -2189,17 +2164,18 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         <option value="closed">Closed</option>
                       </select>
 
-                      <button
-                        type="button"
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        className="shrink-0"
                         onClick={() => {
                           setEditingJob(null);
                           setJobFormMode('add');
                         }}
-                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
                       >
                         <Plus className="w-4 h-4" />
                         Add job
-                      </button>
+                      </Button>
                     </div>
 
                     {/* Desktop Table */}
@@ -2288,42 +2264,40 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                               </td>
                               <td className="py-3.5 px-4">
                                 <div className="flex items-center justify-end gap-1.5">
-                                  <button
-                                    type="button"
+                                  <Button
+                                    variant="secondary"
+                                    size="sm"
                                     disabled={busy}
                                     onClick={() => {
                                       setEditingJob(job);
                                       setJobFormMode('edit');
                                     }}
-                                    className="px-2.5 py-1.5 rounded-lg bg-primary-soft hover:bg-[#D7E9FA] text-primary-text text-xs font-semibold cursor-pointer"
                                   >
                                     Edit
-                                  </button>
-                                  <button
-                                    type="button"
+                                  </Button>
+                                  <Button
+                                    variant="secondary"
+                                    size="sm"
                                     disabled={busy}
                                     onClick={() => handleTogglePublish('jobs', job.id, job.status)}
-                                    className="px-2.5 py-1.5 rounded-lg bg-primary-soft hover:bg-primary-tint text-ink text-xs font-semibold cursor-pointer"
                                   >
                                     {job.status === 'published' ? 'Unpublish' : 'Publish'}
-                                  </button>
-                                  <button
-                                    type="button"
+                                  </Button>
+                                  <Button
+                                    variant={job.featured ? 'toneSoft' : 'secondary'}
+                                    tone={job.featured ? 'amber' : undefined}
+                                    size="sm"
                                     disabled={busy}
                                     onClick={() =>
                                       handleToggleFeatured('jobs', job.id, job.featured)
                                     }
                                     title={job.featured ? 'Remove featured' : 'Mark featured'}
-                                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
-                                      job.featured
-                                        ? 'bg-[#FEF3DC] text-[#9A5B00]'
-                                        : 'bg-primary-soft text-muted hover:text-ink'
-                                    }`}
                                   >
                                     {job.featured ? 'Featured' : 'Feature'}
-                                  </button>
-                                  <button
-                                    type="button"
+                                  </Button>
+                                  <Button
+                                    variant="danger"
+                                    size="sm"
                                     disabled={busy}
                                     onClick={() =>
                                       setDeleteTarget({
@@ -2333,10 +2307,9 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                       })
                                     }
                                     aria-label={`Delete ${job.title}`}
-                                    className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:bg-rose-950/60 cursor-pointer"
                                   >
                                     <Trash2 className="w-4 h-4" />
-                                  </button>
+                                  </Button>
                                 </div>
                               </td>
                             </tr>
@@ -2416,22 +2389,22 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                           </div>
 
                           <div className="flex flex-wrap gap-2 pt-1">
-                            <button
-                              type="button"
+                            <Button
+                              variant="secondary"
+                              size="sm"
                               disabled={busy}
                               onClick={() => {
                                 setEditingJob(job);
                                 setJobFormMode('edit');
                               }}
-                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs font-semibold text-primary-text cursor-pointer"
                             >
                               <Edit3 className="w-3.5 h-3.5" /> Edit
-                            </button>
-                            <button
-                              type="button"
+                            </Button>
+                            <Button
+                              variant="secondary"
+                              size="sm"
                               disabled={busy}
                               onClick={() => handleTogglePublish('jobs', job.id, job.status)}
-                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs font-semibold text-ink cursor-pointer"
                             >
                               {job.status === 'published' ? (
                                 <>
@@ -2442,22 +2415,20 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                   <Globe className="w-3.5 h-3.5" /> Publish
                                 </>
                               )}
-                            </button>
-                            <button
-                              type="button"
+                            </Button>
+                            <Button
+                              variant={job.featured ? 'toneSoft' : 'secondary'}
+                              tone={job.featured ? 'amber' : undefined}
+                              size="sm"
                               disabled={busy}
                               onClick={() => handleToggleFeatured('jobs', job.id, job.featured)}
-                              className={`inline-flex items-center gap-1 px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${
-                                job.featured
-                                  ? 'bg-[#FEF3DC] border-[#F5A623] text-[#9A5B00]'
-                                  : 'bg-surface border-primary-line text-muted'
-                              }`}
                             >
                               <Star className="w-3.5 h-3.5" />
                               {job.featured ? 'Featured' : 'Feature'}
-                            </button>
-                            <button
-                              type="button"
+                            </Button>
+                            <Button
+                              variant="danger"
+                              size="sm"
                               disabled={busy}
                               onClick={() =>
                                 setDeleteTarget({
@@ -2466,10 +2437,9 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                   title: job.title,
                                 })
                               }
-                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 text-xs font-semibold text-rose-700 dark:text-rose-300 cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" /> Delete
-                            </button>
+                            </Button>
                           </div>
                         </div>
                       ))}
@@ -2538,17 +2508,18 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                         <option value="closed">Closed</option>
                       </select>
 
-                      <button
-                        type="button"
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        className="shrink-0"
                         onClick={() => {
                           setEditingTender(null);
                           setTenderFormMode('add');
                         }}
-                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
                       >
                         <Plus className="w-4 h-4" />
                         Add tender
-                      </button>
+                      </Button>
                     </div>
 
                     {/* Desktop Table */}
@@ -2600,43 +2571,41 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                 </td>
                                 <td className="py-3.5 px-4">
                                   <div className="flex items-center justify-end gap-1.5">
-                                    <button
-                                      type="button"
+                                    <Button
+                                      variant="secondary"
+                                      size="sm"
                                       disabled={busy}
                                       onClick={() => {
                                         setEditingTender(t);
                                         setTenderFormMode('edit');
                                       }}
-                                      className="px-2.5 py-1.5 rounded-lg bg-primary-soft hover:bg-[#D7E9FA] text-primary-text text-xs font-semibold cursor-pointer"
                                     >
                                       Edit
-                                    </button>
-                                    <button
-                                      type="button"
+                                    </Button>
+                                    <Button
+                                      variant="secondary"
+                                      size="sm"
                                       disabled={busy}
                                       onClick={() =>
                                         handleTogglePublish('tenders', t.id, t.status)
                                       }
-                                      className="px-2.5 py-1.5 rounded-lg bg-primary-soft hover:bg-primary-tint text-ink text-xs font-semibold cursor-pointer"
                                     >
                                       {t.status === 'published' ? 'Unpublish' : 'Publish'}
-                                    </button>
-                                    <button
-                                      type="button"
+                                    </Button>
+                                    <Button
+                                      variant={t.featured ? 'toneSoft' : 'secondary'}
+                                      tone={t.featured ? 'amber' : undefined}
+                                      size="sm"
                                       disabled={busy}
                                       onClick={() =>
                                         handleToggleFeatured('tenders', t.id, t.featured)
                                       }
-                                      className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
-                                        t.featured
-                                          ? 'bg-[#FEF3DC] text-[#9A5B00]'
-                                          : 'bg-primary-soft text-muted hover:text-ink'
-                                      }`}
                                     >
                                       {t.featured ? 'Featured' : 'Feature'}
-                                    </button>
-                                    <button
-                                      type="button"
+                                    </Button>
+                                    <Button
+                                      variant="danger"
+                                      size="sm"
                                       disabled={busy}
                                       onClick={() =>
                                         setDeleteTarget({
@@ -2646,10 +2615,9 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                         })
                                       }
                                       aria-label={`Delete ${t.title}`}
-                                      className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:bg-rose-950/60 cursor-pointer"
                                     >
                                       <Trash2 className="w-4 h-4" />
-                                    </button>
+                                    </Button>
                                   </div>
                                 </td>
                               </tr>
@@ -2692,22 +2660,22 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                             </div>
 
                             <div className="flex flex-wrap gap-2 pt-1">
-                              <button
-                                type="button"
+                              <Button
+                                variant="secondary"
+                                size="sm"
                                 disabled={busy}
                                 onClick={() => {
                                   setEditingTender(t);
                                   setTenderFormMode('edit');
                                 }}
-                                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs font-semibold text-primary-text cursor-pointer"
                               >
                                 <Edit3 className="w-3.5 h-3.5" /> Edit
-                              </button>
-                              <button
-                                type="button"
+                              </Button>
+                              <Button
+                                variant="secondary"
+                                size="sm"
                                 disabled={busy}
                                 onClick={() => handleTogglePublish('tenders', t.id, t.status)}
-                                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs font-semibold text-ink cursor-pointer"
                               >
                                 {t.status === 'published' ? (
                                   <>
@@ -2718,24 +2686,22 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                     <Globe className="w-3.5 h-3.5" /> Publish
                                   </>
                                 )}
-                              </button>
-                              <button
-                                type="button"
+                              </Button>
+                              <Button
+                                variant={t.featured ? 'toneSoft' : 'secondary'}
+                                tone={t.featured ? 'amber' : undefined}
+                                size="sm"
                                 disabled={busy}
                                 onClick={() =>
                                   handleToggleFeatured('tenders', t.id, t.featured)
                                 }
-                                className={`inline-flex items-center gap-1 px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${
-                                  t.featured
-                                    ? 'bg-[#FEF3DC] border-[#F5A623] text-[#9A5B00]'
-                                    : 'bg-surface border-primary-line text-muted'
-                                }`}
                               >
                                 <Star className="w-3.5 h-3.5" />
                                 {t.featured ? 'Featured' : 'Feature'}
-                              </button>
-                              <button
-                                type="button"
+                              </Button>
+                              <Button
+                                variant="danger"
+                                size="sm"
                                 disabled={busy}
                                 onClick={() =>
                                   setDeleteTarget({
@@ -2744,10 +2710,9 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                     title: t.title,
                                   })
                                 }
-                                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 text-xs font-semibold text-rose-700 dark:text-rose-300 cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" /> Delete
-                              </button>
+                              </Button>
                             </div>
                           </div>
                         );
@@ -2817,28 +2782,30 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                       </select>
 
                       {missingStarterCount > 0 && (
-                        <button
-                          type="button"
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          className="shrink-0"
                           disabled={busy}
                           onClick={handleLoadStarterDrafts}
-                          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary-soft hover:bg-[#D7E9FA] border border-primary-line text-primary-text text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 transition-colors"
                         >
                           <BookOpen className="w-4 h-4" />
                           <span>Load Starter Drafts ({missingStarterCount})</span>
-                        </button>
+                        </Button>
                       )}
 
-                      <button
-                        type="button"
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        className="shrink-0"
                         onClick={() => {
                           setEditingPost(null);
                           setBlogFormMode('add');
                         }}
-                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
                       >
                         <Plus className="w-4 h-4" />
                         Add article
-                      </button>
+                      </Button>
                     </div>
 
                     {/* Desktop Table */}
@@ -2883,27 +2850,28 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                               </td>
                               <td className="py-3.5 px-4">
                                 <div className="flex items-center justify-end gap-1.5">
-                                  <button
-                                    type="button"
+                                  <Button
+                                    variant="secondary"
+                                    size="sm"
                                     disabled={busy}
                                     onClick={() => {
                                       setEditingPost(post);
                                       setBlogFormMode('edit');
                                     }}
-                                    className="px-2.5 py-1.5 rounded-lg bg-primary-soft hover:bg-[#D7E9FA] text-primary-text text-xs font-semibold cursor-pointer"
                                   >
                                     Edit
-                                  </button>
-                                  <button
-                                    type="button"
+                                  </Button>
+                                  <Button
+                                    variant="secondary"
+                                    size="sm"
                                     disabled={busy}
                                     onClick={() => handleTogglePostStatus(post)}
-                                    className="px-2.5 py-1.5 rounded-lg bg-primary-soft hover:bg-primary-tint text-ink text-xs font-semibold cursor-pointer"
                                   >
                                     {post.status === 'published' ? 'Unpublish' : 'Publish'}
-                                  </button>
-                                  <button
-                                    type="button"
+                                  </Button>
+                                  <Button
+                                    variant="danger"
+                                    size="sm"
                                     disabled={busy}
                                     onClick={() =>
                                       setDeleteTarget({
@@ -2913,10 +2881,9 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                       })
                                     }
                                     aria-label={`Delete ${post.title}`}
-                                    className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:bg-rose-950/60 cursor-pointer"
                                   >
                                     <Trash2 className="w-4 h-4" />
-                                  </button>
+                                  </Button>
                                 </div>
                               </td>
                             </tr>
@@ -2952,22 +2919,22 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                           </div>
 
                           <div className="flex flex-wrap gap-2 pt-1">
-                            <button
-                              type="button"
+                            <Button
+                              variant="secondary"
+                              size="sm"
                               disabled={busy}
                               onClick={() => {
                                 setEditingPost(post);
                                 setBlogFormMode('edit');
                               }}
-                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs font-semibold text-primary-text cursor-pointer"
                             >
                               <Edit3 className="w-3.5 h-3.5" /> Edit
-                            </button>
-                            <button
-                              type="button"
+                            </Button>
+                            <Button
+                              variant="secondary"
+                              size="sm"
                               disabled={busy}
                               onClick={() => handleTogglePostStatus(post)}
-                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-surface border border-primary-line text-xs font-semibold text-ink cursor-pointer"
                             >
                               {post.status === 'published' ? (
                                 <>
@@ -2978,9 +2945,10 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                   <Globe className="w-3.5 h-3.5" /> Publish
                                 </>
                               )}
-                            </button>
-                            <button
-                              type="button"
+                            </Button>
+                            <Button
+                              variant="danger"
+                              size="sm"
                               disabled={busy}
                               onClick={() =>
                                 setDeleteTarget({
@@ -2989,10 +2957,9 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                                   title: post.title,
                                 })
                               }
-                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 text-xs font-semibold text-rose-700 dark:text-rose-300 cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" /> Delete
-                            </button>
+                            </Button>
                           </div>
                         </div>
                       ))}
@@ -3088,39 +3055,39 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
           {devOpen && (
             <div className="pt-3 mt-3 border-t border-primary-line flex flex-wrap items-center gap-3">
               {import.meta.env.DEV && (
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  size="sm"
                   disabled={busy}
                   onClick={handleSeed}
-                  className="px-4 py-2 rounded-xl bg-primary-soft border border-primary-line hover:bg-primary-tint text-primary-text text-xs font-semibold disabled:opacity-50 cursor-pointer"
                 >
                   Seed 8 Sample Jobs &amp; 5 Tenders to Firestore
-                </button>
+                </Button>
               )}
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
                 disabled={busy}
                 onClick={loadAdminRecords}
-                className="px-4 py-2 rounded-xl bg-surface border border-primary-line hover:border-primary-hover text-primary-text text-xs font-semibold disabled:opacity-50 cursor-pointer"
               >
                 Refresh Firestore Records
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
                 disabled={busy}
                 onClick={() => setMigratePhonesConfirmOpen(true)}
-                className="px-4 py-2 rounded-xl bg-primary-soft border border-primary-line hover:bg-primary-tint text-primary-text text-xs font-semibold disabled:opacity-50 cursor-pointer"
               >
                 Move existing field job phone numbers to private
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="danger"
+                size="sm"
                 disabled={busy}
                 onClick={() => setCleanupConfirmOpen(true)}
-                className="px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 hover:bg-rose-100 text-rose-700 dark:text-rose-300 text-xs font-semibold disabled:opacity-50 cursor-pointer"
               >
                 Remove legacy public apply emails
-              </button>
+              </Button>
             </div>
           )}
         </section>
@@ -3161,14 +3128,15 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   <p className="text-sm font-medium text-ink">{previewJob.company}</p>
                 </div>
               </div>
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
+                className="shrink-0"
                 onClick={() => setPreviewJob(null)}
                 aria-label="Close preview"
-                className="p-2 rounded-xl text-muted hover:bg-primary-soft cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
-              </button>
+              </Button>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-muted">
@@ -3309,18 +3277,28 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
             )}
 
             <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-primary-line">
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => {
                   setPreviewPanError('');
                   setPreviewJob(null);
                 }}
-                className="px-4 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-ink cursor-pointer"
               >
                 Close
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant={
+                  previewJob.submittedVia === 'field-form' && !previewJob.panVerified
+                    ? 'secondary'
+                    : 'toneSoft'
+                }
+                tone={
+                  previewJob.submittedVia === 'field-form' && !previewJob.panVerified
+                    ? undefined
+                    : 'green'
+                }
+                size="sm"
                 disabled={busy}
                 aria-disabled={
                   previewJob.submittedVia === 'field-form' && !previewJob.panVerified
@@ -3331,15 +3309,10 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                     setPreviewJob(null);
                   }
                 }}
-                className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold cursor-pointer disabled:opacity-50 ${
-                  previewJob.submittedVia === 'field-form' && !previewJob.panVerified
-                    ? 'bg-slate-200 hover:bg-slate-300 text-slate-700 border border-primary-line'
-                    : 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                }`}
               >
                 <CheckCircle className="w-4 h-4" />
                 Approve &amp; Publish
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -3367,14 +3340,14 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                 </h3>
                 <p className="text-xs text-muted">{contactModalJob.title}</p>
               </div>
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => setContactModalJob(null)}
                 aria-label="Close contact dialog"
-                className="p-1.5 rounded-lg text-muted hover:bg-primary-soft cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </Button>
             </div>
 
             {contactLoading ? (
@@ -3432,8 +3405,9 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                       <code className="px-2 py-0.5 rounded bg-surface border border-primary-line font-mono font-bold text-primary-text tracking-wider select-all">
                         {contactDetails.panNumber}
                       </code>
-                      <button
-                        type="button"
+                      <Button
+                        variant="secondary"
+                        size="sm"
                         onClick={async () => {
                           if (!contactDetails.panNumber) return;
                           try {
@@ -3444,7 +3418,6 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                             // Ignore clipboard error
                           }
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface hover:bg-primary-soft border border-primary-line text-xs font-semibold text-primary-text cursor-pointer"
                       >
                         {contactPanCopied ? (
                           <>
@@ -3457,7 +3430,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                             <span>Copy</span>
                           </>
                         )}
-                      </button>
+                      </Button>
                     </div>
                     <a
                       href={IRD_PAN_SEARCH_URL}
@@ -3479,13 +3452,13 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
             )}
 
             <div className="flex justify-end">
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => setContactModalJob(null)}
-                className="px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-ink cursor-pointer"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>

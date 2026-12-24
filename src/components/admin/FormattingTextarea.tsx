@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { Bold, List, Pilcrow } from 'lucide-react';
+import { Button } from '../ui/button';
 
 export interface FormattingTextareaLabels {
   optionalTag?: string;
@@ -98,34 +99,37 @@ export function FormattingTextarea({
             : 'border-primary-line focus-within:border-primary-hover'
         }`}
       >
-        <div className="flex items-center gap-1 px-2.5 py-1.5 border-b border-primary-line bg-[#F2F7FD]">
-          <button
+        <div className="flex flex-wrap items-center gap-1.5 px-2.5 py-1.5 border-b border-primary-line bg-[#F2F7FD]">
+          <Button
             type="button"
+            variant="secondary"
+            size="sm"
             onClick={() => applySnippet('bold')}
             title={labels?.boldTitle || 'Bold selected text'}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-primary-text hover:bg-surface transition-colors cursor-pointer"
           >
             <Bold className="w-3.5 h-3.5" />
             <span>{labels?.bold || 'Bold'}</span>
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="secondary"
+            size="sm"
             onClick={() => applySnippet('bullet')}
             title={labels?.bulletTitle || 'Add bullet point'}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-primary-text hover:bg-surface transition-colors cursor-pointer"
           >
             <List className="w-3.5 h-3.5" />
             <span>{labels?.bullet || 'Bullet'}</span>
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="secondary"
+            size="sm"
             onClick={() => applySnippet('paragraph')}
             title={labels?.paragraphTitle || 'Add new paragraph'}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-primary-text hover:bg-surface transition-colors cursor-pointer"
           >
             <Pilcrow className="w-3.5 h-3.5" />
             <span>{labels?.paragraph || 'Paragraph'}</span>
-          </button>
+          </Button>
         </div>
 
         <textarea

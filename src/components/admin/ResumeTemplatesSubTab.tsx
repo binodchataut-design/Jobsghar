@@ -49,6 +49,7 @@ import { SITE_COPY } from '../../lib/i18n';
 import { useRouter } from '../../lib/router';
 import { CvPreviewSheet } from '../cv/CvPreviewSheet';
 import { ConfirmDialog } from './ConfirmDialog';
+import { Button } from '../ui/button';
 
 const ADMIN_PREVIEW_ID = '__admin_tpl_preview__';
 
@@ -703,18 +704,19 @@ export function ResumeTemplatesSubTab({
                 : 'Uses the built-in layout engines and style tokens with live A4 preview.'}
             </p>
           </div>
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="sm"
             disabled={formSaving}
             onClick={() => {
               setFormMode('closed');
               setDraft(null);
             }}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-primary-line text-xs font-semibold text-[#5B6B7E] hover:bg-[#EAF3FC] cursor-pointer"
           >
             <X className="w-4 h-4" />
             <span>Cancel</span>
-          </button>
+          </Button>
         </div>
 
         {compatibilityWarnings.length > 0 && (
@@ -933,9 +935,11 @@ export function ResumeTemplatesSubTab({
                 {CV_SECTORS.map((sec) => {
                   const active = draft.sectors.includes(sec.id);
                   return (
-                    <button
+                    <Button
                       key={sec.id}
                       type="button"
+                      variant={active ? 'primary' : 'secondary'}
+                      size="sm"
                       aria-pressed={active}
                       onClick={() => {
                         setDraft((prev) => {
@@ -949,14 +953,9 @@ export function ResumeTemplatesSubTab({
                           };
                         });
                       }}
-                      className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
-                        active
-                          ? 'bg-[#1E4E8C] text-white border-[#1E4E8C]'
-                          : 'bg-primary-soft text-ink border-primary-line hover:border-[#2F73BF]'
-                      }`}
                     >
                       {SITE_COPY.en.resumeBuilder.gallery.sectors[sec.id]}
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -1278,24 +1277,26 @@ export function ResumeTemplatesSubTab({
 
             {/* Action Buttons */}
             <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-[#EEF4FB]">
-              <button
+              <Button
                 type="button"
+                variant="primary"
+                size="sm"
                 disabled={formSaving}
                 onClick={() => void handleSaveForm(false)}
-                className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
               >
                 <Save className="w-4 h-4" />
                 <span>{formSaving ? 'Saving...' : 'Save template'}</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="secondary"
+                size="sm"
                 disabled={formSaving}
                 onClick={() => void handleSaveForm(true)}
-                className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#EAF3FC] hover:bg-primary-tint text-[#1E4E8C] text-sm font-semibold cursor-pointer disabled:opacity-60"
               >
                 <ExternalLink className="w-4 h-4" />
                 <span>Save and view in gallery</span>
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -1347,32 +1348,32 @@ export function ResumeTemplatesSubTab({
               className="w-full min-h-[44px] pl-9 pr-3 py-2 rounded-xl border border-primary-line bg-surface text-sm"
             />
           </div>
-          <div className="inline-flex items-center p-1 rounded-xl bg-[#F2F7FD] border border-primary-line">
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#F2F7FD] border border-primary-line">
             {(['all', 'government', 'modern'] as const).map((g) => (
-              <button
+              <Button
                 key={g}
                 type="button"
+                variant={groupFilter === g ? 'primary' : 'secondary'}
+                size="sm"
                 onClick={() => setGroupFilter(g)}
-                className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-semibold capitalize cursor-pointer transition-colors ${
-                  groupFilter === g
-                    ? 'bg-[#1E4E8C] text-white'
-                    : 'text-[#1E4E8C] hover:bg-white/70'
-                }`}
+                className="capitalize"
               >
                 {g}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
 
-        <button
+        <Button
           type="button"
+          variant="primary"
+          size="sm"
           onClick={openAddForm}
-          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] text-white text-sm font-semibold cursor-pointer shrink-0"
+          className="shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>Add template</span>
-        </button>
+        </Button>
       </div>
 
       {/* Templates Table/List */}
@@ -1422,102 +1423,105 @@ export function ResumeTemplatesSubTab({
 
               {/* Row Controls */}
               <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <button
+                <Button
                   type="button"
+                  variant={row.enabled ? 'toneSoft' : 'secondary'}
+                  tone={row.enabled ? 'green' : undefined}
+                  size="sm"
                   disabled={isBusy}
                   onClick={() => void quickSaveRow(row, { enabled: !row.enabled })}
                   aria-pressed={row.enabled}
-                  className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer disabled:opacity-50 ${
-                    row.enabled
-                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                      : 'bg-slate-100 text-slate-600 border-slate-200'
-                  }`}
                 >
                   {row.enabled ? 'Enabled' : 'Disabled'}
-                </button>
+                </Button>
 
-                <button
+                <Button
                   type="button"
+                  variant={row.featured ? 'toneSoft' : 'secondary'}
+                  tone={row.featured ? 'amber' : undefined}
+                  size="sm"
                   disabled={isBusy}
                   onClick={() => void quickSaveRow(row, { featured: !row.featured })}
                   aria-label={row.featured ? 'Unfeature template' : 'Feature template'}
                   aria-pressed={row.featured}
                   title="Featured"
-                  className={`inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl border cursor-pointer disabled:opacity-50 ${
-                    row.featured
-                      ? 'bg-[#FFF7E6] border-[#F5A623] text-[#B45309]'
-                      : 'bg-surface border-primary-line text-[#5B6B7E] hover:bg-[#EAF3FC]'
-                  }`}
                 >
                   <Star className={`w-4 h-4 ${row.featured ? 'fill-[#F5A623]' : ''}`} />
-                </button>
+                </Button>
 
                 <div className="inline-flex items-center gap-1">
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
+                    size="sm"
                     disabled={isBusy || idx === 0}
                     onClick={() => void handleMoveOrder(idx, -1)}
                     aria-label="Move template up"
-                    className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl border border-primary-line text-[#1E4E8C] hover:bg-[#EAF3FC] cursor-pointer disabled:opacity-35"
                   >
                     <ArrowUp className="w-4 h-4" />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant="secondary"
+                    size="sm"
                     disabled={isBusy || idx === filteredRows.length - 1}
                     onClick={() => void handleMoveOrder(idx, 1)}
                     aria-label="Move template down"
-                    className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl border border-primary-line text-[#1E4E8C] hover:bg-[#EAF3FC] cursor-pointer disabled:opacity-35"
                   >
                     <ArrowDown className="w-4 h-4" />
-                  </button>
+                  </Button>
                 </div>
 
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   disabled={isBusy}
                   onClick={() => openEditForm(row)}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl bg-[#EAF3FC] hover:bg-primary-tint text-[#1E4E8C] text-xs font-semibold cursor-pointer"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
                   <span>Edit</span>
-                </button>
+                </Button>
 
                 {row.isBuiltin ? (
                   row.hasOverride && (
-                    <button
+                    <Button
                       type="button"
+                      variant="toneSoft"
+                      tone="amber"
+                      size="sm"
                       disabled={isBusy}
                       onClick={() => setResetTarget(row)}
                       title="Reset to built-in default"
-                      className="inline-flex items-center gap-1 min-h-[44px] px-3 py-1.5 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>Reset</span>
-                    </button>
+                    </Button>
                   )
                 ) : (
                   <>
-                    <button
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       disabled={isBusy}
                       onClick={() => openDuplicateForm(row)}
                       title="Duplicate template"
                       aria-label={`Duplicate ${row.label.en}`}
-                      className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl border border-primary-line text-[#1E4E8C] hover:bg-[#EAF3FC] cursor-pointer"
                     >
                       <Copy className="w-4 h-4" />
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="danger"
+                      size="sm"
                       disabled={isBusy}
                       onClick={() => setDeleteTarget(row)}
                       title="Delete custom template"
                       aria-label={`Delete ${row.label.en}`}
-                      className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
-                    </button>
+                    </Button>
                   </>
                 )}
               </div>

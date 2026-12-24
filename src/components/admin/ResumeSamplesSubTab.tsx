@@ -19,6 +19,7 @@ import { SITE_COPY } from '../../lib/i18n';
 import { CvFormEditor } from '../cv/CvFormEditor';
 import { CvPreviewSheet } from '../cv/CvPreviewSheet';
 import { ConfirmDialog } from './ConfirmDialog';
+import { Button } from '../ui/button';
 
 function buildInitialSampleCv(
   sectorId: CvSectorId,
@@ -153,18 +154,17 @@ export function ResumeSamplesSubTab({
 
           <div>
             <span className="block text-[11px] font-semibold text-[#5B6B7E] mb-1">Language</span>
-            <div className="inline-flex items-center p-1 rounded-xl bg-[#F2F7FD] border border-primary-line">
+            <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#F2F7FD] border border-primary-line">
               {(['en', 'ne'] as const).map((l) => (
-                <button
+                <Button
                   key={l}
                   type="button"
+                  variant={sampleLang === l ? 'primary' : 'secondary'}
+                  size="sm"
                   onClick={() => setSampleLang(l)}
-                  className={`min-h-[36px] px-3.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
-                    sampleLang === l ? 'bg-[#1E4E8C] text-white' : 'text-[#1E4E8C]'
-                  }`}
                 >
                   {l === 'en' ? 'English' : 'नेपाली'}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -182,25 +182,28 @@ export function ResumeSamplesSubTab({
 
         <div className="flex flex-wrap items-center gap-2">
           {hasOverride && (
-            <button
+            <Button
               type="button"
+              variant="toneSoft"
+              tone="amber"
+              size="sm"
               disabled={saving}
               onClick={() => setResetConfirmOpen(true)}
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold cursor-pointer disabled:opacity-50"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset to built-in sample</span>
-            </button>
+            </Button>
           )}
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="sm"
             disabled={saving || overLimit}
             onClick={() => void handleSave()}
-            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
           >
             <Save className="w-4 h-4" />
             <span>{saving ? 'Saving...' : 'Save sample'}</span>
-          </button>
+          </Button>
         </div>
       </div>
 

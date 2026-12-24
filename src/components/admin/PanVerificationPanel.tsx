@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Check, Copy, ExternalLink, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { Button, buttonVariants } from '../ui/button';
 
 export const IRD_PAN_SEARCH_URL = 'https://ird.gov.np/pan-search/';
 
@@ -95,10 +96,11 @@ export function PanVerificationPanel({
                 <code className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line font-mono text-sm font-bold text-primary-text tracking-wider select-all">
                   {panNumber}
                 </code>
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={handleCopyPan}
-                  className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg bg-surface hover:bg-primary-soft border border-primary-line text-xs font-semibold text-primary-text cursor-pointer transition-colors"
                 >
                   {copied ? (
                     <>
@@ -111,7 +113,7 @@ export function PanVerificationPanel({
                       <span>Copy</span>
                     </>
                   )}
-                </button>
+                </Button>
               </>
             ) : (
               <span className="text-xs font-medium text-amber-800">
@@ -123,7 +125,7 @@ export function PanVerificationPanel({
               href={IRD_PAN_SEARCH_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg bg-primary-soft hover:bg-primary-tint border border-[#D4E6FA] text-xs font-semibold text-primary-text transition-colors"
+              className={buttonVariants({ variant: 'toneSoft', tone: 'blue', size: 'sm' })}
             >
               <span>Check PAN on IRD</span>
               <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

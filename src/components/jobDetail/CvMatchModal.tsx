@@ -642,15 +642,17 @@ export function CvMatchModal({
             </div>
           </div>
 
-          <button
+          <Button
             ref={closeBtnRef}
             type="button"
+            variant="secondary"
+            size="icon"
             onClick={handleClose}
             aria-label={copy.popupModalCloseAria}
-            className="w-11 h-11 inline-flex items-center justify-center rounded-xl text-muted hover:text-ink hover:bg-[#EAF3FC] transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="shrink-0"
           >
             <Icon icon={X} size="md" />
-          </button>
+          </Button>
         </div>
 
         {/* Scrollable Modal Body */}

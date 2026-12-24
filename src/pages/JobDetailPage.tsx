@@ -572,7 +572,6 @@ export function JobDetailPage({
   const isCookieBannerVisible = consentHydrated && consent === 'unset';
   const showMobileBarSpace =
     !expired &&
-    !isCookieBannerVisible &&
     (isSkilledField ? Boolean(hasKaamContactAction || hasApplyInfo) : hasApplyInfo);
 
   return (

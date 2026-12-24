@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Bookmark, Check, HandHeart, Phone, Send, Share2 } from 'lucide-react';
 import type { Job, JobRevealChannel } from '../../types/portal';
 import { SITE_COPY, type SiteLanguage } from '../../lib/i18n';
@@ -77,6 +78,33 @@ export function JobStickyBars({
   const contactUnavailable = isSkilledField && isKaamContactUnavailable(job);
   const revealed = kaamReveal?.revealed ?? null;
   const loadingChannel = kaamReveal?.loadingChannel ?? null;
+  const mobileBarRef = useRef<HTMLDivElement | null>(null);
+  const showMobileBar = showMobile && !footerVisible;
+  void isCookieBannerVisible;
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    const el = mobileBarRef.current;
+    if (!showMobileBar || !el) {
+      root.style.setProperty('--jg-sticky-bar-h', '0px');
+      return;
+    }
+    const sync = () => {
+      const visibleNow =
+        typeof window !== 'undefined' && window.getComputedStyle(el).display !== 'none';
+      root.style.setProperty('--jg-sticky-bar-h', visibleNow ? `${el.offsetHeight}px` : '0px');
+    };
+    sync();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', sync);
+    return () => {
+      window.removeEventListener('resize', sync);
+      ro?.disconnect();
+      root.style.setProperty('--jg-sticky-bar-h', '0px');
+    };
+  }, [showMobileBar]);
 
   if (!showDesktop && !showMobile) return null;
 
@@ -246,8 +274,12 @@ export function JobStickyBars({
       )}
 
       {/* Mobile bottom bar: Call + WhatsApp reveal buttons for Kaam, Apply (finish ~60%) + Save + Share otherwise */}
-      {showMobile && !footerVisible && !isCookieBannerVisible && (
-        <div className="md:hidden fixed bottom-0 inset-x-0 z-40 glass-chrome border-t px-3 py-1.5 min-h-[56px] pb-[max(0.375rem,env(safe-area-inset-bottom))] flex items-center gap-2 print:hidden">
+      {showMobileBar && (
+        <div
+          ref={mobileBarRef}
+          style={{ bottom: 'var(--jg-cookie-h, 0px)' }}
+          className="md:hidden fixed inset-x-0 z-40 glass-chrome border-t px-3 py-1.5 min-h-[56px] pb-[max(0.375rem,env(safe-area-inset-bottom))] flex items-center gap-2 print:hidden"
+        >
           {isSkilledField ? (
             contactUnavailable ? (
               <>

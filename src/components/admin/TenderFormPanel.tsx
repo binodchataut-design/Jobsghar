@@ -7,6 +7,7 @@ import { adToBs, getTodayNepalAd } from '../../lib/bsDate';
 import { createTenderAdmin, updateTenderAdmin } from '../../lib/firebase';
 import { FormattingTextarea } from './FormattingTextarea';
 import { LinesEditor } from './LinesEditor';
+import { Button } from '../ui/button';
 
 function generateTenderSlug(title: string): string {
   const clean = title
@@ -158,14 +159,16 @@ export function TenderFormPanel({
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-primary-line">
-        <button
+        <Button
           type="button"
+          variant="link"
+          size="sm"
           onClick={onCancel}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-text cursor-pointer self-start"
+          className="self-start"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Tenders list</span>
-        </button>
+        </Button>
         <h2 className="font-heading text-xl font-bold text-primary-text">
           {isEditing ? 'Edit Tender Notice' : 'Add New Tender Notice'}
         </h2>
@@ -413,20 +416,22 @@ export function TenderFormPanel({
       </div>
 
       <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-primary-line">
-        <button
+        <Button
           type="button"
+          variant="secondary"
+          size="sm"
           onClick={onCancel}
-          className="px-5 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-ink cursor-pointer"
         >
           Cancel
-        </button>
-        <button
+        </Button>
+        <Button
           type="submit"
+          variant="primary"
+          size="sm"
           disabled={saving}
-          className="px-6 py-2.5 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
         >
           {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Publish / Save Tender'}
-        </button>
+        </Button>
       </div>
     </form>
   );

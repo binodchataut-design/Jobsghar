@@ -31,6 +31,7 @@ import {
 import { CompanyLogo } from '../CompanyLogo';
 import { FormattingTextarea } from './FormattingTextarea';
 import { PanVerificationPanel } from './PanVerificationPanel';
+import { Button } from '../ui/button';
 
 type AdminJobFieldKey =
   | 'title'
@@ -482,14 +483,16 @@ export function JobFormPanel({
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-primary-line">
-        <button
+        <Button
           type="button"
+          variant="link"
+          size="sm"
           onClick={onCancel}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-text cursor-pointer self-start"
+          className="self-start"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Jobs list</span>
-        </button>
+        </Button>
         <h2 className="font-heading text-xl font-bold text-primary-text">
           {isEditing ? 'Edit Job' : 'Add New Job'}
         </h2>
@@ -611,46 +614,42 @@ export function JobFormPanel({
           </div>
 
           {logoUrl && (
-            <button
+            <Button
               type="button"
+              variant="danger"
+              size="sm"
               onClick={() => {
                 setLogoUrl('');
                 setLogoInfo('');
                 clearFieldError('logoUrl');
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface border border-primary-line text-xs font-medium text-rose-600 hover:bg-rose-50 cursor-pointer self-start sm:self-center shrink-0"
+              className="self-start sm:self-center shrink-0"
             >
               <Trash2 className="w-3.5 h-3.5" />
               Remove logo
-            </button>
+            </Button>
           )}
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <button
+          <Button
             type="button"
+            variant={logoMode === 'upload' ? 'primary' : 'secondary'}
+            size="sm"
             onClick={() => setLogoMode('upload')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
-              logoMode === 'upload'
-                ? 'bg-primary-dark text-white'
-                : 'bg-surface border border-primary-line text-ink'
-            }`}
           >
             <Upload className="w-3.5 h-3.5" />
             Upload Logo File
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant={logoMode === 'link' ? 'primary' : 'secondary'}
+            size="sm"
             onClick={() => setLogoMode('link')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
-              logoMode === 'link'
-                ? 'bg-primary-dark text-white'
-                : 'bg-surface border border-primary-line text-ink'
-            }`}
           >
             <Link2 className="w-3.5 h-3.5" />
             Paste Image Link
-          </button>
+          </Button>
         </div>
 
         {logoMode === 'upload' ? (
@@ -715,27 +714,25 @@ export function JobFormPanel({
               {[...companyLogos.matching, ...companyLogos.others].slice(0, 10).map((item) => {
                 const selected = logoUrl === item.url;
                 return (
-                  <button
+                  <Button
                     key={item.id}
                     type="button"
+                    variant={selected ? 'toneSoft' : 'secondary'}
+                    tone={selected ? 'blue' : undefined}
+                    size="sm"
                     onClick={() => {
                       setLogoUrl(item.url);
                       clearFieldError('logoUrl');
                     }}
-                    className={`inline-flex items-center gap-2 p-1.5 pr-3 rounded-xl border text-xs cursor-pointer transition-colors ${
-                      selected
-                        ? 'border-primary-dark bg-primary-soft text-primary-text font-semibold'
-                        : 'border-primary-line bg-surface text-ink hover:border-primary-hover'
-                    }`}
                   >
                     <img
                       src={item.url}
                       alt={item.companyName}
-                      className="w-7 h-7 rounded-lg object-contain bg-surface border border-primary-line"
+                      className="w-6 h-6 rounded-md object-contain bg-surface border border-primary-line"
                     />
                     <span className="max-w-[130px] truncate">{item.companyName}</span>
                     {selected && <Check className="w-3.5 h-3.5 text-primary-text" />}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -1241,20 +1238,22 @@ export function JobFormPanel({
       </div>
 
       <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-primary-line">
-        <button
+        <Button
           type="button"
+          variant="secondary"
+          size="sm"
           onClick={onCancel}
-          className="px-5 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-ink cursor-pointer"
         >
           Cancel
-        </button>
-        <button
+        </Button>
+        <Button
           type="submit"
+          variant="primary"
+          size="sm"
           disabled={saving || uploadingLogo}
-          className="px-6 py-2.5 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
         >
           {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Publish / Save Job'}
-        </button>
+        </Button>
       </div>
     </form>
   );

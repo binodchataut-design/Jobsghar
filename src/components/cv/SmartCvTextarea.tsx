@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Sparkles, Undo2 } from 'lucide-react';
 import { cleanCvText, cleanPastedFragment } from '../../lib/cvTextCleanup';
 import { SITE_COPY, useSiteLanguage } from '../../lib/i18n';
+import { Button } from '../ui/button';
 
 interface SmartCvTextareaProps {
   id?: string;
@@ -100,26 +101,29 @@ export function SmartCvTextarea({
             {headerRight}
 
             {undoSnapshot !== null && (
-              <button
+              <Button
                 type="button"
+                variant="toneSoft"
+                tone="amber"
+                size="sm"
                 onClick={handleUndo}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--tone-amber-bg)] border border-[var(--tone-amber-fg)]/25 hover:opacity-90 text-xs font-semibold text-[var(--tone-amber-fg)] whitespace-nowrap cursor-pointer transition-colors"
               >
-                <Undo2 className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
+                <Undo2 className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                 <span>{common.undo}</span>
-              </button>
+              </Button>
             )}
 
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               onClick={() => runAutoFormat(value)}
               disabled={!value.trim()}
               title={rb.autoFormatTitle}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EAF3FC] hover:bg-[#D7E9FA] disabled:opacity-40 text-xs font-semibold text-[#1E4E8C] whitespace-nowrap cursor-pointer disabled:cursor-default transition-colors"
             >
-              <Sparkles className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
+              <Sparkles className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
               <span>{formattedNotice ? rb.formatted : rb.autoFormat}</span>
-            </button>
+            </Button>
           </div>
         </div>
       )}

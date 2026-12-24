@@ -1,5 +1,6 @@
 import { AlertTriangle } from 'lucide-react';
 import { IconPod } from '../ui/icon-pod';
+import { Button } from '../ui/button';
 
 export function ConfirmDialog({
   open,
@@ -29,13 +30,6 @@ export function ConfirmDialog({
   const iconTone =
     variant === 'primary' ? 'blue' : variant === 'warning' ? 'amber' : 'coral';
 
-  const confirmBtn =
-    variant === 'primary'
-      ? 'bg-primary-dark hover:bg-[#163B6B]'
-      : variant === 'warning'
-        ? 'bg-[#D97706] hover:bg-[#B45309]'
-        : 'bg-rose-600 hover:bg-rose-700';
-
   return (
     <div
       role="dialog"
@@ -55,22 +49,29 @@ export function ConfirmDialog({
         </div>
 
         <div className="flex items-center justify-end gap-2.5 pt-2">
-          <button
+          <Button
             type="button"
+            variant="secondary"
             disabled={busy}
             onClick={onCancel}
-            className="px-4 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-ink cursor-pointer disabled:opacity-50"
           >
             {cancelLabel}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            disabled={busy}
+            variant={
+              variant === 'primary'
+                ? 'primary'
+                : variant === 'warning'
+                  ? 'toneSoft'
+                  : 'dangerSolid'
+            }
+            tone={variant === 'warning' ? 'amber' : undefined}
+            loading={busy}
             onClick={onConfirm}
-            className={`px-4 py-2.5 rounded-xl text-sm font-semibold text-white cursor-pointer disabled:opacity-50 ${confirmBtn}`}
           >
             {busy ? busyLabel || 'Deleting...' : confirmLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link } from '../lib/router';
 import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
 import { useAdConfig } from './AdSlot';
@@ -15,18 +16,40 @@ export function CookieConsentBanner({
   const { consent, consentHydrated } = useAdConfig();
   const { lang } = useSiteLanguage();
   const copy = SITE_COPY[lang].cookieBanner;
+  const bannerRef = useRef<HTMLDivElement | null>(null);
+  const visible =
+    consentHydrated &&
+    consent === 'unset' &&
+    cleanPath !== '/admin' &&
+    cleanPath !== '/resume-builder/print';
 
-  if (
-    !consentHydrated ||
-    consent !== 'unset' ||
-    cleanPath === '/admin' ||
-    cleanPath === '/resume-builder/print'
-  ) {
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    const el = bannerRef.current;
+    if (!visible || !el) {
+      root.style.setProperty('--jg-cookie-h', '0px');
+      return;
+    }
+    const sync = () => {
+      root.style.setProperty('--jg-cookie-h', `${el.offsetHeight}px`);
+    };
+    sync();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null;
+    ro?.observe(el);
+    return () => {
+      ro?.disconnect();
+      root.style.setProperty('--jg-cookie-h', '0px');
+    };
+  }, [visible]);
+
+  if (!visible) {
     return null;
   }
 
   return (
     <div
+      ref={bannerRef}
       role="region"
       aria-label={copy.ariaLabel}
       className="fixed bottom-0 inset-x-0 z-50 glass border-x-0 border-b-0 print:hidden"

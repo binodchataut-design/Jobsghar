@@ -23,6 +23,7 @@ import {
 } from '../../lib/kaamWorkTypes';
 import { isWorkerAvailableToday } from '../../lib/workerAvailability';
 import { IRD_PAN_SEARCH_URL } from './PanVerificationPanel';
+import { Button, buttonVariants } from '../ui/button';
 
 function formatWorkTypesSummary(workTypes: unknown): string {
   return normalizeKaamWorkTypeList(workTypes)
@@ -109,13 +110,15 @@ export function EmployersQueuePanel({
           <p className="text-xs sm:text-sm text-rose-800">{loadError.reason}</p>
           <p className="text-xs font-mono text-rose-700 break-words">{loadError.technicalLine}</p>
         </div>
-        <button
+        <Button
           type="button"
+          variant="dangerSolid"
+          size="sm"
           onClick={onRetry}
-          className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer shrink-0 self-start sm:self-center"
+          className="shrink-0 self-start sm:self-center"
         >
           Try Again
-        </button>
+        </Button>
       </div>
     );
   }
@@ -180,10 +183,11 @@ export function EmployersQueuePanel({
                       <code className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line font-mono text-sm font-bold text-primary-text tracking-wider select-all">
                         {emp.panNumber}
                       </code>
-                      <button
+                      <Button
                         type="button"
+                        variant="secondary"
+                        size="sm"
                         onClick={() => void handleCopyPan(emp.id, emp.panNumber)}
-                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1 rounded-lg bg-surface hover:bg-primary-soft border border-primary-line text-xs font-semibold text-primary-text cursor-pointer"
                       >
                         {copiedId === emp.id ? (
                           <>
@@ -196,28 +200,30 @@ export function EmployersQueuePanel({
                             <span>Copy</span>
                           </>
                         )}
-                      </button>
+                      </Button>
 
                       <a
                         href={IRD_PAN_SEARCH_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1 rounded-lg bg-primary-soft hover:bg-primary-tint border border-[#D4E6FA] text-xs font-semibold text-primary-text"
+                        className={buttonVariants({ variant: 'toneSoft', tone: 'blue', size: 'sm' })}
                       >
                         <span>Check PAN on IRD</span>
                         <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       </a>
                     </div>
 
-                    <button
+                    <Button
                       type="button"
+                      variant="toneSoft"
+                      tone="green"
+                      size="sm"
                       disabled={isBusy}
                       onClick={() => void onSetVerified(emp.id, true)}
-                      className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer disabled:opacity-60"
                     >
                       <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>{isBusy ? 'Saving...' : 'PAN verified'}</span>
-                    </button>
+                    </Button>
                   </div>
                 </div>
               );
@@ -262,24 +268,26 @@ export function EmployersQueuePanel({
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 shrink-0 self-start lg:self-center">
-                    <button
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       disabled={rowDisabled}
                       onClick={() => void onApplyBusinessNameToJobs(emp)}
-                      className="inline-flex items-center justify-center min-h-[38px] px-3.5 py-1.5 rounded-xl bg-primary-soft hover:bg-primary-tint border border-[#D4E6FA] text-xs font-semibold text-primary-text cursor-pointer disabled:opacity-60"
                     >
                       {isApplyingName
                         ? 'Applying to open jobs...'
                         : "Apply verified business name to this employer's jobs"}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       disabled={rowDisabled}
                       onClick={() => void onSetVerified(emp.id, false)}
-                      className="inline-flex items-center justify-center min-h-[38px] px-3.5 py-1.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-ink cursor-pointer disabled:opacity-60"
                     >
                       {isBusy ? 'Saving...' : 'Unverify'}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               );
@@ -334,13 +342,15 @@ export function WorkersQueuePanel({
           <p className="text-xs sm:text-sm text-rose-800">{loadError.reason}</p>
           <p className="text-xs font-mono text-rose-700 break-words">{loadError.technicalLine}</p>
         </div>
-        <button
+        <Button
           type="button"
+          variant="dangerSolid"
+          size="sm"
           onClick={onRetry}
-          className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer shrink-0 self-start sm:self-center"
+          className="shrink-0 self-start sm:self-center"
         >
           Try Again
-        </button>
+        </Button>
       </div>
     );
   }
@@ -428,24 +438,28 @@ export function WorkersQueuePanel({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-primary-line">
-                    <button
+                    <Button
                       type="button"
+                      variant="toneSoft"
+                      tone="green"
+                      size="sm"
                       disabled={isBusy}
                       onClick={() => void onSetStatus(w.id, 'active')}
-                      className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer disabled:opacity-60"
                     >
                       <CheckCircle className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{isBusy ? 'Saving...' : 'Approve'}</span>
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="toneSoft"
+                      tone="rose"
+                      size="sm"
                       disabled={isBusy}
                       onClick={() => void onSetStatus(w.id, 'hidden')}
-                      className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold cursor-pointer disabled:opacity-60"
                     >
                       <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Hide</span>
-                    </button>
+                    </Button>
                   </div>
                 </div>
               );
@@ -506,15 +520,18 @@ export function WorkersQueuePanel({
                     </p>
                     {w.note && <p className="text-xs text-muted truncate">{w.note}</p>}
                   </div>
-                  <button
+                  <Button
                     type="button"
+                    variant="toneSoft"
+                    tone="rose"
+                    size="sm"
                     disabled={isBusy}
                     onClick={() => void onSetStatus(w.id, 'hidden')}
-                    className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold cursor-pointer disabled:opacity-60 shrink-0 self-start sm:self-center"
+                    className="shrink-0 self-start sm:self-center"
                   >
                     <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{isBusy ? 'Saving...' : 'Hide'}</span>
-                  </button>
+                  </Button>
                 </div>
               );
             })}
@@ -525,13 +542,14 @@ export function WorkersQueuePanel({
       {/* Hidden Workers (collapsible) */}
       {hiddenWorkers.length > 0 && (
         <div className="space-y-3 pt-2 border-t border-primary-line">
-          <button
+          <Button
             type="button"
+            variant="link"
+            size="sm"
             onClick={() => setShowHidden((prev) => !prev)}
-            className="text-xs font-semibold text-muted hover:text-primary-text cursor-pointer"
           >
             {showHidden ? 'Hide' : 'Show'} hidden workers ({hiddenWorkers.length})
-          </button>
+          </Button>
 
           {showHidden && (
             <div className="space-y-2.5">
@@ -558,15 +576,18 @@ export function WorkersQueuePanel({
                         {w.district} · Phone: <span className="tabular-nums">{w.phone || '—'}</span>
                       </p>
                     </div>
-                    <button
+                    <Button
                       type="button"
+                      variant="toneSoft"
+                      tone="green"
+                      size="sm"
                       disabled={isBusy}
                       onClick={() => void onSetStatus(w.id, 'active')}
-                      className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer disabled:opacity-60 shrink-0 self-start sm:self-center"
+                      className="shrink-0 self-start sm:self-center"
                     >
                       <CheckCircle className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{isBusy ? 'Saving...' : 'Approve'}</span>
-                    </button>
+                    </Button>
                   </div>
                 );
               })}

@@ -10,6 +10,7 @@ import {
   type CvExtraSkillTerm,
   type CvSettingsDoc,
 } from '../../lib/cvTemplateStore';
+import { Button } from '../ui/button';
 
 export function ResumeSettingsSubTab({
   user,
@@ -251,15 +252,16 @@ export function ResumeSettingsSubTab({
             placeholder="#0E7490"
             className="min-h-[44px] w-32 px-3 py-2 rounded-xl border border-primary-line text-xs font-mono"
           />
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="sm"
             disabled={extraPaletteColors.length >= 8}
             onClick={handleAddColor}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-primary-tint text-[#1E4E8C] text-xs font-semibold cursor-pointer disabled:opacity-50"
           >
             <Plus className="w-4 h-4" />
             <span>Add colour</span>
-          </button>
+          </Button>
         </div>
         {colorError && <p className="text-xs text-rose-600">{colorError}</p>}
 
@@ -275,17 +277,18 @@ export function ResumeSettingsSubTab({
                   style={{ backgroundColor: hex }}
                 />
                 <span>{hex}</span>
-                <button
+                <Button
                   type="button"
+                  variant="danger"
+                  size="sm"
                   onClick={() => {
                     setExtraPaletteColors(extraPaletteColors.filter((c) => c !== hex));
                     setDirty(true);
                   }}
                   aria-label={`Remove ${hex}`}
-                  className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                </button>
+                </Button>
               </span>
             ))}
           </div>
@@ -395,14 +398,15 @@ export function ResumeSettingsSubTab({
               aliases.
             </p>
           </div>
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="sm"
             onClick={() => setShowBulkImport((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-primary-line bg-primary-soft hover:bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold cursor-pointer"
           >
             <Upload className="w-3.5 h-3.5" />
             <span>{showBulkImport ? 'Close bulk import' : 'Bulk import list'}</span>
-          </button>
+          </Button>
         </div>
 
         {showBulkImport && (
@@ -417,13 +421,14 @@ export function ResumeSettingsSubTab({
               placeholder={'KoboToolbox: kobo, kobo collect\nMeroShare: meroshare, cdsc'}
               className="w-full px-3 py-2 rounded-xl border border-primary-line bg-surface text-xs font-mono"
             />
-            <button
+            <Button
               type="button"
+              variant="primary"
+              size="sm"
               onClick={handleBulkImport}
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#1E4E8C] text-white text-xs font-semibold cursor-pointer"
             >
               <span>Import terms</span>
-            </button>
+            </Button>
           </div>
         )}
 
@@ -443,14 +448,16 @@ export function ResumeSettingsSubTab({
             placeholder="Aliases, comma separated (e.g. kobo, kobo collect)"
             className="sm:col-span-6 min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-xs"
           />
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="sm"
             onClick={handleAddSkillTerm}
-            className="sm:col-span-2 inline-flex items-center justify-center gap-1 min-h-[44px] px-3 py-2 rounded-xl bg-[#EAF3FC] hover:bg-primary-tint text-[#1E4E8C] text-xs font-semibold cursor-pointer"
+            className="sm:col-span-2"
           >
             <Plus className="w-4 h-4" />
             <span>Add</span>
-          </button>
+          </Button>
         </div>
 
         {extraSkillTerms.length > 0 && (
@@ -491,17 +498,18 @@ export function ResumeSettingsSubTab({
                     className="min-h-[36px] flex-1 min-w-[160px] px-2.5 py-1 rounded-lg border border-primary-line bg-surface text-xs"
                   />
                 </div>
-                <button
+                <Button
                   type="button"
+                  variant="danger"
+                  size="sm"
                   onClick={() => {
                     setExtraSkillTerms(extraSkillTerms.filter((_, i) => i !== idx));
                     setDirty(true);
                   }}
                   aria-label={`Remove ${entry.term}`}
-                  className="inline-flex items-center justify-center min-w-[36px] min-h-[36px] rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
-                </button>
+                </Button>
               </div>
             ))}
           </div>
@@ -509,15 +517,16 @@ export function ResumeSettingsSubTab({
       </section>
 
       <div className="flex items-center gap-3">
-        <button
+        <Button
           type="button"
+          variant="primary"
+          size="sm"
           disabled={saving}
           onClick={() => void handleSave()}
-          className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
         >
           <Save className="w-4 h-4" />
           <span>{saving ? 'Saving...' : 'Save settings'}</span>
-        </button>
+        </Button>
         {dirty && <span className="text-xs font-medium text-amber-700">Unsaved changes</span>}
       </div>
     </div>

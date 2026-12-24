@@ -5,56 +5,40 @@ const ROOT = process.cwd();
 const SRC_DIR = path.join(ROOT, 'src');
 
 /**
- * Files outside the BT1/BT2 button standardization scope:
- * - Button primitive itself
+ * Files outside the BT1+BT2+BT3 button standardization scope:
+ * - Button primitive itself (src/components/ui/button.tsx)
  * - Intentional choice card in KaamRoleChooser ("the two big choices stay as cards")
- * - BT3 (CV templates / CV builder, Admin)
+ * - Strict CV template/print output firewall (rendered A4 templates keep user palettes)
  */
 
-const BT3_ALLOWLIST = new Set<string>([
-  'src/pages/ResumeEditorPage.tsx',
-  'src/pages/ResumeBuilderPage.tsx',
+const CV_TEMPLATE_ALLOWLIST = new Set<string>([
   'src/pages/ResumePrintPage.tsx',
   'src/components/ModernResumePreviewCard.tsx',
-  'src/components/cv/CvLoksewaSections.tsx',
-  'src/components/cv/CvMatchingJobsPanel.tsx',
-  'src/components/cv/CvFullPreviewModal.tsx',
   'src/components/cv/CvLayouts.tsx',
-  'src/components/cv/SmartCvTextarea.tsx',
-  'src/components/cv/CvFormEditor.tsx',
   'src/components/cv/CvPreviewSheet.tsx',
   'src/components/cv/CvTemplateGallery.tsx',
-  'src/pages/AdminPage.tsx',
-  'src/pages/AdminReviewQueuePage.tsx',
-  'src/components/AdminReportsTab.tsx',
-  'src/components/AdminQuickEdit.tsx',
-  'src/components/admin/PagesSettingsPanel.tsx',
-  'src/components/admin/ResumeSamplesSubTab.tsx',
-  'src/components/admin/ConfirmDialog.tsx',
-  'src/components/admin/BlogFormPanel.tsx',
-  'src/components/admin/JobFormPanel.tsx',
-  'src/components/admin/ResumeAdminPanel.tsx',
-  'src/components/admin/PanVerificationPanel.tsx',
-  'src/components/admin/DraftPublicPreview.tsx',
-  'src/components/admin/ResumeGalleryTextSubTab.tsx',
-  'src/components/admin/ResumeSettingsSubTab.tsx',
-  'src/components/admin/ResumeTemplatesSubTab.tsx',
-  'src/components/admin/KaamAdminQueues.tsx',
-  'src/components/admin/TenderFormPanel.tsx',
-  'src/components/admin/LinesEditor.tsx',
-  'src/components/admin/FormattingTextarea.tsx',
 ]);
 
 const RAW_ORANGE_ALLOWLIST = new Set<string>([
   'src/components/ui/button.tsx',
   'src/components/kaam/KaamRoleChooser.tsx',
-  ...BT3_ALLOWLIST,
+  ...CV_TEMPLATE_ALLOWLIST,
 ]);
 
 const MULTI_FINISH_ALLOWLIST = new Set<string>([
   // Dev preview showcases seeker + employer + manager views in a single page
   'src/dev/KaamDemoPage.tsx',
 ]);
+
+function isAdminFile(relPath: string): boolean {
+  return (
+    relPath === 'src/pages/AdminPage.tsx' ||
+    relPath === 'src/pages/AdminReviewQueuePage.tsx' ||
+    relPath === 'src/components/AdminReportsTab.tsx' ||
+    relPath === 'src/components/AdminQuickEdit.tsx' ||
+    relPath.startsWith('src/components/admin/')
+  );
+}
 
 function walkFiles(dir: string): string[] {
   const results: string[] = [];
@@ -131,9 +115,10 @@ interface Violation {
 const violations: Violation[] = [];
 const finishCountsByPage: Array<{ file: string; count: number }> = [];
 
-const ORANGE_BG_RE = /(?:btn-accent\b|btn-energy\b|bg-accent\b|bg-orange-\d+|bg-\[#FE8F17|bg-\[linear-gradient\([^\]]*#FE8F17)/i;
+const ORANGE_BG_RE = /(?:btn-accent\b|btn-energy\b|bg-accent\b|bg-orange-\d+|bg-\[#(?:FE8F17|F5A623)|bg-\[linear-gradient\([^\]]*#FE8F17)/i;
 const WHITE_TEXT_RE = /(?:text-white\b|text-on-primary\b|text-\[#fff(?:fff)?\])/i;
 const FINISH_PROP_RE = /\bvariant\s*=\s*["'](?:finish|accent|energy)["']|\bvariant\s*:\s*["'](?:finish|accent|energy)["']/g;
+const LEGACY_ADMIN_BUTTON_RE = /(?:bg-\[#1E4E8C\]|bg-\[#2F73BF\]|bg-primary-dark\b|bg-rose-[67]00\b|bg-emerald-[67]00\b)/;
 
 for (const absPath of walkFiles(SRC_DIR)) {
   const relPath = path.relative(ROOT, absPath).split(path.sep).join('/');
@@ -183,20 +168,22 @@ for (const absPath of walkFiles(SRC_DIR)) {
     }
   }
 
-  // Rule (c): At most ONE finish/accent/energy button per BT1+BT2 page, and 0 in Navbar/Footer
-  const isPublicPage =
+  // Rule (c): At most ONE finish/accent/energy button per public/CV-builder page, and 0 in Navbar/Footer/Admin
+  const isPage =
     relPath.startsWith('src/pages/') &&
-    !BT3_ALLOWLIST.has(relPath) &&
+    !CV_TEMPLATE_ALLOWLIST.has(relPath) &&
     !MULTI_FINISH_ALLOWLIST.has(relPath);
-  const isChromeZeroFinish =
-    relPath === 'src/components/Navbar.tsx' || relPath === 'src/components/Footer.tsx';
+  const isZeroFinish =
+    relPath === 'src/components/Navbar.tsx' ||
+    relPath === 'src/components/Footer.tsx' ||
+    isAdminFile(relPath);
 
-  if (isPublicPage || isChromeZeroFinish) {
+  if (isPage || isZeroFinish) {
     const finishMatches = [...code.matchAll(FINISH_PROP_RE)];
     const rawOrangeButtonCount = tags.filter((t) => ORANGE_BG_RE.test(t.attrs)).length;
     const totalFinish = finishMatches.length + (RAW_ORANGE_ALLOWLIST.has(relPath) ? 0 : rawOrangeButtonCount);
 
-    if (isChromeZeroFinish && totalFinish > 0) {
+    if (isZeroFinish && totalFinish > 0) {
       violations.push({
         file: relPath,
         line: getLineNumber(code, finishMatches[0]?.index ?? 0),
@@ -204,7 +191,7 @@ for (const absPath of walkFiles(SRC_DIR)) {
       });
     }
 
-    if (isPublicPage) {
+    if (isPage) {
       finishCountsByPage.push({ file: relPath, count: totalFinish });
       if (totalFinish > 1) {
         violations.push({
@@ -216,8 +203,8 @@ for (const absPath of walkFiles(SRC_DIR)) {
     }
   }
 
-  // Rule (d): No legacy btn-* CSS classes or removed Button variant aliases outside BT3
-  if (!BT3_ALLOWLIST.has(relPath) && relPath !== 'src/components/ui/button.tsx') {
+  // Rule (d): No legacy btn-* CSS classes or removed Button variant aliases outside strict CV template allowlist
+  if (!CV_TEMPLATE_ALLOWLIST.has(relPath) && relPath !== 'src/components/ui/button.tsx') {
     for (const tag of tags) {
       if (/\bbtn-(?:primary|secondary|energy|apply|accent)\b/.test(tag.attrs)) {
         violations.push({
@@ -239,9 +226,22 @@ for (const absPath of walkFiles(SRC_DIR)) {
       }
     }
   }
+
+  // Rule (e): Admin files must not use legacy raw button palette classes
+  if (isAdminFile(relPath)) {
+    for (const tag of tags) {
+      if (LEGACY_ADMIN_BUTTON_RE.test(tag.attrs)) {
+        violations.push({
+          file: relPath,
+          line: getLineNumber(code, tag.index),
+          message: `Legacy Admin button class on <${tag.tagName}>; use <Button size="sm"> or buttonVariants({ size: 'sm' }).`,
+        });
+      }
+    }
+  }
 }
 
-console.log('=== JobsGhar Button Consistency Report (BT1 + BT2) ===');
+console.log('=== JobsGhar Button Consistency Report (BT1 + BT2 + BT3) ===');
 for (const entry of finishCountsByPage) {
   console.log(`  ${entry.file}: ${entry.count} finish button(s)`);
 }
@@ -254,4 +254,5 @@ if (violations.length > 0) {
   process.exit(1);
 }
 
-console.log('\nPASS: All BT1 + BT2 pages, Navbar, Footer, and components comply with the 6-level button rules.');
+console.log('\nPASS: All pages, Navbar, Footer, CV Builder UI, Modals, and Admin comply with the 6-level button rules.');
+

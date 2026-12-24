@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import { Edit3 } from 'lucide-react';
 import type { BlogPost, Job, Tender } from '../types/portal';
 import { Link } from '../lib/router';
+import { Icon } from './ui/icon';
+import { buttonVariants } from './ui/button';
 
 interface QuickEditTarget {
   to: string;
@@ -121,9 +123,14 @@ export function AdminQuickEdit({
     <Link
       to={target.to}
       aria-label={target.label}
-      className="fixed bottom-5 right-5 z-40 print:hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-xs sm:text-sm font-semibold shadow-[0_8px_24px_rgba(0,1,94,0.35)] border border-white/20 transition-all"
+      className={buttonVariants({
+        variant: 'primary',
+        size: 'sm',
+        className:
+          'fixed right-5 bottom-[calc(var(--jg-cookie-h,0px)+var(--jg-sticky-bar-h,0px)+1.25rem)] z-40 print:hidden shadow-[0_8px_24px_rgba(0,1,94,0.3)]',
+      })}
     >
-      <Edit3 className="w-4 h-4 shrink-0" />
+      <Icon icon={Edit3} size="sm" />
       <span>{target.label}</span>
     </Link>
   );

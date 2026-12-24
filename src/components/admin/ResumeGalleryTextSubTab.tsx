@@ -10,6 +10,7 @@ import {
 import { SITE_COPY } from '../../lib/i18n';
 import { IconPod } from '../ui/icon-pod';
 import { ICON_TONE_META } from '../../lib/iconTones';
+import { Button } from '../ui/button';
 
 interface GalleryTextDraft {
   galleryTitle: LocalizedCvText;
@@ -143,14 +144,15 @@ export function ResumeGalleryTextSubTab({
     <div className="bg-surface rounded-2xl border border-primary-line p-4 space-y-2.5">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-bold uppercase tracking-wide text-[#1E4E8C]">{label}</span>
-        <button
+        <Button
           type="button"
+          variant="secondary"
+          size="sm"
           onClick={onReset}
-          className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-semibold text-[#5B6B7E] hover:text-[#1E4E8C] hover:bg-[#EAF3FC] cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Reset to default</span>
-        </button>
+        </Button>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div>
@@ -209,18 +211,17 @@ export function ResumeGalleryTextSubTab({
           <span className="text-xs font-bold uppercase tracking-wide text-[#1E4E8C]">
             Live Preview — Gallery Top Section
           </span>
-          <div className="inline-flex items-center p-1 rounded-xl bg-surface border border-primary-line">
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-surface border border-primary-line">
             {(['en', 'ne'] as const).map((l) => (
-              <button
+              <Button
                 key={l}
                 type="button"
+                variant={previewLang === l ? 'primary' : 'secondary'}
+                size="sm"
                 onClick={() => setPreviewLang(l)}
-                className={`min-h-[32px] px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
-                  previewLang === l ? 'bg-[#1E4E8C] text-white' : 'text-[#5B6B7E]'
-                }`}
               >
                 {l === 'en' ? 'English' : 'नेपाली'}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -365,15 +366,16 @@ export function ResumeGalleryTextSubTab({
       </div>
 
       <div className="flex items-center gap-3 pt-2">
-        <button
+        <Button
           type="button"
+          variant="primary"
+          size="sm"
           disabled={saving}
           onClick={() => void handleSave()}
-          className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
         >
           <Save className="w-4 h-4" />
           <span>{saving ? 'Saving...' : 'Save gallery text'}</span>
-        </button>
+        </Button>
         {dirty && <span className="text-xs font-medium text-amber-700">Unsaved changes</span>}
       </div>
     </div>

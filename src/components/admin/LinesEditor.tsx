@@ -1,4 +1,5 @@
 import { Plus, Trash2 } from 'lucide-react';
+import { Button } from '../ui/button';
 
 export function LinesEditor({
   label,
@@ -56,28 +57,31 @@ export function LinesEditor({
               aria-label={`${label} line ${idx + 1}`}
               className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm text-ink placeholder:text-muted focus:outline-none focus:border-primary-hover focus:bg-surface"
             />
-            <button
+            <Button
               type="button"
+              variant="danger"
+              size="sm"
               onClick={() => handleRemove(idx)}
               title="Remove line"
               aria-label={`Remove line ${idx + 1}`}
-              className="w-10 h-10 shrink-0 inline-flex items-center justify-center rounded-xl border border-primary-line text-muted hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition-colors cursor-pointer"
+              className="shrink-0"
             >
               <Trash2 className="w-4 h-4" />
-            </button>
+            </Button>
           </div>
         ))}
       </div>
 
       {lines.length < maxLines && (
-        <button
+        <Button
           type="button"
+          variant="secondary"
+          size="sm"
           onClick={handleAdd}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-[#D7E9FA] text-primary-text text-xs font-semibold transition-colors cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>{addLabel}</span>
-        </button>
+        </Button>
       )}
     </div>
   );

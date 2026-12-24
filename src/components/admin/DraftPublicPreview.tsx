@@ -18,6 +18,7 @@ import {
   getGuideCategoryPillClass,
 } from '../../lib/blogRenderer';
 import { JobRequirementsBlock } from '../jobDetail/JobRequirementsBlock';
+import { buttonVariants } from '../ui/button';
 
 export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
   if (draft.type === 'blog') {
@@ -139,7 +140,7 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
               href={draft.source_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold"
+              className={buttonVariants({ variant: 'primary' })}
             >
               <span>Open Official Tender Notice</span>
               <ExternalLink className="w-4 h-4" />
@@ -280,7 +281,7 @@ export function DraftPublicPreview({ draft }: { draft: StagingDraft }) {
               href={draft.source_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold"
+              className={buttonVariants({ variant: 'primary' })}
             >
               <span>Apply at Original Source</span>
               <ExternalLink className="w-4 h-4" />

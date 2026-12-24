@@ -1402,7 +1402,7 @@ export function KaamProfilePage() {
             </section>
 
             {/* Sticky bottom save bar */}
-            <div className="sticky bottom-0 z-20 -mx-5 sm:-mx-7 px-5 sm:px-7 py-3.5 bg-white/95 backdrop-blur border-t border-primary-line rounded-b-2xl flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <KaamProfileStickyBar>
               <Button
                 type="submit"
                 variant="finish"
@@ -1445,7 +1445,7 @@ export function KaamProfilePage() {
                 <Icon icon={ArrowLeft} size="md" />
                 <span>{wp.backToKaam}</span>
               </Link>
-            </div>
+            </KaamProfileStickyBar>
           </form>
         )}
       </div>
@@ -1461,6 +1461,37 @@ export function KaamProfilePage() {
           />
         </Suspense>
       )}
+    </div>
+  );
+}
+
+function KaamProfileStickyBar({ children }: { children: React.ReactNode }) {
+  const barRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    const el = barRef.current;
+    if (!el) return;
+    const sync = () => {
+      root.style.setProperty('--jg-sticky-bar-h', `${el.offsetHeight}px`);
+    };
+    sync();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null;
+    ro?.observe(el);
+    return () => {
+      ro?.disconnect();
+      root.style.setProperty('--jg-sticky-bar-h', '0px');
+    };
+  }, []);
+
+  return (
+    <div
+      ref={barRef}
+      style={{ bottom: 'var(--jg-cookie-h, 0px)' }}
+      className="sticky z-20 -mx-5 sm:-mx-7 px-5 sm:px-7 py-3.5 bg-white/95 backdrop-blur border-t border-primary-line rounded-b-2xl flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
+    >
+      {children}
     </div>
   );
 }

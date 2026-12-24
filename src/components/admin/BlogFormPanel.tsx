@@ -15,6 +15,7 @@ import { adToBs, getTodayNepalAd } from '../../lib/bsDate';
 import { processBlogCoverFile, slugifyBlogImageId } from '../../lib/imageProcessor';
 import { createPostAdmin, updatePostAdmin, uploadBlogCoverAdmin } from '../../lib/firebase';
 import { BlogArticleBody, calculateReadingTimeMinutes } from '../../lib/blogRenderer';
+import { Button } from '../ui/button';
 
 function generatePostSlug(title: string): string {
   return (
@@ -271,14 +272,16 @@ export function BlogFormPanel({
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-primary-line">
-        <button
+        <Button
           type="button"
+          variant="link"
+          size="sm"
           onClick={onCancel}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-text cursor-pointer self-start"
+          className="self-start"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Blog articles</span>
-        </button>
+        </Button>
         <h2 className="font-heading text-xl font-bold text-primary-text">
           {isEditing ? 'Edit Blog Article' : 'New Blog Article'}
         </h2>
@@ -448,45 +451,41 @@ export function BlogFormPanel({
           </div>
 
           {coverImageUrl && (
-            <button
+            <Button
               type="button"
+              variant="danger"
+              size="sm"
               onClick={() => {
                 setCoverImageUrl('');
                 setCoverInfo('');
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface border border-primary-line text-xs font-medium text-rose-600 hover:bg-rose-50 cursor-pointer self-start sm:self-center shrink-0"
+              className="self-start sm:self-center shrink-0"
             >
               <Trash2 className="w-3.5 h-3.5" />
               Remove cover
-            </button>
+            </Button>
           )}
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <button
+          <Button
             type="button"
+            variant={coverMode === 'upload' ? 'primary' : 'secondary'}
+            size="sm"
             onClick={() => setCoverMode('upload')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
-              coverMode === 'upload'
-                ? 'bg-primary-dark text-white'
-                : 'bg-surface border border-primary-line text-ink'
-            }`}
           >
             <Upload className="w-3.5 h-3.5" />
             Upload Cover Image
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant={coverMode === 'link' ? 'primary' : 'secondary'}
+            size="sm"
             onClick={() => setCoverMode('link')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
-              coverMode === 'link'
-                ? 'bg-primary-dark text-white'
-                : 'bg-surface border border-primary-line text-ink'
-            }`}
           >
             <Link2 className="w-3.5 h-3.5" />
             Paste Image URL
-          </button>
+          </Button>
         </div>
 
         {coverMode === 'upload' ? (
@@ -537,76 +536,81 @@ export function BlogFormPanel({
         <div className="rounded-2xl border border-primary-line bg-primary-soft overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#F2F7FD] border-b border-primary-line">
             <div className="flex flex-wrap items-center gap-1.5">
-              <button
+              <Button
                 type="button"
+                variant="secondary"
+                size="sm"
                 onClick={() => insertBodySnippet('h2')}
-                className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-semibold text-primary-text cursor-pointer"
               >
                 H2 ##
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="secondary"
+                size="sm"
                 onClick={() => insertBodySnippet('h3')}
-                className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-semibold text-primary-text cursor-pointer"
               >
                 H3 ###
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="secondary"
+                size="sm"
                 onClick={() => insertBodySnippet('bold')}
-                className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-bold text-ink cursor-pointer"
               >
                 Bold
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="secondary"
+                size="sm"
                 onClick={() => insertBodySnippet('bullet')}
-                className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-medium text-ink cursor-pointer"
               >
                 • Bullet
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="secondary"
+                size="sm"
                 onClick={() => insertBodySnippet('numbered')}
-                className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-medium text-ink cursor-pointer"
               >
                 1. Numbered
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="secondary"
+                size="sm"
                 onClick={() => insertBodySnippet('link')}
-                className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-medium text-primary-text cursor-pointer"
               >
                 Link
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="secondary"
+                size="sm"
                 onClick={() => insertBodySnippet('paragraph')}
-                className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-medium text-muted cursor-pointer"
               >
                 Paragraph
-              </button>
+              </Button>
             </div>
 
-            <div className="inline-flex rounded-xl bg-surface border border-primary-line p-0.5">
-              <button
+            <div className="inline-flex gap-1 rounded-xl bg-surface border border-primary-line p-1">
+              <Button
                 type="button"
+                variant={bodyMode === 'edit' ? 'primary' : 'secondary'}
+                size="sm"
                 onClick={() => setBodyMode('edit')}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
-                  bodyMode === 'edit' ? 'bg-primary-dark text-white' : 'text-muted'
-                }`}
               >
                 <Edit3 className="w-3 h-3" /> Edit
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant={bodyMode === 'preview' ? 'primary' : 'secondary'}
+                size="sm"
                 onClick={() => setBodyMode('preview')}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
-                  bodyMode === 'preview' ? 'bg-primary-dark text-white' : 'text-muted'
-                }`}
               >
                 <Eye className="w-3 h-3" /> Preview
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -634,17 +638,19 @@ export function BlogFormPanel({
       </div>
 
       <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-primary-line">
-        <button
+        <Button
           type="button"
+          variant="secondary"
+          size="sm"
           onClick={onCancel}
-          className="px-5 py-2.5 rounded-xl bg-primary-soft hover:bg-primary-tint text-sm font-semibold text-ink cursor-pointer"
         >
           Cancel
-        </button>
-        <button
+        </Button>
+        <Button
           type="submit"
+          variant="primary"
+          size="sm"
           disabled={saving || uploadingCover}
-          className="px-6 py-2.5 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
         >
           {saving
             ? 'Saving...'
@@ -653,7 +659,7 @@ export function BlogFormPanel({
               : status === 'published'
                 ? 'Publish Article'
                 : 'Save Draft'}
-        </button>
+        </Button>
       </div>
     </form>
   );

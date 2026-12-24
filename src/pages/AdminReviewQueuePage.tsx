@@ -66,6 +66,7 @@ import {
 import { Link } from '../lib/router';
 import { ConfirmDialog } from '../components/admin/ConfirmDialog';
 import { DraftPublicPreview } from '../components/admin/DraftPublicPreview';
+import { Button, buttonVariants } from '../components/ui/button';
 import { IconPod } from '../components/ui/icon-pod';
 import { ICON_TONE_META } from '../lib/iconTones';
 
@@ -587,13 +588,13 @@ export function AdminReviewQueuePage({
               {authError}
             </p>
           )}
-          <button
-            type="button"
+          <Button
+            variant="primary"
+            size="sm"
             onClick={() => void handleSignIn()}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-primary-dark hover:bg-primary text-white text-sm font-semibold cursor-pointer"
           >
             <span>Sign in with Google</span>
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -607,7 +608,7 @@ export function AdminReviewQueuePage({
           <div className="flex flex-wrap items-center gap-2">
             <Link
               to="/admin"
-              className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1 rounded-lg bg-primary-soft text-primary-text text-xs font-semibold hover:bg-primary-tint"
+              className={buttonVariants({ variant: 'secondary', size: 'sm' })}
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Admin</span>
@@ -644,28 +645,28 @@ export function AdminReviewQueuePage({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
             disabled={busyAction !== null}
             onClick={() => {
               setImportError('');
               setImportModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint border border-[#D4E6FA] text-primary-text text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
           >
             <Upload className="w-4 h-4" />
             <span>Import Draft JSON</span>
-          </button>
+          </Button>
 
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
             disabled={loading}
             onClick={() => void loadDrafts()}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-surface hover:bg-primary-soft border border-primary-line text-primary-text text-xs sm:text-sm font-semibold cursor-pointer"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -696,13 +697,13 @@ export function AdminReviewQueuePage({
               </Link>
             )}
           </div>
-          <button
-            type="button"
+          <Button
+            variant="link"
+            size="sm"
             onClick={() => setToast(null)}
-            className="text-xs font-semibold underline cursor-pointer"
           >
             Dismiss
-          </button>
+          </Button>
         </div>
       )}
 
@@ -844,38 +845,32 @@ export function AdminReviewQueuePage({
               { id: 'blog', label: `Blogs (${counts.blog})`, icon: BookOpen },
             ] as const
           ).map(({ id, label, icon: Icon }) => (
-            <button
+            <Button
               key={id}
-              type="button"
+              variant={typeFilter === id ? 'primary' : 'secondary'}
+              size="sm"
+              className="shrink-0"
               onClick={() => setTypeFilter(id)}
-              className={`inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                typeFilter === id
-                  ? 'bg-primary-dark text-white shadow-xs'
-                  : 'text-primary-text hover:bg-white/70'
-              }`}
             >
               <Icon className="w-4 h-4" />
               <span>{label}</span>
-            </button>
+            </Button>
           ))}
         </div>
 
         {/* Confidence & Status Filters */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center p-1 rounded-xl bg-surface border border-primary-line">
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-surface border border-primary-line">
             {(['all', 'green', 'yellow', 'red'] as const).map((c) => (
-              <button
+              <Button
                 key={c}
-                type="button"
+                variant={confidenceFilter === c ? 'primary' : 'secondary'}
+                size="sm"
+                className="capitalize"
                 onClick={() => setConfidenceFilter(c)}
-                className={`min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-semibold capitalize cursor-pointer ${
-                  confidenceFilter === c
-                    ? 'bg-primary-dark text-white'
-                    : 'text-muted hover:bg-primary-soft'
-                }`}
               >
                 {c}
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -928,15 +923,15 @@ export function AdminReviewQueuePage({
               </label>
 
               {visibleCheckedCount > 0 && (
-                <button
-                  type="button"
+                <Button
+                  variant="dangerSolid"
+                  size="sm"
                   disabled={busyAction !== null}
                   onClick={() => setBulkDeleteConfirmOpen(true)}
-                  className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Delete selected ({visibleCheckedCount})</span>
-                </button>
+                </Button>
               )}
             </div>
 
@@ -1023,31 +1018,23 @@ export function AdminReviewQueuePage({
               {/* Action Bar */}
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#EEF4FB]">
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="inline-flex items-center p-1 rounded-xl bg-primary-soft border border-primary-line">
-                    <button
-                      type="button"
+                  <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-primary-soft border border-primary-line">
+                    <Button
+                      variant={viewMode === 'edit' ? 'primary' : 'secondary'}
+                      size="sm"
                       onClick={() => setViewMode('edit')}
-                      className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg text-xs font-bold cursor-pointer ${
-                        viewMode === 'edit'
-                          ? 'bg-primary-dark text-white shadow-2xs'
-                          : 'text-primary-text hover:bg-white/70'
-                      }`}
                     >
                       <Pencil className="w-3.5 h-3.5" />
                       <span>Edit</span>
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
+                      variant={viewMode === 'preview' ? 'primary' : 'secondary'}
+                      size="sm"
                       onClick={() => setViewMode('preview')}
-                      className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg text-xs font-bold cursor-pointer ${
-                        viewMode === 'preview'
-                          ? 'bg-primary-dark text-white shadow-2xs'
-                          : 'text-primary-text hover:bg-white/70'
-                      }`}
                     >
                       <Eye className="w-3.5 h-3.5" />
                       <span>Preview</span>
-                    </button>
+                    </Button>
                   </div>
 
                   <ConfidencePill score={editDraft.confidence_score} />
@@ -1083,53 +1070,52 @@ export function AdminReviewQueuePage({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     disabled={busyAction !== null}
                     onClick={() => void handleSaveEdits()}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-primary-line bg-primary-soft hover:bg-primary-soft text-primary-text text-xs font-semibold cursor-pointer disabled:opacity-50"
                   >
                     <Save className="w-4 h-4" />
                     <span>Save edits</span>
-                  </button>
+                  </Button>
 
                   {editDraft.status !== 'approved' && (
-                    <button
-                      type="button"
+                    <Button
+                      variant="toneSoft"
+                      tone="green"
+                      size="sm"
                       disabled={busyAction !== null}
+                      loading={busyAction === 'approve'}
                       onClick={() => void handleApproveAndPublish()}
-                      className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold cursor-pointer disabled:opacity-50"
                     >
-                      {busyAction === 'approve' ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <CheckCircle2 className="w-4 h-4" />
-                      )}
+                      {busyAction !== 'approve' && <CheckCircle2 className="w-4 h-4" />}
                       <span>Approve &amp; Publish</span>
-                    </button>
+                    </Button>
                   )}
 
                   {editDraft.status !== 'rejected' && (
-                    <button
-                      type="button"
+                    <Button
+                      variant="toneSoft"
+                      tone="rose"
+                      size="sm"
                       disabled={busyAction !== null}
                       onClick={() => setRejectOpen((prev) => !prev)}
-                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 border border-rose-200 text-rose-700 dark:text-rose-300 text-xs font-semibold cursor-pointer disabled:opacity-50"
                     >
                       <XCircle className="w-4 h-4" />
                       <span>Reject</span>
-                    </button>
+                    </Button>
                   )}
 
-                  <button
-                    type="button"
+                  <Button
+                    variant="danger"
+                    size="sm"
                     disabled={busyAction !== null}
                     onClick={() => setDeleteConfirmId(editDraft.id)}
                     aria-label="Delete draft"
-                    className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl border border-primary-line text-muted hover:text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:bg-rose-950/60 cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -1141,36 +1127,32 @@ export function AdminReviewQueuePage({
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {REJECT_REASONS.map((r) => (
-                      <button
+                      <Button
                         key={r}
-                        type="button"
+                        variant={rejectReason === r ? 'dangerSolid' : 'secondary'}
+                        size="sm"
                         onClick={() => setRejectReason(r)}
-                        className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer ${
-                          rejectReason === r
-                            ? 'bg-rose-700 text-white border-rose-700'
-                            : 'bg-surface text-rose-800 dark:text-rose-200 border-rose-200 hover:bg-rose-100'
-                        }`}
                       >
                         {r}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                   <div className="flex items-center gap-2">
-                    <button
-                      type="button"
+                    <Button
+                      variant="dangerSolid"
+                      size="sm"
                       disabled={busyAction !== null}
                       onClick={() => void handleConfirmReject()}
-                      className="min-h-[40px] px-4 py-1.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold cursor-pointer"
                     >
                       Confirm Reject
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       onClick={() => setRejectOpen(false)}
-                      className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-800 dark:text-rose-200 cursor-pointer"
                     >
                       Cancel
-                    </button>
+                    </Button>
                   </div>
                 </div>
               )}
@@ -1265,22 +1247,24 @@ export function AdminReviewQueuePage({
                       )}
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <button
-                        type="button"
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        className="flex-1"
                         onClick={() => void copyCaption('fb', editDraft.social_caption_fb)}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl bg-primary-dark text-white text-xs font-semibold cursor-pointer"
                       >
                         {copiedField === 'fb' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                         <span>{copiedField === 'fb' ? 'Copied FB!' : 'Copy FB Caption'}</span>
-                      </button>
-                      <button
-                        type="button"
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className="flex-1"
                         onClick={() => void copyCaption('tg', editDraft.social_caption_tg)}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl bg-primary text-white text-xs font-semibold cursor-pointer"
                       >
                         {copiedField === 'tg' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                         <span>{copiedField === 'tg' ? 'Copied TG!' : 'Copy Telegram'}</span>
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 )}
@@ -1621,8 +1605,9 @@ export function AdminReviewQueuePage({
                     <span className="text-xs font-semibold text-ink">
                       Document Links (ToR / Bid Doc / Syllabus / Corrigendum)
                     </span>
-                    <button
-                      type="button"
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       onClick={() =>
                         setEditDraft({
                           ...editDraft,
@@ -1632,10 +1617,9 @@ export function AdminReviewQueuePage({
                           ],
                         })
                       }
-                      className="min-h-[36px] px-3 py-1 rounded-lg bg-primary-soft hover:bg-primary-tint text-primary-text text-xs font-semibold cursor-pointer"
                     >
                       + Add Document
-                    </button>
+                    </Button>
                   </div>
                   {(editDraft.document_links || []).map((docLink, dIdx) => (
                     <div
@@ -1686,16 +1670,18 @@ export function AdminReviewQueuePage({
                         <option value="notice_pdf">Notice PDF</option>
                         <option value="other">Other</option>
                       </select>
-                      <button
-                        type="button"
+                      <Button
+                        variant="danger"
+                        size="sm"
+                        className="sm:col-span-1"
+                        aria-label="Remove document"
                         onClick={() => {
                           const next = (editDraft.document_links || []).filter((_, i) => i !== dIdx);
                           setEditDraft({ ...editDraft, document_links: next });
                         }}
-                        className="sm:col-span-1 min-h-[40px] px-2 rounded-lg bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 text-rose-700 dark:text-rose-300 text-xs font-semibold cursor-pointer"
                       >
                         ×
-                      </button>
+                      </Button>
                     </div>
                   ))}
                 </div>
@@ -1896,13 +1882,14 @@ export function AdminReviewQueuePage({
               <h2 className="font-heading text-base font-bold text-primary-text">
                 Import Draft JSON
               </h2>
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
+                aria-label="Close modal"
                 onClick={() => setImportModalOpen(false)}
-                className="p-2 rounded-lg text-muted hover:bg-primary-soft cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </Button>
             </div>
             <p className="text-xs text-muted">
               Paste a single draft JSON object or an array of drafts (e.g. from{' '}
@@ -1917,21 +1904,22 @@ export function AdminReviewQueuePage({
             />
             {importError && <p className="text-xs text-rose-600">{importError}</p>}
             <div className="flex items-center justify-end gap-2">
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => setImportModalOpen(false)}
-                className="min-h-[40px] px-4 py-2 rounded-xl border border-primary-line text-xs font-semibold text-muted cursor-pointer"
               >
                 Cancel
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
                 disabled={busyAction !== null}
+                loading={busyAction === 'import'}
                 onClick={() => void handleImportJson()}
-                className="min-h-[40px] px-4 py-2 rounded-xl bg-primary-dark text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
               >
                 {busyAction === 'import' ? 'Importing...' : 'Import to Queue'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

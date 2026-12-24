@@ -18,6 +18,7 @@ import { SITE_COPY, formatStatNumber, useSiteLanguage } from '../../lib/i18n';
 import { trackResumeMatchPanelOpened } from '../../lib/analytics';
 import { ICON_TONE_META } from '../../lib/iconTones';
 import { IconPod } from '../ui/icon-pod';
+import { Button, buttonVariants } from '../ui/button';
 
 const MATCH_SEEN_SESSION_KEY = 'jobsghar_cv_match_seen_v1';
 
@@ -82,7 +83,11 @@ function MatchedJobRow({
         <Link
           to={`/jobs/${job.slug}`}
           onClick={onNavigate}
-          className="inline-flex items-center gap-1 min-h-[44px] px-3 py-1.5 rounded-xl bg-surface border border-primary-line hover:border-[#2F73BF] hover:bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
+          className={buttonVariants({
+            variant: 'secondary',
+            size: 'sm',
+            className: 'shrink-0',
+          })}
         >
           <span>{copy.viewJob}</span>
           <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -205,7 +210,7 @@ export function CvMatchingJobsCard({
               <p className="text-xs text-[#5B6B7E] leading-[1.5]">{copy.noMatchesYet}</p>
               <Link
                 to="/jobs"
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#EAF3FC] hover:bg-primary-tint text-[#1E4E8C] text-xs font-semibold transition-colors"
+                className={buttonVariants({ variant: 'secondary', size: 'sm' })}
               >
                 <span>{copy.browseAllJobs}</span>
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -220,16 +225,17 @@ export function CvMatchingJobsCard({
               </div>
 
               <div className="pt-1 flex flex-wrap items-center justify-between gap-2">
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={() => {
                     trackResumeMatchPanelOpened('modal');
                     onOpenAll();
                   }}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#EAF3FC] hover:bg-primary-tint text-[#1E4E8C] text-xs font-semibold cursor-pointer transition-colors"
                 >
                   <span>{copy.seeAll}</span>
-                </button>
+                </Button>
               </div>
             </>
           )}
@@ -293,14 +299,16 @@ export function CvAllMatchingJobsModal({
               {copy.allMatchesTitle}
             </h2>
           </div>
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="icon"
             onClick={onClose}
             aria-label={copy.closeBtn}
-            className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl text-[#5B6B7E] hover:bg-[#EAF3FC] hover:text-[#1E4E8C] cursor-pointer"
+            className="shrink-0"
           >
             <X className="w-5 h-5" aria-hidden="true" />
-          </button>
+          </Button>
         </div>
 
         <div className="p-4 overflow-y-auto space-y-2.5 flex-1">
@@ -312,7 +320,7 @@ export function CvAllMatchingJobsModal({
               <Link
                 to="/jobs"
                 onClick={onClose}
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#1E4E8C] text-white text-xs font-semibold"
+                className={buttonVariants({ variant: 'primary' })}
               >
                 <span>{copy.browseAllJobs}</span>
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -330,7 +338,7 @@ export function CvAllMatchingJobsModal({
           <Link
             to="/jobs"
             onClick={onClose}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-surface border border-primary-line hover:border-[#2F73BF] text-[#1E4E8C] text-xs font-semibold shrink-0"
+            className={buttonVariants({ variant: 'secondary', size: 'sm', className: 'shrink-0' })}
           >
             <span>{copy.browseAllJobs}</span>
             <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -402,14 +410,16 @@ export function CvPostDownloadMatchModal({
             </h2>
           </div>
 
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="icon"
             onClick={onClose}
             aria-label={copy.closeBtn}
-            className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl text-[#5B6B7E] hover:bg-[#EAF3FC] hover:text-[#1E4E8C] cursor-pointer shrink-0"
+            className="shrink-0"
           >
             <X className="w-5 h-5" aria-hidden="true" />
-          </button>
+          </Button>
         </div>
 
         <div className="p-4 overflow-y-auto space-y-2.5 flex-1">
@@ -419,7 +429,7 @@ export function CvPostDownloadMatchModal({
               <Link
                 to="/jobs"
                 onClick={onClose}
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-5 py-2 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] text-white text-sm font-semibold transition-colors"
+                className={buttonVariants({ variant: 'primary' })}
               >
                 <span>{copy.browseAllJobs}</span>
                 <ExternalLink className="w-4 h-4" aria-hidden="true" />
@@ -435,24 +445,25 @@ export function CvPostDownloadMatchModal({
         <div className="px-4 py-3 border-t border-[#EEF4FB] bg-primary-soft space-y-2 shrink-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             {top5.length > 0 && (
-              <button
+              <Button
                 type="button"
+                variant="primary"
                 onClick={() => {
                   onClose();
                   onSeeAll();
                 }}
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#1E4E8C] hover:bg-[#2F73BF] text-white text-xs font-semibold cursor-pointer transition-colors"
               >
                 <span>{copy.seeAll}</span>
-              </button>
+              </Button>
             )}
-            <button
+            <Button
               type="button"
+              variant="secondary"
               onClick={onClose}
-              className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-xl bg-surface border border-primary-line hover:bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold cursor-pointer ml-auto transition-colors"
+              className="ml-auto"
             >
               {copy.closeBtn}
-            </button>
+            </Button>
           </div>
           <p className="text-[11px] text-[#5B6B7E] leading-[1.45]">{copy.guideNote}</p>
         </div>

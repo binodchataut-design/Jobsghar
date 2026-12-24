@@ -44,6 +44,7 @@ import { formatDualDate } from '../../lib/bsDate';
 import { isValidAdsensePublisherId, isValidAdsenseSlotId } from '../AdSlot';
 import { isValidGaMeasurementId } from '../../lib/analytics';
 import { ConfirmDialog } from './ConfirmDialog';
+import { Button, buttonVariants } from '../ui/button';
 
 export type PagesSubTab = 'settings' | 'home' | 'ads' | SitePageSlug;
 
@@ -619,72 +620,60 @@ export function PagesSettingsPanel({
 
       {/* Sub-navigation pills */}
       <div className="flex flex-wrap items-center gap-2 pb-4 border-b border-primary-line">
-        <button
+        <Button
           type="button"
+          variant={subTab === 'settings' ? 'primary' : 'secondary'}
+          size="sm"
           onClick={() => {
             setErrors([]);
             onChangeSubTab('settings');
           }}
-          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
-            subTab === 'settings'
-              ? 'bg-primary-dark text-white'
-              : 'bg-[#F2F7FD] text-primary-text hover:bg-primary-soft'
-          }`}
         >
           <Settings className="w-4 h-4" />
           <span>Site Settings</span>
-        </button>
+        </Button>
 
-        <button
+        <Button
           type="button"
+          variant={subTab === 'home' ? 'primary' : 'secondary'}
+          size="sm"
           onClick={() => {
             setErrors([]);
             onChangeSubTab('home');
           }}
-          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
-            subTab === 'home'
-              ? 'bg-primary-dark text-white'
-              : 'bg-[#F2F7FD] text-primary-text hover:bg-primary-soft'
-          }`}
         >
           <Home className="w-4 h-4" />
           <span>Home Page</span>
-        </button>
+        </Button>
 
-        <button
+        <Button
           type="button"
+          variant={subTab === 'ads' ? 'primary' : 'secondary'}
+          size="sm"
           onClick={() => {
             setErrors([]);
             onChangeSubTab('ads');
           }}
-          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
-            subTab === 'ads'
-              ? 'bg-primary-dark text-white'
-              : 'bg-[#F2F7FD] text-primary-text hover:bg-primary-soft'
-          }`}
         >
           <BarChart3 className="w-4 h-4" />
           <span>Ads &amp; Analytics</span>
-        </button>
+        </Button>
 
         {SITE_PAGE_SLUGS.map((slug) => (
-          <button
+          <Button
             key={slug}
             type="button"
+            variant={subTab === slug ? 'primary' : 'secondary'}
+            size="sm"
             onClick={() => {
               setErrors([]);
               setPageViewMode('edit');
               onChangeSubTab(slug);
             }}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
-              subTab === slug
-                ? 'bg-primary-dark text-white'
-                : 'bg-[#F2F7FD] text-primary-text hover:bg-primary-soft'
-            }`}
           >
             <FileText className="w-4 h-4" />
             <span>{SITE_PAGE_LABELS[slug]}</span>
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -711,15 +700,17 @@ export function PagesSettingsPanel({
                 Edit branding, Kathmandu contact details, social links, footer text, and the top announcement banner.
               </p>
             </div>
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               disabled={saving}
               onClick={handleResetGeneralSettings}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-ink cursor-pointer self-start sm:self-auto"
+              className="self-start sm:self-auto"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset to default</span>
-            </button>
+            </Button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -936,19 +927,17 @@ export function PagesSettingsPanel({
                   const cfg = ANNOUNCEMENT_COLOR_STYLES[colorKey];
                   const active = settingsDraft.announcementColor === colorKey;
                   return (
-                    <button
+                    <Button
                       key={colorKey}
                       type="button"
+                      variant={active ? 'toneSoft' : 'secondary'}
+                      tone={active ? 'blue' : undefined}
+                      size="sm"
                       onClick={() => updateSettingsField('announcementColor', colorKey)}
-                      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${
-                        active
-                          ? 'border-primary-dark bg-surface ring-2 ring-[var(--color-primary-hover)]/30 text-primary-text'
-                          : 'border-primary-line bg-surface text-muted'
-                      }`}
                     >
                       <span className={`w-3 h-3 rounded-full ${cfg.swatchClass}`} />
                       <span>{cfg.label}</span>
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -968,14 +957,15 @@ export function PagesSettingsPanel({
           </div>
 
           <div className="flex justify-end pt-3 border-t border-primary-line">
-            <button
+            <Button
               type="submit"
+              variant="primary"
+              size="sm"
               disabled={saving}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
             >
               <Save className="w-4 h-4" />
               <span>{saving ? 'Saving...' : 'Save Site Settings'}</span>
-            </button>
+            </Button>
           </div>
         </form>
       )}
@@ -992,15 +982,17 @@ export function PagesSettingsPanel({
                 Edit the Home hero text, search hint, banners, and choose which sections appear and in what order.
               </p>
             </div>
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               disabled={saving}
               onClick={handleResetHomeSettings}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-ink cursor-pointer self-start sm:self-auto"
+              className="self-start sm:self-auto"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset Home to default</span>
-            </button>
+            </Button>
           </div>
 
           {/* Hero Section Text */}
@@ -1256,25 +1248,27 @@ export function PagesSettingsPanel({
                         <span>{isEnabled ? 'Shown' : 'Hidden'}</span>
                       </label>
 
-                      <button
+                      <Button
                         type="button"
+                        variant="secondary"
+                        size="sm"
                         disabled={index === 0}
                         onClick={() => moveSection(index, -1)}
                         aria-label={`Move ${info.title} up`}
-                        className="p-2 rounded-xl bg-primary-soft hover:bg-primary-tint disabled:opacity-40 text-ink cursor-pointer"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
-                      </button>
+                      </Button>
 
-                      <button
+                      <Button
                         type="button"
+                        variant="secondary"
+                        size="sm"
                         disabled={index === settingsDraft.homeSectionOrder.length - 1}
                         onClick={() => moveSection(index, 1)}
                         aria-label={`Move ${info.title} down`}
-                        className="p-2 rounded-xl bg-primary-soft hover:bg-primary-tint disabled:opacity-40 text-ink cursor-pointer"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 );
@@ -1283,14 +1277,15 @@ export function PagesSettingsPanel({
           </div>
 
           <div className="flex justify-end pt-3 border-t border-primary-line">
-            <button
+            <Button
               type="submit"
+              variant="primary"
+              size="sm"
               disabled={saving}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
             >
               <Save className="w-4 h-4" />
               <span>{saving ? 'Saving...' : 'Save Home Page'}</span>
-            </button>
+            </Button>
           </div>
         </form>
       )}
@@ -1318,15 +1313,17 @@ export function PagesSettingsPanel({
                   Everything stays OFF until you enable it here. Preview boxes are visible only to you when signed in as admin.
                 </p>
               </div>
-              <button
+              <Button
                 type="button"
+                variant="secondary"
+                size="sm"
                 disabled={saving}
                 onClick={handleResetAdsSettings}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-ink cursor-pointer self-start sm:self-auto"
+                className="self-start sm:self-auto"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset Ads &amp; Analytics</span>
-              </button>
+              </Button>
             </div>
 
             {/* Google AdSense & Preview Mode */}
@@ -1558,14 +1555,15 @@ export function PagesSettingsPanel({
             </div>
 
             <div className="flex justify-end pt-3 border-t border-primary-line">
-              <button
+              <Button
                 type="submit"
+                variant="primary"
+                size="sm"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
               >
                 <Save className="w-4 h-4" />
                 <span>{saving ? 'Saving...' : 'Save Ads & Analytics'}</span>
-              </button>
+              </Button>
             </div>
           </form>
         );
@@ -1595,20 +1593,21 @@ export function PagesSettingsPanel({
                   href={`/${activePageSlug}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary-soft hover:bg-[#D7E9FA] text-xs font-semibold text-primary-text"
+                  className={buttonVariants({ variant: 'secondary', size: 'sm' })}
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>Open /{activePageSlug}</span>
                 </a>
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   disabled={saving}
                   onClick={() => handleResetPageToDefault(activePageSlug)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary-tint text-xs font-semibold text-ink cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reset to default</span>
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -1680,69 +1679,73 @@ export function PagesSettingsPanel({
               <div className="rounded-2xl border border-primary-line bg-primary-soft overflow-hidden">
                 <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#F2F7FD] border-b border-primary-line">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <button
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       onClick={() => insertPageSnippet(activePageSlug, 'h2')}
-                      className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-semibold text-primary-text cursor-pointer"
                     >
                       H2 ##
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       onClick={() => insertPageSnippet(activePageSlug, 'h3')}
-                      className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-semibold text-primary-text cursor-pointer"
                     >
                       H3 ###
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       onClick={() => insertPageSnippet(activePageSlug, 'bold')}
-                      className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-bold text-ink cursor-pointer"
                     >
                       Bold
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       onClick={() => insertPageSnippet(activePageSlug, 'bullet')}
-                      className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-medium text-ink cursor-pointer"
                     >
                       • Bullet
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       onClick={() => insertPageSnippet(activePageSlug, 'numbered')}
-                      className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-medium text-ink cursor-pointer"
                     >
                       1. Numbered
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       onClick={() => insertPageSnippet(activePageSlug, 'link')}
-                      className="px-2.5 py-1 rounded-lg bg-surface border border-primary-line hover:border-primary-hover text-xs font-medium text-primary-text cursor-pointer"
                     >
                       Link
-                    </button>
+                    </Button>
                   </div>
 
-                  <div className="inline-flex rounded-xl bg-surface border border-primary-line p-0.5">
-                    <button
+                  <div className="inline-flex gap-1 rounded-xl bg-surface border border-primary-line p-1">
+                    <Button
                       type="button"
+                      variant={pageViewMode === 'edit' ? 'primary' : 'secondary'}
+                      size="sm"
                       onClick={() => setPageViewMode('edit')}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
-                        pageViewMode === 'edit' ? 'bg-primary-dark text-white' : 'text-muted'
-                      }`}
                     >
                       <Edit3 className="w-3 h-3" /> Edit
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant={pageViewMode === 'preview' ? 'primary' : 'secondary'}
+                      size="sm"
                       onClick={() => setPageViewMode('preview')}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
-                        pageViewMode === 'preview' ? 'bg-primary-dark text-white' : 'text-muted'
-                      }`}
                     >
                       <Eye className="w-3 h-3" /> Preview
-                    </button>
+                    </Button>
                   </div>
                 </div>
 
@@ -1778,14 +1781,15 @@ export function PagesSettingsPanel({
             </div>
 
             <div className="flex justify-end pt-3 border-t border-primary-line">
-              <button
+              <Button
                 type="submit"
+                variant="primary"
+                size="sm"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary-dark hover:bg-[#163B6B] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
               >
                 <Save className="w-4 h-4" />
                 <span>{saving ? 'Saving...' : `Save ${SITE_PAGE_LABELS[activePageSlug]}`}</span>
-              </button>
+              </Button>
             </div>
           </form>
         );

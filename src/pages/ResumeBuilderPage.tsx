@@ -15,6 +15,7 @@ import {
 import { ConfirmDialog } from '../components/admin/ConfirmDialog';
 import { PageHeader } from '../components/PageHeader';
 import { IconPod } from '../components/ui/icon-pod';
+import { Button, buttonVariants } from '../components/ui/button';
 import { LazyIllustration } from '../components/LazyIllustration';
 import { RevealGridItem, RevealSection } from '../components/MotionPrimitives';
 import { CV_STORAGE_KEY, hydrateSavedCv } from './ResumePrintPage';
@@ -125,7 +126,10 @@ export function ResumeBuilderPage() {
             <p className="text-sm text-ink">{g.continueSubtitle(draftTitle)}</p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <Link to="/resume-builder/editor" className="btn-primary group">
+            <Link
+              to="/resume-builder/editor"
+              className={buttonVariants({ variant: 'primary', className: 'group' })}
+            >
               <span>{g.continueBtn}</span>
               <ArrowRight
                 className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
@@ -133,13 +137,13 @@ export function ResumeBuilderPage() {
                 aria-hidden="true"
               />
             </Link>
-            <button
+            <Button
               type="button"
+              variant="danger"
               onClick={() => setStartOverConfirmOpen(true)}
-              className="min-h-[44px] px-3 py-2 text-xs sm:text-sm font-semibold text-[#5B6B7E] hover:text-[var(--tone-coral-fg)] underline underline-offset-2 cursor-pointer transition-colors"
             >
               {g.startOverBtn}
-            </button>
+            </Button>
           </div>
         </section>
       )}
@@ -226,11 +230,11 @@ export function ResumeBuilderPage() {
               <p className="text-sm text-[#5B6B7E]">{copy.bottomCtaBody}</p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
-              <Link to="/jobs" className="btn-primary">
+              <Link to="/jobs" className={buttonVariants({ variant: 'primary' })}>
                 <span>{copy.browseJobsCap}</span>
                 <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
               </Link>
-              <Link to="/tenders" className="btn-secondary bg-surface">
+              <Link to="/tenders" className={buttonVariants({ variant: 'secondary' })}>
                 <span>{copy.viewTendersBtn}</span>
               </Link>
             </div>

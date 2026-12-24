@@ -24,6 +24,7 @@ import { ResumeGalleryTextSubTab } from './ResumeGalleryTextSubTab';
 import { ResumeSamplesSubTab } from './ResumeSamplesSubTab';
 import { ResumeSettingsSubTab } from './ResumeSettingsSubTab';
 import { ResumeTemplatesSubTab } from './ResumeTemplatesSubTab';
+import { Button } from '../ui/button';
 
 export type ResumeAdminSubTab = 'templates' | 'gallery-text' | 'samples' | 'settings';
 
@@ -113,33 +114,33 @@ export function ResumeAdminPanel({
               { id: 'settings', label: 'Fonts & colours & matching', icon: Palette },
             ] as const
           ).map(({ id, label, icon: Icon }) => (
-            <button
+            <Button
               key={id}
               type="button"
               role="tab"
               aria-selected={subTab === id}
+              variant={subTab === id ? 'primary' : 'secondary'}
+              size="sm"
               onClick={() => requestSwitchSubTab(id)}
-              className={`inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                subTab === id
-                  ? 'bg-[#1E4E8C] text-white shadow-xs'
-                  : 'text-[#1E4E8C] hover:bg-white/70'
-              }`}
+              className="shrink-0"
             >
               <Icon className="w-4 h-4 shrink-0" />
               <span>{label}</span>
-            </button>
+            </Button>
           ))}
         </div>
 
-        <button
+        <Button
           type="button"
+          variant="secondary"
+          size="sm"
           disabled={loading}
           onClick={() => void loadAll()}
-          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#EAF3FC] hover:bg-primary-tint border border-[#D4E6FA] text-xs font-semibold text-[#1E4E8C] cursor-pointer disabled:opacity-60 self-start sm:self-auto"
+          className="self-start sm:self-auto"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>{loading ? 'Loading...' : 'Reload CV data'}</span>
-        </button>
+        </Button>
       </div>
 
       {/* Toast Feedback */}
@@ -161,13 +162,15 @@ export function ResumeAdminPanel({
             )}
             <span>{toast.msg}</span>
           </div>
-          <button
+          <Button
             type="button"
+            variant="link"
+            size="sm"
             onClick={() => setToast(null)}
-            className="text-xs font-semibold underline cursor-pointer shrink-0"
+            className="shrink-0"
           >
             Dismiss
-          </button>
+          </Button>
         </div>
       )}
 

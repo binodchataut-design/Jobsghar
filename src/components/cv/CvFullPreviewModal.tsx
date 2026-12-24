@@ -12,7 +12,6 @@ import {
   AlertCircle,
   Info,
   CheckCircle2,
-  Loader2,
   ExternalLink,
 } from 'lucide-react';
 import type { CvDocumentData, CvTemplateId } from '../../types/cv';
@@ -32,6 +31,7 @@ import {
 import { SITE_COPY, formatStatNumber, useSiteLanguage } from '../../lib/i18n';
 import { ICON_TONE_META } from '../../lib/iconTones';
 import { IconPod } from '../ui/icon-pod';
+import { Button, buttonVariants } from '../ui/button';
 import { CvPreviewSheet } from './CvPreviewSheet';
 
 interface CvFullPreviewModalProps {
@@ -224,18 +224,15 @@ export function CvFullPreviewModal({
               aria-label={modal.switchTemplateAria}
             >
               {modalTemplates.map((t) => (
-                <button
+                <Button
                   key={t.id}
                   type="button"
+                  variant={cv.template === t.id ? 'primary' : 'secondary'}
+                  size="sm"
                   onClick={() => onChangeTemplate(t.id)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                    cv.template === t.id
-                      ? 'bg-[#1E4E8C] text-white'
-                      : 'text-[#1E4E8C] hover:bg-white'
-                  }`}
                 >
                   {t.label}
-                </button>
+                </Button>
               ))}
             </div>
           )}
@@ -243,57 +240,54 @@ export function CvFullPreviewModal({
 
         {/* Center: Zoom + Check my CV (Check my CV hidden in read-only sample mode) */}
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <div className="inline-flex items-center rounded-xl bg-primary-soft border border-primary-line p-0.5">
-            <button
+          <div className="inline-flex items-center gap-0.5 rounded-xl bg-primary-soft border border-primary-line p-0.5">
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               onClick={handleZoomOut}
               aria-label={modal.zoomOutAria}
-              className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg hover:bg-[#EAF3FC] text-[#1E4E8C] cursor-pointer"
             >
               <ZoomOut className="w-4 h-4" />
-            </button>
+            </Button>
             <span className="px-2 text-xs font-semibold text-[#1F2A37] tabular-nums min-w-[44px] text-center">
               {formatStatNumber(displayPct, lang)}%
             </span>
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               onClick={handleZoomIn}
               aria-label={modal.zoomInAria}
-              className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg hover:bg-[#EAF3FC] text-[#1E4E8C] cursor-pointer"
             >
               <ZoomIn className="w-4 h-4" />
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant={fitMode ? 'primary' : 'secondary'}
+              size="sm"
               onClick={() => setFitMode(true)}
-              className={`ml-0.5 inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                fitMode
-                  ? 'bg-[#1E4E8C] text-white'
-                  : 'text-[#1E4E8C] hover:bg-[#EAF3FC]'
-              }`}
             >
               <Maximize2 className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{modal.fitToWidth}</span>
               <span className="sm:hidden">{modal.fitShort}</span>
-            </button>
+            </Button>
           </div>
 
           {!readOnlySample && (
-            <button
+            <Button
               type="button"
+              variant="toneSoft"
+              tone={errorOrWarnCount > 0 ? 'amber' : 'green'}
+              size="sm"
               onClick={() => setShowCheckPanel((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer border transition-colors ${
-                errorOrWarnCount > 0
-                  ? 'bg-[var(--tone-amber-bg)] border-[var(--tone-amber-fg)]/35 text-[var(--tone-amber-fg)] hover:opacity-90'
-                  : 'bg-[var(--tone-green-bg)] border-[var(--tone-green-fg)]/30 text-[var(--tone-green-fg)] hover:opacity-90'
-              }`}
             >
               <ShieldCheck className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>{modal.checkMyCv}</span>
               <span className="tabular-nums font-bold">
                 ({formatStatNumber(checks.length, lang)})
               </span>
-            </button>
+            </Button>
           )}
         </div>
 
@@ -301,79 +295,76 @@ export function CvFullPreviewModal({
         <div className="flex items-center gap-2">
           {readOnlySample ? (
             onUseSampleTemplate && (
-              <button
+              <Button
                 type="button"
+                variant="primary"
                 onClick={onUseSampleTemplate}
-                className={`hidden sm:inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors ${nepaliClass}`}
+                className={`hidden sm:inline-flex ${nepaliClass}`}
               >
                 {useTemplateLabel || rb.gallery.useTemplateBtn}
-              </button>
+              </Button>
             )
           ) : (
             <div className="hidden lg:flex items-center gap-1.5">
               {onPrintSavePdf && (
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={onPrintSavePdf}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-xs font-semibold whitespace-nowrap cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   <span>{rb.printSavePdfSharpest}</span>
-                </button>
+                </Button>
               )}
               {onDownloadPdf && (
-                <button
+                <Button
                   type="button"
+                  variant="primary"
+                  size="sm"
                   onClick={onDownloadPdf}
-                  disabled={pdfBusy}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] disabled:opacity-75 text-white text-xs font-semibold whitespace-nowrap cursor-pointer"
+                  loading={pdfBusy}
                 >
-                  {pdfBusy ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <Download className="w-3.5 h-3.5" />
-                  )}
+                  {!pdfBusy && <Download className="w-3.5 h-3.5" />}
                   <span>{pdfBusy ? pdfProgress || 'PDF...' : rb.downloadPdf}</span>
-                </button>
+                </Button>
               )}
               {onDownloadDocx && (
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={onDownloadDocx}
-                  disabled={docxBusy}
+                  loading={docxBusy}
                   title={cv.template === 'modern-photo' ? rb.docxSimplifiedNote : undefined}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] disabled:opacity-75 text-[#1E4E8C] text-xs font-semibold whitespace-nowrap cursor-pointer"
                 >
-                  {docxBusy ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <FileText className="w-3.5 h-3.5" />
-                  )}
+                  {!docxBusy && <FileText className="w-3.5 h-3.5" />}
                   <span>{docxBusy ? `${rb.wordMini}...` : rb.wordShort}</span>
-                </button>
+                </Button>
               )}
               {onPrintDirect && (
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={onPrintDirect}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-primary-line hover:border-[#4A90D9] text-[#1E4E8C] text-xs font-semibold whitespace-nowrap cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   <span>{rb.printCv}</span>
-                </button>
+                </Button>
               )}
             </div>
           )}
 
-          <button
+          <Button
             type="button"
+            variant="secondary"
             onClick={onClose}
             aria-label={modal.closeAria}
-            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-3 py-2 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#1F2A37] text-xs font-semibold cursor-pointer"
           >
             <X className="w-4 h-4" />
             <span className="hidden sm:inline">{common.close}</span>
-          </button>
+          </Button>
         </div>
       </header>
 
@@ -381,18 +372,16 @@ export function CvFullPreviewModal({
       {!readOnlySample && onChangeTemplate && (
         <div className="md:hidden bg-white border-b border-primary-line px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
           {modalTemplates.map((t) => (
-            <button
+            <Button
               key={t.id}
               type="button"
+              variant={cv.template === t.id ? 'primary' : 'secondary'}
+              size="sm"
               onClick={() => onChangeTemplate(t.id)}
-              className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
-                cv.template === t.id
-                  ? 'bg-[#1E4E8C] text-white'
-                  : 'bg-[#F2F7FD] text-[#1E4E8C]'
-              }`}
+              className="shrink-0"
             >
               {t.label}
-            </button>
+            </Button>
           ))}
         </div>
       )}
@@ -418,20 +407,21 @@ export function CvFullPreviewModal({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={onPersistSnapshot}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1E4E8C] text-white font-semibold"
+                  className={buttonVariants({ variant: 'primary', size: 'sm' })}
                 >
                   <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                   <span>{rb.openPrintView}</span>
                 </a>
                 {onPrintViaIframe && (
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
+                    size="sm"
                     onClick={onPrintViaIframe}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[var(--tone-amber-fg)]/35 text-[var(--tone-amber-fg)] font-semibold cursor-pointer"
                   >
                     <Printer className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                     <span>{rb.printInThisTab}</span>
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -463,13 +453,14 @@ export function CvFullPreviewModal({
                 />
                 <h2 className="font-heading text-sm font-bold text-[#1E4E8C]">{modal.checkMyCv}</h2>
               </div>
-              <button
+              <Button
                 type="button"
+                variant="link"
+                size="sm"
                 onClick={() => setShowCheckPanel(false)}
-                className="text-xs font-semibold text-[#5B6B7E] hover:text-[#1E4E8C] cursor-pointer"
               >
                 {common.hide}
-              </button>
+              </Button>
             </div>
 
             {checks.length === 0 ? (
@@ -584,58 +575,68 @@ export function CvFullPreviewModal({
       {readOnlySample ? (
         onUseSampleTemplate && (
           <div className="sm:hidden bg-white border-t border-[#D5E3F4] px-4 py-3 flex items-center justify-between gap-3 shrink-0">
-            <button
+            <Button
               type="button"
+              variant="primary"
+              size="full"
               onClick={onUseSampleTemplate}
-              className={`w-full min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-sm font-semibold cursor-pointer transition-colors ${nepaliClass}`}
+              className={nepaliClass}
             >
               {useTemplateLabel || rb.gallery.useTemplateBtn}
-            </button>
+            </Button>
           </div>
         )
       ) : (
         <div className="lg:hidden bg-white border-t border-[#D5E3F4] px-3 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
           {onPrintSavePdf && (
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               onClick={onPrintSavePdf}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#1E4E8C] text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+              className="shrink-0"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>{rb.savePdfSharpestShort}</span>
-            </button>
+            </Button>
           )}
           {onDownloadPdf && (
-            <button
+            <Button
               type="button"
+              variant="primary"
+              size="sm"
               onClick={onDownloadPdf}
-              disabled={pdfBusy}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#2F73BF] text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+              loading={pdfBusy}
+              className="shrink-0"
             >
-              {pdfBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
+              {!pdfBusy && <Download className="w-3.5 h-3.5" />}
               <span>{pdfBusy ? 'PDF...' : rb.downloadPdf}</span>
-            </button>
+            </Button>
           )}
           {onDownloadDocx && (
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               onClick={onDownloadDocx}
-              disabled={docxBusy}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#EAF3FC] text-[#1E4E8C] text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+              loading={docxBusy}
+              className="shrink-0"
             >
-              <FileText className="w-3.5 h-3.5" />
+              {!docxBusy && <FileText className="w-3.5 h-3.5" />}
               <span>{docxBusy ? `${rb.wordMini}...` : rb.wordMini}</span>
-            </button>
+            </Button>
           )}
           {onPrintDirect && (
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               onClick={onPrintDirect}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-primary-line text-[#1E4E8C] text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+              className="shrink-0"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>{rb.printShort}</span>
-            </button>
+            </Button>
           )}
         </div>
       )}

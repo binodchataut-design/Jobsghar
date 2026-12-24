@@ -44,6 +44,7 @@ import {
 } from '../../lib/i18n';
 import { ICON_TONE_META, type IconTone } from '../../lib/iconTones';
 import { IconPod } from '../ui/icon-pod';
+import { Button } from '../ui/button';
 import { SmartCvTextarea } from './SmartCvTextarea';
 import { CvLoksewaSections } from './CvLoksewaSections';
 
@@ -190,25 +191,27 @@ function SectionAccordion({
         </button>
 
         {canReorder && (
-          <div className="flex items-center gap-0.5 shrink-0">
-            <button
+          <div className="flex items-center gap-1 shrink-0">
+            <Button
               type="button"
+              variant="secondary"
+              size="icon"
               disabled={isFirst}
               onClick={onMoveUp}
               aria-label={moveUpLabel}
-              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-[#5B6B7E] hover:text-[#1E4E8C] hover:bg-[#EAF3FC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] disabled:opacity-30 cursor-pointer disabled:cursor-default transition-colors"
             >
               <ArrowUp className="w-4 h-4" aria-hidden="true" />
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="secondary"
+              size="icon"
               disabled={isLast}
               onClick={onMoveDown}
               aria-label={moveDownLabel}
-              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-[#5B6B7E] hover:text-[#1E4E8C] hover:bg-[#EAF3FC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] disabled:opacity-30 cursor-pointer disabled:cursor-default transition-colors"
             >
               <ArrowDown className="w-4 h-4" aria-hidden="true" />
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -245,32 +248,35 @@ function ReorderDeleteControls({
 }) {
   return (
     <div className="flex items-center gap-1 shrink-0">
-      <button
+      <Button
         type="button"
+        variant="secondary"
+        size="sm"
         disabled={index === 0}
         onClick={onMoveUp}
         aria-label={lang === 'ne' ? `${label} माथि सार्नुहोस्` : `Move ${label} up`}
-        className="p-2 rounded-lg text-[#5B6B7E] hover:text-[#1E4E8C] hover:bg-[#EAF3FC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] disabled:opacity-35 cursor-pointer disabled:cursor-default"
       >
         <ArrowUp className="w-3.5 h-3.5" />
-      </button>
-      <button
+      </Button>
+      <Button
         type="button"
+        variant="secondary"
+        size="sm"
         disabled={index === total - 1}
         onClick={onMoveDown}
         aria-label={lang === 'ne' ? `${label} तल सार्नुहोस्` : `Move ${label} down`}
-        className="p-2 rounded-lg text-[#5B6B7E] hover:text-[#1E4E8C] hover:bg-[#EAF3FC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F73BF] disabled:opacity-35 cursor-pointer disabled:cursor-default"
       >
         <ArrowDown className="w-3.5 h-3.5" />
-      </button>
-      <button
+      </Button>
+      <Button
         type="button"
+        variant="danger"
+        size="sm"
         onClick={onDelete}
         aria-label={lang === 'ne' ? `${label} हटाउनुहोस्` : `Remove ${label}`}
-        className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 cursor-pointer"
       >
         <Trash2 className="w-3.5 h-3.5" />
-      </button>
+      </Button>
     </div>
   );
 }
@@ -700,14 +706,15 @@ export function CvFormEditor({
                 />
               </label>
               {cv.personal.photoDataUrl && (
-                <button
+                <Button
                   type="button"
+                  variant="danger"
+                  size="sm"
                   onClick={() => updatePersonal('photoDataUrl', '')}
-                  className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-medium text-rose-700 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  {common.remove}
-                </button>
+                  <span>{common.remove}</span>
+                </Button>
               )}
             </div>
           )}
@@ -1032,14 +1039,14 @@ export function CvFormEditor({
                     );
                   })}
 
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
                     onClick={addExperience}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-xs font-semibold text-[#1E4E8C] cursor-pointer transition-colors"
                   >
                     <Plus className="w-4 h-4" />
-                    {ed.addExperience}
-                  </button>
+                    <span>{ed.addExperience}</span>
+                  </Button>
                 </div>
               </SectionAccordion>
             );
@@ -1150,14 +1157,14 @@ export function CvFormEditor({
                     </div>
                   ))}
 
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
                     onClick={addEducation}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-xs font-semibold text-[#1E4E8C] cursor-pointer transition-colors"
                   >
                     <Plus className="w-4 h-4" />
-                    {ed.addEducation}
-                  </button>
+                    <span>{ed.addEducation}</span>
+                  </Button>
                 </div>
               </SectionAccordion>
             );
@@ -1204,13 +1211,14 @@ export function CvFormEditor({
                       placeholder={ed.skillPh}
                       className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-[#4A90D9] focus:bg-surface"
                     />
-                    <button
+                    <Button
                       type="button"
+                      variant="primary"
                       onClick={handleAddSkill}
-                      className="min-h-[44px] px-4 py-2 rounded-xl bg-[#2F73BF] hover:bg-[#1E4E8C] text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                      className="shrink-0"
                     >
                       {common.add}
-                    </button>
+                    </Button>
                   </div>
 
                   {cv.skills.length > 0 && (
@@ -1269,14 +1277,15 @@ export function CvFormEditor({
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {['Nepali', 'English', 'Hindi'].map((preset) => (
-                        <button
+                        <Button
                           key={preset}
                           type="button"
+                          variant="secondary"
+                          size="sm"
                           onClick={() => addLanguage(preset)}
-                          className="min-h-[36px] px-2.5 py-1 rounded-lg bg-primary-soft border border-primary-line hover:border-[#4A90D9] text-xs text-[#1E4E8C] cursor-pointer"
                         >
                           + {lang === 'ne' ? PRESET_LANG_NE[preset] || preset : preset}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   </div>
@@ -1351,14 +1360,14 @@ export function CvFormEditor({
                     ))}
                   </div>
 
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
                     onClick={() => addLanguage('')}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-xs font-semibold text-[#1E4E8C] cursor-pointer transition-colors"
                   >
                     <Plus className="w-4 h-4" />
-                    {ed.addOtherLanguage}
-                  </button>
+                    <span>{ed.addOtherLanguage}</span>
+                  </Button>
                 </div>
               </SectionAccordion>
             );
@@ -1479,13 +1488,14 @@ export function CvFormEditor({
                       />
                     </div>
                   ))}
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
                     onClick={addTraining}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-xs font-semibold text-[#1E4E8C] cursor-pointer transition-colors"
                   >
-                    <Plus className="w-4 h-4" /> {ed.addTraining}
-                  </button>
+                    <Plus className="w-4 h-4" />
+                    <span>{ed.addTraining}</span>
+                  </Button>
                 </div>
               </SectionAccordion>
             );
@@ -1607,13 +1617,14 @@ export function CvFormEditor({
                       />
                     </div>
                   ))}
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
                     onClick={addProject}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-xs font-semibold text-[#1E4E8C] cursor-pointer transition-colors"
                   >
-                    <Plus className="w-4 h-4" /> {ed.addProject}
-                  </button>
+                    <Plus className="w-4 h-4" />
+                    <span>{ed.addProject}</span>
+                  </Button>
                 </div>
               </SectionAccordion>
             );
@@ -1735,13 +1746,14 @@ export function CvFormEditor({
                       />
                     </div>
                   ))}
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
                     onClick={addVolunteering}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-xs font-semibold text-[#1E4E8C] cursor-pointer transition-colors"
                   >
-                    <Plus className="w-4 h-4" /> {ed.addItem}
-                  </button>
+                    <Plus className="w-4 h-4" />
+                    <span>{ed.addItem}</span>
+                  </Button>
                 </div>
               </SectionAccordion>
             );
@@ -1894,14 +1906,14 @@ export function CvFormEditor({
                         </div>
                       ))}
 
-                      <button
+                      <Button
                         type="button"
+                        variant="secondary"
                         onClick={addReference}
-                        className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#D7E9FA] text-xs font-semibold text-[#1E4E8C] cursor-pointer transition-colors"
                       >
                         <Plus className="w-4 h-4" />
-                        {ed.addReference}
-                      </button>
+                        <span>{ed.addReference}</span>
+                      </Button>
                     </div>
                   )}
                 </div>

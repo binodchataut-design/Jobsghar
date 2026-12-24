@@ -1369,7 +1369,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             </Suspense>
 
             {/* Sticky Bottom Bar */}
-            <div className="sticky bottom-0 z-20 -mx-4 sm:-mx-7 px-4 sm:px-7 py-3 bg-surface/95 backdrop-blur border-t border-primary-line rounded-b-2xl flex items-center justify-between gap-3">
+            <PostFieldStickyBar>
               {(step === 3 || (step === 2 && !hasSignedInProfile)) ? (
                 <Button
                   type="button"
@@ -1407,11 +1407,42 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                   <span>{submitting ? copy.submittingBtnNe : 'जागिर पोस्ट गर्नुहोस्'}</span>
                 </Button>
               )}
-            </div>
+            </PostFieldStickyBar>
           </form>
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+function PostFieldStickyBar({ children }: { children: React.ReactNode }) {
+  const barRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    const el = barRef.current;
+    if (!el) return;
+    const sync = () => {
+      root.style.setProperty('--jg-sticky-bar-h', `${el.offsetHeight}px`);
+    };
+    sync();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null;
+    ro?.observe(el);
+    return () => {
+      ro?.disconnect();
+      root.style.setProperty('--jg-sticky-bar-h', '0px');
+    };
+  }, []);
+
+  return (
+    <div
+      ref={barRef}
+      style={{ bottom: 'var(--jg-cookie-h, 0px)' }}
+      className="sticky z-20 -mx-4 sm:-mx-7 px-4 sm:px-7 py-3 bg-surface/95 backdrop-blur border-t border-primary-line rounded-b-2xl flex items-center justify-between gap-3"
+    >
+      {children}
     </div>
   );
 }
