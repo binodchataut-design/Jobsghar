@@ -1582,5 +1582,39 @@ service cloud.firestore {
         && incoming().updatedAt == request.time;
       allow delete: if isAdmin();
     }
+
+    // ------------------------------------------------------------------
+    // Kaam Reverse SMS + 6-Digit PIN Auth Collections
+    // Written exclusively by the Cloudflare Worker via Service Account REST.
+    // Client SDK only ever reads its own kaam_users/{uid} record.
+    // ------------------------------------------------------------------
+    match /kaam_users/{uid} {
+      allow get: if isValidId(uid)
+        && (
+          (isNonAnonymousUser() && request.auth.uid == uid)
+          || isAdmin()
+        );
+      allow list, create, update, delete: if false;
+    }
+
+    match /kaam_sessions/{sessionId} {
+      allow read, write: if false;
+    }
+
+    match /kaam_phones/{phone} {
+      allow read, write: if false;
+    }
+
+    match /kaam_rate_limits/{phoneHash} {
+      allow read, write: if false;
+    }
+
+    match /kaam_lockouts/{phone} {
+      allow read, write: if false;
+    }
+
+    match /kaam_webhook_dedup/{dedupId} {
+      allow read, write: if false;
+    }
   }
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -9,8 +9,10 @@ import {
   ChevronRight,
   Clock,
   Flag,
+  KeyRound,
   Loader2,
   Lock,
+  LogOut,
   MapPin,
   MessageCircle,
   Phone,
@@ -59,6 +61,12 @@ import {
 
 type AccessState = 'checking' | 'locked' | 'pending' | 'verified';
 
+const LazyKaamAuthModal = lazy(() =>
+  import('../components/kaam/auth/KaamAuthModal').then((m) => ({
+    default: m.KaamAuthModal,
+  }))
+);
+
 export function KaamWorkersPage({
   todayAd,
   contactEmail,
@@ -77,8 +85,11 @@ export function KaamWorkersPage({
   // SSR starts in 'locked' state so visitors/bots get friendly locked copy with zero worker data.
   const [accessState, setAccessState] = useState<AccessState>('locked');
   const [checkingAuth, setCheckingAuth] = useState(false);
+  const [sessionKind, setSessionKind] = useState<'guest' | 'employee' | 'employer'>('guest');
   const [employerUid, setEmployerUid] = useState<string | null>(null);
   const [employer, setEmployer] = useState<EmployerProfile | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   // Workers board state (populated ONLY when accessState === 'verified')
   const [workers, setWorkers] = useState<WorkerProfile[]>([]);
@@ -121,15 +132,15 @@ export function KaamWorkersPage({
     let unsub: (() => void) | undefined;
 
     setCheckingAuth(true);
-    Promise.all([
-      import('../lib/employerProfile'),
-      import('../lib/workerAccount'),
-    ])
-      .then(([{ subscribeEmployerAuth, fetchOwnEmployerProfile }, { isEmployerAccountUser }]) => {
+    Promise.all([import('../lib/kaamAuth'), import('../lib/employerProfile')])
+      .then(([{ subscribeKaamSession }, { fetchOwnEmployerProfile }]) => {
         if (!active) return;
-        unsub = subscribeEmployerAuth((user) => {
+        unsub = subscribeKaamSession((sess) => {
           if (!active) return;
-          if (!user || !isEmployerAccountUser(user)) {
+          if (!sess.ready) return;
+
+          if (!sess.isSignedInAccount) {
+            setSessionKind('guest');
             setEmployerUid(null);
             setEmployer(null);
             setWorkers([]);
@@ -140,15 +151,29 @@ export function KaamWorkersPage({
             return;
           }
 
-          setEmployerUid(user.uid);
-          fetchOwnEmployerProfile(user.uid)
+          if (sess.isEmployee || !sess.isEmployer || !sess.uid) {
+            setSessionKind('employee');
+            setEmployerUid(null);
+            setEmployer(null);
+            setWorkers([]);
+            setRevealedIds(new Set());
+            setRevealedPhones({});
+            setAccessState('locked');
+            setCheckingAuth(false);
+            return;
+          }
+
+          setSessionKind('employer');
+          const uid = sess.uid;
+          setEmployerUid(uid);
+          fetchOwnEmployerProfile(uid)
             .then((profile) => {
               if (!active) return;
               setEmployer(profile);
               if (profile && profile.verified) {
                 setAccessState('verified');
                 setCheckingAuth(false);
-                void loadVerifiedBoard(user.uid);
+                void loadVerifiedBoard(uid);
               } else if (profile) {
                 setWorkers([]);
                 setRevealedIds(new Set());
@@ -183,6 +208,17 @@ export function KaamWorkersPage({
       if (unsub) unsub();
     };
   }, [loadVerifiedBoard]);
+
+  const handleSignOutForEmployerSwitch = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      const { signOutKaamSession } = await import('../lib/kaamAuth');
+      await signOutKaamSession();
+    } finally {
+      setSigningOut(false);
+    }
+  };
 
   const filteredWorkers = useMemo(
     () =>
@@ -347,9 +383,41 @@ export function KaamWorkersPage({
             </div>
 
             <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 pt-1">
+              {sessionKind === 'guest' && (
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="lg"
+                  onClick={() => setAuthModalOpen(true)}
+                  leadingIcon={<Icon icon={KeyRound} size="sm" />}
+                >
+                  <span>{lang === 'ne' ? 'रोजगारदाता साइन इन' : 'Employer Sign In'}</span>
+                </Button>
+              )}
+
+              {sessionKind === 'employee' && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="lg"
+                  disabled={signingOut}
+                  onClick={() => void handleSignOutForEmployerSwitch()}
+                  leadingIcon={<Icon icon={LogOut} size="sm" />}
+                >
+                  <span>
+                    {lang === 'ne'
+                      ? 'रोजगारदाता खाताबाट लगइन गर्न साइन आउट गर्नुहोस्'
+                      : 'Sign Out to Use Employer Account'}
+                  </span>
+                </Button>
+              )}
+
               <Link
                 to="/kaam/employer"
-                className={buttonVariants({ variant: 'primary', size: 'lg' })}
+                className={buttonVariants({
+                  variant: sessionKind === 'guest' ? 'secondary' : 'primary',
+                  size: 'lg',
+                })}
               >
                 <Icon icon={ShieldCheck} size="sm" />
                 <span>{copy.verifyBusinessCta}</span>
@@ -793,6 +861,18 @@ export function KaamWorkersPage({
             </div>
           )}
         </div>
+      )}
+
+      {authModalOpen && (
+        <Suspense fallback={null}>
+          <LazyKaamAuthModal
+            open={authModalOpen}
+            initialTab="signin"
+            defaultRole="employer"
+            lockedRole="employer"
+            onClose={() => setAuthModalOpen(false)}
+          />
+        </Suspense>
       )}
     </div>
   );

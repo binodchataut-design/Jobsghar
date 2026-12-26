@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import { Calendar, Clock, MapPin, Phone, ShieldCheck, Zap } from 'lucide-react';
 import type { Job } from '../types/portal';
 import { formatJobLocation } from '../types/portal';
@@ -32,6 +33,12 @@ import { useKaamInterest } from '../hooks/useKaamInterest';
 import { KaamInterestButton } from './kaam/KaamInterestButton';
 import { Icon } from './ui/icon';
 import { Button, buttonVariants } from './ui/button';
+
+const LazyKaamAuthModal = lazy(() =>
+  import('./kaam/auth/KaamAuthModal').then((m) => ({
+    default: m.KaamAuthModal,
+  }))
+);
 
 export function JobCard({
   job,
@@ -71,6 +78,9 @@ export function JobCard({
     callWindowOpen,
     callHoursSummary,
     closedCallMessage,
+    authModalOpen: revealAuthModalOpen,
+    closeAuthModal: closeRevealAuthModal,
+    handleAuthSuccess: handleRevealAuthSuccess,
     triggerReveal,
     retryReveal,
   } = useKaamReveal(
@@ -349,6 +359,20 @@ export function JobCard({
             </div>
           )}
         </div>
+
+        {revealAuthModalOpen && (
+          <div onClick={(e) => e.stopPropagation()}>
+            <Suspense fallback={null}>
+              <LazyKaamAuthModal
+                open={revealAuthModalOpen}
+                initialTab="signin"
+                defaultRole="employee"
+                onClose={closeRevealAuthModal}
+                onSuccess={handleRevealAuthSuccess}
+              />
+            </Suspense>
+          </div>
+        )}
       </div>
     );
   }

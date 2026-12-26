@@ -6,6 +6,7 @@ import {
   formatClosedCallMessage,
   isCallWindowOpenNow,
 } from '../lib/callHours';
+import { ensureKaamSessionChecked } from '../lib/kaamAuth';
 
 export function useKaamReveal(
   job:
@@ -20,8 +21,13 @@ export function useKaamReveal(
   const [loadingChannel, setLoadingChannel] = useState<JobRevealChannel | null>(null);
   const [error, setError] = useState('');
   const [lastChannel, setLastChannel] = useState<JobRevealChannel | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const mountedRef = useRef(true);
+  const pendingActionRef = useRef<{
+    channel: JobRevealChannel;
+    triggerNavigation: boolean;
+  } | null>(null);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -47,13 +53,15 @@ export function useKaamReveal(
     setLoadingChannel(null);
     setError('');
     setLastChannel(null);
+    setAuthModalOpen(false);
+    pendingActionRef.current = null;
   }, [jobId]);
 
   const callWindowOpen = job ? isCallWindowOpenNow(job, nowMs) : true;
   const callHoursSummary = job ? formatCallWindowSummary(job, lang) : '';
   const closedCallMessage = job ? formatClosedCallMessage(job, lang) : '';
 
-  const triggerReveal = useCallback(
+  const performReveal = useCallback(
     async (channel: JobRevealChannel, triggerNavigation = true) => {
       if (!job || loadingChannel) return;
       if (channel === 'call' && !isCallWindowOpenNow(job)) {
@@ -95,6 +103,40 @@ export function useKaamReveal(
     [job, loadingChannel, fallbackErrorText, lang]
   );
 
+  const triggerReveal = useCallback(
+    async (channel: JobRevealChannel, triggerNavigation = true) => {
+      if (!job || loadingChannel) return;
+      if (channel === 'call' && !isCallWindowOpenNow(job)) {
+        setNowMs(Date.now());
+        setError(formatClosedCallMessage(job, lang));
+        return;
+      }
+      const session = await ensureKaamSessionChecked();
+      if (!mountedRef.current) return;
+      if (!session.isSignedInAccount) {
+        pendingActionRef.current = { channel, triggerNavigation };
+        setAuthModalOpen(true);
+        return;
+      }
+      await performReveal(channel, triggerNavigation);
+    },
+    [job, loadingChannel, lang, performReveal]
+  );
+
+  const closeAuthModal = useCallback(() => {
+    setAuthModalOpen(false);
+    pendingActionRef.current = null;
+  }, []);
+
+  const handleAuthSuccess = useCallback(() => {
+    setAuthModalOpen(false);
+    const pending = pendingActionRef.current;
+    pendingActionRef.current = null;
+    if (pending) {
+      void performReveal(pending.channel, pending.triggerNavigation);
+    }
+  }, [performReveal]);
+
   const retryReveal = useCallback(() => {
     if (lastChannel) {
       void triggerReveal(lastChannel, true);
@@ -108,6 +150,9 @@ export function useKaamReveal(
     callWindowOpen,
     callHoursSummary,
     closedCallMessage,
+    authModalOpen,
+    closeAuthModal,
+    handleAuthSuccess,
     triggerReveal,
     retryReveal,
   };

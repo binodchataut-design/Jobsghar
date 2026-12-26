@@ -74,6 +74,11 @@ import { JobStickyBars } from '../components/jobDetail/JobStickyBars';
 import { Button, buttonVariants } from '../components/ui/button';
 
 const ScamReportModal = lazy(() => import('../components/jobDetail/ScamReportModal'));
+const LazyKaamAuthModal = lazy(() =>
+  import('../components/kaam/auth/KaamAuthModal').then((m) => ({
+    default: m.KaamAuthModal,
+  }))
+);
 
 const SAVED_JOBS_KEY = 'jobsghar_saved_jobs';
 
@@ -304,6 +309,9 @@ export function JobDetailPage({
     callWindowOpen: kaamCallWindowOpen,
     callHoursSummary: kaamCallHoursSummary,
     closedCallMessage: kaamClosedCallMessage,
+    authModalOpen: kaamRevealAuthModalOpen,
+    closeAuthModal: closeKaamRevealAuthModal,
+    handleAuthSuccess: handleKaamRevealAuthSuccess,
     triggerReveal: triggerKaamReveal,
     retryReveal: retryKaamReveal,
   } = useKaamReveal(
@@ -1570,6 +1578,18 @@ export function JobDetailPage({
             jobTitle={job.title}
             company={job.company}
             section={isSkilledField ? 'kaam' : 'jobs'}
+          />
+        </Suspense>
+      )}
+
+      {kaamRevealAuthModalOpen && (
+        <Suspense fallback={null}>
+          <LazyKaamAuthModal
+            open={kaamRevealAuthModalOpen}
+            initialTab="signin"
+            defaultRole="employee"
+            onClose={closeKaamRevealAuthModal}
+            onSuccess={handleKaamRevealAuthSuccess}
           />
         </Suspense>
       )}

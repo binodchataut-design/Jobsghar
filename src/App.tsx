@@ -686,6 +686,9 @@ function AppShell({
     ) : (
       <RouteChunkFallback />
     );
+  } else if (cleanPath === '/kaam/auth') {
+    const KaamAuthComp = getRegisteredComponent('KaamAuthPage');
+    pageContent = KaamAuthComp ? <KaamAuthComp /> : <RouteChunkFallback />;
   } else if (cleanPath.startsWith('/kaam/')) {
     const kaamBrowse = parseKaamBrowsePath(cleanPath);
     if (kaamBrowse?.kind === 'category') {

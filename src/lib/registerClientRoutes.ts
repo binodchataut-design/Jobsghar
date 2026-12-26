@@ -68,6 +68,9 @@ export function registerClientRouteLoaders(): void {
   registerRouteLoader('KaamEmployerJobsPage', () =>
     import('../pages/KaamEmployerJobsPage').then((m) => m.KaamEmployerJobsPage)
   );
+  registerRouteLoader('KaamAuthPage', () =>
+    import('../pages/KaamAuthPage').then((m) => m.KaamAuthPage)
+  );
   registerRouteLoader('AdminQuickEdit', () =>
     import('../components/AdminQuickEdit').then((m) => m.AdminQuickEdit)
   );

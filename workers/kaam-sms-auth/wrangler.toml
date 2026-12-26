@@ -1,0 +1,23 @@
+# JobsGhar Kaam — Reverse SMS + 6-digit PIN Cloudflare Worker
+# Deploy with: npx wrangler deploy (inside workers/kaam-sms-auth/)
+
+name = "jobsghar-kaam-sms-auth"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+FIREBASE_PROJECT_ID = "abstract-design-7wx5p"
+FIRESTORE_DATABASE_ID = "ai-studio-e27afc66-7d15-4809-b3a2-ce4fc3095719"
+# Replace with your dedicated Android SIM gateway number in E.164 format (+97798XXXXXXXX)
+GATEWAY_PHONE_NUMBER = "+9779800000000"
+# Comma-separated list of exact allowed browser origins (no trailing slashes)
+ALLOWED_ORIGINS = "https://jobsghar.com,https://www.jobsghar.com,http://localhost:3000"
+
+# Required secrets (set via `npx wrangler secret put <NAME>` — NEVER commit real values):
+# - FIREBASE_WEB_API_KEY
+# - FIREBASE_SERVICE_ACCOUNT_EMAIL
+# - FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY
+# - SMSGATE_WEBHOOK_SIGNING_KEY
+#
+# Optional secret (bot protection on /api/kaam/request-code):
+# - TURNSTILE_SECRET_KEY

@@ -792,6 +792,96 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["workerUid", "jobId", "channel", "createdAt"]
+    },
+    "KaamUser": {
+      "title": "KaamUser",
+      "description": "Private Kaam account profile written by the Cloudflare Worker after Reverse SMS verification and read only by its owning signed-in user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^9[78][0-9]{8}$" },
+        "role": { "type": "string", "enum": ["employee", "employer"] },
+        "name": { "type": "string", "maxLength": 80 },
+        "phoneVerified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "phone", "role", "phoneVerified", "createdAt", "updatedAt"]
+    },
+    "KaamSession": {
+      "title": "KaamSession",
+      "description": "Server-only Reverse SMS verification session managed by the Cloudflare Worker (zero client access).",
+      "type": "object",
+      "properties": {
+        "phone": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^9[78][0-9]{8}$" },
+        "purpose": { "type": "string", "enum": ["signup", "reset"] },
+        "role": { "type": "string", "enum": ["employee", "employer"] },
+        "code": { "type": "string", "minLength": 9, "maxLength": 9 },
+        "pollTokenHash": { "type": "string", "minLength": 64, "maxLength": 64 },
+        "status": { "type": "string", "enum": ["pending", "verified", "consumed"] },
+        "consumed": { "type": "boolean" },
+        "createdAtMs": { "type": "integer" },
+        "expiresAtMs": { "type": "integer" },
+        "verifiedAtMs": { "type": "integer" },
+        "consumedAtMs": { "type": "integer" },
+        "messageId": { "type": "string", "maxLength": 160 }
+      },
+      "required": [
+        "phone",
+        "purpose",
+        "role",
+        "code",
+        "pollTokenHash",
+        "status",
+        "consumed",
+        "createdAtMs",
+        "expiresAtMs"
+      ]
+    },
+    "KaamPhoneIndex": {
+      "title": "KaamPhoneIndex",
+      "description": "Server-only phone-to-UID index managed by the Cloudflare Worker to enforce one role per mobile number.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["employee", "employer"] },
+        "phoneVerified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "phoneVerified", "createdAt", "updatedAt"]
+    },
+    "KaamRateLimit": {
+      "title": "KaamRateLimit",
+      "description": "Server-only hourly SMS code request rate-limit bucket keyed by hashed mobile number.",
+      "type": "object",
+      "properties": {
+        "count": { "type": "integer" },
+        "windowStartMs": { "type": "integer" },
+        "updatedAtMs": { "type": "integer" }
+      },
+      "required": ["count", "windowStartMs", "updatedAtMs"]
+    },
+    "KaamLockout": {
+      "title": "KaamLockout",
+      "description": "Server-only wrong-PIN lockout counter keyed by 10-digit mobile number.",
+      "type": "object",
+      "properties": {
+        "attempts": { "type": "integer" },
+        "lockedUntilMs": { "type": "integer" },
+        "updatedAtMs": { "type": "integer" }
+      },
+      "required": ["attempts", "lockedUntilMs", "updatedAtMs"]
+    },
+    "KaamWebhookDedup": {
+      "title": "KaamWebhookDedup",
+      "description": "Server-only SMSGate webhook replay deduplication log keyed by messageId.",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "maxLength": 160 },
+        "receivedAtMs": { "type": "integer" }
+      },
+      "required": ["messageId", "receivedAtMs"]
     }
   },
   "firestore": {
@@ -858,6 +948,30 @@
     "/jobReveals/{revealId}": {
       "schema": { "$ref": "#/entities/JobReveal" },
       "description": "Immutable reveal audit log keyed by {workerUid}_{jobId}_{channel}. Signed-in users (anonymous allowed) may create/get their own for published Kaam jobs with allowed channels; admin and owning employers may list reveals for their jobs."
+    },
+    "/kaam_users/{uid}": {
+      "schema": { "$ref": "#/entities/KaamUser" },
+      "description": "Kaam phone-verified user profile written by the Cloudflare Worker. Readable only by owning signed-in user or verified admin; no client writes."
+    },
+    "/kaam_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/KaamSession" },
+      "description": "Server-only Reverse SMS verification sessions managed by the Cloudflare Worker. Client read/write denied."
+    },
+    "/kaam_phones/{phone}": {
+      "schema": { "$ref": "#/entities/KaamPhoneIndex" },
+      "description": "Server-only phone-to-UID lookup index managed by the Cloudflare Worker. Client read/write denied."
+    },
+    "/kaam_rate_limits/{phoneHash}": {
+      "schema": { "$ref": "#/entities/KaamRateLimit" },
+      "description": "Server-only hourly SMS code request rate limits managed by the Cloudflare Worker. Client read/write denied."
+    },
+    "/kaam_lockouts/{phone}": {
+      "schema": { "$ref": "#/entities/KaamLockout" },
+      "description": "Server-only wrong-PIN lockout counters managed by the Cloudflare Worker. Client read/write denied."
+    },
+    "/kaam_webhook_dedup/{dedupId}": {
+      "schema": { "$ref": "#/entities/KaamWebhookDedup" },
+      "description": "Server-only SMSGate webhook deduplication entries managed by the Cloudflare Worker. Client read/write denied."
     }
   }
 }

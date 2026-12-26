@@ -1,5 +1,4 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import type { User } from 'firebase/auth';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -23,17 +22,17 @@ import { useNepaliTyping } from '../lib/nepaliTyping';
 import { trackPostJobSubmitted } from '../lib/analytics';
 import {
   createEmployerProfile,
-  employerLoginEmail,
   fetchOwnEmployerProfile,
-  mapEmployerAuthError,
   normalizeEmployerPan,
   normalizeEmployerPhone,
-  registerEmployerAccount,
-  signInEmployerWithPhone,
-  signOutEmployer,
-  subscribeEmployerAuth,
 } from '../lib/employerProfile';
-import { isEmployerAccountUser } from '../lib/workerAccount';
+import {
+  normalizeKaamPhone,
+  signOutKaamSession,
+  subscribeKaamSession,
+  type KaamLoginResponse,
+  type KaamSessionState,
+} from '../lib/kaamAuth';
 import { SITE_COPY, useSiteLanguage } from '../lib/i18n';
 import { Link } from '../lib/router';
 import { KaamHero } from '../components/kaam/KaamHero';
@@ -87,6 +86,11 @@ const LazyPostStepContact = lazy(() =>
     default: m.PostStepContact,
   }))
 );
+const LazyKaamAuthModal = lazy(() =>
+  import('../components/kaam/auth/KaamAuthModal').then((m) => ({
+    default: m.KaamAuthModal,
+  }))
+);
 
 const FIELD_DRAFT_KEY = 'jobsghar_kaam_employer_job_draft_v2';
 const MAX_OPEN_KAAM_JOBS = 10;
@@ -135,32 +139,40 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
   const draftHydratedRef = useRef(false);
 
   // Auth + employer profile state
-  const [authReady, setAuthReady] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
+  const [session, setSession] = useState<KaamSessionState>({
+    ready: false,
+    uid: null,
+    role: null,
+    isSignedInAccount: false,
+    isEmployee: false,
+    isEmployer: false,
+    phone: '',
+    maskedPhone: '',
+    name: '',
+    isMock: false,
+  });
+  const employerUid = session.isEmployer ? session.uid : null;
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState('');
   const [profileLoading, setProfileLoading] = useState(false);
   const [profile, setProfile] = useState<EmployerProfile | null>(null);
   const [openJobsCount, setOpenJobsCount] = useState<number | null>(null);
   const [openJobsError, setOpenJobsError] = useState('');
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalTab, setAuthModalTab] = useState<'signup' | 'signin'>('signup');
+  const pendingSubmissionRef = useRef<{ resolvedPhone: string } | null>(null);
 
   // Step wizard state
   const [step, setStep] = useState<PostFormStep>(1);
   const [optionalExpanded, setOptionalExpanded] = useState(false);
 
-  // Business + password state for post-first flow (when not signed in)
+  // Business state for post-first flow (when not signed in)
   const [businessForm, setBusinessForm] = useState<EmployerBusinessFormState>(
     EMPTY_EMPLOYER_BUSINESS_FORM
   );
   const [businessFieldErrors, setBusinessFieldErrors] = useState<
     Partial<Record<EmployerBusinessFieldKey, string>>
   >({});
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [passwordError, setPasswordError] = useState('');
-  const [confirmPasswordError, setConfirmPasswordError] = useState('');
-  const [alreadyRegisteredMode, setAlreadyRegisteredMode] = useState(false);
 
   // Form fields
   const [workType, setWorkType] = useState<WorkTypeKey | ''>('');
@@ -203,34 +215,31 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
     status: 'published' | 'pending';
   } | null>(null);
 
-  const hasSignedInProfile = Boolean(user && profile);
+  const hasSignedInProfile = Boolean(employerUid && profile);
 
-  // Subscribe to non-anonymous employer auth
+  // Subscribe to Kaam auth session (Employer / Employee)
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const unsub = subscribeEmployerAuth((u) => {
-      if (u && isEmployerAccountUser(u)) {
-        setUser(u);
-      } else {
-        setUser(null);
+    const unsub = subscribeKaamSession((next) => {
+      setSession(next);
+      if (!next.isEmployer) {
         setProfile(null);
         setOpenJobsCount(null);
         setOpenJobsError('');
       }
-      setAuthReady(true);
     });
     return unsub;
   }, []);
 
-  // Load employer profile & open job count once signed in
+  // Load employer profile & open job count once signed in as employer
   useEffect(() => {
-    if (!user) return;
+    if (!employerUid) return;
     let active = true;
     setProfileLoading(true);
     setAuthError('');
     setOpenJobsError('');
 
-    fetchOwnEmployerProfile(user.uid)
+    fetchOwnEmployerProfile(employerUid)
       .then(async (existing) => {
         if (!active) return;
         setProfile(existing);
@@ -239,7 +248,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
           setDistrict((prev) => prev || existing.district || '');
           try {
             const { fetchEmployerOpenKaamJobCount } = await import('../lib/firebase');
-            const count = await fetchEmployerOpenKaamJobCount(user.uid, todayAd);
+            const count = await fetchEmployerOpenKaamJobCount(employerUid, todayAd);
             if (!active) return;
             setOpenJobsCount(count);
           } catch (err) {
@@ -264,7 +273,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
     return () => {
       active = false;
     };
-  }, [user, todayAd, copy.openJobsLoadError]);
+  }, [employerUid, todayAd, copy.openJobsLoadError]);
 
   // Hydrate draft client-side to keep SSR HTML consistent
   useEffect(() => {
@@ -394,8 +403,9 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
   const handleSignOut = async () => {
     setAuthBusy(true);
     setAuthError('');
+    pendingSubmissionRef.current = null;
     try {
-      await signOutEmployer();
+      await signOutKaamSession();
       setStep(1);
     } finally {
       setAuthBusy(false);
@@ -430,7 +440,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
     setTechnicalError('');
     setSubmittedJob(null);
     setOptionalExpanded(false);
-    setStep(getInitialPostStep(Boolean(user && profile)));
+    setStep(getInitialPostStep(Boolean(employerUid && profile)));
   };
 
   const isLimitReached = openJobsCount !== null && openJobsCount >= MAX_OPEN_KAAM_JOBS;
@@ -444,9 +454,9 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
       pan: employerCopy.errors.pan,
       district: employerCopy.errors.district,
     });
-    if (!user) {
+    if (!employerUid) {
       try {
-        employerLoginEmail(businessForm.phone);
+        normalizeKaamPhone(businessForm.phone);
       } catch {
         nextBizErrors.phone = employerCopy.errors.mobile;
       }
@@ -560,31 +570,14 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
       }
     }
 
-    let nextPassErr = '';
-    let nextConfirmErr = '';
-    if (!user) {
-      if (password.length < 8) {
-        nextPassErr = employerCopy.errors.passwordMin;
-      }
-      if (!alreadyRegisteredMode && confirmPassword !== password) {
-        nextConfirmErr = employerCopy.errors.passwordMismatch;
-      }
-    }
-
-    setPasswordError(nextPassErr);
-    setConfirmPasswordError(nextConfirmErr);
     setFieldErrors((prev) => ({ ...prev, otherPhone: fieldErrs.otherPhone }));
     setFormErrors(formErrs);
 
-    if (formErrs.length > 0 || fieldErrs.otherPhone || nextPassErr || nextConfirmErr) {
+    if (formErrs.length > 0 || fieldErrs.otherPhone) {
       if (formErrs.length > 0) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (fieldErrs.otherPhone) {
         const el = document.getElementById('field-other-phone');
-        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        el?.focus();
-      } else {
-        const el = document.getElementById('post-field-password');
         el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         el?.focus();
       }
@@ -626,91 +619,34 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (submitting) return;
-    if (step < 3) {
-      handleNextStep();
-      return;
-    }
-
-    if (honeypot.trim().length > 0) {
-      setTechnicalError('');
-      setFieldErrors({});
-      setFormErrors([copy.errors.honeypot]);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    if (!validateStep1()) {
-      setStep(1);
-      return;
-    }
-    if (!validateStep2()) {
-      setStep(2);
-      return;
-    }
-    const step3Check = validateStep3();
-    if (!step3Check.ok) {
-      return;
-    }
-
-    const resolvedPhone = step3Check.resolvedPhone;
+  const finalizeJobSubmission = async (
+    targetUid: string,
+    resolvedPhone: string,
+    verifiedPhone?: string
+  ) => {
     setFormErrors([]);
     setFieldErrors({});
     setTechnicalError('');
     setSubmitting(true);
 
     try {
-      let activeUser = user;
-      const cleanDigits = fromNepaliDigits(businessForm.phone).replace(/\D/g, '').slice(-10);
+      const cleanDigits = (
+        verifiedPhone ||
+        session.phone ||
+        fromNepaliDigits(businessForm.phone).replace(/\D/g, '').slice(-10)
+      ).slice(-10);
 
-      // Step 1: Create account or sign in inline if not signed in
-      if (!activeUser) {
-        if (!alreadyRegisteredMode) {
-          try {
-            activeUser = await registerEmployerAccount(cleanDigits, password);
-          } catch (authErr) {
-            const code =
-              authErr && typeof authErr === 'object' && 'code' in authErr
-                ? String((authErr as { code?: unknown }).code || '')
-                : '';
-            if (code === 'auth/email-already-in-use') {
-              setAlreadyRegisteredMode(true);
-              setConfirmPassword('');
-              setPasswordError('यो नम्बर दर्ता भइसकेको छ — आफ्नो पासवर्ड हाल्नुहोस्');
-              document.getElementById('post-field-password')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              document.getElementById('post-field-password')?.focus();
-              return;
-            }
-            setFormErrors([mapEmployerAuthError(code, lang)]);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            return;
-          }
-        } else {
-          try {
-            activeUser = await signInEmployerWithPhone(cleanDigits, password);
-          } catch (authErr) {
-            const code =
-              authErr && typeof authErr === 'object' && 'code' in authErr
-                ? String((authErr as { code?: unknown }).code || '')
-                : '';
-            setPasswordError(mapEmployerAuthError(code, lang));
-            document.getElementById('post-field-password')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            document.getElementById('post-field-password')?.focus();
-            return;
-          }
-        }
-        setUser(activeUser);
-      }
-
-      // Step 2: Ensure employer doc exists (never create duplicate)
-      let activeProfile = profile || (await fetchOwnEmployerProfile(activeUser.uid));
+      // Ensure employer profile exists (never create duplicate)
+      let activeProfile = profile || (await fetchOwnEmployerProfile(targetUid));
       if (!activeProfile) {
         const cleanBiz = businessForm.businessName.trim();
         const cleanContact = businessForm.contactName.trim();
         const cleanPan = normalizeEmployerPan(businessForm.panNumber);
-        await createEmployerProfile(activeUser.uid, {
+        if (!cleanBiz || !cleanContact || !businessForm.district || !cleanPan) {
+          setStep(1);
+          return;
+        }
+        await createEmployerProfile(targetUid, {
           businessName: cleanBiz,
           contactName: cleanContact,
           phone: cleanDigits,
@@ -718,7 +654,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
           district: businessForm.district,
         });
         activeProfile = {
-          id: activeUser.uid,
+          id: targetUid,
           businessName: cleanBiz,
           contactName: cleanContact,
           phone: cleanDigits,
@@ -729,11 +665,11 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
       }
       setProfile(activeProfile);
 
-      // Step 3: Create the job (published if PAN verified, pending if unverified)
+      // Create the job (published if PAN verified, pending if unverified)
       const { fetchEmployerOpenKaamJobCount, submitVerifiedEmployerKaamJobToFirestore } =
         await import('../lib/firebase');
 
-      const freshCount = await fetchEmployerOpenKaamJobCount(activeUser.uid, todayAd);
+      const freshCount = await fetchEmployerOpenKaamJobCount(targetUid, todayAd);
       setOpenJobsCount(freshCount);
       if (freshCount >= MAX_OPEN_KAAM_JOBS) {
         setFormErrors([copy.errors.openJobsLimit]);
@@ -812,7 +748,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
       const resolvedDeadline = addDaysAd(todayAd, 30);
 
       const saved = await submitVerifiedEmployerKaamJobToFirestore({
-        employerUid: activeUser.uid,
+        employerUid: targetUid,
         businessName: cleanBusiness,
         contactName: activeProfile.contactName,
         contactPhone: resolvedPhone,
@@ -873,6 +809,48 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
     }
   };
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submitting) return;
+    if (step < 3) {
+      handleNextStep();
+      return;
+    }
+
+    if (honeypot.trim().length > 0) {
+      setTechnicalError('');
+      setFieldErrors({});
+      setFormErrors([copy.errors.honeypot]);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    if (!validateStep1()) {
+      setStep(1);
+      return;
+    }
+    if (!validateStep2()) {
+      setStep(2);
+      return;
+    }
+    const step3Check = validateStep3();
+    if (!step3Check.ok) {
+      return;
+    }
+
+    const resolvedPhone = step3Check.resolvedPhone;
+
+    // Require Reverse SMS + 6-digit PIN employer auth only at publish step if signed out
+    if (!employerUid) {
+      pendingSubmissionRef.current = { resolvedPhone };
+      setAuthModalTab('signup');
+      setAuthModalOpen(true);
+      return;
+    }
+
+    await finalizeJobSubmission(employerUid, resolvedPhone);
+  };
+
   if (submittedJob) {
     const jobUrl = `https://jobsghar.com/jobs/${submittedJob.slug}`;
     const shareMessage = copy.shareMessage(submittedJob.workTypeLabel, submittedJob.placeLabel);
@@ -910,7 +888,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             {submittedJob.status === 'pending' && (
               <p lang="ne" className="text-sm sm:text-base text-ink leading-[1.6]">
                 जागिर पाएपछि बन्द गर्न वा परिवर्तन गर्न &apos;मेरो जागिर व्यवस्थापन&apos; मा आफ्नो मोबाइल
-                नम्बर र पासवर्डले जानुहोस्।
+                नम्बर र ६ अंकको PIN ले जानुहोस्।
               </p>
             )}
             <div className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm font-semibold text-primary-text">
@@ -1073,10 +1051,49 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
           </div>
         )}
 
-        {!authReady || (user && profileLoading) ? (
+        {!session.ready || (employerUid && profileLoading) ? (
           <div className="rounded-2xl border border-primary-line bg-surface p-8 flex items-center justify-center gap-3 text-sm text-muted">
             <Icon icon={Loader2} size="md" className="animate-spin text-primary" />
             <span>{copy.checkingAccount}</span>
+          </div>
+        ) : session.isEmployee ? (
+          <div className="rounded-2xl border border-primary-line bg-surface p-6 sm:p-8 space-y-4">
+            <div className="flex items-start gap-3">
+              <IconPod
+                size="md"
+                tone={ICON_TONE_META.verified.tone}
+                look={ICON_TONE_META.verified.look}
+                icon={ShieldCheck}
+                className="shrink-0"
+              />
+              <div className="space-y-1.5">
+                <h2 className="font-heading text-lg font-bold text-primary-text leading-[1.4]">
+                  {lang === 'ne'
+                    ? 'तपाईं कामदार खातामा साइन इन हुनुहुन्छ'
+                    : 'Signed in as a Worker'}
+                </h2>
+                <p className="text-sm text-muted leading-[1.5]">
+                  {lang === 'ne'
+                    ? 'जागिर पोस्ट गर्न रोजगारदाता (Employer) मोबाइल नम्बरबाट साइन इन हुनुपर्छ।'
+                    : 'Posting a Kaam job requires an Employer account. Sign out first to switch.'}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Button
+                type="button"
+                variant="primary"
+                size="lg"
+                disabled={authBusy}
+                onClick={() => void handleSignOut()}
+                leadingIcon={<Icon icon={LogOut} size="md" />}
+              >
+                <span>{lang === 'ne' ? 'साइन आउट गरी रोजगारदाता खाता खोल्नुहोस्' : 'Sign Out & Post as Employer'}</span>
+              </Button>
+              <Link to="/kaam/profile" className={buttonVariants({ variant: 'secondary', size: 'lg' })}>
+                <span>{lang === 'ne' ? 'कामदार प्रोफाइलमा जानुहोस्' : 'Go to Worker Profile'}</span>
+              </Link>
+            </div>
           </div>
         ) : (
           <>
@@ -1147,7 +1164,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             >
 
             {/* Signed-in Business Strip */}
-            {user && profile && (
+            {employerUid && profile && (
               <div className="rounded-2xl border border-primary-line bg-primary-soft p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0 space-y-0.5">
                   <div className="flex flex-wrap items-center gap-2">
@@ -1331,7 +1348,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
               {step === 3 && (
                 <LazyPostStepContact
                   lang={lang}
-                  isSignedIn={Boolean(user)}
+                  isSignedIn={Boolean(employerUid)}
                   businessPhoneDisplay={profile?.phone || businessForm.phone}
                   phoneMode={phoneMode}
                   setPhoneMode={setPhoneMode}
@@ -1351,17 +1368,11 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
                     setCallFromMin(nextFrom);
                     setCallToMin(nextTo);
                   }}
-                  password={password}
-                  setPassword={setPassword}
-                  confirmPassword={confirmPassword}
-                  setConfirmPassword={setConfirmPassword}
-                  showPassword={showPassword}
-                  setShowPassword={setShowPassword}
-                  passwordError={passwordError}
-                  clearPasswordError={() => setPasswordError('')}
-                  confirmPasswordError={confirmPasswordError}
-                  clearConfirmPasswordError={() => setConfirmPasswordError('')}
-                  alreadyRegisteredMode={alreadyRegisteredMode}
+                  onOpenSignIn={() => {
+                    pendingSubmissionRef.current = null;
+                    setAuthModalTab('signin');
+                    setAuthModalOpen(true);
+                  }}
                   fieldErrors={fieldErrors}
                   clearFieldError={clearFieldError}
                 />
@@ -1412,6 +1423,40 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
           </>
         )}
       </div>
+
+      {authModalOpen && (
+        <Suspense fallback={null}>
+          <LazyKaamAuthModal
+            open={authModalOpen}
+            initialTab={authModalTab}
+            defaultRole="employer"
+            lockedRole="employer"
+            initialPhone={businessForm.phone}
+            initialName={businessForm.contactName}
+            title={
+              authModalTab === 'signup'
+                ? lang === 'ne'
+                  ? 'जागिर पोस्ट गर्न नम्बर प्रमाणित गर्नुहोस्'
+                  : 'Verify mobile to post job'
+                : lang === 'ne'
+                  ? 'रोजगारदाता साइन इन'
+                  : 'Employer Sign In'
+            }
+            onClose={() => {
+              pendingSubmissionRef.current = null;
+              setAuthModalOpen(false);
+            }}
+            onSuccess={(res: KaamLoginResponse) => {
+              const pending = pendingSubmissionRef.current;
+              pendingSubmissionRef.current = null;
+              setAuthModalOpen(false);
+              if (pending) {
+                void finalizeJobSubmission(res.uid, pending.resolvedPhone, res.phone);
+              }
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

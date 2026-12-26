@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
-import type { User } from 'firebase/auth';
 import {
+  AlertTriangle,
   Briefcase,
   Building2,
   CalendarPlus,
@@ -29,10 +29,12 @@ import type { EmployerProfile, Job, JobInterest, JobInterestStatus } from '../ty
 import {
   fetchOwnEmployerProfile,
   normalizeEmployerPhone,
-  signOutEmployer,
-  subscribeEmployerAuth,
 } from '../lib/employerProfile';
-import { isEmployerAccountUser } from '../lib/workerAccount';
+import {
+  signOutKaamSession,
+  subscribeKaamSession,
+  type KaamSessionState,
+} from '../lib/kaamAuth';
 import {
   closeEmployerJob,
   extendEmployerJobDeadline,
@@ -56,6 +58,7 @@ import {
 import { CallHoursPicker } from '../components/kaam/CallHoursPicker';
 import { ContactModePicker } from '../components/kaam/ContactModePicker';
 import { KaamHero } from '../components/kaam/KaamHero';
+import { KaamAuthPanel } from '../components/kaam/auth/KaamAuthPanel';
 import { StatusChip } from '../components/kaam/StatusChip';
 import { ToneIcon } from '../components/kaam/ToneIcon';
 import { Button, buttonVariants } from '../components/ui/button';
@@ -146,8 +149,18 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
   const common = SITE_COPY[lang].common;
   const navCopy = SITE_COPY[lang].nav;
 
-  const [authReady, setAuthReady] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
+  const [session, setSession] = useState<KaamSessionState>({
+    ready: false,
+    uid: null,
+    role: null,
+    isSignedInAccount: false,
+    isEmployee: false,
+    isEmployer: false,
+    phone: '',
+    maskedPhone: '',
+    name: '',
+    isMock: false,
+  });
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState('');
 
@@ -176,21 +189,19 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
   const [openSettingsMap, setOpenSettingsMap] = useState<Record<string, boolean>>({});
   const [openMoreMap, setOpenMoreMap] = useState<Record<string, boolean>>({});
 
+  const employerUid = session.isEmployer ? session.uid : null;
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const unsub = subscribeEmployerAuth((u) => {
-      if (u && isEmployerAccountUser(u)) {
-        setUser(u);
-      } else {
-        setUser(null);
+    return subscribeKaamSession((next) => {
+      setSession(next);
+      if (!next.isEmployer) {
         setProfile(null);
         setJobs([]);
         setMetrics({});
         setInterests([]);
       }
-      setAuthReady(true);
     });
-    return unsub;
   }, []);
 
   const loadEmployerAndJobs = useCallback(
@@ -241,9 +252,9 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
   );
 
   useEffect(() => {
-    if (!user) return;
-    void loadEmployerAndJobs(user.uid);
-  }, [user, loadEmployerAndJobs]);
+    if (!session.ready || !employerUid) return;
+    void loadEmployerAndJobs(employerUid);
+  }, [session.ready, employerUid, loadEmployerAndJobs]);
 
   const openJobsCount = useMemo(
     () =>
@@ -291,7 +302,7 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
   const handleSignOut = async () => {
     setAuthBusy(true);
     try {
-      await signOutEmployer();
+      await signOutKaamSession();
     } finally {
       setAuthBusy(false);
     }
@@ -610,45 +621,98 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
           </div>
         )}
 
-        {!authReady || (user && profileLoading) ? (
+        {!session.ready || (Boolean(employerUid) && profileLoading) ? (
           <div className="rounded-2xl border border-primary-line bg-surface p-8 flex items-center justify-center gap-3 text-sm text-muted">
             <Icon icon={Loader2} size="md" className="animate-spin text-primary" />
             <span>{copy.checkingAuth}</span>
           </div>
-        ) : !user ? (
-          <div className="rounded-2xl border border-primary-line bg-surface p-6 sm:p-8 text-center space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center mx-auto">
-              <Icon icon={Building2} size="lg" />
+        ) : !employerUid ? (
+          session.isEmployee ? (
+            <div className="rounded-2xl border border-primary-line bg-surface p-6 sm:p-8 space-y-4">
+              <div className="flex items-start gap-3">
+                <ToneIcon look="glass" tone="amber" size="sm" icon={AlertTriangle} />
+                <div className="space-y-1.5">
+                  <h2 className="font-heading text-lg font-bold text-primary-text leading-[1.45]">
+                    {lang === 'ne'
+                      ? 'तपाईं कामदार (Employee) खाताबाट साइन इन हुनुहुन्छ'
+                      : 'Signed In with a Worker Account'}
+                  </h2>
+                  <p className="text-sm text-muted leading-[1.6]">
+                    {lang === 'ne'
+                      ? 'आफ्नो पोस्ट गरिएका जागिर हेर्न साइन आउट गरी रोजगारदाता खाताबाट साइन इन गर्नुहोस्।'
+                      : 'Sign out of your worker account and sign in as an Employer to view your posted jobs.'}
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="lg"
+                  disabled={authBusy}
+                  onClick={() => void handleSignOut()}
+                  leadingIcon={<Icon icon={LogOut} size="md" />}
+                >
+                  <span>{employerCopy.signOutBtn}</span>
+                </Button>
+                <Link
+                  to="/kaam/profile"
+                  className={buttonVariants({ variant: 'primary', size: 'lg' })}
+                >
+                  <span>{lang === 'ne' ? 'मेरो कामदार प्रोफाइल' : 'Worker Profile'}</span>
+                </Link>
+              </div>
             </div>
-            <div className="space-y-1.5 max-w-md mx-auto">
-              <h2 className="font-heading text-lg font-bold text-primary-text leading-[1.45]">
-                {copy.gateSignedOutTitleNe}
-              </h2>
-              <p className="text-sm text-muted leading-[1.6]">{copy.gateSignedOutBody}</p>
+          ) : (
+            <div className="rounded-2xl border border-primary-line bg-surface p-5 sm:p-8 space-y-5">
+              <div className="text-center space-y-2 max-w-md mx-auto">
+                <div className="w-12 h-12 rounded-2xl bg-primary-soft border border-primary-line text-primary flex items-center justify-center mx-auto">
+                  <Icon icon={Building2} size="lg" />
+                </div>
+                <h2 className="font-heading text-lg font-bold text-primary-text leading-[1.45]">
+                  {copy.gateSignedOutTitleNe}
+                </h2>
+                <p className="text-sm text-muted leading-[1.6]">{copy.gateSignedOutBody}</p>
+              </div>
+
+              <div className="max-w-md mx-auto">
+                <KaamAuthPanel
+                  initialTab="signin"
+                  defaultRole="employer"
+                  lockedRole="employer"
+                  compact
+                />
+                <p className="mt-3 pt-3 border-t border-primary-line text-xs text-muted leading-[1.55]">
+                  {lang === 'ne'
+                    ? 'यदि तपाईंको SIM हराएमा वा नम्बर बदलिएमा उही ६ अंकको PIN बाट साइन इन गर्न वा सम्पर्क पृष्ठ मार्फत सहयोग लिन सक्नुहुन्छ।'
+                    : 'If you lose your SIM or change numbers, you can still sign in with your 6-digit PIN or contact JobsGhar support.'}
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+                <Link
+                  to="/kaam/employer"
+                  className={buttonVariants({
+                    variant: 'secondary',
+                    size: 'lg',
+                    className: 'w-full sm:w-auto',
+                  })}
+                >
+                  <span>{employerCopy.breadcrumb}</span>
+                </Link>
+                <Link
+                  to="/kaam/post"
+                  className={buttonVariants({
+                    variant: 'secondary',
+                    size: 'lg',
+                    className: 'w-full sm:w-auto',
+                  })}
+                >
+                  <span>जागिर पोस्ट गर्नुहोस्</span>
+                </Link>
+              </div>
             </div>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
-              <Link
-                to="/kaam/employer"
-                className={buttonVariants({
-                  variant: 'primary',
-                  size: 'lg',
-                  className: 'w-full sm:w-auto',
-                })}
-              >
-                <span>मेरो जागिर व्यवस्थापन</span>
-              </Link>
-              <Link
-                to="/kaam/post"
-                className={buttonVariants({
-                  variant: 'secondary',
-                  size: 'lg',
-                  className: 'w-full sm:w-auto',
-                })}
-              >
-                <span>जागिर पोस्ट गर्नुहोस्</span>
-              </Link>
-            </div>
-          </div>
+          )
         ) : !profile ? (
           <div className="rounded-2xl border border-primary-line bg-surface p-6 sm:p-8 text-center space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-[#FEF7E8] border border-[#F5A623]/40 text-[#9A5B00] flex items-center justify-center mx-auto">
@@ -710,6 +774,11 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                   </Button>
                 </div>
               </div>
+              <p className="text-[11px] sm:text-xs text-muted leading-[1.45]">
+                {lang === 'ne'
+                  ? 'नोट: SIM हराएमा उही ६ अंकको PIN बाट लगइन गर्न सकिन्छ।'
+                  : 'Note: If you lose your SIM, you can still sign in using your 6-digit PIN.'}
+              </p>
 
               <div className="grid grid-cols-3 gap-2 sm:gap-3">
                 <div className="rounded-2xl border border-primary-line bg-surface tone-card-blue p-2.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 min-w-0">

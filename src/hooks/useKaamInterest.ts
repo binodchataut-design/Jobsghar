@@ -1,15 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SavedWorkerInterestProfile } from '../lib/jobInterests';
+import { ensureKaamSessionChecked, type KaamLoginResponse } from '../lib/kaamAuth';
 
 export interface UseKaamInterestResult {
   interested: boolean;
   busy: boolean;
   sheetOpen: boolean;
+  authModalOpen: boolean;
   savedProfile: SavedWorkerInterestProfile | null;
   errorMsg: string;
   toastUndoVisible: boolean;
   openSheetForEdit: () => void;
   closeSheet: () => void;
+  closeAuthModal: () => void;
+  handleAuthSuccess: (result: KaamLoginResponse) => Promise<void>;
   handleTapInterested: () => Promise<void>;
   handleSubmitSheet: (
     data: SavedWorkerInterestProfile & { consent: boolean }
@@ -27,6 +31,7 @@ export function useKaamInterest(params: {
   const [interested, setInterested] = useState(false);
   const [busy, setBusy] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
   const [savedProfile, setSavedProfile] =
     useState<SavedWorkerInterestProfile | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
@@ -106,6 +111,11 @@ export function useKaamInterest(params: {
   const handleTapInterested = useCallback(async () => {
     if (!enabled || !jobId || !employerUid || busy || interested) return;
     setErrorMsg('');
+    const session = await ensureKaamSessionChecked();
+    if (!session.isSignedInAccount) {
+      setAuthModalOpen(true);
+      return;
+    }
     const mod = await import('../lib/jobInterests');
     const profile = savedProfile || mod.loadSavedWorkerInterestProfile();
     if (profile) {
@@ -113,8 +123,37 @@ export function useKaamInterest(params: {
       await submitWithProfile(profile);
       return;
     }
+    if (session.phone || session.name) {
+      setSavedProfile({
+        name: session.name || '',
+        phone: session.phone || '',
+        district: '',
+        bestTime: 'any',
+      });
+    }
     setSheetOpen(true);
   }, [busy, employerUid, enabled, interested, jobId, savedProfile, submitWithProfile]);
+
+  const handleAuthSuccess = useCallback(
+    async (res: KaamLoginResponse) => {
+      setAuthModalOpen(false);
+      const mod = await import('../lib/jobInterests');
+      const profile = savedProfile || mod.loadSavedWorkerInterestProfile();
+      if (profile && profile.name && profile.phone && profile.district) {
+        setSavedProfile(profile);
+        await submitWithProfile(profile);
+        return;
+      }
+      setSavedProfile({
+        name: res.name || profile?.name || '',
+        phone: res.phone || profile?.phone || '',
+        district: profile?.district || '',
+        bestTime: profile?.bestTime || 'any',
+      });
+      setSheetOpen(true);
+    },
+    [savedProfile, submitWithProfile]
+  );
 
   const handleSubmitSheet = useCallback(
     async (data: SavedWorkerInterestProfile & { consent: boolean }) => {
@@ -158,15 +197,22 @@ export function useKaamInterest(params: {
     setErrorMsg('');
   }, []);
 
+  const closeAuthModal = useCallback(() => {
+    setAuthModalOpen(false);
+  }, []);
+
   return {
     interested,
     busy,
     sheetOpen,
+    authModalOpen,
     savedProfile,
     errorMsg,
     toastUndoVisible,
     openSheetForEdit: () => void openSheetForEdit(),
     closeSheet,
+    closeAuthModal,
+    handleAuthSuccess,
     handleTapInterested,
     handleSubmitSheet,
     handleWithdraw,

@@ -10,6 +10,12 @@ const LazyInterestBottomSheet = lazy(() =>
   }))
 );
 
+const LazyKaamAuthModal = lazy(() =>
+  import('./auth/KaamAuthModal').then((m) => ({
+    default: m.KaamAuthModal,
+  }))
+);
+
 interface KaamInterestButtonProps {
   jobTitle: string;
   interest: UseKaamInterestResult;
@@ -29,11 +35,14 @@ export function KaamInterestButton({
     interested,
     busy,
     sheetOpen,
+    authModalOpen,
     savedProfile,
     errorMsg,
     toastUndoVisible,
     openSheetForEdit,
     closeSheet,
+    closeAuthModal,
+    handleAuthSuccess,
     handleTapInterested,
     handleSubmitSheet,
     handleWithdraw,
@@ -148,6 +157,18 @@ export function KaamInterestButton({
             lang={lang}
             onClose={closeSheet}
             onSubmit={(data) => void handleSubmitSheet(data)}
+          />
+        </Suspense>
+      )}
+
+      {authModalOpen && (
+        <Suspense fallback={null}>
+          <LazyKaamAuthModal
+            open={authModalOpen}
+            initialTab="signin"
+            defaultRole="employee"
+            onClose={closeAuthModal}
+            onSuccess={(res) => void handleAuthSuccess(res)}
           />
         </Suspense>
       )}

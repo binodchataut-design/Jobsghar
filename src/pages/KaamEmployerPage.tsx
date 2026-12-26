@@ -1,13 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import type { User } from 'firebase/auth';
 import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
   ChevronRight,
   CirclePlus,
-  Eye,
-  EyeOff,
   LayoutDashboard,
   Loader2,
   LogOut,
@@ -17,28 +14,27 @@ import {
 } from 'lucide-react';
 import { NEPAL_DISTRICTS, type EmployerProfile } from '../types/portal';
 import { describeFirestoreFailure } from '../lib/firestoreErrors';
-import { fromNepaliDigits } from '../lib/bsDate';
 import { isLikelyNepalMobile } from '../lib/phone';
 import { useNepaliTyping } from '../lib/nepaliTyping';
 import {
   createEmployerProfile,
-  employerLoginEmail,
-  employerPhoneFromLoginEmail,
   fetchOwnEmployerProfile,
   isValidEmployerPan,
-  mapEmployerAuthError,
   normalizeEmployerPan,
   normalizeEmployerPhone,
-  signInEmployerWithPhone,
-  signOutEmployer,
-  subscribeEmployerAuth,
   updateOwnEmployerProfile,
 } from '../lib/employerProfile';
-import { isEmployerAccountUser } from '../lib/workerAccount';
+import {
+  maskKaamPhone,
+  signOutKaamSession,
+  subscribeKaamSession,
+  type KaamSessionState,
+} from '../lib/kaamAuth';
 import { SITE_COPY, translateLocation, useSiteLanguage } from '../lib/i18n';
 import { Link, useRouter } from '../lib/router';
 import { StatusChip } from '../components/kaam/StatusChip';
 import { KaamHero } from '../components/kaam/KaamHero';
+import { KaamAuthPanel } from '../components/kaam/auth/KaamAuthPanel';
 import { ToneIcon } from '../components/kaam/ToneIcon';
 import { useKaamRole } from '../components/kaam/KaamRoleChooser';
 import { NepaliTypingPreview, NepaliTypingToggle } from '../components/NepaliTypingToggle';
@@ -121,14 +117,19 @@ export function KaamEmployerPage() {
     getPreview: getNepaliPreview,
   } = useNepaliTyping();
 
-  const [authReady, setAuthReady] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
+  const [session, setSession] = useState<KaamSessionState>({
+    ready: false,
+    uid: null,
+    role: null,
+    isSignedInAccount: false,
+    isEmployee: false,
+    isEmployer: false,
+    phone: '',
+    maskedPhone: '',
+    name: '',
+    isMock: false,
+  });
   const [authBusy, setAuthBusy] = useState(false);
-
-  const [loginPhone, setLoginPhone] = useState('');
-  const [loginPassword, setLoginPassword] = useState('');
-  const [showLoginPassword, setShowLoginPassword] = useState(false);
-  const [showForgotHelp, setShowForgotHelp] = useState(false);
 
   const [profileLoading, setProfileLoading] = useState(false);
   const [profile, setProfile] = useState<EmployerProfile | null>(null);
@@ -139,19 +140,17 @@ export function KaamEmployerPage() {
   const [statusMessage, setStatusMessage] = useState('');
   const [pageError, setPageError] = useState('');
 
+  const employerUid = session.isEmployer ? session.uid : null;
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const unsub = subscribeEmployerAuth((u) => {
-      if (u && isEmployerAccountUser(u)) {
-        setUser(u);
-      } else {
-        setUser(null);
+    return subscribeKaamSession((next) => {
+      setSession(next);
+      if (!next.isEmployer) {
         setProfile(null);
         setEditing(false);
       }
-      setAuthReady(true);
     });
-    return unsub;
   }, []);
 
   const loadEmployer = async (uid: string, fallbackPhone = '') => {
@@ -185,50 +184,17 @@ export function KaamEmployerPage() {
   };
 
   useEffect(() => {
-    if (!user) return;
-    const derivedPhone = employerPhoneFromLoginEmail(user.email);
-    void loadEmployer(user.uid, derivedPhone);
-  }, [user]);
-
-  const handlePhoneLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (authBusy) return;
-    setPageError('');
-    setStatusMessage('');
-
-    try {
-      employerLoginEmail(loginPhone);
-    } catch {
-      setPageError(copy.errors.mobile);
-      return;
-    }
-    if (loginPassword.length < 8) {
-      setPageError(copy.errors.passwordMin);
-      return;
-    }
-
-    setAuthBusy(true);
-    try {
-      await signInEmployerWithPhone(loginPhone, loginPassword);
-    } catch (err) {
-      const code =
-        err && typeof err === 'object' && 'code' in err
-          ? String((err as { code?: unknown }).code || '')
-          : '';
-      setPageError(mapEmployerAuthError(code, lang));
-    } finally {
-      setAuthBusy(false);
-    }
-  };
+    if (!session.ready || !session.isEmployer || !session.uid) return;
+    void loadEmployer(session.uid, session.phone);
+  }, [session.ready, session.isEmployer, session.uid, session.phone]);
 
   const handleSignOut = async () => {
     setAuthBusy(true);
     setPageError('');
     setStatusMessage('');
     try {
-      await signOutEmployer();
+      await signOutKaamSession();
       setForm(EMPTY_FORM);
-      setLoginPassword('');
     } finally {
       setAuthBusy(false);
     }
@@ -261,7 +227,7 @@ export function KaamEmployerPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || saving) return;
+    if (!employerUid || saving) return;
     if (!validate()) return;
 
     const phoneNorm = normalizeEmployerPhone(form.phone);
@@ -282,13 +248,13 @@ export function KaamEmployerPage() {
 
       const isUpdate = Boolean(profile);
       if (isUpdate) {
-        await updateOwnEmployerProfile(user.uid, payload);
+        await updateOwnEmployerProfile(employerUid, payload);
         setStatusMessage(copy.updatedToast);
       } else {
-        await createEmployerProfile(user.uid, payload);
+        await createEmployerProfile(employerUid, payload);
         setStatusMessage(copy.submittedToast);
       }
-      await loadEmployer(user.uid);
+      await loadEmployer(employerUid);
     } catch (err) {
       const detail = describeFirestoreFailure(err, 'public');
       setPageError(detail.reason);
@@ -312,12 +278,8 @@ export function KaamEmployerPage() {
     setEditing(true);
   };
 
-  const signedInMobile =
-    (user ? employerPhoneFromLoginEmail(user.email) : '') || profile?.phone || '';
   const maskedMobile =
-    signedInMobile && signedInMobile.length >= 6
-      ? `${signedInMobile.slice(0, 2)}••••••${signedInMobile.slice(-2)}`
-      : signedInMobile || '—';
+    session.maskedPhone || (profile?.phone ? maskKaamPhone(profile.phone) : '—');
 
   const steps = [hub.step1, hub.step2, hub.step3];
 
@@ -385,7 +347,7 @@ export function KaamEmployerPage() {
           </div>
         )}
 
-        {authReady && user && (
+        {session.ready && employerUid && (
           profileLoading ? (
             <div className="rounded-2xl border border-primary-line bg-surface p-6 flex items-center justify-center gap-3 text-sm text-muted">
               <Icon icon={Loader2} size="md" className="animate-spin text-primary" />
@@ -439,6 +401,12 @@ export function KaamEmployerPage() {
                   {copy.statusWaitingBody}
                 </p>
               )}
+
+              <p className="text-[11px] sm:text-xs text-muted leading-[1.45]">
+                {lang === 'ne'
+                  ? 'नोट: SIM हराएमा उही ६ अंकको PIN बाट लगइन गर्न सकिन्छ।'
+                  : 'Note: If you lose your SIM, you can still sign in using your 6-digit PIN.'}
+              </p>
             </div>
           )
         )}
@@ -476,7 +444,7 @@ export function KaamEmployerPage() {
           </Link>
 
           {/* Card 2: Register / Business details (amber tone, compact row) */}
-          {!user ? (
+          {!employerUid ? (
             <Link
               to="/kaam/post"
               className="group rounded-2xl border border-primary-line bg-surface tone-card-amber hover:border-primary/60 px-4 py-3.5 min-h-[72px] flex flex-row items-center justify-between gap-3 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
@@ -546,7 +514,7 @@ export function KaamEmployerPage() {
           )}
 
           {/* Card 3: Dashboard (cyan tone, compact row) */}
-          {user ? (
+          {employerUid ? (
             <Link
               to="/kaam/employer/jobs"
               className="group rounded-2xl border border-primary-line bg-surface tone-card-cyan hover:border-primary/60 px-4 py-3.5 min-h-[72px] flex flex-row items-center justify-between gap-3 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
@@ -571,7 +539,7 @@ export function KaamEmployerPage() {
           ) : (
             <button
               type="button"
-              onClick={() => scrollAndFocusElement('employer-login-panel', 'employer-manage-phone')}
+              onClick={() => scrollAndFocusElement('employer-login-panel', 'employer-login-panel')}
               className="group text-left w-full rounded-2xl border border-primary-line bg-surface tone-card-cyan hover:border-primary/60 px-4 py-3.5 min-h-[72px] flex flex-row items-center justify-between gap-3 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               <div className="flex flex-row items-center gap-3 min-w-0 flex-1">
@@ -594,15 +562,15 @@ export function KaamEmployerPage() {
           )}
         </div>
 
-        {!authReady ? (
+        {!session.ready ? (
           <div className="rounded-2xl border border-primary-line bg-surface p-8 flex items-center justify-center gap-3 text-sm text-muted">
             <Icon icon={Loader2} size="md" className="animate-spin text-primary" />
             <span>{copy.loadingText}</span>
           </div>
         ) : (
           <>
-            {/* Signed-in Edit / Complete Profile Form (existing logic unchanged) */}
-            {user && !profileLoading && (editing || !profile) && (
+            {/* Signed-in Edit / Complete Profile Form */}
+            {employerUid && !profileLoading && (editing || !profile) && (
               <div
                 id="employer-profile-form"
                 className="rounded-2xl border border-primary-line bg-surface p-5 sm:p-6 space-y-4 scroll-mt-20"
@@ -823,121 +791,91 @@ export function KaamEmployerPage() {
               </div>
             )}
 
-            {/* 1c. Lighter Signed-out Login Panel (thin divider, no heavy outer box) */}
-            {!user && (
+            {/* 1c. Lighter Signed-out Login Panel (Reverse SMS + 6-digit PIN) */}
+            {!employerUid && (
               <section
                 id="employer-auth-section"
                 className="pt-5 border-t border-primary-line space-y-4"
               >
-                <div id="employer-login-panel" className="space-y-4 scroll-mt-20">
-                  <div className="space-y-1">
-                    <h2 className={`text-lg font-bold text-navy ${neTextClass}`}>
-                      {copy.loginCardTitle}
-                    </h2>
-                    <p className="text-xs sm:text-sm text-muted leading-[1.5]">
-                      {copy.signInBody}
-                    </p>
-                  </div>
-
-                  <form onSubmit={handlePhoneLogin} noValidate className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-1.5">
-                        <BilingualLabel ne={copy.mobileNe} required htmlFor="employer-manage-phone" />
-                        <input
-                          id="employer-manage-phone"
-                          type="tel"
-                          inputMode="tel"
-                          maxLength={10}
-                          value={loginPhone}
-                          onChange={(e) => {
-                            const digits = fromNepaliDigits(e.target.value).replace(/\D/g, '').slice(0, 10);
-                            setLoginPhone(digits);
-                          }}
-                          placeholder={copy.phonePlaceholder}
-                          className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-surface border border-primary-line focus:border-primary focus:outline-none text-sm sm:text-base text-ink tabular-nums"
-                        />
-                        {loginPhone.trim().length > 0 && !isLikelyNepalMobile(loginPhone) && (
-                          <p className="text-xs text-[#9A5B00] leading-[1.45]">{common.nepalMobileSoftHint}</p>
-                        )}
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <BilingualLabel ne={copy.passwordNe} required htmlFor="employer-manage-password" />
-                        <div className="relative">
-                          <input
-                            id="employer-manage-password"
-                            type={showLoginPassword ? 'text' : 'password'}
-                            value={loginPassword}
-                            onChange={(e) => setLoginPassword(e.target.value)}
-                            className="w-full min-h-[48px] pl-4 pr-12 py-2.5 rounded-xl bg-surface border border-primary-line focus:border-primary focus:outline-none text-sm sm:text-base text-ink"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowLoginPassword((v) => !v)}
-                            aria-label={showLoginPassword ? copy.hidePasswordAria : copy.showPasswordAria}
-                            className="absolute right-1 top-1/2 -translate-y-1/2 w-12 h-12 inline-flex items-center justify-center rounded-lg text-muted hover:text-primary-text cursor-pointer"
-                          >
-                            {showLoginPassword ? (
-                              <Icon icon={EyeOff} size="md" />
-                            ) : (
-                              <Icon icon={Eye} size="md" />
-                            )}
-                          </button>
-                        </div>
+                {session.isEmployee ? (
+                  <div
+                    id="employer-login-panel"
+                    tabIndex={-1}
+                    className="rounded-2xl border border-primary-line bg-surface p-5 sm:p-6 space-y-4 scroll-mt-20"
+                  >
+                    <div className="flex items-start gap-3">
+                      <ToneIcon look="glass" tone="amber" size="sm" icon={AlertTriangle} />
+                      <div className="space-y-1">
+                        <h2 className={`text-base sm:text-lg font-bold text-navy ${neTextClass}`}>
+                          {lang === 'ne'
+                            ? 'तपाईं कामदार (Employee) खाताबाट साइन इन हुनुहुन्छ'
+                            : 'Signed In with a Worker Account'}
+                        </h2>
+                        <p className="text-xs sm:text-sm text-muted leading-[1.55]">
+                          {lang === 'ne'
+                            ? 'रोजगारदाता ड्यासबोर्ड र व्यवसाय प्रोफाइल प्रयोग गर्न साइन आउट गरी रोजगारदाता खाताबाट लगइन गर्नुहोस्।'
+                            : 'Please sign out of your worker account and sign in with an Employer account to manage jobs.'}
+                        </p>
                       </div>
                     </div>
-
-                    <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-3">
-                      <Button
-                        type="submit"
-                        variant="primary"
-                        size="lg"
-                        loading={authBusy}
-                        className={`w-full sm:w-auto ${neTextClass}`}
-                      >
-                        <span className={neTextClass}>{authBusy ? copy.loggingInBtn : copy.loginBtn}</span>
-                      </Button>
-
+                    <div className="flex flex-wrap gap-3">
                       <Button
                         type="button"
-                        variant="link"
-                        onClick={() => setShowForgotHelp((v) => !v)}
-                        className="text-xs sm:text-sm"
+                        variant="secondary"
+                        size="lg"
+                        disabled={authBusy}
+                        onClick={() => void handleSignOut()}
+                        leadingIcon={<Icon icon={LogOut} size="md" />}
                       >
-                        {copy.forgotPasswordLabel}
+                        <span>{copy.signOutBtn}</span>
                       </Button>
+                      <Link
+                        to="/kaam/profile"
+                        className={buttonVariants({ variant: 'primary', size: 'lg' })}
+                      >
+                        <span>{lang === 'ne' ? 'मेरो कामदार प्रोफाइल' : 'Worker Profile'}</span>
+                      </Link>
+                    </div>
+                  </div>
+                ) : (
+                  <div id="employer-login-panel" tabIndex={-1} className="space-y-4 scroll-mt-20">
+                    <div className="space-y-1">
+                      <h2 className={`text-lg font-bold text-navy ${neTextClass}`}>
+                        {copy.loginCardTitle}
+                      </h2>
+                      <p className="text-xs sm:text-sm text-muted leading-[1.5]">
+                        {copy.signInBody}
+                      </p>
                     </div>
 
-                    {showForgotHelp && (
-                      <div className="rounded-xl border border-primary-line bg-primary-soft p-3.5 text-xs sm:text-sm text-ink space-y-1.5 leading-[1.5]">
-                        <p>{copy.forgotPasswordHelp}</p>
-                        <Link
-                          to="/contact"
-                          className={buttonVariants({
-                            variant: 'link',
-                            className: 'text-xs sm:text-sm',
-                          })}
-                        >
-                          <span>{lang === 'ne' ? 'JobsGhar सम्पर्क पृष्ठ' : 'Contact JobsGhar'}</span>
-                          <Icon icon={ArrowRight} size="sm" />
-                        </Link>
-                      </div>
-                    )}
-                  </form>
+                    <div className="rounded-2xl border border-primary-line bg-surface p-4 sm:p-6 space-y-4">
+                      <KaamAuthPanel
+                        initialTab="signin"
+                        defaultRole="employer"
+                        lockedRole="employer"
+                      />
 
-                  <div className="pt-1">
-                    <Link
-                      to="/kaam/post"
-                      className={buttonVariants({
-                        variant: 'link',
-                        className: `text-xs sm:text-sm ${neTextClass}`,
-                      })}
-                    >
-                      <span>{hub.registerPanelCta}</span>
-                      <Icon icon={ArrowRight} size="sm" />
-                    </Link>
+                      <p className="pt-3 border-t border-primary-line text-xs text-muted leading-[1.55]">
+                        {lang === 'ne'
+                          ? 'यदि तपाईंको SIM हराएमा वा नम्बर बदलिएमा उही ६ अंकको PIN बाट साइन इन गर्न वा सम्पर्क पृष्ठ मार्फत सहयोग लिन सक्नुहुन्छ।'
+                          : 'If you lose your SIM or change numbers, you can still sign in with your 6-digit PIN or contact JobsGhar support.'}
+                      </p>
+                    </div>
+
+                    <div className="pt-1">
+                      <Link
+                        to="/kaam/post"
+                        className={buttonVariants({
+                          variant: 'link',
+                          className: `text-xs sm:text-sm ${neTextClass}`,
+                        })}
+                      >
+                        <span>{hub.registerPanelCta}</span>
+                        <Icon icon={ArrowRight} size="sm" />
+                      </Link>
+                    </div>
                   </div>
-                </div>
+                )}
               </section>
             )}
           </>

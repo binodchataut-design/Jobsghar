@@ -113,6 +113,7 @@ export interface SplitRouteComponents {
   KaamProfilePage?: ComponentType;
   KaamEmployerPage?: ComponentType;
   KaamEmployerJobsPage?: ComponentType<{ todayAd: string }>;
+  KaamAuthPage?: ComponentType;
   AdminQuickEdit?: ComponentType<{
     pathname: string;
     jobs: Job[];
@@ -185,6 +186,7 @@ export function resolveSplitKeyForPath(cleanPath: string): SplitRouteKey | null 
   if (cleanPath === '/kaam/employer') return 'KaamEmployerPage';
   if (cleanPath === '/kaam/profile') return 'KaamProfilePage';
   if (cleanPath === '/kaam/workers') return 'KaamWorkersPage';
+  if (cleanPath === '/kaam/auth') return 'KaamAuthPage';
   if (cleanPath === '/kaam/post' || cleanPath === '/post-job/field') return 'PostFieldJobPage';
   if (cleanPath === '/kaam') return 'KaamPage';
   const kaamBrowse = parseKaamBrowsePath(cleanPath);

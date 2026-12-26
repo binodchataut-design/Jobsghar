@@ -766,7 +766,7 @@ function resolvePageMetaInner(
     return {
       title: 'व्यवसाय PAN प्रमाणीकरण | JobsGhar काम',
       description:
-        'Google बाट लगइन गरी ९ अंकको नेपाल व्यवसाय PAN प्रमाणित गर्नुहोस् र निःशुल्क काम पोस्ट गर्नुहोस्।',
+        'मोबाइल नम्बर र ६ अंकको PIN बाट लगइन गरी ९ अंकको नेपाल व्यवसाय PAN प्रमाणित गर्नुहोस् र निःशुल्क काम पोस्ट गर्नुहोस्।',
       canonicalUrl: `${base}/kaam/employer`,
       robots: 'noindex, nofollow',
       ogType: 'website',
@@ -779,6 +779,17 @@ function resolvePageMetaInner(
       description:
         'आफ्ना होटल, रेस्टुरेन्ट र पसलका काम, फोन तथा WhatsApp स्विच र म्याद व्यवस्थापन गर्नुहोस्।',
       canonicalUrl: `${base}/kaam/employer/jobs`,
+      robots: 'noindex, nofollow',
+      ogType: 'website',
+    };
+  }
+
+  if (cleanPath === '/kaam/auth') {
+    return {
+      title: 'काम खाता लगइन / साइन अप | JobsGhar काम',
+      description:
+        'मोबाइल नम्बर र ६ अंकको PIN बाट JobsGhar काम खातामा सुरक्षित लगइन वा नयाँ खाता खोल्नुहोस्।',
+      canonicalUrl: `${base}/kaam/auth`,
       robots: 'noindex, nofollow',
       ogType: 'website',
     };

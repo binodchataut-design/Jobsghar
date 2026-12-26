@@ -1,5 +1,4 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import type { User } from 'firebase/auth';
 import {
   ArrowRight,
   LogIn,
@@ -11,10 +10,17 @@ import {
 } from 'lucide-react';
 import { Link } from '../../lib/router';
 import { SITE_COPY, type SiteLanguage } from '../../lib/i18n';
+import {
+  maskKaamPhone,
+  signOutKaamSession,
+  subscribeKaamSession,
+  type KaamLoginResponse,
+} from '../../lib/kaamAuth';
 import { ToneIcon } from './ToneIcon';
 import { Icon } from '../ui/icon';
 import { Button, buttonVariants } from '../ui/button';
 import type { WorkerAuthMode } from './KaamWorkerAuthSheet';
+import type { KaamAuthTab } from './auth/KaamAuthPanel';
 
 export type KaamAccountStripState =
   | 'anonEmpty'
@@ -22,9 +28,9 @@ export type KaamAccountStripState =
   | 'workerAccount'
   | 'employerAccount';
 
-const LazyKaamWorkerAuthSheet = lazy(() =>
-  import('./KaamWorkerAuthSheet').then((m) => ({
-    default: m.KaamWorkerAuthSheet,
+const LazyKaamAuthModal = lazy(() =>
+  import('./auth/KaamAuthModal').then((m) => ({
+    default: m.KaamAuthModal,
   }))
 );
 
@@ -51,7 +57,7 @@ export function KaamAccountStrip({
   );
   const [maskedPhone, setMaskedPhone] = useState<string>(demoMaskedPhone);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [sheetMode, setSheetMode] = useState<WorkerAuthMode>('login');
+  const [authTab, setAuthTab] = useState<KaamAuthTab>('signin');
   const [signingOut, setSigningOut] = useState(false);
 
   const triggerBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -61,49 +67,34 @@ export function KaamAccountStrip({
     if (typeof window === 'undefined') return;
 
     let active = true;
-    let unsub: (() => void) | undefined;
-
-    Promise.all([
-      import('../../lib/workerAccount'),
-      import('../../lib/workerProfile'),
-    ])
-      .then(([accountMod, profileMod]) => {
-        if (!active) return;
-
-        const syncUser = async (u: User | null) => {
-          if (!active) return;
-          if (!u) {
-            setLiveState('anonEmpty');
-            return;
-          }
-          if (accountMod.isEmployerAccountUser(u)) {
-            setLiveState('employerAccount');
-            return;
-          }
-          if (accountMod.isWorkerAccountUser(u)) {
-            const rawPhone = accountMod.workerPhoneFromLoginEmail(u.email);
-            setMaskedPhone(accountMod.maskWorkerPhone(rawPhone));
-            setLiveState('workerAccount');
-            return;
-          }
-
-          // Anonymous session: check lightweight doc existence (zero anonymous auto sign-in)
-          const exists = await profileMod.hasOwnWorkerProfile(u.uid);
-          if (!active) return;
-          setLiveState(exists ? 'anonWithProfile' : 'anonEmpty');
-        };
-
-        unsub = accountMod.subscribeWorkerAuth((u) => {
-          void syncUser(u);
-        });
-      })
-      .catch(() => {
-        if (active) setLiveState('anonEmpty');
-      });
+    const unsub = subscribeKaamSession((session) => {
+      if (!active || !session.ready) return;
+      if (session.isEmployer) {
+        setLiveState('employerAccount');
+        return;
+      }
+      if (session.isEmployee) {
+        setMaskedPhone(session.maskedPhone);
+        setLiveState('workerAccount');
+        return;
+      }
+      if (session.uid) {
+        void import('../../lib/workerProfile')
+          .then((profileMod) => profileMod.hasOwnWorkerProfile(session.uid!))
+          .then((exists) => {
+            if (active) setLiveState(exists ? 'anonWithProfile' : 'anonEmpty');
+          })
+          .catch(() => {
+            if (active) setLiveState('anonEmpty');
+          });
+      } else {
+        setLiveState('anonEmpty');
+      }
+    });
 
     return () => {
       active = false;
-      if (unsub) unsub();
+      unsub();
     };
   }, [demoState]);
 
@@ -116,7 +107,7 @@ export function KaamAccountStrip({
       return;
     }
     triggerBtnRef.current = triggerEl;
-    setSheetMode(mode);
+    setAuthTab(mode === 'register' ? 'signup' : 'signin');
     setSheetOpen(true);
   };
 
@@ -128,29 +119,19 @@ export function KaamAccountStrip({
     if (signingOut) return;
     setSigningOut(true);
     try {
-      const { signOutWorker } = await import('../../lib/workerAccount');
-      await signOutWorker();
+      await signOutKaamSession();
       setLiveState('anonEmpty');
     } finally {
       setSigningOut(false);
     }
   };
 
-  const handleAuthSuccess = async (user: User) => {
-    const [accountMod, profileMod] = await Promise.all([
-      import('../../lib/workerAccount'),
-      import('../../lib/workerProfile'),
-    ]);
-    if (accountMod.isWorkerAccountUser(user)) {
-      setMaskedPhone(
-        accountMod.maskWorkerPhone(accountMod.workerPhoneFromLoginEmail(user.email))
-      );
-      setLiveState('workerAccount');
-    } else if (accountMod.isEmployerAccountUser(user)) {
+  const handleAuthSuccess = (res: KaamLoginResponse) => {
+    if (res.role === 'employer') {
       setLiveState('employerAccount');
     } else {
-      const exists = await profileMod.hasOwnWorkerProfile(user.uid);
-      setLiveState(exists ? 'anonWithProfile' : 'anonEmpty');
+      setMaskedPhone(maskKaamPhone(res.phone));
+      setLiveState('workerAccount');
     }
   };
 
@@ -295,11 +276,12 @@ export function KaamAccountStrip({
 
       {sheetOpen && !demoState && (
         <Suspense fallback={null}>
-          <LazyKaamWorkerAuthSheet
+          <LazyKaamAuthModal
             open={sheetOpen}
-            initialMode={sheetMode}
+            initialTab={authTab}
+            defaultRole="employee"
             onClose={() => setSheetOpen(false)}
-            onSuccess={(u) => void handleAuthSuccess(u)}
+            onSuccess={(res) => handleAuthSuccess(res)}
             returnFocusTo={triggerBtnRef.current}
           />
         </Suspense>

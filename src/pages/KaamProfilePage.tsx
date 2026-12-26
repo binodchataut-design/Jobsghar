@@ -1,5 +1,4 @@
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
-import type { User } from 'firebase/auth';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -16,8 +15,6 @@ import {
   PlayCircle,
   RefreshCw,
   ShieldCheck,
-  UserCheck,
-  UserPlus,
   Zap,
 } from 'lucide-react';
 import type {
@@ -44,6 +41,11 @@ import {
   normalizeKaamWorkTypeList,
 } from '../lib/kaamWorkTypes';
 import {
+  signOutKaamSession,
+  subscribeKaamSession,
+  type KaamSessionState,
+} from '../lib/kaamAuth';
+import {
   SITE_COPY,
   formatStatNumber,
   translateLocation,
@@ -55,16 +57,10 @@ import { Button, buttonVariants } from '../components/ui/button';
 import { Chip } from '../components/ui/chip';
 import { Input } from '../components/ui/input';
 import { KaamHero } from '../components/kaam/KaamHero';
+import { KaamAuthPanel } from '../components/kaam/auth/KaamAuthPanel';
 import { StatusChip } from '../components/kaam/StatusChip';
 import { ToneIcon } from '../components/kaam/ToneIcon';
 import { Icon } from '../components/ui/icon';
-import type { WorkerAuthMode } from '../components/kaam/KaamWorkerAuthSheet';
-
-const LazyKaamWorkerAuthSheet = lazy(() =>
-  import('../components/kaam/KaamWorkerAuthSheet').then((m) => ({
-    default: m.KaamWorkerAuthSheet,
-  }))
-);
 
 const WORKER_DRAFT_KEY = 'jobsghar_worker_profile_draft_v1';
 
@@ -146,19 +142,25 @@ export function KaamProfilePage() {
     getPreview: getNepaliPreview,
   } = useNepaliTyping();
 
-  const [authUid, setAuthUid] = useState<string | null>(null);
-  const [sessionKind, setSessionKind] = useState<'anonymous' | 'worker' | 'employer'>('anonymous');
-  const [maskedAccountPhone, setMaskedAccountPhone] = useState('');
-  const [authSheetOpen, setAuthSheetOpen] = useState(false);
-  const [authSheetMode, setAuthSheetMode] = useState<WorkerAuthMode>('register');
+  const [session, setSession] = useState<KaamSessionState>({
+    ready: false,
+    uid: null,
+    role: null,
+    isSignedInAccount: false,
+    isEmployee: false,
+    isEmployer: false,
+    phone: '',
+    maskedPhone: '',
+    name: '',
+    isMock: false,
+  });
   const [signingOutWorker, setSigningOutWorker] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [authError, setAuthError] = useState('');
   const [profile, setProfile] = useState<WorkerProfile | null>(null);
   const [savedPhone, setSavedPhone] = useState('');
   const [hasSavedContact, setHasSavedContact] = useState(false);
   const [editing, setEditing] = useState(false);
-  const authSheetTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   // Form states
   const [firstName, setFirstName] = useState('');
@@ -272,129 +274,87 @@ export function KaamProfilePage() {
     whatsappViber,
   ]);
 
-  // Lazy-load Firebase Auth + Anonymous Sign-In + fetch worker profile ONLY on this route
+  // Subscribe to Reverse SMS + PIN session state (never forces anonymous sign-in)
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    let active = true;
-
-    async function initWorkerSession() {
-      setLoading(true);
-      setAuthError('');
-      try {
-        const [mod, accountMod] = await Promise.all([
-          import('../lib/workerProfile'),
-          import('../lib/workerAccount'),
-        ]);
-        const user = await mod.ensureWorkerAuthSession();
-        if (!active) return;
-        setAuthUid(user.uid);
-        if (accountMod.isWorkerAccountUser(user)) {
-          setSessionKind('worker');
-          setMaskedAccountPhone(
-            accountMod.maskWorkerPhone(accountMod.workerPhoneFromLoginEmail(user.email))
-          );
-        } else if (accountMod.isEmployerAccountUser(user)) {
-          setSessionKind('employer');
-          setMaskedAccountPhone('');
-        } else {
-          setSessionKind('anonymous');
-          setMaskedAccountPhone('');
-        }
-
-        const loaded = await mod.fetchOwnWorkerProfile(user.uid);
-        if (!active) return;
-
-        if (loaded.profile) {
-          setProfile(loaded.profile);
-          const loadedPhone = loaded.contact?.phone || '';
-          setSavedPhone(loadedPhone);
-          setHasSavedContact(Boolean(loaded.contact));
-          populateFormFromProfile(loaded.profile, loadedPhone);
-        }
-      } catch (err) {
-        if (!active) return;
-        const msg = err instanceof Error ? err.message : '';
-        console.error('[JobsGhar Kaam Profile] Session load failed:', err);
-        setAuthError(msg ? `${wp.authError} (${msg.slice(0, 80)})` : wp.authError);
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-
-    void initWorkerSession();
-
-    return () => {
-      active = false;
-    };
+    return subscribeKaamSession((next) => {
+      setSession(next);
+    });
   }, []);
 
-  const handleWorkerAuthSuccess = async (nextUser: User) => {
-    const [mod, accountMod] = await Promise.all([
-      import('../lib/workerProfile'),
-      import('../lib/workerAccount'),
-    ]);
+  // Load worker profile once signed in as an Employee
+  useEffect(() => {
+    if (typeof window === 'undefined' || !session.ready) return;
 
-    const prevUid = authUid;
-    setAuthUid(nextUser.uid);
-
-    if (accountMod.isWorkerAccountUser(nextUser)) {
-      setSessionKind('worker');
-      setMaskedAccountPhone(
-        accountMod.maskWorkerPhone(accountMod.workerPhoneFromLoginEmail(nextUser.email))
-      );
-    } else if (accountMod.isEmployerAccountUser(nextUser)) {
-      setSessionKind('employer');
-      setMaskedAccountPhone('');
-    } else {
-      setSessionKind('anonymous');
-      setMaskedAccountPhone('');
+    if (!session.isEmployee || !session.uid) {
+      setProfile(null);
+      setSavedPhone('');
+      setHasSavedContact(false);
+      setEditing(false);
+      setAuthError('');
+      setLoading(false);
+      return;
     }
 
-    if (nextUser.uid !== prevUid) {
-      setLoading(true);
-      try {
-        const loaded = await mod.fetchOwnWorkerProfile(nextUser.uid);
+    const uid = session.uid;
+    let active = true;
+    setLoading(true);
+    setAuthError('');
+
+    import('../lib/workerProfile')
+      .then((mod) => mod.fetchOwnWorkerProfile(uid))
+      .then((loaded) => {
+        if (!active) return;
         if (loaded.profile) {
           setProfile(loaded.profile);
           const loadedPhone = loaded.contact?.phone || '';
           setSavedPhone(loadedPhone);
           setHasSavedContact(Boolean(loaded.contact));
           populateFormFromProfile(loaded.profile, loadedPhone);
-          setEditing(false);
         } else {
           setProfile(null);
           setSavedPhone('');
           setHasSavedContact(false);
-          setEditing(false);
+          if (session.phone) {
+            setPhone((prev) => (prev.trim() ? prev : session.phone));
+          }
+          if (session.name) {
+            setFirstName((prev) => (prev.trim() ? prev : session.name.slice(0, 40)));
+          }
         }
-      } finally {
-        setLoading(false);
-      }
-    }
-  };
+      })
+      .catch((err) => {
+        if (!active) return;
+        const msg = err instanceof Error ? err.message : '';
+        console.error('[JobsGhar Kaam Profile] Profile load failed:', err);
+        setAuthError(msg ? `${wp.authError} (${msg.slice(0, 80)})` : wp.authError);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [session.ready, session.isEmployee, session.uid, session.phone, session.name, wp.authError]);
 
   const handleWorkerSignOut = async () => {
     if (signingOutWorker) return;
     setSigningOutWorker(true);
     try {
-      const [mod, accountMod] = await Promise.all([
-        import('../lib/workerProfile'),
-        import('../lib/workerAccount'),
-      ]);
-      await accountMod.signOutWorker();
+      await signOutKaamSession();
       setProfile(null);
       setSavedPhone('');
       setHasSavedContact(false);
       setEditing(false);
       setStatusMessage('');
-      const freshUser = await mod.ensureWorkerAuthSession();
-      setAuthUid(freshUser.uid);
-      setSessionKind('anonymous');
-      setMaskedAccountPhone('');
+      setSubmitError('');
     } finally {
       setSigningOutWorker(false);
     }
   };
+
+  const authUid = session.isEmployee ? session.uid : null;
 
   const todayAd = getTodayNepalAd();
   const isAvailableTodayEffective = profile ? isWorkerAvailableToday(profile, todayAd) : false;
@@ -649,7 +609,7 @@ export function KaamProfilePage() {
   };
 
   const noteRemaining = Math.max(0, 140 - note.length);
-  const showForm = !loading && !authError && (!profile || editing);
+  const showForm = session.ready && session.isEmployee && !loading && !authError && (!profile || editing);
 
   return (
     <div className="page-container py-7 sm:py-10 space-y-6">
@@ -700,14 +660,79 @@ export function KaamProfilePage() {
           </div>
         )}
 
-        {loading && (
+        {(!session.ready || (session.isEmployee && loading)) && (
           <div className="ui-card p-6 sm:p-8 text-center space-y-4">
             <div className="h-3 max-w-xs mx-auto rounded-full skeleton-shimmer" aria-hidden="true" />
             <p className="text-sm font-medium text-muted">{wp.loadingText}</p>
           </div>
         )}
 
-        {!loading && authError && (
+        {session.ready && !session.isSignedInAccount && (
+          <div className="ui-card p-5 sm:p-7 space-y-5">
+            <div className="flex items-start gap-3">
+              <ToneIcon look="glass" tone="blue" size="sm" icon={ShieldCheck} />
+              <div className="space-y-1 min-w-0">
+                <h2 className="font-heading text-lg font-bold text-navy leading-[1.4]">
+                  {lang === 'ne'
+                    ? 'कामदार प्रोफाइलको लागि साइन इन / खाता खोल्नुहोस्'
+                    : 'Sign In or Create Your Kaam Worker Account'}
+                </h2>
+                <p className="text-xs sm:text-sm text-muted leading-[1.55] font-nepali tracking-normal">
+                  {SITE_COPY[lang].kaam.workerAuth.benefitLine}
+                </p>
+              </div>
+            </div>
+
+            <KaamAuthPanel
+              initialTab="signin"
+              defaultRole="employee"
+              lockedRole="employee"
+            />
+
+            <p className="pt-3 border-t border-primary-line text-xs text-muted leading-[1.55]">
+              {lang === 'ne'
+                ? 'यदि तपाईंको SIM हराएमा वा नम्बर बदलिएमा उही ६ अंकको PIN बाट साइन इन गर्न वा सम्पर्क पृष्ठ मार्फत सहयोग लिन सक्नुहुन्छ।'
+                : 'If you lose your SIM or change numbers, you can still sign in with your 6-digit PIN or contact JobsGhar support.'}
+            </p>
+          </div>
+        )}
+
+        {session.ready && session.isEmployer && (
+          <div className="ui-card p-6 sm:p-8 space-y-4">
+            <div className="flex items-start gap-3">
+              <ToneIcon look="glass" tone="amber" size="sm" icon={AlertTriangle} />
+              <div className="space-y-1.5">
+                <h2 className="font-heading text-lg font-bold text-navy">
+                  {lang === 'ne'
+                    ? 'तपाईं रोजगारदाता खाताबाट साइन इन हुनुहुन्छ'
+                    : 'Currently Signed In as an Employer'}
+                </h2>
+                <p className="text-xs sm:text-sm text-muted leading-[1.55]">
+                  {lang === 'ne'
+                    ? 'कामदार प्रोफाइल बनाउन पहिले रोजगारदाता खाताबाट साइन आउट गरी कामदार (Employee) खातामा साइन इन गर्नुहोस्।'
+                    : 'Sign out of your Employer account to create or manage a Worker profile.'}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Button
+                type="button"
+                variant="secondary"
+                size="lg"
+                disabled={signingOutWorker}
+                onClick={() => void handleWorkerSignOut()}
+                leadingIcon={<Icon icon={LogOut} size="md" />}
+              >
+                <span>{SITE_COPY[lang].kaam.seekerHub.logoutBtn}</span>
+              </Button>
+              <Link to="/kaam/employer" className={buttonVariants({ variant: 'primary', size: 'lg' })}>
+                <span>{lang === 'ne' ? 'रोजगारदाता पेजमा जानुहोस्' : 'Go to Employer Hub'}</span>
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {session.ready && session.isEmployee && !loading && authError && (
           <div className="ui-card p-6 sm:p-8 space-y-4 border-rose-200 bg-rose-50 dark:bg-rose-950/60/50">
             <div className="flex items-start gap-3 text-rose-900">
               <Icon icon={AlertTriangle} size="md" tone="rose" className="mt-0.5" />
@@ -731,71 +756,40 @@ export function KaamProfilePage() {
           </div>
         )}
 
-        {!loading && !authError && sessionKind === 'anonymous' && (
-          <div className="rounded-2xl border border-primary-line bg-primary-soft/75 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <p className="text-xs sm:text-sm font-medium text-navy font-nepali leading-[1.45] tracking-normal">
-              {SITE_COPY[lang].kaam.workerAuth.benefitLine}
-            </p>
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <Button
-                type="button"
-                variant="primary"
-                size="lg"
-                onClick={(e) => {
-                  authSheetTriggerRef.current = e.currentTarget;
-                  setAuthSheetMode('register');
-                  setAuthSheetOpen(true);
-                }}
-                data-testid="profile-create-account-nudge"
-                className="font-nepali leading-[1.45] tracking-normal"
-                leadingIcon={<Icon icon={UserPlus} size="md" />}
-              >
-                <span>{SITE_COPY[lang].kaam.seekerHub.registerBtn}</span>
-              </Button>
+        {session.ready && session.isEmployee && !loading && !authError && (
+          <div className="rounded-2xl border border-primary-line bg-surface px-4 py-3 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary-soft border border-primary-line font-semibold text-primary-text tabular-nums">
+                  <Icon icon={Phone} size="sm" tone="blue" />
+                  <span>{session.maskedPhone || '—'}</span>
+                </span>
+                <span className="font-medium text-muted font-nepali leading-[1.45] tracking-normal">
+                  {SITE_COPY[lang].kaam.seekerHub.profileAccountReady}
+                </span>
+              </div>
               <Button
                 type="button"
                 variant="secondary"
                 size="lg"
-                onClick={(e) => {
-                  authSheetTriggerRef.current = e.currentTarget;
-                  setAuthSheetMode('login');
-                  setAuthSheetOpen(true);
-                }}
+                disabled={signingOutWorker}
+                onClick={() => void handleWorkerSignOut()}
                 className="font-nepali leading-[1.45] tracking-normal"
+                leadingIcon={<Icon icon={LogOut} size="md" />}
               >
-                <span>{SITE_COPY[lang].kaam.seekerHub.loginBtn}</span>
+                <span>{SITE_COPY[lang].kaam.seekerHub.logoutBtn}</span>
               </Button>
             </div>
-          </div>
-        )}
-
-        {!loading && !authError && sessionKind === 'worker' && (
-          <div className="rounded-2xl border border-primary-line bg-surface px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary-soft border border-primary-line font-semibold text-primary-text tabular-nums">
-                <Icon icon={Phone} size="sm" tone="blue" />
-                <span>{maskedAccountPhone}</span>
-              </span>
-              <span className="font-medium text-muted font-nepali leading-[1.45] tracking-normal">
-                {SITE_COPY[lang].kaam.seekerHub.profileAccountReady}
-              </span>
-            </div>
-            <Button
-              type="button"
-              variant="secondary"
-              size="lg"
-              disabled={signingOutWorker}
-              onClick={() => void handleWorkerSignOut()}
-              className="font-nepali leading-[1.45] tracking-normal"
-              leadingIcon={<Icon icon={LogOut} size="md" />}
-            >
-              <span>{SITE_COPY[lang].kaam.seekerHub.logoutBtn}</span>
-            </Button>
+            <p className="text-[11px] sm:text-xs text-muted leading-[1.45]">
+              {lang === 'ne'
+                ? 'नोट: SIM हराएमा उही ६ अंकको PIN बाट लगइन गर्न सकिन्छ।'
+                : 'Note: If you lose your SIM, you can still sign in using your 6-digit PIN.'}
+            </p>
           </div>
         )}
 
         {/* Saved Profile Status Card */}
-        {!loading && !authError && profile && !editing && (
+        {session.ready && session.isEmployee && !loading && !authError && profile && !editing && (
           <div className="space-y-5">
             <div className="ui-card p-5 sm:p-7 space-y-5">
               {/* Status banner */}
@@ -1450,18 +1444,6 @@ export function KaamProfilePage() {
           </form>
         )}
       </div>
-
-      {authSheetOpen && (
-        <Suspense fallback={null}>
-          <LazyKaamWorkerAuthSheet
-            open={authSheetOpen}
-            initialMode={authSheetMode}
-            onClose={() => setAuthSheetOpen(false)}
-            onSuccess={(u) => void handleWorkerAuthSuccess(u)}
-            returnFocusTo={authSheetTriggerRef.current}
-          />
-        </Suspense>
-      )}
     </div>
   );
 }
