@@ -97,6 +97,7 @@ export function KaamAuthPanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [noticeTone, setNoticeTone] = useState<'success' | 'amber'>('success');
   const finishingRef = useRef(false);
 
   useEffect(() => {
@@ -149,6 +150,7 @@ export function KaamAuthPanel({
       if (diffSec <= 0) {
         setSecondsLeft(0);
         setSmsExpired(true);
+        setNotice('');
       } else {
         setSecondsLeft(diffSec);
       }
@@ -173,6 +175,7 @@ export function KaamAuthPanel({
           role: lockedRole || role,
           name,
         });
+        setNoticeTone('success');
         setNotice(
           lang === 'ne'
             ? 'खाता तयार भयो! तपाईं साइन इन हुनुभयो।'
@@ -204,6 +207,7 @@ export function KaamAuthPanel({
           } else if (tab === 'reset') {
             setPin('');
             setConfirmPin('');
+            setNoticeTone('success');
             setNotice(
               lang === 'ne'
                 ? 'SMS प्रमाणित भयो! अब नयाँ ६ अंकको PIN राख्नुहोस्।'
@@ -213,6 +217,7 @@ export function KaamAuthPanel({
         } else if (res.status === 'expired') {
           setSmsExpired(true);
           setSecondsLeft(0);
+          setNotice('');
         }
       } catch {
         // Silent retry on transient polling error; manual check shows error if needed
@@ -247,6 +252,7 @@ export function KaamAuthPanel({
         } else if (tab === 'reset') {
           setPin('');
           setConfirmPin('');
+          setNoticeTone('success');
           setNotice(
             lang === 'ne'
               ? 'SMS प्रमाणित भयो! अब नयाँ ६ अंकको PIN राख्नुहोस्।'
@@ -255,15 +261,18 @@ export function KaamAuthPanel({
         }
       } else if (res.status === 'expired') {
         setSmsExpired(true);
+        setSecondsLeft(0);
+        setNotice('');
         setError(
           lang === 'ne'
             ? 'कोडको म्याद सकियो। कृपया नयाँ कोड माग्नुहोस्।'
             : 'Verification code expired. Please request a new code.'
         );
       } else {
+        setNoticeTone('amber');
         setNotice(
           lang === 'ne'
-            ? 'SMS अझै आइपुगेको छैन — कृपया १ सेकेन्ड पर्खेर फेरि जाँच गर्नुहोस्।'
+            ? 'SMS अझै आइपुगेको छैन — कृपया केही बेर पर्खेर फेरि जाँच गर्नुहोस्।'
             : 'SMS not received yet — please wait a moment and check again.'
         );
       }
@@ -417,6 +426,7 @@ export function KaamAuthPanel({
         phone,
         newPin: pin,
       });
+      setNoticeTone('success');
       setNotice(
         lang === 'ne'
           ? 'नयाँ PIN सेट भयो! तपाईं साइन इन हुनुभयो।'
@@ -490,9 +500,18 @@ export function KaamAuthPanel({
       {notice && (
         <div
           role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 flex items-start gap-2.5 text-xs sm:text-sm font-semibold text-emerald-900"
+          className={
+            noticeTone === 'amber'
+              ? 'rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 flex items-start gap-2.5 text-xs sm:text-sm font-semibold text-amber-900'
+              : 'rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 flex items-start gap-2.5 text-xs sm:text-sm font-semibold text-emerald-900'
+          }
         >
-          <Icon icon={CheckCircle2} size="sm" tone="green" className="mt-0.5 shrink-0" />
+          <Icon
+            icon={noticeTone === 'amber' ? Clock : CheckCircle2}
+            size="sm"
+            tone={noticeTone === 'amber' ? 'amber' : 'green'}
+            className="mt-0.5 shrink-0"
+          />
           <span className="leading-[1.45]">{notice}</span>
         </div>
       )}
