@@ -145,18 +145,27 @@ export function isValidKaamPhoneSoft(raw: string): boolean {
   }
 }
 
-export function normalizeKaamPinInput(raw: string): string {
-  return fromNepaliDigits(String(raw || '')).replace(/\D/g, '').slice(0, 6);
-}
+export const KAAM_PASSWORD_MIN_LENGTH = 8;
+export const KAAM_PASSWORD_MAX_LENGTH = 128;
 
-export function validateKaamPin(raw: string): string {
-  const pin = normalizeKaamPinInput(raw);
-  if (!/^\d{6}$/.test(pin)) {
-    throw new KaamAuthError('Please enter an exact 6-digit numeric PIN.', {
-      code: 'INVALID_PIN',
+export function validateKaamPassword(raw: string): string {
+  const password = String(raw ?? '');
+  if (password.length < KAAM_PASSWORD_MIN_LENGTH) {
+    throw new KaamAuthError('Password must be at least 8 characters.', {
+      code: 'INVALID_PASSWORD',
     });
   }
-  return pin;
+  if (password.length > KAAM_PASSWORD_MAX_LENGTH) {
+    throw new KaamAuthError('Password must be 128 characters or fewer.', {
+      code: 'INVALID_PASSWORD',
+    });
+  }
+  if (password.trim().length === 0) {
+    throw new KaamAuthError('Password cannot be blank spaces.', {
+      code: 'INVALID_PASSWORD',
+    });
+  }
+  return password;
 }
 
 export function kaamLoginEmail(phone: string): string {
@@ -322,7 +331,7 @@ const MOCK_STORE_KEY = 'jobsghar_kaam_sms_mock_v1';
 interface MockAccount {
   uid: string;
   phone: string;
-  pin: string;
+  password: string;
   role: KaamAccountRole;
   name: string;
 }
@@ -479,7 +488,7 @@ export async function requestKaamSmsCode(params: {
     const db = readMockDb();
     if (params.purpose === 'signup' && db.accounts[phone]) {
       throw new KaamAuthError(
-        'This mobile number is already registered. Please sign in or use Forgot PIN.',
+        'This mobile number is already registered. Please sign in or use Forgot password.',
         { code: 'PHONE_ALREADY_REGISTERED' }
       );
     }
@@ -558,12 +567,12 @@ export async function completeKaamSignup(params: {
   sessionId: string;
   pollToken: string;
   phone: string;
-  pin: string;
+  password: string;
   role: KaamAccountRole;
   name: string;
 }): Promise<KaamLoginResponse> {
   const phone = normalizeKaamPhone(params.phone);
-  const pin = validateKaamPin(params.pin);
+  const password = validateKaamPassword(params.password);
   const name = params.name.trim();
   if (name.length < 2) {
     throw new KaamAuthError('Please enter your full name.');
@@ -574,13 +583,13 @@ export async function completeKaamSignup(params: {
     const db = readMockDb();
     const sess = db.sessions[params.sessionId];
     if (!sess || sess.pollToken !== params.pollToken || sess.status !== 'verified') {
-      throw new KaamAuthError('SMS verification is not completed yet.');
+      throw new KaamAuthError('Verification is not completed yet.');
     }
     const uid = `mock_${phone}`;
     db.accounts[phone] = {
       uid,
       phone,
-      pin,
+      password,
       role: params.role,
       name,
     };
@@ -599,19 +608,19 @@ export async function completeKaamSignup(params: {
       body: JSON.stringify({
         sessionId: params.sessionId,
         pollToken: params.pollToken,
-        pin,
+        password,
         role: params.role,
         name,
       }),
     }
   );
 
-  // Establish live Firebase Auth SDK session using synthetic email + 6-digit PIN
+  // Establish live Firebase Auth SDK session using synthetic email + password
   const [{ signInWithEmailAndPassword }, { auth }] = await Promise.all([
     import('firebase/auth'),
     import('./firebase'),
   ]);
-  const cred = await signInWithEmailAndPassword(auth, kaamLoginEmail(phone), pin);
+  const cred = await signInWithEmailAndPassword(auth, kaamLoginEmail(phone), password);
   roleCache.set(cred.user.uid, {
     uid: cred.user.uid,
     phone,
@@ -628,27 +637,27 @@ export async function completeKaamSignup(params: {
   };
 }
 
-export async function completeKaamPinReset(params: {
+export async function completeKaamPasswordReset(params: {
   sessionId: string;
   pollToken: string;
   phone: string;
-  newPin: string;
+  newPassword: string;
 }): Promise<KaamLoginResponse> {
   const phone = normalizeKaamPhone(params.phone);
-  const newPin = validateKaamPin(params.newPin);
+  const newPassword = validateKaamPassword(params.newPassword);
   const backend = assertKaamBackendReady();
 
   if (backend.mode === 'mock') {
     const db = readMockDb();
     const sess = db.sessions[params.sessionId];
     if (!sess || sess.pollToken !== params.pollToken || sess.status !== 'verified') {
-      throw new KaamAuthError('SMS verification is not completed yet.');
+      throw new KaamAuthError('Verification is not completed yet.');
     }
     const acct = db.accounts[phone];
     if (!acct) {
       throw new KaamAuthError('Account not found for this phone.');
     }
-    acct.pin = newPin;
+    acct.password = newPassword;
     delete db.lockouts[phone];
     sess.status = 'consumed';
     db.currentPhone = phone;
@@ -670,17 +679,17 @@ export async function completeKaamPinReset(params: {
       body: JSON.stringify({
         sessionId: params.sessionId,
         pollToken: params.pollToken,
-        newPin,
+        newPassword,
       }),
     }
   );
 
-  // Sign user in immediately with their new 6-digit PIN
+  // Sign user in immediately with their new password
   const [{ signInWithEmailAndPassword }, { auth }] = await Promise.all([
     import('firebase/auth'),
     import('./firebase'),
   ]);
-  const cred = await signInWithEmailAndPassword(auth, kaamLoginEmail(phone), newPin);
+  const cred = await signInWithEmailAndPassword(auth, kaamLoginEmail(phone), newPassword);
   clearKaamRoleCache(cred.user.uid);
   const profile = await fetchKaamUserProfile(cred.user.uid);
   return {
@@ -691,12 +700,12 @@ export async function completeKaamPinReset(params: {
   };
 }
 
-export async function loginWithKaamPin(params: {
+export async function loginWithKaamPassword(params: {
   phone: string;
-  pin: string;
+  password: string;
 }): Promise<KaamLoginResponse> {
   const phone = normalizeKaamPhone(params.phone);
-  const pin = validateKaamPin(params.pin);
+  const password = validateKaamPassword(params.password);
   const backend = assertKaamBackendReady();
 
   if (backend.mode === 'mock') {
@@ -706,13 +715,13 @@ export async function loginWithKaamPin(params: {
     if (lock && lock.lockedUntilMs > nowMs) {
       const minutesLeft = Math.max(1, Math.ceil((lock.lockedUntilMs - nowMs) / 60_000));
       throw new KaamAuthError(
-        `Too many wrong PIN attempts. Locked for ${minutesLeft} minute(s). Use "Forgot PIN?" to reset via SMS.`,
+        `Too many wrong password attempts. Locked for ${minutesLeft} minute(s). Use "Forgot password?" to reset.`,
         { code: 'LOCKED_OUT', minutesLeft, remainingAttempts: 0 }
       );
     }
 
     const acct = db.accounts[phone];
-    if (!acct || acct.pin !== pin) {
+    if (!acct || acct.password !== password) {
       const prevAttempts = lock && lock.lockedUntilMs <= nowMs ? 0 : lock?.attempts || 0;
       const nextAttempts = prevAttempts + 1;
       const locked = nextAttempts >= 5;
@@ -723,13 +732,13 @@ export async function loginWithKaamPin(params: {
       writeMockDb(db);
       if (locked) {
         throw new KaamAuthError(
-          '5 wrong PIN attempts. Locked for 15 minutes. Use "Forgot PIN?" to reset via SMS.',
+          '5 wrong password attempts. Locked for 15 minutes. Use "Forgot password?" to reset.',
           { code: 'LOCKED_OUT', minutesLeft: 15, remainingAttempts: 0 }
         );
       }
       const rem = 5 - nextAttempts;
       throw new KaamAuthError(
-        `Mobile number or 6-digit PIN is incorrect. ${rem} attempt(s) left before 15-min lockout.`,
+        `Mobile number or password is incorrect. ${rem} attempt(s) left before 15-min lockout.`,
         { code: 'INVALID_CREDENTIALS', remainingAttempts: rem }
       );
     }
@@ -748,7 +757,7 @@ export async function loginWithKaamPin(params: {
   const loginRes = await workerFetch<KaamLoginResponse>(backend.baseUrl, '/api/kaam/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ phone, pin }),
+    body: JSON.stringify({ phone, password }),
   });
 
   // Also establish local Firebase SDK session
@@ -756,7 +765,7 @@ export async function loginWithKaamPin(params: {
     import('firebase/auth'),
     import('./firebase'),
   ]);
-  const cred = await signInWithEmailAndPassword(auth, kaamLoginEmail(phone), pin);
+  const cred = await signInWithEmailAndPassword(auth, kaamLoginEmail(phone), password);
   roleCache.set(cred.user.uid, {
     uid: cred.user.uid,
     phone,

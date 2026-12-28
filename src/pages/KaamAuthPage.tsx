@@ -48,7 +48,7 @@ export function KaamAuthPage() {
         </Link>
         <Icon icon={ChevronRight} size="sm" />
         <span className="font-semibold text-primary-text">
-          {lang === 'ne' ? 'मोबाइल र PIN खाता' : 'Mobile & PIN Account'}
+          {lang === 'ne' ? 'काम खाता' : 'Kaam Account'}
         </span>
       </nav>
 
@@ -56,12 +56,12 @@ export function KaamAuthPage() {
         <KaamHero
           compact
           variant={defaultRole === 'employer' ? 'employer' : 'seeker'}
-          eyebrow={lang === 'ne' ? 'निःशुल्क SMS + ६ अंकको PIN' : 'Free SMS + 6-Digit PIN'}
+          eyebrow={lang === 'ne' ? 'मोबाइल र पासवर्ड' : 'Mobile & Password'}
           titleNe={lang === 'ne' ? 'JobsGhar काम खाता' : 'JobsGhar Kaam Account'}
           subtitle={
             lang === 'ne'
-              ? 'Google वा इमेल बिना नै १ स्थानीय SMS बाट मोबाइल नम्बर प्रमाणित गरी खाता खोल्नुहोस्।'
-              : 'Verify your Nepal mobile number with 1 local SMS and a 6-digit PIN — no email or Google account required.'
+              ? 'WhatsApp नम्बर र पासवर्डबाट सजिलै खाता खोल्नुहोस् वा लगइन गर्नुहोस्।'
+              : 'Sign up with your WhatsApp number and password, or log in anytime.'
           }
         />
 
@@ -77,8 +77,8 @@ export function KaamAuthPage() {
           <ToneIcon tone="green" size="xs" icon={ShieldCheck} />
           <span>
             {lang === 'ne'
-              ? 'तपाईंको SIM नम्बर PIN रिसेट गर्न सुरक्षित रहन्छ। कृपया सक्रिय राख्नुहोस्।'
-              : 'Keep your registered SIM active — you can reset a forgotten PIN via SMS anytime.'}
+              ? 'तपाईंको पासवर्ड कम्तिमा ८ अक्षरको हुनुपर्छ। पछि WhatsApp बाट रिसेट गर्न सकिन्छ।'
+              : 'Use a password with at least 8 characters. You can reset it via WhatsApp anytime.'}
           </span>
         </p>
       </div>

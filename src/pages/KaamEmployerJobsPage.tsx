@@ -684,8 +684,8 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
                 />
                 <p className="mt-3 pt-3 border-t border-primary-line text-xs text-muted leading-[1.55]">
                   {lang === 'ne'
-                    ? 'यदि तपाईंको SIM हराएमा वा नम्बर बदलिएमा उही ६ अंकको PIN बाट साइन इन गर्न वा सम्पर्क पृष्ठ मार्फत सहयोग लिन सक्नुहुन्छ।'
-                    : 'If you lose your SIM or change numbers, you can still sign in with your 6-digit PIN or contact JobsGhar support.'}
+                    ? 'यदि तपाईंको SIM हराएमा वा नम्बर बदलिएमा उही पासवर्डबाट साइन इन गर्न वा सम्पर्क पृष्ठ मार्फत सहयोग लिन सक्नुहुन्छ।'
+                    : 'If you lose your SIM or change numbers, you can still sign in with your password or contact JobsGhar support.'}
                 </p>
               </div>
 
@@ -776,8 +776,8 @@ export function KaamEmployerJobsPage({ todayAd }: { todayAd: string }) {
               </div>
               <p className="text-[11px] sm:text-xs text-muted leading-[1.45]">
                 {lang === 'ne'
-                  ? 'नोट: SIM हराएमा उही ६ अंकको PIN बाट लगइन गर्न सकिन्छ।'
-                  : 'Note: If you lose your SIM, you can still sign in using your 6-digit PIN.'}
+                  ? 'नोट: SIM हराएमा पनि उही पासवर्डबाट लगइन गर्न सकिन्छ।'
+                  : 'Note: If you lose your SIM, you can still sign in using your password.'}
               </p>
 
               <div className="grid grid-cols-3 gap-2 sm:gap-3">

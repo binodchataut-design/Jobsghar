@@ -7,8 +7,7 @@ import {
   kaamPhoneFromLoginEmail,
   maskKaamPhone,
   normalizeKaamPhone,
-  normalizeKaamPinInput,
-  validateKaamPin,
+  validateKaamPassword,
 } from '../kaamAuth';
 import { generateQrMatrix } from '../qrSvg';
 import worker, { normalizeNepalPhone as workerNormalizePhone } from '../../../workers/kaam-sms-auth/worker.js';
@@ -31,12 +30,14 @@ describe('kaamAuth client helpers', () => {
     assert.throws(() => normalizeKaamPhone(''));
   });
 
-  it('normalizes and validates strict 6-digit numeric PINs', () => {
-    assert.equal(normalizeKaamPinInput('१२a३४५६७८'), '123456');
-    assert.equal(validateKaamPin('482910'), '482910');
-    assert.equal(validateKaamPin('४८२९१०'), '482910');
-    assert.throws(() => validateKaamPin('12345'));
-    assert.throws(() => validateKaamPin('abcdef'));
+  it('validates passwords with a strict minimum of 8 characters', () => {
+    assert.equal(validateKaamPassword('nepal123'), 'nepal123');
+    assert.equal(validateKaamPassword('Ram@2026!'), 'Ram@2026!');
+    assert.equal(validateKaamPassword('12345678'), '12345678');
+    assert.throws(() => validateKaamPassword('1234567'));
+    assert.throws(() => validateKaamPassword('short'));
+    assert.throws(() => validateKaamPassword('        '));
+    assert.throws(() => validateKaamPassword(''));
   });
 
   it('maps kaam synthetic email, phone mask, and sms: URI', () => {
@@ -71,7 +72,7 @@ describe('qrSvg generator', () => {
   });
 });
 
-describe('Cloudflare Worker Reverse SMS + 6-digit PIN flow', () => {
+describe('Cloudflare Worker auth + password (min 8 chars) flow', () => {
   const { privateKey } = crypto.generateKeyPairSync('rsa', {
     modulusLength: 2048,
     privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
@@ -369,7 +370,23 @@ describe('Cloudflare Worker Reverse SMS + 6-digit PIN flow', () => {
     );
     assert.equal(((await dupWebhookRes.json()) as { duplicate?: boolean }).duplicate, true);
 
-    // 5. Complete signup -> creates kaam_users + kaam_phones
+    // 5. Short password (<8 chars) is rejected; valid 8+ char password completes signup
+    const shortSignupRes = await worker.fetch(
+      new Request('https://auth.jobsghar.com/api/kaam/complete-signup', {
+        method: 'POST',
+        headers: { Origin: 'https://jobsghar.com', 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId: reqCodeData.sessionId,
+          pollToken: reqCodeData.pollToken,
+          password: 'short',
+          role: 'employee',
+          name: 'Ram Thapa',
+        }),
+      }),
+      env
+    );
+    assert.equal(shortSignupRes.status, 400);
+
     const signupRes = await worker.fetch(
       new Request('https://auth.jobsghar.com/api/kaam/complete-signup', {
         method: 'POST',
@@ -377,7 +394,7 @@ describe('Cloudflare Worker Reverse SMS + 6-digit PIN flow', () => {
         body: JSON.stringify({
           sessionId: reqCodeData.sessionId,
           pollToken: reqCodeData.pollToken,
-          pin: '123456',
+          password: 'NepalPassword123',
           role: 'employee',
           name: 'Ram Thapa',
         }),
@@ -391,13 +408,13 @@ describe('Cloudflare Worker Reverse SMS + 6-digit PIN flow', () => {
     assert.ok(firestoreDocs.has(`kaam_users/${signupJson.uid}`));
     assert.ok(firestoreDocs.has('kaam_phones/9841234567'));
 
-    // 6. Five wrong PIN logins lock out the account
+    // 6. Five wrong password logins lock out the account
     for (let i = 1; i <= 5; i++) {
       const failLogin = await worker.fetch(
         new Request('https://auth.jobsghar.com/api/kaam/login', {
           method: 'POST',
           headers: { Origin: 'https://jobsghar.com', 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phone: '9841234567', pin: '000000' }),
+          body: JSON.stringify({ phone: '9841234567', password: 'WrongPassword1' }),
         }),
         env
       );
@@ -412,18 +429,18 @@ describe('Cloudflare Worker Reverse SMS + 6-digit PIN flow', () => {
       }
     }
 
-    // Even valid PIN is blocked while locked out
+    // Even valid password is blocked while locked out
     const lockedRes = await worker.fetch(
       new Request('https://auth.jobsghar.com/api/kaam/login', {
         method: 'POST',
         headers: { Origin: 'https://jobsghar.com', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: '9841234567', pin: '123456' }),
+        body: JSON.stringify({ phone: '9841234567', password: 'NepalPassword123' }),
       }),
       env
     );
     assert.equal(lockedRes.status, 429);
 
-    // 7. Reset PIN via Reverse SMS clears lockout and updates PIN
+    // 7. Reset password clears lockout and updates password
     const resetReq = await worker.fetch(
       new Request('https://auth.jobsghar.com/api/kaam/request-code', {
         method: 'POST',
@@ -461,19 +478,19 @@ describe('Cloudflare Worker Reverse SMS + 6-digit PIN flow', () => {
         body: JSON.stringify({
           sessionId: resetData.sessionId,
           pollToken: resetData.pollToken,
-          newPin: '654321',
+          newPassword: 'KathmanduNew99',
         }),
       }),
       env
     );
     assert.equal(completeReset.status, 200);
 
-    // Login with new PIN succeeds immediately
+    // Login with new password succeeds immediately
     const okLogin = await worker.fetch(
       new Request('https://auth.jobsghar.com/api/kaam/login', {
         method: 'POST',
         headers: { Origin: 'https://jobsghar.com', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: '9841234567', pin: '654321' }),
+        body: JSON.stringify({ phone: '9841234567', password: 'KathmanduNew99' }),
       }),
       env
     );

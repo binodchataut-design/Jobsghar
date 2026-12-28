@@ -99,12 +99,12 @@ export function KaamAuthModal({
 
   const heading =
     title ||
-    (lang === 'ne' ? 'JobsGhar काम खाता (SMS + PIN)' : 'JobsGhar Kaam Account');
+    (lang === 'ne' ? 'JobsGhar काम खाता' : 'JobsGhar Kaam Account');
   const sub =
     subtitle ||
     (lang === 'ne'
-      ? 'इमेल वा Google बिना मोबाइल नम्बर र ६ अंकको PIN बाट सुरक्षित लगइन।'
-      : 'Free mobile number & 6-digit PIN sign-in via 1 local SMS — no email needed.');
+      ? 'मोबाइल नम्बर र पासवर्डबाट सुरक्षित लगइन। इमेल चाहिँदैन।'
+      : 'Sign in with your mobile number and password — no email needed.');
 
   return (
     <div

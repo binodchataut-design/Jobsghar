@@ -91,9 +91,11 @@ export function normalizeNepalPhone(raw) {
   return /^9[78]\d{8}$/.test(digits) ? digits : null;
 }
 
-function isValidPin(pin) {
-  const normalized = convertNepaliDigits(String(pin || '').trim());
-  return /^\d{6}$/.test(normalized) ? normalized : null;
+function isValidPassword(password) {
+  if (typeof password !== 'string') return null;
+  if (password.length < 8 || password.length > 128) return null;
+  if (password.trim().length === 0) return null;
+  return password;
 }
 
 function randomCodeChars(length) {
@@ -502,7 +504,7 @@ async function handleRequestCode(request, env, corsHeaders) {
   if (purpose === 'signup' && phoneDoc) {
     return jsonResponse(
       {
-        error: 'This mobile number is already registered. Please sign in or reset your PIN.',
+        error: 'This mobile number is already registered. Please sign in or reset your password.',
         code: 'PHONE_ALREADY_REGISTERED',
       },
       409,
@@ -705,15 +707,15 @@ async function handleCompleteSignup(request, env, corsHeaders) {
 
   const sessionId = String(body.sessionId || '').trim();
   const pollToken = String(body.pollToken || '').trim();
-  const pin = isValidPin(body.pin);
+  const password = isValidPassword(body.password);
   const role = body.role === 'employer' ? 'employer' : body.role === 'employee' ? 'employee' : null;
   const name = String(body.name || '').trim().slice(0, 80);
 
   if (!/^[a-f0-9]{16,64}$/i.test(sessionId) || !/^[a-f0-9]{24,96}$/i.test(pollToken)) {
     return jsonResponse({ error: 'Invalid session credentials.' }, 400, corsHeaders);
   }
-  if (!pin) {
-    return jsonResponse({ error: 'PIN must be exactly 6 digits.' }, 400, corsHeaders);
+  if (!password) {
+    return jsonResponse({ error: 'Password must be at least 8 characters.' }, 400, corsHeaders);
   }
   if (!role) {
     return jsonResponse({ error: 'Role must be employee or employer.' }, 400, corsHeaders);
@@ -741,7 +743,7 @@ async function handleCompleteSignup(request, env, corsHeaders) {
     return jsonResponse({ error: 'Verification session already used.' }, 409, corsHeaders);
   }
   if (session.status !== 'verified') {
-    return jsonResponse({ error: 'SMS verification is not completed yet.' }, 409, corsHeaders);
+    return jsonResponse({ error: 'Verification is not completed yet.' }, 409, corsHeaders);
   }
   if (Number(session.expiresAtMs || 0) <= nowMs) {
     return jsonResponse({ error: 'Verification session expired.' }, 410, corsHeaders);
@@ -774,7 +776,7 @@ async function handleCompleteSignup(request, env, corsHeaders) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         email,
-        password: pin,
+        password,
         returnSecureToken: true,
       }),
     }
@@ -833,13 +835,13 @@ async function handleCompleteReset(request, env, corsHeaders) {
 
   const sessionId = String(body.sessionId || '').trim();
   const pollToken = String(body.pollToken || '').trim();
-  const newPin = isValidPin(body.newPin);
+  const newPassword = isValidPassword(body.newPassword);
 
   if (!/^[a-f0-9]{16,64}$/i.test(sessionId) || !/^[a-f0-9]{24,96}$/i.test(pollToken)) {
     return jsonResponse({ error: 'Invalid session credentials.' }, 400, corsHeaders);
   }
-  if (!newPin) {
-    return jsonResponse({ error: 'New PIN must be exactly 6 digits.' }, 400, corsHeaders);
+  if (!newPassword) {
+    return jsonResponse({ error: 'New password must be at least 8 characters.' }, 400, corsHeaders);
   }
 
   const token = await getServiceAccountAccessToken(env);
@@ -861,7 +863,7 @@ async function handleCompleteReset(request, env, corsHeaders) {
     return jsonResponse({ error: 'Verification session already used.' }, 409, corsHeaders);
   }
   if (session.status !== 'verified') {
-    return jsonResponse({ error: 'SMS verification is not completed yet.' }, 409, corsHeaders);
+    return jsonResponse({ error: 'Verification is not completed yet.' }, 409, corsHeaders);
   }
   if (Number(session.expiresAtMs || 0) <= nowMs) {
     return jsonResponse({ error: 'Verification session expired.' }, 410, corsHeaders);
@@ -889,7 +891,7 @@ async function handleCompleteReset(request, env, corsHeaders) {
       },
       body: JSON.stringify({
         localId: uid,
-        password: newPin,
+        password: newPassword,
       }),
     }
   );
@@ -897,7 +899,7 @@ async function handleCompleteReset(request, env, corsHeaders) {
   if (!updateRes.ok) {
     const errText = await updateRes.text();
     return jsonResponse(
-      { error: `Failed to update PIN (${errText.slice(0, 120)}).` },
+      { error: `Failed to update password (${errText.slice(0, 120)}).` },
       502,
       corsHeaders
     );
@@ -928,7 +930,7 @@ async function handleLogin(request, env, corsHeaders) {
   }
 
   const phone = normalizeNepalPhone(body.phone);
-  const pin = isValidPin(body.pin);
+  const password = isValidPassword(body.password);
   if (!phone) {
     return jsonResponse(
       { error: 'Please enter a valid 10-digit Nepal mobile number (97 or 98).' },
@@ -936,8 +938,8 @@ async function handleLogin(request, env, corsHeaders) {
       corsHeaders
     );
   }
-  if (!pin) {
-    return jsonResponse({ error: 'PIN must be exactly 6 digits.' }, 400, corsHeaders);
+  if (!password) {
+    return jsonResponse({ error: 'Password must be at least 8 characters.' }, 400, corsHeaders);
   }
 
   const token = await getServiceAccountAccessToken(env);
@@ -948,7 +950,7 @@ async function handleLogin(request, env, corsHeaders) {
     const minutesLeft = Math.max(1, Math.ceil((lockedUntilMs - nowMs) / 60_000));
     return jsonResponse(
       {
-        error: `Too many wrong PIN attempts. Locked for ${minutesLeft} minute(s). Use "Forgot PIN?" to reset via SMS.`,
+        error: `Too many wrong password attempts. Locked for ${minutesLeft} minute(s). Use "Forgot password?" to reset.`,
         code: 'LOCKED_OUT',
         lockedUntil: new Date(lockedUntilMs).toISOString(),
         minutesLeft,
@@ -971,7 +973,7 @@ async function handleLogin(request, env, corsHeaders) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         email,
-        password: pin,
+        password,
         returnSecureToken: true,
       }),
     }
@@ -995,7 +997,7 @@ async function handleLogin(request, env, corsHeaders) {
       return jsonResponse(
         {
           error:
-            '5 wrong PIN attempts. Account sign-in is locked for 15 minutes. Use "Forgot PIN?" to reset via SMS.',
+            '5 wrong password attempts. Account sign-in is locked for 15 minutes. Use "Forgot password?" to reset.',
           code: 'LOCKED_OUT',
           remainingAttempts: 0,
           lockedUntil: new Date(nextLockedUntilMs).toISOString(),
@@ -1009,7 +1011,7 @@ async function handleLogin(request, env, corsHeaders) {
     const remainingAttempts = Math.max(0, LOCKOUT_MAX_ATTEMPTS - nextAttempts);
     return jsonResponse(
       {
-        error: `Mobile number or 6-digit PIN is incorrect. ${remainingAttempts} attempt(s) left before 15-min lockout.`,
+        error: `Mobile number or password is incorrect. ${remainingAttempts} attempt(s) left before 15-min lockout.`,
         code: 'INVALID_CREDENTIALS',
         remainingAttempts,
       },
