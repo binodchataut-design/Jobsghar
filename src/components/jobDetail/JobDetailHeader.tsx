@@ -37,6 +37,7 @@ import {
   isSkilledFieldUrgent,
 } from '../../lib/skilledField';
 import { CompanyLogo } from '../CompanyLogo';
+import { PageScene } from '../PageScene';
 import { Icon } from '../ui/icon';
 import { IconPod } from '../ui/icon-pod';
 import { Button, buttonVariants } from '../ui/button';
@@ -251,15 +252,16 @@ export function JobDetailHeader({
 
   return (
     <header
-      className={`relative rounded-2xl glass-card-featured p-6 sm:p-8 ${
+      className={`relative rounded-2xl glass-card-featured p-6 pb-20 sm:p-8 sm:pb-24 print:pb-6 ${
         shareMenuOpen ? 'z-30' : ''
       }`}
     >
-      {/* Ambient radial color pools + soft colour */}
+      {/* Faded home-hero theme, kept in its own band under the content */}
       <div
         aria-hidden="true"
-        className="pointer-events-none select-none absolute inset-0 overflow-hidden rounded-2xl"
+        className="pointer-events-none select-none absolute inset-0 overflow-hidden rounded-2xl opacity-60 print:hidden"
       >
+        <PageScene />
       </div>
 
       <div className="relative z-10 flex flex-col md:flex-row md:items-stretch gap-6 md:gap-7">
