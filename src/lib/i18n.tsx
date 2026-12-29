@@ -547,11 +547,10 @@ export const SITE_COPY = {
       searchSrLabel: 'Search jobs',
       searchPlaceholder: 'Job title, skill or company',
       searchPlaceholders: [
-        'Job title, skill or company',
-        'Banking jobs in Kathmandu',
-        'NGO vacancies in Pokhara',
-        'Lok Sewa notices',
-        'Teaching jobs in Chitwan',
+        'Job title, skill or district',
+        'Banking Kathmandu',
+        'NGO Pokhara',
+        'Teaching Chitwan',
       ],
       weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
       namasteToday: (day: string, month: string, year: string, weekday: string) =>
@@ -2560,10 +2559,6 @@ export const SITE_COPY = {
       searchPlaceholder: 'पद, सीप वा संस्थाको नाम',
       searchPlaceholders: [
         'पद, सीप वा संस्थाको नाम',
-        'काठमाडौंमा बैंकिङ जागिर',
-        'पोखरामा एनजीओ रोजगारी',
-        'लोकसेवा सूचनाहरू',
-        'चितवनमा शिक्षण जागिर',
       ],
       weekdays: ['आइतबार', 'सोमबार', 'मंगलबार', 'बुधबार', 'बिहीबार', 'शुक्रबार', 'शनिबार'],
       namasteToday: (day: string, month: string, year: string, weekday: string) =>

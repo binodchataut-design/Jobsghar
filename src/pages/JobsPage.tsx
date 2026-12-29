@@ -137,14 +137,18 @@ export function JobsPage({
   }, [category, navigate]);
 
   const filteredJobs = useMemo(() => {
-    const queryLower = q.trim().toLowerCase();
+    // Every typed word must appear somewhere; filler words are ignored.
+    const queryWords = q
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((w) => w && !['job', 'jobs', 'in', 'vacancy', 'vacancies'].includes(w));
     return jobs
       .filter((job) => {
         if (isSkilledFieldJob(job)) return false;
-        if (queryLower) {
+        if (queryWords.length > 0) {
           const hay =
             `${job.title} ${job.company} ${job.category} ${job.location} ${formatJobLocation(job.location)} ${job.description || ''}`.toLowerCase();
-          if (!hay.includes(queryLower)) return false;
+          if (!queryWords.every((w) => hay.includes(w))) return false;
         }
         if (category && job.category !== category) return false;
         if (location && job.location.toLowerCase() !== location.toLowerCase()) return false;

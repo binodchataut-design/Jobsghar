@@ -25,7 +25,7 @@ import type {
   SiteSettings,
   Tender,
 } from '../types/portal';
-import { NEPAL_DISTRICTS, TENDER_SECTORS } from '../types/portal';
+import { TENDER_SECTORS } from '../types/portal';
 import { DEFAULT_SITE_SETTINGS, mergeSiteSettings } from '../lib/siteDefaults';
 import { Link, useRouter } from '../lib/router';
 import { IconPod } from '../components/ui/icon-pod';
@@ -212,7 +212,6 @@ export function HomePage({
   const { navigate } = useRouter();
   const { lang } = useSiteLanguage();
   const [keyword, setKeyword] = useState('');
-  const [district, setDistrict] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
 
   const settings = mergeSiteSettings(siteSettings);
@@ -240,7 +239,7 @@ export function HomePage({
 
   useEffect(() => {
     const phrases = copy.searchPlaceholders;
-    if (searchFocused || keyword.length > 0 || reducedMotion) {
+    if (phrases.length < 2 || searchFocused || keyword.length > 0 || reducedMotion) {
       setTypedPlaceholder(phrases[0]);
       return;
     }
@@ -281,7 +280,6 @@ export function HomePage({
     e.preventDefault();
     const params = new URLSearchParams();
     if (keyword.trim()) params.set('q', keyword.trim());
-    if (district) params.set('location', district);
     const qs = params.toString();
     navigate(qs ? `/jobs?${qs}` : '/jobs');
   };
@@ -1241,51 +1239,11 @@ export function HomePage({
       <section className="relative overflow-hidden">
         <HeroScene />
 
-        <div className="relative z-10 max-w-[980px] mx-auto px-4 sm:px-6 pt-6 sm:pt-9 pb-32 sm:pb-10 text-center">
-          {/* 1) Date greeting pill (clean white surface, zero backdrop-filter) */}
-          <div
-            className={`mb-2.5 sm:mb-3 flex justify-center ${
-              shouldAnimateHero && !reducedMotion ? 'hero-stagger-item hero-delay-0' : ''
-            }`}
-          >
-            <p
-              lang={lang === 'ne' ? 'ne' : undefined}
-              className="bg-surface border border-primary-line shadow-2xs inline-flex items-center justify-center gap-1.5 h-[26px] sm:h-[28px] px-2.5 sm:px-3 rounded-full text-[12px] sm:text-[12.5px] font-medium text-navy leading-[1.4] tracking-normal whitespace-nowrap max-w-full"
-            >
-              <Icon icon={Calendar} size="xs" tone="amber" />
-              {heroDateParts.prefix ? (
-                <span className="truncate">
-                  {heroDateParts.prefix.includes('·') ? (
-                    <>
-                      <span className="font-semibold text-navy">
-                        {heroDateParts.prefix.split('·')[0].trim()}
-                      </span>
-                      <span aria-hidden="true" className="text-accent font-bold mx-1">
-                        ·
-                      </span>
-                      <span className="text-ink/80">
-                        {heroDateParts.prefix.split('·').slice(1).join('·').trim()}
-                      </span>
-                    </>
-                  ) : (
-                    heroDateParts.prefix
-                  )}
-                  {heroDateParts.weekdaySuffix && (
-                    <span className="hidden sm:inline text-muted">
-                      {heroDateParts.weekdaySuffix}
-                    </span>
-                  )}
-                </span>
-              ) : (
-                <span>{'\u00A0'}</span>
-              )}
-            </p>
-          </div>
-
+        <div className="relative z-10 max-w-[980px] mx-auto px-4 sm:px-6 pt-8 sm:pt-12 pb-32 sm:pb-16 text-center">
           {/* 2) Headline (immediately visible for LCP) */}
           <h1
             lang={getNepaliLangAttr(heroHeadlineText, lang)}
-            className={`mb-4 mx-auto max-w-[900px] text-balance font-hero font-bold text-[clamp(2rem,4.6vw,3.5rem)] text-navy ${
+            className={`mb-6 sm:mb-8 mx-auto max-w-[900px] text-balance font-hero font-bold text-[clamp(2rem,4.6vw,3.5rem)] text-navy ${
               lang === 'ne'
                 ? 'tracking-normal! leading-[1.35]!'
                 : 'tracking-[-0.01em] leading-[1.15]'
@@ -1297,11 +1255,11 @@ export function HomePage({
           {/* 3) Compact Search Capsule */}
           <form
             onSubmit={handleSearch}
-            className={`glass mx-auto mb-3.5 w-full max-w-[560px] rounded-full p-1 flex flex-row items-center gap-1 text-left transition-all h-[48px] ${
+            className={`glass mx-auto mb-3 w-full max-w-[520px] rounded-full p-1 flex flex-row items-center gap-1 text-left transition-all h-[44px] ${
               shouldAnimateHero && !reducedMotion ? 'hero-stagger-item hero-delay-2' : ''
             }`}
           >
-            <div className="flex-1 min-w-0 flex items-center gap-2 pl-3 pr-1 h-[40px]">
+            <div className="flex-1 min-w-0 flex items-center gap-2 pl-3 pr-1 h-[36px]">
               <label htmlFor="hero-job-keyword" className="sr-only">
                 {copy.searchSrLabel}
               </label>
@@ -1314,30 +1272,8 @@ export function HomePage({
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => setSearchFocused(false)}
                 placeholder={typedPlaceholder}
-                className="w-full min-w-0 h-[40px] bg-transparent text-[14px] text-ink placeholder:text-muted focus:outline-none"
+                className="w-full min-w-0 h-[36px] bg-transparent text-[14px] text-ink placeholder:text-muted focus:outline-none"
               />
-            </div>
-
-            <div className="w-[116px] sm:w-36 shrink-0 min-w-0 flex items-center gap-1 px-1.5 sm:px-2 h-[40px] rounded-full bg-primary-soft/80 hover:bg-primary-tint transition-colors">
-              <label htmlFor="hero-job-district" className="sr-only">
-                {copy.allNepal}
-              </label>
-              <Icon icon={MapPin} size="sm" tone="cyan" />
-              <select
-                id="hero-job-district"
-                value={district}
-                onChange={(e) => setDistrict(e.target.value)}
-                className="w-full min-w-0 h-[40px] bg-transparent text-[12.5px] sm:text-[13.5px] font-medium text-navy focus:outline-none cursor-pointer"
-              >
-                <option value="" className="bg-surface text-ink">
-                  {copy.allNepal}
-                </option>
-                {NEPAL_DISTRICTS.map((d) => (
-                  <option key={d} value={d} className="bg-surface text-ink">
-                    {translateLocation(d, lang)}
-                  </option>
-                ))}
-              </select>
             </div>
 
             <button
@@ -1345,7 +1281,7 @@ export function HomePage({
               className={buttonVariants({
                 variant: 'finish',
                 size: 'capsule',
-                className: 'group shrink-0 h-[40px]! min-h-0! w-[40px]! sm:w-auto! px-0! sm:px-4! rounded-full!',
+                className: 'group shrink-0 h-[36px]! min-h-0! w-[36px]! sm:w-auto! px-0! sm:px-4! rounded-full!',
               })}
             >
               <span className="sr-only sm:not-sr-only">{copy.searchButton}</span>
@@ -1357,50 +1293,40 @@ export function HomePage({
             </button>
           </form>
 
-          {/* 4) Hero Stats Strip */}
+          {/* 4) One quiet line: live counts and today's date */}
           <div
-            className={`w-fit max-w-full mx-auto px-2 py-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:gap-x-5 ${
+            className={`flex flex-wrap items-center justify-center gap-x-3 text-xs text-muted ${
               shouldAnimateHero && !reducedMotion ? 'hero-stagger-item hero-delay-3' : ''
             }`}
           >
-            {heroStats.map((stat, idx) => {
+            {heroStats.map((stat) => {
+              const shortLabel = {
+                jobs: lang === 'ne' ? 'रोजगारी' : 'jobs',
+                tenders: lang === 'ne' ? 'व्यवसाय' : 'business',
+                districts: lang === 'ne' ? 'जिल्ला' : 'districts',
+              }[stat.key];
               const inner = (
                 <>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Icon icon={stat.Icon} size="xs" tone={stat.tone} />
-                    <span className="font-heading font-bold text-sm sm:text-[14.5px] leading-none text-navy tabular-nums">
-                      <CountUpNumber target={stat.numericValue} lang={lang} />
-                    </span>
-                  </span>
-                  <span className="text-xs text-muted leading-tight sm:whitespace-nowrap">
-                    {stat.label}
-                  </span>
+                  <span className="font-bold text-navy tabular-nums">
+                    <CountUpNumber target={stat.numericValue} lang={lang} />
+                  </span>{' '}
+                  {shortLabel}
                 </>
               );
-
-              return (
-                <React.Fragment key={stat.key}>
-                  {idx > 0 && (
-                    <span
-                      aria-hidden="true"
-                      className="hidden sm:block h-3.5 w-px bg-primary-line shrink-0"
-                    />
-                  )}
-                  {stat.to ? (
-                    <Link
-                      to={stat.to}
-                      className="inline-flex items-center gap-1.5 min-h-[32px] hover:underline underline-offset-2"
-                    >
-                      {inner}
-                    </Link>
-                  ) : (
-                    <div className="inline-flex items-center gap-1.5 min-h-[32px]">
-                      {inner}
-                    </div>
-                  )}
-                </React.Fragment>
+              return stat.to ? (
+                <Link key={stat.key} to={stat.to} className="inline-flex items-center gap-1 min-h-[28px] hover:underline underline-offset-2">
+                  {inner}
+                </Link>
+              ) : (
+                <span key={stat.key} className="inline-flex items-center gap-1 min-h-[28px]">{inner}</span>
               );
             })}
+            {heroDateParts.prefix && (
+              <span lang={lang === 'ne' ? 'ne' : undefined} className="inline-flex items-center gap-1 min-h-[28px]">
+                <Icon icon={Calendar} size="xs" tone="amber" />
+                {heroDateParts.prefix.split('·').pop()?.replace(/^\s*(Today is|आज)\s*/, '').trim()}
+              </span>
+            )}
           </div>
         </div>
       </section>
