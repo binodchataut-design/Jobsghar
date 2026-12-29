@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import {
   buildSmsVerificationUri,
+  formatKaamAuthError,
+  KaamAuthError,
   kaamLoginEmail,
   kaamPhoneFromLoginEmail,
   maskKaamPhone,
@@ -48,6 +50,38 @@ describe('kaamAuth client helpers', () => {
     assert.equal(
       buildSmsVerificationUri('9800000000', 'JG-4K9P2M'),
       'sms:+9779800000000?&body=JG-4K9P2M'
+    );
+  });
+
+  it('hides technical errors like VITE_KAAM_WORKER_URL and returns Nepali errors on Nepali screens', () => {
+    const cfgErr = new KaamAuthError('VITE_KAAM_WORKER_URL is not configured', {
+      code: 'CONFIG_MISSING',
+    });
+    const enMsg = formatKaamAuthError(cfgErr, 'en');
+    const neMsg = formatKaamAuthError(cfgErr, 'ne');
+    assert.equal(enMsg, 'Login is not available yet. Please try again soon.');
+    assert.ok(!enMsg.includes('VITE_KAAM_WORKER_URL'));
+    assert.ok(!neMsg.includes('VITE_KAAM_WORKER_URL'));
+    assert.match(neMsg, /[\u0900-\u097F]/);
+
+    const credErr = new KaamAuthError('Mobile number or password is incorrect.', {
+      code: 'INVALID_CREDENTIALS',
+      remainingAttempts: 3,
+    });
+    assert.match(formatKaamAuthError(credErr, 'ne'), /३|3/);
+    assert.match(formatKaamAuthError(credErr, 'ne'), /[\u0900-\u097F]/);
+
+    const lockErr = new KaamAuthError('Locked', { code: 'LOCKED_OUT', minutesLeft: 12 });
+    assert.match(formatKaamAuthError(lockErr, 'ne'), /12/);
+    assert.match(formatKaamAuthError(lockErr, 'ne'), /[\u0900-\u097F]/);
+
+    const rawEnglishErr = new Error('Some backend error');
+    assert.equal(
+      formatKaamAuthError(rawEnglishErr, 'ne', {
+        ne: 'लगइन हुन सकेन।',
+        en: 'Sign in failed.',
+      }),
+      'लगइन हुन सकेन।'
     );
   });
 });

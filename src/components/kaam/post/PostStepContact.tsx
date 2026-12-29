@@ -182,7 +182,7 @@ export function PostStepContact({
         </p>
       </div>
 
-      {/* Reverse SMS + 6-digit PIN verification note for signed-out employers */}
+      {/* WhatsApp + password verification note for signed-out employers */}
       {!isSignedIn && (
         <div className="pt-3 border-t border-primary-line">
           <div className="rounded-2xl border border-primary-line bg-primary-soft p-4 space-y-2.5">
@@ -197,13 +197,13 @@ export function PostStepContact({
               <div className="space-y-1 min-w-0">
                 <h3 className="font-heading text-sm sm:text-base font-bold text-primary-text leading-[1.4]">
                   {lang === 'ne'
-                    ? '१ स्थानीय SMS बाट मोबाइल प्रमाणित र ६ अंकको PIN'
-                    : 'Verify mobile via 1 local SMS & set 6-digit PIN'}
+                    ? 'WhatsApp बाट मोबाइल प्रमाणित र पासवर्ड'
+                    : 'Verify WhatsApp & set password'}
                 </h3>
                 <p className="text-xs sm:text-sm text-muted leading-[1.5]">
                   {lang === 'ne'
-                    ? '"जागिर पोस्ट गर्नुहोस्" थिच्दा पपअपमा १ स्थानीय SMS बाट तपाईंको नम्बर प्रमाणित हुन्छ र पछि काम व्यवस्थापन गर्न ६ अंकको PIN सेट गर्न सकिन्छ।'
-                    : 'Clicking "Post Job" opens quick verification: send 1 local SMS to confirm your number and set a 6-digit PIN for managing your jobs later.'}
+                    ? '"जागिर पोस्ट गर्नुहोस्" थिच्दा पपअपमा WhatsApp बाट तपाईंको नम्बर प्रमाणित हुन्छ र पछि काम व्यवस्थापन गर्न पासवर्ड सेट गर्न सकिन्छ।'
+                    : 'Clicking "Post Job" opens quick verification: confirm your number on WhatsApp and set a password to manage your jobs later.'}
                 </p>
               </div>
             </div>
@@ -216,8 +216,8 @@ export function PostStepContact({
                   className="text-xs sm:text-sm"
                 >
                   {lang === 'ne'
-                    ? 'पहिले नै Kaam खाता छ? ६ अंकको PIN ले साइन इन गर्नुहोस्'
-                    : 'Already have a Kaam account? Sign in with your 6-digit PIN'}
+                    ? 'पहिले नै Kaam खाता छ? पासवर्डले साइन इन गर्नुहोस्'
+                    : 'Already have a Kaam account? Sign in with your password'}
                 </Button>
               </div>
             )}

@@ -65,6 +65,112 @@ export class KaamAuthError extends Error {
   }
 }
 
+export function formatKaamAuthError(
+  err: unknown,
+  lang: 'en' | 'ne',
+  fallback?: { en: string; ne: string }
+): string {
+  const code =
+    err && typeof err === 'object' && 'code' in err && typeof (err as { code?: unknown }).code === 'string'
+      ? (err as { code: string }).code
+      : '';
+  const rawMessage = err instanceof Error ? err.message : '';
+
+  if (
+    code === 'CONFIG_MISSING' ||
+    /VITE_KAAM_WORKER_URL|not configured/i.test(rawMessage)
+  ) {
+    return lang === 'ne'
+      ? 'लगइन अझै उपलब्ध छैन। कृपया केही समयपछि फेरि प्रयास गर्नुहोस्।'
+      : 'Login is not available yet. Please try again soon.';
+  }
+
+  if (code === 'NETWORK_ERROR' || code === 'auth/network-request-failed') {
+    return lang === 'ne'
+      ? 'इन्टरनेट जडानमा समस्या भयो। कृपया फेरि प्रयास गर्नुहोस्।'
+      : 'Network error. Please check your connection and try again.';
+  }
+
+  if (code === 'INVALID_PHONE') {
+    return lang === 'ne'
+      ? '९७ वा ९८ बाट सुरु हुने १० अंकको मोबाइल नम्बर हाल्नुहोस्।'
+      : 'Please enter a valid 10-digit Nepal mobile number (97 or 98).';
+  }
+
+  if (code === 'INVALID_PASSWORD') {
+    return lang === 'ne'
+      ? 'पासवर्ड कम्तिमा ८ अक्षर वा अंकको हुनुपर्छ।'
+      : 'Password must be at least 8 characters.';
+  }
+
+  if (code === 'PHONE_ALREADY_REGISTERED') {
+    return lang === 'ne'
+      ? 'यो नम्बर पहिले नै दर्ता छ। कृपया लगइन गर्नुहोस् वा पासवर्ड रिसेट गर्नुहोस्।'
+      : 'This mobile number is already registered. Please log in or reset your password.';
+  }
+
+  if (code === 'ACCOUNT_NOT_FOUND') {
+    return lang === 'ne'
+      ? 'यो मोबाइल नम्बरको खाता भेटिएन।'
+      : 'No account found for this mobile number.';
+  }
+
+  if (code === 'LOCKED_OUT') {
+    const mins =
+      err instanceof KaamAuthError && typeof err.minutesLeft === 'number' && err.minutesLeft > 0
+        ? err.minutesLeft
+        : 15;
+    return lang === 'ne'
+      ? `धेरै पटक गलत पासवर्ड हालियो। ${mins} मिनेटपछि फेरि प्रयास गर्नुहोस् वा पासवर्ड रिसेट गर्नुहोस्।`
+      : `Too many wrong password attempts. Please wait ${mins} minute(s) or use "Forgot Password".`;
+  }
+
+  if (
+    code === 'INVALID_CREDENTIALS' ||
+    code === 'auth/invalid-credential' ||
+    code === 'auth/wrong-password' ||
+    code === 'auth/user-not-found'
+  ) {
+    const rem =
+      err instanceof KaamAuthError && typeof err.remainingAttempts === 'number'
+        ? err.remainingAttempts
+        : undefined;
+    if (lang === 'ne') {
+      return typeof rem === 'number'
+        ? `मोबाइल नम्बर वा पासवर्ड मिलेन। अब ${rem} प्रयास बाँकी छ।`
+        : 'मोबाइल नम्बर वा पासवर्ड मिलेन।';
+    }
+    return typeof rem === 'number'
+      ? `Mobile number or password is incorrect. ${rem} attempt(s) left.`
+      : 'Mobile number or password is incorrect.';
+  }
+
+  if (code === 'RATE_LIMITED' || code === 'auth/too-many-requests') {
+    return lang === 'ne'
+      ? 'धेरै पटक प्रयास भयो। कृपया केही समयपछि फेरि प्रयास गर्नुहोस्।'
+      : 'Too many attempts. Please wait a bit and try again.';
+  }
+
+  if (code === 'SESSION_NOT_FOUND') {
+    return lang === 'ne'
+      ? 'प्रमाणीकरण समय सकियो। कृपया फेरि सुरु गर्नुहोस्।'
+      : 'Verification session expired. Please start again.';
+  }
+
+  if (lang === 'ne') {
+    if (rawMessage && /[\u0900-\u097F]/.test(rawMessage)) {
+      return rawMessage;
+    }
+    return fallback?.ne || 'माफ गर्नुहोस्, समस्या आयो। कृपया फेरि प्रयास गर्नुहोस्।';
+  }
+
+  if (rawMessage && !/^Firebase:/i.test(rawMessage)) {
+    return rawMessage;
+  }
+
+  return fallback?.en || 'Something went wrong. Please try again.';
+}
+
 export function getKaamWorkerBaseUrl(): string {
   const raw =
     typeof import.meta !== 'undefined' && import.meta.env?.VITE_KAAM_WORKER_URL
@@ -99,7 +205,7 @@ export function assertKaamBackendReady(): { mode: 'worker'; baseUrl: string } | 
     return { mode: 'mock' };
   }
   throw new KaamAuthError(
-    'Kaam SMS authentication service (VITE_KAAM_WORKER_URL) is not configured for production.',
+    'Login is not available yet. Please try again soon.',
     { code: 'CONFIG_MISSING' }
   );
 }

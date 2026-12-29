@@ -17,6 +17,7 @@ import {
 import {
   completeKaamPasswordReset,
   completeKaamSignup,
+  formatKaamAuthError,
   isKaamMockMode,
   isValidKaamPhoneSoft,
   KAAM_PASSWORD_MIN_LENGTH,
@@ -137,11 +138,10 @@ export function KaamAuthPanel({
       onSuccess?.(result);
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : lang === 'ne'
-            ? 'लगइन हुन सकेन। नम्बर र पासवर्ड जाँच गर्नुहोस्।'
-            : 'Sign in failed. Check your mobile number and password.'
+        formatKaamAuthError(err, lang, {
+          ne: 'लगइन हुन सकेन। नम्बर र पासवर्ड जाँच गर्नुहोस्।',
+          en: 'Sign in failed. Check your mobile number and password.',
+        })
       );
     } finally {
       setBusy(false);
@@ -169,13 +169,11 @@ export function KaamAuthPanel({
 
     try {
       normalizeKaamPhone(phone);
-    } catch (err) {
+    } catch {
       setError(
         lang === 'ne'
           ? '९७ वा ९८ बाट सुरु हुने १० अंकको WhatsApp नम्बर हाल्नुहोस्।'
-          : err instanceof Error
-            ? err.message
-            : 'Enter a valid 10-digit WhatsApp number.'
+          : 'Enter a valid 10-digit WhatsApp number.'
       );
       return;
     }
@@ -190,13 +188,11 @@ export function KaamAuthPanel({
 
     try {
       normalizeKaamPhone(phone);
-    } catch (err) {
+    } catch {
       setError(
         lang === 'ne'
           ? '९७ वा ९८ बाट सुरु हुने १० अंकको नम्बर हाल्नुहोस्।'
-          : err instanceof Error
-            ? err.message
-            : 'Enter a valid 10-digit mobile number.'
+          : 'Enter a valid 10-digit mobile number.'
       );
       return;
     }
@@ -241,7 +237,12 @@ export function KaamAuthPanel({
         setResetStep('password');
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Preview verification failed.');
+      setError(
+        formatKaamAuthError(err, lang, {
+          ne: 'प्रमाणीकरण सुरु गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।',
+          en: 'Could not start verification. Please try again.',
+        })
+      );
     } finally {
       setBusy(false);
     }
@@ -298,7 +299,12 @@ export function KaamAuthPanel({
       );
       onSuccess?.(result);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not create account.');
+      setError(
+        formatKaamAuthError(err, lang, {
+          ne: 'खाता खोल्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।',
+          en: 'Could not create account. Please try again.',
+        })
+      );
     } finally {
       setBusy(false);
     }
@@ -353,7 +359,12 @@ export function KaamAuthPanel({
       );
       onSuccess?.(result);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Password reset failed.');
+      setError(
+        formatKaamAuthError(err, lang, {
+          ne: 'पासवर्ड बदल्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।',
+          en: 'Password reset failed. Please try again.',
+        })
+      );
     } finally {
       setBusy(false);
     }

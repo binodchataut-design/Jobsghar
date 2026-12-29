@@ -840,7 +840,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
 
     const resolvedPhone = step3Check.resolvedPhone;
 
-    // Require Reverse SMS + 6-digit PIN employer auth only at publish step if signed out
+    // Require Kaam employer auth only at publish step if signed out
     if (!employerUid) {
       pendingSubmissionRef.current = { resolvedPhone };
       setAuthModalTab('signup');
@@ -888,7 +888,7 @@ export function PostFieldJobPage({ todayAd }: { todayAd: string }) {
             {submittedJob.status === 'pending' && (
               <p lang="ne" className="text-sm sm:text-base text-ink leading-[1.6]">
                 जागिर पाएपछि बन्द गर्न वा परिवर्तन गर्न &apos;मेरो जागिर व्यवस्थापन&apos; मा आफ्नो मोबाइल
-                नम्बर र ६ अंकको PIN ले जानुहोस्।
+                नम्बर र पासवर्डले जानुहोस्।
               </p>
             )}
             <div className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm font-semibold text-primary-text">
