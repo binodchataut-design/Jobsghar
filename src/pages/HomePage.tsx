@@ -1254,7 +1254,7 @@ export function HomePage({
       <section className="relative overflow-hidden">
         <HeroScene />
 
-        <div className="relative z-10 max-w-[980px] mx-auto px-4 sm:px-6 pt-6 sm:pt-9 pb-8 sm:pb-10 text-center">
+        <div className="relative z-10 max-w-[980px] mx-auto px-4 sm:px-6 pt-6 sm:pt-9 pb-32 sm:pb-10 text-center">
           {/* 1) Date greeting pill (clean white surface, zero backdrop-filter) */}
           <div
             className={`mb-2.5 sm:mb-3 flex justify-center ${
@@ -1310,11 +1310,11 @@ export function HomePage({
           {/* 3) Compact Search Capsule */}
           <form
             onSubmit={handleSearch}
-            className={`glass mx-auto mb-3.5 w-full max-w-[660px] rounded-2xl sm:rounded-full p-1.5 flex flex-col sm:flex-row sm:items-center gap-1.5 text-left transition-all sm:h-[52px] ${
+            className={`glass mx-auto mb-3.5 w-full max-w-[560px] rounded-full p-1 flex flex-row items-center gap-1 text-left transition-all h-[48px] ${
               shouldAnimateHero && !reducedMotion ? 'hero-stagger-item hero-delay-2' : ''
             }`}
           >
-            <div className="flex-1 min-w-0 flex items-center gap-2 px-3 min-h-[44px] sm:h-[40px]">
+            <div className="flex-1 min-w-0 flex items-center gap-2 pl-3 pr-1 h-[40px]">
               <label htmlFor="hero-job-keyword" className="sr-only">
                 {copy.searchSrLabel}
               </label>
@@ -1327,11 +1327,11 @@ export function HomePage({
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => setSearchFocused(false)}
                 placeholder={typedPlaceholder}
-                className="w-full min-w-0 min-h-[44px] sm:h-[40px] bg-transparent text-[15px] text-ink placeholder:text-muted focus:outline-none"
+                className="w-full min-w-0 h-[40px] bg-transparent text-[14px] text-ink placeholder:text-muted focus:outline-none"
               />
             </div>
 
-            <div className="sm:w-40 min-w-0 flex items-center gap-1.5 px-2.5 min-h-[44px] sm:h-[40px] rounded-xl sm:rounded-full bg-primary-soft/80 hover:bg-primary-tint transition-colors">
+            <div className="w-[116px] sm:w-36 shrink-0 min-w-0 flex items-center gap-1 px-1.5 sm:px-2 h-[40px] rounded-full bg-primary-soft/80 hover:bg-primary-tint transition-colors">
               <label htmlFor="hero-job-district" className="sr-only">
                 {copy.allNepal}
               </label>
@@ -1340,7 +1340,7 @@ export function HomePage({
                 id="hero-job-district"
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
-                className="w-full min-w-0 min-h-[44px] sm:h-[40px] bg-transparent text-[15px] sm:text-[13.5px] font-medium text-navy focus:outline-none cursor-pointer"
+                className="w-full min-w-0 h-[40px] bg-transparent text-[12.5px] sm:text-[13.5px] font-medium text-navy focus:outline-none cursor-pointer"
               >
                 <option value="" className="bg-surface text-ink">
                   {copy.allNepal}
@@ -1358,10 +1358,10 @@ export function HomePage({
               className={buttonVariants({
                 variant: 'finish',
                 size: 'capsule',
-                className: 'group w-full sm:w-auto shrink-0',
+                className: 'group shrink-0 h-[40px]! min-h-0! w-[40px]! sm:w-auto! px-0! sm:px-4! rounded-full!',
               })}
             >
-              <span>{copy.searchButton}</span>
+              <span className="sr-only sm:not-sr-only">{copy.searchButton}</span>
               <Icon
                 icon={ArrowRight}
                 size="sm"
@@ -1372,7 +1372,7 @@ export function HomePage({
 
           {/* 4) Hero Stats Strip */}
           <div
-            className={`glass w-full sm:w-fit max-w-full mx-auto rounded-2xl sm:rounded-full px-2 sm:px-5 py-2 grid grid-cols-3 divide-x divide-primary-line sm:divide-x-0 sm:inline-flex sm:flex-nowrap sm:items-center sm:justify-center sm:gap-4 md:gap-5 ${
+            className={`w-fit max-w-full mx-auto px-2 py-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:gap-x-5 ${
               shouldAnimateHero && !reducedMotion ? 'hero-stagger-item hero-delay-3' : ''
             }`}
           >
@@ -1402,12 +1402,12 @@ export function HomePage({
                   {stat.to ? (
                     <Link
                       to={stat.to}
-                      className="px-1 sm:px-0 flex flex-col sm:inline-flex sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-center hover:underline underline-offset-2"
+                      className="inline-flex items-center gap-1.5 min-h-[32px] hover:underline underline-offset-2"
                     >
                       {inner}
                     </Link>
                   ) : (
-                    <div className="px-1 sm:px-0 flex flex-col sm:inline-flex sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-center">
+                    <div className="inline-flex items-center gap-1.5 min-h-[32px]">
                       {inner}
                     </div>
                   )}
