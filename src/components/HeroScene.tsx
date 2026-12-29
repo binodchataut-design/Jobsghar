@@ -1,65 +1,97 @@
 /**
- * Home hero background:
- * - Soft off-white base with brand-blue atmospheric tint (dark-mode aware)
- * - Soft layered brand-blue waves, higher on both sides
- * - Large, soft rounded house outline partly cut off at the right edge
- *   (positioned faintly at top-right behind the heading area on phones)
+ * Home hero background: "every lit window is a kind of work".
+ * Himalaya ridge, soft hills, a small village, and a tiered Nepali home
+ * whose windows show trades, with a path leading to its open door.
+ * Decorative only, static, lightweight inline SVG, dark-mode aware.
  */
+const ICONS = {
+  office: 'M-8 -3h16v11H-8z M-3 -3v-4h6v4 M-8 2H8',
+  trade: 'M5 -8a5 5 0 0 0-6 6l-7 7 3 3 7-7a5 5 0 0 0 6-6l-3 3-3-3z',
+  study: 'M-10 -3L0 -8l10 5L0 2z M-6 0v5q6 4 12 0V0 M10 -3v7',
+  health: 'M-3 -8h6v5h5v6H3v5h-6V3h-5v-6h5z',
+  hotel: 'M-8 -3h12v6a6 6 0 0 1-12 0z M4 -2h2a3 3 0 0 1 0 6H3 M-5 -8v2 M0 -8v2',
+};
+
+function Window({ x, y, w, h, icon }: { x: number; y: number; w: number; h: number; icon: keyof typeof ICONS }) {
+  return (
+    <g>
+      <rect x={x - 4} y={y - 4} width={w + 8} height={h + 8} rx="7" className="fill-[#FE8F17]/15 dark:fill-[#FE8F17]/25" />
+      <rect x={x} y={y} width={w} height={h} rx="4" strokeWidth="3" className="fill-[#FFE3B8] stroke-[#1E3A8A] dark:fill-[#FFC46B] dark:stroke-[#93B4F5]" />
+      <path d={ICONS[icon]} transform={`translate(${x + w / 2} ${y + h / 2})`} fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="stroke-[#00015E]" />
+      <path d={`M${x - 5} ${y + h + 4}h${w + 10}`} strokeWidth="3" strokeLinecap="round" className="stroke-[#1E3A8A] dark:stroke-[#93B4F5]" />
+    </g>
+  );
+}
+
+const WALL = 'fill-white stroke-[#B9CBEA] dark:fill-[#17233F] dark:stroke-[#34497A]';
+const ROOF = 'fill-[#2F55B8] dark:fill-[#4C6FC9]';
+const TRIM = 'stroke-[#1E3A8A] dark:stroke-[#93B4F5]';
+
 export function HeroScene() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none select-none absolute inset-0 overflow-hidden bg-gradient-to-b from-[#F8FAFE] via-[#F2F6FC] to-[#F6F8FC] dark:from-[#0B0F1A] dark:via-[#0F172A] dark:to-[#0B0F1A]"
+      className="pointer-events-none select-none absolute inset-0 overflow-hidden bg-gradient-to-b from-[#F8FAFE] via-[#F1F5FD] to-[#E9F0FC] dark:from-[#0B0F1A] dark:via-[#0F172A] dark:to-[#111C36]"
     >
-      {/* Subtle soft brand-blue top-right & bottom-left wash */}
-      <div
-        className="absolute inset-0 opacity-75 dark:opacity-55"
-        style={{
-          background:
-            'radial-gradient(ellipse 65% 55% at 88% 18%, rgba(0, 56, 168, 0.09), transparent 70%), radial-gradient(ellipse 55% 50% at 12% 80%, rgba(47, 115, 191, 0.09), transparent 72%)',
-        }}
-      />
-
-      {/* Soft layered waves, higher at both sides with a gentle dip in the center */}
-      <svg
-        viewBox="0 0 1440 280"
-        preserveAspectRatio="none"
-        className="absolute inset-x-0 bottom-0 w-full h-[180px] sm:h-[240px] md:h-[280px]"
-      >
-        <path
-          d="M0 78 C240 16, 480 184, 760 154 C1020 126, 1240 36, 1440 62 L1440 280 L0 280 Z"
-          className="fill-[#CFE2FA]/75 dark:fill-[#1A2E5A]/60"
-        />
-        <path
-          d="M0 126 C280 76, 540 218, 840 186 C1100 158, 1280 86, 1440 108 L1440 280 L0 280 Z"
-          className="fill-[#DCEBFA]/85 dark:fill-[#132347]/75"
-        />
-        <path
-          d="M0 176 C340 142, 620 244, 940 214 C1170 192, 1320 144, 1440 158 L1440 280 L0 280 Z"
-          className="fill-[#EAF3FC]/95 dark:fill-[#0E172E]/90"
-        />
+      {/* Himalaya and hills */}
+      <svg viewBox="0 0 1440 220" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 w-full h-[110px] sm:h-[190px] lg:h-[230px]">
+        <path d="M0 170L120 112L190 140L300 56L372 116L430 92L540 160L700 132L820 168L930 104L1010 134L1110 40L1196 112L1260 84L1350 138L1440 100V220H0Z" className="fill-[#DCE6FA] dark:fill-[#17264A]" />
+        <path d="M300 56L272 78L290 74L302 86L314 72L331 83Z M1110 40L1079 67L1098 62L1111 76L1124 60L1144 72Z M930 104L909 120L930 115L945 122L958 114Z" className="fill-white dark:fill-[#8FA6D8]" />
+        <path d="M0 178C220 132 420 200 700 176S1180 130 1440 168V220H0Z" className="fill-[#CFDDF7] dark:fill-[#13203F]" />
+        <path d="M0 204C300 178 620 214 900 196S1280 190 1440 202V220H0Z" className="fill-[#BFD1F3] dark:fill-[#0F1A34]" />
       </svg>
 
-      {/* Large, soft rounded house outline partly cut off at the right edge */}
-      <svg
-        viewBox="0 0 360 320"
-        fill="none"
-        className="absolute top-2 -right-10 sm:top-auto sm:-bottom-8 sm:-right-14 md:-right-12 lg:-right-6 w-48 h-44 sm:w-80 sm:h-72 md:w-[400px] md:h-[360px] lg:w-[460px] lg:h-[400px] opacity-[0.075] sm:opacity-[0.11] md:opacity-[0.13] dark:opacity-[0.09] dark:sm:opacity-[0.14]"
-      >
-        <path
-          d="M44 152 L170 46 Q180 38 190 46 L316 152"
-          strokeWidth="28"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="stroke-[#0038A8] dark:stroke-[#60A5FA]"
-        />
-        <path
-          d="M78 134 V266 Q78 282 94 282 H266 Q282 282 282 266 V134"
-          strokeWidth="28"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="stroke-[#2F73BF] dark:stroke-[#3B82F6]"
-        />
+      {/* Small village on the left (large screens) */}
+      <svg viewBox="0 0 320 200" className="hidden lg:block opacity-30 dark:opacity-35 absolute left-4 bottom-0 w-[250px] xl:w-[300px]">
+        <path d="M34 190V118L20 190Z M34 96L8 152H60Z M34 122L4 182H64Z" className="fill-[#7E9BDA] dark:fill-[#2C427A]" />
+        <path d="M76 190v-58h78v58z" strokeWidth="2" className={WALL} />
+        <path d="M62 136l53-40 53 40z" className={ROOF} />
+        <Window x={90} y={148} w={24} h={22} icon="health" />
+        <path d="M128 190v-32q10-10 20 0v32z" className="fill-[#1E3A8A] dark:fill-[#93B4F5]" />
+        <path d="M184 190v-44h62v44z" strokeWidth="2" className={WALL} />
+        <path d="M172 150l43-30 43 30z" className="fill-[#FE8F17]" />
+        <Window x={203} y={158} w={24} h={20} icon="hotel" />
+        <path d="M262 190v-22" strokeWidth="4" className={TRIM} />
+        <circle cx="262" cy="160" r="17" className="fill-[#7E9BDA] dark:fill-[#2C427A]" />
+      </svg>
+
+      {/* The Ghar: tiered Nepali home with a path to the open door */}
+      <svg viewBox="0 0 420 330" className="absolute opacity-40 dark:opacity-40 right-0 sm:right-2 lg:right-6 bottom-0 w-[150px] sm:w-[220px] md:w-[270px] lg:w-[330px] xl:w-[390px]">
+        {/* path */}
+        <path d="M2 324C70 292 150 336 222 308" fill="none" strokeWidth="6" strokeLinecap="round" strokeDasharray="2 16" className="stroke-[#FE8F17]" />
+        {/* lower storey */}
+        <path d="M92 310V188H348V310Z" strokeWidth="2" className={WALL} />
+        {/* upper storey */}
+        <path d="M132 152V98H308V152Z" strokeWidth="2" className={WALL} />
+        {/* carved roof struts */}
+        <path d="M132 104l-16 -4M308 104l16 -4M92 196l-20 -5M348 196l20 -5" strokeWidth="4" strokeLinecap="round" className={TRIM} />
+        {/* lower roof */}
+        <path d="M56 194L104 148H336L384 194Z" className={ROOF} />
+        <path d="M56 194H384" strokeWidth="6" strokeLinecap="round" className={TRIM} />
+        <path d="M122 154L96 188M168 154L154 188M220 154V188M272 154L286 188M318 154L344 188" strokeWidth="2" className="stroke-white/35" />
+        {/* upper roof and gajur */}
+        <path d="M102 102L220 38L338 102Z" className={ROOF} />
+        <path d="M102 102H338" strokeWidth="6" strokeLinecap="round" className={TRIM} />
+        <path d="M220 38V14" strokeWidth="4" strokeLinecap="round" className="stroke-[#FE8F17]" />
+        <circle cx="220" cy="28" r="7" className="fill-[#FE8F17]" />
+        <Window x={150} y={110} w={32} h={32} icon="study" />
+        <Window x={204} y={110} w={32} h={32} icon="office" />
+        <Window x={258} y={110} w={32} h={32} icon="trade" />
+        <Window x={110} y={218} w={46} h={44} icon="health" />
+        <Window x={284} y={218} w={46} h={44} icon="hotel" />
+        {/* open door with warm light */}
+        <path d="M188 310V240a32 32 0 0 1 64 0v70Z" strokeWidth="4" className={`fill-[#FFB454] ${TRIM}`} />
+        <path d="M188 310V240a32 32 0 0 1 24-31v110Z" className="fill-[#1E3A8A] dark:fill-[#93B4F5]" />
+        <circle cx="205" cy="270" r="3" className="fill-[#FE8F17]" />
+        {/* marigold garland */}
+        {[[176,205],[187,213],[198,219],[209,222],[220,223],[231,222],[242,219],[253,213],[264,205]].map(([cx, cy]) => (
+          <circle key={cx} cx={cx} cy={cy} r="6" className="fill-[#FE8F17] stroke-[#FFD08A]" strokeWidth="2" />
+        ))}
+        {/* flower pots and ground */}
+        <path d="M166 310l3 -15h12l3 15zM256 310l3 -15h12l3 15z" className="fill-[#FE8F17]" />
+        <circle cx="175" cy="291" r="8" className="fill-[#5B7FD0]" />
+        <circle cx="265" cy="291" r="8" className="fill-[#5B7FD0]" />
+        <path d="M64 310H390" strokeWidth="5" strokeLinecap="round" className={TRIM} />
       </svg>
     </div>
   );
