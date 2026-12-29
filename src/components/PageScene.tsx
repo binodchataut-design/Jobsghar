@@ -1,3 +1,5 @@
+import { Ghar, Mountains } from './HeroScene';
+
 /**
  * Small page illustration that echoes the home hero: Himalaya ridge and a
  * tiered Nepali home. Decorative only. Solid shapes, so nothing shows through.
@@ -12,16 +14,25 @@ export function PageScene({
   house?: boolean;
   className?: string;
 }) {
-  const far = onDark ? 'fill-white/50' : 'fill-[#E3EBFB] dark:fill-[#17264A]';
-  const near = onDark ? 'fill-white/70' : 'fill-[#D5E1F8] dark:fill-[#13203F]';
-  const roof = onDark ? 'fill-white' : 'fill-[#B6C8EF] dark:fill-[#2A3C6B]';
-  const wall = onDark ? 'fill-white' : 'fill-[#F7F9FE] dark:fill-[#1B2949]';
-  const lit = onDark ? 'fill-[#FE8F17]' : 'fill-[#FBDDB2] dark:fill-[#8A6440]';
+  const far = 'fill-white/50';
+  const near = 'fill-white/70';
+  const roof = 'fill-white';
+  const wall = 'fill-white';
+  const lit = 'fill-[#FE8F17]';
+
+  if (!onDark) {
+    return (
+      <div aria-hidden="true" className={`pointer-events-none select-none absolute inset-0 overflow-hidden ${className}`}>
+        <Mountains className="absolute inset-x-0 bottom-0 w-full h-14 sm:h-20" />
+        {house && <Ghar className="absolute right-1 sm:right-6 bottom-0 w-[96px] sm:w-[124px]" />}
+      </div>
+    );
+  }
 
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none select-none absolute inset-x-0 bottom-0 h-12 sm:h-20 ${onDark ? 'opacity-20' : ''} ${className}`}
+      className={`pointer-events-none select-none absolute inset-x-0 bottom-0 h-12 sm:h-20 opacity-20 ${className}`}
     >
       <svg viewBox="0 0 1200 80" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 w-full h-3/4">
         <path d="M0 80V58L130 32L250 52L400 18L540 48L690 26L850 54L990 16L1110 44L1200 30V80Z" className={far} />

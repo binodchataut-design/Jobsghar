@@ -27,36 +27,20 @@ const WALL = 'fill-[#F7F9FE] stroke-[#CBD7F2] dark:fill-[#17233F] dark:stroke-[#
 const ROOF = 'fill-[#B6C8EF] dark:fill-[#2A3C6B]';
 const TRIM = 'stroke-[#A2B6E4] dark:stroke-[#3D5287]';
 
-export function HeroScene() {
+export function Mountains({ className }: { className: string }) {
   return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none select-none absolute inset-0 overflow-hidden bg-gradient-to-b from-[#F8FAFE] via-[#F1F5FD] to-[#E9F0FC] dark:from-[#0B0F1A] dark:via-[#0F172A] dark:to-[#111C36]"
-    >
-      {/* Himalaya and hills */}
-      <svg viewBox="0 0 1440 220" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 w-full h-[110px] sm:h-[190px] lg:h-[230px]">
+    <svg viewBox="0 0 1440 220" preserveAspectRatio="none" className={className}>
         <path d="M0 170L120 112L190 140L300 56L372 116L430 92L540 160L700 132L820 168L930 104L1010 134L1110 40L1196 112L1260 84L1350 138L1440 100V220H0Z" className="fill-[#DCE6FA] dark:fill-[#17264A]" />
         <path d="M300 56L272 78L290 74L302 86L314 72L331 83Z M1110 40L1079 67L1098 62L1111 76L1124 60L1144 72Z M930 104L909 120L930 115L945 122L958 114Z" className="fill-white dark:fill-[#8FA6D8]" />
         <path d="M0 178C220 132 420 200 700 176S1180 130 1440 168V220H0Z" className="fill-[#CFDDF7] dark:fill-[#13203F]" />
         <path d="M0 204C300 178 620 214 900 196S1280 190 1440 202V220H0Z" className="fill-[#BFD1F3] dark:fill-[#0F1A34]" />
       </svg>
+  );
+}
 
-      {/* Small village on the left (large screens) */}
-      <svg viewBox="0 0 320 200" className="hidden lg:block absolute left-4 bottom-0 w-[250px] xl:w-[300px]">
-        <path d="M34 190V118L20 190Z M34 96L8 152H60Z M34 122L4 182H64Z" className="fill-[#B0C3EC] dark:fill-[#243660]" />
-        <path d="M76 190v-58h78v58z" strokeWidth="2" className={WALL} />
-        <path d="M62 136l53-40 53 40z" className={ROOF} />
-        <Window x={90} y={148} w={24} h={22} icon="health" />
-        <path d="M128 190v-32q10-10 20 0v32z" className="fill-[#A2B6E4] dark:fill-[#3D5287]" />
-        <path d="M184 190v-44h62v44z" strokeWidth="2" className={WALL} />
-        <path d="M172 150l43-30 43 30z" className="fill-[#F9CB94] dark:fill-[#8A6440]" />
-        <Window x={203} y={158} w={24} h={20} icon="hotel" />
-        <path d="M262 190v-22" strokeWidth="4" className={TRIM} />
-        <circle cx="262" cy="160" r="17" className="fill-[#B0C3EC] dark:fill-[#243660]" />
-      </svg>
-
-      {/* The Ghar: tiered Nepali home with a path to the open door */}
-      <svg viewBox="0 0 420 330" className="absolute right-0 sm:right-2 lg:right-6 bottom-0 w-[150px] sm:w-[220px] md:w-[270px] lg:w-[330px] xl:w-[390px]">
+export function Ghar({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 420 330" className={className}>
         {/* path */}
         <path d="M2 324C70 292 150 336 222 308" fill="none" strokeWidth="6" strokeLinecap="round" strokeDasharray="2 16" className="stroke-[#F9CB94] dark:stroke-[#8A6440]" />
         {/* lower storey */}
@@ -93,6 +77,32 @@ export function HeroScene() {
         <circle cx="265" cy="291" r="8" className="fill-[#B0C3EC] dark:fill-[#2A3C6B]" />
         <path d="M64 310H390" strokeWidth="5" strokeLinecap="round" className={TRIM} />
       </svg>
+  );
+}
+
+export function HeroScene() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none select-none absolute inset-0 overflow-hidden bg-gradient-to-b from-[#F8FAFE] via-[#F1F5FD] to-[#E9F0FC] dark:from-[#0B0F1A] dark:via-[#0F172A] dark:to-[#111C36]"
+    >
+      <Mountains className="absolute inset-x-0 bottom-0 w-full h-[110px] sm:h-[190px] lg:h-[230px]" />
+
+      {/* Small village on the left (large screens) */}
+      <svg viewBox="0 0 320 200" className="hidden lg:block absolute left-4 bottom-0 w-[250px] xl:w-[300px]">
+        <path d="M34 190V118L20 190Z M34 96L8 152H60Z M34 122L4 182H64Z" className="fill-[#B0C3EC] dark:fill-[#243660]" />
+        <path d="M76 190v-58h78v58z" strokeWidth="2" className={WALL} />
+        <path d="M62 136l53-40 53 40z" className={ROOF} />
+        <Window x={90} y={148} w={24} h={22} icon="health" />
+        <path d="M128 190v-32q10-10 20 0v32z" className="fill-[#A2B6E4] dark:fill-[#3D5287]" />
+        <path d="M184 190v-44h62v44z" strokeWidth="2" className={WALL} />
+        <path d="M172 150l43-30 43 30z" className="fill-[#F9CB94] dark:fill-[#8A6440]" />
+        <Window x={203} y={158} w={24} h={20} icon="hotel" />
+        <path d="M262 190v-22" strokeWidth="4" className={TRIM} />
+        <circle cx="262" cy="160" r="17" className="fill-[#B0C3EC] dark:fill-[#243660]" />
+      </svg>
+
+      <Ghar className="absolute right-0 sm:right-2 lg:right-6 bottom-0 w-[150px] sm:w-[220px] md:w-[270px] lg:w-[330px] xl:w-[390px]" />
     </div>
   );
 }

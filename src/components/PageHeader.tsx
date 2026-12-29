@@ -40,8 +40,8 @@ export function PageHeader({
 
   return (
     <header
-      className={`relative overflow-hidden rounded-2xl glass-card ${
-        compact ? 'p-4 sm:px-7 sm:py-5' : 'p-5 sm:p-8'
+      className={`relative overflow-hidden rounded-2xl border border-primary-line bg-gradient-to-b from-[#F8FAFE] to-[#EEF3FD] dark:from-[#0F172A] dark:to-[#111C36] ${
+        compact ? 'px-4 pt-4 pb-14 sm:px-7 sm:pt-5 sm:pb-16' : 'px-5 pt-5 pb-20 sm:px-8 sm:pt-8 sm:pb-28'
       } ${className}`}
     >
       <PageScene house={!illustration} />

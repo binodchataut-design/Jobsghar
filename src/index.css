@@ -189,10 +189,7 @@ html.dark {
     pointer-events: none;
     z-index: -1;
     background-color: var(--color-canvas);
-    background-image:
-      radial-gradient(58% 48% at 50% 14%, var(--atmo-navy) 0%, transparent 72%),
-      radial-gradient(52% 46% at 30% 34%, var(--atmo-blue) 0%, transparent 72%),
-      radial-gradient(40% 36% at 66% 42%, var(--atmo-orange) 0%, transparent 70%);
+    background-image: linear-gradient(to bottom, var(--color-primary-soft), var(--color-canvas) 60%);
     -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
     mask-image: linear-gradient(to bottom, #000 70%, transparent);
   }

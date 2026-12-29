@@ -391,13 +391,6 @@ export function Footer({
           </div>
         </div>
 
-        {/* Architectural ghost watermark clipped cleanly along bottom edge */}
-        <div
-          aria-hidden="true"
-          className="font-hero font-bold tracking-[0.14em] text-white/[0.028] select-none pointer-events-none leading-none text-center text-[clamp(3.25rem,11vw,7.5rem)] -mb-3 sm:-mb-5"
-        >
-          JOBSGHAR
-        </div>
       </div>
     </footer>
   );

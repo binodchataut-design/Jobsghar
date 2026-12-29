@@ -28,7 +28,7 @@ export function BlogDetailHero({
   const catLabel = translateBlogCategory(post.category, lang);
 
   return (
-    <header className="relative overflow-hidden rounded-2xl glass-card p-5 sm:p-8 lg:p-10">
+    <header className="relative overflow-hidden rounded-2xl border border-primary-line bg-gradient-to-b from-[#F8FAFE] to-[#EEF3FD] dark:from-[#0F172A] dark:to-[#111C36] px-5 pt-5 pb-20 sm:px-8 sm:pt-8 sm:pb-28 lg:px-10 lg:pt-10">
 
       <PageScene />
 
