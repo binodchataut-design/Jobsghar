@@ -111,7 +111,7 @@ export function Footer({
       className="mt-12 px-3 sm:px-6 lg:px-8 pt-6 pb-4 sm:pb-6 print:hidden"
     >
       <div className="max-w-7xl mx-auto relative overflow-hidden rounded-[28px] sm:rounded-[32px] bg-[#1F2536] text-white border border-white/10 shadow-[0_24px_60px_-20px_rgba(5,19,103,0.42)] dark:shadow-[0_28px_70px_-16px_rgba(0,0,0,0.88)]">
-        {/* Tapered top royal-blue to accent hairline */}
+        {/* Tapered top accent hairline */}
         <div
           aria-hidden="true"
           className="h-px w-3/4 mx-auto bg-[linear-gradient(90deg,transparent_0%,#0038A8_40%,#FE8F17_80%,transparent_100%)] opacity-80"
@@ -136,7 +136,9 @@ export function Footer({
                   className="h-10 w-auto shrink-0"
                 />
               </Link>
-              <p className="text-sm text-[#B8C6DC] leading-relaxed max-w-xs">{copy.tagline}</p>
+              <p className="text-sm text-[#B8C6DC] leading-relaxed max-w-xs">
+                {copy.tagline}
+              </p>
               <p className="inline-flex items-center gap-1.5 text-xs font-medium text-white/85">
                 <Icon icon={ShieldCheck} size="xs" className="text-[#F9A8D4]" />
                 <span>{lang === 'ne' ? 'कामदारलाई सधैँ निःशुल्क' : 'Always free for job seekers'}</span>
@@ -287,7 +289,7 @@ export function Footer({
           {/* Row 3: Compact SEO Directory Links */}
           <div
             aria-label={copy.directoryAria}
-            className="py-4 border-b border-white/10 space-y-2 text-[13px] leading-relaxed text-[#9FB0C8]"
+            className="py-4 border-b border-white/10 space-y-2 text-[13px] text-[#9FB0C8] leading-relaxed"
           >
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <span className="text-white/85 font-medium">{copy.jobsByCategory}</span>

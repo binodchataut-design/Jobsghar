@@ -8,7 +8,7 @@ const ICONS = {
   office: 'M-8 -3h16v11H-8z M-3 -3v-4h6v4 M-8 2H8',
   trade: 'M5 -8a5 5 0 0 0-6 6l-7 7 3 3 7-7a5 5 0 0 0 6-6l-3 3-3-3z',
   study: 'M-10 -3L0 -8l10 5L0 2z M-6 0v5q6 4 12 0V0 M10 -3v7',
-  health: 'M-3 -8h6v5h5v6H3v5h-6V3h-5v-6h5z',
+  laptop: 'M-7 -6h14v9H-7z M-7 3l-2 3h18l-2-3',
   hotel: 'M-8 -3h12v6a6 6 0 0 1-12 0z M4 -2h2a3 3 0 0 1 0 6H3 M-5 -8v2 M0 -8v2',
 };
 
@@ -61,7 +61,7 @@ export function Ghar({ className }: { className: string }) {
         <Window x={150} y={110} w={32} h={32} icon="study" />
         <Window x={204} y={110} w={32} h={32} icon="office" />
         <Window x={258} y={110} w={32} h={32} icon="trade" />
-        <Window x={110} y={218} w={46} h={44} icon="health" />
+        <Window x={110} y={218} w={46} h={44} icon="laptop" />
         <Window x={284} y={218} w={46} h={44} icon="hotel" />
         {/* open door with warm light */}
         <path d="M188 310V240a32 32 0 0 1 64 0v70Z" strokeWidth="4" className={`fill-[#FBDDB2] dark:fill-[#9C7A50] ${TRIM}`} />
@@ -93,7 +93,7 @@ export function HeroScene() {
         <path d="M34 190V118L20 190Z M34 96L8 152H60Z M34 122L4 182H64Z" className="fill-[#B0C3EC] dark:fill-[#243660]" />
         <path d="M76 190v-58h78v58z" strokeWidth="2" className={WALL} />
         <path d="M62 136l53-40 53 40z" className={ROOF} />
-        <Window x={90} y={148} w={24} h={22} icon="health" />
+        <Window x={90} y={148} w={24} h={22} icon="laptop" />
         <path d="M128 190v-32q10-10 20 0v32z" className="fill-[#A2B6E4] dark:fill-[#3D5287]" />
         <path d="M184 190v-44h62v44z" strokeWidth="2" className={WALL} />
         <path d="M172 150l43-30 43 30z" className="fill-[#F9CB94] dark:fill-[#8A6440]" />

@@ -11,7 +11,6 @@ import {
   CheckCircle2,
   Landmark,
   LayoutGrid,
-  ShieldCheck,
   Calendar,
   Phone,
   Wrench,
@@ -81,13 +80,7 @@ import {
 import { HeroScene } from '../components/HeroScene';
 import { ModernResumePreviewCard } from '../components/ModernResumePreviewCard';
 import { EmployerPreviewCard } from '../components/EmployerPreviewCard';
-
-function getWhyCardMeta(id: string): { icon: LucideIcon; tone: IconTone } {
-  if (id === 'free-everyone') return { icon: ShieldCheck, tone: 'rose' };
-  if (id === 'no-login') return { icon: Search, tone: 'blue' };
-  if (id === 'free-cv') return { icon: FileText, tone: 'violet' };
-  return { icon: Briefcase, tone: 'blue' };
-}
+import { WhyJobsGharSection } from '../components/WhyJobsGharSection';
 
 function HomeSectionHeading({
   title,
@@ -703,6 +696,7 @@ export function HomePage({
                     lang={lang}
                     hasUrgent={homeKaamUrgentKeys.has(stat.key)}
                     compact
+                    illustrated
                   />
                 ))}
               </div>
@@ -840,119 +834,7 @@ export function HomePage({
 
       case 'why':
         if (!settings.homeShowWhy) return null;
-        return (
-          <section
-            key="why"
-            className="relative overflow-hidden border-t border-primary-line"
-          >
-            <div className="relative z-10 page-container py-10 sm:py-12">
-              <RevealSection className="text-center max-w-[680px] mx-auto">
-                <p
-                  lang={getNepaliLangAttr(copy.whyEyebrow, lang)}
-                  className="text-xs font-semibold text-navy tracking-wide"
-                >
-                  {copy.whyEyebrow}
-                </p>
-                <h2
-                  lang={getNepaliLangAttr(copy.whyTitle, lang)}
-                  className={`${SECTION_H2_CLASS} text-navy mt-1.5 text-balance`}
-                >
-                  {copy.whyTitle}
-                </h2>
-                <span
-                  aria-hidden="true"
-                  className="block mx-auto mt-2.5 h-[3px] w-12 rounded-full bg-accent"
-                />
-                <p
-                  lang={getNepaliLangAttr(copy.whyIntro, lang)}
-                  className="mt-3 text-sm sm:text-base leading-relaxed text-muted"
-                >
-                  {copy.whyIntro}
-                </p>
-              </RevealSection>
-
-              <div className="mt-7 sm:mt-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 items-stretch">
-                {copy.whyCards.map((card, idx) => {
-                  const { icon: WhyIcon, tone } = getWhyCardMeta(card.id);
-                  return (
-                    <RevealGridItem key={card.id} index={idx} className="h-full">
-                      <div className="rounded-2xl glass-card p-4 sm:p-5 flex flex-col items-start h-full">
-                        <div className="flex items-center justify-between gap-3 w-full">
-                          <IconPod size="md" look="soft" tone={tone} icon={WhyIcon} />
-                          <span
-                            lang={getNepaliLangAttr(card.pill, lang)}
-                            className="text-xs font-semibold whitespace-nowrap text-navy"
-                          >
-                            {card.pill}
-                          </span>
-                        </div>
-                        <h3
-                          lang={getNepaliLangAttr(card.title, lang)}
-                          className={`font-heading text-[15px] sm:text-base font-bold text-navy mt-3.5 ${
-                            lang === 'ne' ? 'font-nepali leading-[1.45] tracking-normal' : 'leading-snug'
-                          }`}
-                        >
-                          {card.title}
-                        </h3>
-                        <p
-                          lang={getNepaliLangAttr(card.description, lang)}
-                          className="mt-1.5 text-[13.5px] sm:text-sm leading-relaxed text-muted flex-1"
-                        >
-                          {card.description}
-                        </p>
-                      </div>
-                    </RevealGridItem>
-                  );
-                })}
-              </div>
-
-              <RevealSection className="mt-7 sm:mt-9 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3">
-                <Link
-                  to="/jobs"
-                  className={buttonVariants({
-                    variant: 'primary',
-                    className: 'group w-full sm:w-auto',
-                  })}
-                >
-                  <span>{copy.whyBrowseJobsCta}</span>
-                  <Icon
-                    icon={ArrowRight}
-                    size="sm"
-                    className="transition-transform duration-200 group-hover:translate-x-1"
-                  />
-                </Link>
-                <Link
-                  to="/resume-builder"
-                  className={buttonVariants({
-                    variant: 'secondary',
-                    className: 'group w-full sm:w-auto',
-                  })}
-                >
-                  <span>{copy.whyBuildCvCta}</span>
-                  <Icon
-                    icon={ArrowRight}
-                    size="sm"
-                    className="transition-transform duration-200 group-hover:translate-x-1"
-                  />
-                </Link>
-                <Link
-                  to="/post-job"
-                  className={buttonVariants({
-                    variant: 'secondary',
-                    className: 'group w-full sm:w-auto',
-                  })}
-                >
-                  <span>{copy.whyPostJobCta}</span>
-                  <Icon
-                    icon={ArrowRight}
-                    size="sm"
-                    className="transition-transform duration-200 group-hover:translate-x-1"
-                  />
-                </Link>
-              </RevealSection>
-            </div>
-          </section>
-        );
+        return <WhyJobsGharSection key="why" lang={lang} copy={copy} />;
 
       case 'resumeBanner':
         if (!settings.homeShowResumeBanner) return null;
@@ -969,7 +851,6 @@ export function HomePage({
                     )}
                     <SectionHeading
                       title={resumeHeadlineText}
-                      titleColorClass="text-navy"
                       className="mb-0"
                     />
                     {resumeBodyText && (
@@ -1026,7 +907,10 @@ export function HomePage({
                       <span className="w-1.5 h-1.5 rounded-full bg-[#F5A623]" aria-hidden="true" />
                       <span>{copy.postJobEyebrow}</span>
                     </span>
-                    <SectionHeading title={postJobHeadlineText} className="mb-0" />
+                    <SectionHeading
+                      title={postJobHeadlineText}
+                      className="mb-0"
+                    />
                     {postJobBodyText && (
                       <p className="muted-text leading-relaxed max-w-xl">{postJobBodyText}</p>
                     )}
@@ -1279,9 +1163,10 @@ export function HomePage({
             <button
               type="submit"
               className={buttonVariants({
-                variant: 'finish',
+                variant: 'primary',
                 size: 'capsule',
-                className: 'group shrink-0 h-[36px]! min-h-0! w-[36px]! sm:w-auto! px-0! sm:px-4! rounded-full!',
+                className:
+                  'group shrink-0 h-[36px]! min-h-0! w-[36px]! sm:w-auto! px-0! sm:px-4! rounded-full! bg-none! bg-[#fa0037]! hover:bg-[#e00031]! text-white! shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_20px_-6px_rgba(250,0,55,0.45)]!',
               })}
             >
               <span className="sr-only sm:not-sr-only">{copy.searchButton}</span>

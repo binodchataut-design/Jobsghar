@@ -420,7 +420,12 @@ export function Navbar({
                         : 'text-navy font-medium hover:bg-primary-soft/60'
                     }`}
                   >
-                    <IconPod size="sm" look="soft" tone={navMeta.tone} icon={navMeta.icon} />
+                    <IconPod
+                      size="sm"
+                      look="soft"
+                      tone={navMeta.tone}
+                      icon={navMeta.icon}
+                    />
                     <span className="min-w-0 flex-1">
                       <span className="inline-flex items-center gap-2">
                         <span lang={getNepaliLangAttr(label, lang)}>{label}</span>
