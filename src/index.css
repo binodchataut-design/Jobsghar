@@ -645,14 +645,6 @@ html.dark {
   .tone-card-violet { background-image: radial-gradient(circle at 100% 0%, var(--tone-violet-wash) 0%, transparent 62%); }
   .tone-card-coral { background-image: radial-gradient(circle at 100% 0%, var(--tone-coral-wash) 0%, transparent 62%); }
 
-  .kaam-hero-seeker {
-    background-image: radial-gradient(62% 82% at 88% 18%, rgba(254, 143, 23, 0.22) 0%, transparent 68%);
-  }
-
-  .kaam-hero-employer {
-    background-image: radial-gradient(62% 82% at 88% 18%, rgba(14, 165, 233, 0.22) 0%, transparent 68%);
-  }
-
   .kaam-stripe-green { border-left: 3px solid var(--tone-green-fg); }
   .kaam-stripe-amber { border-left: 3px solid var(--tone-amber-fg); }
   .kaam-stripe-neutral { border-left: 3px solid var(--color-primary-line); }

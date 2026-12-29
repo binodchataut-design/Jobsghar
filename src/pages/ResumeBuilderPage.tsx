@@ -109,9 +109,7 @@ export function ResumeBuilderPage() {
             className="!w-[116px] lg:!w-[122px] !h-[92px] [&>svg]:w-full [&>svg]:h-full"
           />
         }
-      >
-        <p className="text-xs sm:text-sm text-[#5B6B7E]">{g.browserPrivacyLine}</p>
-      </PageHeader>
+      />
 
       {/* Continue Saved Draft Banner */}
       {savedDraft && (
