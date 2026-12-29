@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import { lazy, Suspense } from 'react';
 import {
   Award,
   Briefcase,
@@ -9,6 +10,8 @@ import {
   RotateCcw,
   Search,
   Star,
+  FileSearch,
+  SlidersHorizontal,
 } from 'lucide-react';
 import type { Job, JobCategory, PaginationMeta } from '../types/portal';
 import {
@@ -34,7 +37,7 @@ import {
   useSiteLanguage,
 } from '../lib/i18n';
 import { JobRow } from '../components/JobRow';
-import { JobsBottomTools } from '../components/jobs/JobsSidebar';
+const LazyCvMatchModal = lazy(() => import('../components/jobDetail/CvMatchModal'));
 import { AdSlot, hasActiveAdPlacement, useAdConfig } from '../components/AdSlot';
 import { EmptyState } from '../components/EmptyState';
 import { PageHeader } from '../components/PageHeader';
@@ -82,6 +85,9 @@ export function JobsPage({
   const params = useMemo(() => new URLSearchParams(search), [search]);
 
   const [q, setQ] = useState(params.get('q') || '');
+  // null = closed unless a filter is already applied (for example from a shared link)
+  const [showFilters, setShowFilters] = useState<boolean | null>(null);
+  const [cvMatchOpen, setCvMatchOpen] = useState(false);
   const [category, setCategory] = useState(resolveCategoryParam(params));
   const [location, setLocation] = useState(params.get('location') || params.get('district') || '');
   const [jobType, setJobType] = useState(params.get('type') || '');
@@ -179,6 +185,7 @@ export function JobsPage({
     [allFeatured]
   );
 
+  const filtersOpen = showFilters ?? Boolean(category || location || jobType || experienceLevel);
   const hasFilters = Boolean(q || category || location || jobType || experienceLevel);
   const usingServerSlice = !hydratedFullData && !hasFilters && Boolean(ssrPagination);
   const totalCount = usingServerSlice
@@ -395,11 +402,6 @@ export function JobsPage({
 
         {/* Unified Search + Filter Panel */}
         <div className="relative overflow-hidden rounded-2xl glass p-2.5 sm:p-3 mb-4">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-[linear-gradient(90deg,#0038A8_0%,var(--color-primary-hover)_52%,#F5A623_100%)]"
-          />
-
           {/* Row 1: Keyword search + CTA */}
           <form
             onSubmit={(e) => {
@@ -438,10 +440,26 @@ export function JobsPage({
               <Icon icon={Search} size="sm" />
               <span className="hidden sm:inline">{SITE_COPY[lang].home.searchSrLabel}</span>
             </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="compact"
+              aria-expanded={filtersOpen}
+              aria-controls="job-filters"
+              onClick={() => setShowFilters(!filtersOpen)}
+              className="shrink-0"
+            >
+              <Icon icon={SlidersHorizontal} size="sm" />
+              <span className="sr-only sm:not-sr-only">{lang === 'ne' ? 'फिल्टर' : 'Filters'}</span>
+            </Button>
           </form>
 
           {/* Row 2: 4 Dropdown filters */}
-          <div className="relative z-10 grid grid-cols-2 lg:grid-cols-8 gap-2 border-t border-primary-line pt-2.5 mt-2.5">
+          <div
+            id="job-filters"
+            hidden={!filtersOpen}
+            className={`relative z-10 ${filtersOpen ? 'grid' : 'hidden'} grid-cols-2 lg:grid-cols-8 gap-2 border-t border-primary-line pt-2.5 mt-2.5`}
+          >
             {/* Category Select */}
             <div
               className={`col-span-1 lg:col-span-2 relative flex items-center gap-2 pl-3 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${
@@ -600,6 +618,12 @@ export function JobsPage({
           >
             {resultCountLabel}
           </p>
+          {jobs.length > 0 && (
+            <Button type="button" variant="link" size="sm" onClick={() => setCvMatchOpen(true)}>
+              <Icon icon={FileSearch} size="sm" />
+              <span>{copy.sidebarCheckCvTitle}</span>
+            </Button>
+          )}
         </div>
 
         {/* Clean Single-Column Job Feed (with optional zero-height AdSlot right rail when active) */}
@@ -614,12 +638,11 @@ export function JobsPage({
           feedContent
         )}
 
-        {/* Relocated 4-Card Utility Strip Below the Job Feed */}
-        <JobsBottomTools
-          sampleJobSlug={visibleJobs[0]?.slug}
-          jobs={jobs}
-          todayAd={todayAd}
-        />
+        {cvMatchOpen && (
+          <Suspense fallback={null}>
+            <LazyCvMatchModal isOpen onClose={() => setCvMatchOpen(false)} jobs={jobs} todayAd={todayAd} />
+          </Suspense>
+        )}
       </div>
     </div>
   );

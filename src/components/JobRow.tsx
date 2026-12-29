@@ -213,17 +213,7 @@ export function JobRow({
           </div>
 
           <div className="w-full sm:w-auto shrink-0 space-y-1.5">
-            {expired ? (
-              <Link
-                to={`/jobs/${job.slug}`}
-                className={buttonVariants({
-                  variant: 'primary',
-                  className: 'w-full sm:w-auto',
-                })}
-              >
-                {copy.viewBtn}
-              </Link>
-            ) : isKaamContactUnavailable(job) ? (
+            {expired ? null : isKaamContactUnavailable(job) ? (
               <p
                 className={`rounded-xl bg-primary-soft border border-primary-line px-3.5 py-2.5 text-xs sm:text-sm font-medium text-muted ${
                   lang === 'ne' ? 'leading-[1.45] tracking-normal' : ''
@@ -491,15 +481,6 @@ export function JobRow({
           </div>
         </div>
 
-        {/* Right: Interactive Royal Blue action button */}
-        <div className="flex items-center justify-end w-full sm:w-auto sm:shrink-0 pl-[62px] sm:pl-0">
-          <Link
-            to={`/jobs/${job.slug}`}
-            className={buttonVariants({ variant: 'primary' })}
-          >
-            {copy.viewBtn}
-          </Link>
-        </div>
       </div>
     </div>
   );

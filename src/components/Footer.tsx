@@ -16,12 +16,9 @@ import {
   useSiteLanguage,
 } from '../lib/i18n';
 import {
-  CirclePlus,
-  FileText,
   ShieldCheck,
 } from 'lucide-react';
 import { Icon } from './ui/icon';
-import { buttonVariants } from './ui/button';
 import { LanguageSwitch } from './LanguageSwitch';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -111,19 +108,20 @@ export function Footer({
     <footer
       id="site-footer"
       lang={lang === 'ne' ? 'ne' : undefined}
-      className="mt-16 px-3 sm:px-6 lg:px-8 pt-6 pb-4 sm:pb-6 print:hidden"
+      className="mt-12 px-3 sm:px-6 lg:px-8 pt-6 pb-4 sm:pb-6 print:hidden"
     >
-      <div className="max-w-7xl mx-auto relative overflow-hidden rounded-[28px] sm:rounded-[32px] bg-midnight text-white border border-white/10 shadow-[0_24px_60px_-20px_rgba(5,19,103,0.42)] dark:shadow-[0_28px_70px_-16px_rgba(0,0,0,0.88)]">
+      <div className="max-w-7xl mx-auto relative overflow-hidden rounded-[28px] sm:rounded-[32px] bg-[#1F2536] text-white border border-white/10 shadow-[0_24px_60px_-20px_rgba(5,19,103,0.42)] dark:shadow-[0_28px_70px_-16px_rgba(0,0,0,0.88)]">
         {/* Tapered top royal-blue to accent hairline */}
         <div
           aria-hidden="true"
           className="h-px w-3/4 mx-auto bg-[linear-gradient(90deg,transparent_0%,#0038A8_40%,#FE8F17_80%,transparent_100%)] opacity-80"
         />
 
-        <div className="relative z-10 px-5 sm:px-8 lg:px-10 pt-8 sm:pt-10 pb-6">
-          {/* Row 1: Brand + Dual-Action Bento Header */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-7 border-b border-white/10">
-            <div className="space-y-3 max-w-md">
+        <div className="relative z-10 px-5 sm:px-8 lg:px-10 pt-6 sm:pt-7 pb-5">
+          {/* Row 2: Balanced Navigation Grid */}
+          <div className="grid grid-cols-2 lg:grid-cols-12 gap-x-6 gap-y-5 pb-5 border-b border-white/10">
+            {/* Brand, tagline and social links */}
+            <div className="col-span-2 lg:col-span-3 space-y-2.5">
               <Link
                 to="/"
                 aria-label={settings.siteName || 'JobsGhar'}
@@ -138,165 +136,13 @@ export function Footer({
                   className="h-10 w-auto shrink-0"
                 />
               </Link>
-              <p className="text-sm text-[#B8C6DC] leading-relaxed">{copy.tagline}</p>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="glass-dark inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium text-white/90">
-                  <Icon icon={ShieldCheck} size="xs" className="text-[#F9A8D4]" />
-                  <span>{lang === 'ne' ? 'कामदारलाई सधैँ निःशुल्क' : 'Always free for job seekers'}</span>
-                </span>
-              </div>
-            </div>
-
-            <div className="glass-dark rounded-2xl p-3 sm:p-3.5 flex flex-wrap items-center gap-2.5 self-start lg:self-center">
-              <Link
-                to="/post-job"
-                className={buttonVariants({ variant: 'primary', size: 'compact' })}
-              >
-                <Icon icon={CirclePlus} size="md" />
-                <span>{copy.postJob}</span>
-              </Link>
-              <Link
-                to="/resume-builder"
-                className={buttonVariants({ variant: 'secondary', size: 'compact' })}
-              >
-                <Icon icon={FileText} size="md" tone="violet" />
-                <span>{copy.resumeBuilder}</span>
-              </Link>
-            </div>
-          </div>
-
-          {/* Row 2: Balanced Navigation Grid */}
-          <div className="grid grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-6 py-8 border-b border-white/10">
-            <div className="lg:col-span-3 space-y-3">
-              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-white/90">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#7EB6FF] shrink-0" aria-hidden="true" />
-                <span>{copy.exploreHeading}</span>
+              <p className="text-sm text-[#B8C6DC] leading-relaxed max-w-xs">{copy.tagline}</p>
+              <p className="inline-flex items-center gap-1.5 text-xs font-medium text-white/85">
+                <Icon icon={ShieldCheck} size="xs" className="text-[#F9A8D4]" />
+                <span>{lang === 'ne' ? 'कामदारलाई सधैँ निःशुल्क' : 'Always free for job seekers'}</span>
               </p>
-              <ul className="space-y-0 text-sm">
-                <li>
-                  <Link
-                    to="/jobs"
-                    className="inline-flex items-center min-h-[44px] py-3 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
-                  >
-                    {copy.jobs}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/kaam"
-                    className="inline-flex items-center min-h-[44px] py-3 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
-                  >
-                    {copy.kaam}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/tenders"
-                    className="inline-flex items-center min-h-[44px] py-3 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
-                  >
-                    {copy.tenders}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/resume-builder"
-                    className="inline-flex items-center min-h-[44px] py-3 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
-                  >
-                    {copy.resumeBuilder}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/blog"
-                    className="inline-flex items-center min-h-[44px] py-3 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
-                  >
-                    {copy.blog}
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div className="lg:col-span-3 space-y-3">
-              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-white/90">
-                <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
-                <span>{copy.employersHeading}</span>
-              </p>
-              <ul className="space-y-0 text-sm">
-                <li>
-                  <Link
-                    to="/post-job"
-                    className="inline-flex items-center min-h-[44px] py-3 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
-                  >
-                    {copy.postJob}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/kaam/post"
-                    className="inline-flex items-center min-h-[44px] py-3 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
-                  >
-                    {lang === 'ne' ? 'कामदार खोज्नुहोस् (काम)' : 'Post field job (Kaam)'}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/contact"
-                    className="inline-flex items-center min-h-[44px] py-3 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
-                  >
-                    {copy.contact}
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div className="lg:col-span-3 space-y-3">
-              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-white/90">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#7EB6FF] shrink-0" aria-hidden="true" />
-                <span>{copy.companyHeading}</span>
-              </p>
-              <ul className="space-y-0 text-sm">
-                <li>
-                  <Link
-                    to="/about"
-                    className="inline-flex items-center min-h-[44px] py-3 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
-                  >
-                    {copy.about}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/privacy"
-                    className="inline-flex items-center min-h-[44px] py-3 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
-                  >
-                    {copy.privacy}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/terms"
-                    className="inline-flex items-center min-h-[44px] py-3 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
-                  >
-                    {copy.terms}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/safety"
-                    className="inline-flex items-center min-h-[44px] py-3 text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
-                  >
-                    {lang === 'ne' ? 'ठगीबाट बच्नुहोस्' : 'Avoid job scams'}
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div className="col-span-2 lg:col-span-3 space-y-3">
-              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-white/90">
-                <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
-                <span>{lang === 'ne' ? 'सम्पर्क र सामाजिक' : 'Connect'}</span>
-              </p>
-              {socialLinks.length > 0 ? (
-                <div className="flex flex-wrap items-center gap-2.5">
+              {socialLinks.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2">
                   {socialLinks.map((social) => (
                     <a
                       key={social.id}
@@ -305,26 +151,143 @@ export function Footer({
                       rel="noopener noreferrer"
                       aria-label={social.label}
                       title={social.label}
-                      className="glass-dark inline-flex items-center justify-center w-10 h-10 rounded-xl text-[#B8C6DC] hover:text-white hover:ring-1 hover:ring-[#7EB6FF]/45 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-150"
+                      className="glass-dark inline-flex items-center justify-center w-10 h-10 rounded-xl text-[#B8C6DC] hover:text-white transition-colors"
                     >
                       <SocialIcon id={social.id} />
                     </a>
                   ))}
                 </div>
-              ) : (
-                <p className="text-xs text-[#9FB0C8] leading-relaxed">
-                  {lang === 'ne'
-                    ? 'नेपालभरका ताजा अवसर र सूचनाहरू।'
-                    : 'Verified opportunities across Nepal.'}
-                </p>
               )}
+            </div>
+
+            <div className="lg:col-span-3 space-y-1.5">
+              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-white/90">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#7EB6FF] shrink-0" aria-hidden="true" />
+                <span>{copy.exploreHeading}</span>
+              </p>
+              <ul className="space-y-0 text-sm">
+                <li>
+                  <Link
+                    to="/jobs"
+                    className="inline-flex items-center min-h-[36px] text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                  >
+                    {copy.jobs}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/kaam"
+                    className="inline-flex items-center min-h-[36px] text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                  >
+                    {copy.kaam}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/tenders"
+                    className="inline-flex items-center min-h-[36px] text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                  >
+                    {copy.tenders}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/resume-builder"
+                    className="inline-flex items-center min-h-[36px] text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                  >
+                    {copy.resumeBuilder}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/blog"
+                    className="inline-flex items-center min-h-[36px] text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                  >
+                    {copy.blog}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div className="lg:col-span-3 space-y-1.5">
+              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-white/90">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
+                <span>{copy.employersHeading}</span>
+              </p>
+              <ul className="space-y-0 text-sm">
+                <li>
+                  <Link
+                    to="/post-job"
+                    className="inline-flex items-center min-h-[36px] text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                  >
+                    {copy.postJob}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/kaam/post"
+                    className="inline-flex items-center min-h-[36px] text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                  >
+                    {lang === 'ne' ? 'कामदार खोज्नुहोस् (काम)' : 'Post field job (Kaam)'}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/contact"
+                    className="inline-flex items-center min-h-[36px] text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                  >
+                    {copy.contact}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div className="lg:col-span-3 space-y-1.5">
+              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-white/90">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#7EB6FF] shrink-0" aria-hidden="true" />
+                <span>{copy.companyHeading}</span>
+              </p>
+              <ul className="space-y-0 text-sm">
+                <li>
+                  <Link
+                    to="/about"
+                    className="inline-flex items-center min-h-[36px] text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                  >
+                    {copy.about}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/privacy"
+                    className="inline-flex items-center min-h-[36px] text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                  >
+                    {copy.privacy}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/terms"
+                    className="inline-flex items-center min-h-[36px] text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                  >
+                    {copy.terms}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/safety"
+                    className="inline-flex items-center min-h-[36px] text-[#9FB0C8] hover:text-white hover:translate-x-0.5 transition-all duration-150"
+                  >
+                    {lang === 'ne' ? 'ठगीबाट बच्नुहोस्' : 'Avoid job scams'}
+                  </Link>
+                </li>
+              </ul>
             </div>
           </div>
 
           {/* Row 3: Compact SEO Directory Links */}
           <div
             aria-label={copy.directoryAria}
-            className="py-5 border-b border-white/10 space-y-2.5 text-[13px] leading-relaxed text-[#9FB0C8]"
+            className="py-4 border-b border-white/10 space-y-2 text-[13px] leading-relaxed text-[#9FB0C8]"
           >
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <span className="text-white/85 font-medium">{copy.jobsByCategory}</span>
@@ -367,7 +330,7 @@ export function Footer({
           </div>
 
           {/* Row 4: Bottom Copyright Bar + Language Switch & Theme Toggle */}
-          <div className="pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[13px] text-[#9FB0C8]">
+          <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[13px] text-[#9FB0C8]">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <p>{copyrightDisplay}</p>
               <Link

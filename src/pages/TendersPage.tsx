@@ -7,6 +7,7 @@ import {
   MapPin,
   RotateCcw,
   Search,
+  SlidersHorizontal,
 } from 'lucide-react';
 import type { PaginationMeta, Tender } from '../types/portal';
 import { TENDER_SECTORS, NEPAL_DISTRICTS } from '../types/portal';
@@ -109,6 +110,8 @@ export function TendersPage({
       });
   }, [tenders, q, sector, location, onlyClosingSoon, todayAd]);
 
+  const [showFilters, setShowFilters] = useState<boolean | null>(null);
+  const filtersOpen = showFilters ?? Boolean(sector || location || onlyClosingSoon);
   const hasFilters = Boolean(q || sector || location || onlyClosingSoon);
   const pageSize = 20;
   const usingServerSlice = !hydratedFullData && !hasFilters && Boolean(ssrPagination);
@@ -147,24 +150,11 @@ export function TendersPage({
       />
 
       {/* Filters */}
-      <div className="relative overflow-hidden rounded-2xl border border-primary-line bg-[linear-gradient(135deg,#FFFFFF_0%,#F6FAFF_62%,#FFFDF7_100%)] dark:bg-none dark:bg-surface shadow-[0_6px_22px_rgba(0,1,94,0.07)] p-2.5 sm:p-3 mb-6">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-[linear-gradient(90deg,#0038A8_0%,var(--color-primary-hover)_52%,#F5A623_100%)]"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full bg-[var(--tone-amber-bg)]/60"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-8 -bottom-8 w-28 h-28 rounded-full bg-primary-tint/50"
-        />
-
-        <div className="relative z-10 grid grid-cols-2 md:grid-cols-12 gap-2">
+      <div className="relative overflow-hidden rounded-2xl border border-primary-line bg-surface shadow-[0_6px_22px_rgba(0,1,94,0.07)] p-2.5 sm:p-3 mb-6">
+        <div className="relative z-10 flex items-center gap-2">
           {/* Search Input */}
           <div
-            className={`col-span-2 md:col-span-5 flex items-center gap-2 pl-3 pr-3 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 focus-within:bg-surface ${
+            className={`flex-1 min-w-0 flex items-center gap-2 pl-3 pr-3 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 focus-within:bg-surface ${
               q.trim()
                 ? 'bg-primary-soft border-primary/60 shadow-[0_2px_8px_rgba(0,1,94,0.1)]'
                 : 'bg-surface border-primary-line hover:border-primary/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
@@ -185,9 +175,28 @@ export function TendersPage({
             />
           </div>
 
+          <Button
+            type="button"
+            variant="secondary"
+            size="compact"
+            aria-expanded={filtersOpen}
+            aria-controls="tender-filters"
+            onClick={() => setShowFilters(!filtersOpen)}
+            className="shrink-0"
+          >
+            <Icon icon={SlidersHorizontal} size="sm" />
+            <span className="sr-only sm:not-sr-only">{lang === 'ne' ? 'फिल्टर' : 'Filters'}</span>
+          </Button>
+        </div>
+
+        <div
+          id="tender-filters"
+          hidden={!filtersOpen}
+          className={`relative z-10 ${filtersOpen ? 'grid' : 'hidden'} grid-cols-2 md:grid-cols-12 gap-2 mt-2`}
+        >
           {/* Sector Select */}
           <div
-            className={`col-span-1 md:col-span-3 relative flex items-center gap-1.5 pl-3 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${
+            className={`col-span-1 md:col-span-5 relative flex items-center gap-1.5 pl-3 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${
               sector
                 ? 'bg-primary-soft border-primary/60 shadow-[0_2px_8px_rgba(0,1,94,0.1)]'
                 : 'bg-surface border-primary-line hover:border-primary/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
@@ -216,7 +225,7 @@ export function TendersPage({
 
           {/* District Select */}
           <div
-            className={`col-span-1 md:col-span-2 relative flex items-center gap-1.5 pl-3 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${
+            className={`col-span-1 md:col-span-4 relative flex items-center gap-1.5 pl-3 pr-6 min-h-[44px] rounded-xl border transition-all duration-150 motion-reduce:transition-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${
               location
                 ? 'bg-[var(--tone-cyan-bg)] border-[var(--tone-cyan-fg)]/45 shadow-sm'
                 : 'bg-surface border-primary-line hover:border-primary/45 shadow-[0_1px_3px_rgba(0,1,94,0.04)]'
@@ -244,7 +253,7 @@ export function TendersPage({
           </div>
 
           {/* Closing Soon Toggle */}
-          <div className="col-span-2 md:col-span-2 flex items-center">
+          <div className="col-span-2 md:col-span-3 flex items-center">
             <Button
               type="button"
               variant={onlyClosingSoon ? 'toneSoft' : 'secondary'}
