@@ -1,5 +1,5 @@
 import type React from 'react';
-import { DhakaPatternOverlay, DhakaZigzagBorder } from '../DhakaPattern';
+import { PageScene } from '../PageScene';
 import { Link } from '../../lib/router';
 import { getNepaliLangAttr } from '../../lib/i18n';
 
@@ -38,7 +38,6 @@ export function KaamHero({
         compact ? 'px-4 py-3 sm:px-6 sm:py-3.5' : 'px-5 py-5 sm:px-7 sm:py-6'
       } ${glowClass}`}
     >
-      <DhakaPatternOverlay stroke="#FFFFFF" className="opacity-[0.07]" />
 
       <div
         className={`relative z-10 flex flex-col sm:flex-row justify-between ${
@@ -99,7 +98,7 @@ export function KaamHero({
         )}
       </div>
 
-      <DhakaZigzagBorder className="absolute inset-x-0 bottom-0 opacity-45" />
+      <PageScene onDark />
     </section>
   );
 }

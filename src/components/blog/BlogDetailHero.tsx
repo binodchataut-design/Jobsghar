@@ -1,4 +1,5 @@
 import { BookOpen, Calendar, Clock, User as UserIcon } from 'lucide-react';
+import { PageScene } from '../PageScene';
 import type { BlogPost } from '../../types/portal.ts';
 import { Link } from '../../lib/router.tsx';
 import { getGuideCategoryPillClass } from '../../lib/blogRenderer.tsx';
@@ -11,7 +12,6 @@ import {
   translateBlogCategory,
   type SiteLanguage,
 } from '../../lib/i18n';
-import { DhakaPatternOverlay } from '../DhakaPattern.tsx';
 import { Icon } from '../ui/icon.tsx';
 
 export function BlogDetailHero({
@@ -29,24 +29,8 @@ export function BlogDetailHero({
 
   return (
     <header className="relative overflow-hidden rounded-2xl glass-card p-5 sm:p-8 lg:p-10">
-      <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.03] dark:opacity-[0.06]" />
 
-      {/* Decorative Himalayan ridge silhouette along bottom edge */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1200 72"
-        preserveAspectRatio="none"
-        className="pointer-events-none select-none absolute inset-x-0 bottom-0 w-full h-11 sm:h-14 opacity-60 dark:opacity-15"
-      >
-        <path
-          d="M0 72V54L120 34L245 48L395 20L540 44L690 16L845 42L995 24L1115 44L1200 30V72H0Z"
-          fill="#DCEBFA"
-        />
-        <path
-          d="M0 72V62L165 46L330 58L505 36L680 54L860 34L1040 54L1200 42V72H0Z"
-          fill="var(--color-primary-soft)"
-        />
-      </svg>
+      <PageScene />
 
       <div className="relative z-10 max-w-4xl space-y-4">
         {/* 1. Small "JobsGhar Career Guide" label above the pill */}

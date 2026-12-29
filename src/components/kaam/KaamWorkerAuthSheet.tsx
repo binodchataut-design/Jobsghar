@@ -6,7 +6,6 @@ import { fromNepaliDigits } from '../../lib/bsDate';
 import { isLikelyNepalMobile } from '../../lib/phone';
 import { SITE_COPY, useSiteLanguage } from '../../lib/i18n';
 import { Link } from '../../lib/router';
-import { DhakaZigzagBorder } from '../DhakaPattern';
 import { ToneIcon } from './ToneIcon';
 import { Icon } from '../ui/icon';
 import { Button } from '../ui/button';
@@ -242,7 +241,6 @@ export function KaamWorkerAuthSheet({
         transition={{ duration: reduced ? 0 : 0.18, ease: [0.16, 1, 0.3, 1] }}
         className="relative overflow-hidden w-full sm:max-w-[440px] rounded-t-2xl sm:rounded-2xl border border-primary-line bg-surface shadow-xl px-5 pt-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6 sm:pb-6 sm:pt-7 focus:outline-none max-h-[92dvh] overflow-y-auto"
       >
-        <DhakaZigzagBorder className="absolute inset-x-0 top-0 opacity-70" />
 
         {/* Header */}
         <div className="flex items-start justify-between gap-3 mb-4">

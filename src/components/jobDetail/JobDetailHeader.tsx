@@ -37,7 +37,6 @@ import {
   isSkilledFieldUrgent,
 } from '../../lib/skilledField';
 import { CompanyLogo } from '../CompanyLogo';
-import { DhakaPatternOverlay } from '../DhakaPattern';
 import { Icon } from '../ui/icon';
 import { IconPod } from '../ui/icon-pod';
 import { Button, buttonVariants } from '../ui/button';
@@ -256,15 +255,11 @@ export function JobDetailHeader({
         shareMenuOpen ? 'z-30' : ''
       }`}
     >
-      {/* Ambient radial color pools + masked delicate Dhaka motif */}
+      {/* Ambient radial color pools + soft colour */}
       <div
         aria-hidden="true"
         className="pointer-events-none select-none absolute inset-0 overflow-hidden rounded-2xl"
       >
-        <DhakaPatternOverlay
-          stroke="#0038A8"
-          className="opacity-[0.035] dark:opacity-[0.04] [mask-image:linear-gradient(to_bottom,black_35%,transparent_100%)]"
-        />
       </div>
 
       <div className="relative z-10 flex flex-col md:flex-row md:items-stretch gap-6 md:gap-7">

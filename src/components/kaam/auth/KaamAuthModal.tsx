@@ -2,7 +2,6 @@ import { useCallback, useEffect, useId, useRef } from 'react';
 import { ShieldCheck, X } from 'lucide-react';
 import type { KaamAccountRole, KaamLoginResponse } from '../../../lib/kaamAuth';
 import { useSiteLanguage } from '../../../lib/i18n';
-import { DhakaZigzagBorder } from '../../DhakaPattern';
 import { ToneIcon } from '../ToneIcon';
 import { Icon } from '../../ui/icon';
 import { KaamAuthPanel, type KaamAuthTab } from './KaamAuthPanel';
@@ -121,7 +120,6 @@ export function KaamAuthModal({
         tabIndex={-1}
         className="glass-modal w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl border border-primary-line shadow-2xl overflow-hidden max-h-[92vh] flex flex-col"
       >
-        <DhakaZigzagBorder />
         <div className="px-5 pt-4 pb-3 border-b border-primary-line flex items-start justify-between gap-3">
           <div className="flex items-start gap-3 min-w-0">
             <ToneIcon look="glass" tone="blue" size="sm" icon={ShieldCheck} />

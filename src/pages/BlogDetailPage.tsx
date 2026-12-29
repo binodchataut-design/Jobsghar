@@ -184,7 +184,7 @@ export function BlogDetailPage({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
             {/* Main article column (~8/12) */}
             <div className="lg:col-span-8 min-w-0 space-y-6">
-              {/* Cover image (or branded Dhaka-on-blue placeholder) */}
+              {/* Cover image (or branded placeholder) */}
               <BlogCoverImage
                 coverImageUrl={post.coverImageUrl}
                 title={post.title}

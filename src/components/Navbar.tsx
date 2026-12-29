@@ -24,7 +24,6 @@ import { IconPod } from './ui/icon-pod';
 import { buttonVariants } from './ui/button';
 import { LanguageSwitch } from './LanguageSwitch';
 import { ThemeToggle } from './ThemeToggle';
-import { DhakaZigzagBorder } from './DhakaPattern';
 
 const NAV_ITEM_ICON: Record<PrimaryNavKey, { icon: LucideIcon; tone: IconTone }> = {
   home: { icon: Home, tone: 'blue' },
@@ -395,9 +394,7 @@ export function Navbar({
           </div>
         </div>
 
-        {/* Thin low-opacity Dhaka-pattern accent line under header */}
-        <DhakaZigzagBorder className="!h-[5px] opacity-25" />
-
+        
         {/* Full-width Mobile Navigation Panel */}
         {mobileOpen && (
           <div

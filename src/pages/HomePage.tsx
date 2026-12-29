@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { PageScene } from '../components/PageScene';
 import {
   Search,
   MapPin,
@@ -78,7 +79,6 @@ import {
   RevealSection,
 } from '../components/MotionPrimitives';
 import { HeroScene } from '../components/HeroScene';
-import { DhakaPatternOverlay } from '../components/DhakaPattern';
 import { ModernResumePreviewCard } from '../components/ModernResumePreviewCard';
 import { EmployerPreviewCard } from '../components/EmployerPreviewCard';
 
@@ -847,7 +847,6 @@ export function HomePage({
             key="why"
             className="relative overflow-hidden border-t border-primary-line"
           >
-            <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.025] dark:opacity-[0.06]" />
             <div className="relative z-10 page-container py-10 sm:py-12">
               <RevealSection className="text-center max-w-[680px] mx-auto">
                 <p
@@ -1023,7 +1022,6 @@ export function HomePage({
           <section key="postJobBanner" className="page-container py-9 sm:py-12">
             <RevealSection>
               <div className="relative overflow-hidden rounded-2xl glass-card p-6 sm:p-10 lg:p-12">
-                <DhakaPatternOverlay stroke="#0038A8" className="opacity-[0.025] dark:opacity-[0.06]" />
                 <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                   <div className="lg:col-span-6 space-y-4">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF3DC] dark:bg-amber-500/20 border border-[#F5A623]/30 px-3 py-1 text-xs font-semibold text-[#9A5B00] dark:text-[#FCD34D]">
@@ -1146,18 +1144,7 @@ export function HomePage({
             key="closingCta"
             className="relative overflow-hidden bg-[#00015E] text-white"
           >
-            <DhakaPatternOverlay stroke="#FFFFFF" className="opacity-[0.06]" />
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 1440 120"
-              preserveAspectRatio="none"
-              className="pointer-events-none select-none absolute inset-x-0 bottom-0 w-full h-14 sm:h-20 opacity-[0.08]"
-            >
-              <path
-                d="M0 120V84L135 46L270 76L425 28L575 68L735 18L890 62L1045 26L1195 68L1330 38L1440 60V120H0Z"
-                fill="#FFFFFF"
-              />
-            </svg>
+            <PageScene onDark />
 
             <RevealSection className="relative z-10 max-w-[760px] mx-auto px-4 sm:px-6 py-[40px] sm:py-[56px] text-center">
               <h2

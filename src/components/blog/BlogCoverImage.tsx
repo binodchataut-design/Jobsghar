@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
+import { PageScene } from '../PageScene';
 import { BookOpen } from 'lucide-react';
-import { DhakaPatternOverlay } from '../DhakaPattern.tsx';
 import { SITE_COPY, translateBlogCategory, type SiteLanguage } from '../../lib/i18n';
 import { Icon } from '../ui/icon.tsx';
 
@@ -46,18 +46,7 @@ export function BlogCoverImage({
           aria-label={title}
           className="relative w-full h-full flex flex-col items-center justify-center px-6 text-center bg-[#00015E] text-white"
         >
-          <DhakaPatternOverlay stroke="#FFFFFF" className="opacity-[0.10]" />
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 1200 120"
-            preserveAspectRatio="none"
-            className="pointer-events-none select-none absolute inset-x-0 bottom-0 w-full h-14 sm:h-20 opacity-20"
-          >
-            <path
-              d="M0 120V82L150 48L310 74L480 28L650 66L820 22L1010 64L1200 38V120H0Z"
-              fill="#FFFFFF"
-            />
-          </svg>
+          <PageScene onDark />
           <div className="relative z-10 flex flex-col items-center gap-2.5 max-w-lg">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-semibold text-white">
               <Icon icon={BookOpen} size="xs" />
