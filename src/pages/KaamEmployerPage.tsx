@@ -281,8 +281,6 @@ export function KaamEmployerPage() {
   const maskedMobile =
     session.maskedPhone || (profile?.phone ? maskKaamPhone(profile.phone) : '—');
 
-  const steps = [hub.step1, hub.step2, hub.step3];
-
   return (
     <div className="page-container py-6 sm:py-9 space-y-6 overflow-x-clip">
       {/* Breadcrumb */}
@@ -411,7 +409,7 @@ export function KaamEmployerPage() {
           )
         )}
 
-        {/* 1b. THREE toned action cards: prominent 2-col Post card (blue) + compact Register (amber) & Dashboard (cyan) rows */}
+        {/* Post a job, plus profile and dashboard once signed in */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-stretch">
           {/* Card 1: Post a job (blue tone, spans 2 columns on md+, keeps royal-blue CTA button) */}
           <Link
@@ -443,30 +441,8 @@ export function KaamEmployerPage() {
             </span>
           </Link>
 
-          {/* Card 2: Register / Business details (amber tone, compact row) */}
-          {!employerUid ? (
-            <Link
-              to="/kaam/post"
-              className="group rounded-2xl border border-primary-line bg-surface tone-card-amber hover:border-primary/60 px-4 py-3.5 min-h-[72px] flex flex-row items-center justify-between gap-3 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
-            >
-              <div className="flex flex-row items-center gap-3 min-w-0 flex-1">
-                <ToneIcon look="gem" tone="amber" icon={Store} />
-                <div className="min-w-0 space-y-0.5">
-                  <h2 className={`text-[15px] sm:text-base font-bold text-navy truncate ${neTextClass}`}>
-                    {hub.cardRegisterTitle}
-                  </h2>
-                  <p className={`text-xs sm:text-sm text-muted truncate ${neTextClass}`}>
-                    {hub.cardRegisterSignedOutDesc}
-                  </p>
-                </div>
-              </div>
-              <Icon
-                icon={ArrowRight}
-                size="sm"
-                className="text-primary transition-transform group-hover:translate-x-0.5"
-              />
-            </Link>
-          ) : (
+          {/* Card 2: Business details (signed-in employers) */}
+          {employerUid && (
             <button
               type="button"
               aria-expanded={editing}
@@ -514,7 +490,7 @@ export function KaamEmployerPage() {
           )}
 
           {/* Card 3: Dashboard (cyan tone, compact row) */}
-          {employerUid ? (
+          {employerUid && (
             <Link
               to="/kaam/employer/jobs"
               className="group rounded-2xl border border-primary-line bg-surface tone-card-cyan hover:border-primary/60 px-4 py-3.5 min-h-[72px] flex flex-row items-center justify-between gap-3 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
@@ -536,29 +512,6 @@ export function KaamEmployerPage() {
                 className="text-primary transition-transform group-hover:translate-x-0.5"
               />
             </Link>
-          ) : (
-            <button
-              type="button"
-              onClick={() => scrollAndFocusElement('employer-login-panel', 'employer-login-panel')}
-              className="group text-left w-full rounded-2xl border border-primary-line bg-surface tone-card-cyan hover:border-primary/60 px-4 py-3.5 min-h-[72px] flex flex-row items-center justify-between gap-3 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
-            >
-              <div className="flex flex-row items-center gap-3 min-w-0 flex-1">
-                <ToneIcon look="gem" tone="cyan" icon={LayoutDashboard} />
-                <div className="min-w-0 space-y-0.5">
-                  <h2 className={`text-[15px] sm:text-base font-bold text-navy truncate ${neTextClass}`}>
-                    {hub.cardDashboardTitle}
-                  </h2>
-                  <p className={`text-xs sm:text-sm text-muted truncate ${neTextClass}`}>
-                    {hub.cardDashboardSignedOutDesc}
-                  </p>
-                </div>
-              </div>
-              <Icon
-                icon={ArrowRight}
-                size="sm"
-                className="text-primary transition-transform group-hover:translate-x-0.5"
-              />
-            </button>
           )}
         </div>
 
@@ -843,9 +796,6 @@ export function KaamEmployerPage() {
                       <h2 className={`text-lg font-bold text-navy ${neTextClass}`}>
                         {copy.loginCardTitle}
                       </h2>
-                      <p className="text-xs sm:text-sm text-muted leading-[1.5]">
-                        {copy.signInBody}
-                      </p>
                     </div>
 
                     <div className="rounded-2xl border border-primary-line bg-surface p-4 sm:p-6 space-y-4">
@@ -855,25 +805,8 @@ export function KaamEmployerPage() {
                         lockedRole="employer"
                       />
 
-                      <p className="pt-3 border-t border-primary-line text-xs text-muted leading-[1.55]">
-                        {lang === 'ne'
-                          ? 'यदि तपाईंको SIM हराएमा वा नम्बर बदलिएमा उही पासवर्डबाट साइन इन गर्न वा सम्पर्क पृष्ठ मार्फत सहयोग लिन सक्नुहुन्छ।'
-                          : 'If you lose your SIM or change numbers, you can still sign in with your password or contact JobsGhar support.'}
-                      </p>
                     </div>
 
-                    <div className="pt-1">
-                      <Link
-                        to="/kaam/post"
-                        className={buttonVariants({
-                          variant: 'link',
-                          className: `text-xs sm:text-sm ${neTextClass}`,
-                        })}
-                      >
-                        <span>{hub.registerPanelCta}</span>
-                        <Icon icon={ArrowRight} size="sm" />
-                      </Link>
-                    </div>
                   </div>
                 )}
               </section>
@@ -881,39 +814,8 @@ export function KaamEmployerPage() {
           </>
         )}
 
-        {/* 1c. Lighter 3-Step Row (thin divider, blue / amber / cyan step dots) + ONE Trust Line */}
+        {/* One trust line */}
         <div className="pt-5 border-t border-primary-line space-y-4">
-          <ol className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-            {steps.map((stepLabel, idx) => {
-              const dotClass =
-                idx === 0
-                  ? 'tone-tile-blue'
-                  : idx === 1
-                    ? 'tone-tile-amber'
-                    : 'tone-tile-cyan';
-              return (
-                <React.Fragment key={stepLabel}>
-                  <li className="flex items-center gap-2.5 min-w-0">
-                    <span
-                      className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold shrink-0 ${dotClass}`}
-                    >
-                      {idx + 1}
-                    </span>
-                    <span className={`text-sm font-semibold text-navy ${neTextClass}`}>
-                      {stepLabel}
-                    </span>
-                  </li>
-                  {idx < steps.length - 1 && (
-                    <Icon
-                      icon={ArrowRight}
-                      size="md"
-                      className="hidden sm:block text-muted"
-                    />
-                  )}
-                </React.Fragment>
-              );
-            })}
-          </ol>
 
           <p className={`flex items-center justify-center gap-2 text-xs sm:text-sm font-medium text-muted text-center ${neTextClass}`}>
             <ToneIcon tone="rose" size="xs" icon={ShieldCheck} />

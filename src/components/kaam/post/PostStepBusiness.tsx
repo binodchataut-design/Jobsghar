@@ -38,7 +38,7 @@ export function PostStepBusiness({
           १. व्यवसाय विवरण · Business
         </h2>
         <p className="text-xs sm:text-sm text-muted leading-[1.5]">
-          {employerCopy.privacyBadge} · PAN प्रमाणित भएपछि जागिर प्रकाशित हुन्छ।
+          PAN प्रमाणित भएपछि जागिर प्रकाशित हुन्छ।
         </p>
       </div>
 

@@ -260,11 +260,11 @@ export function KaamJobsListSection({
       </div>
 
       {/* 8 work-type filter chips */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap sm:overflow-visible">
         <button
           type="button"
           onClick={() => handleSelectWorkType('all')}
-          className={`min-h-[48px] px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
+          className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
             selectedWorkType === 'all'
               ? 'bg-primary border-primary text-on-primary'
               : 'bg-surface border-primary-line text-ink hover:bg-primary-soft'
@@ -280,7 +280,7 @@ export function KaamJobsListSection({
               key={wt.key}
               type="button"
               onClick={() => handleSelectWorkType(wt.key)}
-              className={`min-h-[48px] px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
+              className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
                 active
                   ? 'bg-primary border-primary text-on-primary'
                   : 'bg-surface border-primary-line text-ink hover:bg-primary-soft'

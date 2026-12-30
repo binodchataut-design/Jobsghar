@@ -108,14 +108,14 @@ export function KaamPage({
           }}
         />
 
-        {/* 2. Account Strip */}
-        <KaamAccountStrip hasWorkerProfile={false} lang={lang} />
-
         {/* 3. Photo Category Row */}
         <KaamPhotoCategoryRow stats={categoryStats} lang={lang} />
 
         {/* 4. All Kaam Jobs */}
         <KaamJobsListSection jobs={jobs} todayAd={todayAd} lang={lang} />
+
+        {/* Account box sits after the jobs: browsing never needs a login */}
+        <KaamAccountStrip hasWorkerProfile={false} lang={lang} />
 
         {/* 5. Trust Block */}
         <section className="rounded-2xl border border-primary-line bg-surface px-4 py-3 sm:px-5">

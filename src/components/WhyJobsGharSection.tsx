@@ -21,7 +21,7 @@ interface CardDetails {
 
 const CARD_DETAILS: Record<string, CardDetails> = {
   'free-everyone': {
-    imageSrc: '/src/assets/images/why_nepal_free_access_1798563182712.jpg',
+    imageSrc: '/src/assets/images/why_nepal_free_access_1798563182712.webp',
     imageAltEn:
       'Nepali professionals in Kathmandu walking beside a carved brick archway and Himalayan peaks',
     imageAltNe:
@@ -40,7 +40,7 @@ const CARD_DETAILS: Record<string, CardDetails> = {
     imageSide: 'right',
   },
   'no-login': {
-    imageSrc: '/src/assets/images/why_nepal_direct_apply_1798563184285.jpg',
+    imageSrc: '/src/assets/images/why_nepal_direct_apply_1798563184285.webp',
     imageAltEn:
       'Nepali job seeker browsing vacancies on a mobile phone by Phewa Lake and Annapurna peaks',
     imageAltNe:
@@ -59,7 +59,7 @@ const CARD_DETAILS: Record<string, CardDetails> = {
     imageSide: 'right',
   },
   'free-cv': {
-    imageSrc: '/src/assets/images/why_nepal_cv_builder_1798563183595.jpg',
+    imageSrc: '/src/assets/images/why_nepal_cv_builder_1798563183595.webp',
     imageAltEn:
       'Nepali graduate crafting a CV by a carved wooden window overlooking a stupa and Himalayas',
     imageAltNe:
@@ -78,7 +78,7 @@ const CARD_DETAILS: Record<string, CardDetails> = {
     imageSide: 'left',
   },
   'employers-free': {
-    imageSrc: '/src/assets/images/why_nepal_hiring_connect_1798563185604.jpg',
+    imageSrc: '/src/assets/images/why_nepal_hiring_connect_1798563185604.webp',
     imageAltEn:
       'Nepali employer overlooking Kathmandu valley rooftops connecting candidates across Nepal',
     imageAltNe:

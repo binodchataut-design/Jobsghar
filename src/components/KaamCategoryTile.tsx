@@ -37,12 +37,12 @@ export const CATEGORY_TILE_ICONS: Record<KaamWorkTypeKey, LucideIcon> = {
 };
 
 const HOME_KAAM_ILLUSTRATIONS: Partial<Record<KaamWorkTypeKey, string>> = {
-  cook: '/src/assets/images/kaam_cook_1798563720465.jpg',
-  cashier: '/src/assets/images/kaam_cashier_1798564922449.jpg',
-  kitchenHelper: '/src/assets/images/kaam_kitchen_helper_1798563720435.jpg',
-  waiter: '/src/assets/images/kaam_waiter_1798563721686.jpg',
-  housekeeping: '/src/assets/images/kaam_housekeeping_1798563721258.jpg',
-  shopHelper: '/src/assets/images/kaam_shop_helper_1798563722533.jpg',
+  cook: '/src/assets/images/kaam_cook_1798563720465.webp',
+  cashier: '/src/assets/images/kaam_cashier_1798564922449.webp',
+  kitchenHelper: '/src/assets/images/kaam_kitchen_helper_1798563720435.webp',
+  waiter: '/src/assets/images/kaam_waiter_1798563721686.webp',
+  housekeeping: '/src/assets/images/kaam_housekeeping_1798563721258.webp',
+  shopHelper: '/src/assets/images/kaam_shop_helper_1798563722533.webp',
 };
 
 function getCategoryArtworkSrc(key: KaamWorkTypeKey): string | null {
