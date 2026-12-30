@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Image, ImageOff, LayoutTemplate } from 'lucide-react';
+import { Check, Image, ImageOff, Landmark, LayoutTemplate } from 'lucide-react';
 import type { CvDocumentData, CvTemplateId } from '../../types/cv';
 import { getCvTemplateDef, type CvTemplateDefinition } from '../../lib/cvTemplates';
 import {
@@ -46,7 +46,11 @@ interface GalleryCardItem {
   isRecommended: boolean;
 }
 
-type GalleryFilter = 'all' | 'government' | 'modern' | Exclude<CvSectorId, 'government'>;
+type GalleryType = 'modern' | 'government';
+type GalleryFilter = 'all' | Exclude<CvSectorId, 'government'>;
+
+/** Cards shown before the "Show more" button. */
+const PAGE_SIZE = 8;
 
 function findSampleForTemplate(tplId: CvTemplateId, sectors: string[]): CvSectorSample {
   const byRec = CV_SECTOR_SAMPLES.find((s) => s.recommendedTemplate === tplId);
@@ -238,7 +242,9 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
   const g = rb.gallery;
   const nepaliClass = lang === 'ne' ? 'font-nepali leading-[1.45] tracking-normal' : '';
 
+  const [templateType, setTemplateType] = useState<GalleryType>('modern');
   const [activeFilter, setActiveFilter] = useState<GalleryFilter>('all');
+  const [showAll, setShowAll] = useState(false);
   const [photoMode, setPhotoMode] = useState<'with' | 'without'>('with');
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
 
@@ -250,6 +256,13 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
   } = useEffectiveCvTemplates();
 
   const withPhoto = photoMode === 'with';
+
+  // Allow direct links such as /resume-builder?type=government (read after mount: SSR-safe)
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('type') === 'government') {
+      setTemplateType('government');
+    }
+  }, []);
 
   const govTemplates = useMemo(
     () => effectiveTemplates.filter((t) => t.group === 'government'),
@@ -273,7 +286,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
   }, [govTemplates]);
 
   const modernCards = useMemo<GalleryCardItem[]>(() => {
-    if (activeFilter === 'all' || activeFilter === 'government' || activeFilter === 'modern') {
+    if (activeFilter === 'all') {
       return modernTemplates.map((tplDef) => {
         const sample = findSampleForTemplate(tplDef.id, tplDef.sectors);
         return {
@@ -298,33 +311,31 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
     }));
   }, [activeFilter, modernTemplates]);
 
-  const visibleCards = useMemo<GalleryCardItem[]>(() => {
-    if (activeFilter === 'all') return [...govCards, ...modernCards];
-    if (activeFilter === 'government') return govCards;
-    return modernCards;
-  }, [activeFilter, govCards, modernCards]);
+  const visibleCards = templateType === 'government' ? govCards : modernCards;
+  const shownCards = showAll ? visibleCards : visibleCards.slice(0, PAGE_SIZE);
+  const hiddenCount = visibleCards.length - shownCards.length;
 
   // Determine which single card shows the "Selected" highlight
   const highlightedCardId = useMemo(() => {
+    // Nothing is "selected" until the visitor has a CV in progress
+    if (isEditorEmpty) return null;
     if (selectedCardId) {
       const exact = visibleCards.find((c) => c.id === selectedCardId && c.template === activeTemplate);
       if (exact) return exact.id;
     }
     const firstMatch = visibleCards.find((c) => c.template === activeTemplate);
     return firstMatch ? firstMatch.id : null;
-  }, [visibleCards, selectedCardId, activeTemplate]);
+  }, [visibleCards, selectedCardId, activeTemplate, isEditorEmpty]);
 
   const filterChips = useMemo<Array<{ id: GalleryFilter; label: string }>>(
     () => [
       { id: 'all', label: rb.workspace.allTemplates },
-      { id: 'government', label: cvSettings?.governmentCard?.title?.[lang]?.trim() || g.govGroupTitle },
-      { id: 'modern', label: cvSettings?.modernCard?.title?.[lang]?.trim() || g.modernGroupTitle },
       ...modernSectors.map((sector) => ({
         id: sector.id as GalleryFilter,
         label: g.sectors[sector.id],
       })),
     ],
-    [rb.workspace.allTemplates, cvSettings, lang, g.govGroupTitle, g.modernGroupTitle, g.sectors, modernSectors]
+    [rb.workspace.allTemplates, g.sectors, modernSectors]
   );
 
   const getTemplateDisplay = (tpl: CvTemplateId) =>
@@ -334,7 +345,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
     const tplDef = getCvTemplateDef(card.template);
     const params = new URLSearchParams();
     params.set('template', card.template);
-    params.set('photo', tplDef.supportsPhoto && withPhoto ? '1' : '0');
+    params.set('photo', tplDef.group === 'government' || (tplDef.supportsPhoto && withPhoto) ? '1' : '0');
     return `/resume-builder/editor?${params.toString()}`;
   };
 
@@ -398,6 +409,52 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
 
   return (
     <section aria-labelledby="cv-template-gallery-heading" className="space-y-4 print:hidden">
+      {/* Step 1: choose the CV type */}
+      <div
+        role="group"
+        aria-label={resolvedGalleryTitle}
+        className="grid grid-cols-2 gap-2 sm:gap-3 max-w-xl mx-auto"
+      >
+        {(
+          [
+            {
+              id: 'modern',
+              label: resolvedModernTitle,
+              hint: lang === 'ne' ? 'निजी, बैंक, एनजीओ' : 'Private, bank, NGO',
+              Icon: LayoutTemplate,
+            },
+            {
+              id: 'government',
+              label: resolvedGovTitle,
+              hint: lang === 'ne' ? 'नेपाली सरकारी ढाँचा' : 'Nepali government format',
+              Icon: Landmark,
+            },
+          ] as const
+        ).map(({ id, label, hint, Icon: TypeIcon }) => {
+          const selected = templateType === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => {
+                setTemplateType(id);
+                setShowAll(false);
+              }}
+              className={`flex flex-col items-center justify-center gap-1 text-center rounded-2xl border-2 px-2 py-3 min-h-[92px] cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${nepaliClass} ${
+                selected
+                  ? 'bg-primary-soft border-primary text-primary'
+                  : 'bg-surface border-primary-line text-ink hover:border-primary/50'
+              }`}
+            >
+              <TypeIcon className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+              <span className="text-sm font-bold leading-snug">{label}</span>
+              <span className="text-xs text-[#5B6B7E] leading-snug">{hint}</span>
+            </button>
+          );
+        })}
+      </div>
+
       {/* Compact Heading + Photo Preference */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div className="space-y-1 min-w-0">
@@ -407,16 +464,12 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
               lang === 'ne' ? 'font-nepali leading-[1.45] tracking-normal' : 'leading-snug'
             }`}
           >
-            <LayoutTemplate
-              className="w-4 h-4 text-[#2F73BF] shrink-0"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
             <span>{resolvedGalleryTitle}</span>
           </h2>
           <p className={`text-xs text-[#5B6B7E] ${nepaliClass}`}>{resolvedAtsTip}</p>
         </div>
 
+        {templateType === 'modern' && (
         <div
           role="group"
           aria-label={g.photoFilterAria}
@@ -449,9 +502,11 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
             <span>{g.noPhoto}</span>
           </button>
         </div>
+        )}
       </div>
 
-      {/* Sticky Single-Select Filter Chip Bar */}
+      {/* Sticky Single-Select Filter Chip Bar (job field, modern templates only) */}
+      {templateType === 'modern' && (
       <div
         role="group"
         aria-label={g.sectorFilterAria}
@@ -465,7 +520,10 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
                 key={chip.id}
                 type="button"
                 aria-pressed={selected}
-                onClick={() => setActiveFilter(chip.id)}
+                onClick={() => {
+                  setActiveFilter(chip.id);
+                  setShowAll(false);
+                }}
                 className={`inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-full border text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F73BF] ${nepaliClass} ${
                   selected
                     ? 'bg-primary border-primary text-on-primary shadow-xs'
@@ -478,6 +536,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
           })}
         </div>
       </div>
+      )}
 
       {/* Template Grid: 2 cols on phones (12px gap), 3-4 cols on desktop */}
       {overridesLoading ? (
@@ -493,7 +552,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
         />
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-          {visibleCards.map((card) => {
+          {shownCards.map((card) => {
             const isSelected = highlightedCardId === card.id;
             const jobTitle = card.sample.jobTitle[lang];
             const tplDisplay = getTemplateDisplay(card.template);
@@ -501,8 +560,6 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
             const tplDef = getCvTemplateDef(card.template);
             const effectiveWithPhoto =
               tplDef.group === 'government' ? true : tplDef.supportsPhoto && withPhoto;
-            const groupChipLabel =
-              tplDef.group === 'government' ? resolvedGovTitle : resolvedModernTitle;
             const editorHref = buildEditorHref(card);
             const previewAria =
               lang === 'ne' ? `${tplLabel} — ${g.previewBtn}` : `${g.previewBtn} ${tplLabel}`;
@@ -552,15 +609,6 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
                     >
                       {tplLabel}
                     </h3>
-                    <span
-                      className={`inline-flex items-center max-w-full px-2.5 py-0.5 rounded-full text-xs font-medium truncate ${
-                        tplDef.group === 'government'
-                          ? 'bg-[#FFF7E6] border border-[#F5A623]/40 text-[#8A5200]'
-                          : 'bg-[#EAF3FC] text-[#1E4E8C]'
-                      } ${nepaliClass}`}
-                    >
-                      {groupChipLabel}
-                    </span>
                   </div>
                 </div>
 
@@ -578,6 +626,21 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
               </article>
             );
           })}
+        </div>
+      )}
+
+      {!overridesLoading && hiddenCount > 0 && (
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={() => setShowAll(true)}
+            className={buttonVariants({
+              variant: 'secondary',
+              className: `min-h-[44px] w-full sm:w-auto ${nepaliClass}`,
+            })}
+          >
+            {lang === 'ne' ? `थप टेम्प्लेट हेर्नुहोस् (${hiddenCount})` : `Show more templates (${hiddenCount})`}
+          </button>
         </div>
       )}
     </section>

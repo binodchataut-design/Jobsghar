@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, FileText, Landmark } from 'lucide-react';
+import { ArrowRight, ChevronDown, FileText, Landmark } from 'lucide-react';
 import type { CvDocumentData } from '../types/cv';
 import { getCvFaqs, getCvWritingTips, getGovernmentJobTips } from '../lib/cvGuide';
 import { loadResumeBaseFonts } from '../lib/cvFonts';
@@ -17,7 +17,7 @@ import { PageHeader } from '../components/PageHeader';
 import { IconPod } from '../components/ui/icon-pod';
 import { Button, buttonVariants } from '../components/ui/button';
 import { LazyIllustration } from '../components/LazyIllustration';
-import { RevealGridItem, RevealSection } from '../components/MotionPrimitives';
+import { RevealSection } from '../components/MotionPrimitives';
 import { CV_STORAGE_KEY, hydrateSavedCv } from './ResumePrintPage';
 
 const RESUME_BUILDER_INTRO = {
@@ -164,14 +164,15 @@ export function ResumeBuilderPage() {
             <p className="muted-text max-w-2xl">{copy.guideTipsSubtitle}</p>
           </RevealSection>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5">
-            {writingTips.map((tip, idx) => (
-              <RevealGridItem key={tip.title} index={idx} className="h-full">
-                <article className="ui-card-interactive p-4 sm:p-5 space-y-1.5 h-full">
+          <div className="bg-surface rounded-2xl border border-primary-line divide-y divide-primary-line">
+            {writingTips.map((tip) => (
+              <details key={tip.title} className="group px-4 sm:px-5">
+                <summary className="flex items-center justify-between gap-3 min-h-[52px] py-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
                   <h3 className="card-title">{tip.title}</h3>
-                  <p className="text-sm text-[#5B6B7E] leading-relaxed">{tip.body}</p>
-                </article>
-              </RevealGridItem>
+                  <ChevronDown className="w-4 h-4 shrink-0 text-[#2F73BF] transition-transform group-open:rotate-180" strokeWidth={1.75} aria-hidden="true" />
+                </summary>
+                <p className="pb-4 text-sm text-[#5B6B7E] leading-relaxed">{tip.body}</p>
+              </details>
             ))}
           </div>
         </div>
@@ -191,14 +192,15 @@ export function ResumeBuilderPage() {
             <p className="text-sm sm:text-base text-ink leading-relaxed">{copy.govPrepIntro}</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 pt-1">
-            {govTips.map((tip, idx) => (
-              <RevealGridItem key={tip.title} index={idx} className="h-full">
-                <article className="ui-card-interactive p-4 sm:p-5 space-y-1.5 h-full">
-                  <h3 className="card-title text-[#1E4E8C]">{tip.title}</h3>
-                  <p className="text-sm text-[#5B6B7E] leading-relaxed">{tip.body}</p>
-                </article>
-              </RevealGridItem>
+          <div className="bg-surface rounded-2xl border border-primary-line divide-y divide-primary-line">
+            {govTips.map((tip) => (
+              <details key={tip.title} className="group px-4 sm:px-5">
+                <summary className="flex items-center justify-between gap-3 min-h-[52px] py-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                  <h3 className="card-title">{tip.title}</h3>
+                  <ChevronDown className="w-4 h-4 shrink-0 text-[#2F73BF] transition-transform group-open:rotate-180" strokeWidth={1.75} aria-hidden="true" />
+                </summary>
+                <p className="pb-4 text-sm text-[#5B6B7E] leading-relaxed">{tip.body}</p>
+              </details>
             ))}
           </div>
         </RevealSection>
@@ -208,14 +210,15 @@ export function ResumeBuilderPage() {
           <RevealSection>
             <h2 className="section-title text-[#1E4E8C]">{copy.faqTitle}</h2>
           </RevealSection>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
-            {faqs.map((faq, idx) => (
-              <RevealGridItem key={faq.question} index={idx} className="h-full">
-                <article className="bg-primary-soft rounded-2xl border border-primary-line hover:border-[#2F73BF]/50 p-4 sm:p-5 space-y-1.5 h-full transition-colors">
+          <div className="bg-surface rounded-2xl border border-primary-line divide-y divide-primary-line">
+            {faqs.map((faq) => (
+              <details key={faq.question} className="group px-4 sm:px-5">
+                <summary className="flex items-center justify-between gap-3 min-h-[52px] py-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
                   <h3 className="card-title">{faq.question}</h3>
-                  <p className="text-sm text-[#5B6B7E] leading-relaxed">{faq.answer}</p>
-                </article>
-              </RevealGridItem>
+                  <ChevronDown className="w-4 h-4 shrink-0 text-[#2F73BF] transition-transform group-open:rotate-180" strokeWidth={1.75} aria-hidden="true" />
+                </summary>
+                <p className="pb-4 text-sm text-[#5B6B7E] leading-relaxed">{faq.answer}</p>
+              </details>
             ))}
           </div>
         </div>

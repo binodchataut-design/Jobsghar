@@ -2161,7 +2161,7 @@ export const SITE_COPY = {
         showAllTemplates: 'Show all templates',
         templatesCount: (n: string) => `${n} templates`,
         atsTipLine:
-          'Not sure? Pick an ATS-friendly template (look for the badge) when applying through online portals or to banks and large companies.',
+          'Choose a style, then fill in your details. You can change the style any time.',
         useTemplateBtn: 'Use this template',
         previewBtn: 'Preview',
         startWithSampleLabel: "Start with this sample's content",
@@ -4167,7 +4167,7 @@ export const SITE_COPY = {
         showAllTemplates: 'सबै ढाँचा देखाउनुहोस्',
         templatesCount: (n: string) => `${n} ढाँचाहरू`,
         atsTipLine:
-          'कुन छान्ने निश्चित हुनुहुन्न? अनलाइन पोर्टल, बैंक वा ठूला कम्पनीमा आवेदन दिँदा ATS-मैत्री ब्याच भएको ढाँचा छान्नुहोस्।',
+          'ढाँचा छानेर आफ्नो विवरण भर्नुहोस्। ढाँचा जुनसुकै बेला बदल्न सकिन्छ।',
         useTemplateBtn: 'यो ढाँचा प्रयोग गर्नुहोस्',
         previewBtn: 'पूर्वावलोकन',
         startWithSampleLabel: 'यो नमुनाको विवरणबाट सुरु गर्नुहोस्',
