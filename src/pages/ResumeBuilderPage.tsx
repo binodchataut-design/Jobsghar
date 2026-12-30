@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, ChevronDown, FileText, Landmark } from 'lucide-react';
+import { ArrowRight, FileText } from 'lucide-react';
 import type { CvDocumentData } from '../types/cv';
 import { getCvFaqs, getCvWritingTips, getGovernmentJobTips } from '../lib/cvGuide';
 import { loadResumeBaseFonts } from '../lib/cvFonts';
@@ -14,10 +14,9 @@ import {
 } from '../components/cv/CvTemplateGallery';
 import { ConfirmDialog } from '../components/admin/ConfirmDialog';
 import { PageHeader } from '../components/PageHeader';
-import { IconPod } from '../components/ui/icon-pod';
 import { Button, buttonVariants } from '../components/ui/button';
 import { LazyIllustration } from '../components/LazyIllustration';
-import { RevealSection } from '../components/MotionPrimitives';
+import { CvGuideSections } from '../components/cv/CvGuideSections';
 import { CV_STORAGE_KEY, hydrateSavedCv } from './ResumePrintPage';
 
 const RESUME_BUILDER_INTRO = {
@@ -35,6 +34,8 @@ export function ResumeBuilderPage() {
   const [savedDraft, setSavedDraft] = useState<CvDocumentData | null>(null);
   const [startOverConfirmOpen, setStartOverConfirmOpen] = useState(false);
   const [samplePreview, setSamplePreview] = useState<CvGalleryPreviewPayload | null>(null);
+
+  const [governmentRequest, setGovernmentRequest] = useState(0);
 
   const writingTips = getCvWritingTips(lang);
   const govTips = getGovernmentJobTips(lang);
@@ -151,97 +152,24 @@ export function ResumeBuilderPage() {
         activeTemplate={savedDraft?.template || 'classic'}
         lang={lang}
         isEditorEmpty={!savedDraft}
+        governmentRequest={governmentRequest}
         onSelectTemplate={() => {}}
         onPreviewSample={handlePreviewSample}
       />
 
       {/* Helper Guides & FAQs (SEO & Career Resources) */}
-      <section className="pt-5 border-t border-primary-line space-y-8 sm:space-y-10">
-        {/* General CV Tips */}
-        <div className="space-y-3.5">
-          <RevealSection className="space-y-1.5">
-            <h2 className="section-title text-[#1E4E8C]">{copy.guideTipsTitle}</h2>
-            <p className="muted-text max-w-2xl">{copy.guideTipsSubtitle}</p>
-          </RevealSection>
-
-          <div className="bg-surface rounded-2xl border border-primary-line divide-y divide-primary-line">
-            {writingTips.map((tip) => (
-              <details key={tip.title} className="group px-4 sm:px-5">
-                <summary className="flex items-center justify-between gap-3 min-h-[52px] py-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                  <h3 className="card-title">{tip.title}</h3>
-                  <ChevronDown className="w-4 h-4 shrink-0 text-[#2F73BF] transition-transform group-open:rotate-180" strokeWidth={1.75} aria-hidden="true" />
-                </summary>
-                <p className="pb-4 text-sm text-[#5B6B7E] leading-relaxed">{tip.body}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-
-        {/* Nepal Government Job Prep Guide */}
-        <RevealSection className="space-y-3.5 bg-primary-soft rounded-2xl border border-primary-line p-4 sm:p-7">
-          <div className="space-y-2 max-w-3xl">
-            <div className="flex items-center gap-2.5">
-              <IconPod
-                size="sm"
-                look="soft"
-                tone={ICON_TONE_META.government.tone}
-                icon={Landmark}
-              />
-              <h2 className="section-title text-[#1E4E8C]">{copy.govPrepTitle}</h2>
-            </div>
-            <p className="text-sm sm:text-base text-ink leading-relaxed">{copy.govPrepIntro}</p>
-          </div>
-
-          <div className="bg-surface rounded-2xl border border-primary-line divide-y divide-primary-line">
-            {govTips.map((tip) => (
-              <details key={tip.title} className="group px-4 sm:px-5">
-                <summary className="flex items-center justify-between gap-3 min-h-[52px] py-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                  <h3 className="card-title">{tip.title}</h3>
-                  <ChevronDown className="w-4 h-4 shrink-0 text-[#2F73BF] transition-transform group-open:rotate-180" strokeWidth={1.75} aria-hidden="true" />
-                </summary>
-                <p className="pb-4 text-sm text-[#5B6B7E] leading-relaxed">{tip.body}</p>
-              </details>
-            ))}
-          </div>
-        </RevealSection>
-
-        {/* Frequently Asked Questions */}
-        <div className="space-y-3.5">
-          <RevealSection>
-            <h2 className="section-title text-[#1E4E8C]">{copy.faqTitle}</h2>
-          </RevealSection>
-          <div className="bg-surface rounded-2xl border border-primary-line divide-y divide-primary-line">
-            {faqs.map((faq) => (
-              <details key={faq.question} className="group px-4 sm:px-5">
-                <summary className="flex items-center justify-between gap-3 min-h-[52px] py-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                  <h3 className="card-title">{faq.question}</h3>
-                  <ChevronDown className="w-4 h-4 shrink-0 text-[#2F73BF] transition-transform group-open:rotate-180" strokeWidth={1.75} aria-hidden="true" />
-                </summary>
-                <p className="pb-4 text-sm text-[#5B6B7E] leading-relaxed">{faq.answer}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-
-        {/* Helpful Internal Links */}
-        <RevealSection>
-          <div className="bg-[#EAF3FC] rounded-2xl border border-[#D4E6FA] p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <h2 className="font-heading text-xl font-bold text-[#1E4E8C]">{copy.bottomCtaTitle}</h2>
-              <p className="text-sm text-[#5B6B7E]">{copy.bottomCtaBody}</p>
-            </div>
-            <div className="flex flex-wrap gap-3 shrink-0">
-              <Link to="/jobs" className={buttonVariants({ variant: 'primary' })}>
-                <span>{copy.browseJobsCap}</span>
-                <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-              </Link>
-              <Link to="/tenders" className={buttonVariants({ variant: 'secondary' })}>
-                <span>{copy.viewTendersBtn}</span>
-              </Link>
-            </div>
-          </div>
-        </RevealSection>
-      </section>
+      <CvGuideSections
+        writingTips={writingTips}
+        govTips={govTips}
+        faqs={faqs}
+        onUseGovernment={() => {
+          setGovernmentRequest((n) => n + 1);
+          document
+            .getElementById('cv-template-gallery-heading')
+            ?.closest('section')
+            ?.scrollIntoView({ behavior: 'smooth' });
+        }}
+      />
 
       <ConfirmDialog
         open={startOverConfirmOpen}

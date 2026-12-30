@@ -231,12 +231,15 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
   isEditorEmpty,
   onSelectTemplate,
   onPreviewSample,
+  governmentRequest = 0,
 }: {
   activeTemplate: CvTemplateId;
   lang: SiteLanguage;
   isEditorEmpty: boolean;
   onSelectTemplate: (selection: CvGallerySelection) => void;
   onPreviewSample: (payload: CvGalleryPreviewPayload) => void;
+  /** Increase this number to switch the gallery to government templates */
+  governmentRequest?: number;
 }) {
   const rb = SITE_COPY[lang].resumeBuilder;
   const g = rb.gallery;
@@ -256,6 +259,10 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
   } = useEffectiveCvTemplates();
 
   const withPhoto = photoMode === 'with';
+
+  useEffect(() => {
+    if (governmentRequest > 0) setTemplateType('government');
+  }, [governmentRequest]);
 
   // Allow direct links such as /resume-builder?type=government (read after mount: SSR-safe)
   useEffect(() => {
