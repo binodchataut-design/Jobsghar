@@ -20,6 +20,7 @@ import { SITE_COPY, type SiteLanguage } from '../../lib/i18n';
 import { Link } from '../../lib/router';
 import { EmptyState } from '../EmptyState';
 import { buttonVariants } from '../ui/button';
+import { IconPod } from '../ui/icon-pod';
 import { CvPreviewSheet } from './CvPreviewSheet';
 
 export interface CvGallerySelection {
@@ -454,7 +455,7 @@ export const CvTemplateGallery = React.memo(function CvTemplateGallery({
                   : 'bg-surface border-primary-line text-ink hover:border-primary/50'
               }`}
             >
-              <TypeIcon className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+              <IconPod size="md" look="soft" tone="blue" icon={TypeIcon} />
               <span className="text-sm font-bold leading-snug">{label}</span>
               <span className="text-xs text-[#5B6B7E] leading-snug">{hint}</span>
             </button>
