@@ -50,13 +50,10 @@ import {
   resolveKaamJobWorkTypeKey,
 } from '../lib/kaamBrowse';
 import type { KaamWorkTypeKey, StandardKaamWorkTypeKey } from '../lib/kaamWorkTypes';
-import { calculateReadingTimeMinutes, getGuideCategoryPillClass } from '../lib/blogRenderer';
 import {
   SITE_COPY,
-  formatLocalizedDate,
   formatStatNumber,
   getNepaliLangAttr,
-  translateBlogCategory,
   translateLocation,
   translateTenderSector,
   useSiteLanguage,
@@ -79,7 +76,8 @@ import {
   RevealSection,
 } from '../components/MotionPrimitives';
 import { HeroScene } from '../components/HeroScene';
-import { ModernResumePreviewCard } from '../components/ModernResumePreviewCard';
+import { HomeResumeShowcase } from '../components/HomeResumeShowcase';
+import { HomeBlogGuidesSection } from '../components/HomeBlogGuidesSection';
 import { EmployerPreviewCard } from '../components/EmployerPreviewCard';
 import { WhyJobsGharSection } from '../components/WhyJobsGharSection';
 
@@ -840,60 +838,15 @@ export function HomePage({
       case 'resumeBanner':
         if (!settings.homeShowResumeBanner) return null;
         return (
-          <section key="resumeBanner" className="page-container py-9 sm:py-14">
-            <RevealSection>
-              <div className="glass-card rounded-2xl p-6 sm:p-10 lg:p-12">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-                  <div className="lg:col-span-7 space-y-4">
-                    {resumeEyebrowText && (
-                      <p className="text-[13px] font-semibold tracking-wide text-navy uppercase">
-                        {resumeEyebrowText}
-                      </p>
-                    )}
-                    <SectionHeading
-                      title={resumeHeadlineText}
-                      className="mb-0"
-                    />
-                    {resumeBodyText && (
-                      <p className="body-text max-w-xl">{resumeBodyText}</p>
-                    )}
-                    <ul className="space-y-2 pt-1">
-                      {copy.resumeBenefits.map((benefit) => (
-                        <li
-                          key={benefit}
-                          className="flex items-start gap-2.5 text-sm font-medium text-ink"
-                        >
-                          <Icon icon={CheckCircle2} size="sm" tone="green" className="mt-0.5" />
-                          <span>{benefit}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="pt-2">
-                      <Link
-                        to="/resume-builder"
-                        className={buttonVariants({
-                          variant: 'primary',
-                          className: 'group w-full sm:w-auto',
-                        })}
-                      >
-                        <Icon icon={FileText} size="md" />
-                        <span>{resumeCtaText}</span>
-                        <Icon
-                          icon={ArrowRight}
-                          size="sm"
-                          className="transition-transform duration-200 group-hover:translate-x-1"
-                        />
-                      </Link>
-                    </div>
-                  </div>
-
-                  <div className="lg:col-span-5">
-                    <ModernResumePreviewCard />
-                  </div>
-                </div>
-              </div>
-            </RevealSection>
-          </section>
+          <HomeResumeShowcase
+            key="resumeBanner"
+            lang={lang}
+            copy={copy}
+            eyebrow={resumeEyebrowText}
+            headline={resumeHeadlineText}
+            body={resumeBodyText}
+            ctaText={resumeCtaText}
+          />
         );
 
       case 'postJobBanner':
@@ -963,61 +916,13 @@ export function HomePage({
           return null;
         }
         return (
-          <section
+          <HomeBlogGuidesSection
             key="blogHighlights"
-            className="page-container py-9 sm:py-14 border-t border-primary-line"
-          >
-            <RevealSection>
-              <HomeSectionHeading
-                title={copy.guidesTitle}
-                subtitle={copy.guidesSubtitle}
-                icon={FileText}
-                tone="violet"
-                viewAllTo="/blog"
-                viewAllLabel={copy.readAllGuides}
-              />
-            </RevealSection>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {latestPosts.map((post, idx) => (
-                <RevealGridItem key={post.id} index={idx} className="h-full">
-                  <Link
-                    to={`/blog/${post.slug}`}
-                    className="group ui-card-interactive p-5 flex flex-col justify-between space-y-3 h-full"
-                  >
-                    <div className="space-y-2.5 flex flex-col">
-                      <span
-                        className={`inline-flex items-center self-start px-3 py-1 rounded-full text-[13px] font-semibold ${getGuideCategoryPillClass(
-                          post.category
-                        )}`}
-                      >
-                        {translateBlogCategory(post.category, lang)}
-                      </span>
-                      <h3
-                        lang={getNepaliLangAttr(post.title, lang)}
-                        className="card-title group-hover:text-primary dark:group-hover:text-[#7EB6FF] transition-colors"
-                      >
-                        {post.title}
-                      </h3>
-                      <p
-                        lang={getNepaliLangAttr(post.excerpt, lang)}
-                        className="text-[13px] sm:text-sm text-muted line-clamp-2 leading-relaxed"
-                      >
-                        {post.excerpt}
-                      </p>
-                    </div>
-                    <div className="pt-2.5 border-t border-primary-line flex items-center justify-between text-[13px] text-muted tabular-nums">
-                      <span>{formatLocalizedDate(post.publishedAt, lang)}</span>
-                      <span>
-                        {formatStatNumber(calculateReadingTimeMinutes(post.body), lang)}{' '}
-                        {common.minRead}
-                      </span>
-                    </div>
-                  </Link>
-                </RevealGridItem>
-              ))}
-            </div>
-          </section>
+            lang={lang}
+            posts={latestPosts}
+            copy={copy}
+            common={common}
+          />
         );
 
       case 'closingCta':
@@ -1025,14 +930,14 @@ export function HomePage({
         return (
           <section
             key="closingCta"
-            className="relative overflow-hidden bg-[#00015E] text-white"
+            className="relative overflow-hidden border-t border-primary-line bg-gradient-to-b from-[#F8FAFE] via-[#F1F5FD] to-[#E9F0FC] dark:from-[#0B0F1A] dark:via-[#0F172A] dark:to-[#111C36] text-ink"
           >
-            <PageScene onDark />
+            <PageScene />
 
-            <RevealSection className="relative z-10 max-w-[760px] mx-auto px-4 sm:px-6 py-[40px] sm:py-[56px] text-center">
+            <RevealSection className="relative z-10 max-w-[760px] mx-auto px-4 sm:px-6 pt-10 pb-24 sm:py-16 text-center">
               <h2
                 lang={getNepaliLangAttr(closingCtaHeadlineText, lang)}
-                className={`font-heading font-bold text-[28px] sm:text-[40px] text-white text-balance ${
+                className={`font-heading font-bold text-[28px] sm:text-[40px] text-navy text-balance ${
                   lang === 'ne' ? 'leading-[1.4] tracking-normal' : 'leading-[1.15]'
                 }`}
               >
@@ -1040,7 +945,7 @@ export function HomePage({
               </h2>
               <p
                 lang={getNepaliLangAttr(closingCtaSubtitleText, lang)}
-                className={`mt-3 text-[16px] sm:text-[18px] text-white/85 max-w-[640px] mx-auto ${
+                className={`mt-3 text-[16px] sm:text-[18px] text-muted max-w-[640px] mx-auto ${
                   lang === 'ne' ? 'leading-[1.7] tracking-normal' : 'leading-[1.6]'
                 }`}
               >
@@ -1050,19 +955,28 @@ export function HomePage({
               <div className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
                 <Link
                   to="/jobs"
-                  className="inline-flex items-center justify-center min-h-[48px] sm:min-h-[44px] w-full sm:w-auto px-6 py-2.5 rounded-xl bg-white text-[#0038A8] hover:bg-primary-soft active:scale-[0.98] motion-reduce:active:scale-100 font-semibold text-[15px] transition-all focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
+                  className={buttonVariants({
+                    variant: 'primary',
+                    className: 'w-full sm:w-auto',
+                  })}
                 >
                   {copy.closingCtaBrowseJobs}
                 </Link>
                 <Link
                   to="/resume-builder"
-                  className="inline-flex items-center justify-center min-h-[48px] sm:min-h-[44px] w-full sm:w-auto px-6 py-2.5 rounded-xl border border-white/80 text-white hover:bg-white/10 active:scale-[0.98] motion-reduce:active:scale-100 font-semibold text-[15px] transition-all focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
+                  className={buttonVariants({
+                    variant: 'secondary',
+                    className: 'w-full sm:w-auto',
+                  })}
                 >
                   {copy.closingCtaBuildCv}
                 </Link>
                 <Link
                   to="/post-job"
-                  className="inline-flex items-center justify-center min-h-[48px] sm:min-h-[44px] w-full sm:w-auto px-6 py-2.5 rounded-xl border border-white/80 text-white hover:bg-white/10 active:scale-[0.98] motion-reduce:active:scale-100 font-semibold text-[15px] transition-all focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
+                  className={buttonVariants({
+                    variant: 'secondary',
+                    className: 'w-full sm:w-auto',
+                  })}
                 >
                   {copy.closingCtaPostJob}
                 </Link>
@@ -1164,10 +1078,9 @@ export function HomePage({
             <button
               type="submit"
               className={buttonVariants({
-                variant: 'primary',
+                variant: 'finish',
                 size: 'capsule',
-                className:
-                  'group shrink-0 h-[36px]! min-h-0! w-[36px]! sm:w-auto! px-0! sm:px-4! rounded-full! bg-none! bg-[#fa0037]! hover:bg-[#e00031]! text-white! shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_20px_-6px_rgba(250,0,55,0.45)]!',
+                className: 'group shrink-0 h-[36px]! min-h-0! w-[36px]! sm:w-auto! px-0! sm:px-4! rounded-full!',
               })}
             >
               <span className="sr-only sm:not-sr-only">{copy.searchButton}</span>

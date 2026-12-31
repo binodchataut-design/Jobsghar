@@ -45,7 +45,7 @@ const HOME_KAAM_ILLUSTRATIONS: Partial<Record<KaamWorkTypeKey, string>> = {
   shopHelper: '/src/assets/images/kaam_shop_helper_1798563722533.webp',
 };
 
-function getCategoryArtworkSrc(key: KaamWorkTypeKey): string | null {
+export function getCategoryArtworkSrc(key: KaamWorkTypeKey): string | null {
   if (HOME_KAAM_ILLUSTRATIONS[key]) {
     return HOME_KAAM_ILLUSTRATIONS[key]!;
   }
@@ -81,7 +81,7 @@ export function KaamCategoryTile({
         to={`/kaam/${stat.key}`}
         className="group relative flex flex-col rounded-2xl bg-surface border border-primary-line overflow-hidden shadow-[0_6px_18px_-10px_rgba(0,56,168,0.14)] dark:shadow-[0_10px_22px_-12px_rgba(0,0,0,0.55)] hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-200 motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary min-h-[48px]"
       >
-        <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F4F7FC] dark:bg-[#0F172A] border-b border-primary-line/60">
+        <div className="relative aspect-[4/3] w-full overflow-hidden bg-white dark:bg-[#0F172A] border-b border-primary-line/60">
           {hasUrgent && (
             <span
               className="absolute top-2 right-2 z-10 inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-accent ring-2 ring-white dark:ring-[#11192B]"

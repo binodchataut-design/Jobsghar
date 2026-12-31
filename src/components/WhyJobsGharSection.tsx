@@ -173,34 +173,31 @@ export function WhyJobsGharSection({
       </svg>
 
       <div className="relative z-10 page-container py-10 sm:py-14">
-        {/* Asymmetric Editorial Header */}
-        <RevealSection className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-end">
-          <div className="lg:col-span-7">
-            <p
-              lang={getNepaliLangAttr(copy.whyEyebrow, lang)}
-              className={`text-xs font-semibold text-primary-text uppercase ${
-                lang === 'ne' ? 'leading-[1.45] tracking-normal' : 'tracking-[0.12em]'
-              }`}
-            >
-              {copy.whyEyebrow}
-            </p>
-            <h2
-              lang={getNepaliLangAttr(copy.whyTitle, lang)}
-              className={`${SECTION_H2_CLASS} text-navy mt-1.5 text-balance ${
-                lang === 'ne' ? 'leading-[1.4] tracking-normal' : ''
-              }`}
-            >
-              {copy.whyTitle}
-            </h2>
-            <span aria-hidden="true" className="flex items-center gap-1 mt-2">
-              <span className="h-[2.5px] w-7 rounded-full bg-primary" />
-              <span className="h-[2.5px] w-2 rounded-full bg-accent" />
-            </span>
-          </div>
-
+        {/* Unified Editorial Header */}
+        <RevealSection className="max-w-2xl">
+          <p
+            lang={getNepaliLangAttr(copy.whyEyebrow, lang)}
+            className={`text-xs font-semibold text-primary-text uppercase ${
+              lang === 'ne' ? 'leading-[1.45] tracking-normal' : 'tracking-[0.12em]'
+            }`}
+          >
+            {copy.whyEyebrow}
+          </p>
+          <h2
+            lang={getNepaliLangAttr(copy.whyTitle, lang)}
+            className={`${SECTION_H2_CLASS} text-navy mt-1.5 text-balance ${
+              lang === 'ne' ? 'leading-[1.4] tracking-normal' : ''
+            }`}
+          >
+            {copy.whyTitle}
+          </h2>
+          <span aria-hidden="true" className="flex items-center gap-1 mt-2">
+            <span className="h-[2.5px] w-7 rounded-full bg-primary" />
+            <span className="h-[2.5px] w-2 rounded-full bg-accent" />
+          </span>
           <p
             lang={getNepaliLangAttr(copy.whyIntro, lang)}
-            className={`lg:col-span-5 text-sm sm:text-[15px] text-muted ${
+            className={`mt-3 text-sm sm:text-[15px] text-muted ${
               lang === 'ne' ? 'leading-[1.65] tracking-normal' : 'leading-relaxed'
             }`}
           >
@@ -209,7 +206,7 @@ export function WhyJobsGharSection({
         </RevealSection>
 
         {/* 2x2 Balanced Editorial Showcase Cards (Information-first + Compact Nepal Artwork) */}
-        <div className="mt-7 sm:mt-9 grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 items-stretch">
+        <div className="mt-7 sm:mt-8 grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 items-stretch">
           {copy.whyCards.map((card: WhyCardItem, idx: number) => {
             const details = CARD_DETAILS[card.id] || CARD_DETAILS['free-everyone'];
             const altText = lang === 'ne' ? details.imageAltNe : details.imageAltEn;

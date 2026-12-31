@@ -3,6 +3,7 @@ import type { KaamCategoryStat } from '../../lib/kaamBrowse';
 import type { KaamWorkTypeKey } from '../../lib/kaamWorkTypes';
 import { Link } from '../../lib/router';
 import { SITE_COPY, formatStatNumber, type SiteLanguage } from '../../lib/i18n';
+import { getCategoryArtworkSrc } from '../KaamCategoryTile';
 import { ToneIcon } from './ToneIcon';
 
 const PHOTO_CATEGORY_KEYS = new Set<KaamWorkTypeKey>([
@@ -48,37 +49,46 @@ export function KaamPhotoCategoryRow({
       </div>
 
       <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 md:grid md:grid-cols-4 lg:grid-cols-6 md:gap-3 md:overflow-visible md:pb-0">
-        {photoStats.map((stat, index) => (
-          <Link
-            key={stat.key}
-            to={`/kaam/${stat.key}`}
-            className="group relative shrink-0 w-[44vw] min-w-[148px] max-w-[184px] md:w-auto md:max-w-none snap-start block aspect-[4/3] rounded-2xl overflow-hidden border border-primary-line bg-primary-dark focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
-          >
-            <img
-              src={`/kaam/categories/${stat.key}.webp`}
-              width={800}
-              height={600}
-              decoding="async"
-              loading={index < 3 ? 'eager' : 'lazy'}
-              alt={seekerHub.photoAlt(stat.ne, stat.en)}
-              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:transform-none"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#00015E]/95 via-[#00015E]/35 to-transparent"
-            />
-            <div className="absolute inset-x-0 bottom-0 p-2.5 sm:p-3 flex items-baseline justify-between gap-1.5">
-              <span className="font-nepali text-sm sm:text-[15px] font-bold text-white leading-[1.35] tracking-normal truncate">
-                {stat.ne}
-              </span>
-              {stat.openPositions > 0 && (
-                <span className="shrink-0 text-xs font-bold text-[#FDE6B8] tabular-nums leading-[1.3]">
-                  {formatStatNumber(stat.openPositions, lang)}
+        {photoStats.map((stat, index) => {
+          const imgSrc = getCategoryArtworkSrc(stat.key) ?? `/kaam/categories/${stat.key}.webp`;
+          const hasOpen = stat.openPositions > 0;
+
+          return (
+            <Link
+              key={stat.key}
+              to={`/kaam/${stat.key}`}
+              className="group relative shrink-0 w-[44vw] min-w-[148px] max-w-[184px] md:w-auto md:max-w-none snap-start flex flex-col rounded-2xl bg-surface border border-primary-line overflow-hidden shadow-[0_6px_18px_-10px_rgba(0,56,168,0.14)] dark:shadow-[0_10px_22px_-12px_rgba(0,0,0,0.55)] hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-200 motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 min-h-[48px]"
+            >
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-white dark:bg-[#0F172A] border-b border-primary-line/60">
+                <img
+                  src={imgSrc}
+                  width={800}
+                  height={600}
+                  decoding="async"
+                  loading={index < 3 ? 'eager' : 'lazy'}
+                  alt={seekerHub.photoAlt(stat.ne, stat.en)}
+                  className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:transform-none dark:brightness-[0.95]"
+                />
+              </div>
+
+              <div className="px-2.5 py-2 sm:px-3 sm:py-2.5 flex items-center justify-between gap-1.5 min-w-0">
+                <span
+                  lang="ne"
+                  className="font-heading font-bold text-xs sm:text-[13px] text-navy group-hover:text-primary dark:group-hover:text-[#7EB6FF] leading-[1.4] tracking-normal truncate transition-colors"
+                >
+                  {stat.ne}
                 </span>
-              )}
-            </div>
-          </Link>
-        ))}
+                <span
+                  className={`text-xs font-semibold tabular-nums leading-[1.4] tracking-normal shrink-0 ${
+                    hasOpen ? 'text-primary-text' : 'text-muted'
+                  }`}
+                >
+                  {hasOpen ? formatStatNumber(stat.openPositions, lang) : '—'}
+                </span>
+              </div>
+            </Link>
+          );
+        })}
       </div>
     </section>
   );
