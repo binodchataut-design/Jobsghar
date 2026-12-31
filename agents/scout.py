@@ -215,6 +215,8 @@ TENDER_TITLE_RE = re.compile(
     r"expressions?\s+of\s+interest)|expressions?\s+of\s+interest|\bEOI\b|\bRFP\b|\bRFQ\b|"
     r"request\s+for\s+(?:proposals?|quotations?)|call\s+for\s+(?:\w+\s+){0,2}(?:proposals?|quotations?|bids?|tenders?)|"
     r"terms\s+of\s+reference|\bTOR\b|bid\s+(?:notice|invitation|document)|"
+    r"consultancy\s+services?|(?:hiring|selection|procurement)\s+of\s+(?:a\s+|an\s+)?"
+    r"(?:national\s+|individual\s+)?consult(?:ant|ants|ing\s+firm|ancy\s+firm)|"
     r"बोलपत्र|कोटेशन|निविदा|प्रस्ताव\s*आह्वान|प्रस्ताव\s*आव्हान)",
     re.I,
 )

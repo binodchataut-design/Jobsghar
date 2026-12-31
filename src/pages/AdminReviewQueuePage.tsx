@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { SHOW_BUSINESS } from '../lib/features';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   AlertCircle,
@@ -841,7 +842,7 @@ export function AdminReviewQueuePage({
             [
               { id: 'all', label: `All (${counts.all})`, icon: Inbox },
               { id: 'job', label: `Jobs (${counts.job})`, icon: Briefcase },
-              { id: 'tender', label: `Tenders (${counts.tender})`, icon: FileSpreadsheet },
+              { id: 'tender', label: `${SHOW_BUSINESS ? 'Tenders' : 'Consultancy'} (${counts.tender})`, icon: FileSpreadsheet },
               { id: 'blog', label: `Blogs (${counts.blog})`, icon: BookOpen },
             ] as const
           ).map(({ id, label, icon: Icon }) => (
@@ -1303,6 +1304,12 @@ export function AdminReviewQueuePage({
                     className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-primary-line text-sm"
                   />
                 </div>
+                {editDraft.type === 'tender' && !SHOW_BUSINESS ? (
+                  <p className="text-xs text-ink rounded-xl bg-primary-soft border border-primary-line p-3">
+                    Publishes under Jobs → Consultancy Services. Reject supply or construction
+                    notices.
+                  </p>
+                ) : (
                 <div>
                   <label className="block text-xs font-semibold text-ink mb-1">Category / Sector</label>
                   <select
@@ -1322,6 +1329,7 @@ export function AdminReviewQueuePage({
                     ))}
                   </select>
                 </div>
+                )}
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="block text-xs font-semibold text-ink mb-1">
@@ -1576,7 +1584,7 @@ export function AdminReviewQueuePage({
                         <option value="rfp">RFP</option>
                         <option value="ifb">IFB</option>
                         <option value="bid">Bid</option>
-                        <option value="tender">Tender</option>
+                        <option value="tender">{SHOW_BUSINESS ? 'Tender' : 'Consultancy'}</option>
                         <option value="corrigendum">Corrigendum</option>
                       </select>
                     </div>

@@ -298,9 +298,10 @@ def run_pipeline(
 
             wt = getattr(item, "work_type", "") or classify_work_type(item.title, item.raw_text)
             item.work_type = wt
-            if wt == "civil_works":
+            # JobsGhar only publishes consultancy services (firms or individuals)
+            if wt != "consultancy":
                 skipped += 1
-                cw_reason = "skipped: construction/civil works"
+                cw_reason = "skipped: not a consultancy notice"
                 skip_reasons_by_source.setdefault(item.source_id, []).append(cw_reason)
                 print(
                     f"  [SKIP] {item.type.upper():6s} | {item.source_name[:18]:<18} | "

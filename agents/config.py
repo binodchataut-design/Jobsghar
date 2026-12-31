@@ -531,7 +531,7 @@ def classify_work_type(title: str, text: str = "") -> WorkType:
 
     # 1. Consultancy (including design/supervision consultancy for construction projects)
     if re.search(
-        r"\b(?:consultan(?:t|cy|cies)|consulting\s+services?|design\s+and\s+supervision|"
+        r"\b(?:consultan(?:t|cy|cies)|consulting\s+(?:services?|firms?)|design\s+and\s+supervision|"
         r"feasibility\s+study|mid-?term\s+evaluation|baseline\s+(?:study|survey)|"
         r"endline\s+(?:study|survey)|technical\s+assistance|advisory\s+services?|dpr\s+preparation)\b",
         t_low,

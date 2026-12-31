@@ -16,6 +16,7 @@ import type {
   ExtractedLink,
   StagingDraft,
 } from '../types/draft';
+import { CONSULTANCY_CATEGORY, inferApplicantType, SHOW_BUSINESS } from './features';
 import {
   BLOG_CATEGORIES,
   JOB_CATEGORIES,
@@ -642,13 +643,40 @@ export async function approveAndPublishDraftAdmin(
 
   let livePath = '/';
 
-  if (draft.type === 'job') {
+  // Consultancy notices (draft type "tender") are published under Jobs
+  const asConsultancy = draft.type === 'tender' && !SHOW_BUSINESS;
+
+  if (draft.type === 'job' || asConsultancy) {
     const safeLogo =
       draft.logo_url &&
       (/^https:\/\//.test(draft.logo_url) || /^\/logo\/[a-zA-Z0-9_-]{3,140}$/.test(draft.logo_url))
         ? draft.logo_url
         : undefined;
-    const fullDescription = draft.summary_en.trim().slice(0, 15000);
+    const summary = draft.summary_en.trim().slice(0, 15000);
+    // Jobs have no separate fields for these, so keep them in the description
+    const noticeDetails = asConsultancy
+      ? [
+          draft.reference_number || draft.notice_number
+            ? `Reference: ${draft.reference_number || draft.notice_number}`
+            : '',
+          draft.closing_time?.trim() ? `Closing time: ${draft.closing_time.trim()}` : '',
+          ...(draft.document_links || [])
+            .filter((d) => /^(https?:\/\/|mailto:)/i.test(d.url))
+            .slice(0, 5)
+            .map((d) => `${d.label}: ${d.url}`),
+          /^mailto:/i.test(draft.apply_url?.trim() || '')
+            ? `Apply by email: ${draft.apply_url!.trim().slice(7)}`
+            : '',
+        ]
+          .filter(Boolean)
+          .join('\n')
+      : '';
+    const fullDescription = asConsultancy
+      ? [summary.length < 20 ? `${summary} Official notice.` : summary, noticeDetails]
+          .filter(Boolean)
+          .join('\n\n')
+          .slice(0, 15000)
+      : summary;
     const reqText = (
       draft.requirements_text?.trim() ||
       draft.requirements.map((r) => `- ${r}`).join('\n')
@@ -663,20 +691,29 @@ export async function approveAndPublishDraftAdmin(
       title: draft.title.trim().slice(0, 140),
       company: draft.organization.trim().slice(0, 120),
       logoUrl: safeLogo,
-      category: normalizeJobCategory(draft.category),
+      category: asConsultancy ? CONSULTANCY_CATEGORY : normalizeJobCategory(draft.category),
+      applicantType: asConsultancy
+        ? inferApplicantType(`${draft.title}\n${fullDescription}\n${reqText}`)
+        : undefined,
       location: normalizeNepalLocation(draft.location),
-      jobType: normalizeJobType(draft.job_type),
+      jobType: asConsultancy ? 'Contract' : normalizeJobType(draft.job_type),
       experienceLevel: normalizeExperienceLevel(draft.experience_level),
-      vacancyCount: draft.vacancy_count?.trim().slice(0, 40) || undefined,
-      genderPreference: draft.gender?.trim().slice(0, 40) || undefined,
-      experienceYears: draft.experience_years?.trim().slice(0, 40) || undefined,
+      vacancyCount: asConsultancy ? undefined : draft.vacancy_count?.trim().slice(0, 40) || undefined,
+      genderPreference: asConsultancy ? undefined : draft.gender?.trim().slice(0, 40) || undefined,
+      experienceYears: asConsultancy
+        ? undefined
+        : draft.experience_years?.trim().slice(0, 40) || undefined,
       salary: draft.salary?.trim().slice(0, 80) || undefined,
       description: fullDescription,
       requirementsText: reqText || undefined,
       aboutCompany: draft.about_company?.trim().slice(0, 2950) || undefined,
       howToApply: applyText,
-      applyUrl:
-        draft.apply_url && /^(https?:\/\/|mailto:)/i.test(draft.apply_url.trim())
+      applyUrl: asConsultancy
+        ? // The database only accepts https links here
+          [draft.apply_url?.trim(), draft.source_url?.trim()].find(
+            (u) => u && /^https:\/\//i.test(u) && u.length <= 300
+          )
+        : draft.apply_url && /^(https?:\/\/|mailto:)/i.test(draft.apply_url.trim())
           ? draft.apply_url.trim()
           : /^https?:\/\//i.test(draft.source_url)
             ? draft.source_url

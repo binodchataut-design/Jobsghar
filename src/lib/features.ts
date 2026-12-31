@@ -26,3 +26,13 @@ export function applicantLabel(value: ApplicantType | undefined, lang: string): 
   if (!value) return '';
   return lang === 'ne' ? APPLICANT_LABELS_NE[value] : value;
 }
+
+/** Best guess from the notice text. The admin can change it after publishing. */
+export function inferApplicantType(text: string): ApplicantType {
+  const t = text.toLowerCase();
+  const individual = /\bindividual\s+(?:national\s+)?(?:consultants?|consultancy|applicants?)\b|\bconsultant\s*\(individual\)/.test(t);
+  const firm = /\b(?:consulting|consultancy)\s+(?:firms?|compan(?:y|ies)|agenc(?:y|ies)|organi[sz]ations?)\b|\b(?:interested|eligible|registered|qualified)\s+(?:consulting\s+)?(?:firms?|compan(?:y|ies)|organi[sz]ations?|agenc(?:y|ies))\b/.test(t);
+  if (individual && !firm) return 'Individual';
+  if (firm && !individual) return 'Firm';
+  return 'Individual or Firm';
+}

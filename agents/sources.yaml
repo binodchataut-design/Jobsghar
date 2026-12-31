@@ -579,40 +579,38 @@ blog_topics:
     keywords: ["report job scam Nepal", "DoFE complaint Nepal", "labour office complaint Nepal"]
     reference_urls: []
 
-  # --- Tenders & e-GP ---
-  - topic: "How to Register and Submit Electronic Bids on PPMO Bolpatra (e-GP Nepal)"
+  # --- Consultancy (kept under the existing category name) ---
+  - topic: "How to Write an Expression of Interest (EOI) for Consultancy Services in Nepal"
     category: "Tenders & e-GP"
-    reader: "contractor and supplier"
-    keywords: ["Bolpatra e-GP Nepal", "PPMO tender guide", "Nepal government tender"]
+    reader: "individual consultant and consulting firm"
+    keywords: ["EOI Nepal", "consultancy services Nepal", "expression of interest format"]
     reference_urls: []
-  - topic: "How to Read an IFB: A Contractor's Checklist Before Submitting a Bid in Nepal"
+  - topic: "How to Read a Consultancy Terms of Reference (ToR) Before You Apply in Nepal"
     category: "Tenders & e-GP"
-    reader: "construction contractor and bidder"
-    keywords: ["IFB Nepal", "tender checklist Nepal", "how to bid on government tenders in Nepal"]
+    reader: "individual consultant"
+    keywords: ["ToR Nepal", "consultant application Nepal", "terms of reference"]
     reference_urls: []
-  - topic: "Public Procurement Act Basics: Bidder Eligibility, Documents and Compliance in Nepal"
+  - topic: "Public Procurement Act Basics for Consultants: Eligibility and Documents in Nepal"
     category: "Tenders & e-GP"
-    reader: "new bidder and procurement officer"
-    keywords: ["Public Procurement Act Nepal", "bid eligibility Nepal", "tender documents Nepal"]
+    reader: "consultant and consulting firm"
+    keywords: ["Public Procurement Act Nepal", "consultancy eligibility Nepal", "consultant documents"]
     reference_urls:
       - "https://blacklist.ppmo.gov.np/act-regulation"
-  - topic: "PPMO Blacklisting in Nepal: Common Causes, Legal Process and How Contractors Avoid It"
+  - topic: "Technical and Financial Proposals for Consultancy Work in Nepal: What Each Includes"
     category: "Tenders & e-GP"
-    reader: "contractor and supplier"
-    keywords: ["PPMO blacklist Nepal", "Public Procurement Act Section 63", "tender compliance Nepal"]
-    reference_urls:
-      - "https://blacklist.ppmo.gov.np/act-regulation"
-  - topic: "Sealed Quotation vs National Competitive Bidding (NCB) in Nepal: Key Differences for Suppliers"
-    category: "Tenders & e-GP"
-    reader: "SME supplier and vendor"
-    keywords: ["sealed quotation Nepal", "NCB tender Nepal", "PPMO procurement methods"]
+    reader: "consultant and consulting firm"
+    keywords: ["technical proposal Nepal", "financial proposal consultancy", "RFP Nepal"]
     reference_urls: []
-  - topic: "Company Registration, PAN/VAT and Tax Clearance Documents Needed for Nepal Tenders"
+  - topic: "Individual Consultant CV for NGO and INGO Assignments in Nepal"
     category: "Tenders & e-GP"
-    reader: "business owner preparing to bid on tenders"
-    keywords: ["tender documents Nepal", "tax clearance IRD Nepal", "OCR registration for tenders"]
+    reader: "individual consultant"
+    keywords: ["consultant CV Nepal", "NGO consultancy Nepal", "INGO consultant application"]
+    reference_urls: []
+  - topic: "Company Registration, PAN/VAT and Tax Clearance Documents for Consulting Firms in Nepal"
+    category: "Tenders & e-GP"
+    reader: "owner of a consulting firm"
+    keywords: ["consulting firm registration Nepal", "tax clearance IRD Nepal", "OCR registration"]
     reference_urls:
       - "https://ocr.gov.np/pages/registration/"
       - "https://ocr.gov.np/faq/"
       - "https://ird.gov.np/faq/"
-

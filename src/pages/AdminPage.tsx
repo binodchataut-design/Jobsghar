@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { SHOW_BUSINESS } from '../lib/features';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   Plus,
@@ -1482,6 +1483,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   </span>
                 </Button>
 
+                {SHOW_BUSINESS && (
                 <Button
                   role="tab"
                   aria-selected={activeTab === 'tenders'}
@@ -1493,6 +1495,7 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                   <FileSpreadsheet className="w-4 h-4" />
                   <span>Tenders ({tenders.length})</span>
                 </Button>
+                )}
 
                 <Button
                   role="tab"
@@ -1672,12 +1675,14 @@ export function AdminPage({ onDataChanged }: { onDataChanged: () => void }) {
                     </p>
                   </button>
 
+                  {SHOW_BUSINESS && (
                   <div className="rounded-2xl bg-primary-soft border border-[#D4E6FA] p-5 space-y-1">
                     <p className="text-xs font-semibold text-primary">Published Tenders</p>
                     <p className="font-heading text-3xl font-bold text-primary-text tabular-nums">
                       {metrics.publishedTenders}
                     </p>
                   </div>
+                  )}
 
                   <div className="rounded-2xl bg-[#FEF3DC] border border-[#F5A623]/40 p-5 space-y-1">
                     <p className="text-xs font-semibold text-[#9A5B00]">

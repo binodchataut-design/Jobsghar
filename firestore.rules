@@ -182,8 +182,12 @@ service cloud.firestore {
           'status', 'featured', 'submittedVia', 'panVerified',
           'employerUid', 'contactCall', 'contactWhatsapp',
           'callFromMin', 'callToMin',
-          'authorId', 'createdAt', 'updatedAt', 'applicantType'
+          'authorId', 'createdAt', 'updatedAt', 'applicantType',
+          'vacancyCount', 'genderPreference', 'experienceYears'
         ])
+        && (!('vacancyCount' in data) || (data.vacancyCount is string && data.vacancyCount.size() <= 40))
+        && (!('genderPreference' in data) || (data.genderPreference is string && data.genderPreference.size() <= 40))
+        && (!('experienceYears' in data) || (data.experienceYears is string && data.experienceYears.size() <= 40))
         && (!('applicantType' in data) || data.applicantType in ['Individual', 'Firm', 'Individual or Firm'])
         && data.slug is string && data.slug.size() >= 3 && data.slug.size() <= 160 && data.slug.matches('^[a-z0-9\\-]+$')
         && data.title is string && data.title.size() >= 3 && data.title.size() <= 140
