@@ -216,10 +216,10 @@ export function WhyJobsGharSection({
 
             return (
               <RevealGridItem key={card.id} index={idx} className="h-full">
-                <article className="group glass-card rounded-2xl overflow-hidden h-full grid grid-cols-1 sm:grid-cols-12 items-stretch transition-shadow duration-200 hover:shadow-[0_14px_34px_-14px_rgba(0,56,168,0.16)] dark:hover:shadow-[0_16px_36px_-14px_rgba(0,0,0,0.65)]">
-                  {/* Text & Information Column (~60% width on sm+) */}
+                <article className="group glass-card rounded-2xl overflow-hidden h-full flex flex-col sm:flex-row sm:items-center transition-shadow duration-200 hover:shadow-[0_14px_34px_-14px_rgba(0,56,168,0.16)] dark:hover:shadow-[0_16px_36px_-14px_rgba(0,0,0,0.65)]">
+                  {/* Text & Information Column */}
                   <div
-                    className={`sm:col-span-7 p-5 sm:p-6 flex flex-col justify-between gap-4 ${
+                    className={`flex-1 min-w-0 p-5 sm:p-5 lg:p-5 xl:p-6 flex flex-col justify-between gap-4 self-stretch ${
                       imageLeft ? 'order-2 sm:order-2' : 'order-2 sm:order-1'
                     }`}
                   >
@@ -275,18 +275,18 @@ export function WhyJobsGharSection({
                     </div>
                   </div>
 
-                  {/* Compact Framed Nepal Illustration Column (~40% width on sm+) */}
+                  {/* Consistent Full-View Nepal Illustration Column (exact 4:3 frame across all screens) */}
                   <div
-                    className={`sm:col-span-5 p-3 sm:p-3.5 flex items-stretch ${
+                    className={`w-full sm:w-[230px] md:w-[260px] lg:w-[196px] xl:w-[232px] shrink-0 p-3 sm:p-3.5 ${
                       imageLeft
-                        ? 'sm:pr-0 order-1 sm:order-1'
-                        : 'sm:pl-0 order-1 sm:order-2'
+                        ? 'pb-0 sm:pb-3.5 sm:pr-0 order-1 sm:order-1'
+                        : 'pb-0 sm:pb-3.5 sm:pl-0 order-1 sm:order-2'
                     }`}
                   >
                     <NepalArtworkFrame
                       src={details.imageSrc}
                       alt={altText}
-                      className="w-full aspect-[16/10] max-h-[175px] sm:max-h-none sm:aspect-auto sm:h-full sm:min-h-[210px]"
+                      className="w-full aspect-[640/478]"
                     />
                   </div>
                 </article>
