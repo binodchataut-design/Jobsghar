@@ -274,18 +274,11 @@ Workers never pay. No login is needed to browse jobs or make a CV.`,
     id: 'contact',
     slug: 'contact',
     title: 'Contact Us',
-    subtitle:
-      'Have a question about a job posting, tender notice, or employer listing? Send us a note and our Kathmandu team will respond promptly.',
+    subtitle: 'Questions about a job post, or want to report a suspicious job? Email us.',
     metaDescription:
-      'Get in touch with the JobsGhar team in Kathmandu for job listing questions, tender updates, or employer support.',
-    body: `Whether you are an employer verifying a free job submission, a job seeker reporting a suspicious vacancy, or an organization sharing a public procurement notice, we are happy to help.
-
-## How we can help
-
-- Employer job submission updates, edits, or removals
-- Corrections or official notice links for public tenders
-- Reporting suspicious listings or fake recruitment fee requests`,
-    updatedAt: '2026-12-01',
+      'Contact JobsGhar by email about a job post, an employer question or a suspicious job in Nepal.',
+    body: `Email us about a job post, an employer question or a suspicious job.`,
+    updatedAt: '2026-12-31',
   },
   privacy: {
     id: 'privacy',

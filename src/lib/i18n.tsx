@@ -1844,7 +1844,7 @@ export const SITE_COPY = {
       exploreOpenJobs: 'Explore Open Jobs',
       contactTitleDefault: 'Contact JobsGhar',
       contactSubtitleDefault:
-        'Questions about job postings, tenders, or partnerships across Nepal? Reach out to our team.',
+        'Questions about a job post, or want to report a suspicious job? Email us.',
       privacyTitleDefault: 'Privacy Policy',
       privacySubtitleDefault:
         'How JobsGhar handles job submissions, browser-only CV data, and privacy.',
@@ -3850,7 +3850,7 @@ export const SITE_COPY = {
       exploreOpenJobs: 'खुला रोजगारी हेर्नुहोस्',
       contactTitleDefault: 'JobsGhar सँग सम्पर्क',
       contactSubtitleDefault:
-        'रोजगारी विज्ञापन, टेन्डर वा सहकार्यसम्बन्धी जिज्ञासा छ? हाम्रो टोलीलाई सन्देश पठाउनुहोस्।',
+        'जागिर पोस्टबारे प्रश्न छ वा शंकास्पद जागिर रिपोर्ट गर्नु छ? हामीलाई इमेल गर्नुहोस्।',
       privacyTitleDefault: 'गोपनीयता नीति',
       privacySubtitleDefault:
         'JobsGhar ले रोजगारी विवरण, ब्राउजरमै रहने बायोडाटा र गोपनीयता कसरी सुरक्षित राख्छ।',

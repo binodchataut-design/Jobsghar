@@ -1,9 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import { Calendar, FileText, Info, Mail, MapPin, Phone, Shield } from 'lucide-react';
+import { Calendar, FileText, Info, Mail, Shield } from 'lucide-react';
 import type { SitePageContent, SitePageSlug, SiteSettings } from '../types/portal';
 import { DEFAULT_SITE_PAGES, mergeSitePage, mergeSiteSettings } from '../lib/siteDefaults';
 import { BlogArticleBody } from '../lib/blogRenderer';
-import { Link, useRouter } from '../lib/router';
 import {
   SITE_COPY,
   formatLocalizedDualDate,
@@ -14,12 +12,13 @@ import { PageHeader } from '../components/PageHeader';
 import { AboutSections } from '../components/AboutSections';
 import { Icon } from '../components/ui/icon';
 import { ICON_TONE_META } from '../lib/iconTones';
-import { AnimatedCheckBadge, SlideInBlock } from '../components/MotionPrimitives';
-import { Button, buttonVariants } from '../components/ui/button';
+import { ContactContent } from '../components/ContactContent';
 
 /** Start of the earlier default About text, which may be saved in the database. */
 const OLD_ABOUT_OPENING =
   'JobsGhar (jobsghar.com) is built to make finding jobs and public tenders';
+
+const OLD_CONTACT_OPENING = 'Whether you are an employer verifying a free job submission';
 
 function formatUpdatedDateLabel(raw: string | undefined, lang: SiteLanguage): string {
   const ymd = (raw || '').trim().slice(0, 10);
@@ -103,190 +102,21 @@ export function ContactPage({
   settings?: SiteSettings;
 }) {
   const { lang } = useSiteLanguage();
-  const copy = SITE_COPY[lang].staticPages;
-  const common = SITE_COPY[lang].common;
   const resolvedPage = mergeSitePage('contact', page);
-  const { title, subtitle } = resolveLocalizedHeader('contact', resolvedPage, lang);
-  const resolvedSettings = mergeSiteSettings(settings);
-  const updatedLabel = formatUpdatedDateLabel(resolvedPage.updatedAt, lang);
-
-  const { search } = useRouter();
-  const initialSubject = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search).get(
-    'subject'
-  ) || '';
-
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [subject, setSubject] = useState(initialSubject);
-  const [message, setMessage] = useState('');
-  const [hasError, setHasError] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-
-  useEffect(() => {
-    const querySubject =
-      new URLSearchParams(search.startsWith('?') ? search.slice(1) : search).get('subject') || '';
-    if (querySubject) {
-      setSubject(querySubject);
-    }
-  }, [search]);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim() || !email.includes('@') || message.trim().length < 10) {
-      setHasError(true);
-      return;
-    }
-    setHasError(false);
-    setSubmitted(true);
-  };
+  const { title } = resolveLocalizedHeader('contact', resolvedPage, lang);
+  const body = resolvedPage.body.trim();
+  const hasOwnText =
+    body !== DEFAULT_SITE_PAGES.contact.body.trim() && !body.startsWith(OLD_CONTACT_OPENING);
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-6">
-      <PageHeader
-        icon={<Icon icon={Mail} size="lg" />}
-        iconTone={ICON_TONE_META.location.tone}
-        title={title}
-        subtitle={subtitle || undefined}
-      >
-        <UpdatedDateBadge label={updatedLabel} prefix={common.lastUpdated} />
-      </PageHeader>
-
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-        <div className="md:col-span-5 space-y-5">
-          <div className="space-y-3 text-sm text-ink bg-primary-soft border border-primary-line rounded-2xl p-5">
-            <div className="flex items-center gap-2.5">
-              <Icon icon={Mail} size="sm" tone="blue" />
-              <a
-                href={`mailto:${resolvedSettings.contactEmail}`}
-                className="link-underline hover:text-primary-text break-all"
-              >
-                {resolvedSettings.contactEmail}
-              </a>
-            </div>
-            {resolvedSettings.contactPhone && (
-              <div className="flex items-center gap-2.5">
-                <Icon icon={Phone} size="sm" tone="blue" />
-                <span>{resolvedSettings.contactPhone}</span>
-              </div>
-            )}
-            <div className="flex items-center gap-2.5">
-              <Icon icon={MapPin} size="sm" tone="cyan" />
-              <span>{resolvedSettings.contactAddress}</span>
-            </div>
-          </div>
-
-          {resolvedPage.body.trim() && (
-            <div className="pt-1">
-              <BlogArticleBody body={resolvedPage.body} />
-            </div>
-          )}
-        </div>
-
-        <div className="md:col-span-7 ui-card p-6 sm:p-8">
-          {submitted ? (
-            <div className="py-8 text-center space-y-4">
-              <AnimatedCheckBadge />
-              <SlideInBlock className="space-y-3">
-                <h2 className="font-heading text-xl font-bold text-primary-text">
-                  {copy.messageReceivedTitle}
-                </h2>
-                <p className="text-sm text-muted">
-                  {copy.messageReceivedBody(name, email)}
-                </p>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => {
-                    setSubmitted(false);
-                    setName('');
-                    setEmail('');
-                    setSubject('');
-                    setMessage('');
-                  }}
-                  className="mt-2"
-                >
-                  {copy.sendAnotherMessage}
-                </Button>
-              </SlideInBlock>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {hasError && (
-                <p className="text-xs text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 rounded-xl p-3">
-                  {copy.contactError}
-                </p>
-              )}
-              <div>
-                <label
-                  className="block text-sm font-medium text-ink mb-1.5"
-                  htmlFor="contact-name"
-                >
-                  {copy.fullNameLabel}
-                </label>
-                <input
-                  id="contact-name"
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder={copy.fullNamePlaceholder}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
-                />
-              </div>
-              <div>
-                <label
-                  className="block text-sm font-medium text-ink mb-1.5"
-                  htmlFor="contact-email"
-                >
-                  {copy.emailLabel}
-                </label>
-                <input
-                  id="contact-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={copy.emailPlaceholder}
-                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
-                />
-              </div>
-              <div>
-                <label
-                  className="block text-sm font-medium text-ink mb-1.5"
-                  htmlFor="contact-subject"
-                >
-                  {copy.subjectLabel} <span className="text-xs text-muted font-normal">{common.optionalTag}</span>
-                </label>
-                <input
-                  id="contact-subject"
-                  type="text"
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  placeholder={copy.subjectPlaceholder}
-                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
-                />
-              </div>
-              <div>
-                <label
-                  className="block text-sm font-medium text-ink mb-1.5"
-                  htmlFor="contact-msg"
-                >
-                  {copy.messageLabel}
-                </label>
-                <textarea
-                  id="contact-msg"
-                  rows={4}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder={copy.messagePlaceholder}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary-line text-sm focus:outline-none focus:border-primary-hover focus:bg-surface"
-                />
-              </div>
-              <Button type="submit" variant="finish" size="full">
-                {copy.sendMessageBtn}
-              </Button>
-            </form>
-          )}
-        </div>
-      </div>
+    <div className="page-container py-8 sm:py-10 max-w-3xl space-y-8">
+      <PageHeader icon={<Icon icon={Mail} size="lg" />} title={title} />
+      <ContactContent settings={mergeSiteSettings(settings)} />
+      {hasOwnText && (
+        <article className="ui-card p-6 sm:p-10">
+          <BlogArticleBody body={resolvedPage.body} />
+        </article>
+      )}
     </div>
   );
 }
