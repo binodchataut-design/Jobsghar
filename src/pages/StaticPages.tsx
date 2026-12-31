@@ -13,12 +13,15 @@ import { AboutSections } from '../components/AboutSections';
 import { Icon } from '../components/ui/icon';
 import { ICON_TONE_META } from '../lib/iconTones';
 import { ContactContent } from '../components/ContactContent';
+import { PrivacySections } from '../components/PrivacySections';
 
 /** Start of the earlier default About text, which may be saved in the database. */
 const OLD_ABOUT_OPENING =
   'JobsGhar (jobsghar.com) is built to make finding jobs and public tenders';
 
 const OLD_CONTACT_OPENING = 'Whether you are an employer verifying a free job submission';
+
+const OLD_PRIVACY_OPENING = 'JobsGhar respects your privacy. Visitors can search';
 
 function formatUpdatedDateLabel(raw: string | undefined, lang: SiteLanguage): string {
   const ymd = (raw || '').trim().slice(0, 10);
@@ -123,25 +126,23 @@ export function ContactPage({
 
 export function PrivacyPage({ page }: { page?: SitePageContent }) {
   const { lang } = useSiteLanguage();
-  const common = SITE_COPY[lang].common;
   const resolved = mergeSitePage('privacy', page);
-  const { title, subtitle } = resolveLocalizedHeader('privacy', resolved, lang);
-  const updatedLabel = formatUpdatedDateLabel(resolved.updatedAt, lang);
+  const { title } = resolveLocalizedHeader('privacy', resolved, lang);
+  const body = resolved.body.trim();
+  const hasOwnText =
+    body !== DEFAULT_SITE_PAGES.privacy.body.trim() && !body.startsWith(OLD_PRIVACY_OPENING);
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-6">
-      <PageHeader
-        icon={<Icon icon={Shield} size="lg" />}
-        iconTone={ICON_TONE_META.safety.tone}
-        title={title}
-        subtitle={subtitle || undefined}
-      >
-        <UpdatedDateBadge label={updatedLabel} prefix={common.lastUpdated} />
-      </PageHeader>
+    <div className="page-container py-8 sm:py-10 max-w-3xl space-y-8">
+      <PageHeader icon={<Icon icon={Shield} size="lg" />} title={title} />
 
-      <article className="ui-card p-6 sm:p-10 space-y-6">
-        <BlogArticleBody body={resolved.body} />
-      </article>
+      {hasOwnText ? (
+        <article className="ui-card p-6 sm:p-10 space-y-6">
+          <BlogArticleBody body={resolved.body} />
+        </article>
+      ) : (
+        <PrivacySections />
+      )}
     </div>
   );
 }

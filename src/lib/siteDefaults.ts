@@ -284,38 +284,50 @@ Workers never pay. No login is needed to browse jobs or make a CV.`,
     id: 'privacy',
     slug: 'privacy',
     title: 'Privacy Policy',
-    subtitle: 'Effective Date: December 2026 · jobsghar.com',
+    subtitle: 'jobsghar.com',
     metaDescription:
-      'Read the JobsGhar Privacy Policy explaining visitor privacy, Resume Builder local storage, cookie consent, Google Analytics, and Google AdSense.',
-    body: `JobsGhar respects your privacy. Visitors can search and read all published job postings, tenders, and career guides on JobsGhar without registering, signing in, or creating an account.
+      'What JobsGhar keeps about visitors, Kaam workers and employers, who can see it, and how cookies, analytics and ads work.',
+    body: `We do not sell your personal data.
 
-## 1. Information We Collect & Local Browser Storage
+## Browsing and your CV
 
-When you voluntarily contact us via email, we receive only the information you send so our team can reply. Resume Builder data (your CV details, work history, education, and optional photo) stays strictly inside your browser's local storage and is never uploaded to our servers. We also store your cookie consent preference locally in your browser.
+- You can read jobs and make a CV without an account.
+- Your CV details and photo stay in your browser. We do not upload them.
+- Saved jobs, language and cookie choice are also kept in your browser.
 
-## 2. Analytics & Cookies (Google Analytics 4)
+## Kaam accounts for workers
 
-If enabled by JobsGhar and only after you click **Accept** in our cookie notice, we use Google Analytics 4 with IP anonymization to measure general page visits and anonymized feature usage (such as job apply clicks, share actions, and CV download formats). We never send names, phone numbers, email addresses, or Resume Builder content to analytics.
+- We keep your mobile number and your profile: first name, work types, district, area, experience, expected pay and availability.
+- Employers we have verified can see your active profile and can ask to see your number. We record who did.
+- If you say you are interested in a job, that employer gets your name, number, district and best time to call.
 
-## 3. Advertising (Google AdSense)
+## Employers
 
-When advertising is enabled on JobsGhar, Google AdSense may serve advertisements on eligible public pages (never inside your CV preview, print pages, or job submission forms).
-- If you click **Accept** on the cookie notice, Google and its partners may use cookies to serve ads tailored to your interests.
-- If you click **Decline** (or before you accept), JobsGhar requests **non-personalized ads** only and does not load Google Analytics.
-- You can clear or change your cookie preference anytime by clearing browser site data for jobsghar.com, or manage Google ad preferences at Google Ad Settings.
+- For Kaam we keep your business name, contact name, phone, PAN and district, to verify you.
+- The job details you post are public.
+- Phone and email given only for checking a job post stay private. A private Kaam job number is shown to signed-in visitors who tap to contact you.
 
-## 4. Third-Party Applications & Tender Portals
+## Reports and messages
 
-Job listings and tender notices link to hiring organizations or official procurement portals (such as bolpatra.gov.np). When you apply via external links, your application is governed by the respective organization's privacy practices.
+- A scam report saves the reason, your note and your phone number if you give one.
+- When you email us, we receive what you send.
+- When you tap call or WhatsApp on a job, we count it with a random ID.
 
-## 5. Employer Verification Contacts
+## Cookies, analytics and ads
 
-When employers submit a job via our free public form, verification phone numbers and emails are stored privately for team review and are never shown publicly on job pages.
+- Google Analytics runs only after you tap Accept, with IP anonymisation. We never send it your name, phone, email or CV.
+- Google AdSense may show ads. If you Accept, ads can be personalised using cookies. If not, we ask for non-personalised ads.
+- To change your choice, clear this site’s data in your browser.
 
-## 6. Contact
+## Where data is kept and shared
 
-For privacy questions or data removal requests, email hello@jobsghar.com.`,
-    updatedAt: '2026-12-01',
+- Account and listing data is stored with Google Firebase. Our hosting provider runs the website.
+- Links to other websites follow their own privacy rules.
+
+## See, fix or delete your data
+
+- Email us and tell us what you want seen, corrected or deleted.`,
+    updatedAt: '2026-12-31',
   },
   terms: {
     id: 'terms',
@@ -323,12 +335,12 @@ For privacy questions or data removal requests, email hello@jobsghar.com.`,
     title: 'Terms of Use',
     subtitle: 'Effective Date: December 2026 · jobsghar.com',
     metaDescription:
-      'Review the JobsGhar Terms of Use governing job listings, tender notices, and employer responsibilities in Nepal.',
-    body: `By accessing JobsGhar (jobsghar.com), you agree to use this portal strictly for lawful career search, recruitment, and procurement notice discovery in Nepal.
+      'The JobsGhar Terms of Use for job listings and employer responsibilities in Nepal.',
+    body: `By accessing JobsGhar (jobsghar.com), you agree to use this portal strictly for lawful career search, recruitment and consultancy work in Nepal.
 
 ## 1. Accuracy of Listings
 
-While we review published jobs and tenders carefully, applicants and bidders should always verify official deadlines, eligibility, and terms directly with the hiring organization or linked official notice before submitting applications or bids.
+While we review published jobs carefully, applicants should always verify official deadlines, eligibility, and terms directly with the hiring organization or linked official notice before applying.
 
 ## 2. No Recruitment Fees
 
