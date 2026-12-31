@@ -12,7 +12,6 @@ import {
   Phone,
   Send,
   ShieldAlert,
-  ShieldCheck,
 } from 'lucide-react';
 import type { Job } from '../types/portal';
 import { formatJobLocation, getJobRequirementsText } from '../types/portal';
@@ -1255,43 +1254,6 @@ export function JobDetailPage({
                         </div>
                       )}
 
-                      <div className="border-t border-primary-line pt-4 space-y-3 max-w-[72ch]">
-                        {!isSkilledField && (
-                          <ol className="list-decimal pl-5 space-y-1.5 text-sm text-ink leading-relaxed">
-                            <li>
-                              {copy.applyHelperStep2}
-                              {!showOpenUntilFilled && deadlineDual.combined ? ` (${deadlineDual.combined})` : ''}
-                            </li>
-                            <li>{copy.applyHelperStep3}</li>
-                            <li>{copy.applyHelperStep3Official}</li>
-                          </ol>
-                        )}
-
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                          <p className="flex items-start gap-2 text-xs text-muted leading-relaxed">
-                            <Icon
-                              icon={ShieldCheck}
-                              size="xs"
-                              tone="green"
-                              className="mt-0.5"
-                            />
-                            <span>{copy.applyCalmSafetyNote}</span>
-                          </p>
-
-                          <div className="lg:hidden">
-                            <Button
-                              type="button"
-                              variant="toneSoft"
-                              tone="rose"
-                              size="compact"
-                              onClick={() => setScamModalOpen(true)}
-                              leadingIcon={<Icon icon={Flag} size="xs" />}
-                            >
-                              <span>{copy.reportThisJob}</span>
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
                     </section>
 
                     {/* Card 2: Separate Prepare your CV card */}
