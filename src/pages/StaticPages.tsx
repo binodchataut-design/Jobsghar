@@ -11,10 +11,15 @@ import {
   type SiteLanguage,
 } from '../lib/i18n';
 import { PageHeader } from '../components/PageHeader';
+import { AboutSections } from '../components/AboutSections';
 import { Icon } from '../components/ui/icon';
 import { ICON_TONE_META } from '../lib/iconTones';
 import { AnimatedCheckBadge, SlideInBlock } from '../components/MotionPrimitives';
 import { Button, buttonVariants } from '../components/ui/button';
+
+/** Start of the earlier default About text, which may be saved in the database. */
+const OLD_ABOUT_OPENING =
+  'JobsGhar (jobsghar.com) is built to make finding jobs and public tenders';
 
 function formatUpdatedDateLabel(raw: string | undefined, lang: SiteLanguage): string {
   const ymd = (raw || '').trim().slice(0, 10);
@@ -68,33 +73,24 @@ function UpdatedDateBadge({ label, prefix }: { label: string; prefix: string }) 
 
 export function AboutPage({ page }: { page?: SitePageContent }) {
   const { lang } = useSiteLanguage();
-  const copy = SITE_COPY[lang].staticPages;
-  const common = SITE_COPY[lang].common;
   const resolved = mergeSitePage('about', page);
-  const { title, subtitle } = resolveLocalizedHeader('about', resolved, lang);
-  const updatedLabel = formatUpdatedDateLabel(resolved.updatedAt, lang);
+  const { title } = resolveLocalizedHeader('about', resolved, lang);
+  // Text the admin wrote replaces the designed sections; untouched default text does not
+  const body = resolved.body.trim();
+  const hasOwnText =
+    body !== DEFAULT_SITE_PAGES.about.body.trim() && !body.startsWith(OLD_ABOUT_OPENING);
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-6">
-      <PageHeader
-        icon={<Icon icon={Info} size="lg" />}
-        iconTone={ICON_TONE_META.guides.tone}
-        tagline={copy.missionTaglineCareer}
-        title={title}
-        subtitle={subtitle || undefined}
-      >
-        <UpdatedDateBadge label={updatedLabel} prefix={common.lastUpdated} />
-      </PageHeader>
+    <div className="page-container py-8 sm:py-10 max-w-3xl space-y-8">
+      <PageHeader icon={<Icon icon={Info} size="lg" />} title={title} />
 
-      <article className="ui-card p-6 sm:p-10 space-y-6">
-        <BlogArticleBody body={resolved.body} />
-
-        <div className="pt-2">
-          <Link to="/jobs" className={buttonVariants({ variant: 'primary' })}>
-            {copy.exploreOpenJobs}
-          </Link>
-        </div>
-      </article>
+      {hasOwnText ? (
+        <article className="ui-card p-6 sm:p-10 space-y-6">
+          <BlogArticleBody body={resolved.body} />
+        </article>
+      ) : (
+        <AboutSections />
+      )}
     </div>
   );
 }

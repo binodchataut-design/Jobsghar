@@ -256,22 +256,18 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, SitePageContent> = {
     id: 'about',
     slug: 'about',
     title: 'About JobsGhar',
-    subtitle: "Nepal's simple job and tender portal",
+    subtitle: "Nepal's simple job portal",
     metaDescription:
-      'Learn how JobsGhar connects job seekers, employers, and tender bidders across all 77 districts of Nepal with clarity and zero clutter.',
-    body: `JobsGhar (jobsghar.com) is built to make finding jobs and public tenders in Nepal simple, fast, and transparent. Many job portals clutter listings with confusing ads, hidden deadlines, and broken links. We focus on clear, reviewed information so candidates and organizations across all 77 districts can connect effortlessly.
+      'JobsGhar is a simple, free job portal for Nepal: jobs, consultancy services, Kaam work and a free CV builder.',
+    body: `JobsGhar is a simple job portal made for Nepal. Our aim is to make it easy to find work and easy to hire.
 
-## Nepal-First
+## What you find here
 
-District-level filtering across all 77 districts plus dual AD and Bikram Sambat (BS) dates on tender notices.
+Jobs and consultancy services, Kaam work in hotels, restaurants and shops, a free CV builder and career guides.
 
-## No Login Needed
+## Our promise
 
-Visitors can browse jobs, read full application steps, create free CVs, and view tender notices without creating an account.
-
-## Clean & Honest
-
-Expired jobs are clearly marked so you never waste time applying to closed positions, and every listing is reviewed before going live.`,
+Workers never pay. No login is needed to browse jobs or make a CV.`,
     updatedAt: '2026-12-01',
   },
   contact: {

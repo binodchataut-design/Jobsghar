@@ -1840,7 +1840,7 @@ export const SITE_COPY = {
     staticPages: {
       missionTaglineCareer: "Nepal's Next Chapter Starts With Your Career.",
       aboutTitleDefault: 'About JobsGhar',
-      aboutSubtitleDefault: "Nepal's simple job and tender portal",
+      aboutSubtitleDefault: "Nepal's simple job portal",
       exploreOpenJobs: 'Explore Open Jobs',
       contactTitleDefault: 'Contact JobsGhar',
       contactSubtitleDefault:
@@ -3846,7 +3846,7 @@ export const SITE_COPY = {
     staticPages: {
       missionTaglineCareer: 'नेपालको अर्को अध्याय तपाईंको करियरबाट सुरु हुन्छ।',
       aboutTitleDefault: 'JobsGhar को बारेमा',
-      aboutSubtitleDefault: 'नेपालको सरल रोजगारी र टेन्डर पोर्टल',
+      aboutSubtitleDefault: 'नेपालको सरल रोजगारी पोर्टल',
       exploreOpenJobs: 'खुला रोजगारी हेर्नुहोस्',
       contactTitleDefault: 'JobsGhar सँग सम्पर्क',
       contactSubtitleDefault:
