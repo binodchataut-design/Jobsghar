@@ -1,5 +1,24 @@
 import { useState } from 'react';
-import { AlertTriangle, CheckCircle2, Flag, ShieldAlert, ShieldCheck } from 'lucide-react';
+import {
+  AlertTriangle,
+  Banknote,
+  Building2,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  FileWarning,
+  Flag,
+  HandCoins,
+  IdCard,
+  MessageCircle,
+  Phone,
+  Plane,
+  ReceiptText,
+  ShieldAlert,
+  ShieldCheck,
+  TrendingUp,
+  type LucideIcon,
+} from 'lucide-react';
 import {
   SCAM_CHECKER_ITEM_IDS,
   evaluateScamRisk,
@@ -48,9 +67,70 @@ const CHECKER_ITEMS: Record<ScamCheckerItemId, { ne: string; en: string }> = {
   },
 };
 
+const ITEM_ICONS: Record<ScamCheckerItemId, LucideIcon> = {
+  asked_pay_before_start: Banknote,
+  advance_reg_training_visa_fee: HandCoins,
+  whatsapp_telegram_only: MessageCircle,
+  no_address_or_pan: Building2,
+  salary_too_high: TrendingUp,
+  asked_id_bank_otp: IdCard,
+  foreign_job_unlicensed: Plane,
+  pressure_today: Clock,
+};
+
+const STEPS: { icon: LucideIcon; ne: string; en: string }[] = [
+  {
+    icon: HandCoins,
+    ne: 'थप पैसा, कागजात वा OTP कोड नपठाउनुहोस्।',
+    en: 'Stop sending money, documents or OTP codes.',
+  },
+  {
+    icon: ReceiptText,
+    ne: 'म्यासेज, फोन नम्बर, रसिद र स्क्रिनसट सुरक्षित राख्नुहोस्।',
+    en: 'Keep the messages, phone numbers, receipts and screenshots.',
+  },
+  {
+    icon: FileWarning,
+    ne: 'त्यो जागिर हामीलाई रिपोर्ट गर्नुहोस्, ताकि हामी जाँच गर्न सकौं।',
+    en: 'Report the listing to us so we can check it.',
+  },
+  {
+    icon: Phone,
+    ne: 'पैसा गइसकेको छ वा धम्की आएको छ भने नेपाल प्रहरी (१००) लाई खबर गर्नुहोस्।',
+    en: 'If you lost money or were threatened, call Nepal Police on 100.',
+  },
+];
+
+const RISK = {
+  none: {
+    icon: ShieldCheck,
+    tone: 'blue',
+    box: 'bg-primary-soft border-primary-line',
+  },
+  low: {
+    icon: CheckCircle2,
+    tone: ICON_TONE_META.verified.tone,
+    box: 'bg-[var(--tone-green-bg)]/60 border-[var(--tone-green-fg)]/30',
+  },
+  medium: {
+    icon: AlertTriangle,
+    tone: ICON_TONE_META.deadline.tone,
+    box: 'bg-[var(--tone-amber-bg)] border-[var(--tone-amber-fg)]/35',
+  },
+  high: {
+    icon: ShieldAlert,
+    tone: ICON_TONE_META.urgent.tone,
+    box: 'bg-[var(--tone-coral-bg)] border-[var(--tone-coral-fg)]/35',
+  },
+} as const;
+
+const REPORT_PATH = '/contact?subject=Report%20scam%20job';
+
 export function SafetyPage() {
   const { lang } = useSiteLanguage();
   const [checkedIds, setCheckedIds] = useState<Set<ScamCheckerItemId>>(() => new Set());
+  const t = (ne: string, en: string) => (lang === 'ne' ? ne : en);
+  const textLang = lang === 'ne' ? 'ne' : undefined;
 
   const toggleItem = (id: ScamCheckerItemId) => {
     setCheckedIds((prev) => {
@@ -61,188 +141,161 @@ export function SafetyPage() {
     });
   };
 
-  const risk = evaluateScamRisk(checkedIds.size);
+  const count = checkedIds.size;
+  const risk = count === 0 ? 'none' : evaluateScamRisk(count);
+  const result = {
+    none: {
+      title: t('देख्नुभएका संकेतमा चिन्ह लगाउनुहोस्', 'Tick the signs you have seen'),
+      body: t(
+        'तपाईंको जोखिम यहाँ देखिनेछ। कुनै डेटा सेभ हुँदैन।',
+        'Your risk level shows here. Nothing is saved.'
+      ),
+    },
+    low: {
+      title: t('कम जोखिम: सावधानी अपनाउनुहोस्', 'Low risk: stay careful'),
+      body: t('जागिर पाउन कहिल्यै पैसा नतिर्नुहोस्।', 'Never pay any fee to get a job.'),
+    },
+    medium: {
+      title: t('मध्यम जोखिम: पहिले जाँच गर्नुहोस्', 'Medium risk: check first'),
+      body: t(
+        'अफिसको ठेगाना र दर्ता पुष्टि नगरी आफ्नो विवरण नदिनुहोस्।',
+        'Verify the employer address and registration before sharing details.'
+      ),
+    },
+    high: {
+      title: t('उच्च जोखिम: केही नपठाउनुहोस्', 'High risk: do not send anything'),
+      body: t(
+        'पैसा, परिचयपत्र वा OTP नपठाउनुहोस् र तुरुन्तै रिपोर्ट गर्नुहोस्।',
+        'Do not send money, ID copies or OTPs. Report this listing right away.'
+      ),
+    },
+  }[risk];
+
+  const heading = (icon: LucideIcon, text: string) => (
+    <h2
+      lang={textLang}
+      className="flex items-center gap-2.5 section-title text-navy dark:text-[#F1F5FF]"
+    >
+      <IconPod size="md" look="soft" tone="blue" icon={icon} />
+      <span>{text}</span>
+    </h2>
+  );
 
   return (
-    <div className="page-container py-8 sm:py-10 max-w-3xl space-y-6">
+    <div className="page-container py-8 sm:py-10 max-w-3xl space-y-8">
       <PageHeader
         icon={<Icon icon={ShieldCheck} size="lg" />}
-        iconTone={ICON_TONE_META.safety.tone}
-        title="ठगीबाट बच्नुहोस् / Avoid job scams"
-        subtitle={
-          lang === 'ne'
-            ? 'जागिरमा आवेदन दिनुअघि तलका संकेतहरू जाँच गर्नुहोस्।'
-            : 'Check these warning signs before paying or sharing personal details.'
-        }
+        title={t('ठगीबाट बच्नुहोस्', 'Avoid job scams')}
       />
 
       {/* Core brand trust line */}
-      <div className="rounded-2xl border border-primary-line bg-primary-soft p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="space-y-0.5">
-          <p lang="ne" className="font-heading text-base font-bold text-primary-text leading-[1.45]">
-            कामदारले कहिल्यै पैसा तिर्नु पर्दैन।
+      <div className="rounded-2xl glass-card p-4 sm:p-5 flex items-start gap-3">
+        <IconPod size="md" look="soft" tone="blue" icon={ShieldCheck} />
+        <div lang={textLang} className="min-w-0 space-y-0.5">
+          <p className="font-heading text-base sm:text-lg font-bold text-navy dark:text-[#F1F5FF] leading-[1.45]">
+            {t('कामदारले कहिल्यै पैसा तिर्नु पर्दैन।', 'Workers never pay.')}
           </p>
-          <p className="text-xs sm:text-sm text-muted">
-            Workers never pay. Never pay registration, training, or advance fees for a job.
+          <p className="text-sm text-muted leading-relaxed">
+            {t(
+              'जागिरका लागि दर्ता, तालिम वा अग्रिम शुल्क नतिर्नुहोस्।',
+              'Never pay a registration, training or advance fee for a job.'
+            )}
           </p>
         </div>
-        <Link
-          to="/contact?subject=Report%20scam%20job"
-          className={buttonVariants({
-            variant: 'finish',
-            size: 'compact',
-            className: 'shrink-0 w-full sm:w-auto',
-          })}
-        >
-          <Icon icon={Flag} size="sm" />
-          <span>
-            <span lang="ne">रिपोर्ट गर्नुहोस्</span> / Report
-          </span>
-        </Link>
       </div>
 
-      {/* Interactive Checklist */}
-      <section className="ui-card p-5 sm:p-6 space-y-4">
-        <div className="space-y-1">
-          <h2 className="flex items-center gap-2.5 font-heading text-lg font-bold text-primary-text leading-[1.45]">
-            <IconPod
-              size="sm"
-              tone={ICON_TONE_META.safety.tone}
-              look={ICON_TONE_META.safety.look}
-              icon={ShieldCheck}
-            />
-            <span>
-              <span lang="ne">संकेत जाँच गर्नुहोस्</span> · Check warning signs
-            </span>
-          </h2>
-          <p lang="ne" className="text-xs sm:text-sm text-muted leading-[1.5]">
-            तपाईंले देख्नुभएका बुँदाहरूमा चिन्ह लगाउनुहोस् (कुनै डेटा सेभ हुँदैन):
-          </p>
-        </div>
+      {/* Interactive checklist */}
+      <section className="space-y-4">
+        {heading(FileWarning, t('संकेत जाँच गर्नुहोस्', 'Check the warning signs'))}
 
-        <div className="space-y-2">
+        <div lang={textLang} className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {SCAM_CHECKER_ITEM_IDS.map((id) => {
-            const item = CHECKER_ITEMS[id];
             const checked = checkedIds.has(id);
             return (
               <label
                 key={id}
-                className={`flex items-start gap-3 min-h-[44px] px-3.5 py-3 rounded-xl border cursor-pointer transition-colors ${
-                  checked
-                    ? 'bg-primary-soft border-primary text-primary-text'
-                    : 'bg-surface border-primary-line hover:bg-primary-soft text-ink'
+                className={`flex items-center gap-3 min-h-[68px] p-3 rounded-2xl cursor-pointer glass-card transition-colors ${
+                  checked ? 'border-primary! bg-primary-soft!' : ''
                 }`}
               >
+                <IconPod size="sm" look="soft" tone="blue" icon={ITEM_ICONS[id]} />
+                <span className="flex-1 min-w-0 text-sm font-medium text-ink leading-snug">
+                  {CHECKER_ITEMS[id][lang === 'ne' ? 'ne' : 'en']}
+                </span>
                 <input
                   type="checkbox"
                   checked={checked}
                   onChange={() => toggleItem(id)}
-                  className="mt-0.5 h-5 w-5 rounded accent-primary shrink-0"
+                  className="h-5 w-5 rounded accent-primary shrink-0"
                 />
-                <span className="min-w-0 space-y-0.5">
-                  <span lang="ne" className="block text-sm font-semibold leading-[1.45]">
-                    {item.ne}
-                  </span>
-                  <span className="block text-xs text-muted">{item.en}</span>
-                </span>
               </label>
             );
           })}
         </div>
+
+        {/* Result */}
+        <div aria-live="polite" lang={textLang} className={`rounded-2xl border p-4 ${RISK[risk].box}`}>
+          <div className="flex items-start gap-3">
+            <IconPod size="md" look="soft" tone={RISK[risk].tone} icon={RISK[risk].icon} />
+            <div className="min-w-0 space-y-0.5">
+              <h3 className="font-heading text-base font-bold text-ink leading-snug">
+                {result.title}
+              </h3>
+              <p className="text-sm text-ink/80 leading-relaxed">{result.body}</p>
+            </div>
+          </div>
+        </div>
       </section>
 
-      {/* Risk Assessment Result */}
-      <section
-        aria-live="polite"
-        className={`rounded-2xl border p-5 space-y-2.5 ${
-          risk === 'high'
-            ? 'bg-[var(--tone-coral-bg)] border-[var(--tone-coral-fg)]/35 text-ink'
-            : risk === 'medium'
-              ? 'bg-[var(--tone-amber-bg)] border-[var(--tone-amber-fg)]/35 text-ink'
-              : 'bg-[var(--tone-green-bg)]/60 border-[var(--tone-green-fg)]/30 text-ink'
-        }`}
-      >
-        <div className="flex items-center gap-2.5">
-          {risk === 'high' ? (
-            <IconPod
-              size="sm"
-              tone={ICON_TONE_META.urgent.tone}
-              look={ICON_TONE_META.urgent.look}
-              icon={ShieldAlert}
-            />
-          ) : risk === 'medium' ? (
-            <IconPod
-              size="sm"
-              tone={ICON_TONE_META.deadline.tone}
-              look={ICON_TONE_META.deadline.look}
-              icon={AlertTriangle}
-            />
-          ) : (
-            <IconPod
-              size="sm"
-              tone={ICON_TONE_META.verified.tone}
-              look={ICON_TONE_META.verified.look}
-              icon={CheckCircle2}
-            />
+      {/* What to do */}
+      <section className="rounded-3xl border border-primary-line bg-primary-soft p-3.5 sm:p-6 space-y-4">
+        {heading(ShieldAlert, t('ठगी लागेमा के गर्ने', 'What to do if it looks like a scam'))}
+        <ul lang={textLang} className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {STEPS.map((step) => (
+            <li
+              key={step.en}
+              className="flex items-center gap-3 rounded-2xl bg-surface border border-primary-line p-3"
+            >
+              <IconPod size="sm" look="soft" tone="blue" icon={step.icon} />
+              <span className="min-w-0 text-sm text-ink leading-relaxed">
+                {t(step.ne, step.en)}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <Link
+          to={REPORT_PATH}
+          className={buttonVariants({
+            variant: 'finish',
+            className: 'w-full sm:w-auto min-h-[44px]',
+          })}
+        >
+          <Icon icon={Flag} size="sm" />
+          <span lang={textLang}>{t('शंकास्पद जागिर रिपोर्ट गर्नुहोस्', 'Report a suspicious job')}</span>
+        </Link>
+      </section>
+
+      {/* Foreign employment */}
+      <section className="rounded-2xl glass-card p-4 sm:p-6 space-y-3">
+        {heading(Plane, t('विदेश रोजगारी', 'Jobs abroad'))}
+        <p lang={textLang} className="text-sm text-muted leading-relaxed">
+          {t(
+            'पैसा वा राहदानी दिनुअघि वैदेशिक रोजगार विभागमा एजेन्सीको इजाजतपत्र जाँच गर्नुहोस्।',
+            "Before paying or handing over your passport, check the agency's licence with the Department of Foreign Employment."
           )}
-          <h3
-            lang="ne"
-            className={`font-heading text-base sm:text-lg font-bold leading-[1.4] ${
-              risk === 'high'
-                ? 'text-[var(--tone-coral-fg)]'
-                : risk === 'medium'
-                  ? 'text-[var(--tone-amber-fg)]'
-                  : 'text-[var(--tone-green-fg)]'
-            }`}
-          >
-            {risk === 'high'
-              ? 'उच्च जोखिम (High risk) — पैसा वा कागजात नपठाउनुहोस्'
-              : risk === 'medium'
-                ? 'मध्यम जोखिम (Medium risk) — पहिले प्रमाणित गर्नुहोस्'
-                : 'कम जोखिम (Low risk) — सामान्य सावधानी अपनाउनुहोस्'}
-          </h3>
-        </div>
-        <p lang="ne" className="text-sm leading-[1.6]">
-          {risk === 'high'
-            ? '२ वा सोभन्दा बढी शंकास्पद संकेत भेटिए। पैसा, बैंक विवरण वा OTP नपठाउनुहोस् र तुरुन्तै रिपोर्ट गर्नुहोस्।'
-            : risk === 'medium'
-              ? '१ शंकास्पद संकेत भेटियो। अफिसको ठेगाना, PAN वा संस्थाको आधिकारिक वेबसाइट पुष्टि नगरी अघि नबढ्नुहोस्।'
-              : 'अहिले स्पष्ट जोखिम देखिएन, तर कामदारले कहिल्यै पैसा तिर्नु पर्दैन भन्ने कुरा सधैं याद राख्नुहोस्।'}
         </p>
-        <p className="text-xs opacity-90 leading-[1.5]">
-          {risk === 'high'
-            ? 'High risk: Do not send money, ID copies, or OTPs. Report this listing right away.'
-            : risk === 'medium'
-              ? 'Medium risk: Verify the employer address and registration before sharing details.'
-              : 'Low risk: Stay careful and never pay any fee to get a job.'}
-        </p>
-      </section>
-
-      {/* Foreign employment guidance (no invented legal claims or URLs) */}
-      <section className="rounded-2xl border border-primary-line bg-surface p-5 space-y-2">
-        <p lang="ne" className="text-sm font-semibold text-primary-text leading-[1.5]">
-          विदेश रोजगारीको लागि सरकारी विभागमा एजेन्सीको इजाजतपत्र जाँच गर्नुहोस्।
-        </p>
-        <p className="text-xs sm:text-sm text-muted leading-[1.5]">
-          Verify the foreign-employment agency&apos;s licence with the government department before
-          paying or submitting your passport.
-        </p>
-        <div className="pt-2">
-          <Link
-            to="/contact?subject=Report%20scam%20job"
-            className={buttonVariants({
-              variant: 'secondary',
-              size: 'full',
-              className:
-                'whitespace-normal! h-auto min-h-[44px] py-2.5 text-center leading-[1.45]',
-            })}
-          >
-            <Icon icon={Flag} size="sm" tone="rose" className="shrink-0" />
-            <span className="min-w-0">
-              <span lang="ne">शंकास्पद जागिर रिपोर्ट गर्नुहोस्</span> / Report a suspicious job
-            </span>
-          </Link>
-        </div>
+        <a
+          href="https://dofe.gov.np/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={buttonVariants({
+            variant: 'secondary',
+            className: 'w-full sm:w-auto min-h-[44px]',
+          })}
+        >
+          <Icon icon={ExternalLink} size="sm" />
+          <span lang={textLang}>{t('विभागको वेबसाइट खोल्नुहोस्', 'Open the department website')}</span>
+        </a>
       </section>
     </div>
   );
