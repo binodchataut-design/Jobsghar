@@ -1,3 +1,4 @@
+import { SHOW_BUSINESS } from '../../lib/features';
 import { useEffect, useState } from 'react';
 import {
   ArrowRight,
@@ -172,6 +173,7 @@ export function BlogSidebar({
       </section>
 
       {/* 3. "Open tenders" mini card */}
+      {SHOW_BUSINESS && (
       <section className="glass-card rounded-2xl p-5 space-y-3">
         <div className="flex items-start gap-3">
           <IconPod
@@ -198,6 +200,7 @@ export function BlogSidebar({
           <Icon icon={ArrowRight} size="sm" />
         </Link>
       </section>
+      )}
 
       {/* 4. "In this article" Table of Contents */}
       {headings.length > 0 && (

@@ -1,0 +1,28 @@
+import type { Job } from '../types/portal';
+
+/**
+ * The separate "Business" (tenders) section is switched off. Its code is kept,
+ * so setting this to true brings it back.
+ */
+export const SHOW_BUSINESS: boolean = false;
+
+export const CONSULTANCY_CATEGORY = 'Consultancy Services' as const;
+export const CONSULTANCY_PATH = '/jobs/category/consultancy-services';
+
+export const APPLICANT_TYPES = ['Individual', 'Firm', 'Individual or Firm'] as const;
+export type ApplicantType = (typeof APPLICANT_TYPES)[number];
+
+const APPLICANT_LABELS_NE: Record<ApplicantType, string> = {
+  Individual: 'व्यक्ति',
+  Firm: 'फर्म',
+  'Individual or Firm': 'व्यक्ति वा फर्म',
+};
+
+export function isConsultancy(job: Pick<Job, 'category'>): boolean {
+  return job.category === CONSULTANCY_CATEGORY;
+}
+
+export function applicantLabel(value: ApplicantType | undefined, lang: string): string {
+  if (!value) return '';
+  return lang === 'ne' ? APPLICANT_LABELS_NE[value] : value;
+}

@@ -1,3 +1,4 @@
+import { CONSULTANCY_PATH, SHOW_BUSINESS } from './lib/features';
 import { lazy, Suspense, useState, useEffect, useCallback, useMemo } from 'react';
 import type {
   BlogPost,
@@ -867,6 +868,13 @@ function AppShell({
   }
 
   const QuickEditComp = isVerifiedAdmin ? getRegisteredComponent('AdminQuickEdit') : undefined;
+  // Old Business links now open Jobs > Consultancy Services
+  useEffect(() => {
+    if (!SHOW_BUSINESS && (cleanPath === '/tenders' || cleanPath.startsWith('/tenders/'))) {
+      window.location.replace(CONSULTANCY_PATH);
+    }
+  }, [cleanPath]);
+
   const activeJobCategory = useMemo(() => {
     if (
       cleanPath.startsWith('/jobs/') &&

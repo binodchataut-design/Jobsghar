@@ -1,3 +1,4 @@
+import { applicantLabel, isConsultancy } from '../../lib/features';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   Award,
@@ -11,6 +12,7 @@ import {
   Copy,
   Globe,
   GraduationCap,
+  Handshake,
   HardHat,
   Landmark,
   MapPin,
@@ -28,7 +30,12 @@ import {
 } from 'lucide-react';
 import type { Job, JobCategory } from '../../types/portal';
 import { Link } from '../../lib/router';
-import { SITE_COPY, getNepaliLangAttr, type SiteLanguage } from '../../lib/i18n';
+import {
+  SITE_COPY,
+  getNepaliLangAttr,
+  translateJobCategory,
+  type SiteLanguage,
+} from '../../lib/i18n';
 import {
   extractSkilledFieldBenefits,
   formatSkilledFieldPay,
@@ -99,6 +106,8 @@ function getCategoryPillSpec(category: JobCategory): {
   switch (category) {
     case 'IT':
       return { Icon: Code2, tone };
+    case 'Consultancy Services':
+      return { Icon: Handshake, tone };
     case 'Banking & Finance':
       return { Icon: Landmark, tone };
     case 'NGO/INGO':
@@ -300,6 +309,13 @@ export function JobDetailHeader({
                     </div>
                   )}
                   <div className="min-w-0 flex-1 space-y-1.5 pt-0.5">
+                    {isConsultancy(job) && (
+                      <p className="text-xs sm:text-sm font-bold uppercase tracking-wide text-primary">
+                        {[translateJobCategory(job.category, lang), applicantLabel(job.applicantType, lang)]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                    )}
                     <h1
                       lang={getNepaliLangAttr(job.title, lang)}
                       className="font-heading text-2xl sm:text-3xl font-bold text-navy dark:text-[#F1F5FF] leading-snug text-balance break-words"

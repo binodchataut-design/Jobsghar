@@ -182,15 +182,16 @@ service cloud.firestore {
           'status', 'featured', 'submittedVia', 'panVerified',
           'employerUid', 'contactCall', 'contactWhatsapp',
           'callFromMin', 'callToMin',
-          'authorId', 'createdAt', 'updatedAt'
+          'authorId', 'createdAt', 'updatedAt', 'applicantType'
         ])
+        && (!('applicantType' in data) || data.applicantType in ['Individual', 'Firm', 'Individual or Firm'])
         && data.slug is string && data.slug.size() >= 3 && data.slug.size() <= 160 && data.slug.matches('^[a-z0-9\\-]+$')
         && data.title is string && data.title.size() >= 3 && data.title.size() <= 140
         && data.company is string && data.company.size() >= 2 && data.company.size() <= 120
         && (!('logoUrl' in data) || isValidLogoUrl(data.logoUrl))
         && (!('category' in data) || (
           data.category is string && data.category.size() >= 2 && data.category.size() <= 50
-          && data.category in ['IT', 'Banking & Finance', 'Education', 'Health', 'NGO/INGO', 'Engineering', 'Sales & Marketing', 'Hospitality', 'Government', 'Skilled & Field', 'Other']
+          && data.category in ['IT', 'Banking & Finance', 'Education', 'Health', 'NGO/INGO', 'Engineering', 'Sales & Marketing', 'Hospitality', 'Government', 'Skilled & Field', 'Consultancy Services', 'Other']
         ))
         && (!('location' in data) || (data.location == 'Nepal' || isAllowedDistrict(data.location)))
         && (!('jobType' in data) || (

@@ -10,6 +10,7 @@ import {
   getImageByIdSSR,
   fetchSiteSettingsSSR,
 } from './src/lib/firestoreRest.ts';
+import { CONSULTANCY_PATH, SHOW_BUSINESS } from './src/lib/features.ts';
 import {
   getTodayNepalAd,
   isJobExpired,
@@ -397,6 +398,10 @@ function canonicalRedirectMiddleware(
 
   if (hostRedirectBase) {
     return res.redirect(301, `${hostRedirectBase}${nextPath}${rawQuery}`);
+  }
+  // Business section is merged into Jobs > Consultancy Services
+  if (!SHOW_BUSINESS && (nextPath === '/tenders' || nextPath.startsWith('/tenders/'))) {
+    return res.redirect(301, CONSULTANCY_PATH);
   }
   if (nextPath === '/jobs/category/skilled-field') {
     return res.redirect(301, `/kaam${rawQuery}`);
@@ -987,7 +992,7 @@ function buildLandingSitemapEntries(params: {
     ...(counts.totalOpenJobs > 0 ? ['/jobs'] : []),
     '/kaam',
     '/kaam/post',
-    ...(counts.totalOpenTenders > 0 ? ['/tenders'] : []),
+    ...(SHOW_BUSINESS && counts.totalOpenTenders > 0 ? ['/tenders'] : []),
     ...(counts.totalPublishedPosts > 0 ? ['/blog'] : []),
     '/resume-builder',
     '/post-job',
@@ -1022,7 +1027,7 @@ function buildLandingSitemapEntries(params: {
   }
 
   for (const sec of TENDER_SECTORS) {
-    if ((counts.tenderSectors[sec] || 0) > 0) {
+    if (SHOW_BUSINESS && (counts.tenderSectors[sec] || 0) > 0) {
       entries.push({
         loc: `${origin}/tenders/sector/${tenderSectorToSlug(sec)}`,
         lastmod: todayAd,
@@ -1073,6 +1078,7 @@ function buildTendersSitemapEntries(
   tenders: Tender[],
   todayAd: string
 ): SitemapEntry[] {
+  if (!SHOW_BUSINESS) return [];
   return tenders
     .filter((t) => t.status === 'published' && !isTenderClosed(t.closingDate, todayAd))
     .map((t) => ({
@@ -1249,7 +1255,7 @@ async function startServer() {
         const indexXml = renderSitemapIndexXml([
           { loc: `${origin}/sitemap-landings.xml`, lastmod: todayAd },
           { loc: `${origin}/sitemap-jobs.xml`, lastmod: todayAd },
-          { loc: `${origin}/sitemap-tenders.xml`, lastmod: todayAd },
+          ...(SHOW_BUSINESS ? [{ loc: `${origin}/sitemap-tenders.xml`, lastmod: todayAd }] : []),
           { loc: `${origin}/sitemap-blog.xml`, lastmod: todayAd },
         ]);
         res.type('application/xml').send(indexXml);

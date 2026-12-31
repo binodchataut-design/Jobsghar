@@ -5,6 +5,7 @@ import { normalizeNepalDigitsForChat, sanitizeContactPhone } from './phone';
 import { compareSkilledFieldJobs } from './skilledField';
 
 export const QUICK_CATEGORY_TABS: JobCategory[] = [
+  'Consultancy Services',
   'Government',
   'NGO/INGO',
   'Banking & Finance',

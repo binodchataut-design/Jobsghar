@@ -1,3 +1,4 @@
+import { applicantLabel, isConsultancy } from '../lib/features';
 import { Suspense, lazy } from 'react';
 import { Calendar, Clock, MapPin, Phone, ShieldCheck, Zap } from 'lucide-react';
 import type { Job } from '../types/portal';
@@ -103,7 +104,11 @@ export function JobCard({
     lang: lang === 'en' ? 'en' : 'np',
   });
 
-  const categoryTag = job.category ? translateJobCategory(job.category, lang) : '';
+  const categoryTag = job.category
+    ? [translateJobCategory(job.category, lang), isConsultancy(job) ? applicantLabel(job.applicantType, lang) : '']
+        .filter(Boolean)
+        .join(' · ')
+    : '';
   const jobTypeTag = job.jobType ? translateJobType(job.jobType, lang) : '';
   const cleanSalary = job.salary?.trim() || '';
 

@@ -165,7 +165,7 @@ export function JobsLandingPage({
 
   const pageHeading =
     mode === 'category' && category
-      ? category === 'Skilled & Field' && lang === 'en'
+      ? (category === 'Skilled & Field' || category === 'Consultancy Services') && lang === 'en'
         ? `${displayCategory} in Nepal`
         : `${displayCategory} ${copy.categoryHeadingSuffix}`
       : `${copy.locationHeadingPrefix ? `${copy.locationHeadingPrefix} ` : ''}${displayDistrict}${copy.locationHeadingSuffix}`;

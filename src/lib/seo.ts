@@ -493,9 +493,11 @@ function resolvePageMetaInner(
     const totalPages = pagination?.totalPages ?? Math.max(1, Math.ceil(openCount / 20));
     const pager = buildPaginationUrls(base, cleanPath, page, totalPages);
     const countLabel =
-      openCount > 0
-        ? `${openCount} Open ${category} ${openCount === 1 ? 'Job' : 'Jobs'} in Nepal`
-        : `${category} Jobs in Nepal`;
+      category === 'Consultancy Services'
+        ? 'Consultancy Services in Nepal'
+        : openCount > 0
+          ? `${openCount} Open ${category} ${openCount === 1 ? 'Job' : 'Jobs'} in Nepal`
+          : `${category} Jobs in Nepal`;
 
     return {
       title: page > 1 ? `${countLabel} – Page ${page} | JobsGhar` : `${countLabel} | JobsGhar`,

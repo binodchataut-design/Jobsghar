@@ -43,11 +43,11 @@ function test(name: string, fn: () => void) {
 
 console.log('Running jobsView & nav tests...');
 
-test('primary nav items include jobs, kaam, business, guides, freeCv', () => {
+test('primary nav items include jobs, kaam, guides, freeCv', () => {
   const desktop = getPrimaryNavItems(false).map((i) => i.key);
-  assert.deepEqual(desktop, ['jobs', 'kaam', 'business', 'guides', 'freeCv']);
+  assert.deepEqual(desktop, ['jobs', 'kaam', 'guides', 'freeCv']);
   const mobile = getPrimaryNavItems(true).map((i) => i.key);
-  assert.deepEqual(mobile, ['home', 'jobs', 'kaam', 'business', 'guides', 'freeCv']);
+  assert.deepEqual(mobile, ['home', 'jobs', 'kaam', 'guides', 'freeCv']);
 });
 
 test('quick category tabs exclude Skilled & Field and include real office categories', () => {

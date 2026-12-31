@@ -1,3 +1,4 @@
+import { SHOW_BUSINESS } from '../lib/features';
 import React, { useEffect, useMemo, useState } from 'react';
 import { PageScene } from '../components/PageScene';
 import {
@@ -705,7 +706,7 @@ export function HomePage({
         );
 
       case 'latestTenders':
-        if (!settings.homeShowLatestTenders) return null;
+        if (!SHOW_BUSINESS || !settings.homeShowLatestTenders) return null;
         return (
           <section
             key="latestTenders"
@@ -1096,7 +1097,7 @@ export function HomePage({
           },
         ]
       : []),
-    ...(totalOpenTenders > 0
+    ...(SHOW_BUSINESS && totalOpenTenders > 0
       ? [
           {
             key: 'tenders',

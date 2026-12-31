@@ -12,6 +12,7 @@ import {
   TrendingUp,
   Utensils,
   Wrench,
+  Handshake,
   Zap,
   type LucideIcon,
 } from 'lucide-react';
@@ -38,6 +39,7 @@ export const JOB_CATEGORY_TONE: Record<JobCategory, IconTone> = {
   Hospitality: 'amber',
   Government: 'violet',
   'Skilled & Field': 'amber',
+  'Consultancy Services': 'blue',
   Other: 'blue',
 };
 
@@ -62,6 +64,7 @@ const JOB_CATEGORY_LUCIDE: Record<JobCategory, LucideIcon> = {
   Hospitality: Utensils,
   Government: Building,
   'Skilled & Field': Wrench,
+  'Consultancy Services': Handshake,
   Other: Briefcase,
 };
 

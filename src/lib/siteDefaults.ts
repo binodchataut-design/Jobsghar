@@ -103,9 +103,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   announcementColor: 'blue',
   homeHeroHeadline: "Your Career's New Home in Nepal.",
   homeHeroSubheadline:
-    'Find jobs, NGO vacancies, Lok Sewa notices and tenders across Nepal, all in one place.',
+    'Find jobs, NGO vacancies, Lok Sewa notices and consultancy services across Nepal, all in one place.',
   homeHeroDescription:
-    'Explore reviewed vacancies and public tender notices across Kathmandu, Pokhara, Lalitpur, Biratnagar, and all 77 districts of Nepal.',
+    'Explore reviewed vacancies and consultancy service notices across Kathmandu, Pokhara, Lalitpur, Biratnagar, and all 77 districts of Nepal.',
   homeSearchHelperText:
     'Search by job title, company, or select any of Nepal’s 77 districts to filter active openings.',
   homePostJobHeadline: 'Post a job for free',

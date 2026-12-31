@@ -1,3 +1,4 @@
+import { APPLICANT_TYPES, applicantLabel } from '../lib/features';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Briefcase,
@@ -11,7 +12,7 @@ import {
   ArrowLeft,
   ArrowRight,
 } from 'lucide-react';
-import type { JobCategory, JobType, ExperienceLevel } from '../types/portal';
+import type { Job, JobCategory, JobType, ExperienceLevel } from '../types/portal';
 import {
   JOB_CATEGORIES,
   JOB_TYPES,
@@ -172,6 +173,7 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
   const [logoSizeKb, setLogoSizeKb] = useState<number | null>(null);
 
   // Optional fields start blank; sensible defaults are applied on submit
+  const [applicantType, setApplicantType] = useState<NonNullable<Job['applicantType']> | ''>('');
   const [category, setCategory] = useState<JobCategory | ''>(() =>
     urlCategoryParam &&
     urlCategoryParam !== 'Skilled & Field' &&
@@ -495,6 +497,10 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
         title,
         company,
         category: resolvedCategory,
+        applicantType:
+          resolvedCategory === 'Consultancy Services'
+            ? applicantType || 'Individual or Firm'
+            : undefined,
         location: resolvedLocation,
         jobType: resolvedJobType,
         experienceLevel: resolvedExperienceLevel,
@@ -772,7 +778,10 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                   htmlFor="post-job-title"
                   className="block text-sm font-medium text-ink"
                 >
-                  {copy.jobTitleLabel} <span className="text-rose-600">*</span>
+                  {category === 'Consultancy Services'
+                    ? translateJobCategory(category, lang)
+                    : copy.jobTitleLabel}{' '}
+                  <span className="text-rose-600">*</span>
                 </label>
                 <input
                   id="post-job-title"
@@ -921,6 +930,26 @@ export function PostJobPage({ todayAd }: { todayAd: string }) {
                   </p>
                 )}
               </div>
+
+              {category === 'Consultancy Services' && (
+                <div className="space-y-1.5">
+                  <label htmlFor="post-job-applicant" className="block text-sm font-medium text-ink">
+                    {lang === 'ne' ? 'कसले आवेदन दिन पाउँछ' : 'Who can apply'}
+                  </label>
+                  <select
+                    id="post-job-applicant"
+                    value={applicantType}
+                    onChange={(e) => setApplicantType(e.target.value as typeof applicantType)}
+                    className={inputBorderClass(false, 'bg-primary-soft')}
+                  >
+                    {APPLICANT_TYPES.slice().reverse().map((t) => (
+                      <option key={t} value={t}>
+                        {applicantLabel(t, lang)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               <div className="space-y-1.5">
                 <label

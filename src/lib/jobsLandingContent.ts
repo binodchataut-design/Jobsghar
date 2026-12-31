@@ -32,6 +32,8 @@ export const JOB_CATEGORY_INTROS: Record<JobCategory, string> = {
     'Track contract, technical, municipal, and public-institution vacancies alongside formal civil service calls across Nepal. Verify AD and Bikram Sambat deadlines and required documents before submitting your application.',
   'Skilled & Field':
     'Find hospitality and shop jobs across Nepal — cook, waiter, housekeeping, kitchen helper, cashier, barista, hotel receptionist, bakery, shop and mart staff. Simple listings with direct employer contact.',
+  'Consultancy Services':
+    'Find consultancy service notices in Nepal for individuals and firms, including expressions of interest and proposal calls from NGOs, INGOs, private companies, and banks. Check who can apply, the deadline, and how to submit.',
   Other:
     'Browse administrative, logistics, operations, creative, and specialized job openings across Nepal that sit outside standard industry tracks. Review role details and prepare a clean CV to apply quickly.',
 };
@@ -47,6 +49,7 @@ export const JOB_CATEGORY_NEPALI_INTROS: Record<JobCategory, string> = {
   Hospitality: 'काठमाडौं, पोखरा, चितवन र पर्यटन क्षेत्रका होटल, रिसोर्ट तथा हस्पिटालिटी जागिर र रिक्त पदहरू यहाँ उपलब्ध छन्।',
   Government: 'नगरपालिका, प्रदेश, संस्थान र सार्वजनिक निकायका सरकारी जागिर, लोकसेवा तथा करार रिक्त पदसम्बन्धी सूचनाहरू यहाँ हेर्नुहोस्।',
   'Skilled & Field': 'होटल, रेस्टुरेन्ट र पसल कामदार — कुक, वेटर, हाउसकिपिङ, किचन हेल्पर, क्यासियर, बरिस्ता, होटल रिसेप्सनिस्ट, बेकरी तथा पसल र मार्टका कामहरू यहाँ सजिलै खोज्नुहोस् र सिधै सम्पर्क गर्नुहोस्।',
+  'Consultancy Services': 'व्यक्ति र फर्मका लागि परामर्श सेवाका सूचनाहरू, आशयपत्र (EOI) र प्रस्ताव आह्वान यहाँ हेर्नुहोस्। कसले आवेदन दिन पाउँछ, अन्तिम मिति र पेश गर्ने तरिका जाँच्नुहोस्।',
   Other: 'प्रशासन, लजिस्टिक्स, सञ्चालन र अन्य विविध क्षेत्रका नेपालभरका नयाँ जागिर तथा रोजगार अवसरहरू यहाँ खोज्न सकिन्छ।',
 };
 
@@ -626,6 +629,7 @@ export function getRelatedJobCategories(category: JobCategory): JobCategory[] {
     Hospitality: ['Sales & Marketing', 'Health', 'Education', 'Banking & Finance'],
     Government: ['Engineering', 'Health', 'Education', 'Banking & Finance'],
     'Skilled & Field': ['Hospitality', 'Engineering', 'Sales & Marketing', 'Other'],
+    'Consultancy Services': ['NGO/INGO', 'Engineering', 'IT', 'Health'],
     Other: ['Sales & Marketing', 'Hospitality', 'IT', 'NGO/INGO'],
   };
   return (pairs[category] || JOB_CATEGORIES.filter((c) => c !== category && c !== 'Skilled & Field'))

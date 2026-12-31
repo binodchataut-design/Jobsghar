@@ -1,3 +1,4 @@
+import { SHOW_BUSINESS } from '../lib/features';
 import type { FacetCounts, SiteSettings } from '../types/portal';
 import { JOB_CATEGORIES, TENDER_SECTORS } from '../types/portal';
 import { DEFAULT_SITE_SETTINGS, mergeSiteSettings } from '../lib/siteDefaults';
@@ -184,6 +185,7 @@ export function Footer({
                     {copy.kaam}
                   </Link>
                 </li>
+                {SHOW_BUSINESS && (
                 <li>
                   <Link
                     to="/tenders"
@@ -192,6 +194,7 @@ export function Footer({
                     {copy.tenders}
                   </Link>
                 </li>
+                )}
                 <li>
                   <Link
                     to="/resume-builder"
@@ -317,6 +320,7 @@ export function Footer({
               ))}
             </div>
 
+            {SHOW_BUSINESS && (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <span className="text-white/85 font-medium">{copy.tendersBySector}</span>
               {TENDER_SECTORS.map((sec) => (
@@ -329,6 +333,7 @@ export function Footer({
                 </Link>
               ))}
             </div>
+            )}
           </div>
 
           {/* Row 4: Bottom Copyright Bar + Language Switch & Theme Toggle */}

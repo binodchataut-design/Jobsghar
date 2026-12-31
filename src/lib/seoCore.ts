@@ -29,7 +29,7 @@ export function resolveHomeMeta(
     brand === DEFAULT_SITE_SETTINGS.siteName &&
     settings.tagline === DEFAULT_SITE_SETTINGS.tagline;
   const homeTitle = isDefaultBranding
-    ? 'Jobs in Nepal – Latest Vacancies, Tenders & Free CV Builder | JobsGhar'
+    ? 'Jobs in Nepal – Latest Vacancies, Consultancy Services & Free CV | JobsGhar'
     : settings.tagline
       ? `${brand} – ${settings.tagline}`
       : brand;
@@ -37,10 +37,10 @@ export function resolveHomeMeta(
   const isDefaultHeroDesc =
     settings.homeHeroDescription === DEFAULT_SITE_SETTINGS.homeHeroDescription;
   const homeDescription = isDefaultHeroDesc
-    ? 'Find reviewed jobs in Nepal, government & private tenders with BS and AD dates, and build your CV with our free resume builder on JobsGhar across all 77 districts.'
+    ? 'Find reviewed jobs and consultancy services in Nepal with BS and AD dates, and build your CV with our free resume builder on JobsGhar across all 77 districts.'
     : settings.homeHeroDescription ||
       settings.tagline ||
-      'Browse reviewed jobs, tenders, and resume tools in Nepal.';
+      'Browse reviewed jobs, consultancy services, and resume tools in Nepal.';
 
   return {
     title: homeTitle,
@@ -55,7 +55,7 @@ export function resolveHomeMeta(
       url: `${base}/`,
       description:
         settings.tagline ||
-        "Nepal's simple job portal for jobs and tenders across all 77 districts.",
+        "Nepal's simple job portal across all 77 districts.",
       potentialAction: {
         '@type': 'SearchAction',
         target: `${base}/jobs?q={search_term_string}`,

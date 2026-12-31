@@ -168,6 +168,8 @@ export function shouldEmitJobPostingSchema(
   if (!job) return false;
   if (isJobExpired(job.deadline, todayAd)) return false;
   if (isMultiPositionJob(job)) return false;
+  // A call for firms is not a job vacancy, so it must not be marked up as one
+  if (job.category === 'Consultancy Services' && job.applicantType !== 'Individual') return false;
 
   const title = (job.title || '').trim();
   const company = (job.company || '').trim();

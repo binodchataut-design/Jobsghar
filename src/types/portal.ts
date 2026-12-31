@@ -9,6 +9,7 @@ export type JobCategory =
   | 'Hospitality'
   | 'Government'
   | 'Skilled & Field'
+  | 'Consultancy Services'
   | 'Other';
 
 import type { KaamWorkTypeKey } from '../lib/kaamWorkTypes';
@@ -132,6 +133,8 @@ export interface Job {
   company: string;
   logoUrl?: string;
   category: JobCategory;
+  /** Consultancy Services only: who may apply */
+  applicantType?: 'Individual' | 'Firm' | 'Individual or Firm';
   location: string;
   jobType: JobType;
   experienceLevel: ExperienceLevel;
@@ -446,6 +449,7 @@ export const JOB_CATEGORIES: JobCategory[] = [
   'Hospitality',
   'Government',
   'Skilled & Field',
+  'Consultancy Services',
   'Other',
 ];
 

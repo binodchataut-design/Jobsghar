@@ -11,7 +11,6 @@ import {
   Download,
   FileText,
   GraduationCap,
-  Handshake,
   IdCard,
   Image as ImageIcon,
   Landmark,
@@ -203,10 +202,6 @@ export function CvGuideSections({
             <Icon icon={Briefcase} size="sm" />
             <span>{copy.browseJobsCap}</span>
             <Icon icon={ArrowRight} size="sm" />
-          </Link>
-          <Link to="/tenders" className={buttonVariants({ variant: 'secondary', className: 'min-h-[44px]' })}>
-            <Icon icon={Handshake} size="sm" />
-            <span>{lang === 'ne' ? 'व्यवसाय' : 'Business'}</span>
           </Link>
         </div>
       </div>

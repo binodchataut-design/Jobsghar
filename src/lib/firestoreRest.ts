@@ -375,6 +375,7 @@ export async function getPublishedPortalDataSSR(): Promise<{
           vacancyCount: getOptStr(f, 'vacancyCount'),
           genderPreference: getOptStr(f, 'genderPreference'),
           experienceYears: getOptStr(f, 'experienceYears'),
+          applicantType: getOptStr(f, 'applicantType') as Job['applicantType'],
           salary: getOptStr(f, 'salary'),
           description: getStr(f, 'description'),
           requirementsText: getOptStr(f, 'requirementsText'),

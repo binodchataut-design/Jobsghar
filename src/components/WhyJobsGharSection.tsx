@@ -31,11 +31,11 @@ const CARD_DETAILS: Record<string, CardDetails> = {
     linkLabelNe: 'खुला रोजगारी हेर्नुहोस्',
     highlightsEn: [
       'Zero recruitment or agent fees for job seekers',
-      'Full job and tender details unlocked for everyone',
+      'Full job details unlocked for everyone',
     ],
     highlightsNe: [
       'कामदारलाई कुनै एजेन्ट वा दर्ता शुल्क नलाग्ने',
-      'सबै रोजगारी र व्यवसाय सूचना निःशुल्क हेर्न मिल्ने',
+      'सबै रोजगारीको पूरा विवरण निःशुल्क हेर्न मिल्ने',
     ],
     imageSide: 'right',
   },

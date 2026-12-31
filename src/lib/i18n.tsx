@@ -227,6 +227,7 @@ export const JOB_CATEGORY_NE: Record<JobCategory, string> = {
   Hospitality: 'आतिथ्य तथा पर्यटन',
   Government: 'सरकारी',
   'Skilled & Field': 'होटल, रेस्टुरेन्ट र पसल कामदार',
+  'Consultancy Services': 'परामर्श सेवा',
   Other: 'अन्य',
 };
 
@@ -470,7 +471,7 @@ export const SITE_COPY = {
       postJob: 'Post a Job',
     },
     footer: {
-      tagline: "Nepal's free job, business opportunity and CV portal.",
+      tagline: "Nepal's free job and CV portal.",
       exploreHeading: 'Explore',
       employersHeading: 'For employers',
       companyHeading: 'Company',
@@ -2236,9 +2237,9 @@ export const SITE_COPY = {
       govPrepIntro:
         'Note: Standard Lok Sewa Aayog (Public Service Commission) competitive exam applications are filled in online directly through their official PSC portal. You can use the Nepal Government (Loksewa style) template above as a complete preparation sheet to keep every BS/AD date and table ready, and as an application CV for ministries, municipalities, projects, and public offices that accept their own CV format.',
       faqTitle: 'Frequently Asked Questions',
-      bottomCtaTitle: 'Looking for jobs or procurement notices in Nepal?',
+      bottomCtaTitle: 'Looking for jobs in Nepal?',
       bottomCtaBody:
-        'Browse active openings by district and category, or check latest AD/BS tender notices.',
+        'Browse active openings, including consultancy services, by district and category.',
       browseJobsCap: 'Browse Jobs',
       viewTendersBtn: 'View Tenders',
       clearConfirmTitle: 'Clear all saved CV data?',
@@ -2480,7 +2481,7 @@ export const SITE_COPY = {
       postJob: 'विज्ञापन राख्नुहोस्',
     },
     footer: {
-      tagline: 'नेपालको निःशुल्क रोजगारी, व्यवसाय अवसर र बायोडाटा पोर्टल।',
+      tagline: 'नेपालको निःशुल्क रोजगारी र बायोडाटा पोर्टल।',
       exploreHeading: 'अन्वेषण गर्नुहोस्',
       employersHeading: 'रोजगारदाताका लागि',
       companyHeading: 'संस्था',
@@ -4241,9 +4242,9 @@ export const SITE_COPY = {
       govPrepIntro:
         'नोट: लोक सेवा आयोगको नियमित प्रतिस्पर्धात्मक परीक्षाको आवेदन आयोगकै आधिकारिक अनलाइन पोर्टलबाट भरिन्छ। माथिको "नेपाल सरकार (लोकसेवा शैली)" ढाँचालाई विक्रम संवत् र इस्वी संवत् मिति, पारिवारिक विवरण र शैक्षिक तालिका तयार पार्ने तयारी पानाका रूपमा तथा मन्त्रालय, स्थानीय तह, आयोजना र सार्वजनिक संस्थानका आवेदनका लागि प्रयोग गर्न सक्नुहुन्छ।',
       faqTitle: 'बारम्बार सोधिने प्रश्नहरू',
-      bottomCtaTitle: 'नेपालमा रोजगारी वा टेन्डर सूचना खोज्दै हुनुहुन्छ?',
+      bottomCtaTitle: 'नेपालमा रोजगारी खोज्दै हुनुहुन्छ?',
       bottomCtaBody:
-        'जिल्ला र क्षेत्रअनुसार सक्रिय रोजगारी हेर्नुहोस्, वा नयाँ AD/BS टेन्डर सूचनाहरू जाँच गर्नुहोस्।',
+        'जिल्ला र क्षेत्रअनुसार सक्रिय रोजगारी तथा परामर्श सेवाका सूचनाहरू हेर्नुहोस्।',
       browseJobsCap: 'रोजगारी हेर्नुहोस्',
       viewTendersBtn: 'टेन्डर हेर्नुहोस्',
       clearConfirmTitle: 'सेभ गरिएको सबै बायोडाटा विवरण मेटाउने हो?',

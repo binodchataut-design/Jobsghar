@@ -198,6 +198,10 @@ function mapJobDoc(id: string, d: Record<string, unknown>): Job {
       typeof d.genderPreference === 'string' && d.genderPreference.trim()
         ? d.genderPreference.trim()
         : undefined,
+    applicantType:
+      typeof d.applicantType === 'string' && d.applicantType
+        ? (d.applicantType as Job['applicantType'])
+        : undefined,
     experienceYears:
       typeof d.experienceYears === 'string' && d.experienceYears.trim()
         ? d.experienceYears.trim()
@@ -596,6 +600,9 @@ export async function createJobAdmin(job: Job, user: User): Promise<void> {
     if (job.experienceYears?.trim()) {
       payload.experienceYears = job.experienceYears.trim().slice(0, 40);
     }
+    if (job.category === 'Consultancy Services' && job.applicantType) {
+      payload.applicantType = job.applicantType;
+    }
     if (job.salary?.trim()) payload.salary = job.salary.trim().slice(0, 80);
     if (job.howToApply?.trim()) payload.howToApply = job.howToApply.trim().slice(0, 1500);
     if (job.applyUrl?.trim()) payload.applyUrl = job.applyUrl.trim().slice(0, 300);
@@ -634,6 +641,10 @@ export async function updateJobAdmin(job: Job): Promise<void> {
       experienceYears: job.experienceYears?.trim()
         ? job.experienceYears.trim().slice(0, 40)
         : deleteField(),
+      applicantType:
+        job.category === 'Consultancy Services' && job.applicantType
+          ? job.applicantType
+          : deleteField(),
       salary: job.salary?.trim() ? job.salary.trim().slice(0, 80) : deleteField(),
       description: job.description?.trim() ? job.description.trim().slice(0, 15000) : deleteField(),
       requirementsText: job.requirementsText?.trim()
@@ -833,6 +844,7 @@ export async function submitPublicJobToFirestore(params: {
   title: string;
   company: string;
   category?: Job['category'];
+  applicantType?: Job['applicantType'];
   location?: string;
   jobType?: Job['jobType'];
   experienceLevel?: Job['experienceLevel'];
@@ -917,6 +929,9 @@ export async function submitPublicJobToFirestore(params: {
     updatedAt: serverTimestamp(),
   };
   if (isAutoDeadline) jobPayload.deadlineAuto = true;
+  if (params.category === 'Consultancy Services' && params.applicantType) {
+    jobPayload.applicantType = params.applicantType;
+  }
   if (logoUrl) jobPayload.logoUrl = logoUrl;
   if (params.description?.trim()) jobPayload.description = params.description.trim().slice(0, 5000);
   if (params.requirementsText?.trim()) {

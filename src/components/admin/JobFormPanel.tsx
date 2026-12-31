@@ -139,6 +139,9 @@ export function JobFormPanel({
   );
   const [vacancyCount, setVacancyCount] = useState(editingJob?.vacancyCount || '');
   const [genderPreference, setGenderPreference] = useState(editingJob?.genderPreference || '');
+  const [applicantType, setApplicantType] = useState<NonNullable<Job['applicantType']> | ''>(
+    editingJob?.applicantType || ''
+  );
   const [experienceYears, setExperienceYears] = useState(editingJob?.experienceYears || '');
   const [salary, setSalary] = useState(editingJob?.salary || '');
   const [description, setDescription] = useState(editingJob?.description || '');
@@ -440,6 +443,8 @@ export function JobFormPanel({
       vacancyCount: vacancyCount.trim() || undefined,
       genderPreference: genderPreference.trim() || undefined,
       experienceYears: experienceYears.trim() || undefined,
+      applicantType:
+        category === 'Consultancy Services' ? applicantType || 'Individual or Firm' : undefined,
       salary: salary.trim() || undefined,
       description: description.trim(),
       requirementsText: requirementsText.trim() || undefined,
@@ -512,7 +517,8 @@ export function JobFormPanel({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-1.5">
           <label htmlFor="job-title" className="block text-sm font-medium text-ink">
-            Job Title <span className="text-rose-600">*</span>
+            {category === 'Consultancy Services' ? 'Consultancy Service' : 'Job Title'}{' '}
+            <span className="text-rose-600">*</span>
           </label>
           <input
             id="job-title"
@@ -770,6 +776,24 @@ export function JobFormPanel({
             </p>
           )}
         </div>
+
+        {category === 'Consultancy Services' && (
+          <div className="space-y-1.5">
+            <label htmlFor="job-applicant" className="block text-sm font-medium text-ink">
+              Who can apply
+            </label>
+            <select
+              id="job-applicant"
+              value={applicantType}
+              onChange={(e) => setApplicantType(e.target.value as typeof applicantType)}
+              className={fieldInputClass(false, 'bg-primary-soft')}
+            >
+              <option value="">Individual or Firm</option>
+              <option value="Individual">Individual</option>
+              <option value="Firm">Firm</option>
+            </select>
+          </div>
+        )}
 
         <div className="space-y-1.5">
           <label htmlFor="job-location" className="block text-sm font-medium text-ink">
